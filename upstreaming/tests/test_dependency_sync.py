@@ -36,13 +36,16 @@ class TestDependencySynchronization(unittest.TestCase):
         self.assertEqual(SYNC(self.root), [])
 
     def test_runtime_proposal_needs_source_sync(self):
-        self.update("@earendil-works/pi-coding-agent", "1.6.0")
+        manifest = json.loads((self.root / "upstreaming/dependencies/package.json").read_text())
+        major, minor, patch = manifest["dependencies"]["@earendil-works/pi-coding-agent"].split(".")
+        next_version = f"{major}.{minor}.{int(patch) + 1}"
+        self.update("@earendil-works/pi-coding-agent", next_version)
         self.update("pi-web-access", "0.49.0")
         self.assertEqual(len(SYNC(self.root)), 3)
         self.assertEqual(SYNC(self.root, write=True), [])
         self.assertEqual(SYNC(self.root), [])
         source = (self.root / ".github/workflows/upstreaming-investigator.md").read_text()
-        self.assertIn('version: "1.6.0"', source)
+        self.assertIn(f'version: "{next_version}"', source)
         self.assertIn("npm:pi-web-access@0.49.0", source)
 
     def test_prerelease_and_compiler_upgrade_do_not_silently_merge(self):

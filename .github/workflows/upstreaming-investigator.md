@@ -12,10 +12,10 @@ permissions:
   actions: read
 engine:
   id: pi
-  version: "1.5.0"
+  version: "1.6.0"
   extensions:
     - npm:pi-web-access@0.48.0
-    - npm:pi-subagents@0.89.0
+    - npm:pi-subagents@0.90.0
 model: anthropic/claude-sonnet-5-5
 concurrency:
   job-discriminator: ${{ github.run_id }}

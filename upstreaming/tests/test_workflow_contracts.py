@@ -35,7 +35,7 @@ class TestWorkflowContracts(unittest.TestCase):
         self.assertEqual(investigator["permissions"]["contents"], "read")
         self.assertNotIn("publish", investigator["jobs"])
         self.assertEqual(investigator["engine"]["extensions"],
-                         ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.89.0"])
+                         ["npm:pi-web-access@0.48.0", "npm:pi-subagents@0.90.0"])
         self.assertNotIn("github", investigator["tools"])
         github = investigator["mcp-servers"]["github-authenticated"]
         self.assertTrue(github["required"])
