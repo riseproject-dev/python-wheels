@@ -8,7 +8,10 @@ comment: 'Upstream triton-lang/triton is GPU-only with no riscv64 target (gotcha
   riscv64 LLVM and buddy-mlir toolchains (no from-source LLVM build). The wheel bundles
   those toolchains'' `opt`, `llc`, and `buddy-*` binaries alongside Triton itself,
   hence the compound license: MIT (triton, triton-shared), Apache-2.0 WITH LLVM-exception
-  (LLVM), Apache-2.0 (buddy-mlir).'
+  (LLVM), Apache-2.0 (buddy-mlir). Upstream''s default llc feature string enables
+  RVV; a target that advertises V but implements RVV 0.7.1 must set
+  TRITON_RISCV_LLC_FEATURES="+m,+a,+f,+d,+c" (the wheel keeps upstream''s
+  vector-enabled default; only this repo''s CI opts out per run).'
 versions:
 - version: 3.9.0+gitbbe38e57
   tag: triton-v3.9.0+gitbbe38e57-20261124082151
@@ -17,3 +20,6 @@ versions:
     filename: triton-3.9.0+gitbbe38e57-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: 4fcb7592da107ee1187d52d7ac0c2ead8db2e077b07072e61f20c862d47085bc
     requires-python: '>=3.11,<3.16'
+- version: 3.9.0+git5d79c0bf.riscvd16267f
+  files:
+  - python: 3.12-abi3:manylinux
