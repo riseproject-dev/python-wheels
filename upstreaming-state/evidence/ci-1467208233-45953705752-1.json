@@ -36,7 +36,7 @@
     "workflow_path": ".github/workflows/lint.yml",
     "workflow_sha": null
   },
-  "collected_at": "2026-12-04T23:00:49.948542+00:00",
+  "collected_at": "2026-12-04T23:13:24.959872+00:00",
   "contribution_id": "closeio--ciso8601/631",
   "debug_present": false,
   "evidence_id": "ci-1467208233-45953705752-1",
