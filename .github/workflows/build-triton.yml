@@ -153,6 +153,7 @@ jobs:
             -e HOST_GID="$(id -g)" \
             -e HOME=/workspace \
             -e GITHUB_TOKEN \
+            -e TRITON_APPEND_CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Release" \
             -v "$(pwd):/workspace/triton-riscv" \
             -v /tmp/triton_riscv_docker_dnf_cache:/var/cache/dnf \
             -v /tmp/triton_riscv_docker_pip_cache:/workspace/.cache/pip \
