@@ -74,7 +74,7 @@ jobs:
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     name: Build triton ${{ matrix.version }} cp312-abi3-manylinux_riscv64
-    runs-on: ubuntu-24.04-riscv
+    runs-on: ubuntu-24.04-riscv-rva23-xlarge
     # Real riscv64 CI evidence (this PR's own two runs): the first successful
     # build took ~7h end to end; a rerun of the exact same build hit the 360
     # (6h) cap this comment originally guessed from upstream's x86_64 CI
