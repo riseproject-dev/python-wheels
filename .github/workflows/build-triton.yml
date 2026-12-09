@@ -57,7 +57,7 @@ permissions:
 env:
   # The triton-riscv tag this workflow builds, independent of the triton version
   # matrix below (see the header comment).
-  TRITON_RISCV_REF: release/20261115-e99c326
+  TRITON_RISCV_REF: release/20261201-d16267f
 
 jobs:
   setup:
@@ -74,7 +74,7 @@ jobs:
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     name: Build triton ${{ matrix.version }} cp312-abi3-manylinux_riscv64
-    runs-on: ubuntu-24.04-riscv
+    runs-on: ubuntu-24.04-riscv-rva23-xlarge
     # Real riscv64 CI evidence (this PR's own two runs): the first successful
     # build took ~7h end to end; a rerun of the exact same build hit the 360
     # (6h) cap this comment originally guessed from upstream's x86_64 CI
@@ -103,7 +103,12 @@ jobs:
           persist-credentials: false
 
       - name: Apply patches
-        run: git apply -v ../python-wheels/patches/triton/${{ env.TRITON_VERSION }}/*.patch
+        # Patches are per version: a version whose fix is already upstream has
+        # no patches/triton/<version> directory, so nothing to apply.
+        run: |
+          dir="../python-wheels/patches/triton/${TRITON_VERSION}"
+          [ -d "${dir}" ] || exit 0
+          git apply -v "${dir}"/*.patch
         working-directory: triton-riscv
 
       - name: Build wheel
@@ -148,6 +153,7 @@ jobs:
             -e HOST_GID="$(id -g)" \
             -e HOME=/workspace \
             -e GITHUB_TOKEN \
+            -e TRITON_APPEND_CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Release" \
             -v "$(pwd):/workspace/triton-riscv" \
             -v /tmp/triton_riscv_docker_dnf_cache:/var/cache/dnf \
             -v /tmp/triton_riscv_docker_pip_cache:/workspace/.cache/pip \
@@ -177,18 +183,12 @@ jobs:
           # (CLAUDE.md gotcha 244).
           UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           UV_INDEX_STRATEGY: unsafe-best-match
-          # The wheel's own backend/paths.py looks up mlir-translate via
-          # LLVM_BINARY_DIR, a bundled backend/bin/ copy, or PATH - but
-          # release.sh's own packaging loop only copies opt/buddy-llc/
-          # llvm-objdump/llvm-readobj/buddy-opt/buddy-translate into the
-          # wheel, never mlir-translate, so the bundled-copy and PATH
-          # fallbacks both come up empty. setup.sh's download_release()
-          # unpacks the real LLVM toolchain (which does have mlir-translate)
-          # under triton-riscv/.cache/llvm, and because release.sh's docker
-          # run bind-mounts the checkout rather than copying it in, that
-          # directory is still on the runner's filesystem here, outside the
-          # now-exited container.
-          LLVM_BINARY_DIR: ${{ github.workspace }}/triton-riscv/.cache/llvm/bin
+          # This fleet's riscv64 silicon advertises HWCAP_V but implements RVV
+          # 0.7.1, and llc only emits RVV 1.0 encodings, so a kernel codegen'd
+          # with the backend's default +v dies on its first vector instruction
+          # (run 44206575156, job 135305237854). The wheel keeps upstream's
+          # vector-enabled default for other hardware; only this test opts out.
+          TRITON_RISCV_LLC_FEATURES: "+m,+a,+f,+d,+c"
         run: |
           # torch is this registry's own riscv64 CPU build (docs/packages/torch.yaml);
           # Triton's kernel launch path expects torch tensors, and installing it from
