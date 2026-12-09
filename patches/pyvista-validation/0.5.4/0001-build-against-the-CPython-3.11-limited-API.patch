@@ -1,0 +1,33 @@
+From e3a8bc4039a106cdd5d677fe1aaf10e9a4b0efce Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 10 Dec 2026 00:51:10 +0100
+Subject: [PATCH] build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+---
+ setup.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/setup.py b/setup.py
+index 00a44e5..1e5632b 100644
+--- a/setup.py
++++ b/setup.py
+@@ -34,7 +34,7 @@ else:
+                 include_dirs=[np.get_include()],
+                 define_macros=[
+                     # One wheel per platform serves every supported Python.
+-                    ('Py_LIMITED_API', '0x030A0000'),
++                    ('Py_LIMITED_API', '0x030B0000'),
+                     ('NPY_NO_DEPRECATED_API', 'NPY_2_0_API_VERSION'),
+                     # Built against NumPy 2, loadable on every NumPy the package supports.
+                     ('NPY_TARGET_VERSION', 'NPY_1_21_API_VERSION'),
+@@ -47,5 +47,5 @@ else:
+                 optional=True,
+             )
+         ],
+-        options={'bdist_wheel': {'py_limited_api': 'cp310'}},
++        options={'bdist_wheel': {'py_limited_api': 'cp311'}},
+     )
+-- 
+2.43.0
+
