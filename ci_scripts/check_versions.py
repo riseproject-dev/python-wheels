@@ -27,7 +27,11 @@ import requests
 import yaml
 
 from github_issues import fetch_issues, normalize_name, oldest_open_issue
-from pending_versions import base_versions, RISCV64_PYTHONS
+from pending_versions import (
+    RISCV64_PYTHONS,
+    apply_floor_to_targets,
+    base_versions,
+)
 from update_doc import version_blocks
 
 
@@ -175,8 +179,8 @@ def linux_platform_families(platform_tag: str) -> Set[str]:
 
 def upstream_python_versions(package_info: Dict, target_version: str) -> Optional[List[str]]:
     """
-    The Python/Linux targets ("3.10:manylinux", "3.14t:musllinux") upstream
-    builds target_version for,
+    The Python/Linux targets ("3.11:manylinux", "3.14t:musllinux") RISE
+    is allowed to build for target_version, derived from what upstream builds.
     from its wheels on PyPI, or None if PyPI doesn't have that version.
 
     A cpXY-cpXY or cpXY-cpXYt wheel means that interpreter, and a cpXY-abi3
@@ -228,7 +232,9 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
         return value + ("-abi3" if abi3 else "")
 
     targets = sorted(
-        (f"{display(tag)}:{platform}" for platform, tags in built.items() for tag in tags),
+        apply_floor_to_targets(
+            f"{display(tag)}:{platform}" for platform, tags in built.items() for tag in tags
+        ),
         key=lambda v: (
             int(v[2:].split(":", 1)[0].removesuffix("t").removesuffix("-abi3")),
             v.split(":", 1)[0].endswith("t"),
@@ -888,21 +894,22 @@ def _self_test():
         return upstream_python_versions({"releases": {"1.0": files(*args)}}, "1.0")
 
     assert upstream_python_versions({"releases": {}}, "1.0") is None
-    # Upstream's own list, cp313t included; ancient cp37m and pp wheels say nothing.
+    # The policy removes pre-3.11 targets and unsupported cp313t. Ancient
+    # cp37m and PyPy wheels say nothing.
     assert pythons(">=3.7", "cp37-cp37m", "pp310-pypy310_pp73", "cp310-cp310", "cp313-cp313",
                    "cp313-cp313t", "cp315-cp315t") == [
-        "3.10:manylinux", "3.13:manylinux", "3.13t:manylinux", "3.15t:manylinux"
+        "3.13:manylinux", "3.15t:manylinux"
     ]
     # Compressed tag sets count; abi3 is one build, pure wheels say nothing.
     assert pythons(None, "cp313.cp314-cp313") == ["3.13:manylinux"]
     assert pythons(None, "cp312-cp312-musllinux_1_2_x86_64") == ["3.12:musllinux"]
     assert pythons(None, "cp310-abi3", "cp314-cp314t", "py3-none") == [
-        "3.10-abi3:manylinux", "3.14t:manylinux"
+        "3.11-abi3:manylinux", "3.14t:manylinux"
     ]
     # Platform-specific abi3 floors collapse to the oldest floor, and regular
     # builds it covers do not create redundant matrix legs.
     assert pythons(None, "cp38-abi3", "cp311-abi3", "cp311-cp311", "cp314-cp314t") == [
-        "3.8-abi3:manylinux", "3.14t:manylinux"
+        "3.11-abi3:manylinux", "3.14t:manylinux"
     ]
     assert pythons(">=3.12,<3.14", "py3-none") == ["3.12:manylinux", "3.13:manylinux"]
     assert target_files(["3.10-abi3:manylinux", "3.14t:musllinux"]) == [

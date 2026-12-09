@@ -103,16 +103,22 @@ jobs:
 
 ### Target Python Versions
 
-RISE builds each release of a package for the Python versions upstream built
-that release for, rather than for a fixed list. Each version entry of
-`docs/packages/<pkg>.yaml` records them:
+RISE supports CPython 3.11 and newer. The floor is defined once in
+`ci_scripts/pending_versions.py` and applies to every new build, test,
+published wheel, and package target. Above that floor, RISE builds each release
+for the Python versions upstream built for that release, rather than for a
+fixed list. A package that only supports Python 3.12 or newer therefore starts
+at 3.12.
+
+Each version entry of `docs/packages/<pkg>.yaml` records the resulting RISE
+targets:
 
 ```yaml
 versions:
 - version: 1.2.3
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
+  - python: 3.12:manylinux
   - python: 3.14:manylinux
   - python: 3.14t:manylinux
 ```
@@ -122,9 +128,11 @@ published on PyPI for that version:
 
 - a `cpXY-cpXY` or `cpXY-cpXYt` Linux wheel adds `3.X:PLATFORM` or
   `3.Xt:PLATFORM` (free-threaded);
-- a `cpXY-abi3` Linux wheel adds `3.X-abi3:PLATFORM`, which records its ABI floor. The
-  matrix selects the oldest available non-free-threaded interpreter at or
-  above that floor to build the one wheel;
+- a `cpXY-abi3` Linux wheel adds `3.X-abi3:PLATFORM`, which records its ABI floor. An
+  upstream ABI3 floor below 3.11 is raised to `3.11-abi3`: an ABI3 tag is an
+  installation promise and RISE must not publish a wheel that installs on an
+  unsupported Python release. The matrix selects the oldest available
+  non-free-threaded interpreter at or above that floor to build the one wheel;
 - with no version-specific wheels at all (sdist-only or pure-Python
   releases), `requires_python` decides, and no free-threaded build is made.
 
@@ -138,35 +146,35 @@ uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_
 which adds target slots under `files` to every version. Every slot has a `python` target; publishing fills `filename`, `sha256`, and optional
 `requires-python` into each slot. An empty slot means the whole version remains
 pending and must be rebuilt as one complete release. The accepted forms are `3.X:PLATFORM`, `3.Xt:PLATFORM`, and `3.X-abi3:PLATFORM`, where `PLATFORM` is `manylinux` or `musllinux`. Values
-must be quoted: unquoted, YAML reads `3.10` as the number 3.1.
+must be quoted: an unquoted Python version is parsed as a numeric value rather than a target string.
 
 The `setup` job of every build workflow outputs a `matrix` with one entry
 per listed version that cibuildwheel can build for riscv64. Each entry has a
 cibuildwheel build-interpreter `python` tag such as `cp314t`, its
 `python-version` form such as `3.14t`, `wheel-tag`, and `platform`. An abi3
-entry also has `abi3-floor`. For example, `3.8-abi3:manylinux` with the default exclusions produces
-`python: cp312`, `python-version: 3.12`, `wheel-tag: cp38-abi3`,
-`abi3-floor: 3.8`, and `platform: manylinux`
-(`RISCV64_PYTHONS` in `ci_scripts/pending_versions.py`: currently 3.9 to 3.15
-and 3.14t/3.15t, but not 3.13t). Package metadata records every target upstream
-publishes, including targets this repository cannot currently build. Matrix
-generation omits unsupported targets such as experimental 3.13t without
-removing them from `files`. `RISCV64_PYTHONS` is a technical build limit,
-updated when cibuildwheel is bumped, not a metadata policy.
+entry also has `abi3-floor`. For example, an upstream
+`3.8-abi3:manylinux` target becomes `3.11-abi3:manylinux`, and its matrix row
+has `python: cp311`, `python-version: 3.11`, `wheel-tag: cp311-abi3`,
+`abi3-floor: 3.11`, and `platform: manylinux`.
 
-To build more or fewer interpreter/platform targets than upstream for one
-version, edit its `files[].python` targets. To drop interpreters for every version of a package, use
-the `python-exclude` input of `setup`, which takes shell-style globs on
-cibuildwheel tags. It defaults to `"cp39"`, so Python 3.10 and newer targets
-are built when upstream publishes them. Setting it replaces the default:
-`python-exclude: ""` also builds Python 3.9, and
-`python-exclude: "cp39 cp31[01] cp315*"` also drops 3.15, for example when a
-dependency has no riscv64 wheel for it.
+`RISCV64_PYTHONS` in `ci_scripts/pending_versions.py` currently covers 3.11 to
+3.15 plus 3.14t and 3.15t, but not 3.13t. It is both the distribution policy
+and the technical build limit. Existing package metadata may describe an older
+published release, but new declarations and republished releases are
+normalized to the CPython 3.11 floor. Matrix generation omits unsupported
+free-threaded targets without inventing a replacement.
 
-Explain any override in a comment next to it. Most workflows still carry a
-hard-coded `python: [...]` list from before this scheme (the former default
-was `['3.12:manylinux', '3.13:manylinux', '3.14:manylinux', '3.14t:manylinux']`); each is converted when it is next
-updated to build a new release.
+To build fewer interpreter/platform targets than the central policy permits for
+one version, edit its `files[].python` targets only when upstream does not
+support that target or a verified dependency constraint prevents it. The
+`python-exclude` input of `setup` takes shell-style cibuildwheel tag globs for
+such package-specific exclusions. It can only narrow the central matrix, never
+lower the Python floor.
+
+Do not retain or add a hard-coded interpreter list as a second source of
+policy. Workflows must derive their target rows and expected wheel tags from
+`needs.setup.outputs.matrix`; a package-specific ABI3 configuration must emit
+the tag selected by that matrix and assert it after the build.
 
 ### uv
 

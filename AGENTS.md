@@ -1,6 +1,55 @@
 # AGENTS.md - python-wheels
 
-See [CLAUDE.md](CLAUDE.md) for the porting playbook.
+## Porting a package to riscv64
+
+To add a package's riscv64 wheel build to this repository, published to
+`pypi.riseproject.dev`, use the **`python-project-porting` skill**. It contains
+the working loop, hard rules, the anatomy of `build-<pkg>.yml`, gotchas, and
+the patching, licensing, and PR steps.
+
+- Start at [`skills/python-project-porting/SKILL.md`](skills/python-project-porting/SKILL.md).
+  The skill is also available at `.claude/skills/python-project-porting/` for
+  auto-discovery. Read its navigator before porting a package.
+- Detailed references are in `skills/python-project-porting/references/`:
+  - `gotchas-index.md` and `gotchas/` contain the numbered, topic-organized
+    gotchas. Skim the index before a port to find the applicable guidance.
+  - `workflow-anatomy.md` explains `build-<pkg>.yml`.
+  - `patching-and-licensing.md` covers patches and `Upstream-Status:` types.
+  - `pr-and-publishing.md` covers post-merge publishing, issues, projects, and
+    PR conventions.
+  - `environment-and-auth.md` covers file locations, commit identity, and token
+    scopes.
+
+Gotchas are cited throughout the repository, including workflow comments, as
+**"gotcha N"** and sometimes **"CLAUDE.md gotcha N"**. Resolve them through
+the number-to-file table in
+`skills/python-project-porting/references/gotchas-index.md`, then run
+`grep -n '^N\. ' skills/python-project-porting/references/gotchas/<file>` or
+search the entire `gotchas/` directory.
+
+## CRITICAL: CPython distribution floor
+
+RISE supports **CPython 3.11 and newer**. This is a distribution floor, not a
+claim that every package supports every newer CPython release. A package that
+only supports 3.12 or later must start at 3.12; a package that supports an
+older CPython release must still never cause RISE to build, test, publish, or
+document a target below 3.11.
+
+`ci_scripts/pending_versions.py` is the single source of truth for this policy.
+Its generated setup matrix is authoritative. Do not add a package-local Python
+floor, hard-code an older interpreter, or duplicate the floor in another
+script or workflow.
+
+- Omit ordinary CPython targets below 3.11.
+- Clamp an upstream ABI3 target below the floor to `cp311-abi3`. For example,
+  do not build or publish `cp39-abi3` or `cp310-abi3`.
+- An ABI3 tag is an installation promise. Configure the project to genuinely
+  compile against the CPython 3.11 limited API and verify the emitted wheel tag.
+  Renaming an older ABI3 wheel is prohibited.
+- Free-threaded CPython is a distinct ABI. Build it only when the package and
+  the central matrix declare a supported free-threaded target.
+- Preserve old published metadata unless deliberately rebuilding that release;
+  all newly built and republished wheels must meet this floor.
 
 ## CRITICAL: riscv64 runner load
 

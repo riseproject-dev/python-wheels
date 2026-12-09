@@ -38,14 +38,65 @@ import yaml
 
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs" / "packages"
 
-# Interpreters cibuildwheel can build for riscv64 (the *-manylinux_riscv64
-# identifiers of its build-platforms.toml; there is no cp313t), oldest first.
-# Not a policy list: only a technical limit on what upstream's tags can map to.
-# Update it when bumping cibuildwheel.
-RISCV64_PYTHONS = [
-    "cp39", "cp310", "cp311", "cp312", "cp313",
-    "cp314", "cp314t", "cp315", "cp315t",
-]
+# Repository-wide distribution policy. Package metadata records what upstream
+# ships, but all RISE build matrices and new publications use these targets.
+# An ABI3 wheel's tag is an installation promise, so it too must not cover a
+# Python version below this floor.
+MIN_SUPPORTED_PYTHON = (3, 11)
+MIN_SUPPORTED_CP_TAG = "cp311"
+RISCV64_PYTHONS = (
+    "cp311", "cp312", "cp313", "cp314", "cp314t", "cp315", "cp315t",
+)
+_TARGET_RE = re.compile(r"3\.(\d+)(t|-abi3)?:(manylinux|musllinux)$")
+
+
+def target_version(target):
+    """Return ``(minor, free_threaded, abi3)`` for a package target."""
+    match = _TARGET_RE.fullmatch(target)
+    if match is None:
+        raise ValueError(f"invalid Python target {target!r}")
+    suffix = match.group(2)
+    return int(match.group(1)), suffix == "t", suffix == "-abi3"
+
+
+def apply_floor(target):
+    """Return the RISE target for an upstream target, or None when excluded."""
+    minor, free_threaded, abi3 = target_version(target)
+    platform = target.rsplit(":", 1)[1]
+    floor_minor = MIN_SUPPORTED_PYTHON[1]
+    if abi3:
+        return f"3.{max(minor, floor_minor)}-abi3:{platform}"
+    if minor < floor_minor:
+        return None
+    if free_threaded and f"cp3{minor}t" not in RISCV64_PYTHONS:
+        return None
+    if not free_threaded and f"cp3{minor}" not in RISCV64_PYTHONS:
+        return None
+    return target
+
+
+def apply_floor_to_targets(targets):
+    """Apply the policy, preserving order and removing duplicate targets."""
+    return list(dict.fromkeys(
+        normalized for target in targets
+        if (normalized := apply_floor(target)) is not None
+    ))
+
+
+def wheel_target_is_supported(target):
+    """Whether a target parsed from a built wheel satisfies the policy."""
+    return target is None or apply_floor(target) == target
+
+
+def cp_tag(python_version):
+    """Convert ``3.14t`` to ``cp314t``."""
+    return "cp" + python_version.replace(".", "")
+
+
+def python_version(tag):
+    """Convert ``cp314t`` to ``3.14t``."""
+    digits = tag.removeprefix("cp").removesuffix("t")
+    return digits[0] + "." + digits[1:] + ("t" if tag.endswith("t") else "")
 
 
 def load_versions(package):
@@ -116,17 +167,6 @@ def base_versions(path):
     return {str(v["version"]).strip() for v in data.get("versions") or []}
 
 
-def cp_tag(python_version):
-    """'3.14t' -> 'cp314t', the cibuildwheel identifier prefix."""
-    return "cp" + python_version.replace(".", "")
-
-
-def python_version(tag):
-    """'cp314t' -> '3.14t'."""
-    digits = tag.removeprefix("cp").removesuffix("t")
-    return digits[0] + "." + digits[1:] + ("t" if tag.endswith("t") else "")
-
-
 def version_key(value):
     """Numeric (major, minor), ignoring a free-threaded or abi3 suffix."""
     base = value.removesuffix("t").removesuffix("-abi3")
@@ -170,7 +210,13 @@ def python_matrix(package, entries, selected, exclude=()):
         version = str(entry["version"])
         if version not in selected:
             continue
-        values = list(dict.fromkeys(item["python"] for item in entry["files"]))
+        # Package YAML records upstream's targets, while this matrix records
+        # the targets RISE is allowed to build. In particular, clamp an old
+        # ABI3 floor to the repository floor instead of publishing a wheel
+        # installable on unsupported Python versions.
+        values = apply_floor_to_targets(
+            item["python"] for item in entry["files"]
+        )
         targets = [(value.rsplit(":", 1)[0], value.rsplit(":", 1)[1]) for value in values]
         for target, platform in (item for item in targets if not item[0].endswith("-abi3")):
             tag = cp_tag(target)
@@ -237,12 +283,14 @@ def _self_test():
             {"python": "3.14-abi3:manylinux"},
         ]},
     ]
-    # Upstream's list in RISCV64_PYTHONS order, minus what riscv64 can't build.
-    assert python_matrix("pkg", entries, ["1.0"], ["cp39", "cp310", "cp311", "cp314t"]) == ([
+    # The repository floor clamps old ABI3 promises to cp311-abi3. Excluding
+    # cp311 makes cp312 the first usable build interpreter without changing
+    # that compatibility floor.
+    assert python_matrix("pkg", entries, ["1.0"], ["cp311", "cp314t"]) == ([
         {
             "version": "1.0", "python": "cp312", "python-version": "3.12",
-            "wheel-tag": "cp38-abi3", "abi3-floor": "3.8",
-            "target": "3.8-abi3:manylinux", "platform": "manylinux",
+            "wheel-tag": "cp311-abi3", "abi3-floor": "3.11",
+            "target": "3.11-abi3:manylinux", "platform": "manylinux",
         },
     ], [])
     assert python_matrix("pkg", entries, ["2.0"]) == ([
@@ -253,9 +301,9 @@ def _self_test():
     ], [])
     matrix, warnings = python_matrix("pkg", entries, ["2.0"], ["cp31?"])
     assert matrix == [] and len(warnings) == 1, warnings
-    # 3.8 and 3.12 both select cp312 after exclusions, so keep the higher
-    # cp312 ABI floor; 3.14 selects a distinct build interpreter and remains.
-    assert python_matrix("pkg", entries, ["3.0"], ["cp39", "cp310", "cp311"]) == ([
+    # Old ABI3 floors clamp to 3.11. A genuine 3.12 ABI floor remains 3.12,
+    # and 3.14 still selects a distinct build interpreter.
+    assert python_matrix("pkg", entries, ["3.0"], ["cp311"]) == ([
         {
             "version": "3.0", "python": "cp312", "python-version": "3.12",
             "wheel-tag": "cp312-abi3", "abi3-floor": "3.12",

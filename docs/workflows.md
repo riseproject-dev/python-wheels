@@ -141,9 +141,16 @@ list:
 Every matrix job must guard against the empty list with
 `if: needs.setup.outputs.versions != '[]'`. Build and test jobs consume the
 selected versions as `matrix.version`, create wheel artifacts, and should mirror
-upstream's Linux build and tests as closely as possible. The standard target
-matrix and implementation patterns are documented in [Development
-guidelines](development).
+upstream's Linux build and tests as closely as possible.
+
+The `matrix` output is the only source of Python target policy for package
+workflows. RISE's CPython floor is 3.11: a package may start later when upstream
+does, but no workflow may build, test, publish, or document a target below that
+floor. In particular, an upstream `cp39-abi3` target is represented and built
+as `cp311-abi3`, not merely renamed. Use `needs.setup.outputs.matrix` for
+interpreter rows and expected wheel tags, and configure the project to compile
+against the selected ABI3 floor. The standard target matrix and implementation
+patterns are documented in [Development guidelines](development).
 
 ### The publish caller
 

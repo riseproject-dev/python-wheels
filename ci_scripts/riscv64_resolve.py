@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pip"]
+# dependencies = ["pip", "pyyaml"]
 # ///
 """
 Resolve a dependency set for riscv64, per interpreter, without a riscv64 host.
@@ -42,6 +42,8 @@ import subprocess
 import sys
 import tempfile
 
+from pending_versions import RISCV64_PYTHONS
+
 REGISTRY = "https://pypi.riseproject.dev/simple/"
 
 # Every glibc floor our own riscv64 wheels have been tagged with, newest first.
@@ -53,7 +55,7 @@ PLATFORMS = [
     "manylinux_2_17_riscv64",
 ]
 
-ABIS = ["cp312", "cp313", "cp314", "cp314t"]
+ABIS = list(RISCV64_PYTHONS)
 
 
 def python_version(abi):

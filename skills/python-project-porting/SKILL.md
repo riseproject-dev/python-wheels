@@ -69,17 +69,23 @@ or a repeated ask. Follow them exactly; the reference files explain the why.
   `_setup.yml` turns the pending set
   into the `matrix.version` every job iterates over, and the publish fills the entry in. The
   workflow derives the git tag from `matrix.version`, not the other way round.
-- **The interpreters come from upstream, never from a fixed list.** Keep every upstream
-  target in package metadata even when the current riscv64 toolchain cannot build it; matrix
-  generation omits unsupported targets without deleting that upstream coverage record. Use
-  `include: ${{ fromJSON(needs.setup.outputs.matrix) }}` only for jobs whose commands or
-  artifacts vary by Python/platform. Use `needs.setup.outputs.versions` for `py3-none`, fixed
-  ABI3, build-once native dependencies, GPL collection, and publish jobs; otherwise identical
-  work is repeated for every target row. For interpreter-specific builds:
-  each version gets the interpreters in its `files[].python` targets in the package
-  YAML, which `check_versions.py` fills from upstream's PyPI wheels. Adjust by editing those targets
-  or with `python-exclude` (default `"cp39"`), with a "why" comment. Hard-code `python:` only when extra matrix
-  axes don't fit (see workflow-anatomy.md).
+- **The interpreters come from upstream, subject to RISE's CPython 3.11 floor.**
+  `ci_scripts/pending_versions.py` is the single source of this policy and its
+  setup matrix is authoritative. Never build, test, publish, or document a target
+  below 3.11. A package may start at 3.12 or later when upstream requires it.
+  Omit ordinary older targets and clamp any upstream ABI3 floor below 3.11 to
+  `cp311-abi3`; configure the project to genuinely compile for that limited API
+  and assert the actual wheel tag, never rename an older ABI3 wheel. Use
+  `include: ${{ fromJSON(needs.setup.outputs.matrix) }}` only for jobs whose
+  commands or artifacts vary by Python/platform. Use
+  `needs.setup.outputs.versions` for `py3-none`, fixed ABI3, build-once native
+  dependencies, GPL collection, and publish jobs; otherwise identical work is
+  repeated for every target row. For interpreter-specific builds, derive both
+  interpreter rows and expected tags from `needs.setup.outputs.matrix`. A
+  package-specific `python-exclude` may narrow that matrix with a "why" comment,
+  but may never lower its floor. Hard-code a Python matrix only when extra axes
+  cannot fit, and keep it derived from the central target policy (see
+  workflow-anatomy.md).
 - **Default to NO comments in workflows** — they are read as reference. One "why" line only for
   a genuine non-obvious deviation; never narrate standard steps.
 - **Never set `CIBW_BUILD_VERBOSITY`** — drop it if you inherit it from a template.

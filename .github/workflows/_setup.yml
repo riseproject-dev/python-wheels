@@ -16,9 +16,9 @@ on:
         default: ''
         type: string
       python-exclude:
-        description: Space-separated interpreter tag globs (e.g. "cp39 cp315*") never to build.
+        description: Space-separated supported-interpreter tag globs (e.g. "cp315*") never to build. This can narrow, not lower, the CPython 3.11 floor.
         required: false
-        default: 'cp39'
+        default: ''
         type: string
     outputs:
       versions:

@@ -25,6 +25,15 @@ Before every Actions dispatch, read the scheduler usage endpoint and count only 
 
 Do not dispatch a new package when running >= 40 or running + pending + not-yet-visible reservations >= 50. It is acceptable for the newly dispatched matrix to take the queue slightly over 50 after dispatch. Reservations prevent several agents from all treating the same delayed scheduler snapshot as empty. If capacity is unavailable, wait with bounded sleeps and retry. If scheduler data is unavailable or malformed, do not dispatch. Never run two workflows for this package concurrently.
 
+## CPython target policy
+
+RISE's distribution floor is CPython 3.11. `ci_scripts/pending_versions.py` and
+the setup matrix it generates are the sole source of this policy. Never build,
+test, publish, or document a target below 3.11. A package may start at a newer
+version when upstream requires it. An upstream ABI3 floor below 3.11 must be
+built and verified as `cp311-abi3`, using a genuine CPython 3.11 limited-API
+configuration. Never rename an older ABI3 wheel or preserve an older ABI3 tag.
+
 ## One package iteration
 
 1. In the current main checkout, use `uv run ci_scripts/queue-pending-versions.py --package __PACKAGE__ --dry-run` to confirm pending state and matrix cost. If no buildable pending version remains, clean up and return `complete`.

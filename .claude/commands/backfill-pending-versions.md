@@ -5,6 +5,11 @@ argument-hint: [package ...]
 
 Run the pending-version backfill as a resumable scripted Workflow using fresh native Claude subagents. Never run Claude itself in Docker.
 
+RISE's distribution floor is CPython 3.11. The generated matrix from
+`ci_scripts/pending_versions.py` is authoritative: do not dispatch, repair, or
+publish a package workflow that targets an older Python version or an ABI3 tag
+below `cp311-abi3`.
+
 1. Read `AGENTS.md`, `CLAUDE.md`, `skills/python-project-porting/SKILL.md`, `.claude/workflows/backfill-pending-versions/worker-prompt.md`, and `.claude/workflows/backfill-pending-versions.js`.
 2. From the repository root, verify `gh auth status`, Docker, QEMU binfmt with the `F` flag, the scheduler usage endpoint, and the cleanup script. Do not discard unrelated working-tree changes.
 3. Build the package list:

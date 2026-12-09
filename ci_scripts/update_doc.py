@@ -32,6 +32,8 @@ from pathlib import Path
 import yaml
 
 from github_issues import REPO, normalize_name
+from pending_versions import apply_floor, wheel_target_is_supported
+
 CI_SCRIPTS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 DOCS_DIR = (CI_SCRIPTS_DIR / ".." / "docs" / "packages").resolve()
 ARTIFACTS_PATH = os.environ.get("ARTIFACTS_PATH", "dist")
@@ -126,6 +128,11 @@ def extract_metadata_from_whl(whl_path):
         content = z.read(metadata_file).decode()
         message: Message = Parser().parsestr(content)
         python_version, platform = python_version_from_wheel(whl_path.name)
+        if not wheel_target_is_supported(python_version):
+            raise SystemExit(
+                f"{whl_path.name} targets {python_version}, below the RISE "
+                "CPython 3.11 floor"
+            )
         return {
             "name": message.get("Name"),
             "version": message.get("Version"),
@@ -261,9 +268,15 @@ def append_version(
             f"`- version: {version}` entry under `versions:` and rebuild"
         )
 
-    declared_files = existing_version.get("files") or []
+    declared_files = []
+    for file_slot in existing_version.get("files") or []:
+        target = apply_floor(file_slot["python"])
+        if target is not None:
+            declared_files.append({**file_slot, "python": target})
     if not declared_files:
-        raise SystemExit(f"version {version} has no declared target files")
+        raise SystemExit(
+            f"version {version} has no targets at or above the RISE CPython 3.11 floor"
+        )
     effective_targets = {
         item["target"]
         for item in BUILD_MATRIX

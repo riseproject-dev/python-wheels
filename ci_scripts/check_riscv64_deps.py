@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pip"]
+# dependencies = ["pip", "pyyaml"]
 # ///
 """
 Resolve requirements for riscv64, per interpreter, against PyPI + our registry.
@@ -35,6 +35,8 @@ import subprocess
 import sys
 import tempfile
 
+from pending_versions import RISCV64_PYTHONS
+
 REGISTRY = "https://pypi.riseproject.dev/simple/"
 # The glibc floors our wheels are built against; not all are the same.
 PLATFORMS = [
@@ -45,7 +47,7 @@ PLATFORMS = [
     "manylinux_2_31_riscv64",
     "manylinux_2_17_riscv64",
 ]
-DEFAULT_PYTHONS = ["312", "313", "314", "314t"]
+DEFAULT_PYTHONS = [tag.removeprefix("cp") for tag in RISCV64_PYTHONS]
 
 
 def resolve(python, requirements, registry):
