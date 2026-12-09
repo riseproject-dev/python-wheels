@@ -40,7 +40,6 @@ env:
   # byte-identical to the released 1.4.1 sdist (setup.py already reads
   # version='1.4.1'). Update alongside CHOMPJS_VERSION for a newer release.
   CHOMPJS_REF: 5e6ecf05644efce78524d1dd05b077da5cab25aa
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:

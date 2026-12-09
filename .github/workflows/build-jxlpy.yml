@@ -38,7 +38,6 @@ permissions:
 env:
   # Tag that upstream's own packaging.yml pins at the jxlpy 0.9.5 release.
   LIBJXL_TAG: v0.10.1
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

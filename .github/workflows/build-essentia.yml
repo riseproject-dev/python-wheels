@@ -40,7 +40,6 @@ env:
   # Upstream publishes untagged dev builds whose version is `git describe`'s
   # commit count; this is the commit 2.1b6.dev1438 was built from. Move both together.
   ESSENTIA_REF: 8dbdc0735c0dc54fc2c57e083883b4baba7bf272
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

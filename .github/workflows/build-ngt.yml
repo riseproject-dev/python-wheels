@@ -40,9 +40,7 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
   # kept in sync with the gpl_sources job below
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

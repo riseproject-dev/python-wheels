@@ -40,7 +40,6 @@ env:
   # "bump patch version, add changelog (#111)", whose tree is byte-identical to
   # the 0.6.0 PyPI sdist. Update it alongside DBT_EXTRACTOR_VERSION.
   DBT_EXTRACTOR_REF: 89d46724fc9c7dcd94a03f58342bc4f0d2b7a82e
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

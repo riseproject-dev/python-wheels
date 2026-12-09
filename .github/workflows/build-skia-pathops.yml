@@ -42,7 +42,6 @@ permissions:
 
 env:
   GN_REVISION: b2afae122eeb6ce09c52d63f67dc53fc517dbdc8
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

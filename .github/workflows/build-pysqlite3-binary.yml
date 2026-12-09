@@ -44,7 +44,6 @@ env:
   # pysqlite3-binary 0.5.4.post2 has no matching git tag: it is the 0.5.4 tag's
   # source rebuilt under a different distribution name (see patches/).
   PYSQLITE3_BINARY_REF: '0.5.4'
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

@@ -36,7 +36,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # CMakeLists.txt FetchContent-pulls Imath at this tag when OPENEXR_FORCE_INTERNAL_IMATH
   # is set; bump alongside it if upstream ever moves the pin.
   IMATH_TAG: v3.2.2

@@ -36,7 +36,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   ECCODES_VERSION: '2.44.0'
   OPENJPEG_VERSION: '2.5.4'
   LIBAEC_VERSION: '1.1.4'

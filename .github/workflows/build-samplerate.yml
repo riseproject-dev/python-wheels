@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # external/CMakeLists.txt FetchContent-pulls these two at build time and
   # statically links them in; bump alongside SAMPLERATE_VERSION if upstream
   # ever moves the pins.

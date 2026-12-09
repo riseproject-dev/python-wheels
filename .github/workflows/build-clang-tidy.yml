@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # ssciwr/clang-tidy-wheel has no v22.1.8 tag yet; pin the commit whose
   # CMakeLists.txt/pyproject.toml this workflow was written against and
   # override clang-tidy_version.txt the same way upstream's own

@@ -36,7 +36,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # external/CMakeLists.txt FetchContent-pulls fmt and bindings/CMakeLists.txt
   # pybind11; bump these alongside those pins.
   FMT_TAG: '12.1.0'

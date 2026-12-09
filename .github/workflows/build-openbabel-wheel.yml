@@ -42,7 +42,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   RAPIDJSON_REV: 24b5e7a8b27f42fa16b96fc70aade9106cf7102f
 
 jobs:

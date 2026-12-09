@@ -39,7 +39,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Pin from .github/workflows/cibuildwheel-before-build.sh, used to fetch oneTBB's own
   # licence at the exact revision that script compiles in.
   TBB_VERSION: 2022.1.0

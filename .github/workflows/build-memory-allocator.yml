@@ -44,7 +44,6 @@ env:
   # 0.2.0 PyPI sdist. It is used for 0.2.0 only: later releases (0.2.1) are
   # built from their own v<version> tag.
   MEMORY_ALLOCATOR_REF: 879b51b922d0ef31ef7bbc6c9d287f600a20bfbd
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:

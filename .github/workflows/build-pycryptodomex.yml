@@ -38,7 +38,6 @@ permissions:
 env:
   # The Cryptodome namespace is built from the same tree, tagged with a trailing "x"
   # (that tag adds the .separate_namespace marker setup.py keys off).
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Upstream's requirements-test.txt; without it SelfTest skips its Wycheproof vectors.
   TEST_REQUIRES: pycryptodome-test-vectors==1.0.22
   TEST_COMMAND: python -m Cryptodome.SelfTest --skip-slow-tests

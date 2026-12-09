@@ -38,7 +38,6 @@ permissions:
   contents: read
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # rust-toolchain.toml floats on "nightly"; this is the nightly upstream's 0.3.5
   # wheels were built with (2024-08-25), which its pinned crates still compile on.
   RUST_TOOLCHAIN: nightly-2024-08-25

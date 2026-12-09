@@ -43,7 +43,6 @@ env:
   REDISLITE_REF: 802f8a09fa23470942f8358dee1aa32dc975ea7a
   REDIS_VERSION: '6.2.14'
   REDIS_SHA256: 34e74856cbd66fdb3a684fb349d93961d8c7aa668b06f81fd93ff267d09bc277
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

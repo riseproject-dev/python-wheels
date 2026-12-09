@@ -43,7 +43,6 @@ env:
   # except an untracked-by-sdist manual repro script. Update alongside the
   # version entry in docs/packages/leptris.yaml.
   LEPTRIS_PY_REF: 8056856a8a192c2dae64a7401d7285f68a3cf909
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:

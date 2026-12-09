@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # phonemize.cpp calls espeak_TextToPhonemesWithTerminator(), which exists
   # only on this fork (real upstream espeak-ng/espeak-ng tops out at the
   # older espeak_TextToPhonemes() even at its newest 1.52.0 release) - the

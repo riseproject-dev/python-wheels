@@ -40,7 +40,6 @@ permissions:
 env:
   # No upstream tag exists for this version; move together with the version above.
   LIVEKIT_BLINGFIRE_REF: 3bea770e545b7aa02c2c34cf8f8d8022e5fbd1ed
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

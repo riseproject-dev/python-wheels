@@ -38,7 +38,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
 
 jobs:

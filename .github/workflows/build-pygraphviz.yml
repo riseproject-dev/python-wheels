@@ -38,7 +38,6 @@ permissions:
 
 env:
   GRAPHVIZ_VERSION: '14.1.5'
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

@@ -39,7 +39,6 @@ env:
   # "Update pyproject.toml" bumping to 0.2.5, whose tree is byte-identical to
   # the 0.2.5 PyPI sdist. Update it alongside FLPC_VERSION.
   FLPC_REF: 542fd3a313a5875e862b3210b88fa5bea59f1b66
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

@@ -43,7 +43,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # The 0.0.9 release commit, since upstream pushes no git tag (see above).
   PYTHON_RIPGREP_REF: 93220e8b608121b41722941f719e5cb86397e092
 

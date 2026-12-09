@@ -36,7 +36,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # abseil-cpp version and re2 tag the already-published google-re2 build
   # proved on this image; reused here for the same reason (gotcha 51 below).
   ABSEIL_VERSION: '20250512.1'

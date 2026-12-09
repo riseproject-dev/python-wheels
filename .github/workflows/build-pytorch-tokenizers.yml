@@ -36,7 +36,6 @@ permissions:
   contents: read
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # The tag CMakeLists.txt's FetchContent_Declare(pybind11) pins.
   PYBIND11_REF: v2.13.6
 

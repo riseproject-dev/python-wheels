@@ -37,7 +37,6 @@ permissions:
 
 env:
   # Pinned explicitly so the gpl_sources job pulls the same image the wheels were built in.
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # On 3.14 joblib's loky workers die unpickling their call item here with
   # "'dict' object has no attribute '__annotate__'", taking out 6 of the 10
   # process-parallel tests. cp312 and cp313 are unaffected, and it does not

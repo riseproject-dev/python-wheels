@@ -43,7 +43,6 @@ env:
   # (2026-09-22); its bindings/python and core trees are byte-identical to the
   # 0.47.10 sdist bar one unrelated docstring in python/opendal/config.py.
   OPENDAL_REF: ef036cded461c2765dea1a85770e2134df94e9cf
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

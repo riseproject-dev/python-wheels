@@ -39,7 +39,6 @@ permissions:
 env:
   # No 2.2 tag; the build_macos_wheels branch tip is the tree the latest 2.2 wheels (cp314) were built from.
   DYNET38_REF: 3c9f35de86e98a5809e9c81394194c8f6e0aa0dc
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

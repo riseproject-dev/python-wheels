@@ -41,7 +41,6 @@ permissions:
 
 env:
   GIGATOKEN_REF: 34a1599f0c0ae7d7cd0d1c530e6522320158b360
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

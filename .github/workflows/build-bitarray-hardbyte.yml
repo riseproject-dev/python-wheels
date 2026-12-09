@@ -47,7 +47,6 @@ env:
   # `name`, which patches/bitarray-hardbyte/2.3.8 restores. Update it alongside
   # BITARRAY_HARDBYTE_VERSION.
   BITARRAY_HARDBYTE_REF: 50b62ede70b9ef5f553e1463bb912d2bc45a174d
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

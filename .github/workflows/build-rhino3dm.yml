@@ -41,7 +41,6 @@ env:
   # rhino3dm.py 8.32.1 was never tagged in git (8.32.0 and 8.32.2 were); this is
   # the commit whose setup.py/src tree is byte-identical to the released sdist.
   RHINO3DM_REF: 56daf09ab774cc02b69a1de2e17a1c8746550778
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

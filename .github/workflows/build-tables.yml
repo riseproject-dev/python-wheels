@@ -37,7 +37,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Matches upstream's own `env.HDF5_VERSION` in wheels.yml ("H5Dchunk_iter needs
   # at least 1.14.1"). No libaec/szip: upstream's own Linux wheel build doesn't
   # enable szip either (only zlib), so this needs no szip counterpart.

@@ -49,7 +49,6 @@ env:
     "0.1.15": "185866ce763269d9c312de58b0936ae83f6d15b4",
     "0.1.15.post1": "0256eb6cab8e9f79fba26a6ab1f0a6d588280cf8",
     "0.1.16": "de48abed5328636704f0b5a9925dd0f7cace8826"}
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

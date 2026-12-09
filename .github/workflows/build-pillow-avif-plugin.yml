@@ -37,7 +37,6 @@ permissions:
 
 env:
   LIBAVIF_VERSION: 1.4.2
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

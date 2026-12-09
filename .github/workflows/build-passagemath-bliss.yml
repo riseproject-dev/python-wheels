@@ -43,7 +43,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # build/pkgs/bliss's own pin (checksums.ini): no riscv64 bliss-devel exists
   # to build against instead (EPEL ships no riscv64 repo at all).
   BLISS_COMMIT: eddc188c79ea1e1f4f865ec0e87b6a1eb955b54c

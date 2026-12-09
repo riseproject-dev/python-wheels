@@ -43,7 +43,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # gitlab.com/janezkonc/mcqd has no release tarball (build/pkgs/mcqd's own
   # checksums.ini pins a dead mit.edu/sagemath.org mirror URL); this is the
   # repository's only real commit, verified below rather than trusted blind.

@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Upstream's own Linux job installs HDF4 from EPEL (yum install hdf
   # hdf-devel), which has no riscv64 builds; built from source here instead,
   # the same way upstream's own macOS job already does.

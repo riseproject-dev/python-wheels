@@ -41,7 +41,6 @@ env:
   # (whose Cargo.toml only gains one `readme =` line). Update alongside
   # GEOHASH_VERSION.
   GEOHASH_REF: 1159f4f751d3c97406d8af016d7b4119aa03b8a3
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

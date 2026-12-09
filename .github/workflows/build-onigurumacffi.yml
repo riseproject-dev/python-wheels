@@ -44,7 +44,6 @@ permissions:
 env:
   ONIGURUMA_VERSION: 6.9.10
   ONIGURUMA_SHA256: 2a5cfc5ae259e4e97f86b68dfffc152cdaffe94e2060b770cb827238d769fc05
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

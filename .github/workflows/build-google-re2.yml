@@ -40,7 +40,6 @@ env:
   ABSEIL_VERSION: '20250512.1'
   # Upstream's Bazel build uses pybind11 2.13.6, which predates CPython 3.14 support.
   PYBIND11_VERSION: '3.1.0'
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

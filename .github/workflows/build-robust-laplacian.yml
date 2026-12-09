@@ -36,7 +36,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Pins from .gitmodules at v1.1.0 (git ls-tree v1.1.0 deps/), used to fetch
   # each vendored dependency's own licence at the exact compiled-in revision.
   PYBIND11_SHA: 45fab4087eaaff234227a10cf7845e8b07f28a98

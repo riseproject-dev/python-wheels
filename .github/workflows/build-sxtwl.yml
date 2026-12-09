@@ -40,7 +40,6 @@ permissions:
 
 env:
   SXTWL_REF: 98b731a66bfdb1b98de2209b01fc6609351e6a4d
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

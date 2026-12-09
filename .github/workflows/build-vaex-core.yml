@@ -35,8 +35,6 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Final PCRE1 release; superstrings needs libpcre + libpcrecpp (PCRE1, not PCRE2).
 
 jobs:

@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # nmslib has no v2.1.2 tag (CLAUDE.md gotcha 103): __version__ was bumped to
   # 2.1.2 in this commit in 2022 and the PyPI sdist uploaded in 2025 doesn't
   # byte-match any commit's setup.py (its macOS arch-detection code is an

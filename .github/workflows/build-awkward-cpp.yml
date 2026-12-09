@@ -42,7 +42,6 @@ env:
   # awkward-cpp 56"), verified byte-identical to the PyPI sdist. Update
   # alongside AWKWARD_CPP_VERSION.
   AWKWARD_CPP_REF: cef1a524fb52896b86ef505526f2fe4689f5e217
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

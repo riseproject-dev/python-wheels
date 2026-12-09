@@ -37,7 +37,6 @@ permissions:
 
 env:
   GEOS_VERSION: '3.6.5'
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

@@ -39,7 +39,6 @@ env:
   # "bump version" (setup.py version='2.0.11'), whose tree is byte-identical to
   # the 2.0.11 PyPI sdist. Update it alongside PYCOCOTOOLS_VERSION.
   PYCOCOTOOLS_REF: ac87f5077ad6b8864c2dc5e93d14cae62d1db05a
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

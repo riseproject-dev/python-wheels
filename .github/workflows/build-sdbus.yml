@@ -39,7 +39,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # setup.py only sets Extension(py_limited_api=...); the bdist_wheel floor
   # tag comes from us via --py-limited-api, so we pick our own (RISE's min).
   ABI3_FLOOR: cp312

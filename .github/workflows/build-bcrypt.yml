@@ -38,7 +38,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # abi3 floor: cp312 is RISE's min Python, so the one wheel loads on >=3.12.
   ABI3_FLOOR: cp312
 

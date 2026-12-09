@@ -37,8 +37,6 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # The C++ SymEngine release symengine.py's own symengine_version.txt commit
   # descends from, pinned by symengine-wheels' recipe/meta.yaml alongside a
   # sha256 for the release tarball.

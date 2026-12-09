@@ -40,7 +40,6 @@ env:
   # pyproject.toml's version to 1.4.1, byte-identical to the PyPI sdist
   # (gotcha 103). Update alongside LRU_DICT_VERSION.
   LRU_DICT_REF: 5dcddb167a66777bc641361bfa1ae02cd94a7cb5
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

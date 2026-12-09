@@ -38,7 +38,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # The C++ fplll release fpylll 0.6.4 is tested against (tests.yml clones
   # fplll's default branch, which was 5.5.0 at the time of this release).
   FPLLL_CXX_VERSION: '5.5.0'

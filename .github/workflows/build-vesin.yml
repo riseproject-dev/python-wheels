@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   GPULITE_COMMIT: 6c221167aeca7e113ea6f27e9a2e12391bdb189a  # mts-v1.3.0, pinned in lib/CMakeLists.txt
 
 jobs:

@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Upstream's own riscv64 onnxruntime (csukuangfj/onnxruntime-libs v1.14.1) is
   # cross-compiled for the T-Head XuanTie ABI (needs ld-linux-riscv64xthead-lp64d.so.1,
   # a non-standard loader our manylinux_2_39_riscv64 image doesn't have) - use our own

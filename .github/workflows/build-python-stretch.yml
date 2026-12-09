@@ -40,7 +40,6 @@ env:
   # Upstream releases without git tags; this is the 0.3.1 release commit, byte-identical
   # to the PyPI sdist (submodule included). Update alongside the version in the docs YAML.
   PYTHON_STRETCH_REF: ac1fbfc9f5d6b912e2a9248d8e0f53888846588b
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:

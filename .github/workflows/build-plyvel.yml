@@ -37,7 +37,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Versions upstream's own install-leveldb.sh/install-snappy.sh pin.
   LEVELDB_VERSION: '1.22'
   SNAPPY_VERSION: '1.1.9'

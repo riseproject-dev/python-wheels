@@ -62,7 +62,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   XERCESC_VERSION: '3.3.0'
 
 jobs:

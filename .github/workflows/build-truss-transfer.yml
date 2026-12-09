@@ -48,7 +48,6 @@ env:
   # exactly the version being built, so a stale pin fails instead of publishing old
   # source under a new version.
   TRUSS_TRANSFER_REF: 8c0fc9c13cac7eba8dc31ca3874a6981226ffadd
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

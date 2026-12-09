@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # pyffish has no git tag for its PyPI releases (version lives only in setup.py
   # on master); pin the commit that carries version="0.0.90" to match PyPI.
   PYFFISH_COMMIT: 9d2499c8cf57427279effecea9523d8168c88f91

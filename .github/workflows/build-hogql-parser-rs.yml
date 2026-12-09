@@ -39,7 +39,6 @@ env:
   # Cargo.toml/pyproject.toml to 1.3.109 (matches the PyPI sdist, and current
   # master). Update alongside HOGQL_PARSER_RS_VERSION.
   HOGQL_PARSER_RS_REF: c30d2736928729ea424b08003c9cea2006b7606b
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

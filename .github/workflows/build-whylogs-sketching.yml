@@ -43,7 +43,6 @@ env:
   # to the 3.4.1.dev3 PyPI sdist (setup.py, pyproject.toml and every source file match,
   # modulo build artifacts). Update it alongside WHYLOGS_SKETCHING_VERSION.
   WHYLOGS_SKETCHING_REF: c81f372d971bc461d5fe1c2967aa9d609af2f23a
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

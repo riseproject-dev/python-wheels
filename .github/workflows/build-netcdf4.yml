@@ -37,7 +37,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Upstream's Linux wheels are built in ghcr.io/ocefpaf/manylinux_2_28_<arch>-netcdf,
   # which has no riscv64 variant, so the same libraries are built into the
   # container instead. Versions are the ones Unidata/netcdf4-python-manylinux

@@ -37,7 +37,6 @@ permissions:
 
 env:
   PYTHONUNBUFFERED: 1
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

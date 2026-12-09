@@ -40,10 +40,8 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
   # Pinned explicitly so the gpl_sources job pulls the same image the wheel's
   # vendored libgomp came from.
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

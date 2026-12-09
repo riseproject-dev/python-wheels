@@ -44,7 +44,6 @@ env:
   # whose sources are otherwise byte-identical to this commit's tree. Update
   # alongside PYFARMHASH_VERSION and the patch under patches/pyfarmhash/.
   PYFARMHASH_REF: c83451a9df025ef6ab438e7ffe1b37684f7cfec2
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:

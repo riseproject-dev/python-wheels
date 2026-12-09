@@ -37,7 +37,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # build.py needs Language.build_library and core.pyx needs Language(path, name);
   # both were removed in tree-sitter 0.22.
   TREE_SITTER_SPEC: 'tree-sitter<0.22'

@@ -43,7 +43,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
   # build/pkgs/gc and build/pkgs/libhomfly's own pins (checksums.ini): neither
   # is in Rocky 10/EPEL riscv64 (no riscv64 EPEL repo exists at all), so both

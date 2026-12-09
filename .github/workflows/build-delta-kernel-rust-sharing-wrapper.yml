@@ -41,7 +41,6 @@ env:
   # to 0.3.3 (#989)", whose python/delta-kernel-rust-sharing-wrapper tree is
   # byte-identical to the 0.3.3 PyPI sdist. Update it alongside the version.
   DELTA_KERNEL_RUST_SHARING_WRAPPER_REF: d0712f61b728670896fdd1fec5d4ed2967073c79
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   CARGO_INCREMENTAL: 0
   CARGO_NET_RETRY: 10
   RUSTUP_MAX_RETRIES: 10

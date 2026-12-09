@@ -39,7 +39,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # alienplatform publishes no git tags (continuous, trunk-based releases via
   # release-plz); this is the commit whose root Cargo.toml carries
   # `version = "3.3.49"`, matching the PyPI release exactly. A future version

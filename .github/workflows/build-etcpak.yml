@@ -41,7 +41,6 @@ env:
   # "chore: bump version to 0.9.15", whose tree is byte-identical to the 0.9.15
   # PyPI sdist. Update it alongside ETCPAK_VERSION.
   ETCPAK_REF: e2a7464bb4f98cb1765d9756ae6cb8e5f9a24d70
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

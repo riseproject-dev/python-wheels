@@ -42,7 +42,6 @@ env:
   GN_REVISION: 487f8353f15456474437df32bb186187b0940b45
   # infra/3pp/tools/protoc version pinned by the same pigweed.json
   PROTOC_VERSION: '28.2'
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

@@ -42,7 +42,6 @@ env:
   # tree and C sources are byte-identical to the PyPI sdist. Update alongside
   # the version in docs/packages/lgpio.yaml.
   LGPIO_REF: 746f0df43774175090b93abcc860b6733eefc09b
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

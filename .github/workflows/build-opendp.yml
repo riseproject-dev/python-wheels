@@ -42,7 +42,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Hardcoded in opendp's own setup.py RustExtension(features=[...]); the
   # bindings-generation step below must use the same set so the generated
   # Python glue matches what the compiled cdylib actually exports.

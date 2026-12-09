@@ -37,7 +37,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Upstream's build job sets this; pyproject.toml's environment-pass forwards it
   # into the container, where extension-helpers turns it into an abi3 build.
   EXTENSION_HELPERS_PY_LIMITED_API: 'cp311'

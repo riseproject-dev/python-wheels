@@ -36,7 +36,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
   # Upstream bundles a prebuilt libmediainfo.so.0 downloaded from mediaarea.net
   # (scripts/download_library.py), which has no riscv64 build; these are built

@@ -36,7 +36,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # py_limited_api=0x03100000 in build_libtcod.py: the one abi3 wheel built on
   # the floor interpreter also loads on every newer non-free-threaded CPython.
   ABI3_FLOOR: cp310

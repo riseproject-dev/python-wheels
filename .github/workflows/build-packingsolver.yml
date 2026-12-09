@@ -49,7 +49,6 @@ env:
   # overwrites) is byte-identical to the 0.1.1273 PyPI sdist. Update it
   # alongside PACKINGSOLVER_VERSION.
   PACKINGSOLVER_REF: ce7b22fa9e4af4b552da1043fa57330a0939f823
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

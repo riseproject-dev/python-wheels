@@ -38,7 +38,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Upstream's own CI resolves urschrei/rdp's latest release tag dynamically
   # (find-latest-tag) and downloads its prebuilt librdp.so; there is no riscv64
   # asset, so we build it from source instead (gotcha 77), pinned to the tag

@@ -39,7 +39,6 @@ env:
   # Upstream never tagged the 2.1.0 release; e6b3449 is master's tip, proven
   # byte-identical to the PyPI 2.1.0 sdist. Move together.
   DRACOPY_REF: e6b344903e58cc0f080675c652b6ea9bd2d72462
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
 
 jobs:
   setup:

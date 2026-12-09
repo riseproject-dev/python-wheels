@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Mirrors upstream's tox testenv deps (tox.ini [testenv]).
   TEST_REQUIRES: >-
     pytest pytest-asyncio httpx fastapi flask aiohttp numpy scipy boto3

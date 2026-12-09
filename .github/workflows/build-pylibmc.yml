@@ -37,7 +37,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Rocky 10's repos carry no libmemcached-devel at all (EPEL is absent on
   # riscv64, gotcha 51, and it isn't in baseos/appstream/CRB either), unlike
   # upstream's `yum install -y libmemcached-devel` on x86_64/aarch64. Original

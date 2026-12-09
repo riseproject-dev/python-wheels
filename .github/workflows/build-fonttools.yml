@@ -35,7 +35,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # Pin below Cython 3.3.0, which enforces PEP-484 arg annotations as strict type
   # checks and breaks qu2cu; fonttools pins Cython nowhere, so a build grabs latest.
   CYTHON_SPEC: 'cython<3.3.0'
