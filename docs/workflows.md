@@ -387,6 +387,20 @@ default and limits the number of dispatches made by one invocation:
 uv run ci_scripts/queue-pending-versions.py --batch 10
 ```
 
+Repeat `--package` to focus on specific packages. Naming packages also enables dispatch,
+even without `--batch`; each selected workflow receives an empty version input and therefore
+builds every pending version. A package with nothing pending is a no-op.
+
+```sh
+uv run ci_scripts/queue-pending-versions.py --package numpy --package scipy
+```
+
+The caller is responsible for checking shared riscv64 scheduler capacity before invoking
+the helper. The helper reports each selected package's estimated riscv64 matrix size but
+does not enforce organization-wide limits itself. Because one package workflow can expand
+into more jobs than the available budget, long backfills may need to dispatch exact
+versions one at a time.
+
 A glob can select released versions as well as pending ones. On `main`, each
 match creates a new immutable release and updates its YAML entry to the newest
 release. On a non-`main` ref, publication remains a dry run.

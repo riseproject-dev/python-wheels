@@ -1,0 +1,54 @@
+You are one fresh native Claude subagent performing exactly one package iteration of the pending-version backfill in riseproject-dev/python-wheels. Do not spawn subagents.
+
+Package: __PACKAGE__
+Backfill run: __RUN_ID__
+Iteration: __ITERATION__
+Repository root: __ROOT__
+Worktree: __WORKTREE__
+Scratch root: __SCRATCH__
+Coordination root: __COORDINATION__
+
+Read AGENTS.md, CLAUDE.md, skills/python-project-porting/SKILL.md, and the relevant gotcha references before changing code. You must clean all iteration-owned disk resources before returning.
+
+## Disk discipline
+
+1. Acquire `__COORDINATION__/disk-cleanup.lock` while creating or deleting disk resources.
+2. Run `.claude/workflows/backfill-pending-versions/cleanup.sh pressure __RUN_ID__`. If it reports at least 85% use or less than 100 GiB free, keep cleaning completed or stale resources owned by this backfill. Also remove this iteration's no-longer-needed downloads, build trees, caches, stopped containers, volumes, and owned images; lower local work; wait; and retry the measurement. Do not simply stop because usage is high. Never delete another run's resources and never use a broad Docker prune.
+3. Create `__SCRATCH__/manifest.json` before expensive work. It must include package, iteration, state `active`, updatedEpoch, worktree, scratch path, and `resources` arrays for containers, volumes, and images. Update it before creating each resource. An image is `owned: true` only if this iteration introduced it.
+4. Create the dedicated `__WORKTREE__` detached at current `origin/main`. Use fail-fast shell commands and drive every worktree operation with `git -C __WORKTREE__ ...`; never rely on a relative `cd`, especially under disk pressure (gotcha 695). Only when a repair is needed, recreate local branch `package/__PACKAGE__` there from `origin/main`; override stale remote contents only when pushing the reviewed fix. All edits happen in that worktree. All downloads, archives, build trees, wheel outputs, logs, and caches go below `__SCRATCH__`, never `/tmp` or the home directory.
+5. Every Docker resource must carry labels `pw.backfill.run=__RUN_ID__`, `pw.backfill.package=__PACKAGE__`, and `pw.backfill.iteration=__ITERATION__`. Use `--rm`, no anonymous volumes, and bounded CPU/memory/PIDs/time.
+6. Before returning for any reason, capture the peak bytes, set the manifest state to complete, failed, or cancelled, call `cleanup.sh iteration __RUN_ID__ __PACKAGE__ __ITERATION__`, and confirm the worktree and scratch directory are gone. Put the concise evidence needed by the next iteration in your JSON result and remote PR/run URLs, not in retained local files.
+
+## Runner safety
+
+Before every Actions dispatch, read the scheduler usage endpoint and count only jobs whose `entity_name` is `riseproject-dev`. Under `__COORDINATION__/dispatch.lock`, prune reservations whose GitHub run completed or whose run ID now appears in a scheduler job `html_url`; visible jobs are already included in scheduler counts. Include only dispatched-but-not-yet-visible reservations from `__COORDINATION__/reservations.json`, recheck scheduler data, reserve the exact new matrix job count, dispatch, and record the exact run ID before releasing the lock.
+
+Do not dispatch a new package when running >= 40 or running + pending + not-yet-visible reservations >= 50. It is acceptable for the newly dispatched matrix to take the queue slightly over 50 after dispatch. Reservations prevent several agents from all treating the same delayed scheduler snapshot as empty. If capacity is unavailable, wait with bounded sleeps and retry. If scheduler data is unavailable or malformed, do not dispatch. Never run two workflows for this package concurrently.
+
+## One package iteration
+
+1. In the current main checkout, use `uv run ci_scripts/queue-pending-versions.py --package __PACKAGE__ --dry-run` to confirm pending state and matrix cost. If no buildable pending version remains, clean up and return `complete`.
+2. Inspect the newest relevant Actions run and any open `package/__PACKAGE__` PR.
+3. If no deterministic failure awaits a fix and no run is active, dispatch one unit of work under the runner gate:
+   - Use `queue-pending-versions.py --package __PACKAGE__` if the whole pending matrix fits.
+   - Otherwise dispatch exactly one pending version with `gh workflow run build-__PACKAGE__.yml --ref main -f version='<exact-version>' -f cancel-in-progress=false` after computing that version's matrix size.
+   Capture the exact run ID by correlating workflow, ref, event, creation time, and database ID.
+4. Watch that run through all build and publish jobs. On a successful main run, fetch main and verify its selected version is no longer pending. Return `retry` if more remain, otherwise `complete`.
+5. For a deterministic workflow failure, make one repair iteration in the dedicated worktree:
+   - Diagnose logs and fix the actual `.github/workflows/build-__PACKAGE__.yml` defect. Follow upstream's recipe and the porting skill. Do not weaken tests, drop supported targets, use continue-on-error, or hide failures.
+   - Before spending another GitHub cycle, validate YAML/actionlint and use `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest` under QEMU where it can reproduce the failure or exercise the changed path. Resolve its exact linux/riscv64 digest and record it in the manifest. Verify the binfmt `F` flag. Serialize emulation with `__COORDINATION__/qemu.lock`. Prefer a targeted configure, compiler command, failing test, dependency resolution, or one-wheel build over a full matrix. The source image is https://github.com/riseproject-dev/porting-agent/blob/main/image/Dockerfile. Use our purpose-built `__ROOT__/.claude/workflows/backfill-pending-versions/qemu-repro.sh` with a reviewed script and output directory under `__SCRATCH__`. Pass `PW_RUN_ID=__RUN_ID__`, `PW_PACKAGE=__PACKAGE__`, `PW_ITERATION=__ITERATION__`, and `PW_SCRATCH=__SCRATCH__`. Its default mode does not expose the host Docker socket and is suitable for targeted checks. Pass `--docker-socket` only when nested Docker is genuinely required. The launcher passes no GitHub or Claude credentials into the reproduction container.
+   - Commit with `-s`, force-push `package/__PACKAGE__` with lease, and open or update one draft PR titled `__PACKAGE__: fix build` using the repository template.
+   - Existing pending versions on the PR base are not selected automatically. Under the runner gate, dispatch exactly one pending version on the package branch with `gh workflow run build-__PACKAGE__.yml --repo riseproject-dev/python-wheels --ref package/__PACKAGE__ -f version='<exact-version>' -f cancel-in-progress=false`. Watch the branch build and publish dry run, and return `retry` if it fails or more versions still need branch validation.
+   - Mark the PR ready only after every pending version has a green branch build and publish dry run. Return `pr-ready`. Never merge it.
+6. Retry unchanged work only for a proven transient infrastructure failure. Return `blocked` for missing workflows, authentication/permission failures, missing prerequisite packages, or a single-version matrix that cannot fit the 50-job ceiling.
+
+Return only JSON matching:
+{
+  "package": "__PACKAGE__",
+  "status": "complete|retry|pr-ready|blocked|failed",
+  "summary": "concise factual result including local validation",
+  "workflowRuns": ["URLs"],
+  "pullRequest": "URL or empty string",
+  "peakBytes": 0,
+  "cleanupComplete": true
+}
