@@ -37,9 +37,6 @@ permissions:
 
 env:
   MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
-  # wreq-python gitignores Cargo.lock and requires `wreq = "6.0.0-rc"`, so a fresh
-  # resolve floats to the newest rc; pin the one the 0.12.1 release sdist locks.
-  WREQ_CRATE_VERSION: '6.0.0-rc.29'
 
 jobs:
   setup:
@@ -97,7 +94,7 @@ jobs:
       # resolves crates.io's http2 instead, which is missing that method. Add
       # the same patch to wreq-python's own Cargo.toml before locking.
       cibw-before-build-linux: >
-        ${{ matrix.version == '0.12.1' && format('cargo generate-lockfile && cargo update -p wreq --precise {0}', env.WREQ_CRATE_VERSION) ||
+        ${{ matrix.version == '0.12.1' && 'cargo generate-lockfile && cargo update -p wreq --precise 6.0.0-rc.29' ||
         matrix.version == '0.13.0' && 'sed -i ''/^\[patch.crates-io\]/a http2 = { git = "https://github.com/0x676e67/http2", rev = "c932fc91f3139f5613a579b7b11df2860d66745c" }'' Cargo.toml && cargo generate-lockfile' ||
         'cargo generate-lockfile' }}
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" MATURIN_PEP517_ARGS=\"--features jemalloc\" CARGO_BUILD_JOBS=2"
