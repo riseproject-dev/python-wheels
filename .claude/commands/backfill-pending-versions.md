@@ -10,7 +10,7 @@ RISE's distribution floor is CPython 3.11. The generated matrix from
 publish a package workflow that targets an older Python version or an ABI3 tag
 below `cp311-abi3`.
 
-1. Read `AGENTS.md`, `CLAUDE.md`, `skills/python-project-porting/SKILL.md`, `.claude/workflows/backfill-pending-versions/worker-prompt.md`, and `.claude/workflows/backfill-pending-versions.js`.
+1. Read `AGENTS.md`, `skills/python-project-porting/SKILL.md`, `.claude/workflows/backfill-pending-versions/worker-prompt.md`, and `.claude/workflows/backfill-pending-versions.js`.
 2. From the repository root, verify `gh auth status`, Docker, QEMU binfmt with the `F` flag, the scheduler usage endpoint, and the cleanup script. Do not discard unrelated working-tree changes.
 3. Build the package list:
    - If `$ARGUMENTS` names packages, validate each with `uv run ci_scripts/queue-pending-versions.py --package <slug> --dry-run`. A package with no pending versions is already complete.

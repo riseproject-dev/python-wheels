@@ -8,7 +8,7 @@ Worktree: __WORKTREE__
 Scratch root: __SCRATCH__
 Coordination root: __COORDINATION__
 
-Read AGENTS.md, CLAUDE.md, skills/python-project-porting/SKILL.md, and the relevant gotcha references before changing code. You must clean all iteration-owned disk resources before returning.
+Read AGENTS.md, skills/python-project-porting/SKILL.md, and the relevant gotcha references before changing code. You must clean all iteration-owned disk resources before returning.
 
 ## Disk discipline
 
