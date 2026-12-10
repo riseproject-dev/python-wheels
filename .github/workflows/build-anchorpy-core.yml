@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-anchorpy-core.yml'
       - 'docs/packages/anchorpy-core.yaml'
+      - 'patches/anchorpy-core/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-anchorpy-core.yml'
       - 'docs/packages/anchorpy-core.yaml'
+      - 'patches/anchorpy-core/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -55,12 +57,15 @@ jobs:
           # pyo3's abi3-py37 feature is on unconditionally (Cargo.toml), so one
           # abi3 wheel serves every interpreter in our matrix; there is no
           # free-threaded (cp314t) leg -- pyo3 0.17.2 predates PEP 703 entirely.
-          - tag: cp37-abi3
-            # Built on cp312 -- the oldest interpreter in our matrix -- and
+          # pyo3 0.17 has no abi3-py311 feature, so
+          # patches/anchorpy-core/0.2.0 selects the bare abi3 feature, which
+          # makes maturin tag the wheel with the build interpreter (cp311).
+          - tag: cp311-abi3
+            # Built on cp311 -- the oldest interpreter in our matrix -- and
             # re-tested on the newer ones via find_compatible_wheel.
             build: >-
-              cp312-manylinux_riscv64 cp313-manylinux_riscv64
-              cp314-manylinux_riscv64
+              cp311-manylinux_riscv64 cp312-manylinux_riscv64
+              cp313-manylinux_riscv64 cp314-manylinux_riscv64
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -68,9 +73,20 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "kevinheavey/anchorpy-core"
       ref: "${{ matrix.version }}"
+      patches: true
+      patches-required: false
       artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
       # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
       cibw-build: "${{ matrix.build }}"
+      # Assert the emitted tag: the single wheel must be cp311-abi3 before
+      # anything is published.
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-cp311-abi3-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
       # anchorpy-core ships no [tool.cibuildwheel]; install the Rust
       # toolchain its maturin backend needs.
       cibw-before-all-linux: >
