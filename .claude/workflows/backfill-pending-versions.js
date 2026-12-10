@@ -22,7 +22,6 @@ for (const pkg of allPackages) {
 }
 
 const MAX_PACKAGES = 8
-const MAX_ROUNDS = 5
 const MAX_AGENTS_AT_ONCE = 4
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
@@ -85,7 +84,7 @@ __COORDINATION__=${coordination}
 You are a fresh native Claude subagent for only this iteration. Do not spawn subagents. Disk cleanup and cleanupComplete=true are mandatory even on failure.`
 }
 
-for (let round = 1; round <= MAX_ROUNDS && active.length; round++) {
+for (let round = 1; active.length; round++) {
   log(`Round ${round}: ${active.length} package iteration(s), dynamically capped at ${MAX_AGENTS_AT_ONCE} native agents`)
   const retry = []
   let waiting = [...active]

@@ -29,7 +29,7 @@ Workflow({
 })
 ```
 
-The workflow processes at most 8 packages per invocation. Before every package-agent wave, a fresh native load-gate agent reads scheduler usage and outstanding reservations, then selects concurrency from 1 to 4. Every retry is a new `agent()` call. The workflow returns `remaining` to stay below the Workflow agent-call cap.
+The workflow processes at most 8 packages per invocation. Before every package-agent wave, a fresh native load-gate agent reads scheduler usage and outstanding reservations, then selects concurrency from 1 to 4. Every retry is a new `agent()` call. The workflow keeps retrying a package until it reaches a terminal state; it returns `remaining` only for packages beyond the per-invocation batch.
 
 6. After each invocation:
    - append terminal results to the compact controller result file;
