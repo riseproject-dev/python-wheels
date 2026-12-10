@@ -1,0 +1,33 @@
+From c63a84ae7981bbb64c2dd726b257021a49486497 Mon Sep 17 00:00:00 2001
+From: Mark Ryan <markdryan@rivosinc.com>
+Date: Wed, 23 Jul 2025 16:50:28 +0000
+Subject: [PATCH] disable lto when building libavif
+
+This is due to a gcc bug
+
+https://gcc.gnu.org/bugzilla/show_bug.cgi?id=110812
+
+Upstream-Status: Inappropriate [It's a GCC bug]
+
+Signed-off-by: Mark Ryan <markdryan@rivosinc.com>
+
+Refresh the patch to apply on 12.1.1.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ .github/workflows/wheels-dependencies.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.github/workflows/wheels-dependencies.sh b/.github/workflows/wheels-dependencies.sh
+index e1586b7..6863282 100755
+--- a/.github/workflows/wheels-dependencies.sh
++++ b/.github/workflows/wheels-dependencies.sh
+@@ -184,7 +184,7 @@ function build_libavif {
+ 
+     local build_type=MinSizeRel
+     local build_shared=ON
+-    local lto=ON
++    local lto=OFF
+ 
+     local libavif_cmake_flags
+ 
