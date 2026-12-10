@@ -78,6 +78,7 @@ jobs:
       cibw-test-command: "python3 -c \"import mp3; assert mp3.__file__.endswith('.so'), mp3.__file__\" && PYTHONPATH={project}/tests pytest {project}/tests"
 
   verify_wheels:
+    name: Test pymp3 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

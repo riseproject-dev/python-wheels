@@ -94,6 +94,7 @@ jobs:
         print('x11 backend failed gracefully as expected:', exc)
         "
   verify_wheels:
+    name: Test glcontext ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

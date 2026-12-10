@@ -75,6 +75,7 @@ jobs:
       cibw-test-command: "pytest cylp/tests -k \"not (TestCyClpSimplex and (Dantzig or LIFO or MostFrequent or test_PE)) and not TestQP and not (TestMIP and (NodeCompare or SetInt_CopyIn or isInt or (multiDim and not Cbc_solve))) and not scale_scale and not scale_unscale\""
 
   verify_wheels:
+    name: Test cylp ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

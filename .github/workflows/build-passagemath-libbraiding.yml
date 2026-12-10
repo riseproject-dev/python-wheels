@@ -52,6 +52,7 @@ jobs:
       python-exclude: 'cp39 cp311'
 
   python_sdist:
+    name: Build passagemath-libbraiding ${{ matrix.version }} sdist
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

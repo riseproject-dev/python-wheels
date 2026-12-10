@@ -96,6 +96,7 @@ jobs:
       cibw-test-command: "python -c \"import pillow_jxl; from pillow_jxl import JpegXLImagePlugin\" && python -m pytest test/test_plugin.py -v"
 
   verify_wheels:
+    name: Test pillow-jxl-plugin ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

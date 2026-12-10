@@ -93,6 +93,7 @@ jobs:
       cibw-test-command: "python -c \"import importlib.metadata as m; f = sorted(p.name for p in m.files('srsly') if '.dist-info/licenses/' in str(p)); assert f == ['LICENSE', 'LICENSE.ruamel_yaml'], f\" && python -m pytest --pyargs srsly -Werror --ignore=\"$(python -c 'import srsly, os; print(os.path.join(os.path.dirname(srsly.__file__), \"tests\", \"cloudpickle\"))')\""
 
   verify_wheels:
+    name: Test srsly ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

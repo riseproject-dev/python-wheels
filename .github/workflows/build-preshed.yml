@@ -72,6 +72,7 @@ jobs:
       cibw-test-command: "python -c \"from preshed.maps import PreshMap; m = PreshMap(); k = (1 << 63) + 12345; m[k] = 7; assert list(m) == [k], list(m); del m[k]\" && python -m pytest --pyargs preshed -Werror"
 
   verify_wheels:
+    name: Test preshed ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -46,6 +46,7 @@ jobs:
       version: ${{ inputs.version }}
 
   python_sdist:
+    name: Build py-sr25519-bindings ${{ matrix.version }} sdist
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

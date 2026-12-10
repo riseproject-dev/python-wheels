@@ -84,6 +84,7 @@ jobs:
       cibw-before-test: "${{ matrix.python == 'cp314t' && 'python -m pip install --only-binary :all: psutil' || 'python {project}/ci/pip_install_deps.py' }}"
 
   verify_wheels:
+    name: Test questdb ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

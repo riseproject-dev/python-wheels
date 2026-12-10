@@ -86,6 +86,7 @@ jobs:
       cibw-test-command: "python -c \"from sparsediffpy import _sparsediffengine as e; assert e.make_variable(2, 1, 0, 1)\""
 
   verify_wheels:
+    name: Test sparsediffpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

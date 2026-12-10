@@ -64,6 +64,7 @@ jobs:
       cibw-test-command: "python -u {project}/run-tests.py"
 
   verify_wheels:
+    name: Test crc32c ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

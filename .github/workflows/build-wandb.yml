@@ -89,6 +89,7 @@ jobs:
       cibw-test-command: "WANDB_MODE=offline python -c \"import wandb; run = wandb.init(); run.finish()\""
 
   verify_wheels:
+    name: Test wandb ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

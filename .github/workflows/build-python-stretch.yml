@@ -106,6 +106,7 @@ jobs:
       cibw-test-command: "${{ matrix.test_command }}"
 
   verify_wheels:
+    name: Test python-stretch ${{ matrix.version }} cp312-abi3-${{ matrix.libc }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

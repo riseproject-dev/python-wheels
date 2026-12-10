@@ -168,6 +168,7 @@ jobs:
       cibw-test-command: "python -c \"import pulsar, logging; c = pulsar.Client('pulsar://localhost:6650', logger=logging.getLogger('t')); c.close()\" && python -c \"import pulsar, pytest; c = pulsar.Client('pulsar://127.0.0.1:1', connection_timeout_ms=2000, operation_timeout_seconds=2); pytest.raises(pulsar.PulsarException, c.create_producer, 'topic')\" && pytest -v tests/schema_test.py::ProtobufNativeSchemaTest"
 
   verify_wheels:
+    name: Test pulsar-client ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

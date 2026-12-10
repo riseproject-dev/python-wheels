@@ -76,6 +76,7 @@ jobs:
       cibw-build: "cp312-manylinux_riscv64"
       # numpy (build and test), scipy and swig have no riscv64 wheels on PyPI.
   verify_wheels:
+    name: Test faiss-cpu ${{ matrix.version }} cp310-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

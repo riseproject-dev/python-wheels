@@ -136,7 +136,7 @@ jobs:
           compression-level: 0
 
   test_wheel:
-    name: Test PyInstaller ${{ matrix.version }} on ${{ matrix.python-version }}
+    name: Test PyInstaller ${{ matrix.version }} on Python ${{ matrix.python-version }}
     needs: [setup, build_wheel]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

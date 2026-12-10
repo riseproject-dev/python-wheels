@@ -132,6 +132,7 @@ jobs:
       cibw-test-command: "python -m pytest --pyargs thinc -Werror"
 
   verify_wheels:
+    name: Test thinc ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

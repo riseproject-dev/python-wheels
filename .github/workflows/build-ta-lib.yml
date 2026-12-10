@@ -110,6 +110,7 @@ jobs:
       cibw-test-command: "cd .. && pytest -k \"not RSI and not threading\" --ignore={project}/tests/test_polars.py {project}/tests"
 
   verify_wheels:
+    name: Test ta-lib ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

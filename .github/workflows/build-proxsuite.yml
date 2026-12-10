@@ -82,6 +82,7 @@ jobs:
       cibw-test-command: "cd {project}/test/src && for t in dense_qp_solve dense_qp_wrapper sparse_qp_solve sparse_qp_wrapper parallel_qp_solve serialization cvxpy; do echo \"$t.py\" && python \"$t.py\" || exit 1; done"
 
   verify_wheels:
+    name: Test proxsuite ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -99,6 +99,7 @@ jobs:
       cibw-test-command: "python {project}/test/test.py"
 
   verify_wheels:
+    name: Test hdf5plugin ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

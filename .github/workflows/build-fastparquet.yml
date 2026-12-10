@@ -97,6 +97,7 @@ jobs:
       cibw-test-command: "mv fastparquet fastparquet-src && python -m pytest fastparquet-src/test"
 
   verify_wheels:
+    name: Test fastparquet ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

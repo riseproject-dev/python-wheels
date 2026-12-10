@@ -142,6 +142,7 @@ jobs:
       cibw-test-command: "pytest wntr/tests/ --ignore=\"$PWD/wntr/tests/test_demos.py\" --ignore=\"$PWD/wntr/tests/test_examples.py\" ${{ (matrix.python == 'cp310' || matrix.python == 'cp311') && '--deselect wntr/tests/test_graphics.py::TestGraphics::test_plot_valve_layer_gpd --deselect wntr/tests/test_graphics.py::TestGraphics::test_plot_valve_layer_with_attribute --deselect wntr/tests/test_graphics.py::TestGraphics::test_plot_interactive_network1' || '' }}"
 
   verify_wheels:
+    name: Test wntr ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

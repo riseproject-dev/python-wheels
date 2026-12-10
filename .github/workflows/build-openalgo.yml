@@ -74,6 +74,7 @@ jobs:
         run: cargo test --release -p oa_core --manifest-path rust/Cargo.toml
 
   build_wheel:
+    name: Build openalgo ${{ matrix.version }} cp312-abi3-manylinux_riscv64
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:
@@ -94,7 +95,7 @@ jobs:
   test_wheel:
     needs: [setup, build_wheel]
     if: needs.setup.outputs.versions != '[]'
-    name: Test openalgo ${{ matrix.version }} on ${{ matrix.python }} ${{ matrix.platform }}
+    name: Test openalgo ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 60
     strategy:

@@ -69,6 +69,7 @@ jobs:
       cibw-test-command: "cd {project} && python tests/setup.py clean --all && python tests/setup.py build_ext --force --inplace && PYTHONPATH={project}/tests PYTHONUNBUFFERED=yes PYTHONHUNTERCONFIG= pytest -vv --ignore=src"
 
   verify_wheels:
+    name: Test hunter ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

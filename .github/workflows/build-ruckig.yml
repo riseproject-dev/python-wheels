@@ -67,6 +67,7 @@ jobs:
       cibw-test-command: "python {project}/examples/01_position.py && python {project}/examples/02_position_offline.py && python {project}/examples/05_velocity.py && python {project}/examples/06_stop.py && python {project}/examples/07_minimum_duration.py"
 
   verify_wheels:
+    name: Test ruckig ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

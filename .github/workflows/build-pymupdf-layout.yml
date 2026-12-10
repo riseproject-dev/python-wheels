@@ -76,6 +76,7 @@ jobs:
       cibw-test-command: "python -c \"import pymupdf.features, pymupdf.tgif\" && pytest {package}/tests"
 
   verify_wheels:
+    name: Test pymupdf-layout ${{ matrix.version }} cp312-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -65,6 +65,7 @@ jobs:
       # numpy is a build and runtime requirement that only our registry ships for riscv64.
       cibw-environment-linux: "PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYVISTA_VALIDATION=${{ matrix.version }}"
   verify_wheels:
+    name: Test pyvista-validation ${{ matrix.version }} cp310-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

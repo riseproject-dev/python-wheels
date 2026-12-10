@@ -130,6 +130,7 @@ jobs:
       cibw-test-command: "python -c \"import tosa_reference_model, tosa_serializer; print(tosa_reference_model.__file__); print(tosa_serializer.__file__)\""
 
   verify_wheels:
+    name: Test tosa-tools ${{ matrix.version }} manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

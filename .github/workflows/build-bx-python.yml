@@ -79,6 +79,7 @@ jobs:
       # only-binary is scoped to numpy alone (gotcha 12).
       cibw-environment-linux: "PIP_ONLY_BINARY=numpy"
   verify_wheels:
+    name: Test bx-python ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

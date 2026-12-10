@@ -48,6 +48,7 @@ jobs:
       version: ${{ inputs.version }}
 
   python_sdist:
+    name: Build pymavlink ${{ matrix.version }} sdist
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

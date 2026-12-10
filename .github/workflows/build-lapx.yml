@@ -74,6 +74,7 @@ jobs:
       cibw-test-command: "python -c \"import lap._lapjv as m; assert m.__file__.endswith('.so'), m.__file__\" && cd {package}/tests && pytest -v"
 
   verify_wheels:
+    name: Test lapx ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -85,6 +85,7 @@ jobs:
       cibw-test-command: "python -c \"import dbt_extractor; src = '''{{ config(materialized='table', tags=['a','b']) }} select * from {{ ref('other_model') }} join {{ source('my_src','my_tbl') }}'''; r = dbt_extractor.py_extract_from_source(src); assert r['refs'] == [{'name': 'other_model'}], r; assert r['sources'] == {('my_src','my_tbl')}, r; assert r['configs'] == [('materialized','table'), ('tags',['a','b'])], r; print('dbt_extractor OK:', r)\""
 
   verify_wheels:
+    name: Test dbt-extractor ${{ matrix.version }} cp39-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

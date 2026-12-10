@@ -48,7 +48,7 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build wheels on ${{ matrix.os }}
+    name: Build tornado ${{ matrix.version }} riscv64
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

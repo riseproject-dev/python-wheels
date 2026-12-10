@@ -67,6 +67,7 @@ jobs:
       cibw-test-command: "python -c \"import pyopencl, pyopencl._cl; assert pyopencl.VERSION_TEXT == '${{ matrix.version }}', pyopencl.VERSION_TEXT\""
 
   verify_wheels:
+    name: Test pyopencl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

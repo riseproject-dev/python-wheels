@@ -80,6 +80,7 @@ jobs:
       cibw-test-command: "python -c \"import allel.opt.model, allel.opt.stats, allel.opt.io_vcf_read\""
 
   verify_wheels:
+    name: Test scikit-allel ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

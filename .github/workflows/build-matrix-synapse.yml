@@ -75,6 +75,7 @@ jobs:
       cibw-test-command: "python -c 'from synapse.synapse_rust import sum_as_string; print(sum_as_string(1, 2))' && python -m twisted.trial -j2 tests.test_rust tests.synapse_rust tests.push tests.events tests.api tests.storage.test_event_federation tests.storage.test_redaction tests.handlers.test_deactivate_account tests.rest.client.test_rendezvous tests.rest.client.test_msc4388_rendezvous"
 
   verify_wheels:
+    name: Test matrix-synapse ${{ matrix.version }} cp310-abi3-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

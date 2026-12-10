@@ -111,6 +111,7 @@ jobs:
       cibw-test-command: "python -c \"import riskfolio; print(riskfolio.__version__)\" && python -m pytest tests -v -k \"not test_classic_minrisk_optimization and not test_classic_sharpe_optimization and not test_classic_riskparity_optimization and not test_worst_case_optimization and not test_hc_hrp_optimization and not test_hc_herc_optimization and not test_hc_nco_optimization\""
 
   verify_wheels:
+    name: Test riskfolio-lib ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

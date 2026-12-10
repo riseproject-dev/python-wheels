@@ -108,6 +108,7 @@ jobs:
       cibw-test-command: "python -c \"import delta_kernel_rust_sharing_wrapper as m, tempfile; assert m.delta_kernel_rust_sharing_wrapper.__file__.endswith('.so'), m.delta_kernel_rust_sharing_wrapper.__file__; d = tempfile.mkdtemp(); location = f'file://{d}/'; table = m.Table(location); engine = m.PythonInterface(location); assert table is not None and engine is not None; print('delta_kernel_rust_sharing_wrapper OK')\""
 
   verify_wheels:
+    name: Test delta-kernel-rust-sharing-wrapper ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

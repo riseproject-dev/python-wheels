@@ -77,6 +77,7 @@ jobs:
       cibw-test-command: "python -c \"import io; import numpy as np; from PIL import Image; import libjpeg, _libjpeg; assert _libjpeg.__file__.endswith('.so'), _libjpeg.__file__; src = np.arange(64 * 64, dtype=np.uint8).reshape(64, 64); buf = io.BytesIO(); Image.fromarray(src).save(buf, format='JPEG', quality=100); out = libjpeg.decode(buf.getvalue()); assert out.shape == (64, 64), out.shape; assert out.dtype == np.uint8, out.dtype \""
 
   verify_wheels:
+    name: Test pylibjpeg-libjpeg ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

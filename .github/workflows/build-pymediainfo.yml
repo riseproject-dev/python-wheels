@@ -131,6 +131,7 @@ jobs:
       cibw-test-command: "python -m pytest {project}/tests -k \"not test_parse_url\""
 
   verify_wheels:
+    name: Test pymediainfo ${{ matrix.version }} py3-none-${{ matrix.libc }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

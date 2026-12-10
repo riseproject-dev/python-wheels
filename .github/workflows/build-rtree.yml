@@ -82,6 +82,7 @@ jobs:
       cibw-test-command: "python -m pytest -Werror -v tests"
 
   verify_wheels:
+    name: Test rtree ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

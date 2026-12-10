@@ -108,6 +108,7 @@ jobs:
       cibw-test-command: "python {project}/tests/test_cases.py"
 
   verify_wheels:
+    name: Test pycocotools ${{ matrix.version }} ${{ matrix.wheel == 'abi3' && 'cp312-abi3' || 'cp314t' }}-manylinux_riscv64
     needs: [setup, build_abi3, build_freethreaded]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

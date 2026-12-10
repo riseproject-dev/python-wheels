@@ -80,6 +80,7 @@ jobs:
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
 
   verify_wheels:
+    name: Test ncompress ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

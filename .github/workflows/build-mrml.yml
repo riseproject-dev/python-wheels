@@ -82,6 +82,7 @@ jobs:
       cibw-test-command: "cd packages/mrml-python && python -m pytest tests --deselect tests/test_loader.py::test_http_loader_success --deselect tests/test_loader.py::test_http_loader_success_allow_everything --deselect tests/test_thread_safety.py::test_concurrent_http_loader"
 
   verify_wheels:
+    name: Test mrml ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

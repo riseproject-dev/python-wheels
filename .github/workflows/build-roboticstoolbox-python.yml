@@ -124,6 +124,7 @@ jobs:
       cibw-test-command: "python -c \"from roboticstoolbox.ets.fknm import _C_AVAILABLE as a; from roboticstoolbox.robot.frne import _C_AVAILABLE as b; assert a and b\" && python -m pytest tests --ignore=tests/test_blocks.py -m \"not slow\" --timeout=300 --timeout_method=thread --deselect \"tests/test_analytic_ik.py::TestAnalyticIK::test_general\" --deselect \"tests/test_analytic_ik.py::TestAnalyticIK::test_generate\" --deselect \"tests/test_analytic_ik.py::TestAnalyticIK::test_generated_c_is_for_embedded_use\" --deselect \"tests/test_analytic_ik.py::TestAnalyticIK::test_generated_python_agrees\" --deselect \"tests/test_analytic_ik.py::TestAnalyticIK::test_methods\" --deselect \"tests/test_dynamics_defaults.py::test_fdyn_without_optional_arguments\" -v"
 
   verify_wheels:
+    name: Test roboticstoolbox-python ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -56,7 +56,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build mlx-cpu ${{ matrix.version }}-manylinux_riscv64
+    name: Build mlx-cpu ${{ matrix.version }} manylinux_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 360
     env:

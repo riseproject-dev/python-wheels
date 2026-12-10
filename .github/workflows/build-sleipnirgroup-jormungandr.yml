@@ -111,6 +111,7 @@ jobs:
       cibw-test-command: "pytest -k \"not (test_max_iterations_exceeded or test_timeout or test_problem_spy)\""
 
   verify_wheels:
+    name: Test sleipnirgroup-jormungandr ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

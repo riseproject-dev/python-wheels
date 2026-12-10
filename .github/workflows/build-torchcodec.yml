@@ -159,6 +159,7 @@ jobs:
       cibw-test-command: "FAIL_WITHOUT_JPEG=1 FAIL_WITHOUT_PNG=1 FAIL_WITHOUT_WEBP=1 pytest --ignore=test/test_transform_ops.py --ignore=test/smoke_test.py --ignore=test/test_logging.py -k \"not test_get_frame_at_av1 and not ((test_audio_against_cli or test_multiple_audio_formats or test_audio_to_file_vs_to_file_like) and mp3) and not (test_add_video_and_encode_frames or test_add_audio_and_video_and_encode or test_multiple_video_streams_and_audio or test_video_round_trip or test_video_to_file_vs_to_file_like or test_video_contiguity or test_video_against_ffmpeg_cli or test_fragmented_mp4 or test_codec_parameter_utilized or test_codec_spec_vs_impl_equivalence or test_extra_options_errors or test_extra_options_utilized or test_crf_out_of_range_errors or test_invalid_preset_errors or test_to_file_like_real_file_video or (test_to_file_like_custom_file_object and not audio) or test_add_audio_unsupported_num_channels_errors or test_add_audio_invalid_out_sample_rate_errors or test_seek_on_non_seekable_source_raises or test_color_tags_describe_the_samples)\" test"
 
   verify_wheels:
+    name: Test torchcodec ${{ matrix.version }} cp${{ matrix.python-version }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

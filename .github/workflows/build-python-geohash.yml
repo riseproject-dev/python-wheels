@@ -77,6 +77,7 @@ jobs:
       cibw-test-command: "python -c \"import geohash; assert geohash._geohash.__file__.endswith('.so'), geohash._geohash.__file__\" && pytest tests"
 
   verify_wheels:
+    name: Test python-geohash ${{ matrix.version }} cp312-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

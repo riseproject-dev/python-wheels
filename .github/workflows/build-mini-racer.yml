@@ -108,7 +108,7 @@ jobs:
           if-no-files-found: error
 
   build_wheel:
-    name: Build and test mini-racer ${{ matrix.version }} wheel for riscv64
+    name: Build mini-racer ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_dll]
     if: needs.setup.outputs.versions != '[]'
     strategy:

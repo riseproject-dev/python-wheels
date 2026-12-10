@@ -87,6 +87,7 @@ jobs:
       cibw-environment-linux: "SKBUILD_CMAKE_ARGS='-DBUILD_GEMMI_PROGRAM=OFF;-DINSTALL_DEV_FILES=OFF;-DBUILD_SHARED_LIBS=OFF;-DFETCH_ZLIB_NG=ON;-DWITH_RVV=OFF' PIP_CONSTRAINT=/nanobind-constraint.txt PIP_BUILD_CONSTRAINT=/nanobind-constraint.txt"
 
   verify_wheels:
+    name: Test gemmi ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -111,6 +111,7 @@ jobs:
       cibw-test-command: "python -m pytest rust/ch-core-py/tests -n 4"
 
   verify_wheels:
+    name: Test clickhouse-connect-core ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

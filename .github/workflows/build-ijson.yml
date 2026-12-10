@@ -64,6 +64,7 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # cffi (a test requirement below 3.13) has no riscv64 wheel on PyPI.
   verify_wheels:
+    name: Test ijson ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

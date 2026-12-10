@@ -69,6 +69,7 @@ jobs:
       cibw-test-command: "python -c \"import dukpy._dukpy as e; assert e.__file__.endswith('.so'), e.__file__\" && pytest -v --cov=dukpy --cov-report=term-missing tests"
 
   verify_wheels:
+    name: Test dukpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

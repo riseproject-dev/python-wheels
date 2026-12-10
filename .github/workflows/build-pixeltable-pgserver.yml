@@ -100,6 +100,7 @@ jobs:
       cibw-before-build: "pip install \"setuptools>=77.0.3\" \"wheel==0.44.0\" cffi; for p in readline ncurses-libs; do srpm=$(rpm -q --qf '%{SOURCERPM}' $p); f=$(rpm -qa --qf '%{SOURCERPM} %{NAME}\\n' | awk -v s=$srpm '$1==s{print $2}' | xargs rpm -q --licensefiles | grep -m1 -E '/(COPYING|LICENSE)[^/]*$'); cp -v \"$f\" {project}/LICENSE.${p%-libs}; done"
 
   verify_wheels:
+    name: Test pixeltable-pgserver ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -76,6 +76,7 @@ jobs:
       cibw-test-command: "python -c \"import importlib; [importlib.import_module(m) for m in ('prody.dynamics.rtbtools', 'prody.dynamics.smtools', 'prody.kdtree._CKDTree', 'prody.proteins.ccealign', 'prody.sequence.msaio', 'prody.sequence.msatools', 'prody.sequence.seqtools')]\""
 
   verify_wheels:
+    name: Test prody ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

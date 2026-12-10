@@ -71,6 +71,7 @@ jobs:
       cibw-test-command: "python -c \"import clingo, os, shutil; d = os.path.dirname(clingo.__file__); shutil.copytree('libpyclingo/clingo/tests', os.path.join(d, 'tests'))\" && python -m unittest discover -s \"$(python -c 'import clingo, os; print(os.path.dirname(clingo.__file__))')/tests\" -t \"$(python -c 'import clingo, os; print(os.path.dirname(os.path.dirname(clingo.__file__)))')\" -v"
 
   verify_wheels:
+    name: Test clingo ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

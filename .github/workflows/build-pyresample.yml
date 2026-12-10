@@ -76,6 +76,7 @@ jobs:
       cibw-test-command: "python -c \"import pyresample; assert 'unknown' not in pyresample.__version__, 'incorrect version found'; from pyresample.ewa import _ll2cr, _fornav\" ${{ matrix.python != 'cp314t' && '&& python -c \"from pyresample.gradient import _gradient_search\" && python -m pytest -v --pyargs pyresample.test' || '' }}"
 
   verify_wheels:
+    name: Test pyresample ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

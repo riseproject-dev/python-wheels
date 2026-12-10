@@ -102,6 +102,7 @@ jobs:
       cibw-test-command: "python -c \"import icu; print('linked ICU', icu.ICU_VERSION)\" && python -m pytest pyicu/test --deselect pyicu/test/test_DateTimeParserGenerator.py::TestDateTimePatternGenerator::testAddPattern --deselect pyicu/test/test_DateTimeParserGenerator.py::TestDateTimePatternGenerator::testGetBestPattern --deselect pyicu/test/test_DateTimeParserGenerator.py::TestDateTimePatternGenerator::testReplaceFieldType --deselect pyicu/test/test_TimeZone.py::TestTimeZone::testTransition"
 
   verify_wheels:
+    name: Test pyicu-binary ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

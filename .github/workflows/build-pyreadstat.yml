@@ -77,6 +77,7 @@ jobs:
       cibw-test-command: "python tests/test_basic.py && python tests/test_http_integration.py && python tests/test_runtime_types.py -k test_read_default_returns_pandas -k test_read_output_pandas -k test_read_output_dict -k test_write_returns_none -k test_metadata_field_types -k test_set_value_labels_pandas -k test_set_catalog_to_sas_pandas && python -m pytest tests/test_typing.yml --mypy-ini-file=tests/test_mypy_setup.ini -k \"not polars and not worker_types\""
 
   verify_wheels:
+    name: Test pyreadstat ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

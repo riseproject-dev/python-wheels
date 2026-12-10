@@ -69,6 +69,7 @@ jobs:
       cibw-test-command: "python -m pytest -v tests/test_errors.py tests/test_buffered_reader.py tests/test_varint.py tests/test_util.py tests/columns/test_dynamic_shared_value.py tests/columns/test_unknown.py"
 
   verify_wheels:
+    name: Test clickhouse-driver ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

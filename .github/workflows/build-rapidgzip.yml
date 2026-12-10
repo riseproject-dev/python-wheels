@@ -82,6 +82,7 @@ jobs:
       cibw-test-command: "rapidgzip --version && python3 -X dev -u -m pytest {project}/src/tests/testGIL.py"
 
   verify_wheels:
+    name: Test rapidgzip ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -68,6 +68,7 @@ jobs:
       cibw-test-command: "python -c \"import slhdsa.lowlevel.wots as m; assert m.__file__.endswith('.so'), m.__file__\" && pytest tests"
 
   verify_wheels:
+    name: Test slh-dsa ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

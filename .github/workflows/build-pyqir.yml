@@ -109,6 +109,7 @@ jobs:
       cibw-test-command: "python -c \"import pyqir._native as m, importlib.metadata as md; assert m.__file__.endswith('.so'), m.__file__; assert any(str(p).endswith('licenses/LICENSE') for p in md.files('pyqir'))\" && cd pyqir && pytest -v tests"
 
   verify_wheels:
+    name: Test pyqir ${{ matrix.version }} cp39-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

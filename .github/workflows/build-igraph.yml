@@ -110,6 +110,7 @@ jobs:
       cibw-test-command: "cd {project} && pip install --prefer-binary \".[${{ matrix.libc == 'musllinux' && 'test-musl' || 'test' }}]\" && python -m pytest -v tests --deselect tests/drawing/matplotlib/test_graph.py::GraphTestRunner::test_labels ${{ matrix.libc == 'musllinux' && '--deselect tests/test_atlas.py::GraphAtlasTests::testHubScore' || '' }}"
 
   verify_wheels:
+    name: Test igraph ${{ matrix.version }} cp39-abi3-${{ matrix.libc }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

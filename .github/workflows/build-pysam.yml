@@ -84,6 +84,7 @@ jobs:
         ln -sf {project}/devtools/emulate-tools.py /usr/local/bin/$tool
         done )
   verify_wheels:
+    name: Test pysam ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

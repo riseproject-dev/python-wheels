@@ -133,7 +133,7 @@ jobs:
           if-no-files-found: error
 
   test_wheel:
-    name: Test ciris-verify ${{ matrix.version }} ${{ matrix.python }} ${{ matrix.platform }}
+    name: Test ciris-verify ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheel]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

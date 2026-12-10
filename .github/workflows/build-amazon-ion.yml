@@ -94,6 +94,7 @@ jobs:
       cibw-test-command: "python -c \"from amazon.ion.simpleion import c_ext; assert c_ext, 'C extension not loaded'\" && python -c \"import importlib.metadata as m; f = sorted(str(p).split('licenses/', 1)[1] for p in m.files('amazon-ion') if '.dist-info/licenses/' in str(p)); assert f == ['LICENSE', 'NOTICE', 'src/ion-c/LICENSE', 'src/ion-c/NOTICE', 'src/ion-c/decNumber/ICU-license.html'], f\" && py.test --ignore tests/test_benchmark_cli.py --ignore tests/test_benchmark_spec.py"
 
   verify_wheels:
+    name: Test amazon-ion ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

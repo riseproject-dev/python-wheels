@@ -103,6 +103,7 @@ jobs:
         print("betterproto-rust-codec OK")
         PYEOF
   verify_wheels:
+    name: Test betterproto-rust-codec ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

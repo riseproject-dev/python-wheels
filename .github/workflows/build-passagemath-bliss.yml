@@ -62,7 +62,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Collect GPL sources
+    name: Collect GPL sources for passagemath-bliss ${{ matrix.version }}
     runs-on: ubuntu-latest
     env:
       PASSAGEMATH_BLISS_VERSION: ${{ matrix.version }}

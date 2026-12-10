@@ -158,6 +158,7 @@ jobs:
       cibw-test-command: "python -um pytest --log-cli-level=DEBUG -s --showlocals -vvv {package}/tests"
 
   verify_wheels:
+    name: Test memray ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

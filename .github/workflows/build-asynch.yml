@@ -69,6 +69,7 @@ jobs:
       cibw-test-command: "python -m pytest -v tests/test_compiled.py"
 
   verify_wheels:
+    name: Test asynch ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

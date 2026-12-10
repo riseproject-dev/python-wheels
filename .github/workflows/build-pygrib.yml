@@ -119,6 +119,7 @@ jobs:
       cibw-test-command: "cd test && pytest -vv test.py test_latlons.py && cd .. && python utils/grib_list sampledata/rap.wrfnat.grib2 -s"
 
   verify_wheels:
+    name: Test pygrib ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

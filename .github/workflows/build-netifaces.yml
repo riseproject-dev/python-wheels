@@ -75,6 +75,7 @@ jobs:
       cibw-test-command: "python test.py"
 
   verify_wheels:
+    name: Test netifaces ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

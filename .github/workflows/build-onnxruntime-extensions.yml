@@ -99,6 +99,7 @@ jobs:
       cibw-test-command: "cd {project}/test && python -m pytest test_audio_codec.py test_audio_signal.py test_blingfire_sentencebreaker.py test_masked_fill.py test_pyops.py test_segment_extraction.py test_string_concat.py test_string_ecma_regex.py test_string_length.py test_string_mapping.py test_string_ops.py test_string_to_vector.py test_vector_to_string.py --verbose"
 
   verify_wheels:
+    name: Test onnxruntime-extensions ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

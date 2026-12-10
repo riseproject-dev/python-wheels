@@ -89,6 +89,7 @@ jobs:
       cibw-test-command: "pytest test --deselect test/test_plyvel.py::test_open_read_only_dir"
 
   verify_wheels:
+    name: Test plyvel ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

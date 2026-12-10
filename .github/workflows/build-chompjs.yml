@@ -75,6 +75,7 @@ jobs:
       cibw-test-command: "python -m unittest discover {package} && ${{ case(matrix.python == 'cp312' && matrix.platform == 'manylinux', 'orjson', matrix.python == 'cp313' && matrix.platform == 'manylinux', 'orjson', matrix.python == 'cp314' && matrix.platform == 'manylinux', 'orjson', '') == 'orjson' && 'python -m doctest {package}/chompjs/chompjs.py --verbose' || 'true' }}"
 
   verify_wheels:
+    name: Test chompjs ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

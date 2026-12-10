@@ -99,6 +99,7 @@ jobs:
       cibw-repair-wheel-command-linux: "auditwheel repair -w {dest_dir} {wheel}"
 
   verify_wheels:
+    name: Test skia-pathops ${{ matrix.version }} cp310-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -67,6 +67,7 @@ jobs:
       cibw-test-environment: "PIP_ONLY_BINARY=numpy,vtk,matplotlib,pillow,contourpy,kiwisolver,fonttools"
 
   verify_wheels:
+    name: Test pymeshfix ${{ matrix.version }} manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

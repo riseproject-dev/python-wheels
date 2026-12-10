@@ -81,6 +81,7 @@ jobs:
       cibw-test-command: "python -c \"import matplotlib; matplotlib.use('module://mplcairo.base'); import matplotlib.pyplot as plt; plt.plot([1, 2, 3]); plt.savefig('test.png'); import os; assert os.path.getsize('test.png') > 0; import mplcairo; print(mplcairo.get_versions())\""
 
   verify_wheels:
+    name: Test mplcairo ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

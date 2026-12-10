@@ -47,6 +47,7 @@ jobs:
       version: ${{ inputs.version }}
 
   python_sdist:
+    name: Build protobuf ${{ matrix.version }} sdist
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

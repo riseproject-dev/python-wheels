@@ -66,6 +66,7 @@ jobs:
       cibw-test-command: "pytest {project}/tests -v ${{ matrix.python == 'cp314t' && '--ignore={project}/tests/test_NMF.py --ignore={project}/tests/test_dataset.py --ignore={project}/tests/test_zero_ratings.py' || '' }}"
 
   verify_wheels:
+    name: Test scikit-surprise ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

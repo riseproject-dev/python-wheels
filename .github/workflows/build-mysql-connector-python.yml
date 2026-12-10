@@ -95,6 +95,7 @@ jobs:
       cibw-test-command: "cd {package} && python -c \"import _mysql_connector as m; assert 'site-packages' in m.__file__, m.__file__; print(m.__file__, m.MySQL().get_client_info())\" && python -c \"import importlib.metadata as md; n={p.name for p in md.files('mysql-connector-python') if '.dist-info/licenses/' in str(p)}; assert n == {'LICENSE.txt', 'LICENSE.zstd'}, n\" && python unittests.py --with-mysql=/usr --with-mysql-share=/usr/share/mysql --verbosity=1 --test-regex '^cext_'"
 
   verify_wheels:
+    name: Test mysql-connector-python ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -74,6 +74,7 @@ jobs:
       cibw-test-command: "python -m pytest {project}/tests -k \"not test_wl_state_creation and not test_overhead_calculation and not test_wl_state_invalid_crc and not test_fat_data_too_large\""
 
   verify_wheels:
+    name: Test fatfs-ng ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

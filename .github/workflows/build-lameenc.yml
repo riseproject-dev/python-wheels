@@ -87,6 +87,7 @@ jobs:
       cibw-test-command: "python3 -c \"import lameenc; enc = lameenc.Encoder(); enc.set_bit_rate(128); enc.set_in_sample_rate(16000); enc.set_channels(1); enc.set_quality(2); data = enc.encode(b'\\x00\\x00' * 16000) + enc.flush(); assert len(data) > 0, 'no mp3 data produced'\""
 
   verify_wheels:
+    name: Test lameenc ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

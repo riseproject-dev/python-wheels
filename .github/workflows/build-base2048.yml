@@ -81,6 +81,7 @@ jobs:
       cibw-test-command: "python -c \"import base2048; assert base2048.base2048.__file__.endswith('.abi3.so'), base2048.base2048.__file__\" && python -m pytest -v tests"
 
   verify_wheels:
+    name: Test base2048 ${{ matrix.version }} cp37-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

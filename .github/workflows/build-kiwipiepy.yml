@@ -86,6 +86,7 @@ jobs:
       cibw-test-command: "cd {project} && pytest -svv test/test_kiwipiepy.py test/test_nogil_safety.py --deselect test/test_kiwipiepy.py::test_space_issue_189 --deselect test/test_kiwipiepy.py::test_template --deselect test/test_kiwipiepy.py::test_cong_functions --deselect test/test_kiwipiepy.py::test_dialect --deselect test/test_kiwipiepy.py::test_split_into_forms --deselect test/test_kiwipiepy.py::test_split_form_tokens"
 
   verify_wheels:
+    name: Test kiwipiepy ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

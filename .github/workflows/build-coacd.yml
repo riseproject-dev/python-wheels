@@ -99,6 +99,7 @@ jobs:
       cibw-test-command: "python run_tests.py -v"
 
   verify_wheels:
+    name: Test coacd ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -89,6 +89,7 @@ jobs:
       cibw-test-command: "python -c \"import numpy; numpy.show_runtime(); import statsmodels; statsmodels.test(['-m', '(not slow and not example)', '-n', '2', '-k', 'not (test_seasonal_order and estimated)', '--randomly-dont-reset-seed'], exit=True)\""
 
   verify_wheels:
+    name: Test statsmodels ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

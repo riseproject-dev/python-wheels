@@ -78,6 +78,7 @@ jobs:
       cibw-test-command: "cd {project} && pytest tests/stress/rainflow tests/strength/fkm_linear"
 
   verify_wheels:
+    name: Test pylife ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

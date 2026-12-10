@@ -84,6 +84,7 @@ jobs:
       cibw-test-command: "cd py-oxbow/tests && PYTHONPATH=.. python -m pytest -v"
 
   verify_wheels:
+    name: Test oxbow ${{ matrix.version }} cp312-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

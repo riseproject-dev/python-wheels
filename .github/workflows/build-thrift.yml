@@ -80,6 +80,7 @@ jobs:
       cibw-test-command: "python -c \"import thrift, thrift.protocol.fastbinary\" || exit 1; rc=0; for t in thrift_json thrift_transport test_sslsocket test_socket thrift_TBinaryProtocol thrift_TZlibTransport thrift_TCompactProtocol test_immutable_exception; do python lib/py/test/$t.py || rc=1; done; exit $rc"
 
   verify_wheels:
+    name: Test thrift ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -129,6 +129,7 @@ jobs:
       cibw-test-command: "python -c \"from snowflake.connector.nanoarrow_arrow_iterator import PyArrowRowIterator\" && pytest -m \"unit and not sso and not pandas and not lambda and not aio\" -k \"not (TestCoreLoader and test_e2e) and not test_get_present_binaries_contains_expected_paths and not test_pruner_agrees_with_runtime_loader and not test_warn_config_file_owner and not test_log_debug_config_file_parent_dir_permissions and not test_read_only and not test_config_file_inaccessible_path and not test_put_error and not test_auth_keypair_ecdsa_unsupported_curve and not test_retry_connection_reset_error\" ${{ case(matrix.python == 'cp312', '-n auto --dist loadfile', matrix.python == 'cp313', '-n auto --dist loadfile', matrix.python == 'cp314', '-n auto --dist loadfile', endsWith(matrix.python, 't'), '-n 0', '') }} --ignore {package}/test/unit/aio --ignore {package}/test/unit/test_ocsp.py --ignore {package}/test/unit/test_proxies.py --ignore {package}/test/unit/test_ssl_partial_chain_handshake.py {package}/test/unit"
 
   verify_wheels:
+    name: Test snowflake-connector-python ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

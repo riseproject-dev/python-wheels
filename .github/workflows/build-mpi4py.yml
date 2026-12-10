@@ -111,6 +111,7 @@ jobs:
       cibw-test-command: "python -m mpi4py --prefix && python -m mpi4py --mpi-library && timeout 600 mpiexec --oversubscribe -n 1 python test/main.py -v -e spawn -e dynproc -e util_pool && timeout 600 mpiexec --oversubscribe -n 2 python test/main.py -v -f -e spawn -e dynproc -e util_pool"
 
   verify_wheels:
+    name: Test mpi4py ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

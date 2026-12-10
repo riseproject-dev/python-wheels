@@ -108,6 +108,7 @@ jobs:
       cibw-test-command: "python -m pytest -v -m \"not network\" portablemc-py/tests"
 
   verify_wheels:
+    name: Test portablemc ${{ matrix.version }} cp39-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

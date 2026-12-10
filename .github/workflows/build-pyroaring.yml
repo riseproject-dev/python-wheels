@@ -84,6 +84,7 @@ jobs:
       cibw-test-command: "python -c \"import importlib.metadata as m; n=sorted(p.name for p in m.files('pyroaring') if 'licenses/' in str(p)); assert n == ['LICENSE', 'LICENSE.CRoaring'], n\" && pytest {project}/test.py -v && python {project}/cydoctest.py -v"
 
   verify_wheels:
+    name: Test pyroaring ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

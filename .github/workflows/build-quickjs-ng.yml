@@ -88,6 +88,7 @@ jobs:
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
 
   verify_wheels:
+    name: Test quickjs-ng ${{ matrix.version }} cp310-abi3-${{ matrix.libc }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

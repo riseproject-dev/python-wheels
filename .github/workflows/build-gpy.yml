@@ -71,6 +71,7 @@ jobs:
       cibw-test-command: "python -c \"from GPy.kern.src import stationary_cython, coregionalize_cython; from GPy.util import choleskies_cython, linalg_cython; from GPy.models import state_space_cython\" && pytest --pyargs GPy.testing"
 
   verify_wheels:
+    name: Test GPy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

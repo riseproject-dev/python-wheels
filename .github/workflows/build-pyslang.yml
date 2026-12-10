@@ -105,6 +105,7 @@ jobs:
       cibw-environment-linux: "SKBUILD_WHEEL_LICENSE_FILES=\"LICENSE;LICENSE.boost-headers;LICENSE.bs-thread-pool;LICENSE.fmt;LICENSE.pybind11\""
 
   verify_wheels:
+    name: Test pyslang ${{ matrix.version }} cp311-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

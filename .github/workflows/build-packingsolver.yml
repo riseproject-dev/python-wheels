@@ -140,6 +140,7 @@ jobs:
       cibw-test-command: "pytest {project}/python/tests -k \"not (test_feasible and rectangle and (Feasibility or (BinPacking and not Variable and not Leftovers)))\""
 
   verify_wheels:
+    name: Test packingsolver ${{ matrix.version }} cp312-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

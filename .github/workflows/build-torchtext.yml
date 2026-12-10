@@ -119,6 +119,7 @@ jobs:
       cibw-test-command: "python test/smoke_tests/smoke_tests.py && pytest test/torchtext_unittest/test_vocab.py test/torchtext_unittest/test_functional.py test/torchtext_unittest/test_transforms.py test/torchtext_unittest/csrc"
 
   verify_wheels:
+    name: Test torchtext ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

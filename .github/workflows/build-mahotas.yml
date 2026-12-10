@@ -86,6 +86,7 @@ jobs:
       # built from sdist (gotcha 354).
       cibw-environment-linux: "PIP_ONLY_BINARY=numpy PIP_PREFER_BINARY=1"
   verify_wheels:
+    name: Test mahotas ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

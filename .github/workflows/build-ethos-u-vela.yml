@@ -93,6 +93,7 @@ jobs:
       # setup.py only passes -j to CMake for `build_ext --parallel`, which pip never sets.
       cibw-environment-linux: "SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }} CMAKE_BUILD_PARALLEL_LEVEL=$(nproc)"
   verify_wheels:
+    name: Test ethos-u-vela ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

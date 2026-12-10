@@ -66,6 +66,7 @@ jobs:
       cibw-test-command: "python -m unittest plotext._tests.primitives plotext._tests.plots plotext._tests.dates plotext._tests.fixed_bugs plotext._tests.hashes plotext.prettydoc._tests.docs plotext.prettydoc._tests.hashes -v"
 
   verify_wheels:
+    name: Test plotext ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

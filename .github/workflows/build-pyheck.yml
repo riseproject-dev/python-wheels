@@ -80,6 +80,7 @@ jobs:
       cibw-test-command: "python -c \"import pyheck; assert pyheck.pyheck.__file__.endswith('.abi3.so'), pyheck.pyheck.__file__\" && python -m pytest -v tests"
 
   verify_wheels:
+    name: Test pyheck ${{ matrix.version }} cp37-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

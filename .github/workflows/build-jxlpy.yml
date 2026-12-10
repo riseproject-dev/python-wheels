@@ -99,6 +99,7 @@ jobs:
       cibw-test-command: "python -c \"import jxlpy; print('jxlpy', jxlpy.__version__, 'libjxl', jxlpy._jxl_version); size = (64, 64); data = bytes([0, 188, 212] * (size[0] * size[1])); enc = jxlpy.JXLPyEncoder(quality=100, colorspace='RGB', size=size, effort=7); enc.add_frame(data); payload = enc.get_output(); assert len(payload) > 0, 'empty encoder output'; dec = jxlpy.JXLPyDecoder(payload); info = dec.get_info(); assert (info['xsize'], info['ysize']) == size, info; assert dec.get_colorspace() == 'RGB', dec.get_colorspace(); frame = dec.get_frame(); assert frame is not None and list(frame[:3]) == [0, 188, 212], frame; print('jxlpy OK') \""
 
   verify_wheels:
+    name: Test jxlpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

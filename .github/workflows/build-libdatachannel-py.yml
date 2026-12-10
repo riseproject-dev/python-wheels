@@ -77,6 +77,7 @@ jobs:
       cibw-repair-wheel-command-linux: "auditwheel repair --strip --only-plat -w {dest_dir} {wheel}"
 
   verify_wheels:
+    name: Test libdatachannel-py ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

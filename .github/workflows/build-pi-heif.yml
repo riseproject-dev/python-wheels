@@ -101,6 +101,7 @@ jobs:
       # PyPI; ours is what the test env installs.
       cibw-environment-linux: "PH_LIGHT_ACTION=1"
   verify_wheels:
+    name: Test pi-heif ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -173,6 +173,7 @@ jobs:
       cibw-test-command: "python -m pytest unit-tests/log unit-tests/sw-dev unit-tests/syncer unit-tests/post-processing --color=no --not-live --context linux -p no:cacheprovider --ignore=unit-tests/log/pytest-env-log-level-off.py --ignore=unit-tests/log/pytest-env-log-level-on.py --ignore=unit-tests/post-processing/pytest-filters.py --ignore=unit-tests/post-processing/pytest-post-processing-from-bag.py"
 
   verify_wheels:
+    name: Test pyrealsense2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

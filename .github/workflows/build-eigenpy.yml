@@ -81,6 +81,7 @@ jobs:
       cibw-test-command: "cd {project}/unittest/python && for t in BDCSVD ComplexEigenSolver ComplexSchur EigenSolver FullPivLU GeneralizedEigenSolver GeneralizedSelfAdjointEigenSolver HessenbergDecomposition JacobiSVD LDLT LLT MINRES PartialPivLU QR RealQZ RealSchur SelfAdjointEigenSolver Tridiagonalization dimensions id version; do echo \"test_$t.py\" && python \"test_$t.py\" || exit 1; done"
 
   verify_wheels:
+    name: Test eigenpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

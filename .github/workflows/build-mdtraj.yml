@@ -100,6 +100,7 @@ jobs:
       cibw-test-command: "python -c \"import mdtraj; print(mdtraj.__version__)\" && mdconvert -h && mdinspect -h && pytest -n logical --durations=10 tests/ -r fE --color=yes --deselect tests/test_rdf.py::test_compare_rdf_t_master"
 
   verify_wheels:
+    name: Test mdtraj ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
