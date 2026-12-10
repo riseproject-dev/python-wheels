@@ -80,6 +80,15 @@ jobs:
         run: |
           git apply python-wheels/patches/pillow/${{ env.PILLOW_VERSION }}/00*.patch
 
+      # The multibuild submodule pinned by older Pillow releases downloads
+      # libjpeg-turbo from download.sourceforge.net, which now answers 404 for
+      # every libjpeg-turbo release. Point it at the GitHub release tarball,
+      # as current multibuild does. A no-op where the pin already uses GitHub.
+      - name: Fetch libjpeg-turbo from GitHub releases
+        run: |
+          sed -i 's|https://download.sourceforge.net/libjpeg-turbo/libjpeg-turbo-|https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${JPEGTURBO_VERSION}/libjpeg-turbo-|' wheels/multibuild/library_builders.sh
+          grep -n 'libjpeg-turbo/releases/download/${JPEGTURBO_VERSION}/libjpeg-turbo-${JPEGTURBO_VERSION}.tar.gz' wheels/multibuild/library_builders.sh
+
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
