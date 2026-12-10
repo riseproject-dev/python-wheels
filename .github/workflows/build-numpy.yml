@@ -100,9 +100,17 @@ jobs:
               tar -xvzf - --strip-components 1 -C /usr/local/bin ccache-${CCACHE_VERSION}-linux-$(uname -m)-musl-static/ccache
             ccache --version
             ccache --zero-stats
+          # numpy's before-build installs requirements/ci_requirements.txt
+          # (scipy-openblas32/64) with pip inside the build container. PyPI
+          # ships only manylinux riscv64 scipy-openblas wheels, so the
+          # musllinux build needs our index for them. Pass the variable
+          # through instead of setting CIBW_ENVIRONMENT, which would replace
+          # upstream's [tool.cibuildwheel.linux.environment] table (gotcha 107).
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           CIBW_ENVIRONMENT_PASS_LINUX: >-
             CCACHE_BASEDIR
             CCACHE_COMPILERCHECK
+            PIP_EXTRA_INDEX_URL
           CIBW_CONTAINER_ENGINE: "docker; create_args: --volume ${{ env.CCACHE_DIR }}:/root/.ccache"
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
           CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
