@@ -139,12 +139,22 @@ jobs:
         re-assert trustme wait-for-it zlib-ng
         ${{ matrix.platform == 'manylinux' && 'uvloop' || '' }}
       cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      # trustme needs cryptography, which has no musllinux riscv64 wheel and whose
+      # sdist build cannot fetch a riscv64 musl toolchain from rustup; use Alpine's.
+      cibw-before-test-linux: >-
+        if command -v apk >/dev/null; then apk add --no-cache cargo openssl-dev pkgconf; fi
       # cibuildwheel tests run as root, so chmod cannot revoke read access.
       # test_uvloop_secure_https_proxy is flaky and test_no_warnings trips on warnings from newer test deps.
+      # The test sources land in <test_cwd>/aiohttp: run from there so setup.cfg's
+      # [tool:pytest] is the rootdir config and tests/conftest.py is an initial conftest.
+      # The container's IPv6 loopback binds but cannot carry traffic (gotcha 243).
+      # test_import_time (upstream marks it `internal`) asserts a 295 ms import budget
+      # sized for x86 CI machines.
       cibw-test-command: >-
-        pytest
+        cd aiohttp && pytest
         -k "not test_uvloop_secure_https_proxy and not test_no_warnings and not without_read_permission"
-        && PYTHONDEVMODE=1 pytest -m dev_mode --numprocesses=0
+        --deselect "tests/test_test_utils.py::test_test_server_hostnames[::1-::1]"
+        && PYTHONDEVMODE=1 pytest -m dev_mode --numprocesses=0 -k "not test_import_time"
       timeout-minutes: 120
 
   publish:
