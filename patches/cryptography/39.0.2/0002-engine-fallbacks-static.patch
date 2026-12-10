@@ -1,0 +1,77 @@
+Upstream-Status: Inappropriate [39.x is unmaintained; only Rocky Linux 10's no-engine OpenSSL exposes it]
+
+When the OpenSSL headers define OPENSSL_NO_ENGINE, cryptography 39.0.2's cffi
+bindings define NULL function-pointer fallbacks named after the real ENGINE_*
+functions (ENGINE_init, ENGINE_finish, ...) and SSL_CTX_set_client_cert_engine.
+They are global, so the built _openssl.abi3.so exports them as data symbols.
+
+The manylinux_2_39 image (Rocky Linux 10) ships OpenSSL 3.5 headers that define
+OPENSSL_NO_ENGINE while its libssl still calls ENGINE_init/ENGINE_finish
+internally. Loaded as a dependency of _openssl.abi3.so, the bundled libssl
+binds those calls to the module's NULL pointers, so SSL_CTX_new() jumps into
+.bss and segfaults (tests/hazmat/bindings/test_openssl.py and
+test_ssl_ciphers_registered).
+
+Make the fallbacks static: cffi only references them from the same
+translation unit, so the bindings behave the same, but they no longer
+interpose OpenSSL's own symbols. 43.0.1 and later, built in the same
+image, already pass these tests.
+diff --git a/src/_cffi_src/openssl/engine.py b/src/_cffi_src/openssl/engine.py
+index 9931639..306d32d 100644
+--- a/src/_cffi_src/openssl/engine.py
++++ b/src/_cffi_src/openssl/engine.py
+@@ -43,27 +43,27 @@ typedef void UI_METHOD;
+ 
+ /* Despite being OPENSSL_NO_ENGINE, BoringSSL defines these symbols. */
+ #if !CRYPTOGRAPHY_IS_BORINGSSL
+-int (*ENGINE_free)(ENGINE *) = NULL;
+-void (*ENGINE_load_builtin_engines)(void) = NULL;
++static int (*ENGINE_free)(ENGINE *) = NULL;
++static void (*ENGINE_load_builtin_engines)(void) = NULL;
+ #endif
+ 
+-ENGINE *(*ENGINE_by_id)(const char *) = NULL;
+-int (*ENGINE_init)(ENGINE *) = NULL;
+-int (*ENGINE_finish)(ENGINE *) = NULL;
+-ENGINE *(*ENGINE_get_default_RAND)(void) = NULL;
+-int (*ENGINE_set_default_RAND)(ENGINE *) = NULL;
+-void (*ENGINE_unregister_RAND)(ENGINE *) = NULL;
+-int (*ENGINE_ctrl_cmd)(ENGINE *, const char *, long, void *,
++static ENGINE *(*ENGINE_by_id)(const char *) = NULL;
++static int (*ENGINE_init)(ENGINE *) = NULL;
++static int (*ENGINE_finish)(ENGINE *) = NULL;
++static ENGINE *(*ENGINE_get_default_RAND)(void) = NULL;
++static int (*ENGINE_set_default_RAND)(ENGINE *) = NULL;
++static void (*ENGINE_unregister_RAND)(ENGINE *) = NULL;
++static int (*ENGINE_ctrl_cmd)(ENGINE *, const char *, long, void *,
+                        void (*)(void), int) = NULL;
+ 
+-const char *(*ENGINE_get_id)(const ENGINE *) = NULL;
+-const char *(*ENGINE_get_name)(const ENGINE *) = NULL;
++static const char *(*ENGINE_get_id)(const ENGINE *) = NULL;
++static const char *(*ENGINE_get_name)(const ENGINE *) = NULL;
+ 
+-int (*ENGINE_ctrl_cmd_string)(ENGINE *, const char *, const char *,
++static int (*ENGINE_ctrl_cmd_string)(ENGINE *, const char *, const char *,
+                               int) = NULL;
+-EVP_PKEY *(*ENGINE_load_private_key)(ENGINE *, const char *, UI_METHOD *,
++static EVP_PKEY *(*ENGINE_load_private_key)(ENGINE *, const char *, UI_METHOD *,
+                                      void *) = NULL;
+-EVP_PKEY *(*ENGINE_load_public_key)(ENGINE *, const char *,
++static EVP_PKEY *(*ENGINE_load_public_key)(ENGINE *, const char *,
+                                     UI_METHOD *, void *) = NULL;
+ 
+ #else
+diff --git a/src/_cffi_src/openssl/ssl.py b/src/_cffi_src/openssl/ssl.py
+index a9be153..ba4c616 100644
+--- a/src/_cffi_src/openssl/ssl.py
++++ b/src/_cffi_src/openssl/ssl.py
+@@ -532,7 +532,7 @@ CUSTOMIZATIONS = """
+ static const long Cryptography_HAS_TLSEXT_HOSTNAME = 1;
+ 
+ #ifdef OPENSSL_NO_ENGINE
+-int (*SSL_CTX_set_client_cert_engine)(SSL_CTX *, ENGINE *) = NULL;
++static int (*SSL_CTX_set_client_cert_engine)(SSL_CTX *, ENGINE *) = NULL;
+ #endif
+ 
+ #if CRYPTOGRAPHY_IS_BORINGSSL

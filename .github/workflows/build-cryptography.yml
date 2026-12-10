@@ -92,6 +92,10 @@ jobs:
       # their abi3 tag only from upstream's CI command line (39.0.2's
       # `bdist_wheel --py-limited-api=cp36`); their patches set a cp311
       # floor so the wheel built on CPython 3.11 is tagged cp311-abi3.
+      # 39.0.2 also makes its OPENSSL_NO_ENGINE fallbacks static: Rocky Linux
+      # 10's OpenSSL headers define OPENSSL_NO_ENGINE, and the exported NULL
+      # ENGINE_init/ENGINE_finish pointers otherwise interpose the bundled
+      # libssl's own calls, so SSL_CTX_new() segfaults.
       # Patch the source before the sdist so every wheel job inherits it
       # (maturin's git sdist generator reads the patched working tree), then
       # drop the python-wheels checkout so it can't leak into the sdist.
@@ -309,6 +313,9 @@ jobs:
               pip install cryptography --no-index -f wheelhouse/
               pip install cryptography_vectors=="${{ matrix.version }}" \
                 "pytest>=7.4.0" "pytest-benchmark>=4.0" "pytest-xdist>=3.5.0" "pretend>=0.7" "certifi>=2024"
+              # The 39.0.2 test extra also lists hypothesis, iso8601 and pytz,
+              # which its tests import; later releases dropped them.
+              pip install hypothesis iso8601 pytz
 
               # The manylinux image system openssl.cnf applies RHEL-style
               # crypto-policies that reject SHA1 signing/verification by
