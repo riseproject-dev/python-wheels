@@ -53,7 +53,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build ai-dynamo-runtime ${{ matrix.version }} cp310-abi3-manylinux_riscv64
+    name: Build ai-dynamo-runtime ${{ matrix.version }} cp311-abi3-manylinux_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 720
     container:
@@ -107,6 +107,16 @@ jobs:
             --features "kv-indexer,slot-tracker,select-service,mm-routing,aic-forward-pass,request-trace-s3" \
             --out dist
 
+      # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
+      - name: Check wheel tag
+        run: |
+          python - lib/bindings/python/dist/*.whl <<'EOF'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          assert "-cp311-abi3-" in wheels[0], wheels[0]
+          EOF
+
       - name: Bundle third-party Rust licences
         run: |
           find "$HOME/.cargo/registry/src" -mindepth 2 -maxdepth 2 -type d | while IFS= read -r crate; do
@@ -124,7 +134,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: ai-dynamo-runtime-${{ env.AI_DYNAMO_RUNTIME_VERSION }}-cp310-abi3-manylinux_riscv64
+          name: ai-dynamo-runtime-${{ env.AI_DYNAMO_RUNTIME_VERSION }}-cp311-abi3-manylinux_riscv64
           path: lib/bindings/python/dist/*.whl
           if-no-files-found: error
 
@@ -135,7 +145,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
-    name: Test ai-dynamo-runtime ${{ matrix.version }} ${{ matrix.python }}
+    name: Test ai-dynamo-runtime ${{ matrix.version }} ${{ matrix.wheel-tag }}
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 90
     env:
@@ -157,12 +167,12 @@ jobs:
 
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: ai-dynamo-runtime-${{ env.AI_DYNAMO_RUNTIME_VERSION }}-cp310-abi3-manylinux_riscv64
+          name: ai-dynamo-runtime-${{ env.AI_DYNAMO_RUNTIME_VERSION }}-${{ matrix.wheel-tag }}-manylinux_riscv64
           path: dist
 
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
-          python-version: ${{ matrix.python }}
+          python-version: ${{ matrix.python-version }}
           activate-environment: true
           enable-cache: false
 
