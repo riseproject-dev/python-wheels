@@ -268,7 +268,7 @@ jobs:
   test:
     needs: [setup, sdist, manylinux]
     if: needs.setup.outputs.versions != '[]'
-    name: "${{ matrix.wheel-tag }} tests on ${{ matrix.platform }}"
+    name: Test cryptography ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 30
     strategy:
