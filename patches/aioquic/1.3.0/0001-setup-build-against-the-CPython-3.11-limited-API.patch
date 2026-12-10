@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 10 Dec 2026 00:00:00 +0000
+Subject: [PATCH] setup: build against the CPython 3.11 limited API
+
+Upstream 1.3.0 compiles its extensions against the CPython 3.10 limited
+API and forces the cp310-abi3 tag. Later aioquic releases moved to the
+3.11 limited API. RISE supports CPython 3.11 and newer, so this wheel
+must not promise installation on CPython 3.10.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/setup.py b/setup.py
+index b3c0db4..ee79893 100644
+--- a/setup.py
++++ b/setup.py
+@@ -16,7 +16,7 @@ class bdist_wheel_abi3(bdist_wheel):
+         python, abi, plat = super().get_tag()
+ 
+         if python.startswith("cp"):
+-            return "cp310", "abi3", plat
++            return "cp311", "abi3", plat
+ 
+         return python, abi, plat
+ 
+@@ -27,7 +27,7 @@ setuptools.setup(
+             "aioquic._buffer",
+             extra_compile_args=extra_compile_args,
+             sources=["src/aioquic/_buffer.c"],
+-            define_macros=[("Py_LIMITED_API", "0x030A0000")],
++            define_macros=[("Py_LIMITED_API", "0x030B0000")],
+             py_limited_api=True,
+         ),
+         setuptools.Extension(
+@@ -35,7 +35,7 @@ setuptools.setup(
+             extra_compile_args=extra_compile_args,
+             libraries=libraries,
+             sources=["src/aioquic/_crypto.c"],
+-            define_macros=[("Py_LIMITED_API", "0x030A0000")],
++            define_macros=[("Py_LIMITED_API", "0x030B0000")],
+             py_limited_api=True,
+         ),
+     ],
