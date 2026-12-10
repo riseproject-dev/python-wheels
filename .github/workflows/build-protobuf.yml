@@ -206,8 +206,29 @@ jobs:
         # build-onnx.yml.
         CIBW_ENVIRONMENT_PASS_LINUX: PIP_EXTRA_INDEX_URL
         PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+        ABI3_FLOOR: ${{ matrix['abi3-floor'] }}
+        WHEEL_TAG: ${{ matrix['wheel-tag'] }}
+        PLATFORM: ${{ matrix.platform }}
       run: |
         set -eux
+
+        # Upstream's abi3 wheel comes from Bazel, which defines Py_LIMITED_API
+        # for the upb extension (python/python_api.h: "The build system will
+        # define Py_LIMITED_API as appropriate"). The sdist's setup.py has no
+        # such switch, so a plain setuptools build of the abi3 leg yields a
+        # per-interpreter cp311-cp311 wheel. For the abi3 leg, genuinely compile
+        # against the floor's limited API, name the extension *.abi3.so so newer
+        # interpreters can import it, and tag the wheel cpXY-abi3. cibuildwheel
+        # then runs abi3audit on it; testing it on cp314 as well proves the one
+        # wheel loads on a newer interpreter.
+        if [ -n "${ABI3_FLOOR}" ]; then
+          floor_major="${ABI3_FLOOR%%.*}"
+          floor_minor="${ABI3_FLOOR#*.}"
+          limited_api="$(printf '0x%02X%02X0000' "${floor_major}" "${floor_minor}")"
+          export CIBW_ENVIRONMENT="CFLAGS=\"-DPy_LIMITED_API=${limited_api}\" SETUPTOOLS_EXT_SUFFIX=.abi3.so"
+          export CIBW_CONFIG_SETTINGS="--build-option=--py-limited-api=cp${floor_major}${floor_minor}"
+          export CIBW_BUILD="${CIBW_BUILD} cp314-${PLATFORM}_riscv64"
+        fi
 
         mkdir protobuf
 
@@ -248,6 +269,18 @@ jobs:
         uv pip install --upgrade cibuildwheel
 
         python -m cibuildwheel --output-dir dist ./protobuf
+
+        # Exactly one wheel; for the abi3 leg, it must carry the promised tag
+        # and the limited-API extension.
+        ls dist/*.whl
+        [ "$(ls dist/*.whl | wc -l)" -eq 1 ]
+        if [ -n "${ABI3_FLOOR}" ]; then
+          case "$(basename dist/*.whl)" in
+            protobuf-"${PROTOBUF_VERSION}"-"${WHEEL_TAG}"-*) ;;
+            *) echo "::error::wheel is not tagged ${WHEEL_TAG}"; exit 1 ;;
+          esac
+          python -c 'import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); assert "google/_upb/_message.abi3.so" in names, names' dist/*.whl
+        fi
 
         echo "artifact_name=$(ls ./dist/)" >> "$GITHUB_OUTPUT"
 
