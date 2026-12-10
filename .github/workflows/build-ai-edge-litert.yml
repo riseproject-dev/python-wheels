@@ -128,7 +128,7 @@ jobs:
           if-no-files-found: error
 
   build_wheels:
-    name: Build ai-edge-litert ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build ai-edge-litert ${{ matrix.version }} ${{ matrix.wheel-tag }}-manylinux_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 720
     needs: [setup, bazel]
@@ -137,17 +137,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # Upstream builds 3.10-3.14; 3.10 is dropped because ml_dtypes, a runtime
-        # dependency, ships no riscv64 wheel for it.
-        # tag is a real dimension: legs introduced only through include collapse
-        # into a single job, keeping the last one (gotcha 402).
-        tag: [cp311, cp312, cp313, cp314]
-        include:
-          - {tag: cp311, python: '3.11'}
-          - {tag: cp312, python: '3.12'}
-          - {tag: cp313, python: '3.13'}
-          - {tag: cp314, python: '3.14'}
+        # Upstream builds 3.10-3.14; the central matrix starts at the CPython 3.11 floor.
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       AI_EDGE_LITERT_VERSION: ${{ matrix.version }}
@@ -180,7 +171,7 @@ jobs:
 
       - name: Build wheel
         env:
-          PYTHON_VERSION: ${{ matrix.python }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
           mkdir -p wheelhouse
           set -o pipefail
@@ -281,18 +272,18 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: ai-edge-litert-${{ env.AI_EDGE_LITERT_VERSION }}-${{ matrix.tag }}-build-log
+          name: ai-edge-litert-${{ env.AI_EDGE_LITERT_VERSION }}-${{ matrix.wheel-tag }}-build-log
           path: build.log
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: ai-edge-litert-${{ env.AI_EDGE_LITERT_VERSION }}-${{ matrix.tag }}-manylinux_riscv64
+          name: ai-edge-litert-${{ env.AI_EDGE_LITERT_VERSION }}-${{ matrix.wheel-tag }}-manylinux_riscv64
           path: wheelhouse/*.whl
           if-no-files-found: error
 
       - name: Test wheel
         env:
-          PYTHON_VERSION: ${{ matrix.python }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
           PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
         run: |
           docker run --rm -i --network=host \
