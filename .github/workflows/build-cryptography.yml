@@ -142,7 +142,7 @@ jobs:
   manylinux:
     needs: [setup, sdist]
     if: needs.setup.outputs.versions != '[]'
-    name: "${{ matrix.wheel-tag }} for ${{ matrix.platform }}"
+    name: Build cryptography ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 90
     strategy:
