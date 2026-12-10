@@ -33,14 +33,6 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
-  UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
-  UV_INDEX_STRATEGY: unsafe-best-match
-  UV_ONLY_BINARY: ':all:'
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
-  # The version upstream runs in wheel.yml since they moved off 3.1.4
-  CIBUILDWHEEL_VERSION: '4.1.0'
-
 jobs:
   setup:
     uses: $/.github/workflows/_setup.yml
@@ -48,77 +40,42 @@ jobs:
       package: zstandard
       version: ${{ inputs.version }}
 
-  linux:
+  build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build zstandard ${{ matrix.version }} ${{ matrix.py }}-manylinux_riscv64
-    runs-on: ubuntu-24.04-riscv
+    name: Build zstandard ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        py: ["cp312", "cp313", "cp314", "cp314t"]
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
-    env:
-      ZSTANDARD_VERSION: ${{ matrix.version }}
-
-    steps:
-      # zstandard tags releases without a leading `v` (e.g. `0.25.0`), so the ref
-      # is the bare version.
-      - name: Checkout zstandard ${{ env.ZSTANDARD_VERSION }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          repository: indygreg/python-zstandard
-          ref: ${{ env.ZSTANDARD_VERSION }}
-          persist-credentials: false
-
-      - name: Checkout python-wheels
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          path: python-wheels
-          persist-credentials: false
-
-      # 0.25.0 still lists the cpython-freethreading enable group, which
-      # cibuildwheel 4.x rejects. Upstream dropped it after the tag.
-      - name: Patch zstandard source
-        run: |
-          git apply python-wheels/patches/zstandard/${{ env.ZSTANDARD_VERSION }}/00*.patch
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
-        with:
-          python-version: '3.12'
-          activate-environment: true
-          enable-cache: false
-
-      # Upstream runs `uvx -p 3.13 cibuildwheel@4.1.0`. We build with the 3.12
-      # environment the development guide standardises on for these runners.
-      # Everything else (build-frontend, environment, test-command, test-groups,
-      # test-sources) comes from [tool.cibuildwheel] in the project's own
-      # pyproject.toml. PIP_EXTRA_INDEX_URL is forwarded rather than set through
-      # CIBW_ENVIRONMENT so that upstream's ZSTD_WARNINGS_AS_ERRORS survives; it
-      # gets cffi and the dev test group from our registry instead of building
-      # them in the container.
-      - name: Build wheels
-        run: uvx cibuildwheel@${{ env.CIBUILDWHEEL_VERSION }}
-        env:
-          CIBW_ARCHS: riscv64
-          CIBW_BUILD: ${{ matrix.py }}-manylinux_riscv64
-          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
-          CIBW_ENVIRONMENT_PASS_LINUX: PIP_EXTRA_INDEX_URL
-          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
-
-      # Upstream skips the upload for freethreaded builds; we keep ours, since
-      # cp314t is part of the matrix we publish.
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        with:
-          name: zstandard-${{ env.ZSTANDARD_VERSION }}-${{ matrix.py }}-manylinux_riscv64
-          path: ./wheelhouse/*.whl
-          if-no-files-found: error
+    # zstandard tags releases without a leading `v` (e.g. `0.25.0`), so the ref
+    # is the bare version. 0.25.0 still lists the cpython-freethreading enable
+    # group, which cibuildwheel 4.x rejects; the backported patch drops it.
+    # build-frontend, test-command, test-groups and test-sources come from
+    # [tool.cibuildwheel] in the project's own pyproject.toml.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: zstandard
+      version: ${{ matrix.version }}
+      source: checkout
+      repository: indygreg/python-zstandard
+      ref: ${{ matrix.version }}
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream's build[uv] needs a host uv for the audit step (gotcha 13).
+      cibw-build-frontend: build
+      # CIBW_ENVIRONMENT_LINUX replaces upstream's `environment`, so carry its
+      # ZSTD_WARNINGS_AS_ERRORS alongside our index for the cffi test dependency.
+      cibw-environment-linux: "ZSTD_WARNINGS_AS_ERRORS=1 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/"
+      # Upstream's before-all only covers yum; the musllinux test leg builds cffi
+      # from source and needs libffi headers from apk too.
+      cibw-before-all-linux: "if [ -x /usr/bin/yum ]; then yum install -y libffi-devel; elif command -v apk >/dev/null; then apk add --no-cache libffi-dev; fi"
 
   publish:
     name: Publish zstandard ${{ matrix.version }}
-    needs: [setup, linux]
+    needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -132,4 +89,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: zstandard-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: zstandard-${{ matrix.version }}-*riscv64
