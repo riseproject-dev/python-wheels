@@ -1,0 +1,33 @@
+From 5ab727db0a42800063d3271257b3435d78ae1931 Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Tue, 17 Jun 2025 13:39:27 -0400
+Subject: [PATCH] setup.cfg: include llhttp LICENSE in license-files
+
+Upstream-Status: Backport [https://github.com/aio-libs/aiohttp/pull/11226]
+
+The _http_parser extension statically compiles the vendored llhttp
+parser (MIT), but setup.cfg only lists LICENSE.txt in license_files, so
+the wheel ships without llhttp's licence text (aio-libs/aiohttp#11225).
+aiohttp 3.12.15 added vendor/llhttp/LICENSE to license_files; this
+backports that change. Not riscv64-specific.
+
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ setup.cfg | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/setup.cfg b/setup.cfg
+--- a/setup.cfg
++++ b/setup.cfg
+@@ -17,7 +17,9 @@ long_description_content_type = text/x-rst
+ maintainer = aiohttp team <team@aiohttp.org>
+ maintainer_email = team@aiohttp.org
+ license = Apache-2.0
+-license_files = LICENSE.txt
++license_files =
++    LICENSE.txt
++    vendor/llhttp/LICENSE
+ classifiers =
+   Development Status :: 5 - Production/Stable
+
