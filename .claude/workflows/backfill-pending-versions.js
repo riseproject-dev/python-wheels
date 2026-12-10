@@ -23,6 +23,11 @@ for (const pkg of allPackages) {
 
 const MAX_PACKAGES = 8
 const MAX_AGENTS_AT_ONCE = 4
+// A package that returns retry while one of its runs is still active waits
+// for that run here, under a cheap watcher, instead of starting a new
+// iteration agent that would only find the same run still active.
+const WAIT_POLL_MINUTES = 5
+const WAIT_MAX_HOURS = 6
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
 const terminal = []
@@ -63,9 +68,25 @@ const schema = {
     summary: { type: 'string' },
     workflowRuns: { type: 'array', items: { type: 'string' } },
     pullRequest: { type: 'string' },
+    activeRuns: { type: 'array', items: { type: 'string' } },
     peakBytes: { type: 'number' },
     cleanupComplete: { type: 'boolean' },
   },
+}
+
+const waitSchema = {
+  type: 'object',
+  required: ['finished', 'stillActive'],
+  properties: {
+    finished: { type: 'array', items: { type: 'string' } },
+    stillActive: { type: 'array', items: { type: 'string' } },
+  },
+}
+
+function waitPrompt(pkg, runIds) {
+  return `Act only as a run watcher for backfill ${ARGS.runId}, package ${pkg}. Do not modify source code, dispatch, rerun, cancel, or spawn subagents.
+
+Poll these GitHub Actions run IDs in riseproject-dev/python-wheels with \`gh api repos/riseproject-dev/python-wheels/actions/runs/<id> -q .status\`: ${runIds.join(', ')}. Check every ${WAIT_POLL_MINUTES} minutes with one background or monitored polling loop; foreground sleep may be blocked. Stop polling once every run has status completed, or after ${WAIT_MAX_HOURS} hours, whichever comes first. Return the run IDs that completed in finished and the others in stillActive. Return no prose.`
 }
 
 function prompt(pkg, iteration) {
@@ -87,6 +108,7 @@ You are a fresh native Claude subagent for only this iteration. Do not spawn sub
 for (let round = 1; active.length; round++) {
   log(`Round ${round}: ${active.length} package iteration(s), dynamically capped at ${MAX_AGENTS_AT_ONCE} native agents`)
   const retry = []
+  const activeRuns = {}
   let waiting = [...active]
   while (waiting.length) {
     calls += 1
@@ -113,12 +135,26 @@ for (let round = 1; active.length; round++) {
         retry.push(group[index])
       } else if (result.status === 'retry') {
         retry.push(result.package)
+        const ids = (result.activeRuns || []).filter(id => /^[0-9]+$/.test(String(id)))
+        if (ids.length) activeRuns[result.package] = ids
       } else {
         terminal.push(result)
       }
     }
   }
   active = [...new Set(retry)]
+  const watched = active.filter(pkg => activeRuns[pkg])
+  if (watched.length) {
+    log(`Waiting for active runs of ${watched.join(', ')} before the next iteration`)
+    await parallel(watched.map(pkg => () => {
+      calls += 1
+      return agent(waitPrompt(pkg, activeRuns[pkg]), {
+        label: `wait:${pkg}:${round}`,
+        phase: 'Backfill',
+        schema: waitSchema,
+      })
+    }))
+  }
 }
 
 return {

@@ -55,6 +55,8 @@ configuration. Never rename an older ABI3 wheel or preserve an older ABI3 tag.
    - If the same job fails the same way again, treat it as deterministic and repair it under step 5.
    Otherwise, retry unchanged work only for a proven transient infrastructure failure. Return `blocked` for missing workflows, authentication/permission failures, missing prerequisite packages, or a single-version matrix that cannot fit the 50-job ceiling.
 
+When you return `retry` because a run of this package is still queued or in progress (yours or one found in step 2), list each such run's numeric ID in `activeRuns`. The workflow then waits for those runs to finish before it starts the next iteration, so do not keep a fresh iteration alive only to watch a run. Otherwise set `activeRuns` to an empty array.
+
 Return only JSON matching:
 {
   "package": "__PACKAGE__",
@@ -62,6 +64,7 @@ Return only JSON matching:
   "summary": "concise factual result including local validation",
   "workflowRuns": ["URLs"],
   "pullRequest": "URL or empty string",
+  "activeRuns": ["numeric run IDs still queued or in progress"],
   "peakBytes": 0,
   "cleanupComplete": true
 }
