@@ -52,8 +52,8 @@ jobs:
     # zstandard tags releases without a leading `v` (e.g. `0.25.0`), so the ref
     # is the bare version. 0.25.0 still lists the cpython-freethreading enable
     # group, which cibuildwheel 4.x rejects; the backported patch drops it.
-    # build-frontend, test-command, test-groups and test-sources come from
-    # [tool.cibuildwheel] in the project's own pyproject.toml.
+    # build-frontend, test-command and test-groups come from [tool.cibuildwheel]
+    # in the project's own pyproject.toml.
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: zstandard
@@ -72,6 +72,10 @@ jobs:
       # Upstream's before-all only covers yum; the musllinux test leg builds cffi
       # from source and needs libffi headers from apk too.
       cibw-before-all-linux: "if [ -x /usr/bin/yum ]; then yum install -y libffi-devel; elif command -v apk >/dev/null; then apk add --no-cache libffi-dev; fi"
+      # Upstream's test-sources = ["tests"] is resolved against the workspace
+      # root, not the zstandard checkout (gotcha 104); passing it here lets the
+      # reusable workflow prefix the checkout directory.
+      cibw-test-sources: tests
 
   publish:
     name: Publish zstandard ${{ matrix.version }}
