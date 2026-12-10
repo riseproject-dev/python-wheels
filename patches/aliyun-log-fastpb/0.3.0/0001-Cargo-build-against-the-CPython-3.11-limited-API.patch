@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 10 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Cargo: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py37 feature and maturin's py-limited-api
+cp37, so maturin emits a cp37-abi3 wheel. RISE supports CPython 3.11 and
+newer, so its abi3 wheel must not promise installation on older CPython.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise older CPython compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 1ae79c3..edaf84f 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -15,7 +15,7 @@ name = "aliyun_log_fastpb"
+ crate-type = ["cdylib"]
+ 
+ [dependencies]
+-pyo3 = { version = "0.27", features = ["extension-module", "abi3-py37"] }
++pyo3 = { version = "0.27", features = ["extension-module", "abi3-py311"] }
+ quick-protobuf = "0.8"
+ 
+ [profile.release]
+diff --git a/pyproject.toml b/pyproject.toml
+index 7a96bf9..4c33452 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -32,4 +32,4 @@ classifiers = [
+ 
+ [tool.maturin]
+ features = ["pyo3/extension-module"]
+-py-limited-api = "cp37"
++py-limited-api = "cp311"
+-- 
+2.43.0
+

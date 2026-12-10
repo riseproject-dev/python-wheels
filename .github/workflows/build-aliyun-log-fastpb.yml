@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-aliyun-log-fastpb.yml'
       - 'docs/packages/aliyun-log-fastpb.yaml'
+      - 'patches/aliyun-log-fastpb/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-aliyun-log-fastpb.yml'
       - 'docs/packages/aliyun-log-fastpb.yaml'
+      - 'patches/aliyun-log-fastpb/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -54,20 +56,23 @@ jobs:
         # `tag` must be a real matrix dimension: gotcha 402 -- an `include`
         # entry with no key in common with an existing dimension is merged
         # onto *every* combination instead of creating its own, so without
-        # this the cp314t entry below silently overwrote cp312-abi3 and no
-        # cp312-abi3 job ever ran.
-        tag: [cp312-abi3, cp314t]
+        # this the cp314t entry below silently overwrote cp311-abi3 and no
+        # cp311-abi3 job ever ran.
+        tag: [cp311-abi3, cp314t]
         include:
-          # pyo3's abi3-py37 feature is on unconditionally (Cargo.toml), so
-          # one abi3 wheel serves every GIL-ful interpreter; pyo3 disables
-          # abi3 under Py_GIL_DISABLED, giving the free-threaded build its
-          # own wheel (gotcha 181).
-          - tag: cp312-abi3
-            # Built on cp312 -- the oldest interpreter in our matrix -- and
+          # pyo3's abi3 feature is on unconditionally (Cargo.toml), so one
+          # abi3 wheel serves every GIL-ful interpreter; pyo3 disables abi3
+          # under Py_GIL_DISABLED, giving the free-threaded build its own
+          # wheel (gotcha 181). Upstream 0.3.0 selects abi3-py37 and
+          # py-limited-api cp37; patches/aliyun-log-fastpb/0.3.0 moves both
+          # to cp311 so the wheel genuinely targets the CPython 3.11
+          # limited API.
+          - tag: cp311-abi3
+            # Built on cp311 -- the oldest interpreter in our matrix -- and
             # re-tested on the newer ones via find_compatible_wheel.
             build: >-
-              cp312-manylinux_riscv64 cp313-manylinux_riscv64
-              cp314-manylinux_riscv64
+              cp311-manylinux_riscv64 cp312-manylinux_riscv64
+              cp313-manylinux_riscv64 cp314-manylinux_riscv64
           - tag: cp314t
             build: cp314t-manylinux_riscv64
 
@@ -77,9 +82,21 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "aliyun/aliyun-log-python-fastpb"
       ref: "v${{ matrix.version }}"
+      patches: true
+      patches-required: false
       artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
       # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
       cibw-build: "${{ matrix.build }}"
+      # Assert the emitted tag: the abi3 wheel must be cp311-abi3 and the
+      # free-threaded wheel cp314-cp314t before anything is published.
+      post-build: |-
+        python3 - "${{ matrix.tag }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        expected = {"cp311-abi3": "-cp311-abi3-", "cp314t": "-cp314-cp314t-"}[tag]
+        assert len(wheels) == 1, wheels
+        assert expected in os.path.basename(wheels[0]), wheels[0]
+        EOF2
       # aliyun-log-fastpb ships no [tool.cibuildwheel], so the Rust
       # toolchain its maturin backend needs is installed in-container.
       cibw-before-all-linux: >
