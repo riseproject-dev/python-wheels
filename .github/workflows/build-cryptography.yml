@@ -313,9 +313,14 @@ jobs:
               pip install cryptography --no-index -f wheelhouse/
               pip install cryptography_vectors=="${{ matrix.version }}" \
                 "pytest>=7.4.0" "pytest-benchmark>=4.0" "pytest-xdist>=3.5.0" "pretend>=0.7" "certifi>=2024"
-              # The 39.0.2 test extra also lists hypothesis, iso8601 and pytz,
-              # which its tests import; later releases dropped them.
-              pip install hypothesis iso8601 pytz
+              # The 39.x test extra also lists hypothesis, iso8601 and pytz,
+              # which its tests import; later releases dropped them. Install
+              # them only there: hypothesis has no free-threaded riscv64
+              # wheel, and its sdist needs a Rust toolchain the test image
+              # lacks, so an unconditional install breaks every cp314t leg.
+              case "${{ matrix.version }}" in
+                39.*) pip install hypothesis iso8601 pytz ;;
+              esac
 
               # The manylinux image system openssl.cnf applies RHEL-style
               # crypto-policies that reject SHA1 signing/verification by
