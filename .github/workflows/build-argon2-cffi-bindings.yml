@@ -71,10 +71,13 @@ jobs:
       # Upstream's tox `pytest` run plus the argon2-cffi CLI smoke check of its
       # `package` CI job, on top of the import check in [tool.cibuildwheel].
       cibw-test-requires: pytest argon2-cffi
+      # The reusable workflow checks upstream out under argon2-cffi-bindings/ and
+      # prefixes test-sources with it, so the suite is staged at
+      # argon2-cffi-bindings/tests in the test cwd.
       cibw-test-sources: tests pyproject.toml
       cibw-test-command: >-
         python -Ic "from _argon2_cffi_bindings import ffi, lib; print(lib.ARGON2_VERSION_NUMBER)"
-        && python -m pytest tests
+        && python -m pytest argon2-cffi-bindings/tests
         && python -Im argon2 -n 1 -t 1 -m 8 -p 1
 
   publish:
