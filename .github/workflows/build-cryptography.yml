@@ -88,8 +88,10 @@ jobs:
           sparse-checkout: patches/cryptography
 
       # Some releases hard-code an abi3 floor below RISE's cp311 floor
-      # (43.0.1's `[tool.maturin] features = ["pyo3/abi3-py37"]`); their
-      # patches raise it so the wheel genuinely targets the 3.11 limited API.
+      # (43.0.1's `[tool.maturin] features = ["pyo3/abi3-py37"]`), or get
+      # their abi3 tag only from upstream's CI command line (39.0.2's
+      # `bdist_wheel --py-limited-api=cp36`); their patches set a cp311
+      # floor so the wheel built on CPython 3.11 is tagged cp311-abi3.
       # Patch the source before the sdist so every wheel job inherits it
       # (maturin's git sdist generator reads the patched working tree), then
       # drop the python-wheels checkout so it can't leak into the sdist.

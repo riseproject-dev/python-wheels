@@ -4,6 +4,8 @@ license: BSD-3-Clause or Apache 2.0
 versions:
 - version: 39.0.2
   tag: cryptography-v39.0.2-20260902125649
+  comment: The cp311-abi3 wheels are built with a patch setting setup.cfg's bdist_wheel
+    py_limited_api to cp311 (upstream passes --py-limited-api=cp36 from its CI).
   files:
   - python: 3.6-abi3:manylinux
   - python: 3.6-abi3:musllinux
