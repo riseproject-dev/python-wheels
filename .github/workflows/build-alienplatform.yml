@@ -25,11 +25,13 @@ on:
     paths:
       - '.github/workflows/build-alienplatform.yml'
       - 'docs/packages/alienplatform.yaml'
+      - 'patches/alienplatform/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-alienplatform.yml'
       - 'docs/packages/alienplatform.yaml'
+      - 'patches/alienplatform/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -68,6 +70,9 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "alienplatform/alien"
       ref: "b33b2c81540e1faeee91ef682f3e022039420bac"
+      # patches/ moves pyo3's abi3 floor from 3.10 to 3.11, so the central
+      # matrix's single cp311-abi3 row builds a genuine cp311-abi3 wheel.
+      patches: true
       artifact-tag: "${{ matrix.python }}-manylinux_riscv64"
       timeout-minutes: 360
       cibw-package-dir: "crates/alien-bindings-python"
@@ -81,6 +86,13 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
         sh -s -- -y --profile minimal --default-toolchain nightly-2026-10-03
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" RUSTUP_TOOLCHAIN=nightly-2026-10-03"
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-cp311-abi3-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
       # Base `import alienplatform` only loads the compiled extension:
       # grpcio/protobuf are the optional [worker] extra, imported lazily
       # inside worker_runtime.py's functions, never at module load.
