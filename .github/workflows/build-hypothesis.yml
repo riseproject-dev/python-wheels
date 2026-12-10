@@ -69,14 +69,17 @@ jobs:
       cibw-before-all-linux: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: >-
         ${{ case(matrix.abi3-floor == '3.11', 'MATURIN_PEP517_ARGS="--features pyo3/abi3-py311" ', '') }}PATH=$PATH:$HOME/.cargo/bin
-      # Paths are relative to cibuildwheel's cwd (the checkout root), not package-dir.
+      # Paths are relative to the upstream checkout root, not package-dir. The reusable
+      # workflow checks upstream out into `hypothesis/` and prefixes test-sources with it,
+      # so the suite is staged at `hypothesis/hypothesis/tests` inside the test cwd and the
+      # command must use that path (pytest-xdist turns a missing path into 0 items, exit 5).
       # Staging only tests/ keeps src/hypothesis out of the test cwd, so the wheel is imported.
       cibw-test-sources: hypothesis/tests
       cibw-test-requires: pytest pytest-xdist
       # Upstream's `brief` tox env, plus a check that the compiled module is the one imported.
       cibw-test-command: >-
         python -c "import hypothesis._native as n; assert n.__file__.endswith('.so'), n.__file__" &&
-        python -bb -X dev -m pytest -n auto hypothesis/tests/cover/test_testdecorators.py
+        python -bb -X dev -m pytest -n auto hypothesis/hypothesis/tests/cover/test_testdecorators.py
       timeout-minutes: 240
 
   publish:
