@@ -69,6 +69,7 @@ jobs:
       cibw-test-command: "python -c \"import trollimage; assert 'unknown' not in trollimage.__version__, 'incorrect version found'; from trollimage import _colorspaces\" ${{ matrix.python != 'cp314t' && '&& python -m pytest -v --pyargs trollimage.tests -k \"not (TestRegularImage and test_save)\"' || '' }}"
 
   verify_wheels:
+    name: Test trollimage ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

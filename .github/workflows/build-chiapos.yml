@@ -79,6 +79,7 @@ jobs:
       cibw-environment-linux: "CP_USE_GREEN_REAPER=0"
 
   verify_wheels:
+    name: Test chiapos ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

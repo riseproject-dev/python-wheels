@@ -95,6 +95,7 @@ jobs:
       cibw-test-skip: "${{ matrix.test_skip }}"
 
   verify_wheels:
+    name: Test gmpy2 ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

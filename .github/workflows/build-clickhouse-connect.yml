@@ -119,6 +119,7 @@ jobs:
       cibw-test-command: "python -m pytest tests/unit_tests -k \"not TestQuery\" --ignore tests/unit_tests/test_sqlalchemy/test_async_dialect.py --deselect tests/unit_tests/test_sqlalchemy/test_async_alembic.py::test_async_alembic_offline_context_compiles_without_client --deselect tests/unit_tests/test_sqlalchemy/test_async_alembic.py::test_checked_in_async_alembic_environment_carries_clickhouse_hooks --deselect tests/unit_tests/test_sqlalchemy/test_async_dialect_version.py::test_async_dialect_sqlalchemy_version_guard ${{ matrix.pytest_ignore }}"
 
   verify_wheels:
+    name: Test clickhouse-connect ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

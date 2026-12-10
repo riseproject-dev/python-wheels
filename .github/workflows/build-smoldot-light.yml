@@ -87,6 +87,7 @@ jobs:
       cibw-test-command: "python -c \"import smoldot_light.smoldot_light as m; assert m.__file__.endswith('.so'), m.__file__\" && python -c \"import time; from smoldot_light import SmoldotClient; c=SmoldotClient(); spec=open('{project}/chains/polkadot.json').read(); cid=c.add_chain(spec); c.json_rpc_request(cid, '{\\\"id\\\":1,\\\"jsonrpc\\\":\\\"2.0\\\",\\\"method\\\":\\\"system_name\\\",\\\"params\\\":[]}'); time.sleep(2); resp=c.drain_responses(cid, max=10); assert resp and 'py-smoldot-light' in resp[0], resp; print('OK:', resp)\""
 
   verify_wheels:
+    name: Test smoldot-light ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

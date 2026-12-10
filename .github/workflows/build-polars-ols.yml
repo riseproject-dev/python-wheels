@@ -103,6 +103,7 @@ jobs:
       cibw-test-command: "python -c \"import polars_ols._polars_ols as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest -v tests"
 
   verify_wheels:
+    name: Test polars-ols ${{ matrix.version }} cp38-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

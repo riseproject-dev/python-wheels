@@ -177,6 +177,7 @@ jobs:
       cibw-test-command: "python -m pytest tests -v --deselect \"tests/test_api.py::TestTessBaseApi::test_init\""
 
   verify_wheels:
+    name: Test tesserocr ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

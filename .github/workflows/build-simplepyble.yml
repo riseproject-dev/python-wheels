@@ -157,6 +157,7 @@ jobs:
       cibw-test-command: "python -c \"import sys; sys.path.insert(0, '{project}/simplepyble/test'); import test_simpleble as t; t.test_configuration_parity(); t.test_platform_enums()\" && python -c \"import simplepyble; assert simplepyble.get_operating_system() == simplepyble.OperatingSystem.LINUX\""
 
   verify_wheels:
+    name: Test simplepyble ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

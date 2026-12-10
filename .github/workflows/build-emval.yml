@@ -91,6 +91,7 @@ jobs:
       cibw-test-command: "python -c \"import emval._emval as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest -v tests ${{ matrix.test-args }}"
 
   verify_wheels:
+    name: Test emval ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -86,6 +86,7 @@ jobs:
       cibw-test-command: "PY_IGNORE_IMPORTMISMATCH=1 python -m pytest tests -v"
 
   verify_wheels:
+    name: Test fpylll ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

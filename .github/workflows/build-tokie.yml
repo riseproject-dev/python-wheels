@@ -84,6 +84,7 @@ jobs:
       cibw-test-command: "python -c \"import tokie; assert tokie.tokie.__file__.endswith('.so'), tokie.tokie.__file__\" && cd crates/tokie-python && python -m pytest tests -v"
 
   verify_wheels:
+    name: Test tokie ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

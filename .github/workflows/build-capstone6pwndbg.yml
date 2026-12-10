@@ -96,6 +96,7 @@ jobs:
       cibw-test-command: "python3 -c \"import capstone6pwndbg as cs, capstone6pwndbg.riscv as csr; m = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64); i = list(m.disasm(b'\\x55\\x48\\x8b\\x05\\xb8\\x13\\x00\\x00', 0x1000)); assert len(i) == 2 and i[0].mnemonic == 'push', i; m = cs.Cs(cs.CS_ARCH_RISCV, cs.CS_MODE_RISCV64); m.detail = True; i = list(m.disasm(b'\\x13\\x85\\xa5\\x00', 0)); assert len(i) == 1 and i[0].mnemonic == 'addi', i; r, w = i[0].regs_access(); assert csr.RISCV_REG_X11 in r and csr.RISCV_REG_X10 in w, (r, w); print('capstone6pwndbg smoke test ok')\""
 
   verify_wheels:
+    name: Test capstone6pwndbg ${{ matrix.version }} ${{ matrix.PYTHON.TAG }}-${{ matrix.libc }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

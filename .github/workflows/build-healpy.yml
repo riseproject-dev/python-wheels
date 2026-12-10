@@ -86,6 +86,7 @@ jobs:
       cibw-environment-linux: "PIP_ONLY_BINARY=numpy,astropy,scipy,matplotlib MPLLOCALFREETYPE=1 MPLCONFIGDIR=/tmp SETUPTOOLS_SCM_PRETEND_VERSION_FOR_HEALPY=${{ matrix.version }}"
       cibw-test-environment: "PIP_ONLY_BINARY=numpy,astropy,scipy,matplotlib MPLLOCALFREETYPE=1 MPLCONFIGDIR=/tmp"
   verify_wheels:
+    name: Test healpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

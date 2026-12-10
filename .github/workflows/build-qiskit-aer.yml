@@ -110,6 +110,7 @@ jobs:
         bash {project}/tools/wheels/append_bundled_licenses.sh {project}
         fi
   verify_wheels:
+    name: Test qiskit-aer ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

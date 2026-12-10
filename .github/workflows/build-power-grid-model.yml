@@ -96,6 +96,7 @@ jobs:
       cibw-test-command: "pytest {package}/tests -k \"not (test_batch_validation and dummy-test-line-into-itself-asym-iec60909-batch)\""
 
   verify_wheels:
+    name: Test power-grid-model ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

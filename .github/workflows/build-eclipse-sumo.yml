@@ -138,6 +138,7 @@ jobs:
       cibw-test-command: "python -c \"import sumo; print('SUMO_HOME=' + sumo.SUMO_HOME)\" && sumo --version && netconvert --version && duarouter --version && netgenerate --grid --grid.number=3 -o net.xml && test -s net.xml"
 
   verify_wheels:
+    name: Test eclipse-sumo ${{ matrix.version }} cp312-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -99,6 +99,7 @@ jobs:
       cibw-test-command: "python -c \"import cf_units; print(f'cf-units v{cf_units.__version__}')\" && python -m pytest --pyargs cf_units"
 
   verify_wheels:
+    name: Test cf-units ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

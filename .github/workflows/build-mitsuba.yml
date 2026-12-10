@@ -88,6 +88,7 @@ jobs:
       cibw-repair-wheel-command: "pip install 'wheel>=0.40'; new_whl_name=$(python -m wheel tags --platform-tag manylinux_2_39_riscv64 {wheel} | tail -1 | cat); cp $(dirname {wheel})/$new_whl_name {dest_dir}"
 
   verify_wheels:
+    name: Test mitsuba ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

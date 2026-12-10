@@ -90,6 +90,7 @@ jobs:
       cibw-test-command: "cd wheel/python && pytest --import-mode append tests"
 
   verify_wheels:
+    name: Test clvm-rs ${{ matrix.version }} cp310-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

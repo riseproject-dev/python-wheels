@@ -66,6 +66,7 @@ jobs:
       cibw-test-environment: "PIP_PREFER_BINARY=1"
 
   verify_wheels:
+    name: Test audiostretchy ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

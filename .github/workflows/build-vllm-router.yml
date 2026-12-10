@@ -91,6 +91,7 @@ jobs:
       cibw-test-command: "python -c \"import vllm_router; from vllm_router_rs import PolicyType, Router; print('Rust extension: OK')\" && python -m vllm_router.launch_router --help > /dev/null && echo \"Entry point: OK\" && python -m pytest -v py_test/unit"
 
   verify_wheels:
+    name: Test vllm-router ${{ matrix.version }} cp38-abi3-manylinux_riscv64
     needs: [setup, build_wheel]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

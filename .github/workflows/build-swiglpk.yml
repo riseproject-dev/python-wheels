@@ -142,7 +142,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Collect GPL sources
+    name: Collect GPL sources for swiglpk ${{ matrix.version }}
     runs-on: ubuntu-24.04-riscv
 
     env:

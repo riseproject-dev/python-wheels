@@ -89,6 +89,7 @@ jobs:
       cibw-test-command: "python -W error -m pytest tests"
 
   verify_wheels:
+    name: Test icu4py ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

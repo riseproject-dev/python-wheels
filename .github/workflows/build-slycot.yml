@@ -75,6 +75,7 @@ jobs:
       cibw-test-command: "pytest --pyargs slycot"
 
   verify_wheels:
+    name: Test slycot ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

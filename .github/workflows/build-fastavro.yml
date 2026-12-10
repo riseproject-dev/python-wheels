@@ -93,6 +93,7 @@ jobs:
       cibw-test-command: "python -c \"from tests.conftest import is_testing_cython_modules as c; assert c()\" && python -m pytest tests -k \"not test_regular_vs_ordered_dict_record_typeerror ${{ matrix.pytest_k }}\""
 
   verify_wheels:
+    name: Test fastavro ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -43,6 +43,7 @@ jobs:
       version: ${{ inputs.version }}
 
   build_wheel:
+    name: Build djade ${{ matrix.version }} manylinux_riscv64
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

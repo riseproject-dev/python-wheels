@@ -98,6 +98,7 @@ jobs:
       cibw-test-command: "python -c \"import rjieba; assert rjieba.rjieba.__file__.endswith('.so'), rjieba.rjieba.__file__\" && python -m pytest -v tests"
 
   verify_wheels:
+    name: Test rjieba ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

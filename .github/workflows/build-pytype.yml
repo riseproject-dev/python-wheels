@@ -77,6 +77,7 @@ jobs:
       # two serialize_ast tests, which fail the same way on an x86 checkout.
       cibw-test-command: "cp -r pytype/tests \"$(python -c 'import pytype, os; print(os.path.dirname(pytype.__file__))')\" && printf 'def f(x: int) -> str:\\n return str(x)\\n' > ok.py && pytype ok.py && python -m pytest --pyargs pytype -n auto --deselect tests/test_base.py --deselect tests/test_utils.py --deselect main_test.py --deselect errors/errors_test.py::ErrorDocTest::test_error_doc --deselect imports/typeshed_test.py::TestTypeshedLoading::test_blacklisted_modules --deselect imports/typeshed_test.py::TestTypeshedLoading::test_read_blacklist --deselect tools/tool_utils_test.py::TestMakeDirsOrDie::test_die --deselect pytd/serialize_ast_test.py::SerializeAstTest::test_node_index_visitor_usage --deselect pytd/serialize_ast_test.py::SerializeAstTest::test_unrestorable_child"
   verify_wheels:
+    name: Test pytype ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

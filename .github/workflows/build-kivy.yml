@@ -181,7 +181,7 @@ jobs:
   test_wheels:
     needs: [setup, kivy_examples_create, build_wheels]
     if: needs.setup.outputs.versions != '[]'
-    name: Test kivy ${{ matrix.version }} on Python ${{ matrix.python }} ${{ matrix.platform }}
+    name: Test kivy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 180
     strategy:

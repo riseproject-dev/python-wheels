@@ -116,7 +116,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
-    name: Test syntaqlite ${{ matrix.version }} ${{ matrix.python }} ${{ matrix.platform }}
+    name: Test syntaqlite ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 60
     container:

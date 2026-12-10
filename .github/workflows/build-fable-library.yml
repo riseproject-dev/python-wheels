@@ -53,6 +53,7 @@ jobs:
   # hand-written Rust; everything else in this job mirrors
   # `build-fable-library`+`sdist` from upstream's publish-pypi.yml.
   python_sdist:
+    name: Build fable-library ${{ matrix.version }} sdist
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

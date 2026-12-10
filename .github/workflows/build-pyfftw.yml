@@ -85,6 +85,7 @@ jobs:
       cibw-test-command: "pytest --import-mode=append {project} -k \"not (BuildersTest and test_auto_align_input) and not test_aligned_flag and not test_flags and not test_get_alignment and not (test_alignment and not LongDouble)\""
 
   verify_wheels:
+    name: Test pyfftw ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

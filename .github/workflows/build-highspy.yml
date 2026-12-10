@@ -79,6 +79,7 @@ jobs:
       cibw-test-command: "python -c \"import importlib.metadata as m; got={str(p).split('.dist-info/licenses/', 1)[1] for p in m.files('highspy') if '.dist-info/licenses/' in str(p)}; want={'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'extern/pdqsort/license.txt', 'extern/zstr/LICENSE', 'highs/io/filereaderlp/LICENSE'}; assert got == want, got\" && pytest {project}/highspy/tests"
 
   verify_wheels:
+    name: Test highspy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

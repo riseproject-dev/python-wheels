@@ -123,6 +123,7 @@ jobs:
       cibw-test-command: "minimap2.py -c test/MT-human.fa test/MT-orang.fa && python test/check_mappy.py test"
 
   verify_wheels:
+    name: Test mappy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

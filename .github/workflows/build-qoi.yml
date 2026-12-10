@@ -77,6 +77,7 @@ jobs:
       # resolution and compiling from sdist.
       cibw-environment-linux: "${{ matrix.version == '0.7.2' && 'USE_CYTHON=1' || 'PATH=\"$PATH:$HOME/.cargo/bin\"' }} PIP_ONLY_BINARY=numpy,pillow"
   verify_wheels:
+    name: Test qoi ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

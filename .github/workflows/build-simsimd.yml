@@ -64,6 +64,7 @@ jobs:
       # Replaces upstream's `environment` table, which only sets SIMSIMD_IN_QEMU
       # to skip half-precision and complex tests: we build on real hardware.
   verify_wheels:
+    name: Test simsimd ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

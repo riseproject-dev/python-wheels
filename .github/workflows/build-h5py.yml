@@ -130,6 +130,7 @@ jobs:
       cibw-test-command: "python -c \"from h5py.version import info; print(info)\" && python -c \"from h5py import filters; print('Included filters:', filters.encode, filters.decode)\" && python -m pytest --pyargs h5py -rxXs"
 
   verify_wheels:
+    name: Test h5py ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

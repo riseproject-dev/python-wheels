@@ -140,6 +140,7 @@ jobs:
       cibw-test-command: "python -c \"import tables; keys = 'zlib bzip2 blosc blosc2'.split(); missing = [key for key in keys if tables.which_lib_version(key) is None]; assert missing == [], missing\" && python -m tables.tests.test_all -v"
 
   verify_wheels:
+    name: Test tables ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

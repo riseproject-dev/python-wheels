@@ -76,6 +76,7 @@ jobs:
       cibw-test-command: "pytest --mpl {project}/tests -k \"not test_grid_xradar\""
 
   verify_wheels:
+    name: Test arm-pyart ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -81,6 +81,7 @@ jobs:
       cibw-test-environment: "PIP_ONLY_BINARY=numpy,scipy,pandas,scikit-learn"
 
   verify_wheels:
+    name: Test treelite ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

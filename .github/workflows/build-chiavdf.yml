@@ -95,6 +95,7 @@ jobs:
       # manylinux has no EPEL on riscv64 and Rocky 10 has no lzip, so GMP comes from the .tar.xz fetched above.
       cibw-before-all: "yum -y install boost-devel && tar xJf gmp-$GMP_VERSION.tar.xz && cd gmp-$GMP_VERSION && if [ -d ../src/lib/gmp-patch-$GMP_VERSION ]; then cp ../src/lib/gmp-patch-$GMP_VERSION/longlong.h ../src/lib/gmp-patch-$GMP_VERSION/compat.c . && cp ../src/lib/gmp-patch-$GMP_VERSION/mpz/inp_raw.c mpz/; else patch -p1 < ../src/lib/gmp-$GMP_VERSION.diff; fi && ./configure --enable-fat --enable-cxx && make && make install && cd .. && rm -rf gmp-$GMP_VERSION && cmake --version && uname -a"
   verify_wheels:
+    name: Test chiavdf ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -136,7 +137,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Collect GPL sources
+    name: Collect GPL sources for chiavdf ${{ matrix.version }}
     runs-on: ubuntu-24.04-riscv
 
     env:

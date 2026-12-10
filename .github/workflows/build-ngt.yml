@@ -98,6 +98,7 @@ jobs:
       cibw-test-command: "python3 -c \"import ngtpy, random; ngtpy.create(path=b'/tmp/ngt-smoke-index', dimension=16, distance_type='L2'); idx = ngtpy.Index(b'/tmp/ngt-smoke-index'); vecs = [[random.random() for _ in range(16)] for _ in range(200)]; idx.batch_insert(vecs); idx.save(); results = idx.search(vecs[0], size=5); assert len(results) == 5, results; assert results[0][0] == 0, results; print('ngt smoke test ok')\""
 
   verify_wheels:
+    name: Test ngt ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

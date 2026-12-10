@@ -161,6 +161,7 @@ jobs:
       cibw-test-command: "python -m pytest -v pkg/tests"
 
   verify_wheels:
+    name: Test exp-gateway-native ${{ matrix.version }} cp312-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

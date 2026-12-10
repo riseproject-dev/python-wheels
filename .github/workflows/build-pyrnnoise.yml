@@ -125,6 +125,7 @@ jobs:
       cibw-test-command: "python -c \"import numpy as np; from pyrnnoise.rnnoise import create, destroy, process_frame, FRAME_SIZE; state = create(); frame = np.zeros(FRAME_SIZE, dtype=np.int16); out, prob = process_frame(state, frame); assert out.shape == (FRAME_SIZE,), out.shape; destroy(state); print('pyrnnoise OK')\""
 
   verify_wheels:
+    name: Test pyrnnoise ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

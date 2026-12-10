@@ -66,6 +66,7 @@ jobs:
       cibw-test-command: "python -c \"import rapids_logger; rapids_logger.load_library()\""
 
   verify_wheels:
+    name: Test rapids-logger ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

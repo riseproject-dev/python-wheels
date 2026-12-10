@@ -101,6 +101,7 @@ jobs:
       cibw-test-command: "python -c \"from deepsearch_glm import andromeda_structs, andromeda_nlp, andromeda_glm\""
 
   verify_wheels:
+    name: Test deepsearch-glm ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

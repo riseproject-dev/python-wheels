@@ -116,7 +116,7 @@ jobs:
           if-no-files-found: error
 
   build_wheels:
-    name: Build pyopen-wakeword ${{ matrix.version }}-manylinux_riscv64
+    name: Build pyopen-wakeword ${{ matrix.version }} manylinux_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 720
     needs: [setup, bazel]

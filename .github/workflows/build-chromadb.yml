@@ -124,6 +124,7 @@ jobs:
       cibw-test-command: "python -c \"import chromadb; from chromadb_rust_bindings import chromadb_rust_bindings as ext; assert ext.__file__.endswith('.so'), ext.__file__; print(ext.__file__)\" && python -m pytest chromadb/test --ignore-glob 'chromadb/test/property/*' --ignore-glob 'chromadb/test/stress/*' --ignore-glob 'chromadb/test/distributed/*' --ignore chromadb/test/test_multithreaded.py -v --color=yes --durations 10 && python -m pytest chromadb/test/test_multithreaded.py -v --color=yes -n 1 --reruns 3"
 
   verify_wheels:
+    name: Test chromadb ${{ matrix.version }} cp39-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

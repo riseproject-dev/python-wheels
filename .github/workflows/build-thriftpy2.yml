@@ -87,6 +87,7 @@ jobs:
       cibw-test-command: "cd {project}/tests && pytest -v --ignore=test_aio_http.py ${{ matrix.python == 'cp314t' && '--ignore=test_buffered_transport.py --ignore=test_all_protocols_binary_field.py --ignore=test_multiplexed.py --ignore=test_oneway.py --ignore=test_http.py --ignore=test_out_of_order_fields.py --ignore=test_rpc.py --ignore=test_protocol_cybinary.py --ignore=test_tracking.py --deselect \"tests/test_apache_json.py::test_client[server_func0]\" --deselect \"tests/test_apache_json.py::test_client[server_func1]\"' || '' }}"
 
   verify_wheels:
+    name: Test thriftpy2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -83,6 +83,7 @@ jobs:
       cibw-test-command: "python -m flint.test -q"
 
   verify_wheels:
+    name: Test python-flint ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

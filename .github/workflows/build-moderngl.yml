@@ -74,6 +74,7 @@ jobs:
       cibw-test-command: "${{ matrix.platform == 'manylinux' && 'python -m pytest {project}/tests -v -k \"not test_local\"' || 'python3 -c ''from glcontext import egl; import moderngl; ctx = moderngl.create_context(standalone=True, context=egl.create_context(glversion=330, mode=\"standalone\")); print(ctx.info); ctx.release()''' }}"
 
   verify_wheels:
+    name: Test moderngl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

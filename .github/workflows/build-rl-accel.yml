@@ -71,6 +71,7 @@ jobs:
       cibw-test-command: "python {project}/tests/testcs.py && python {project}/tests/testrc.py | tee /tmp/testrc.out && ! grep -q 'reference counts changed' /tmp/testrc.out"
 
   verify_wheels:
+    name: Test rl-accel ${{ matrix.version }} cp37-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

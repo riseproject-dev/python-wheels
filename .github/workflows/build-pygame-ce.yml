@@ -191,6 +191,7 @@ jobs:
       cibw-test-command: "python -u -m pygame.tests -v --exclude opengl,music,timing --time_out 300"
 
   verify_wheels:
+    name: Test pygame-ce ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

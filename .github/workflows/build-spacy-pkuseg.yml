@@ -95,6 +95,7 @@ jobs:
       cibw-test-command: "python -c \"import math, numpy as np; from spacy_pkuseg.inference import run_viterbi; from spacy_pkuseg.feature_extractor import get_slice_str; score, states = run_viterbi(np.array([[0., 3.], [2., 0.], [0., 5.]]), np.array([[0., 1.], [.5, 0.]])); assert list(states) == [1, 0, 1], states; assert abs(score - math.exp(11.5)) < 1e-6 * score, score; assert get_slice_str('abcdef', 1, 3, 6) == 'bcd'\" && python -m pytest --pyargs spacy_pkuseg -Werror"
 
   verify_wheels:
+    name: Test spacy-pkuseg ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

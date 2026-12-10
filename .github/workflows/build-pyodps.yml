@@ -86,6 +86,7 @@ jobs:
       cibw-test-command: "python -c \"import odps; from odps.src.crc32c_c import Crc32c; c = Crc32c(); c.update(bytearray(b'123456789')); assert c.getvalue() == 0xe3069283, hex(c.getvalue()); print('pyodps', odps.__version__, 'OK')\""
 
   verify_wheels:
+    name: Test pyodps ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -41,6 +41,7 @@ jobs:
       version: ${{ inputs.version }}
 
   python_sdist:
+    name: Build pytsk3 ${{ matrix.version }} sdist
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

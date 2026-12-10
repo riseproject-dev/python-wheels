@@ -75,6 +75,7 @@ jobs:
       cibw-test-command: "pytest tests --ignore=tests/tests/constraint/test_joint_velocity.py --ignore=tests/tests/lpsolvers/seidel/test_lp2d.py --ignore=tests/tests/solverwrapper/test_basic_can_linear.py --ignore=tests/tests/solverwrapper/test_basic_conic_can_linear.py ${{ matrix.python == 'cp314t' && '--ignore=tests/tests/retime/robustness' || '' }}"
 
   verify_wheels:
+    name: Test toppra ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

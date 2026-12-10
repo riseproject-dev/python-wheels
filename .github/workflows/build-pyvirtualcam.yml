@@ -90,6 +90,7 @@ jobs:
         raise SystemExit('expected RuntimeError: no v4l2loopback device')
         PYEOF
   verify_wheels:
+    name: Test pyvirtualcam ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

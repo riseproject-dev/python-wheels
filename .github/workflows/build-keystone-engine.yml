@@ -130,6 +130,7 @@ jobs:
         print('all asm ok')
         "
   verify_wheels:
+    name: Test keystone-engine ${{ matrix.version }} py2.py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

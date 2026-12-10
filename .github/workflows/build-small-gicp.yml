@@ -73,6 +73,7 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-environment-linux: "PIP_ONLY_BINARY=numpy,scipy SKBUILD_WHEEL_LICENSE_FILES=\"LICENSE;LICENSE.eigen;LICENSE.pybind11\""
   verify_wheels:
+    name: Test small-gicp ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

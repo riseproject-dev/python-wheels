@@ -80,6 +80,7 @@ jobs:
       cibw-test-command: "python3 {package}/test_import.py && python3 -c \"import lk_blingfire as m; assert m.__file__.endswith('.so'), m.__file__\""
 
   verify_wheels:
+    name: Test livekit-blingfire ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

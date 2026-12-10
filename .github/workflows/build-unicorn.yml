@@ -83,6 +83,7 @@ jobs:
       cibw-test-command: "python -m unittest discover -v {project}/tests/regress \"*.py\""
 
   verify_wheels:
+    name: Test unicorn ${{ matrix.version }} cp37-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

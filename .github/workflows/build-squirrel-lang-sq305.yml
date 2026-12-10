@@ -65,6 +65,7 @@ jobs:
       cibw-before-build: "cp libs/SQUIRREL305/COPYRIGHT {project}/LICENSE.squirrel-core.txt"
 
   verify_wheels:
+    name: Test squirrel-lang-sq305 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

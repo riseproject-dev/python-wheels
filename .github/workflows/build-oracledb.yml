@@ -74,6 +74,7 @@ jobs:
       cibw-test-command: "python -m pytest -k \"not test_misc_1009\" tests/misc/test_1000_module.py tests/data_types/test_1200_types.py tests/misc/test_1300_connect_params.py tests/misc/test_1400_pool_params.py tests/misc/test_1500_tnsnames.py"
 
   verify_wheels:
+    name: Test oracledb ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -94,6 +94,7 @@ jobs:
       cibw-test-command: "python -m pytest tests --ignore=tests/test_adapters_prophet.py --ignore=tests/test_distributed_fugue.py --deselect \"tests/test_tbats.py::test_tbats_selection_and_forecast\""
 
   verify_wheels:
+    name: Test statsforecast ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

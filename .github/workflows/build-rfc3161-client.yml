@@ -81,6 +81,7 @@ jobs:
       cibw-test-command: "python -c \"import rfc3161_client._rust as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest {project}/test -q"
 
   verify_wheels:
+    name: Test rfc3161-client ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

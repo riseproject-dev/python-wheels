@@ -91,6 +91,7 @@ jobs:
       # patched checkout as 1.5.4.dev0+g<sha>.d<date>; pin it (gotchas 3, 31).
       cibw-environment-linux: "VCPKG_FORCE_SYSTEM_BINARIES=1 LDFLAGS=\"-Wl,-Ttext-segment=0x200000\" SETUPTOOLS_SCM_PRETEND_VERSION_FOR_CPPCHECK=${{ matrix.version }}"
   verify_wheels:
+    name: Test cppcheck ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

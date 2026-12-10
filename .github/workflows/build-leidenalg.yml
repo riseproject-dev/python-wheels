@@ -90,6 +90,7 @@ jobs:
       cibw-test-command: "cd {project} && python -m unittest -v"
 
   verify_wheels:
+    name: Test leidenalg ${{ matrix.version }} cp38-abi3-${{ matrix.libc }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

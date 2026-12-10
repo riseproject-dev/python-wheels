@@ -83,6 +83,7 @@ jobs:
       cibw-test-command: "python -c \"import oneagent; r = oneagent.initialize(); assert r.status == r.STATUS_STUB_LOAD_ERROR, r.status; oneagent.shutdown()\" && PYTHONPATH={project}/test-util-src:{project}/samples/basic-sdk-sample python -m pytest {project}/test -p testconfig -m \"not dependsnative\""
 
   verify_wheels:
+    name: Test oneagent-sdk ${{ matrix.version }} py2.py3-none-linux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

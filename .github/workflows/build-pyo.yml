@@ -113,6 +113,7 @@ jobs:
       cibw-test-command: "python -c \"import pyo; print(pyo.getVersion())\" && python -c \"import pyo64; print(pyo64.getVersion())\""
 
   verify_wheels:
+    name: Test pyo ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

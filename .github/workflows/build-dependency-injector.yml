@@ -79,6 +79,7 @@ jobs:
       cibw-test-command: "python -m pytest tests/unit"
 
   verify_wheels:
+    name: Test dependency-injector ${{ matrix.version }} cp310-abi3-manylinux_riscv64
     needs: [setup, build_abi3]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

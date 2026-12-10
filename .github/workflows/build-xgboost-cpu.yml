@@ -92,6 +92,7 @@ jobs:
       cibw-test-command: "pytest -v -s -rxXs --durations=0 {project}/tests/python/test_basic.py {project}/tests/python/test_basic_models.py"
 
   verify_wheels:
+    name: Test xgboost-cpu ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

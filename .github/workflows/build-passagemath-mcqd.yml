@@ -63,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Collect GPL sources
+    name: Collect GPL sources for passagemath-mcqd ${{ matrix.version }}
     runs-on: ubuntu-latest
     env:
       PASSAGEMATH_MCQD_VERSION: ${{ matrix.version }}

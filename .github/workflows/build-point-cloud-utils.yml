@@ -121,6 +121,7 @@ jobs:
       cibw-test-command: "pytest tests -k \"not test_ray_mesh_intersection and not test_ray_surfel_intersection\""
 
   verify_wheels:
+    name: Test point-cloud-utils ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -172,7 +173,7 @@ jobs:
       packages: gcc
 
   publish:
-    name: Publish point-cloud-utils 0.34.0
+    name: Publish point-cloud-utils ${{ matrix.version }}
     needs: [setup, build_wheels, gpl_sources, verify_wheels]
     if: needs.setup.outputs.versions != '[]'
     strategy:

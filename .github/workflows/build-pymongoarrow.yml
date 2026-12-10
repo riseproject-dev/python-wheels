@@ -93,6 +93,7 @@ jobs:
       cibw-test-command: "cd bindings/python && python -c \"from pymongoarrow.lib import libbson_version\" && python -m pytest test/test_bson.py test/test_builders.py test/test_schema.py test/test_monkey.py test/test_libbson.py"
 
   verify_wheels:
+    name: Test pymongoarrow ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

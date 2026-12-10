@@ -85,6 +85,7 @@ jobs:
       cibw-test-command: "python -c \"import cartopy; import cartopy.crs as ccrs; import shapely.geometry as sgeom; r = ccrs.Robinson().project_geometry(sgeom.LineString([(-10, 10), (10, 50)]), ccrs.PlateCarree()); assert not r.is_empty; print('cartopy.trace OK')\" && cp -r {package}/lib/cartopy/tests cartopy_tests && python -m pytest cartopy_tests -rfEsX -n 4 -m \"not natural_earth and not network\""
 
   verify_wheels:
+    name: Test cartopy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

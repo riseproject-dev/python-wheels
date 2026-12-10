@@ -46,6 +46,7 @@ jobs:
       version: ${{ inputs.version }}
 
   python_sdist:
+    name: Build py-ed25519-zebra-bindings ${{ matrix.version }} sdist
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:

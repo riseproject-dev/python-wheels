@@ -66,6 +66,7 @@ jobs:
       cibw-before-all-linux: "dnf -y install gmp-devel && git clone --depth 1 --branch master https://github.com/meelgroup/cadical /tmp/cadical && git clone --depth 1 --branch main https://github.com/meelgroup/cadiback /tmp/cadiback && cp /tmp/cadical/LICENSE /project/LICENSE.cadical && cp /tmp/cadiback/LICENSE /project/LICENSE.cadiback && cp /usr/share/licenses/gmp/COPYING.LESSERv3 /project/LICENSE.gmp && cp /usr/share/licenses/gmp/COPYINGv3 /project/LICENSE.gmp.GPL"
       cibw-environment-linux: "PIP_ONLY_BINARY=cmake,ninja CMAKE_ARGS=\"-DFETCHCONTENT_SOURCE_DIR_CADICAL=/tmp/cadical -DFETCHCONTENT_SOURCE_DIR_CADIBACK=/tmp/cadiback\""
   verify_wheels:
+    name: Test pycryptosat ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

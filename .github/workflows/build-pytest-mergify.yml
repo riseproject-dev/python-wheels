@@ -129,6 +129,7 @@ jobs:
       cibw-test-command: "env PYTHONNODEBUGRANGES=1 python -m pytest -v pytest_mergify-${{ matrix.version }}/clients/pytest-mergify/tests --deselect pytest_mergify-${{ matrix.version }}/clients/pytest-mergify/tests/test_ci_insights.py::test_flaky_detection_for_new_tests --deselect pytest_mergify-${{ matrix.version }}/clients/pytest-mergify/tests/test_ci_insights.py::test_flaky_detection_for_unhealthy_tests --deselect pytest_mergify-${{ matrix.version }}/clients/pytest-mergify/tests/test_ci_insights.py::test_flaky_detection_with_fixtures --deselect pytest_mergify-${{ matrix.version }}/clients/pytest-mergify/tests/test_ci_insights.py::test_flaky_detection_with_only_one_new_test_at_the_end --deselect pytest_mergify-${{ matrix.version }}/clients/pytest-mergify/tests/test_ci_insights.py::test_flaky_detection_slow_test_not_reran --deselect pytest_mergify-${{ matrix.version }}/clients/pytest-mergify/tests/test_ci_insights.py::test_flaky_detection_excludes_opted_out_tests"
 
   verify_wheels:
+    name: Test pytest-mergify ${{ matrix.version }} cp39-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

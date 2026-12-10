@@ -78,6 +78,7 @@ jobs:
       cibw-test-command: "python -c \"from PIL import Image; Image.new('RGB', (128, 128), (70, 120, 180)).save('test_image.jpg')\" && python {project}/tests/test_all.py --image test_image.jpg --quality 1 --method pillow --tonal-spot && python {project}/tests/test_all.py --image test_image.jpg --quality 1 --method cpp --tonal-spot"
       cibw-before-build: "pip install setuptools wheel pybind11"
   verify_wheels:
+    name: Test materialyoucolor ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

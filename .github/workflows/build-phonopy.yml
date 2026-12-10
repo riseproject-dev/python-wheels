@@ -84,6 +84,7 @@ jobs:
       cibw-test-command: "python -m pytest test --deselect test/phonon/test_thermal_properties.py::test_thermal_properties_at_low_temperature_c_matches_python"
 
   verify_wheels:
+    name: Test phonopy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

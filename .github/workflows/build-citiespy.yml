@@ -93,6 +93,7 @@ jobs:
       cibw-test-command: "python -c \"from citiespy import citiespy as ext; assert ext.__file__.endswith('.so'), ext.__file__\" && python -m pytest -v citiespy/tests"
 
   verify_wheels:
+    name: Test citiespy ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

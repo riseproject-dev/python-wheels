@@ -91,6 +91,7 @@ jobs:
       cibw-test-command: "python -c \"import pysjef; print(pysjef.__version__)\" && python -m pytest -v src/pysjef/test -k 'not test_run_ssh or test_run_ssh_bad'"
 
   verify_wheels:
+    name: Test pysjef ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

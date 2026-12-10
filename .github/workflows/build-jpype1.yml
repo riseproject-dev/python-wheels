@@ -77,6 +77,7 @@ jobs:
       cibw-test-command: "cd {project}/test && python -m pytest -v jpypetest --checkjni --deselect test/jpypetest/test_sql_sqlite.py::CursorTestCase::test_fetchall --deselect test/jpypetest/test_sql_sqlite.py::CursorTestCase::test_fetchone --deselect test/jpypetest/test_sql_sqlite.py::CursorTestCase::test_lastrowid --deselect test/jpypetest/test_sql_sqlite.py::CursorTestCase::test_lastrowidMany"
 
   verify_wheels:
+    name: Test JPype1 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

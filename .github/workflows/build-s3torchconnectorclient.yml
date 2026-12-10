@@ -117,6 +117,7 @@ jobs:
       cibw-test-command: "pytest -v s3torchconnectorclient/python/tst/unit && pytest -v s3torchconnector/tst/unit --ignore s3torchconnector/tst/unit/lightning --ignore s3torchconnector/tst/unit/dcp"
 
   verify_wheels:
+    name: Test s3torchconnectorclient ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

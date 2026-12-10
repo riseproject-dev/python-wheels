@@ -92,6 +92,7 @@ jobs:
       cibw-test-command: "python -c \"import jina; import jraft\""
 
   verify_wheels:
+    name: Test jina ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

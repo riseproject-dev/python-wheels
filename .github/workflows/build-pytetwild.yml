@@ -110,6 +110,7 @@ jobs:
       cibw-before-all-linux: "yum install -y gmp-devel && cat /usr/share/licenses/gmp/COPYING.LESSERv3 /usr/share/licenses/gmp/COPYINGv3 > /project/LICENSE.gmp"
       cibw-environment-linux: "PIP_ONLY_BINARY=cmake SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYTETWILD=${{ matrix.version }}"
   verify_wheels:
+    name: Test pytetwild ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

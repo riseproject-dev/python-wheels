@@ -72,6 +72,7 @@ jobs:
       cibw-test-command: "if [ -n \"$(ls -A tests 2>/dev/null)\" ]; then python -m pytest; else python -m pytest --pyargs blis -Werror; fi"
 
   verify_wheels:
+    name: Test blis ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

@@ -167,6 +167,7 @@ jobs:
       cibw-test-command: "python -m pytest -v tests/test_riscv64_smoke.py"
 
   verify_wheels:
+    name: Test arrow-odbc ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

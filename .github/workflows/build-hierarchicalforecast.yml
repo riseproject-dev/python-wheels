@@ -86,6 +86,7 @@ jobs:
       cibw-test-command: "python -m pytest tests --import-mode=importlib ${{ case(matrix.python == 'cp314', '--ignore=tests/test_evaluation.py --ignore=tests/test_utils.py', '') }}"
 
   verify_wheels:
+    name: Test hierarchicalforecast ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

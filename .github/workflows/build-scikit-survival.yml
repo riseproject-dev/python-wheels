@@ -87,6 +87,7 @@ jobs:
       cibw-test-command: "pytest --strict-markers -m 'not slow' -k 'not test_fit_and_predict_linear_regression' --deselect 'tests/test_coxnet.py::TestCoxnetBaselineModel::test_baseline_predict[predict_cumulative_hazard_function-False]' {project}/tests"
 
   verify_wheels:
+    name: Test scikit-survival ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv

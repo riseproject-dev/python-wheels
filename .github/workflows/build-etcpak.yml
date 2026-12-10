@@ -90,6 +90,7 @@ jobs:
       cibw-test-command: "pytest {package}/tests -v"
       cibw-environment-linux: "PIP_ONLY_BINARY=Pillow,numpy,scipy,PyWavelets,texture2ddecoder"
   verify_wheels:
+    name: Test etcpak ${{ matrix.version }} cp37-abi3-manylinux_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
