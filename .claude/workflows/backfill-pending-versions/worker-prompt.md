@@ -49,7 +49,11 @@ configuration. Never rename an older ABI3 wheel or preserve an older ABI3 tag.
    - Commit with `-s`, force-push `package/__PACKAGE__` with lease, and open or update one draft PR titled `__PACKAGE__: fix build` using the repository template.
    - Existing pending versions on the PR base are not selected automatically. Under the runner gate, dispatch exactly one pending version on the package branch with `gh workflow run build-__PACKAGE__.yml --repo riseproject-dev/python-wheels --ref package/__PACKAGE__ -f version='<exact-version>' -f cancel-in-progress=false`. Watch the branch build and publish dry run, and return `retry` if it fails or more versions still need branch validation.
    - Mark the PR ready only after every pending version has a green branch build and publish dry run. Return `pr-ready`. Never merge it.
-6. Retry unchanged work only for a proven transient infrastructure failure. Return `blocked` for missing workflows, authentication/permission failures, missing prerequisite packages, or a single-version matrix that cannot fit the 50-job ceiling.
+6. The riscv64 runners can be flaky. When a failed job looks like runner flakiness rather than a defect in the build (for example the runner lost communication or was shut down, the job was killed or timed out without a build error, a network or download failure, or a crash or segfault that the logs and a local QEMU reproduction do not tie to the code), rerun only the failed jobs before making any repair:
+   - Under the runner gate, reserve the number of failed riscv64 jobs, then run `gh api -X POST repos/riseproject-dev/python-wheels/actions/runs/<run-id>/rerun-failed-jobs` and record that run ID in the reservation.
+   - Rerun a given run at most once. Watch the rerun to completion and return `retry` while it is active.
+   - If the same job fails the same way again, treat it as deterministic and repair it under step 5.
+   Otherwise, retry unchanged work only for a proven transient infrastructure failure. Return `blocked` for missing workflows, authentication/permission failures, missing prerequisite packages, or a single-version matrix that cannot fit the 50-job ceiling.
 
 Return only JSON matching:
 {
