@@ -1,0 +1,24 @@
+Upstream-Status: Backport [https://github.com/scikit-build/cmake-python-distributions/blob/4.1.0/pyproject.toml]
+
+cibuildwheel 4.x refuses the bare "musllinux_1_1" image alias for every
+Linux architecture at configuration time, even for a riscv64-only build.
+Upstream 4.1.0 replaced these musllinux_1_1 images with musllinux_1_2.
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -101,11 +101,11 @@ build-verbosity = 1
+ build-frontend = "build[uv]"
+ config-settings."cmake.define.RUN_CMAKE_TEST" = "ON"
+ environment = { CMAKE_PYTHON_DIST_FORCE_NINJA_DEP = "1" }
+-musllinux-x86_64-image = "musllinux_1_1"
+-musllinux-i686-image = "musllinux_1_1"
+-musllinux-aarch64-image = "musllinux_1_1"
+-musllinux-ppc64le-image = "musllinux_1_1"
+-musllinux-s390x-image = "musllinux_1_1"
++musllinux-x86_64-image = "musllinux_1_2"
++musllinux-i686-image = "musllinux_1_2"
++musllinux-aarch64-image = "musllinux_1_2"
++musllinux-ppc64le-image = "musllinux_1_2"
++musllinux-s390x-image = "musllinux_1_2"
+ musllinux-armv7l-image = "musllinux_1_2"
+ 
+ [[tool.cibuildwheel.overrides]]

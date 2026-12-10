@@ -1,0 +1,17 @@
+Upstream-Status: Inappropriate [riscv64-only test exclusion; upstream 4.1.0+ disables the CMake test suite on riscv64 entirely]
+
+Exclude BootstrapTest and Module.ExternalData from the CMake test suite run
+during the Linux build. Module.ExternalData is flaky on slow riscv64 hosts
+(an apparent race), and BootstrapTest rebuilds CMake from scratch with the
+custom OpenSSL, which upstream already excludes where it cannot pass. Carried
+from the RISE GitLab wheel_builder recipe.
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -124,6 +124,7 @@ config-settings."cmake.define.OPENSSL_USE_STATIC_LIBS" = "ON"
+ config-settings."cmake.define.CMAKE_JOB_POOL_COMPILE" = "compile"
+ config-settings."cmake.define.CMAKE_JOB_POOL_LINK" = "link"
+ config-settings."cmake.define.CMAKE_JOB_POOLS" = "compile=4;link=1"
++config-settings."cmake.define.RUN_CMAKE_TEST_EXCLUDE" = "BootstrapTest|Module.ExternalData"
+ 
+ [[tool.cibuildwheel.overrides]]
+ select = ["*-musllinux_*"]

@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/scikit-build/cmake-python-distributions/blob/4.0.3/.github/workflows/build.yml
+name: Build cmake wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmake.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmake.yml'
+      - 'docs/packages/cmake.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmake.yml'
+      - 'docs/packages/cmake.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmake
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build cmake ${{ matrix.version }} py3-none-manylinux_riscv64
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: cmake
+      version: ${{ matrix.version }}
+      repository: scikit-build/cmake-python-distributions
+      ref: ${{ matrix.version }}
+      artifact-tag: py3-none-manylinux_riscv64
+      patches: true
+      # wheel.py-api = "py3", so one build serves every interpreter.
+      cibw-build: cp311-manylinux_riscv64
+      # build[uv] needs a host uv for the audit step, which the riscv64 runner lacks (gotcha 13).
+      cibw-build-frontend: build
+      # Repeats pyproject.toml's own `environment` tables: CIBW_ENVIRONMENT replaces
+      # rather than merges with them (gotcha 107).
+      cibw-environment-linux: "CMAKE_PYTHON_DIST_FORCE_NINJA_DEP=1 PKG_CONFIG_PATH=/usr/local/ssl/lib/pkgconfig"
+      timeout-minutes: 1440
+
+  publish:
+    name: Publish cmake ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: cmake-${{ matrix.version }}-*-manylinux_riscv64
