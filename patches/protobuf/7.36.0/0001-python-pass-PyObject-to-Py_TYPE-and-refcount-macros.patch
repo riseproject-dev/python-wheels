@@ -1,0 +1,182 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 10 Dec 2026 23:50:00 +0000
+Subject: [PATCH] python: pass PyObject* to Py_TYPE() and refcount macros
+
+Upstream-Status: Backport [https://github.com/protocolbuffers/protobuf/commit/a140e9453a894ce44e08c4c5a40b588d1ba4bcb0]
+
+RISE builds the protobuf abi3 wheel as cp311-abi3, so the upb extension
+is compiled with Py_LIMITED_API=0x030B0000. From that limited API on,
+CPython's Py_TYPE(), Py_INCREF() and Py_XDECREF() no longer cast their
+argument to PyObject*, so passing the upb object structs directly is a
+-Wincompatible-pointer-types error under GCC 14:
+
+  python/descriptor.c: error: passing argument 1 of 'Py_TYPE' from
+  incompatible pointer type [-Wincompatible-pointer-types]
+
+Upstream fixed the same call sites when it moved its own abi3 floor to
+3.11 ("Drop Protobuf support for Python 3.10", a140e9453), adding small
+*_AsPyObj() helpers that return &obj->ob_base. This backports the C
+source part of that commit onto 7.36.0; the behaviour is unchanged.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ python/descriptor.c            |    7 ++++++-
+ python/descriptor_containers.c |   18 +++++++++++++++---
+ python/map.c                   |    6 +++++-
+ python/message.c               |   13 ++++++++++---
+ 4 files changed, 36 insertions(+), 8 deletions(-)
+
+--- a/python/descriptor.c
++++ b/python/descriptor.c
+@@ -37,6 +37,10 @@
+   PyObject* message_meta;  // We own a ref.
+ } PyUpb_DescriptorBase;
+ 
++static PyObject* PyUpb_DescriptorBase_AsPyObj(PyUpb_DescriptorBase* base) {
++  return &base->ob_base;
++}
++
+ PyObject* PyUpb_AnyDescriptor_GetPool(PyObject* desc) {
+   PyUpb_DescriptorBase* base = (void*)desc;
+   return base->pool;
+@@ -221,7 +225,8 @@
+   // methods) at any time. This also means we *must* stop GC from tracking
+   // instances of them before we start destructing the object. In Python
+   // 3.11, failing to do so would raise a runtime warning.
+-  if (PyType_HasFeature(Py_TYPE(base), Py_TPFLAGS_HAVE_GC)) {
++  if (PyType_HasFeature(Py_TYPE(PyUpb_DescriptorBase_AsPyObj(base)),
++                        Py_TPFLAGS_HAVE_GC)) {
+     PyObject_GC_UnTrack(base);
+   }
+   PyUpb_ObjCache_Delete(base->def);
+--- a/python/descriptor_containers.c
++++ b/python/descriptor_containers.c
+@@ -196,6 +196,10 @@
+   return (PyUpb_GenericSequence*)obj;
+ }
+ 
++static PyObject* PyUpb_GenericSequence_AsPyObj(PyUpb_GenericSequence* self) {
++  return &self->ob_base;
++}
++
+ static void PyUpb_GenericSequence_Dealloc(PyObject* _self) {
+   PyUpb_GenericSequence* self = PyUpb_GenericSequence_Self(_self);
+   Py_CLEAR(self->parent_obj);
+@@ -239,7 +243,7 @@
+ static PyUpb_CompareResult PyUpb_GenericSequence_IsEqual(
+     PyUpb_GenericSequence* self, PyObject* other) {
+   // Check the identity of C++ pointers.
+-  if (PyObject_TypeCheck(other, Py_TYPE(self))) {
++  if (PyObject_TypeCheck(other, Py_TYPE(PyUpb_GenericSequence_AsPyObj(self)))) {
+     PyUpb_GenericSequence* other_seq = (void*)other;
+     if (self->parent == other_seq->parent && self->funcs == other_seq->funcs) {
+       return kPyUpb_CompareEqual;
+@@ -410,6 +414,10 @@
+   return (PyUpb_ByNameMap*)obj;
+ }
+ 
++static PyObject* PyUpb_ByNameMap_AsPyObj(PyUpb_ByNameMap* self) {
++  return &self->ob_base;
++}
++
+ static void PyUpb_ByNameMap_Dealloc(PyObject* _self) {
+   PyUpb_ByNameMap* self = PyUpb_ByNameMap_Self(_self);
+   Py_DECREF(self->parent_obj);
+@@ -555,7 +563,7 @@
+ static PyUpb_CompareResult PyUpb_ByNameMap_IsEqual(PyUpb_ByNameMap* self,
+                                                    PyObject* other) {
+   // Check the identity of C++ pointers.
+-  if (PyObject_TypeCheck(other, Py_TYPE(self))) {
++  if (PyObject_TypeCheck(other, Py_TYPE(PyUpb_ByNameMap_AsPyObj(self)))) {
+     PyUpb_ByNameMap* other_map = (void*)other;
+     if (self->parent == other_map->parent && self->funcs == other_map->funcs) {
+       return kPyUpb_CompareEqual;
+@@ -650,6 +658,10 @@
+   return (PyUpb_ByNumberMap*)obj;
+ }
+ 
++static PyObject* PyUpb_ByNumberMap_AsPyObj(PyUpb_ByNumberMap* self) {
++  return &self->ob_base;
++}
++
+ PyObject* PyUpb_ByNumberMap_New(const PyUpb_ByNumberMap_Funcs* funcs,
+                                 const void* parent, PyObject* parent_obj) {
+   PyUpb_ModuleState* s = PyUpb_ModuleState_Get();
+@@ -804,7 +816,7 @@
+ static PyUpb_CompareResult PyUpb_ByNumberMap_IsEqual(PyUpb_ByNumberMap* self,
+                                                      PyObject* other) {
+   // Check the identity of C++ pointers.
+-  if (PyObject_TypeCheck(other, Py_TYPE(self))) {
++  if (PyObject_TypeCheck(other, Py_TYPE(PyUpb_ByNumberMap_AsPyObj(self)))) {
+     PyUpb_ByNumberMap* other_map = (void*)other;
+     if (self->parent == other_map->parent && self->funcs == other_map->funcs) {
+       return kPyUpb_CompareEqual;
+--- a/python/map.c
++++ b/python/map.c
+@@ -37,6 +37,10 @@
+ 
+ static PyObject* PyUpb_MapIterator_New(PyUpb_MapContainer* map);
+ 
++static PyObject* PyUpb_MapContainer_AsPyObj(PyUpb_MapContainer* self) {
++  return &self->ob_base;
++}
++
+ static bool PyUpb_MapContainer_IsStub(PyUpb_MapContainer* self) {
+   return self->field & 1;
+ }
+@@ -505,7 +509,7 @@
+   iter->map = map;
+   iter->iter = kUpb_Map_Begin;
+   iter->version = map->version;
+-  Py_INCREF(map);
++  Py_INCREF(PyUpb_MapContainer_AsPyObj(map));
+   return &iter->ob_base;
+ }
+ 
+--- a/python/message.c
++++ b/python/message.c
+@@ -156,7 +156,9 @@
+ 
+ err:
+   Py_XDECREF(bases);
+-  Py_XDECREF(type);
++  // Plain cast instead of an *_AsPyObj() helper: type is a CPython type object
++  // rather than a upb struct.
++  Py_XDECREF((PyObject*)type);
+   Py_XDECREF(size);
+   Py_XDECREF(sys);
+   Py_XDECREF(hex_version);
+@@ -206,6 +208,10 @@
+ static PyObject* PyUpb_Message_GetAttr(PyObject* _self, PyObject* attr);
+ static PyObject* PyUpb_Message_Clear(PyUpb_Message* self);
+ 
++static PyObject* PyUpb_Message_AsPyObj(PyUpb_Message* msg) {
++  return &msg->ob_base;
++}
++
+ bool PyUpb_Message_IsStub(PyUpb_Message* msg) { return msg->def & 1; }
+ 
+ const upb_FieldDef* PyUpb_Message_GetFieldDef(PyUpb_Message* msg) {
+@@ -688,7 +694,8 @@
+   PyUpb_Message* child = self;
+   PyUpb_Message* parent = self->ptr.parent;
+   const upb_FieldDef* child_f = PyUpb_Message_InitAsMsg(child, arena);
+-  Py_INCREF(child);  // To avoid a special-case in PyUpb_Message_SetField().
++  // To avoid a special-case in PyUpb_Message_SetField().
++  Py_INCREF(PyUpb_Message_AsPyObj(child));
+ 
+   do {
+     PyUpb_Message* next_parent = parent->ptr.parent;
+@@ -830,7 +837,7 @@
+     return PyObject_CallMethod(_self, "_internal_compare", "O", other);
+   }
+ 
+-  if (!PyObject_TypeCheck(other, Py_TYPE(self))) {
++  if (!PyObject_TypeCheck(other, Py_TYPE(PyUpb_Message_AsPyObj(self)))) {
+     Py_INCREF(Py_NotImplemented);
+     return Py_NotImplemented;
+   }
+-- 
+2.43.0
+

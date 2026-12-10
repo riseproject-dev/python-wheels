@@ -20,11 +20,13 @@ on:
     paths:
       - '.github/workflows/build-protobuf.yml'
       - 'docs/packages/protobuf.yaml'
+      - 'patches/protobuf/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-protobuf.yml'
       - 'docs/packages/protobuf.yaml'
+      - 'patches/protobuf/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -91,6 +93,27 @@ jobs:
           # protobuf uses bzlmod, not git submodules, so a plain checkout is
           # enough (unlike build-cffi.yml, which needs submodules: true).
           persist-credentials: false
+
+      # Checked out after protobuf: actions/checkout cleans the workspace.
+      - name: checkout python-wheels patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/protobuf
+          persist-credentials: false
+
+      # Our abi3 leg compiles upb against the CPython 3.11 limited API, which
+      # needs upstream's *_AsPyObj() fix from after these releases. Patches
+      # go into the git checkout, so the Bazel-built sdist carries them.
+      - name: apply patches
+        run: |
+          set -eux
+          shopt -s nullglob
+          patches=(python-wheels/patches/protobuf/"${PROTOBUF_VERSION}"/*.patch)
+          if [ "${#patches[@]}" -gt 0 ]; then
+            git apply -v "${patches[@]}"
+          fi
+          rm -rf python-wheels
 
       - name: setup python
         # Bazel's system_python extension resolves the host interpreter from
