@@ -92,7 +92,10 @@ jobs:
           python3 -c "
           import fnmatch, json, os
           versions = json.loads(os.environ['VERSIONS'])
-          legacy = [v for v in versions if fnmatch.fnmatch(v, '0.3.27.44.*')]
+          # Tags up to 0.3.30.0.x still use the multibuild tools/ scripts;
+          # upstream's cibuildwheel pyproject.toml build starts after them.
+          legacy_globs = ['0.3.27.44.*', '0.3.28.0.*', '0.3.29.0.*', '0.3.30.0.*']
+          legacy = [v for v in versions if any(fnmatch.fnmatch(v, g) for g in legacy_globs)]
           modern = [v for v in versions if v not in legacy]
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               f.write(f'legacy={json.dumps(legacy)}\n')
@@ -127,11 +130,22 @@ jobs:
       # so openblas-libs is checked out there and python-wheels (needed only
       # for its patches/ dir) is placed under a subdir instead - same layout
       # build-numpy.yml and build-ai-edge-litert.yml already use for this.
-      - name: Checkout openblas-libs v${{ env.OPENBLAS_VERSION }}
+      # 0.3.31.126.1 was never tagged: upstream tagged 0.3.31.126.0 and then
+      # 0.3.31.126.4. Its PyPI release was built from 4f7139b (main after
+      # PR #257, "fix bad re-zip"), the last commit whose pyproject.toml
+      # still carries version 0.3.31.126.1.
+      - name: Determine upstream ref for ${{ env.OPENBLAS_VERSION }}
+        run: |
+          case "$OPENBLAS_VERSION" in
+            0.3.31.126.1) echo "OPENBLAS_REF=4f7139b3af79ba02126f755bdd946dae796b151e" >> "$GITHUB_ENV" ;;
+            *) echo "OPENBLAS_REF=v$OPENBLAS_VERSION" >> "$GITHUB_ENV" ;;
+          esac
+
+      - name: Checkout openblas-libs ${{ env.OPENBLAS_REF }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: MacPython/openblas-libs
-          ref: v${{ env.OPENBLAS_VERSION }}
+          ref: ${{ env.OPENBLAS_REF }}
           submodules: recursive
           persist-credentials: false
 
@@ -243,7 +257,9 @@ jobs:
           set -xeo pipefail
           source tools/build_steps.sh
           before_build
-          clean_code OpenBLAS v0.3.27
+          # Upstream's posix.yml pins OPENBLAS_COMMIT to the OpenBLAS release
+          # matching the first three components (v0.3.27 ... v0.3.30).
+          clean_code OpenBLAS "v${OPENBLAS_VERSION%.*.*}"
           build_lib "$PLAT" "$INTERFACE64" "0"
 
       - name: Build and test wheel
