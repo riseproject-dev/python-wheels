@@ -1,0 +1,82 @@
+From f96801698a2a853737bb11871c3ddc2487ad3276 Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Thu, 23 Jul 2026 08:54:31 -0400
+Subject: [PATCH] Pillow: .ci: use 'uv pip'
+
+We use uv in our workflows, so replace 'python3 -m pip' with 'uv pip' in
+the .ci scripts run by the Pillow pipelines.
+
+Upstream-Status: Inappropriate [different Python management tooling]
+
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+
+Refresh the patch to apply on 11.0.0.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ .ci/after_success.sh |  2 +-
+ .ci/install.sh       | 26 +++++++++++++-------------
+ 2 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/.ci/after_success.sh b/.ci/after_success.sh
+index c71546f..bc686e9 100755
+--- a/.ci/after_success.sh
++++ b/.ci/after_success.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ 
+ # gather the coverage data
+-python3 -m pip install coverage
++uv pip install coverage
+ if [[ $MATRIX_DOCKER ]]; then
+   python3 -m coverage xml --ignore-errors
+ else
+diff --git a/.ci/install.sh b/.ci/install.sh
+index e85e6bd..bc4645c 100755
+--- a/.ci/install.sh
++++ b/.ci/install.sh
+@@ -26,31 +26,31 @@ if [[ $(uname) != CYGWIN* ]]; then
+                              sway wl-clipboard libopenblas-dev
+ fi
+ 
+-python3 -m pip install --upgrade pip
+-python3 -m pip install --upgrade wheel
+-python3 -m pip install coverage
+-python3 -m pip install defusedxml
+-python3 -m pip install ipython
+-python3 -m pip install olefile
+-python3 -m pip install -U pytest
+-python3 -m pip install -U pytest-cov
+-python3 -m pip install -U pytest-timeout
+-python3 -m pip install pyroma
++uv pip install --upgrade pip
++uv pip install --upgrade wheel
++uv pip install coverage
++uv pip install defusedxml
++uv pip install ipython
++uv pip install olefile
++uv pip install -U pytest
++uv pip install -U pytest-cov
++uv pip install -U pytest-timeout
++uv pip install pyroma
+ 
+ if [[ $(uname) != CYGWIN* ]]; then
+-    python3 -m pip install numpy
++    uv pip install numpy
+ 
+     # PyQt6 doesn't support PyPy3
+     if [[ $GHA_PYTHON_VERSION == 3.* ]]; then
+         sudo apt-get -qq install libegl1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0
+         # TODO Update condition when pyqt6 supports free-threading
+-        if ! [[ "$PYTHON_GIL" == "0" ]]; then python3 -m pip install pyqt6 ; fi
++        if ! [[ "$PYTHON_GIL" == "0" ]]; then uv pip install pyqt6 ; fi
+     fi
+ 
+     # Pyroma uses non-isolated build and fails with old setuptools
+     if [[ $GHA_PYTHON_VERSION == 3.9 ]]; then
+         # To match pyproject.toml
+-        python3 -m pip install "setuptools>=67.8"
++        uv pip install "setuptools>=67.8"
+     fi
+ 
+     # webp
