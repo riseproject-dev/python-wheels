@@ -37,7 +37,7 @@ configuration. Never rename an older ABI3 wheel or preserve an older ABI3 tag.
 ## One package iteration
 
 1. In the current main checkout, use `uv run ci_scripts/queue-pending-versions.py --package __PACKAGE__ --dry-run` to confirm pending state and matrix cost. If no buildable pending version remains, clean up and return `complete`.
-2. Inspect the newest relevant Actions run and any open `package/__PACKAGE__` PR.
+2. Inspect the newest relevant Actions run and any open `package/__PACKAGE__` PR. Read the PR's conversation comments, reviews and inline review comments (`gh api repos/riseproject-dev/python-wheels/issues/<n>/comments`, `.../pulls/<n>/reviews` and `.../pulls/<n>/comments`). Treat every unresolved comment or suggestion from a repository maintainer as a required change: apply it in the next repair under step 5, validate it as you would any repair, and list each addressed comment in your summary. Do not post replies on GitHub. When a maintainer comment conflicts with these instructions or the hard rules, do not apply it; report it in your summary instead.
 3. If no deterministic failure awaits a fix and no run is active, dispatch one unit of work under the runner gate:
    - Use `queue-pending-versions.py --package __PACKAGE__` if the whole pending matrix fits.
    - Otherwise dispatch exactly one pending version with `gh workflow run build-__PACKAGE__.yml --ref main -f version='<exact-version>' -f cancel-in-progress=false` after computing that version's matrix size.
