@@ -27,7 +27,7 @@ const MAX_AGENTS_AT_ONCE = 4
 // for that run here, under a cheap watcher, instead of starting a new
 // iteration agent that would only find the same run still active.
 const WAIT_POLL_MINUTES = 5
-const WAIT_MAX_HOURS = 6
+const WAIT_MAX_HOURS = 24
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
 const terminal = []
