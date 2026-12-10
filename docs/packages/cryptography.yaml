@@ -14,7 +14,8 @@ versions:
 - version: 43.0.1
   tag: cryptography-v43.0.1-20260902125649
   comment: Built using latest OpenSSL available in Ubuntu 22.04 (3.0.2-0ubuntu1.18)
-    and so not affected by CVE-2024-12797
+    and so not affected by CVE-2024-12797. The cp311-abi3 wheels are built with a
+    patch raising upstream's hard-coded abi3-py37 PyO3 feature to abi3-py311.
   files:
   - python: 3.7-abi3:manylinux
   - python: 3.7-abi3:musllinux

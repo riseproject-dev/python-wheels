@@ -80,6 +80,28 @@ jobs:
           ref: ${{ env.CRYPTOGRAPHY_VERSION }}
           persist-credentials: false
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+          sparse-checkout: patches/cryptography
+
+      # Some releases hard-code an abi3 floor below RISE's cp311 floor
+      # (43.0.1's `[tool.maturin] features = ["pyo3/abi3-py37"]`); their
+      # patches raise it so the wheel genuinely targets the 3.11 limited API.
+      # Patch the source before the sdist so every wheel job inherits it
+      # (maturin's git sdist generator reads the patched working tree), then
+      # drop the python-wheels checkout so it can't leak into the sdist.
+      - name: Apply patches
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for patch in python-wheels/patches/cryptography/"$CRYPTOGRAPHY_VERSION"/*.patch; do
+            git apply -v "$patch"
+          done
+          rm -rf python-wheels
+
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           python-version: '3.12'
@@ -163,6 +185,7 @@ jobs:
             -e PIP_EXTRA_INDEX_URL="https://pypi.riseproject.dev/simple/" \
             -e CARGO_PROFILE_RELEASE_OPT_LEVEL="${{ matrix.platform == 'musllinux' && '1' || '3' }}" \
             -e PLATFORM_NAME="$PLATFORM_NAME" \
+            -e WHEEL_TAG="${{ matrix.python == 'cp314t' && 'cp314-cp314t' || matrix.wheel-tag }}" \
             "$PLATFORM_IMAGE" \
             bash -c '
               set -euo pipefail
@@ -179,6 +202,16 @@ jobs:
                 --wheel dist/cryptography*.tar.gz -o tmpwheelhouse/
 
               auditwheel repair --plat "$PLATFORM_NAME" tmpwheelhouse/cryptography*.whl -w wheelhouse/
+
+              # The emitted tag must be the matrix target itself: an older
+              # abi3 floor (cp37-abi3) or a per-interpreter wheel where an
+              # abi3 one is expected (cp311-cp311) must fail, never publish.
+              for whl in wheelhouse/*.whl; do
+                case "$(basename "$whl")" in
+                  cryptography-*-"$WHEEL_TAG"-*.whl) echo "wheel tag OK: $whl" ;;
+                  *) echo "error: $whl is not tagged $WHEEL_TAG" >&2; exit 1 ;;
+                esac
+              done
 
               unzip -q wheelhouse/*.whl -d execstack.check
               results=$(readelf -lW execstack.check/cryptography/hazmat/bindings/*.so)
