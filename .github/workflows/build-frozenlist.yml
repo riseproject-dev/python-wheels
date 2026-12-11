@@ -1,0 +1,132 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+#
+# This workflow is based on: https://github.com/aio-libs/frozenlist/blob/v1.8.0/.github/workflows/ci-cd.yml
+---
+name: Build frozenlist wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/frozenlist.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-frozenlist.yml'
+      - 'docs/packages/frozenlist.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-frozenlist.yml'
+      - 'docs/packages/frozenlist.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: frozenlist
+      version: ${{ inputs.version }}
+
+  build_sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build frozenlist ${{ matrix.version }} sdist
+    runs-on: ubuntu-latest
+    env:
+      FROZENLIST_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout frozenlist ${{ env.FROZENLIST_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: aio-libs/frozenlist
+          ref: v${{ env.FROZENLIST_VERSION }}
+          persist-credentials: false
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Build sdist
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          uv pip install build
+          python -Im build --sdist --outdir dist
+
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: frozenlist-${{ matrix.version }}-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_sdist]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build frozenlist ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: frozenlist
+      version: ${{ matrix.version }}
+      source: artifact-sdist
+      source-artifact: frozenlist-${{ matrix.version }}-sdist
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Replaces upstream's [tool.cibuildwheel.environment]; keep its Cython pin, made absolute for the sdist subdirectory.
+      cibw-environment-linux: >-
+        PIP_CONSTRAINT=/project/frozenlist/requirements/cython.txt
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+      cibw-test-requires: -r /project/frozenlist/requirements/test.txt
+      cibw-test-sources: tests pytest.ini .coveragerc
+      # Upstream drops the Cython.Coverage plugin for tag builds, which have no line tracing.
+      cibw-test-command: >-
+        sed -i 's/^plugins = .*//' .coveragerc &&
+        python -Im pytest -v
+
+  publish:
+    name: Publish frozenlist ${{ matrix.version }}
+    needs: [setup, build_sdist, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: frozenlist-${{ matrix.version }}-*_riscv64
