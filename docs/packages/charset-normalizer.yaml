@@ -4,32 +4,32 @@ source-code: https://github.com/jawah/charset_normalizer
 license: MIT
 versions:
 - version: 3.4.1
-  tag: charset-normalizer-v3.4.1-20260902125649
+  tag: charset-normalizer-v3.4.1-20261211060324
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: charset_normalizer-3.4.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 4e1f4e7114d8e6fc44fa7785910e26381f16ac3d28af96d12516c75a25d59ddb
-    requires-python: '>=3.7'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: charset_normalizer-3.4.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: bd94ad4bea998656bbfeadc4bf80f52b39b33b3f49fa34a0744316ba300ace12
+    filename: charset_normalizer-3.4.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c9e1ee3eed3598db2bfadcab6907ad52b84f64365c7db32e0543437940b8de82
     requires-python: '>=3.7'
   - python: 3.11:musllinux
+    filename: charset_normalizer-3.4.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 758a4404c28df2b81d9e13c7282d3dcee6d28de6f6189d514e0c72aad9d916b4
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
-    filename: charset_normalizer-3.4.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 258c693835007046093a71038c2d3d96f0101001a3dae7f959f9649f4720592a
+    filename: charset_normalizer-3.4.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ac0baa0d8ac9efe75ffede61ef46a6ef1fb771d2ddba1ce180e0480fa0debf29
     requires-python: '>=3.7'
   - python: 3.12:musllinux
+    filename: charset_normalizer-3.4.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: d2648c1d08a8c6815b294815f222e918a53b08178d4b1cec29944067832acc8d
+    requires-python: '>=3.7'
   - python: 3.13:manylinux
-    filename: charset_normalizer-3.4.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: b0c8e337865ff65149484a3863d141b737486053760b53de47d64ebf050114a8
+    filename: charset_normalizer-3.4.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c74889c4cc300832e6c66679131cdca43ccac3670b30c38fc58fc7a10bf02d7d
     requires-python: '>=3.7'
   - python: 3.13:musllinux
+    filename: charset_normalizer-3.4.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: e6e535efec3958aa18b148033cd77cc8fea6e795adffef6883faf943820f43a1
+    requires-python: '>=3.7'
 - version: 3.4.2
   tag: charset-normalizer-v3.4.2-20260902125649
   files:
