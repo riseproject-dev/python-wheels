@@ -44,6 +44,13 @@
 # origin/main so concurrent writers cannot silently clobber it.
 
 packages:
+- pkg: coredis
+  version: 6.9.0
+  home: https://github.com/alisaifee/coredis
+  repo: https://github.com/alisaifee/coredis
+  status: queued
+  pr: null
+  notes: 'Claimed; triage in progress (stage: triage done, implementing). Genuine compiled gap: PyPI coredis 6.9.0 (MIT, alisaifee/coredis, tag 6.9.0) ships hatch-mypyc builds (<hash>__mypyc .so plus _packer/_utils/parser .so) as cp310-cp314t manylinux_2_28 x86_64/aarch64 (and macOS) plus a py3-none-any fallback wheel; no riscv64 and no musllinux. riscv64 users get only the slow pure wheel. pypi.riseproject.dev/simple/coredis/ -> 404; no PR, branch, workflow or docs yaml on origin/main. Runtime deps (anyio, beartype, deprecated, typing_extensions, packaging, exceptiongroup) are pure Python. Upstream build.yml uses cibuildwheel with HATCH_BUILD_HOOKS_ENABLE=1 and MYPYC_OPT_LEVEL=3. Next: write build-coredis.yml, docs/packages/coredis.yaml, validate in QEMU, open draft PR.'
 - pkg: slipcover
   version: 1.1.0
   home: https://github.com/plasma-umass/slipcover
