@@ -83,7 +83,11 @@ jobs:
 
       # numpy 2.3.x-2.4.x list "cpython-freethreading" in
       # [tool.cibuildwheel] enable, a group cibuildwheel 4.2.0 rejects before
-      # building anything (gotcha 184). Apply the per-version backport.
+      # building anything (gotcha 184). 2.4.x also needs upstream's
+      # deterministic sctypes ordering (numpy c7fe8c9edc22): without it
+      # pytest-xdist workers can collect test_constructor_signatures in
+      # different orders and abort the full test run. Apply the per-version
+      # backports.
       - name: Apply riscv64 patches
         run: |
           set -eux
