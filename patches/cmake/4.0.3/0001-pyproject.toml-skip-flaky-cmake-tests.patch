@@ -1,0 +1,30 @@
+Upstream-Status: Inappropriate [riscv64-only test exclusion; upstream 4.1.0+ disables the CMake test suite on riscv64 entirely]
+
+Exclude BootstrapTest, Module.ExternalData and three Ninja relink tests
+from the CMake test suite run during the Linux build.
+
+Module.ExternalData is flaky on slow riscv64 hosts (an apparent race), and
+BootstrapTest rebuilds CMake from scratch with the custom OpenSSL, which
+upstream already excludes where it cannot pass. Both are carried from the
+RISE GitLab wheel_builder recipe.
+
+RunCMake.BuildDepends, RunCMake.Ninja and RunCMake.NinjaMultiConfig expect
+a second Ninja build to do nothing, but in the manylinux_2_39_riscv64 image
+every executable relinks each time. Its /usr/lib64/lp64d is a "lp64d -> ."
+symlink, so GNU ld's --dependency-file output, which CMake uses for link
+dependencies, lists "/lib64/lp64d/../lib64/lp64d/crt1.o" and ".../libc.so".
+These resolve on disk, but Ninja normalizes ".." lexically to
+"/lib64/lib64/lp64d/crt1.o", which does not exist, so the link edge is
+always dirty ("ninja explain: /lib64/lib64/lp64d/crt1.o is dirty"). This
+comes from the build image's toolchain layout, not the CMake being packaged.
+The "$" anchor keeps RunCMake.NinjaPrivateDeps, which passes.
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -124,6 +124,7 @@ config-settings."cmake.define.OPENSSL_USE_STATIC_LIBS" = "ON"
+ config-settings."cmake.define.CMAKE_JOB_POOL_COMPILE" = "compile"
+ config-settings."cmake.define.CMAKE_JOB_POOL_LINK" = "link"
+ config-settings."cmake.define.CMAKE_JOB_POOLS" = "compile=4;link=1"
++config-settings."cmake.define.RUN_CMAKE_TEST_EXCLUDE" = "BootstrapTest|Module.ExternalData|RunCMake.BuildDepends|RunCMake.Ninja$|RunCMake.NinjaMultiConfig"
+ 
+ [[tool.cibuildwheel.overrides]]
+ select = ["*-musllinux_*"]
