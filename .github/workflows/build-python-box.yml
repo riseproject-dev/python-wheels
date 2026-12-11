@@ -61,10 +61,11 @@ jobs:
       cibw-before-build: pip install 'Cython>=3.3.1' setuptools wheel
       cibw-build-frontend: 'build; args: --no-isolation'
       cibw-test-groups: test
+      # Staged at <package>/test under the empty test cwd (gotcha 36), so pytest takes that path.
       cibw-test-sources: test
       cibw-test-command: >-
         python -c "import importlib, sys; importlib.import_module('box.box'); f = sys.modules['box.box'].__file__; assert f.endswith('.so'), f" &&
-        pytest test
+        pytest python-box/test
       timeout-minutes: 60
 
   publish:
