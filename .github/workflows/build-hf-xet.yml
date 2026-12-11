@@ -46,7 +46,7 @@ jobs:
     name: Build hf-xet ${{ matrix.version }} ${{ matrix.python-version }}-riscv64
     runs-on: ubuntu-24.04-riscv
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         platform:

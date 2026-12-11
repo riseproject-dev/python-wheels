@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build pgserver ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # The test extra's psycopg2-binary publishes no free-threaded wheel for any platform (gotcha 149).
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}

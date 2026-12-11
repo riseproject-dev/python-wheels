@@ -176,7 +176,7 @@ jobs:
     name: Build ${{ matrix.build.package }} ${{ matrix.build.version }} ${{ matrix.job_config }}
     runs-on: ${{ matrix.os }}
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         build: ${{ fromJSON(needs.plan.outputs.builds) }}
         job_config: [linux-riscv64]

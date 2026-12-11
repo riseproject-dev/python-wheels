@@ -47,7 +47,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build coreforecast ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # pandas is a hard, unguarded test dependency in most test modules;
         # pypi.riseproject.dev has no riscv64 cp314t pandas wheel yet (PyPI

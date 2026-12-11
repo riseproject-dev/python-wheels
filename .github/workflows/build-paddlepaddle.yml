@@ -59,7 +59,7 @@ jobs:
                             # third_party world, on the same 4-core runners that
                             # need this budget for build-vtk.yml.
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 

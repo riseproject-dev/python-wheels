@@ -52,7 +52,7 @@ jobs:
     # than the default timeout because of it.
     timeout-minutes: 150
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 

@@ -49,7 +49,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build formualizer ${{ matrix.version }} ${{ matrix.tag }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # pyo3's abi3-py310 feature is on unconditionally (bindings/python/Cargo.toml), so one

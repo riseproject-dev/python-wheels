@@ -51,7 +51,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build pygraphviz ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       # Upstream builds cp310-cp314 and publishes no free-threaded wheel.
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}

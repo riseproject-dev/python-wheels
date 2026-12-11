@@ -47,7 +47,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build biom-format ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # pandas (a hard runtime requirement) publishes no cp314t wheel on
         # any platform or index, so the wheel itself builds fine but can't

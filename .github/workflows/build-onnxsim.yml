@@ -54,7 +54,7 @@ jobs:
     name: Build onnxsim ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # No riscv64 onnxruntime wheel on cp311; the rest of the suite still
         # runs (onnxsim falls back to onnx's reference evaluator).

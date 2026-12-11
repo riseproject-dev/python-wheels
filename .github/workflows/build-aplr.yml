@@ -47,7 +47,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build aplr ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # aplr imports pandas at module level; pypi.riseproject.dev has no cp314t pandas yet.
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}

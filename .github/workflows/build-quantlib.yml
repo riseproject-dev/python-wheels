@@ -122,7 +122,7 @@ jobs:
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 720
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         tag: [cp39-abi3, cp314-cp314t]

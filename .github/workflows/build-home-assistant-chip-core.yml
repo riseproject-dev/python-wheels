@@ -123,7 +123,7 @@ jobs:
     needs: [setup, build_prepare]
     if: needs.setup.outputs.versions != '[]'
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     name: Build home-assistant-chip-core ${{ matrix.version }} cp37-abi3-manylinux_riscv64

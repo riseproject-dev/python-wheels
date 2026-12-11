@@ -51,7 +51,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build snowflake-connector-python ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # execnet's receiver thread segfaults intermittently under the
         # free-threaded interpreter, so run this one in-process.

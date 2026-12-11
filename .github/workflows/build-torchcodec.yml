@@ -58,7 +58,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build torchcodec ${{ matrix.version }} cp${{ matrix.python-version }}-manylinux_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # Match torch's own riscv64 matrix on the registry: torchcodec's pybind11 module is

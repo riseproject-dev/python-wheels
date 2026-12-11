@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build sgp4 ${{ matrix.version }} ${{ matrix.build }}
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # setup.py only builds the Py_LIMITED_API extension for 3.11+ (and not

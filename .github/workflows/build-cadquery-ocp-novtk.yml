@@ -172,7 +172,7 @@ jobs:
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 2880  # 48h: 647 pybind11 translation units at -j2, as in build-vtk.yml
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 

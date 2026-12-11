@@ -50,7 +50,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build klayout ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       # All 12 legs compiling at once on the riscv64 fleet's shared/limited
       # memory (gotcha 228) loses a runner mid-build or kills one before it
       # starts; a few at a time (build-dcc-mcp-server.yml) stays well inside it.

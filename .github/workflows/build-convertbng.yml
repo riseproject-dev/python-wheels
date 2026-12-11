@@ -46,7 +46,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build convertbng ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         tag: [cp312-abi3, cp314t]

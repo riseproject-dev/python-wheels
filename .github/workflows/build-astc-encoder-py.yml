@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build astc-encoder-py ${{ matrix.version }} cp312-abi3-${{ matrix.libc }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # setup.py's bdist_wheel_abi3 hardcodes the cp37-abi3 tag on every

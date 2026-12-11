@@ -46,7 +46,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build picows ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # uvloop has no musllinux riscv64 wheel on the registry (same situation as
         # build-aiofastnet.yml); skip tests on that leg rather than compile it from sdist.

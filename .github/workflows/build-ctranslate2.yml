@@ -50,7 +50,7 @@ jobs:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     name: Build ctranslate2 ${{ matrix.version }} manylinux_riscv64

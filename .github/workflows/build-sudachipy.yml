@@ -55,7 +55,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build sudachipy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # tokenizers has no free-threaded wheel anywhere (abi3-only); its sdist
         # build is unproven here, so drop just the one test module that needs it.

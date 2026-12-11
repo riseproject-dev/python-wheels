@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 180
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # `tag` is a real matrix dimension, not an include-only key: two includes

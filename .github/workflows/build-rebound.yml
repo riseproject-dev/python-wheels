@@ -49,7 +49,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build rebound ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # No numpy/matplotlib riscv64 musllinux wheels exist, so skip the tests and examples
         # that import them. test_megno excluded too: TestMegno.test_chaotic compares the

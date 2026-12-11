@@ -135,7 +135,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
 
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # Upstream builds 3.10-3.14; the central matrix starts at the CPython 3.11 floor.
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}

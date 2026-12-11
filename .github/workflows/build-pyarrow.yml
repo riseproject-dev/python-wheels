@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440  # 24h — Arrow C++ + all deps built from source on riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       # one job per interpreter so a single failure doesn't block the rest; ccache warms across them
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}

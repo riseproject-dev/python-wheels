@@ -58,7 +58,7 @@ jobs:
                            # (open.cdash.org, project SimpleITK), and these 4-core
                            # riscv64 runners are several times slower per core.
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 

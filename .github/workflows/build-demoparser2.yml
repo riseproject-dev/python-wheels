@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build demoparser2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # demoparser2's own Requires-Dist hard-pins pandas, which ships no cp314t
         # wheel at all (any version, our registry or PyPI) -- cibuildwheel's own

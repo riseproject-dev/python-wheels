@@ -52,7 +52,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build uharfbuzz ${{ matrix.version }} ${{ startsWith(matrix.version, '0.56.') && 'cp310' || 'cp311' }}-abi3-${{ matrix.libc }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # abi3 (setup.py: bdist_wheel py_limited_api), so the single build on

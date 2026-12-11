@@ -49,7 +49,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build lz4 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # Upstream runs the free-threaded suite under pytest-run-parallel, with
         # one thread on its slower (arm) runners.

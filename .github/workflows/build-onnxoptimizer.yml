@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build onnxoptimizer ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # No riscv64 onnxruntime wheel on cp311; the rest of the suite still runs.
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}

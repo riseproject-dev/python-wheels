@@ -47,7 +47,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build statsforecast ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # statsmodels (a hard, unguarded runtime dep) has no riscv64 wheel
         # for cp314 or cp314t on pypi.riseproject.dev yet

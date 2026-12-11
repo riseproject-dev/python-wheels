@@ -51,7 +51,7 @@ jobs:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     name: Build hogql-parser-rs ${{ matrix.version }} cp312-abi3-manylinux_riscv64

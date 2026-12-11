@@ -83,7 +83,7 @@ jobs:
     needs: [setup, web_studio]
     if: needs.setup.outputs.versions != '[]'
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     name: Build openviking ${{ matrix.version }} cp310-abi3-manylinux_riscv64

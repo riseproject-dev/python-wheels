@@ -54,7 +54,7 @@ jobs:
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440  # 24h: before-all compiles OCCT, as in build-cadquery-ocp-novtk.yml
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     env:

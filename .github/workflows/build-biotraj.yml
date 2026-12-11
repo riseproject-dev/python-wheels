@@ -47,7 +47,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build biotraj ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # pypi.riseproject.dev ships netcdf4 only for cp312+, so only these two
         # exercise the real netCDF4 backend; the others fall back to biotraj's

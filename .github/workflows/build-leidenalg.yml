@@ -50,7 +50,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build leidenalg ${{ matrix.version }} cp38-abi3-${{ matrix.libc }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         libc: [manylinux, musllinux]

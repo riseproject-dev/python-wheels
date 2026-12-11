@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build hierarchicalforecast ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # statsforecast needs statsmodels, which has no cp314 riscv64 wheel on
         # pypi.riseproject.dev yet; these two modules import it at the top.

@@ -49,7 +49,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build pot ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # test_BaseEstimator hits a real bug in ot.utils.BaseEstimator.get_params():
         # it saves/restores warnings.filters via a bare `.pop(0)` in a finally

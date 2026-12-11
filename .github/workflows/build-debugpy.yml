@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build debugpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # attach-by-PID injects pydevd's shim, which upstream compiles for
         # x86/arm64 only; 3.14 attaches through sys.remote_exec instead.

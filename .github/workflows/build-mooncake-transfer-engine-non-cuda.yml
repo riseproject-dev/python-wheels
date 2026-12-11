@@ -61,7 +61,7 @@ jobs:
     container:
       image: quay.io/pypa/manylinux_2_39_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:

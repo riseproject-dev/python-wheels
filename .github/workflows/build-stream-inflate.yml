@@ -54,7 +54,7 @@ jobs:
     # byte-chunked data) needs up to ~2h15m here.
     timeout-minutes: 240
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 

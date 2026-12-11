@@ -49,7 +49,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build gseapy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # pandas, a hard runtime dependency, has no cp314t riscv64 wheel on pypi.riseproject.dev.
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}

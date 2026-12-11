@@ -51,7 +51,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build zxing-cpp ${{ matrix.version }} ${{ matrix.build }}
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # wrappers/python/pyproject.toml builds a STABLE_ABI nanobind module tagged
