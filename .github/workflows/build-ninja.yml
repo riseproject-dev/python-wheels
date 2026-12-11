@@ -67,6 +67,11 @@ jobs:
       cibw-test-command: "pytest {package}/tests"
       # pytest 9 reads 1.11.1.3's stray [tool.pytest.ini_config] table as native config and refuses to start.
       cibw-test-requires: "pytest<9"
+      # cibuildwheel 4.x validates every Linux arch's configured image at config-load time,
+      # and 1.11.1.3's pyproject.toml pins musllinux_1_1, a bare alias it rejects, even for
+      # this riscv64-only manylinux build. The reusable workflow exposes no ppc64le/s390x
+      # override, so drop the unused musllinux-*-image keys.
+      pre-build: sed -i '/^musllinux-[a-z0-9_]*-image *=/d' pyproject.toml
       timeout-minutes: 360
 
   publish:
