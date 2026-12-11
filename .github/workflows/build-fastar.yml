@@ -71,11 +71,13 @@ jobs:
       cibw-test-requires: "pytest>=8.3.5 psutil>=7.1.2 pytest-codspeed>=2.2.1 typing_extensions"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-sources: "tests"
+      # _build-cibuildwheel.yml prefixes relative test sources with the
+      # checkout directory, so the suite is staged at test_cwd/fastar/tests.
       # The permission tests expect EACCES but the test container runs as root;
       # the mtime test compares coarse filesystem timestamps with datetime.now().
       cibw-test-command: >
         python -c "import fastar.fastar as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest -vv tests
+        python -m pytest -vv fastar/tests
         -k "not test_open_raises_if_insufficient_permissions and not test_open_raises_if_no_permissions and not test_unpack_preserves_file_modification_time_only_if_option_is_true"
 
   publish:
