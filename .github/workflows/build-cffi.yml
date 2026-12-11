@@ -132,7 +132,10 @@ jobs:
           make install && \
           cd .. && \
           rm -rf libffi-3.4.6
-        CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja  # 3.12+ no longer includes distutils, just always ensure setuptools is present
+        # 3.12+ no longer includes distutils, just always ensure setuptools is present.
+        # pycparser 3 rewrote its parser and changed the error messages that cffi 2.0.0's
+        # test_parsing.py asserts verbatim, so test against the 2.x series cffi was released with.
+        CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja pycparser<3
         CIBW_TEST_COMMAND: PYTHONUNBUFFERED=1 python -m pytest {project}
       run: |
         set -eux
