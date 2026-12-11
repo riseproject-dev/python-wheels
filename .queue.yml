@@ -44,6 +44,13 @@
 # origin/main so concurrent writers cannot silently clobber it.
 
 packages:
+- pkg: wcwidth
+  version: 0.9.6
+  home: https://github.com/jquast/wcwidth
+  repo: https://github.com/jquast/wcwidth
+  status: queued
+  pr: null
+  notes: 'Claimed. Live PyPI latest 0.9.6 (jquast/wcwidth, MIT). Triage: upstream ships cp310-abi3 and cp314t/cp315t wheels for manylinux/musllinux x86_64, aarch64, i686 with an optional C extension (wcwidth._wcwidth_c, 10-58x faster); riscv64 only gets the py3-none-any fallback. No wcwidth entry on origin/main, no PR, pypi.riseproject.dev/simple/wcwidth/ -> 404. Stage: implementing; upstream abi3 floor is cp310 so setup.py needs a patch to genuinely compile against the 3.11 limited API (cp311-abi3).'
 - pkg: coredis
   version: 6.9.0
   home: https://github.com/alisaifee/coredis
