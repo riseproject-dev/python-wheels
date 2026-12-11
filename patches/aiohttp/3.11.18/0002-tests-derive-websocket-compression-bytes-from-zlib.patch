@@ -1,0 +1,72 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] tests: derive websocket compression bytes from zlib
+
+Upstream-Status: Backport [https://github.com/aio-libs/aiohttp/blob/v3.13.0/tests/test_websocket_writer.py]
+
+test_send_compress_text and test_send_compress_text_notakeover hard-code the
+deflate output of classic zlib. The manylinux_2_39 riscv64 image (Rocky 10)
+links CPython's zlib module against zlib-ng-compat, which emits different but
+equally valid deflate streams, so the asserted bytes never match. aiohttp
+3.13.0 computes the expected frames with the active zlib backend; 3.11.18 has
+no ZLibBackend, so this adapts that test change to the stdlib zlib module.
+The library code is untouched. Not riscv64-specific.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/tests/test_websocket_writer.py b/tests/test_websocket_writer.py
+index 77eaa2f..2dd890c 100644
+--- a/tests/test_websocket_writer.py
++++ b/tests/test_websocket_writer.py
+@@ -1,5 +1,6 @@
+ import asyncio
+ import random
++import zlib
+ from typing import Any, Callable
+ from unittest import mock
+ 
+@@ -85,19 +86,41 @@ async def test_send_text_masked(protocol, transport) -> None:
+ 
+ 
+ async def test_send_compress_text(protocol, transport) -> None:
++    compress_obj = zlib.compressobj(level=zlib.Z_BEST_SPEED, wbits=-15)
+     writer = WebSocketWriter(protocol, transport, compress=15)
++
++    msg = (compress_obj.compress(b"text") + compress_obj.flush(zlib.Z_SYNC_FLUSH)).removesuffix(
++        b"\x00\x00\xff\xff"
++    )
+     await writer.send_frame(b"text", WSMsgType.TEXT)
+-    writer.transport.write.assert_called_with(b"\xc1\x06*I\xad(\x01\x00")  # type: ignore[attr-defined]
++    writer.transport.write.assert_called_with(  # type: ignore[attr-defined]
++        b"\xc1" + len(msg).to_bytes(1, "big") + msg
++    )
++
++    msg = (compress_obj.compress(b"text") + compress_obj.flush(zlib.Z_SYNC_FLUSH)).removesuffix(
++        b"\x00\x00\xff\xff"
++    )
+     await writer.send_frame(b"text", WSMsgType.TEXT)
+-    writer.transport.write.assert_called_with(b"\xc1\x05*\x01b\x00\x00")  # type: ignore[attr-defined]
++    writer.transport.write.assert_called_with(  # type: ignore[attr-defined]
++        b"\xc1" + len(msg).to_bytes(1, "big") + msg
++    )
+ 
+ 
+ async def test_send_compress_text_notakeover(protocol, transport) -> None:
++    compress_obj = zlib.compressobj(level=zlib.Z_BEST_SPEED, wbits=-15)
+     writer = WebSocketWriter(protocol, transport, compress=15, notakeover=True)
++
++    msg = (compress_obj.compress(b"text") + compress_obj.flush(zlib.Z_FULL_FLUSH)).removesuffix(
++        b"\x00\x00\xff\xff"
++    )
+     await writer.send_frame(b"text", WSMsgType.TEXT)
+-    writer.transport.write.assert_called_with(b"\xc1\x06*I\xad(\x01\x00")  # type: ignore[attr-defined]
++    writer.transport.write.assert_called_with(  # type: ignore[attr-defined]
++        b"\xc1" + len(msg).to_bytes(1, "big") + msg
++    )
+     await writer.send_frame(b"text", WSMsgType.TEXT)
+-    writer.transport.write.assert_called_with(b"\xc1\x06*I\xad(\x01\x00")  # type: ignore[attr-defined]
++    writer.transport.write.assert_called_with(  # type: ignore[attr-defined]
++        b"\xc1" + len(msg).to_bytes(1, "big") + msg
++    )
+ 
+ 
+ async def test_send_compress_text_per_message(protocol, transport) -> None:
