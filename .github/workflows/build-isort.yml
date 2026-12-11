@@ -64,7 +64,11 @@ jobs:
       # hypothesis is Rust-backed since 6.156 and has no cp314t riscv64 wheel past
       # 6.170.5 (none for musllinux), so pip would pick a newer sdist that cannot
       # build here. Binary-only stops at the newest release with a usable wheel.
-      cibw-test-environment: PIP_ONLY_BINARY=hypothesis
+      # Multiprocess runs (--jobs) print from pool workers that the parent
+      # terminates on exit; with block-buffered captured stdout the last worker's
+      # "Fixing" line can be lost (test_command_line[True] on cp314t). Unbuffered
+      # output keeps the assertion intact without deselecting anything.
+      cibw-test-environment: PIP_ONLY_BINARY=hypothesis PYTHONUNBUFFERED=1
       # The tests read the isort source directory and install the example plugins.
       # pyproject.toml is staged too: its [tool.isort] skip keeps the suite from
       # rewriting tests/unit/example_crlf_file.py in place, which the CRLF diff
