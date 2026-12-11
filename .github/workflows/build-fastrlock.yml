@@ -105,8 +105,10 @@ jobs:
       cibw-test-requires: pytest
       # {package} is the extracted sdist root; the shared {project} rewrite leaves a
       # path that already starts with {project}/fastrlock alone, which misses the
-      # sdist's own fastrlock/ subdirectory.
-      cibw-test-command: cp {package}/fastrlock/tests/test_*.py . && python -m pytest -v .
+      # sdist's own fastrlock/ subdirectory. The tests are not shipped in the wheel
+      # and fastrlock/tests is a package, so copy them into their own directory:
+      # collecting "." would also pick up cibuildwheel's test_fail.py scaffold.
+      cibw-test-command: mkdir -p rlock_tests && cp {package}/fastrlock/tests/test_*.py rlock_tests/ && python -m pytest -v rlock_tests
 
   publish:
     name: Publish fastrlock ${{ matrix.version }}
