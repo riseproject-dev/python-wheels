@@ -204,6 +204,12 @@ jobs:
         env:
           GHA_PYTHON_VERSION: ${{ matrix.python-version }}
 
+      # Pillow's CI relies on these -dev packages being preinstalled on
+      # GitHub-hosted images; the riscv64 runner image lacks them.
+      - name: Install Pillow build headers
+        run: |
+          sudo apt-get -qq install libjpeg-dev libtiff-dev zlib1g-dev
+
       - name: Build
         run: |
           .ci/build.sh
