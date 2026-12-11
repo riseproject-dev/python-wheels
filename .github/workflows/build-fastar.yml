@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` and `musllinux` jobs of
+# https://github.com/DoctorJohn/fastar/blob/v0.8.0/.github/workflows/CI.yml
+# and on https://github.com/DoctorJohn/fastar/blob/v0.8.0/.github/workflows/test.yml
+name: Build fastar wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/fastar.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fastar.yml'
+      - 'docs/packages/fastar.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fastar.yml'
+      - 'docs/packages/fastar.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: fastar
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build fastar ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "fastar"
+      version: "${{ matrix.version }}"
+      repository: "DoctorJohn/fastar"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # fastar ships no [tool.cibuildwheel], so the Rust toolchain its
+      # maturin backend needs is installed in-container here.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # The test-relevant part of upstream's dev dependency group; psutil has
+      # riscv64 wheels only on the RISE index.
+      cibw-test-requires: "pytest>=8.3.5 psutil>=7.1.2 pytest-codspeed>=2.2.1 typing_extensions"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-sources: "tests"
+      # The permission tests expect EACCES but the test container runs as root;
+      # the mtime test compares coarse filesystem timestamps with datetime.now().
+      cibw-test-command: >
+        python -c "import fastar.fastar as m; assert m.__file__.endswith('.so'), m.__file__" &&
+        python -m pytest -vv tests
+        -k "not test_open_raises_if_insufficient_permissions and not test_open_raises_if_no_permissions and not test_unpack_preserves_file_modification_time_only_if_option_is_true"
+
+  publish:
+    name: Publish fastar ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: fastar-${{ matrix.version }}-*_riscv64
