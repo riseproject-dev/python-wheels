@@ -71,6 +71,9 @@ jobs:
         print("CIBW_ENVIRONMENT_LINUX=" + " ".join(f"{key}={shlex.quote(value)}" for key, value in environment.items()))
         PY
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # test_external_document loads the system libxml2 with ctypes.util.find_library('xml2'). The manylinux image
+      # finds it with ldconfig; musl has no `ldconfig -p`, so find_library needs the libxml2.so link from libxml2-dev.
+      cibw-before-test: ${{ matrix.platform == 'musllinux' && 'apk add --no-cache libxml2-dev' || '' }}
       # Upstream's ci.yml test dependencies (tools/ci-run.sh). Upstream installs lxml_html_clean with --no-deps;
       # 0.4.5+ requires lxml>=6.1.1, so pip would replace the wheel under test with a newer lxml. Cap it at the
       # last release that supports this lxml and pin lxml so any other upgrade fails instead of hiding.
