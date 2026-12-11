@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/PyCQA/isort/blob/main/.github/workflows/build.yml
+name: Build isort wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/isort.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-isort.yml'
+      - 'docs/packages/isort.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-isort.yml'
+      - 'docs/packages/isort.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: isort
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build isort ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: isort
+      version: ${{ matrix.version }}
+      repository: PyCQA/isort
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # hatch-vcs reads the version from git history, which a shallow checkout lacks.
+      cibw-environment-linux: HATCH_BUILD_HOOK_ENABLE_MYPYC=true SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
+      cibw-test-requires: pytest hypothesis black colorama
+      # The tests read the isort source directory and install the example plugins.
+      cibw-test-sources: tests isort example_isort_formatting_plugin example_isort_sorting_plugin example_shared_isort_profile
+      cibw-test-command: >-
+        rm isort/__init__.py &&
+        python -c "import isort, isort._version as v; assert v._IS_COMPILED and not isort.__file__.startswith('isort/'), isort.__file__" &&
+        python -m pip install ./example_isort_formatting_plugin ./example_isort_sorting_plugin ./example_shared_isort_profile &&
+        python -m pytest tests/unit
+
+  verify_wheels:
+    name: Verify isort ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: isort-${{ matrix.version }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel is mypyc-compiled and tagged for riscv64
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+
+          path = sys.argv[1]
+          assert f"-{os.environ['PYTHON_TAG']}-{os.environ['PYTHON_TAG']}-" in path and "riscv64" in path, path
+          names = zipfile.ZipFile(path).namelist()
+          assert any("__mypyc" in n and n.endswith(".so") for n in names), names
+          assert any(n.startswith("isort/main.") and n.endswith(".so") for n in names), names
+          assert not any(n == "isort/main.py" for n in names), names
+          licenses = sorted(n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/"))
+          assert licenses == ["LICENSE"], licenses
+          EOF
+
+  publish:
+    name: Publish isort ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: isort-${{ matrix.version }}-*riscv64
