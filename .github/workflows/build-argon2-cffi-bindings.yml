@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on https://github.com/hynek/argon2-cffi-bindings/blob/25.1.0/.github/workflows/wheels.yml
+name: Build argon2-cffi-bindings wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/argon2-cffi-bindings.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-argon2-cffi-bindings.yml'
+      - 'docs/packages/argon2-cffi-bindings.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-argon2-cffi-bindings.yml'
+      - 'docs/packages/argon2-cffi-bindings.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: argon2-cffi-bindings
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build argon2-cffi-bindings ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: argon2-cffi-bindings
+      version: ${{ matrix.version }}
+      repository: hynek/argon2-cffi-bindings
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      checkout-submodules: recursive
+      checkout-fetch-depth: 0
+      checkout-fetch-tags: true
+      timeout-minutes: 90
+
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # cffi, a build and runtime dependency, has riscv64 wheels only on our
+      # registry and only for manylinux; elsewhere it builds against libffi.
+      cibw-before-all-linux: "${{ matrix.platform == 'manylinux' && 'yum install -y libffi-devel' || 'apk add libffi-dev' }}"
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      cibw-test-environment: PIP_PREFER_BINARY=1
+      # Upstream's tox `pytest` run plus the argon2-cffi CLI smoke check of its
+      # `package` CI job, on top of the import check in [tool.cibuildwheel].
+      cibw-test-requires: pytest argon2-cffi
+      # The reusable workflow checks upstream out under argon2-cffi-bindings/ and
+      # prefixes test-sources with it, so the suite is staged at
+      # argon2-cffi-bindings/tests in the test cwd.
+      cibw-test-sources: tests pyproject.toml
+      cibw-test-command: >-
+        python -Ic "from _argon2_cffi_bindings import ffi, lib; print(lib.ARGON2_VERSION_NUMBER)"
+        && python -m pytest argon2-cffi-bindings/tests
+        && python -Im argon2 -n 1 -t 1 -m 8 -p 1
+
+  publish:
+    name: Publish argon2-cffi-bindings ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: argon2-cffi-bindings-${{ matrix.version }}-*riscv64
