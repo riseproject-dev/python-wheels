@@ -73,10 +73,12 @@ jobs:
           git config --global user.email "fake@email.com"
           git config --global user.name "mr fake"
 
-      # The tag ships no Cargo.lock; a fresh resolve gives indicatif console
-      # 0.16 without its `std` feature, which fails to build the binary.
-      - name: Pin console
-        run: cargo update -p console@0.16 --precise 0.15.11
+      # The tag ships no Cargo.lock. A fresh resolve takes a recent insta whose
+      # console ^0.16 also lands on indicatif and lacks the `std` feature the
+      # binary needs. Pin insta to the release's sdist Cargo.lock version so
+      # every crate resolves to console 0.15.
+      - name: Pin insta
+        run: cargo update -p insta --precise 1.41.1
 
       - name: Run cargo test
         env:
@@ -105,7 +107,7 @@ jobs:
       maturin-args: --release
       maturin-before-script-linux: |
         git config --global --add safe.directory "*"
-        cargo update -p console@0.16 --precise 0.15.11
+        cargo update -p insta --precise 1.41.1
 
   test_wheel:
     name: Test lintrunner ${{ matrix.version }} on Python ${{ matrix.python-version }}
