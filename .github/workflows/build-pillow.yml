@@ -173,6 +173,24 @@ jobs:
         run: |
           git apply python-wheels/patches/pillow/${{ env.PILLOW_VERSION }}/00*.patch
 
+      # depends/install_*.sh download their source archives from the main
+      # branch of python-pillow/pillow-depends, which drops archives once
+      # Pillow moves to newer releases, so older tags hit 404s. Pin each
+      # older release to the newest pillow-depends commit that still holds
+      # every archive its scripts fetch. Newer releases keep main.
+      - name: Fetch pillow-depends archives from a pinned commit
+        run: |
+          case "$PILLOW_VERSION" in
+            10.3.0) ref=f74ae71628b2b8a8ca63c6c9c8494c1f132779d1 ;;
+            10.4.0) ref=0c856fcf20ec2e1f72697592287edfa46eedddbf ;;
+            11.0.0|11.1.0) ref=00cfdeefca12cc308922d2d2f177dc05b2c1952a ;;
+            11.3.0) ref=4547e27f282549719e036e5644b4997452b19d6c ;;
+            12.0.0|12.1.0|12.1.1|12.2.0) ref=8aa03253ae251784d8cbee25d783fefde7589a70 ;;
+            *) exit 0 ;;
+          esac
+          sed -i "s|python-pillow/pillow-depends/main/|python-pillow/pillow-depends/$ref/|" depends/install_*.sh
+          ! grep -n 'python-pillow/pillow-depends/main/' depends/install_*.sh
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
