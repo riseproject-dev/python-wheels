@@ -42,10 +42,16 @@ A package is ready to launch only when all three conditions hold.
      both manylinux and musllinux before numpy can build its musllinux wheels.
    - Version-locked companions count: `grpcio-tools` needs `grpcio` at the
      same version for every Python tag and libc it targets.
+   - Use the exact version upstream pins, not the latest release on PyPI.
+     The latest scipy-openblas on PyPI was not needed by any pending numpy
+     version.
    - If a dependency is missing, backfill or add the dependency first. If it
      needs a version or target that is not declared in its
      `docs/packages/<pkg>.yaml`, that is a YAML change in a PR for the
      maintainer, not a backfill.
+   - When a dependency's backfill completes, re-check every package that was
+     blocked on it (for example relaunch `grpcio-tools` once `grpcio` is
+     published).
    - Prefer packages that are common root dependencies of many others.
 
 2. **Nothing external blocks it.**
@@ -56,7 +62,14 @@ A package is ready to launch only when all three conditions hold.
    - It is not already in a running backfill. Never run two backfills, or two
      agents, on the same package.
    - It has no run of its own stuck on a runner, and no open package PR
-     waiting only on the maintainer to merge.
+     waiting only on the maintainer to merge. Runs of a workflow on the same
+     ref queue behind each other, and agents never dispatch while their
+     package has an active run on that ref, so one stuck run (such as a job
+     sitting for hours in "Build wheels") blocks the whole package until the
+     maintainer cancels it.
+   - The change it needs is on `main`. Agents look for pending versions on
+     `main` and only work on `package/<pkg>`; a version or target added on any
+     other branch gets no backfill until that branch is merged.
    - Its blocker from an earlier run (recorded in the controller
      `results.jsonl`) has been resolved.
 
@@ -68,13 +81,26 @@ A package is ready to launch only when all three conditions hold.
    - Budget by jobs, not by workflow runs. The dry run prints the job count a
      full dispatch would queue; also count work the running backfills have yet
      to dispatch.
+   - Packages with very large matrices (numpy, hypothesis: well over 100 jobs)
+     are dispatched one version per run by their agents, so plan for many
+     smaller dispatches over a long time rather than one big one.
    - The limit is best effort. A short overshoot, for example from two agents
      passing the check at the same moment, is acceptable and needs no fix.
    - If the scheduler cannot be read or parsed, do not launch anything.
 
 When several packages qualify, launch them together in one
 `/backfill-pending-versions <pkg> <pkg> ...` invocation rather than as separate
-backfills.
+backfills. One invocation processes at most 8 packages.
+
+A merge is also a reason to launch. A push to `main` only builds versions that
+are new in that commit. Targets added to an existing version (for example new
+musllinux targets) and workflow-only fixes (a publish fix, a matrix fix) build
+nothing on merge; launch a backfill for the package after the maintainer
+merges them.
+
+Before launching, clean the package list: map typos to the real workflow name
+(`grcpio` is `grpcio`), drop duplicates, and leave out packages that are
+already in a running backfill; they get their turn in that backfill.
 
 ## Running a backfill
 
@@ -104,6 +130,9 @@ Relaunch a workflow only when it cannot interrupt anything on GitHub.
   then relaunch with the same run ID and the same remaining packages.
 - GitHub runs keep going when this container stops or restarts; the relaunched
   agents find active runs and wait for them.
+- Each workflow is limited to 1000 agent calls over its lifetime, and every
+  load-gate and watcher poll is one call. A backfill that waits a very long
+  time can reach the limit; relaunch it with the same run ID when it does.
 
 ### After a container restart
 
@@ -133,10 +162,14 @@ pressure cleanup for each run, then relaunch every workflow with its run ID.
 ## Disk
 
 Treat disk as a shared, bounded resource. Check it before each launch and
-after each invocation. At 85% use or less than 100 GiB free, clean up
-resources owned by the backfill runs and lower concurrency; do not simply
-stop. Never use a host-wide Docker prune and never delete resources another
-run owns.
+after each invocation. At 85% use or more, clean up resources owned by the
+backfill runs and lower concurrency; do not simply stop. Never use a
+host-wide Docker prune and never delete resources another run owns.
+
+Shared input images (the porting image and the manylinux/musllinux build
+images) are reused across iterations and backfills. Do not delete them after
+an iteration; delete one only at final shutdown, when this run pulled it and
+nothing uses it.
 
 ## Reporting
 
@@ -150,3 +183,6 @@ run owns.
 - Flag runs that have been in progress far longer than usual; they may be
   stuck on a runner. Report them; do not cancel them.
 - When you need a decision, ask one clear question at the end.
+- When the maintainer says they left a comment on a package PR, check that it
+  is part of a submitted review or a regular comment. Package agents cannot
+  see a pending (unsubmitted) review; ask the maintainer to submit it.
