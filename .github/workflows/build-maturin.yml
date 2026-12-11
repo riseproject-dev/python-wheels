@@ -142,8 +142,8 @@ jobs:
           activate-environment: true
           enable-cache: false
 
-      # uniffi-bindgen 0.28.0, conda and zig 0.12.1 have no riscv64 builds;
-      # the test suite skips the cases that need them.
+      # conda and zig 0.12.1 have no riscv64 builds; the test suite skips the
+      # cases that need them.
       # twine pulls in cffi and cryptography (through keyring/SecretStorage),
       # which have no riscv64 wheels on PyPI; take them from the RISE index
       # instead of building them from source.
@@ -157,6 +157,13 @@ jobs:
         with:
           toolchain: stable
           targets: wasm32-wasip1
+
+      # The develop_uniffi_* and integration_uniffi_* tests run when
+      # GITHUB_ACTIONS is set and need uniffi-bindgen 0.28.0 on PATH, as
+      # upstream CI installs it. It has no riscv64 wheel on PyPI, so uv builds
+      # the sdist (the maturin build backend comes from PyPI).
+      - name: Install uniffi-bindgen
+        run: uv pip install uniffi-bindgen==0.28.0
 
       - name: Install cargo-nextest
         run: cargo install --locked cargo-nextest
