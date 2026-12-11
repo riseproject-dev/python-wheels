@@ -99,6 +99,8 @@ jobs:
       version: ${{ matrix.version }}
       source: artifact-sdist
       source-artifact: frozenlist-${{ matrix.version }}-sdist
+      # 0001 fixes test_iface on CPython 3.14; 0002 drops the cpython-freethreading
+      # enable group that cibuildwheel 4.x rejects (upstream removed it after 1.8.0).
       patches: true
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
