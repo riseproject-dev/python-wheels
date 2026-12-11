@@ -61,7 +61,9 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # The tag ships only the .pyx: upstream's host "Cythonize" step, run in
       # the build container instead so the runner needs no Python setup.
-      cibw-before-build: pip install -r requirements.txt && make cython
+      # before_build runs in {project}; the upstream checkout is {package}
+      # (gotcha 5).
+      cibw-before-build: pip install -r {package}/requirements.txt && make -C {package} cython
       cibw-test-requires: pytest
       cibw-test-command: pytest {package}/test
 
