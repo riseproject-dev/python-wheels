@@ -89,8 +89,9 @@ A package is ready to launch only when all three conditions hold.
    - If the scheduler cannot be read or parsed, do not launch anything.
 
 When several packages qualify, launch them together in one
-`/backfill-pending-versions <pkg> <pkg> ...` invocation rather than as separate
-backfills. One invocation processes at most 8 packages.
+`/backfill-pending-versions <pkg> <pkg> ...` command. The command starts one
+independent workflow per package, with at most four running concurrently and
+one package agent active in each workflow.
 
 A merge is also a reason to launch. A push to `main` only builds versions that
 are new in that commit. Targets added to an existing version (for example new
@@ -106,11 +107,15 @@ already in a running backfill; they get their turn in that backfill.
 
 - Follow `/backfill-pending-versions` exactly: verify `gh`, Docker, QEMU
   riscv64 binfmt with the `F` flag, the scheduler endpoint and the cleanup
-  script; create one run ID per backfill and keep it for every relaunch.
-- After each workflow invocation returns: append terminal results to the
-  controller `results.jsonl`, set `queue.json` to `remaining`, run
-  `cleanup.sh pressure <runId>`, and invoke again with `remaining` and the same
-  run ID until nothing remains.
+  script; create one batch run ID and keep it for every package workflow and
+  relaunch.
+- Launch one workflow per package with the same batch run ID and a singleton
+  `packages` array.
+- After each package workflow invocation returns: append its terminal result to
+  controller `results.jsonl`, run
+  `.claude/scripts/cleanup.sh pressure <runId>`, fill the free workflow slot,
+  and relaunch that package with the same run ID only when its result requires
+  another invocation.
 - When the maintainer merges a change to `main`, pull `origin/main`
   (fast-forward only). If you kept an uncommitted local copy of that change,
   drop it once it is identical to `main`.
@@ -126,8 +131,9 @@ Relaunch a workflow only when it cannot interrupt anything on GitHub.
   inspection, never while an agent is dispatching, pushing or repairing. Check
   the in-flight step in its journal immediately before stopping.
 - Make sure every dispatch it made has its reservation recorded.
-- Clean the stopped iteration with `cleanup.sh iteration <runId> <pkg> <iter>`,
-  then relaunch with the same run ID and the same remaining packages.
+- Clean the stopped iteration with
+  `.claude/scripts/cleanup.sh iteration <runId> <pkg> <iter>`, then relaunch
+  that package workflow with the same batch run ID and singleton package list.
 - GitHub runs keep going when this container stops or restarts; the relaunched
   agents find active runs and wait for them.
 - Each workflow is limited to 1000 agent calls over its lifetime, and every

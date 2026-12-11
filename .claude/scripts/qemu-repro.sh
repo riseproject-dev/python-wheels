@@ -23,8 +23,8 @@ mkdir -p "$out"
 
 available=$(df -PB1 "$root" | awk 'NR==2 {print $4}')
 used=$(df -P "$root" | awk 'NR==2 {gsub(/%/, "", $5); print $5}')
-if ((used >= 85)); then
-  "$root/.claude/workflows/backfill-pending-versions/cleanup.sh" pressure "$PW_RUN_ID" || true
+if ((used >= 85 || available < 107374182400)); then
+  "$root/.claude/scripts/cleanup.sh" pressure "$PW_RUN_ID" || true
 fi
 
 container="pw-${PW_RUN_ID:?}-${PW_PACKAGE:?}-${PW_ITERATION:?}-repro"
@@ -67,6 +67,6 @@ set -e
 echo "exit=$rc finished=$(date -u +%FT%TZ) evidence=emulated-local" >> "$out/provenance.txt"
 
 docker ps -aq --filter "name=^/${container}$" | xargs -r docker rm -f >/dev/null
-"$root/.claude/workflows/backfill-pending-versions/cleanup.sh" measure "$PW_RUN_ID" >/dev/null || \
-  "$root/.claude/workflows/backfill-pending-versions/cleanup.sh" pressure "$PW_RUN_ID" || true
+"$root/.claude/scripts/cleanup.sh" measure "$PW_RUN_ID" >/dev/null || \
+  "$root/.claude/scripts/cleanup.sh" pressure "$PW_RUN_ID" || true
 exit "$rc"
