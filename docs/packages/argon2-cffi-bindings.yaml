@@ -13,15 +13,21 @@ versions:
     sha256: 30dcfa8a93862062e9186d6c1064ed2f16525c3cb42e2cc8054ab167e3012c2f
     requires-python: '>=3.6'
 - version: 25.1.0
-  tag: argon2-cffi-bindings-v25.1.0-20260902125649
+  tag: argon2-cffi-bindings-v25.1.0-20261211061338
   files:
-  - python: 3.9-abi3:manylinux
-    filename: argon2_cffi_bindings-25.1.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ff63e6549e6c5f57d1bef0b534111b5f6e985df1739a92d49a0b9a97ebd0c43c
+  - python: 3.11-abi3:manylinux
+    filename: argon2_cffi_bindings-25.1.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 321de4454113b9ab14807936d07e192918229845380c731903f78aff8f9933a1
     requires-python: '>=3.9'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:musllinux
+    filename: argon2_cffi_bindings-25.1.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 4afa97a1914009234ec7de18a79a75d46cd002362e2813bed44c65018c9683c7
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: argon2_cffi_bindings-25.1.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 093eea14411e4cdf81b54afa3f2731e5c7827302c6deabfbdab22197fd31176d
+    sha256: ebce8d48acaef6f0b2b61c2e07c133509e9f0496a9e17a9d70cab4b63be1d841
     requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: argon2_cffi_bindings-25.1.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: be7b77df10a5b12331c8d1c7a1cba001be965440edacfb2eb91a8364722f085d
+    requires-python: '>=3.9'
