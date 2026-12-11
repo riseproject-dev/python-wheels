@@ -61,6 +61,10 @@ jobs:
       # hatch-vcs reads the version from git history, which a shallow checkout lacks.
       cibw-environment-linux: HATCH_BUILD_HOOK_ENABLE_MYPYC=true SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
       cibw-test-requires: pytest hypothesis black colorama
+      # hypothesis is Rust-backed since 6.156 and has no cp314t riscv64 wheel past
+      # 6.170.5 (none for musllinux), so pip would pick a newer sdist that cannot
+      # build here. Binary-only stops at the newest release with a usable wheel.
+      cibw-test-environment: PIP_ONLY_BINARY=hypothesis
       # The tests read the isort source directory and install the example plugins.
       cibw-test-sources: tests isort example_isort_formatting_plugin example_isort_sorting_plugin example_shared_isort_profile
       cibw-test-command: >-
