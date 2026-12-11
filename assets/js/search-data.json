@@ -20460,1266 +20460,1280 @@
     
     "relUrl": "/project/cassandra-driver/"
   },"2923": {
+    "doc": "python-box",
+    "title": "python-box",
+    "content": "Source code: https://github.com/cdgriffith/Box . Select version: 8.1.0 (latest) pip install python-box --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-box-v8.1.0-20261211160213 . ",
+    "url": "/project/python-box/#python-box",
+    
+    "relUrl": "/project/python-box/#python-box"
+  },"2924": {
+    "doc": "python-box",
+    "title": "python-box",
+    "content": " ",
+    "url": "/project/python-box/",
+    
+    "relUrl": "/project/python-box/"
+  },"2925": {
     "doc": "kreuzberg",
     "title": "kreuzberg",
     "content": "Source code: https://github.com/kreuzberg-dev/kreuzberg-lts . Select version: 4.10.2 (latest) pip install kreuzberg --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: kreuzberg-v4.10.2-20261012162116 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/kreuzberg/4.10.2 . ",
     "url": "/project/kreuzberg/#kreuzberg",
     
     "relUrl": "/project/kreuzberg/#kreuzberg"
-  },"2924": {
+  },"2926": {
     "doc": "kreuzberg",
     "title": "kreuzberg",
     "content": " ",
     "url": "/project/kreuzberg/",
     
     "relUrl": "/project/kreuzberg/"
-  },"2925": {
+  },"2927": {
     "doc": "fuzzysearch",
     "title": "fuzzysearch",
     "content": "Source code: https://github.com/taleinat/fuzzysearch . Select version: 0.8.1 (latest) pip install fuzzysearch --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: fuzzysearch-v0.8.1-20260908075043 . ",
     "url": "/project/fuzzysearch/#fuzzysearch",
     
     "relUrl": "/project/fuzzysearch/#fuzzysearch"
-  },"2926": {
+  },"2928": {
     "doc": "fuzzysearch",
     "title": "fuzzysearch",
     "content": " ",
     "url": "/project/fuzzysearch/",
     
     "relUrl": "/project/fuzzysearch/"
-  },"2927": {
+  },"2929": {
     "doc": "opentimelineio",
     "title": "opentimelineio",
     "content": "Source code: https://github.com/AcademySoftwareFoundation/OpenTimelineIO . Select version: 0.18.1 (latest) pip install opentimelineio --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 License . Download files: opentimelineio-v0.18.1-20260914101750 . ",
     "url": "/project/opentimelineio/#opentimelineio",
     
     "relUrl": "/project/opentimelineio/#opentimelineio"
-  },"2928": {
+  },"2930": {
     "doc": "opentimelineio",
     "title": "opentimelineio",
     "content": " ",
     "url": "/project/opentimelineio/",
     
     "relUrl": "/project/opentimelineio/"
-  },"2929": {
+  },"2931": {
     "doc": "libmav",
     "title": "libmav",
     "content": "Source code: https://github.com/Auterion/libmav-python . Select version: 0.1.1 (latest) pip install libmav --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: libmav-v0.1.1-20261021231250 . ",
     "url": "/project/libmav/#libmav",
     
     "relUrl": "/project/libmav/#libmav"
-  },"2930": {
+  },"2932": {
     "doc": "libmav",
     "title": "libmav",
     "content": " ",
     "url": "/project/libmav/",
     
     "relUrl": "/project/libmav/"
-  },"2931": {
+  },"2933": {
     "doc": "sqlite-vec",
     "title": "sqlite-vec",
     "content": "Source code: https://github.com/asg017/sqlite-vec . Select version: 0.1.9 (latest) pip install sqlite-vec --index-url https://pypi.riseproject.dev/simple/ . License: MIT OR Apache-2.0 . Download files: sqlite-vec-v0.1.9-20260905054153 . ",
     "url": "/project/sqlite-vec/#sqlite-vec",
     
     "relUrl": "/project/sqlite-vec/#sqlite-vec"
-  },"2932": {
+  },"2934": {
     "doc": "sqlite-vec",
     "title": "sqlite-vec",
     "content": " ",
     "url": "/project/sqlite-vec/",
     
     "relUrl": "/project/sqlite-vec/"
-  },"2933": {
+  },"2935": {
     "doc": "tree-sitter-go",
     "title": "tree-sitter-go",
     "content": "Source code: https://github.com/tree-sitter/tree-sitter-go . Select version: 0.25.0 (latest) pip install tree-sitter-go --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tree-sitter-go-v0.25.0-20260902125649 . ",
     "url": "/project/tree-sitter-go/#tree-sitter-go",
     
     "relUrl": "/project/tree-sitter-go/#tree-sitter-go"
-  },"2934": {
+  },"2936": {
     "doc": "tree-sitter-go",
     "title": "tree-sitter-go",
     "content": " ",
     "url": "/project/tree-sitter-go/",
     
     "relUrl": "/project/tree-sitter-go/"
-  },"2935": {
+  },"2937": {
     "doc": "numpy-rms",
     "title": "numpy-rms",
     "content": "Source code: https://github.com/nomonosound/numpy-rms . Select version: 0.7.0 (latest) pip install numpy-rms --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: numpy-rms-v0.7.0-20260908102233 . ",
     "url": "/project/numpy-rms/#numpy-rms",
     
     "relUrl": "/project/numpy-rms/#numpy-rms"
-  },"2936": {
+  },"2938": {
     "doc": "numpy-rms",
     "title": "numpy-rms",
     "content": " ",
     "url": "/project/numpy-rms/",
     
     "relUrl": "/project/numpy-rms/"
-  },"2937": {
+  },"2939": {
     "doc": "scikit-network",
     "title": "scikit-network",
     "content": "Source code: https://github.com/sknetwork-team/scikit-network . Select version: 0.33.5 (latest) pip install scikit-network --index-url https://pypi.riseproject.dev/simple/ . License: BSD License . Download files: scikit-network-v0.33.5-20260910121128 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/scikit-network/0.33.5 . ",
     "url": "/project/scikit-network/#scikit-network",
     
     "relUrl": "/project/scikit-network/#scikit-network"
-  },"2938": {
+  },"2940": {
     "doc": "scikit-network",
     "title": "scikit-network",
     "content": " ",
     "url": "/project/scikit-network/",
     
     "relUrl": "/project/scikit-network/"
-  },"2939": {
+  },"2941": {
     "doc": "fast-simplification",
     "title": "fast-simplification",
     "content": "Source code: https://github.com/pyvista/fast-simplification . Select version: 0.2.0 (latest) pip install fast-simplification --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: fast-simplification-v0.2.0-20260908115617 . ",
     "url": "/project/fast-simplification/#fast-simplification",
     
     "relUrl": "/project/fast-simplification/#fast-simplification"
-  },"2940": {
+  },"2942": {
     "doc": "fast-simplification",
     "title": "fast-simplification",
     "content": " ",
     "url": "/project/fast-simplification/",
     
     "relUrl": "/project/fast-simplification/"
-  },"2941": {
+  },"2943": {
     "doc": "xpress9",
     "title": "xpress9",
     "content": "Source code: https://github.com/Hugoberry/xpress9-python . Select version: 0.3.9 (latest) pip install xpress9 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: xpress9-v0.3.9-20261005102608 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/xpress9/0.3.9 . ",
     "url": "/project/xpress9/#xpress9",
     
     "relUrl": "/project/xpress9/#xpress9"
-  },"2942": {
+  },"2944": {
     "doc": "xpress9",
     "title": "xpress9",
     "content": " ",
     "url": "/project/xpress9/",
     
     "relUrl": "/project/xpress9/"
-  },"2943": {
+  },"2945": {
     "doc": "dtaidistance",
     "title": "dtaidistance",
     "content": "Source code: https://github.com/wannesm/dtaidistance . Select version: 2.5.1 (latest) 2.5.0 2.4.0 pip install dtaidistance --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: dtaidistance-v2.5.1-20260923210916 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/dtaidistance/2.5.1 . pip install dtaidistance==2.5.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: dtaidistance-v2.5.0-20260923210745 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/dtaidistance/2.5.0 . pip install dtaidistance==2.4.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: dtaidistance-v2.4.0-20260914095413 . Sources of bundled GPL libraries (gcc) . ",
     "url": "/project/dtaidistance/#dtaidistance",
     
     "relUrl": "/project/dtaidistance/#dtaidistance"
-  },"2944": {
+  },"2946": {
     "doc": "dtaidistance",
     "title": "dtaidistance",
     "content": " ",
     "url": "/project/dtaidistance/",
     
     "relUrl": "/project/dtaidistance/"
-  },"2945": {
+  },"2947": {
     "doc": "riskcal",
     "title": "riskcal",
     "content": "Source code: https://github.com/interpretable-dp/riskcal . Select version: 1.5.1 (latest) pip install riskcal --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: riskcal-v1.5.1-20261017002143 . ",
     "url": "/project/riskcal/#riskcal",
     
     "relUrl": "/project/riskcal/#riskcal"
-  },"2946": {
+  },"2948": {
     "doc": "riskcal",
     "title": "riskcal",
     "content": " ",
     "url": "/project/riskcal/",
     
     "relUrl": "/project/riskcal/"
-  },"2947": {
+  },"2949": {
     "doc": "tokenizers",
     "title": "tokenizers",
     "content": "This package is deprecated. PyPI now publishes newer versions of this package for riscv64, and we will no longer maintain this package. Please use the version from PyPI instead. If you need a specific version between the latest available here and the first available on PyPI, please open an Issue and select Package build request. Source code: https://github.com/huggingface/tokenizers . Select version: 0.22.2 (latest) 0.22.1 0.22.0 0.21.1 0.21.0 0.20.3 pip install tokenizers --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: tokenizers-v0.22.2-20260902125649 . pip install tokenizers==0.22.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: tokenizers-v0.22.1-20260902125649 . pip install tokenizers==0.22.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: tokenizers-v0.22.0-20260902125649 . pip install tokenizers==0.21.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: tokenizers-v0.21.1-20260902125649 . pip install tokenizers==0.21.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: tokenizers-v0.21.0-20260902125649 . pip install tokenizers==0.20.3 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: tokenizers-v0.20.3-20260902125649 . License file included in the wheel. test_tutorial_train_from_iterators.py disabled due to missing dependency. ",
     "url": "/project/tokenizers/#tokenizers",
     
     "relUrl": "/project/tokenizers/#tokenizers"
-  },"2948": {
+  },"2950": {
     "doc": "tokenizers",
     "title": "tokenizers",
     "content": " ",
     "url": "/project/tokenizers/",
     
     "relUrl": "/project/tokenizers/"
-  },"2949": {
+  },"2951": {
     "doc": "python-rapidjson",
     "title": "python-rapidjson",
     "content": "This package is deprecated. PyPI now publishes newer versions of this package for riscv64, and we will no longer maintain this package. Please use the version from PyPI instead. If you need a specific version between the latest available here and the first available on PyPI, please open an Issue and select Package build request. Source code: https://github.com/python-rapidjson/python-rapidjson . Select version: 1.25 (latest) 1.23 pip install python-rapidjson --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-rapidjson-v1.25-20260918091516 . pip install python-rapidjson==1.23 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-rapidjson-v1.23-20260902125649 . ",
     "url": "/project/python-rapidjson/#python-rapidjson",
     
     "relUrl": "/project/python-rapidjson/#python-rapidjson"
-  },"2950": {
+  },"2952": {
     "doc": "python-rapidjson",
     "title": "python-rapidjson",
     "content": " ",
     "url": "/project/python-rapidjson/",
     
     "relUrl": "/project/python-rapidjson/"
-  },"2951": {
+  },"2953": {
     "doc": "blurhash-python",
     "title": "blurhash-python",
     "content": "Source code: https://github.com/woltapp/blurhash-python . Select version: 1.2.2 (latest) pip install blurhash-python --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: blurhash-python-v1.2.2-20260908121606 . ",
     "url": "/project/blurhash-python/#blurhash-python",
     
     "relUrl": "/project/blurhash-python/#blurhash-python"
-  },"2952": {
+  },"2954": {
     "doc": "blurhash-python",
     "title": "blurhash-python",
     "content": " ",
     "url": "/project/blurhash-python/",
     
     "relUrl": "/project/blurhash-python/"
-  },"2953": {
+  },"2955": {
     "doc": "dm-tree",
     "title": "dm-tree",
     "content": "Source code: https://github.com/deepmind/tree . Select version: 0.1.10 (latest) pip install dm-tree --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: dm-tree-v0.1.10-20260905055132 . ",
     "url": "/project/dm-tree/#dm-tree",
     
     "relUrl": "/project/dm-tree/#dm-tree"
-  },"2954": {
+  },"2956": {
     "doc": "dm-tree",
     "title": "dm-tree",
     "content": " ",
     "url": "/project/dm-tree/",
     
     "relUrl": "/project/dm-tree/"
-  },"2955": {
+  },"2957": {
     "doc": "healpy",
     "title": "healpy",
     "content": "Source code: https://github.com/healpy/healpy . Select version: 1.20.1 (latest) 1.20.0 pip install healpy --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-only . Download files: healpy-v1.20.1-20261012175804 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/healpy/1.20.1 . pip install healpy==1.20.0 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-only . Download files: healpy-v1.20.0-20260929003615 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/healpy/1.20.0 . ",
     "url": "/project/healpy/#healpy",
     
     "relUrl": "/project/healpy/#healpy"
-  },"2956": {
+  },"2958": {
     "doc": "healpy",
     "title": "healpy",
     "content": " ",
     "url": "/project/healpy/",
     
     "relUrl": "/project/healpy/"
-  },"2957": {
+  },"2959": {
     "doc": "based58",
     "title": "based58",
     "content": "Source code: https://github.com/kevinheavey/based58 . Select version: 0.1.1 (latest) pip install based58 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: based58-v0.1.1-20260908094924 . ",
     "url": "/project/based58/#based58",
     
     "relUrl": "/project/based58/#based58"
-  },"2958": {
+  },"2960": {
     "doc": "based58",
     "title": "based58",
     "content": " ",
     "url": "/project/based58/",
     
     "relUrl": "/project/based58/"
-  },"2959": {
+  },"2961": {
     "doc": "semgrep",
     "title": "semgrep",
     "content": "Source code: https://github.com/semgrep/semgrep . Select version: 1.180.0 (latest) 1.179.0 1.178.0 1.177.0 1.176.1 1.176.0 1.175.1 1.175.0 1.174.0 pip install semgrep --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.180.0-20261012211543 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.180.0 . pip install semgrep==1.179.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.179.0-20261012211021 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.179.0 . pip install semgrep==1.178.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.178.0-20260925082410 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.178.0 . pip install semgrep==1.177.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.177.0-20260925082040 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.177.0 . pip install semgrep==1.176.1 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.176.1-20260925081901 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.176.1 . pip install semgrep==1.176.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.176.0-20260925082230 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.176.0 . pip install semgrep==1.175.1 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.175.1-20260925081534 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.175.1 . pip install semgrep==1.175.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.175.0-20260925081715 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.175.0 . pip install semgrep==1.174.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: semgrep-v1.174.0-20260902125649 . Sources of bundled GPL libraries (the shared libraries bundled next to semgrep-core) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/semgrep/1.174.0 . ",
     "url": "/project/semgrep/#semgrep",
     
     "relUrl": "/project/semgrep/#semgrep"
-  },"2960": {
+  },"2962": {
     "doc": "semgrep",
     "title": "semgrep",
     "content": " ",
     "url": "/project/semgrep/",
     
     "relUrl": "/project/semgrep/"
-  },"2961": {
+  },"2963": {
     "doc": "pyqrack-cpu",
     "title": "pyqrack-cpu",
     "content": "Source code: https://github.com/vm6502q/pyqrack . Select version: 2.30.6 (latest) pip install pyqrack-cpu --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyqrack-cpu-v2.30.6-20261103031004 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyqrack-cpu/2.30.6 . ",
     "url": "/project/pyqrack-cpu/#pyqrack-cpu",
     
     "relUrl": "/project/pyqrack-cpu/#pyqrack-cpu"
-  },"2962": {
+  },"2964": {
     "doc": "pyqrack-cpu",
     "title": "pyqrack-cpu",
     "content": " ",
     "url": "/project/pyqrack-cpu/",
     
     "relUrl": "/project/pyqrack-cpu/"
-  },"2963": {
+  },"2965": {
     "doc": "praat-parselmouth",
     "title": "praat-parselmouth",
     "content": "Source code: https://github.com/YannickJadoul/Parselmouth . Select version: 0.4.7 (latest) pip install praat-parselmouth --index-url https://pypi.riseproject.dev/simple/ . License: GPLv3 . Download files: praat-parselmouth-v0.4.7-20260913131717 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/praat-parselmouth/0.4.7 . ",
     "url": "/project/praat-parselmouth/#praat-parselmouth",
     
     "relUrl": "/project/praat-parselmouth/#praat-parselmouth"
-  },"2964": {
+  },"2966": {
     "doc": "praat-parselmouth",
     "title": "praat-parselmouth",
     "content": " ",
     "url": "/project/praat-parselmouth/",
     
     "relUrl": "/project/praat-parselmouth/"
-  },"2965": {
+  },"2967": {
     "doc": "faust-streaming",
     "title": "faust-streaming",
     "content": "Source code: https://github.com/faust-streaming/faust . Select version: 0.15.4 (latest) 0.15.3 pip install faust-streaming --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: faust-streaming-v0.15.4-20261031035942 . pip install faust-streaming==0.15.3 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: faust-streaming-v0.15.3-20260926175015 . ",
     "url": "/project/faust-streaming/#faust-streaming",
     
     "relUrl": "/project/faust-streaming/#faust-streaming"
-  },"2966": {
+  },"2968": {
     "doc": "faust-streaming",
     "title": "faust-streaming",
     "content": " ",
     "url": "/project/faust-streaming/",
     
     "relUrl": "/project/faust-streaming/"
-  },"2967": {
+  },"2969": {
     "doc": "vllm-router",
     "title": "vllm-router",
     "content": "Source code: https://github.com/vllm-project/router . Select version: 0.1.15 (latest) pip install vllm-router --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: vllm-router-v0.1.15-20261017010159 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/vllm-router/0.1.15 . ",
     "url": "/project/vllm-router/#vllm-router",
     
     "relUrl": "/project/vllm-router/#vllm-router"
-  },"2968": {
+  },"2970": {
     "doc": "vllm-router",
     "title": "vllm-router",
     "content": " ",
     "url": "/project/vllm-router/",
     
     "relUrl": "/project/vllm-router/"
-  },"2969": {
+  },"2971": {
     "doc": "numpy-minmax",
     "title": "numpy-minmax",
     "content": "Source code: https://github.com/nomonosound/numpy-minmax . Select version: 0.6.0 (latest) pip install numpy-minmax --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: numpy-minmax-v0.6.0-20260908102910 . ",
     "url": "/project/numpy-minmax/#numpy-minmax",
     
     "relUrl": "/project/numpy-minmax/#numpy-minmax"
-  },"2970": {
+  },"2972": {
     "doc": "numpy-minmax",
     "title": "numpy-minmax",
     "content": " ",
     "url": "/project/numpy-minmax/",
     
     "relUrl": "/project/numpy-minmax/"
-  },"2971": {
+  },"2973": {
     "doc": "pg0-embedded",
     "title": "pg0-embedded",
     "content": "Source code: https://github.com/vectorize-io/pg0 . Select version: 0.15.1 (latest) pip install pg0-embedded --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pg0-embedded-v0.15.1-20261025064433 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pg0-embedded/0.15.1 . ",
     "url": "/project/pg0-embedded/#pg0-embedded",
     
     "relUrl": "/project/pg0-embedded/#pg0-embedded"
-  },"2972": {
+  },"2974": {
     "doc": "pg0-embedded",
     "title": "pg0-embedded",
     "content": " ",
     "url": "/project/pg0-embedded/",
     
     "relUrl": "/project/pg0-embedded/"
-  },"2973": {
+  },"2975": {
     "doc": "pyahocorasick",
     "title": "pyahocorasick",
     "content": "Source code: http://github.com/WojciechMula/pyahocorasick . Select version: 2.3.1 (latest) pip install pyahocorasick --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause and Public-Domain . Download files: pyahocorasick-v2.3.1-20260904113647 . ",
     "url": "/project/pyahocorasick/#pyahocorasick",
     
     "relUrl": "/project/pyahocorasick/#pyahocorasick"
-  },"2974": {
+  },"2976": {
     "doc": "pyahocorasick",
     "title": "pyahocorasick",
     "content": " ",
     "url": "/project/pyahocorasick/",
     
     "relUrl": "/project/pyahocorasick/"
-  },"2975": {
+  },"2977": {
     "doc": "rcssmin",
     "title": "rcssmin",
     "content": "Source code: https://opensource.perlig.de/rcssmin/ . Select version: 1.3.0 (latest) 1.2.2 pip install rcssmin --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: rcssmin-v1.3.0-20261012210132 . pip install rcssmin==1.2.2 --index-url https://pypi.riseproject.dev/simple/ . License: Apache License, Version 2.0 . Download files: rcssmin-v1.2.2-20260906191706 . ",
     "url": "/project/rcssmin/#rcssmin",
     
     "relUrl": "/project/rcssmin/#rcssmin"
-  },"2976": {
+  },"2978": {
     "doc": "rcssmin",
     "title": "rcssmin",
     "content": " ",
     "url": "/project/rcssmin/",
     
     "relUrl": "/project/rcssmin/"
-  },"2977": {
+  },"2979": {
     "doc": "circt",
     "title": "circt",
     "content": "Source code: https://github.com/llvm/circt . Select version: 1.161.0 (latest) 1.160.0 1.159.0 1.158.0 1.157.0 pip install circt --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: circt-v1.161.0-20261017110427 . pip install circt==1.160.0 --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: circt-v1.160.0-20261017104942 . pip install circt==1.159.0 --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: circt-v1.159.0-20261017103404 . pip install circt==1.158.0 --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: circt-v1.158.0-20261017104024 . pip install circt==1.157.0 --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: circt-v1.157.0-20261013060228 . ",
     "url": "/project/circt/#circt",
     
     "relUrl": "/project/circt/#circt"
-  },"2978": {
+  },"2980": {
     "doc": "circt",
     "title": "circt",
     "content": " ",
     "url": "/project/circt/",
     
     "relUrl": "/project/circt/"
-  },"2979": {
+  },"2981": {
     "doc": "ada-url",
     "title": "ada-url",
     "content": "Source code: https://github.com/ada-url/ada-python . Select version: 4.0.0 (latest) pip install ada-url --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: ada-url-v4.0.0-20261115122000 . ",
     "url": "/project/ada-url/#ada-url",
     
     "relUrl": "/project/ada-url/#ada-url"
-  },"2980": {
+  },"2982": {
     "doc": "ada-url",
     "title": "ada-url",
     "content": " ",
     "url": "/project/ada-url/",
     
     "relUrl": "/project/ada-url/"
-  },"2981": {
+  },"2983": {
     "doc": "rensa",
     "title": "rensa",
     "content": "Source code: https://github.com/beowolx/rensa . Select version: 0.5.0 (latest) 0.4.1 pip install rensa --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: rensa-v0.5.0-20260919100912 . pip install rensa==0.4.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: rensa-v0.4.1-20260907171950 . ",
     "url": "/project/rensa/#rensa",
     
     "relUrl": "/project/rensa/#rensa"
-  },"2982": {
+  },"2984": {
     "doc": "rensa",
     "title": "rensa",
     "content": " ",
     "url": "/project/rensa/",
     
     "relUrl": "/project/rensa/"
-  },"2983": {
+  },"2985": {
     "doc": "python-mecab-ko",
     "title": "python-mecab-ko",
     "content": "Source code: https://github.com/jonghwanhyeon/python-mecab-ko . Select version: 1.3.7 (latest) pip install python-mecab-ko --index-url https://pypi.riseproject.dev/simple/ . License: BSD 3-Clause License . Download files: python-mecab-ko-v1.3.7-20260908113623 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/python-mecab-ko/1.3.7 . ",
     "url": "/project/python-mecab-ko/#python-mecab-ko",
     
     "relUrl": "/project/python-mecab-ko/#python-mecab-ko"
-  },"2984": {
+  },"2986": {
     "doc": "python-mecab-ko",
     "title": "python-mecab-ko",
     "content": " ",
     "url": "/project/python-mecab-ko/",
     
     "relUrl": "/project/python-mecab-ko/"
-  },"2985": {
+  },"2987": {
     "doc": "s5cmd",
     "title": "s5cmd",
     "content": "Source code: https://github.com/ImagingDataCommons/s5cmd-python-distributions . Select version: 0.3.3 (latest) pip install s5cmd --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: s5cmd-v0.3.3-20260910120041 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/s5cmd/0.3.3 . ",
     "url": "/project/s5cmd/#s5cmd",
     
     "relUrl": "/project/s5cmd/#s5cmd"
-  },"2986": {
+  },"2988": {
     "doc": "s5cmd",
     "title": "s5cmd",
     "content": " ",
     "url": "/project/s5cmd/",
     
     "relUrl": "/project/s5cmd/"
-  },"2987": {
+  },"2989": {
     "doc": "python-flint",
     "title": "python-flint",
     "content": "Source code: https://github.com/flintlib/python-flint . Select version: 0.9.0 (latest) pip install python-flint --index-url https://pypi.riseproject.dev/simple/ . License: MIT AND LGPL-3.0-or-later . Download files: python-flint-v0.9.0-20261012185641 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/python-flint/0.9.0 . ",
     "url": "/project/python-flint/#python-flint",
     
     "relUrl": "/project/python-flint/#python-flint"
-  },"2988": {
+  },"2990": {
     "doc": "python-flint",
     "title": "python-flint",
     "content": " ",
     "url": "/project/python-flint/",
     
     "relUrl": "/project/python-flint/"
-  },"2989": {
+  },"2991": {
     "doc": "capstone",
     "title": "capstone",
     "content": "Source code: https://github.com/capstone-engine/capstone . Select version: 5.0.9 (latest) pip install capstone --index-url https://pypi.riseproject.dev/simple/ . License: BSD License . Download files: capstone-v5.0.9-20260906115708 . ",
     "url": "/project/capstone/#capstone",
     
     "relUrl": "/project/capstone/#capstone"
-  },"2990": {
+  },"2992": {
     "doc": "capstone",
     "title": "capstone",
     "content": " ",
     "url": "/project/capstone/",
     
     "relUrl": "/project/capstone/"
-  },"2991": {
+  },"2993": {
     "doc": "turbohtml",
     "title": "turbohtml",
     "content": "Source code: https://github.com/tox-dev/turbohtml . Select version: 1.15.4 (latest) pip install turbohtml --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: turbohtml-v1.15.4-20261103050128 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/turbohtml/1.15.4 . ",
     "url": "/project/turbohtml/#turbohtml",
     
     "relUrl": "/project/turbohtml/#turbohtml"
-  },"2992": {
+  },"2994": {
     "doc": "turbohtml",
     "title": "turbohtml",
     "content": " ",
     "url": "/project/turbohtml/",
     
     "relUrl": "/project/turbohtml/"
-  },"2993": {
+  },"2995": {
     "doc": "pyroscope-io",
     "title": "pyroscope-io",
     "content": "Source code: https://github.com/grafana/pyroscope-python . Select version: 1.4.0 (latest) 1.3.0 1.2.5 1.2.4 1.2.3 1.2.2 1.2.1 pip install pyroscope-io --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyroscope-io-v1.4.0-20261031121823 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyroscope-io/1.4.0 . pip install pyroscope-io==1.3.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyroscope-io-v1.3.0-20261031121901 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyroscope-io/1.3.0 . pip install pyroscope-io==1.2.5 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyroscope-io-v1.2.5-20261013010137 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyroscope-io/1.2.5 . pip install pyroscope-io==1.2.4 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyroscope-io-v1.2.4-20260924122758 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyroscope-io/1.2.4 . pip install pyroscope-io==1.2.3 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyroscope-io-v1.2.3-20260919080936 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyroscope-io/1.2.3 . pip install pyroscope-io==1.2.2 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyroscope-io-v1.2.2-20260919081015 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyroscope-io/1.2.2 . pip install pyroscope-io==1.2.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyroscope-io-v1.2.1-20260902125649 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyroscope-io/1.2.1 . ",
     "url": "/project/pyroscope-io/#pyroscope-io",
     
     "relUrl": "/project/pyroscope-io/#pyroscope-io"
-  },"2994": {
+  },"2996": {
     "doc": "pyroscope-io",
     "title": "pyroscope-io",
     "content": " ",
     "url": "/project/pyroscope-io/",
     
     "relUrl": "/project/pyroscope-io/"
-  },"2995": {
+  },"2997": {
     "doc": "jsonnet",
     "title": "jsonnet",
     "content": "Source code: https://github.com/google/jsonnet . Select version: 0.22.0 (latest) pip install jsonnet --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: jsonnet-v0.22.0-20260912212012 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/jsonnet/0.22.0 . ",
     "url": "/project/jsonnet/#jsonnet",
     
     "relUrl": "/project/jsonnet/#jsonnet"
-  },"2996": {
+  },"2998": {
     "doc": "jsonnet",
     "title": "jsonnet",
     "content": " ",
     "url": "/project/jsonnet/",
     
     "relUrl": "/project/jsonnet/"
-  },"2997": {
+  },"2999": {
     "doc": "fast-diff-match-patch",
     "title": "fast-diff-match-patch",
     "content": "Source code: https://github.com/JoshData/fast_diff_match_patch . Select version: 2.1.0 (latest) pip install fast-diff-match-patch --index-url https://pypi.riseproject.dev/simple/ . License: Apache License 2.0 . Download files: fast-diff-match-patch-v2.1.0-20260908121824 . ",
     "url": "/project/fast-diff-match-patch/#fast-diff-match-patch",
     
     "relUrl": "/project/fast-diff-match-patch/#fast-diff-match-patch"
-  },"2998": {
+  },"3000": {
     "doc": "fast-diff-match-patch",
     "title": "fast-diff-match-patch",
     "content": " ",
     "url": "/project/fast-diff-match-patch/",
     
     "relUrl": "/project/fast-diff-match-patch/"
-  },"2999": {
+  },"3001": {
     "doc": "tree-sitter-fortran",
     "title": "tree-sitter-fortran",
     "content": "Source code: https://github.com/stadelmanma/tree-sitter-fortran . Select version: 0.6.0 (latest) pip install tree-sitter-fortran --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tree-sitter-fortran-v0.6.0-20260908065729 . ",
     "url": "/project/tree-sitter-fortran/#tree-sitter-fortran",
     
     "relUrl": "/project/tree-sitter-fortran/#tree-sitter-fortran"
-  },"3000": {
+  },"3002": {
     "doc": "tree-sitter-fortran",
     "title": "tree-sitter-fortran",
     "content": " ",
     "url": "/project/tree-sitter-fortran/",
     
     "relUrl": "/project/tree-sitter-fortran/"
-  },"3001": {
+  },"3003": {
     "doc": "tree-sitter-toml",
     "title": "tree-sitter-toml",
     "content": "Source code: https://github.com/tree-sitter-grammars/tree-sitter-toml . Select version: 0.7.0 (latest) pip install tree-sitter-toml --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tree-sitter-toml-v0.7.0-20260906180957 . ",
     "url": "/project/tree-sitter-toml/#tree-sitter-toml",
     
     "relUrl": "/project/tree-sitter-toml/#tree-sitter-toml"
-  },"3002": {
+  },"3004": {
     "doc": "tree-sitter-toml",
     "title": "tree-sitter-toml",
     "content": " ",
     "url": "/project/tree-sitter-toml/",
     
     "relUrl": "/project/tree-sitter-toml/"
-  },"3003": {
+  },"3005": {
     "doc": "treelite",
     "title": "treelite",
     "content": "Source code: https://github.com/dmlc/treelite . Select version: 4.8.1 (latest) 4.8.0 4.7.2 pip install treelite --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: treelite-v4.8.1-20261031233740 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/treelite/4.8.1 . pip install treelite==4.8.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: treelite-v4.8.0-20261030220304 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/treelite/4.8.0 . pip install treelite==4.7.2 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: treelite-v4.7.2-20260914102816 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/treelite/4.7.2 . ",
     "url": "/project/treelite/#treelite",
     
     "relUrl": "/project/treelite/#treelite"
-  },"3004": {
+  },"3006": {
     "doc": "treelite",
     "title": "treelite",
     "content": " ",
     "url": "/project/treelite/",
     
     "relUrl": "/project/treelite/"
-  },"3005": {
+  },"3007": {
     "doc": "cel-expr-python",
     "title": "cel-expr-python",
     "content": "Source code: https://github.com/cel-expr/cel-python . Select version: 0.1.3 (latest) pip install cel-expr-python --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: cel-expr-python-v0.1.3-20260926195747 . ",
     "url": "/project/cel-expr-python/#cel-expr-python",
     
     "relUrl": "/project/cel-expr-python/#cel-expr-python"
-  },"3006": {
+  },"3008": {
     "doc": "cel-expr-python",
     "title": "cel-expr-python",
     "content": " ",
     "url": "/project/cel-expr-python/",
     
     "relUrl": "/project/cel-expr-python/"
-  },"3007": {
+  },"3009": {
     "doc": "cocotb",
     "title": "cocotb",
     "content": "Source code: https://github.com/cocotb/cocotb . Select version: 2.1.0 (latest) 2.0.1 pip install cocotb --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: cocotb-v2.1.0-20260924123143 . pip install cocotb==2.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: cocotb-v2.0.1-20260921212226 . ",
     "url": "/project/cocotb/#cocotb",
     
     "relUrl": "/project/cocotb/#cocotb"
-  },"3008": {
+  },"3010": {
     "doc": "cocotb",
     "title": "cocotb",
     "content": " ",
     "url": "/project/cocotb/",
     
     "relUrl": "/project/cocotb/"
-  },"3009": {
+  },"3011": {
     "doc": "gsw",
     "title": "gsw",
     "content": "Source code: https://github.com/TEOS-10/GSW-python . Select version: 3.6.23 (latest) pip install gsw --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: gsw-v3.6.23-20261024153847 . ",
     "url": "/project/gsw/#gsw",
     
     "relUrl": "/project/gsw/#gsw"
-  },"3010": {
+  },"3012": {
     "doc": "gsw",
     "title": "gsw",
     "content": " ",
     "url": "/project/gsw/",
     
     "relUrl": "/project/gsw/"
-  },"3011": {
+  },"3013": {
     "doc": "jsonpath-rust-bindings",
     "title": "jsonpath-rust-bindings",
     "content": "Source code: https://github.com/night-crawler/jsonpath-rust-bindings . Select version: 1.1.1 (latest) pip install jsonpath-rust-bindings --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: jsonpath-rust-bindings-v1.1.1-20260908075110 . ",
     "url": "/project/jsonpath-rust-bindings/#jsonpath-rust-bindings",
     
     "relUrl": "/project/jsonpath-rust-bindings/#jsonpath-rust-bindings"
-  },"3012": {
+  },"3014": {
     "doc": "jsonpath-rust-bindings",
     "title": "jsonpath-rust-bindings",
     "content": " ",
     "url": "/project/jsonpath-rust-bindings/",
     
     "relUrl": "/project/jsonpath-rust-bindings/"
-  },"3013": {
+  },"3015": {
     "doc": "pot",
     "title": "pot",
     "content": "Source code: https://github.com/PythonOT/POT . Select version: 0.9.7.post1 (latest) pip install pot --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pot-v0.9.7.post1-20260914121436 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pot/0.9.7.post1 . ",
     "url": "/project/pot/#pot",
     
     "relUrl": "/project/pot/#pot"
-  },"3014": {
+  },"3016": {
     "doc": "pot",
     "title": "pot",
     "content": " ",
     "url": "/project/pot/",
     
     "relUrl": "/project/pot/"
-  },"3015": {
+  },"3017": {
     "doc": "unicorn",
     "title": "unicorn",
     "content": "Source code: https://github.com/unicorn-engine/unicorn . Select version: 2.1.4 (latest) pip install unicorn --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0 AND LGPL-2.0 . Download files: unicorn-v2.1.4-20260910113200 . ",
     "url": "/project/unicorn/#unicorn",
     
     "relUrl": "/project/unicorn/#unicorn"
-  },"3016": {
+  },"3018": {
     "doc": "unicorn",
     "title": "unicorn",
     "content": " ",
     "url": "/project/unicorn/",
     
     "relUrl": "/project/unicorn/"
-  },"3017": {
+  },"3019": {
     "doc": "lru-dict",
     "title": "lru-dict",
     "content": "Source code: https://github.com/amitdev/lru-dict . Select version: 1.4.1 (latest) pip install lru-dict --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: lru-dict-v1.4.1-20260904071941 . ",
     "url": "/project/lru-dict/#lru-dict",
     
     "relUrl": "/project/lru-dict/#lru-dict"
-  },"3018": {
+  },"3020": {
     "doc": "lru-dict",
     "title": "lru-dict",
     "content": " ",
     "url": "/project/lru-dict/",
     
     "relUrl": "/project/lru-dict/"
-  },"3019": {
+  },"3021": {
     "doc": "tinyobjloader",
     "title": "tinyobjloader",
     "content": "Source code: https://github.com/tinyobjloader/tinyobjloader . Select version: 2.0.0rc13 (latest) pip install tinyobjloader --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: tinyobjloader-v2.0.0rc13-20260908100714 . ",
     "url": "/project/tinyobjloader/#tinyobjloader",
     
     "relUrl": "/project/tinyobjloader/#tinyobjloader"
-  },"3020": {
+  },"3022": {
     "doc": "tinyobjloader",
     "title": "tinyobjloader",
     "content": " ",
     "url": "/project/tinyobjloader/",
     
     "relUrl": "/project/tinyobjloader/"
-  },"3021": {
+  },"3023": {
     "doc": "tmtools",
     "title": "tmtools",
     "content": "Source code: https://github.com/jvkersch/tmtools . Select version: 0.3.0 (latest) pip install tmtools --index-url https://pypi.riseproject.dev/simple/ . License: GPLv3 . Download files: tmtools-v0.3.0-20261008200412 . ",
     "url": "/project/tmtools/#tmtools",
     
     "relUrl": "/project/tmtools/#tmtools"
-  },"3022": {
+  },"3024": {
     "doc": "tmtools",
     "title": "tmtools",
     "content": " ",
     "url": "/project/tmtools/",
     
     "relUrl": "/project/tmtools/"
-  },"3023": {
+  },"3025": {
     "doc": "depthai",
     "title": "depthai",
     "content": "Source code: https://github.com/luxonis/depthai-core . Select version: 3.11.0 (latest) 3.10.0 pip install depthai --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: depthai-v3.11.0-20261030011426 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/depthai/3.11.0 . pip install depthai==3.10.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: depthai-v3.10.0-20261009034420 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/depthai/3.10.0 . ",
     "url": "/project/depthai/#depthai",
     
     "relUrl": "/project/depthai/#depthai"
-  },"3024": {
+  },"3026": {
     "doc": "depthai",
     "title": "depthai",
     "content": " ",
     "url": "/project/depthai/",
     
     "relUrl": "/project/depthai/"
-  },"3025": {
+  },"3027": {
     "doc": "cryptography",
     "title": "cryptography",
     "content": "Source code: https://github.com/pyca/cryptography . Select version: 50.0.2 (latest) 50.0.1 50.0.0 49.0.0 48.0.1 48.0.0 47.0.0 46.0.7 46.0.6 46.0.5 45.0.4 43.0.1 39.0.2 pip install cryptography --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 OR BSD-3-Clause . Download files: cryptography-v50.0.2-20261001144411 . pip install cryptography==50.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 OR BSD-3-Clause . Download files: cryptography-v50.0.1-20260902212703 . pip install cryptography==50.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v50.0.0-20260902125649 . pip install cryptography==49.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v49.0.0-20260902125649 . pip install cryptography==48.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v48.0.1-20260902125649 . pip install cryptography==48.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v48.0.0-20260902125649 . pip install cryptography==47.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v47.0.0-20260902125649 . pip install cryptography==46.0.7 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v46.0.7-20260902125649 . pip install cryptography==46.0.6 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v46.0.6-20260902125649 . pip install cryptography==46.0.5 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v46.0.5-20260902125649 . pip install cryptography==45.0.4 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v45.0.4-20260902125649 . pip install cryptography==43.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v43.0.1-20260902125649 . Built using latest OpenSSL available in Ubuntu 22.04 (3.0.2-0ubuntu1.18) and so not affected by CVE-2024-12797 . pip install cryptography==39.0.2 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause or Apache 2.0 . Download files: cryptography-v39.0.2-20260902125649 . ",
     "url": "/project/cryptography/#cryptography",
     
     "relUrl": "/project/cryptography/#cryptography"
-  },"3026": {
+  },"3028": {
     "doc": "cryptography",
     "title": "cryptography",
     "content": " ",
     "url": "/project/cryptography/",
     
     "relUrl": "/project/cryptography/"
-  },"3027": {
+  },"3029": {
     "doc": "protobuf",
     "title": "protobuf",
     "content": "Source code: https://github.com/protocolbuffers/protobuf . Select version: 7.36.2 (latest) 7.36.1 7.36.0 7.35.1 pip install protobuf --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: protobuf-v7.36.2-20261211112013 . pip install protobuf==7.36.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: protobuf-v7.36.1-20261211112036 . pip install protobuf==7.36.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: protobuf-v7.36.0-20261211111948 . pip install protobuf==7.35.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: protobuf-v7.35.1-20261211111926 . Unlike upstream, we build the riscv64 bdist from an sdist using cibuildwheel, allowing us to circumvent a large Bazel build. ",
     "url": "/project/protobuf/#protobuf",
     
     "relUrl": "/project/protobuf/#protobuf"
-  },"3028": {
+  },"3030": {
     "doc": "protobuf",
     "title": "protobuf",
     "content": " ",
     "url": "/project/protobuf/",
     
     "relUrl": "/project/protobuf/"
-  },"3029": {
+  },"3031": {
     "doc": "loro",
     "title": "loro",
     "content": "Source code: https://github.com/loro-dev/loro-py . Select version: 1.16.2 (latest) 1.13.2 pip install loro --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: loro-v1.16.2-20260922102153 . pip install loro==1.13.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: loro-v1.13.2-20260906153037 . ",
     "url": "/project/loro/#loro",
     
     "relUrl": "/project/loro/#loro"
-  },"3030": {
+  },"3032": {
     "doc": "loro",
     "title": "loro",
     "content": " ",
     "url": "/project/loro/",
     
     "relUrl": "/project/loro/"
-  },"3031": {
+  },"3033": {
     "doc": "editdistance",
     "title": "editdistance",
     "content": "Source code: https://github.com/roy-ht/editdistance . Select version: 0.8.1 (latest) pip install editdistance --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: editdistance-v0.8.1-20260902125649 . ",
     "url": "/project/editdistance/#editdistance",
     
     "relUrl": "/project/editdistance/#editdistance"
-  },"3032": {
+  },"3034": {
     "doc": "editdistance",
     "title": "editdistance",
     "content": " ",
     "url": "/project/editdistance/",
     
     "relUrl": "/project/editdistance/"
-  },"3033": {
+  },"3035": {
     "doc": "aardwolf",
     "title": "aardwolf",
     "content": "Source code: https://github.com/skelsec/aardwolf . Select version: 0.2.16 (latest) pip install aardwolf --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: aardwolf-v0.2.16-20261103015927 . ",
     "url": "/project/aardwolf/#aardwolf",
     
     "relUrl": "/project/aardwolf/#aardwolf"
-  },"3034": {
+  },"3036": {
     "doc": "aardwolf",
     "title": "aardwolf",
     "content": " ",
     "url": "/project/aardwolf/",
     
     "relUrl": "/project/aardwolf/"
-  },"3035": {
+  },"3037": {
     "doc": "rustpy-xlsxwriter",
     "title": "rustpy-xlsxwriter",
     "content": "Source code: https://github.com/rahmadafandi/rustpy-xlsxwriter . Select version: 0.8.0 (latest) 0.7.1 0.7.0 0.6.1 pip install rustpy-xlsxwriter --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: rustpy-xlsxwriter-v0.8.0-20261021133757 . pip install rustpy-xlsxwriter==0.7.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: rustpy-xlsxwriter-v0.7.1-20260921210147 . pip install rustpy-xlsxwriter==0.7.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: rustpy-xlsxwriter-v0.7.0-20260921210253 . pip install rustpy-xlsxwriter==0.6.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: rustpy-xlsxwriter-v0.6.1-20260908112635 . ",
     "url": "/project/rustpy-xlsxwriter/#rustpy-xlsxwriter",
     
     "relUrl": "/project/rustpy-xlsxwriter/#rustpy-xlsxwriter"
-  },"3036": {
+  },"3038": {
     "doc": "rustpy-xlsxwriter",
     "title": "rustpy-xlsxwriter",
     "content": " ",
     "url": "/project/rustpy-xlsxwriter/",
     
     "relUrl": "/project/rustpy-xlsxwriter/"
-  },"3037": {
+  },"3039": {
     "doc": "spiceypy",
     "title": "spiceypy",
     "content": "Source code: https://github.com/AndrewAnnex/SpiceyPy . Select version: 8.3.0 (latest) 8.2.0 pip install spiceypy --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: spiceypy-v8.3.0-20261014130407 . pip install spiceypy==8.2.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: spiceypy-v8.2.0-20261008214352 . ",
     "url": "/project/spiceypy/#spiceypy",
     
     "relUrl": "/project/spiceypy/#spiceypy"
-  },"3038": {
+  },"3040": {
     "doc": "spiceypy",
     "title": "spiceypy",
     "content": " ",
     "url": "/project/spiceypy/",
     
     "relUrl": "/project/spiceypy/"
-  },"3039": {
+  },"3041": {
     "doc": "truss-transfer",
     "title": "truss-transfer",
     "content": "Source code: https://github.com/basetenlabs/truss.git . Select version: 0.0.44 (latest) 0.0.43 pip install truss-transfer --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: truss-transfer-v0.0.44-20261029202124 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/truss-transfer/0.0.44 . pip install truss-transfer==0.0.43 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: truss-transfer-v0.0.43-20260928070455 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/truss-transfer/0.0.43 . ",
     "url": "/project/truss-transfer/#truss-transfer",
     
     "relUrl": "/project/truss-transfer/#truss-transfer"
-  },"3040": {
+  },"3042": {
     "doc": "truss-transfer",
     "title": "truss-transfer",
     "content": " ",
     "url": "/project/truss-transfer/",
     
     "relUrl": "/project/truss-transfer/"
-  },"3041": {
+  },"3043": {
     "doc": "tree-sitter-dockerfile",
     "title": "tree-sitter-dockerfile",
     "content": "Source code: https://github.com/camdencheek/tree-sitter-dockerfile . Select version: 0.2.0 (latest) pip install tree-sitter-dockerfile --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tree-sitter-dockerfile-v0.2.0-20260908150920 . ",
     "url": "/project/tree-sitter-dockerfile/#tree-sitter-dockerfile",
     
     "relUrl": "/project/tree-sitter-dockerfile/#tree-sitter-dockerfile"
-  },"3042": {
+  },"3044": {
     "doc": "tree-sitter-dockerfile",
     "title": "tree-sitter-dockerfile",
     "content": " ",
     "url": "/project/tree-sitter-dockerfile/",
     
     "relUrl": "/project/tree-sitter-dockerfile/"
-  },"3043": {
+  },"3045": {
     "doc": "scipp",
     "title": "scipp",
     "content": "Source code: https://github.com/scipp/scipp . Select version: 26.8.0 (latest) pip install scipp --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause, Third Party: Apache-2.0 (oneTBB), BSL-1.0 (Boost), MPL-2.0 (Eigen3), BSD-3-Clause (units) . Download files: scipp-v26.8.0-20261118010050 . ",
     "url": "/project/scipp/#scipp",
     
     "relUrl": "/project/scipp/#scipp"
-  },"3044": {
+  },"3046": {
     "doc": "scipp",
     "title": "scipp",
     "content": " ",
     "url": "/project/scipp/",
     
     "relUrl": "/project/scipp/"
-  },"3045": {
+  },"3047": {
     "doc": "cramjam",
     "title": "cramjam",
     "content": "This package is deprecated. PyPI now publishes newer versions of this package for riscv64, and we will no longer maintain this package. Please use the version from PyPI instead. If you need a specific version between the latest available here and the first available on PyPI, please open an Issue and select Package build request. Source code: https://github.com/milesgranger/pyrus-cramjam . Select version: 2.12.1 (latest) 2.12.0 pip install cramjam --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: cramjam-v2.12.1-20260918081702 . pip install cramjam==2.12.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cramjam-v2.12.0-20260902125649 . ",
     "url": "/project/cramjam/#cramjam",
     
     "relUrl": "/project/cramjam/#cramjam"
-  },"3046": {
+  },"3048": {
     "doc": "cramjam",
     "title": "cramjam",
     "content": " ",
     "url": "/project/cramjam/",
     
     "relUrl": "/project/cramjam/"
-  },"3047": {
+  },"3049": {
     "doc": "tree-sitter-php",
     "title": "tree-sitter-php",
     "content": "Source code: https://github.com/tree-sitter/tree-sitter-php . Select version: 0.25.1 (latest) 0.24.1 pip install tree-sitter-php --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tree-sitter-php-v0.25.1-20261008144638 . pip install tree-sitter-php==0.24.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tree-sitter-php-v0.24.1-20260903151235 . ",
     "url": "/project/tree-sitter-php/#tree-sitter-php",
     
     "relUrl": "/project/tree-sitter-php/#tree-sitter-php"
-  },"3048": {
+  },"3050": {
     "doc": "tree-sitter-php",
     "title": "tree-sitter-php",
     "content": " ",
     "url": "/project/tree-sitter-php/",
     
     "relUrl": "/project/tree-sitter-php/"
-  },"3049": {
+  },"3051": {
     "doc": "certbot-dns-multi",
     "title": "certbot-dns-multi",
     "content": "Source code: https://github.com/alexzorin/certbot-dns-multi . Select version: 5.6.0 (latest) 5.5.1 5.4.1 5.4.0 pip install certbot-dns-multi --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: certbot-dns-multi-v5.6.0-20261030201702 . pip install certbot-dns-multi==5.5.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: certbot-dns-multi-v5.5.1-20260924132848 . pip install certbot-dns-multi==5.4.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: certbot-dns-multi-v5.4.1-20260924133046 . pip install certbot-dns-multi==5.4.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: certbot-dns-multi-v5.4.0-20260921212800 . ",
     "url": "/project/certbot-dns-multi/#certbot-dns-multi",
     
     "relUrl": "/project/certbot-dns-multi/#certbot-dns-multi"
-  },"3050": {
+  },"3052": {
     "doc": "certbot-dns-multi",
     "title": "certbot-dns-multi",
     "content": " ",
     "url": "/project/certbot-dns-multi/",
     
     "relUrl": "/project/certbot-dns-multi/"
-  },"3051": {
+  },"3053": {
     "doc": "xa11y",
     "title": "xa11y",
     "content": "Source code: https://github.com/xa11y/xa11y . Select version: 0.15.4 (latest) 0.15.3 0.15.2 pip install xa11y --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: xa11y-v0.15.4-20261028125627 . pip install xa11y==0.15.3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: xa11y-v0.15.3-20261026124403 . pip install xa11y==0.15.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: xa11y-v0.15.2-20261016134019 . ",
     "url": "/project/xa11y/#xa11y",
     
     "relUrl": "/project/xa11y/#xa11y"
-  },"3052": {
+  },"3054": {
     "doc": "xa11y",
     "title": "xa11y",
     "content": " ",
     "url": "/project/xa11y/",
     
     "relUrl": "/project/xa11y/"
-  },"3053": {
+  },"3055": {
     "doc": "regions",
     "title": "regions",
     "content": "Source code: https://github.com/astropy/regions . Select version: 0.13 (latest) 0.12 pip install regions --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: regions-v0.13-20261027111324 . pip install regions==0.12 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: regions-v0.12-20261016214941 . ",
     "url": "/project/regions/#regions",
     
     "relUrl": "/project/regions/#regions"
-  },"3054": {
+  },"3056": {
     "doc": "regions",
     "title": "regions",
     "content": " ",
     "url": "/project/regions/",
     
     "relUrl": "/project/regions/"
-  },"3055": {
+  },"3057": {
     "doc": "leidenalg",
     "title": "leidenalg",
     "content": "Source code: https://github.com/vtraag/leidenalg . Select version: 0.12.0 (latest) pip install leidenalg --index-url https://pypi.riseproject.dev/simple/ . License: GPL-3.0-or-later . Download files: leidenalg-v0.12.0-20260920081604 . Sources of bundled GPL libraries (gcc) . ",
     "url": "/project/leidenalg/#leidenalg",
     
     "relUrl": "/project/leidenalg/#leidenalg"
-  },"3056": {
+  },"3058": {
     "doc": "leidenalg",
     "title": "leidenalg",
     "content": " ",
     "url": "/project/leidenalg/",
     
     "relUrl": "/project/leidenalg/"
-  },"3057": {
+  },"3059": {
     "doc": "ydf",
     "title": "ydf",
     "content": "Source code: https://github.com/google/yggdrasil-decision-forests . Select version: 0.16.1 (latest) pip install ydf --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: ydf-v0.16.1-20260929130912 . ",
     "url": "/project/ydf/#ydf",
     
     "relUrl": "/project/ydf/#ydf"
-  },"3058": {
+  },"3060": {
     "doc": "ydf",
     "title": "ydf",
     "content": " ",
     "url": "/project/ydf/",
     
     "relUrl": "/project/ydf/"
-  },"3059": {
+  },"3061": {
     "doc": "libcst",
     "title": "libcst",
     "content": "Source code: https://github.com/Instagram/LibCST . Select version: 1.9.0 (latest) 1.8.6 pip install libcst --index-url https://pypi.riseproject.dev/simple/ . License: MIT / PSF / Apache 2.0 (see more details in LICENSE file &lt;https://github.com/Instagram/LibCST/blob/main/LICENSE&gt;_) . Download files: libcst-v1.9.0-20260923222758 . pip install libcst==1.8.6 --index-url https://pypi.riseproject.dev/simple/ . License: MIT / PSF / Apache 2.0 (see more details in LICENSE file &lt;https://github.com/Instagram/LibCST/blob/main/LICENSE&gt;_) . Download files: libcst-v1.8.6-20260902125649 . ",
     "url": "/project/libcst/#libcst",
     
     "relUrl": "/project/libcst/#libcst"
-  },"3060": {
+  },"3062": {
     "doc": "libcst",
     "title": "libcst",
     "content": " ",
     "url": "/project/libcst/",
     
     "relUrl": "/project/libcst/"
-  },"3061": {
+  },"3063": {
     "doc": "numpy-quaternion",
     "title": "numpy-quaternion",
     "content": "Source code: https://github.com/moble/quaternion . Select version: 2024.0.13 (latest) pip install numpy-quaternion --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: numpy-quaternion-v2024.0.13-20260908074601 . ",
     "url": "/project/numpy-quaternion/#numpy-quaternion",
     
     "relUrl": "/project/numpy-quaternion/#numpy-quaternion"
-  },"3062": {
+  },"3064": {
     "doc": "numpy-quaternion",
     "title": "numpy-quaternion",
     "content": " ",
     "url": "/project/numpy-quaternion/",
     
     "relUrl": "/project/numpy-quaternion/"
-  },"3063": {
+  },"3065": {
     "doc": "ckzg",
     "title": "ckzg",
     "content": "Source code: https://github.com/ethereum/c-kzg-4844 . Select version: 2.1.8 (latest) pip install ckzg --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: ckzg-v2.1.8-20260904092706 . ",
     "url": "/project/ckzg/#ckzg",
     
     "relUrl": "/project/ckzg/#ckzg"
-  },"3064": {
+  },"3066": {
     "doc": "ckzg",
     "title": "ckzg",
     "content": " ",
     "url": "/project/ckzg/",
     
     "relUrl": "/project/ckzg/"
-  },"3065": {
+  },"3067": {
     "doc": "spookyhash",
     "title": "spookyhash",
     "content": "Source code: https://github.com/buhanec/spookyhash . Select version: 2.1.1 (latest) pip install spookyhash --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: spookyhash-v2.1.1-20260908085031 . ",
     "url": "/project/spookyhash/#spookyhash",
     
     "relUrl": "/project/spookyhash/#spookyhash"
-  },"3066": {
+  },"3068": {
     "doc": "spookyhash",
     "title": "spookyhash",
     "content": " ",
     "url": "/project/spookyhash/",
     
     "relUrl": "/project/spookyhash/"
-  },"3067": {
+  },"3069": {
     "doc": "imagecodecs",
     "title": "imagecodecs",
     "content": "Source code: https://github.com/cgohlke/imagecodecs . Select version: 2026.10.10 (latest) 2026.8.16 pip install imagecodecs --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: imagecodecs-v2026.10.10-20261026184920 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/imagecodecs/2026.10.10 . pip install imagecodecs==2026.8.16 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: imagecodecs-v2026.8.16-20260914112400 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/imagecodecs/2026.8.16 . ",
     "url": "/project/imagecodecs/#imagecodecs",
     
     "relUrl": "/project/imagecodecs/#imagecodecs"
-  },"3068": {
+  },"3070": {
     "doc": "imagecodecs",
     "title": "imagecodecs",
     "content": " ",
     "url": "/project/imagecodecs/",
     
     "relUrl": "/project/imagecodecs/"
-  },"3069": {
+  },"3071": {
     "doc": "pycocotools",
     "title": "pycocotools",
     "content": "Source code: https://github.com/ppwwyyxx/cocoapi . Select version: 2.0.11 (latest) pip install pycocotools --index-url https://pypi.riseproject.dev/simple/ . License: FreeBSD . Download files: pycocotools-v2.0.11-20260905122549 . ",
     "url": "/project/pycocotools/#pycocotools",
     
     "relUrl": "/project/pycocotools/#pycocotools"
-  },"3070": {
+  },"3072": {
     "doc": "pycocotools",
     "title": "pycocotools",
     "content": " ",
     "url": "/project/pycocotools/",
     
     "relUrl": "/project/pycocotools/"
-  },"3071": {
+  },"3073": {
     "doc": "pyresample",
     "title": "pyresample",
     "content": "Source code: https://github.com/pytroll/pyresample . Select version: 1.35.0 (latest) pip install pyresample --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-or-later . Download files: pyresample-v1.35.0-20261026234353 . ",
     "url": "/project/pyresample/#pyresample",
     
     "relUrl": "/project/pyresample/#pyresample"
-  },"3072": {
+  },"3074": {
     "doc": "pyresample",
     "title": "pyresample",
     "content": " ",
     "url": "/project/pyresample/",
     
     "relUrl": "/project/pyresample/"
-  },"3073": {
+  },"3075": {
     "doc": "polars-ds",
     "title": "polars-ds",
     "content": "Source code: https://github.com/abstractqqq/polars_ds_extension . Select version: 0.12.1 (latest) pip install polars-ds --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: polars-ds-v0.12.1-20261017111240 . ",
     "url": "/project/polars-ds/#polars-ds",
     
     "relUrl": "/project/polars-ds/#polars-ds"
-  },"3074": {
+  },"3076": {
     "doc": "polars-ds",
     "title": "polars-ds",
     "content": " ",
     "url": "/project/polars-ds/",
     
     "relUrl": "/project/polars-ds/"
-  },"3075": {
+  },"3077": {
     "doc": "sdbus",
     "title": "sdbus",
     "content": "Source code: https://github.com/python-sdbus/python-sdbus/ . Select version: 0.14.3 (latest) pip install sdbus --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-2.1-or-later . Download files: sdbus-v0.14.3-20260908115248 . Sources of bundled GPL libraries (gcc and the copyleft libraries bundled in the wheel) . ",
     "url": "/project/sdbus/#sdbus",
     
     "relUrl": "/project/sdbus/#sdbus"
-  },"3076": {
+  },"3078": {
     "doc": "sdbus",
     "title": "sdbus",
     "content": " ",
     "url": "/project/sdbus/",
     
     "relUrl": "/project/sdbus/"
-  },"3077": {
+  },"3079": {
     "doc": "biopython",
     "title": "biopython",
     "content": "Source code: https://github.com/biopython/biopython/ . Select version: 1.88 (latest) pip install biopython --index-url https://pypi.riseproject.dev/simple/ . License: Biopython License Agreement OR BSD 3-Clause . Download files: biopython-v1.88-20260902125649 . ",
     "url": "/project/biopython/#biopython",
     
     "relUrl": "/project/biopython/#biopython"
-  },"3078": {
+  },"3080": {
     "doc": "biopython",
     "title": "biopython",
     "content": " ",
     "url": "/project/biopython/",
     
     "relUrl": "/project/biopython/"
-  },"3079": {
+  },"3081": {
     "doc": "advent-of-code",
     "title": "advent-of-code",
     "content": "Source code: https://github.com/fornwall/advent-of-code . Select version: 2025.6.0 (latest) pip install advent-of-code --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: advent-of-code-v2025.6.0-20261024152414 . ",
     "url": "/project/advent-of-code/#advent-of-code",
     
     "relUrl": "/project/advent-of-code/#advent-of-code"
-  },"3080": {
+  },"3082": {
     "doc": "advent-of-code",
     "title": "advent-of-code",
     "content": " ",
     "url": "/project/advent-of-code/",
     
     "relUrl": "/project/advent-of-code/"
-  },"3081": {
+  },"3083": {
     "doc": "Supported Packages",
     "title": "List of Supported Packages",
-    "content": ". | aardwolf | accelerator-toolbox | acora | acquisition | acsylla | ada-url | adbc-driver-flightsql | adbc-driver-manager | adbc-driver-postgresql | adbc-driver-snowflake | adbc-driver-sqlite | advent-of-code | aerospike | affinegap | aggdraw | ahocorasick-rs | ai-dynamo-runtime | ai-edge-litert | ai-ml-sdk-vgf-library | aimrocks | aiocsv | aioesphomeapi | aiofastnet | aiohttp | aiokafka | aioquic | ale-py | alienplatform | amazon-ion | anastruct | anchorpy-core | angr | anise | anki | annotatedyaml | annoy | ansible-pylibssh | ansys-mapdl-reader | anycrc | apache-beam | apache-flink | apache-sedona | apache-tvm-ffi | aplr | apsw | arc4 | arch | argon2-cffi-bindings | arm-pyart | array-record | arraykit | arro3-compute | arro3-core | arro3-io | arrow-odbc | asammdf | assimp-py | ast-grep-cli | ast-grep-py | astc-encoder-py | astral-dev-toolchain-cargo-deny | astral-dev-toolchain-cargo-nextest | astropy | astropy-healpix | astroscrappy | asv | async-tiff | asyncdb | asynch | asyncmy | asyncmy2 | asyncpg | atheris | atomic-dict | atomicx | audiostretchy | austin-dist | autobahn | av | awkward-cpp | awscrt | awslambdaric | backports-datetime-fromisoformat | baml-py | base2048 | based58 | basedpl | baseten-performance-client | bashkit | bauplan | bcrypt | beancount | bermuda | betterproto-rust-codec | bigdl-nano | biom-format | biopython | biotite | biotraj | biscuit-python | bitarray | bitarray-hardbyte | bitsandbytes | bitstruct | bittensor-core | bittensor-drand | bittensor-wallet | black | blake3 | blastdns | blasthttp | bleak-esphome | blis | blosc | blosc2 | bluetooth-data-tools | blurhash-python | boost-histogram | bottleneck | Box2D | breez-sdk-spark | brotli | brotlicffi | browser-use-core | bsdiff4 | btrees | burner-redis | bx-python | c2pa-python | cachebox | cached-ipaddress | cadquery-ocp-novtk | caio | camb | can-ada | cantera | capstone | capstone6pwndbg | cargo-lambda | cargo-xwin | cargo-zigbuild | cartoboost | cartopy | casadi | cascadio | cassandra-driver | cassetter | cbitstruct | cbor2 | cchardet | cdshealpix | cedarpy | cel-expr-python | certbot-dns-multi | cffi | cffsubr | cftime | cgal | chafa.py | chalk-viztracer | chalkpy-rs | charset-normalizer | chematic | chia-rs | chiabip158 | chialisp | chiapos | chiavdf | chompjs | chonkie-core | chroma-hnswlib | chromadb | chromobius | circt | ciris-server | ciris-verify | ciso8601 | citiespy | cityhash | cityseer | ckzg | clang-format | clang-tidy | clarabel | clevercsv | clickhouse-cityhash | clickhouse-connect | clickhouse-connect-core | clickhouse-driver | clingo | clp-ffi-py | clvm-rs | clvm-tools-rs | cmake | cmarkgfm | cmeel-assimp | cmeel-boost | cmeel-cddlib | cmeel-clp | cmeel-coinutils | cmeel-console-bridge | cmeel-cppad | cmeel-fmt | cmeel-gklib | cmeel-glpk | cmeel-gmp | cmeel-lapack | cmeel-libomp | cmeel-m4 | cmeel-metis | cmeel-octomap | cmeel-qhull | cmeel-qpoases | cmeel-spirv-tools | cmeel-tinyxml | cmeel-tinyxml2 | cmeel-urdfdom | cmeel-yaml-cpp | cmeel-zlib | cmsis-pack-manager | coacd | cocotb | cohere-melody | coincurve | color-operations | comfy-angle | common-expression-language | complexipy | componentize-py | compreffor | comrak | confluent-kafka | connected-components-3d | connectorx | contourpy | convertbng | convex | coolprop | coreforecast | coremltools | correctionlib | couchbase | cppcheck | cppyy-cling | cql2 | cramjam | crc32c | crcmod-plus | crick | cronexpr | crosshair-tool | cryptg | cryptography | cshogi | css-inline | ct3 | ctranslate2 | cumm | curated-tokenizers | cutadapt | cvc5 | cvxopt | cvxpy | cvxpy-base | cwcwidth | cyclonedds | cydifflib | cyksuid | cylp | cymem | cyscale | cysignals | cysystemd | cython | cyvcf2 | daal | daft | daqp | databend-driver | databento-dbn | databricks-zerobus-ingest-sdk | dataframely | datafusion | datafusion-query-builder | datasketches | datatable | datefinder | davey | dbmate-bin | dbt-extractor | dcc-mcp-server | dclab | ddtrace | dearpygui | debugpy | decord | decord2 | dedupe | deebot-client | DeepFilterLib | deepsearch-glm | deflate | delta-kernel-rust-sharing-wrapper | deltalake | deltalite | demoparser2 | dependency-injector | depthai | deptry | dimod | diptest | dipy | dirsql | discord-markdown-py | djade | djlint | djvu-rs | dlib-bin | dm-tree | dnaio | dockerfile | docling-parse | docvortex | dolphin-memory-engine | doppler-dsp | doublemetaphone | dprint-py | dracopy | drjit | dtaidistance | dtw-python | duckdb | duckdb-cli | dukpy | dulwich | dumb-init | dwave-optimization | dwave-samplers | dxpdf | dynet38 | earshot | eccodeslib | eckitlib | eclipse-sumo | eclipse-zenoh | ecos | ed25519-blake2b-fork | editdistance | editdistpy | edlib | edt | efel | eflips-schedule-rust | eigenpy | emcache | emval | endec | enola-cli | enry-python | epam-indigo | epaper-dithering | ephem | epicscorelibs | eppo-server-sdk | espeakng-loader | essentia | etcd-distro | etcpak | ethos-u-vela | exactextract | executorch | exp-gateway-native | extensionclass | extractcode-7z | extractcode-libarchive | ezc3d | ezdxf | fabio | fable-library | faiss-cpu | falcon | fast-diff-match-patch | fast-histogram | fast-json-repair | fast-query-parsers | fast-simplification | fast-sugiyama | fast-walk | fastar | fastavro | fastbloom-rs | fastcluster | fastdigest | fastecdsa | faster-coco-eval | faster-eth-abi | faster-eth-utils | faster-fifo | fastexcel | fastjet | fastnanoid | fastnumbers | fastobo | fastokens | fastparquet | fastremap | fastrlock | fastsafetensors | fasttext-numpy2 | fasttext-predict | fasttext-wheel | fastuuid | fastwarc | fatfs-ng | faust-cchardet | faust-streaming | fckitlib | fenics-basix | fest-mutate | fiftyone-db | fill-voids | filprofiler | fiona | firecrawl-anydoc | fitsio | flashtext2 | floret | flpc | fno | fnv-hash-fast | fonttools | formualizer | foxglove-sdk | fpylll | freetype-py | freud-analysis | frozenlist | fugashi | fullbleed | fuzzysearch | fuzzyset2 | gdstk | gemmi | gensim | geoarrow-c | gersemi | gevent | geventhttpclient | ggshield | gigatoken | gilknocker | gimli.units | git-cliff | glcontext | glfw | glum | gmpy2 | gmsh | gnureadline | google-crc32c | google-re2 | gpiod | GPy | grain | granian | graspologic-native | gribberish | grimp | grpcio | grpcio-observability | grpcio-tools | gsd | gseapy | gsw | guardpycfn | guppy3 | h3 | h5py | habachen | habluetooth | harmonypy | hdbscan | hdf5plugin | hdiffpatch | hdrhistogram | headroom-ai | healpy | hf-transfer | hf-xet | hidapi | hierarchicalforecast | highspy | hiredis | histomicstk | hmmlearn | hnswlib | hogql-parser | hogql-parser-rs | home-assistant-chip-core | html-to-markdown | httpr | httptools | hugr | hunter | hydraters | hypothesis | icechunk | iceoryx2 | icu-messageformat | icu4py | ignore-python | igraph | ijson | imagecodecs | imagequant | img2table | imgsize | imgui | imgui-bundle | iminuit | immutables | impit | implicit | indexed-gzip | inflate64 | infomap | intbitset | intel-pti | interpret-core | iregexp-check | ironcalc | isal | islpy | iteration-utilities | iterfzf | janitor-rs | jdk4py | jellyfish | jenkspy | jina | jiter | jpype1 | jq | json-stream-rs-tokenizer | json-tools-rs | jsonata-rs | jsoncompat | jsonnet | jsonobject | jsonpath-rust-bindings | jsonschema-rs | just-bin | jxlpy | kaldi-native-fbank | kaldialign | kaldifst | kasa-crypt | kcl-rs | keeper-mlkem | kernels | kernels-data | keystone-engine | kfnetlist | kiss-icp | kivy | kiwipiepy | kiwisolver | klayout | kornia-rs | kreuzberg | kuzu | labmaze | ladybug | lalsuite | lameenc | lance-context | lancedb | lap | lapx | lark-cython | laszip | lazrs | lazy-object-proxy | lc3py | ldpc | leakguard | lefthook | leidenalg | leptris | levenshtein | lgpio | lhafile | lib3mf | libclang | libcoal | libcst | libfwsi-python | libigl | libipld | libmav | libpff-python | libpinocchio | libsass | libscca-python | libscrc | libsql | libtorrent | libusb-package | libuuu | libvalkey | liftover | lightgbm | lightsim2grid | ligo-skymap | lilcom | line-profiler | linearmodels | lingua-language-detector | lintrunner | litellm | liteparse | littlefs-python | livekit-blingfire | llguidance | lmdb | lmnr-claude-code-proxy | logbook | longbridge | loro | loudness | lru-dict | lxml | lz4 | lzallright | lzfse | madoka | magika | mahotas | manifold3d | mapbox-earcut | mapfile-parser | mappy | marin-dupekit-native | marin-iris-native | marisa-trie | markdown-it-pyrs | MarkupSafe | materialyoucolor | matplotlib | matscipy | maturin | maxminddb | mcp-grafana | mdanalysis | mdtraj | mecab | mecab-python3 | mediapipe | memory-allocator | memray | mercurial | mergify-cli | metrohash | mft | mgrs | migrate-to-uv | miniaudio | minify-html | minijinja | miniupnpc | mink | minorminer | mistral-vibe | mitmproxy-linux | mitmproxy-rs | mjml-python | ml-dtypes | mlx | mlx-cpu | mmcif | mmh3 | mmhash3 | mnn | moderngl | mojimoji | molbloom | monotonic-alignment-search | moocore | mooncake-transfer-engine-non-cuda | moviepilot-rust | moyopy | mozjpeg-lossless-optimization | mpi4py | mplcairo | mrml | msgpack | msgspec | msprime | mssql-python-rs | mujoco | multi-agent-ale-py | multi-storage-client | multidict | multimark | multimodars | murmurhash | murmurhash2 | mutf8 | mwparserfromhell | mypy | mysql-connector-python | mysql-mimic | nagisa | nanoarrow | nassl | nautilus_trader | navconfig | navigator-api | navigator-auth | nb-clean | ncls | ncompress | ndindex | nemo-relay | neo4j-rust-ext | neonize | netcdf4 | netgen-mesher | netifaces | netifaces-plus | netifaces2 | newrelic | ngrok | ngt | nh3 | ninja | nixl-cu12 | nlopt | no-defaults | nodejs-wheel-binaries | nominal-streaming | numcodecs | numexpr | numpy | numpy-financial | numpy-minmax | numpy-quaternion | numpy-rms | nutpie | nvtx | oai-statsig-python-core | obspy | obstore | ompl | oneagent-sdk | onigurumacffi | onnx | onnxoptimizer | onnxruntime | onnxruntime-extensions | onnxsim | onyx-devtools | onyx-devtools-audit | open-spiel | openai-harmony | openalgo | openbabel-wheel | opencc | opencv-contrib-python | opencv-contrib-python-headless | opencv-python | opencv-python-headless | opendal | openexr | OpenGeode-core | openimageio | openjd-model | openlineage-sql | openmm | openskill | openslide-python | openstep-plist | opentimelineio | opentsne | openturns | opentype-sanitizer | openviking | openvino | optree | oracledb | orange3 | orjson | ormar-utils | ormsgpack | osmium | osqp | oss-harmony | outlines-core | oxapy | p4p | packingsolver | packmol | pact-python-ffi | paddlepaddle | pagefind-bin | pagefind-bin-extended | pairmux | pandas | parasail | passagemath-bliss | passagemath-categories | passagemath-cliquer | passagemath-combinat | passagemath-homfly | passagemath-libbraiding | passagemath-mcqd | passagemath-objects | patchelf | patiencediff | pcodec | pdf-inspector | pdf-oxide | pedalboard | pemja | pendulum | perf-analyzer | persistent | pg0-embedded | pglast | pgparse | pgpq | pgserver | pgtask | phidget22 | phik | phonopy | phonors | photutils | pi-heif | pikepdf | pillow | pillow-avif-plugin | pillow-heif | pillow-jxl-plugin | pinecone | pipdeptree | piper-phonemize | piper-tts | piqp | pixelhog | pixeltable-pgserver | pkgconf | planegcs | playa-pdf | plotext | plyvel | pmdarima | pocketsphinx | point-cloud-utils | polars-cloud | polars-ds | polars-lts-cpu | polars-ols | polars-runtime-32 | polars-runtime-64 | polars-runtime-compat | polyagamma | polyleven | polyscope | portablemc | portforward | poselib | posix-ipc | pot | potpourri3d | power-grid-model | pqcrypto | praat-parselmouth | prek | preshed | primer3-py | primp | private-attribute-cpp | problog | prody | promql-parser | propcache | protobuf | protobuf-py-ext | protovalidate | psd-tools | psutil | psygnal | puhu | pulp | pulsar-client | pvxslibs | py-ballisticcalc-exts | py-bip39-bindings | py-ed25519-zebra-bindings | py-horned-owl | py-lib3mf | py-radix | py-rattler | py-rust-stemmers | py-spy | py-sr25519-bindings | py-yaml12 | py_arkworks_bls12381 | pya2ldb | pyaga8 | pyagrum | pyahocorasick | pyamg | pyarrow | pybammsolvers | pybcj | pybgpkit-parser | pybigtools | pybigwig | pyboolector | pyboy | pybullet | pycapnp | pycares | pycauset | pyceres | pycld2 | pyclipper | pycocotools | pycolmap | pycrc32 | pycrdt | pycryptodome | pycryptodomex | pycryptosat | pycurl | pydantic-core | pydantic-monty-client | pydantic-monty-runtime | pydemumble | pydevd | pye57 | pyedflib | pyerfa | pyexiv2 | pyfarmhash | pyfastx | pyfaup-rs | pyffish | pyFFTW | pyfixest | pyfqmr | pygame | pygame-ce | pygeohash | pyglm | pygraphviz | pygrib | pyhdf | pyheck | pyheif | pyiceberg | pyiceberg-core | pyicu-binary | pyicu-wheels | pyinstaller | pyinstrument | pyinstrument-cext | pyjls | pyjnius | pyjoulescope-driver | pyjpt | pykcs11 | pykdtree | pykrige | pylance | pylerc | pylhasa | pylibczirw | pylibjpeg-libjpeg | pylibjpeg-openjpeg | pylibjpeg-rle | pylibmagic | pylibmc | pylibsrtp | pylife | pylsqpack | pylzss | PyMatching | pymatgen-core | pymavlink | pymaxflow | pymcubes | pymediainfo | pymeshfix | pymetis | pymicro-vad | pymongo | pymongoarrow | pymongocrypt | pymonocypher | pymoo | pymp3 | pymssql | pymsym | pymunk | pymupdf | pymupdf-layout | pymupdfb | PyNaCl | pynini | pynng | pyo | pyodbc | pyodps | pyogrio | pyonmttok | pyopengl-accelerate | pyopenjtalk-plus | pyorc | pyorthomosaic | pyoxigraph | pyoxipng | pypcode | pypolyline | pyppmd | pyproj | pypulseqpp | pyqir | pyqrack-cpu | pyqt5-sip | pyqt6-sip | pyqwest | pyrage | pyramids-gis | pyre-check | pyre2 | pyreadr | pyreadstat | pyrealsense2 | pyrefly | pyreqwest | pyresample | pyrnnoise | pyroaring | pyrodigal | pyroscope-io | pyrosm | pyrsistent | pyrush | pyrxing | pysam | pyscf | pyscipopt | pyscn | pysctp | pysentry-rs | pyside6-essentials | pysimdjson | pysimstring | pysjef | pyslang | pyspeex-noise | pysplashsurf | pysqlite3 | pysqlite3-binary | pystack | pystemmer | pyswisseph | pytango | pytdigest | pytera | pytest-mergify | python-active-directory | python-bidi | python-calamine | python-crfsuite | python-datamodel | python-fcl | python-flint | python-flirt | python-gdcm | python-geohash | python-kadmin-rs | python-magic-standalone | python-mecab-ko | python-neo-lzf | python-olm | python-pkcs11 | python-rapidjson | python-ripgrep | python-rtmidi | python-sat | python-stretch | pytokens | pytomlpp | pytorch-tokenizers | pytrec-eval-terrier | pytsk3 | pytype | pyuwsgi | pyvex | pyvips-binary | pyvirtualcam | pyvista-validation | pyVRL | pyvrp | pywavelets | pywhispercpp | pyxcp | pyxdameraulevenshtein | pyxdelta | pyxdia | pyxirr | PyYAML | pyyaml-ft | pyzmq | pyzstd | qdk | qdldl | qiskit | qiskit-aer | qiskit-terra | qoi | quadprog | QuantLib | questdb | quickjs | quickjs-ng | quicksectx | rabbitizer | rapidgzip | rapids-logger | rapidyaml | rasterio | rawpy | ray | ray-haproxy | rbloom | rcssmin | rdkit | readcon-db | real-ladybug | rectangle-packer | regex | regions | regopy | regress | rencode | renkin | rensa | reproject | rerun-sdk | resdata | resiliparse | restate-sdk | resvg-py | rfc3161-client | rhino3dm | rignore | rigour | ripgrep | riskcal | riskfolio-lib | river | rjieba | rjsmin | rl_accel | rleveldb | roboticstoolbox-python | robotpy-native-wpimath | robotpy-native-wpiutil | robyn | rocksdict | rpds-py | rpi-gpio | rsloop | rtest | rtoml | rtree | ruamel-yaml-clib | ruckig | ruff-format | rumdl | runai-model-streamer | runai-model-streamer-gcs | runai-model-streamer-s3 | runstats | ruptures | rust-store-py | rustpy-xlsxwriter | rustworkx | s5cmd | safe-pysha3 | safetensors | samplerate | sase-core-rs | scalene | scikit-allel | scikit-bio | scikit-image | scikit-learn | scikit-learn-extra | scikit-learn-intelex | scikit-misc | scikit-network | scikit-survival | scipp | scipy | scipy-openblas32 | scipy-openblas64 | scoring-matrices | scout-apm | scrapli2 | scrypt | scs | scylla-driver | sdbus | secantusdb | secp256k1 | segyio | selectolax | semantic-text-splitter | semgrep | sentencepiece | sentry-cli | sep-pjw | serpyco-rs | setproctitle | sglang-router | sgp4 | shapely | shazamio-core | shellcheck-py | sherpa-onnx | sherpa-onnx-core | shfmt-py | shiboken6 | silx | simpleitk | simplejpeg | simplejson | simplepyble | simplification | simsimd | singlestoredb | siphash24 | siphashc | skia-pathops | skia-python | sleipnirgroup-jormungandr | slh-dsa | slipcover | slixmpp | slycot | small-gicp | smoldyn | snapper-fmt | snowflake-connector-python | solders | soundfile | soxr | spacy | spacy-alignments | spacy-pkuseg | spacy-transformers | sparse-dot-topn | sparsediffpy | spatialgeometry | spconv | speedict | spglib | sphn | spiceypy | spidev | spookyhash | sqlalchemy | sqlcipher3 | sqlcipher3-binary | sqlcipher3-wheels | sqlean-py | sqlfluffrs | sqlglotc | sqlite-vec | sqloxide | sqruff | squawk-cli | squirrel-lang-sq305 | srsly | ssh-python | ssh2-python | sslpsk-pmd3 | sspilib | starlark-pyo3 | statsforecast | statsig-python-core | statsmodels | stim | stpyv8 | stream-inflate | stream-unzip | streaming-form-data | strict-kwargs | stripy | strix-agent | strongtyping | subvertpy | sudachipy | swig | swiglpk | swmm-toolkit | symengine | symusic | syntaqlite | systemrdl-compiler | sysv-ipc | ta-lib | tables | tabmat | tach | tantivy | taplo | tapo | tbb | tblite | tcmlib | tdewolff-minify | temporalio | tenseal | tensor-grep | tensordict | tensorstore | teptris | tesserocr | test-results-parser | text2num | texterrors | textual-speedups | texture2ddecoder | tflite-runtime | tfparse | tgcrypto | thinc | thrift | thriftpy2 | tibs | tiktoken | tiledb | tilelang | time-machine | timezonefinder | tink | tinyobjloader | tl2cgen | tlparse | tls-client | tmtools | tokenizers | tokie | toktok-rs | tombi | tomli | toons | topk-sdk | toppra | torch | torchaudio | torchcodec | torchft | torchrl | torchtext | torchvision | tornado | tosa-tools | traits | tree-sitter-bash | tree-sitter-c | tree-sitter-c-sharp | tree-sitter-cpp | tree-sitter-css | tree-sitter-dart | tree-sitter-dockerfile | tree-sitter-elixir | tree-sitter-embedded-template | tree-sitter-fortran | tree-sitter-fsharp | tree-sitter-go | tree-sitter-groovy | tree-sitter-haskell | tree-sitter-hcl | tree-sitter-html | tree-sitter-java | tree-sitter-javascript | tree-sitter-json | tree-sitter-julia | tree-sitter-kotlin | tree-sitter-language-pack | tree-sitter-languages | tree-sitter-lua | tree-sitter-markdown | tree-sitter-objc | tree-sitter-pascal | tree-sitter-php | tree-sitter-powershell | tree-sitter-python | tree-sitter-regex | tree-sitter-ruby | tree-sitter-rust | tree-sitter-scala | tree-sitter-sql | tree-sitter-starlark | tree-sitter-svelte | tree-sitter-swift | tree-sitter-toml | tree-sitter-typescript | tree-sitter-verilog | tree-sitter-xml | tree-sitter-yaml | tree-sitter-zig | treelite | treelite-runtime | triton | trollimage | truss-transfer | tsdownsample | tskit | tsv2py | turbohtml | type_enforced | typedunits | typeid-python | typos | typst | tzfpy | ua-parser-rs | uamqp | uefi-firmware | ufal.udpipe | uharfbuzz | ujson | ukkonen | ulid-transform | umf | unicode-segmentation-rs | unicodedata2 | unicorn | unrar-cffi | ur-rtde | usd-core | usd-exchange | usearch | uuid-utils | uv | uvloop | vaex-core | valkey-glide | valkey-glide-sync | vapoursynth | vegafusion | verovio | vesin | vhacdx | video-reader-rs | viennarna | vispy | viztracer | vllm | vllm-router | vodozemac | vortex-data | vosk | vowpalwabbit | voyager | vtk | vtracer | vtzero | wandb | warp-lang | wasmtime | watchfiles | wcwidth | webp | webrtcvad-wheels | websockets | whylogs-sketching | wntr | wordcloud | wrapt | wren-core-py | wreq | wsaccel | xa11y | xatlas | xattr | xgboost | xgboost-cpu | xgrammar | xmhuffman | xpress8 | xpress9 | xprof | xrootd | xtcocotools | xtgeo | xxhash | xy | yappi | yara-python | yara-x | yarl | ydf | yggdrasil-engine | z3-solver | zen-engine | zensical | zeroconf | ziglang | zipcodes | zipfile-deflate64 | zizmor | zlib-ng | zlib-state | zodbpickle | zope-container | zope-hookable | zope-i18nmessageid | zope-index | zope-interface | zope-proxy | zope-security | zopfli | zstandard | zstd | zttp | zuban | zxing-cpp | . ",
+    "content": ". | aardwolf | accelerator-toolbox | acora | acquisition | acsylla | ada-url | adbc-driver-flightsql | adbc-driver-manager | adbc-driver-postgresql | adbc-driver-snowflake | adbc-driver-sqlite | advent-of-code | aerospike | affinegap | aggdraw | ahocorasick-rs | ai-dynamo-runtime | ai-edge-litert | ai-ml-sdk-vgf-library | aimrocks | aiocsv | aioesphomeapi | aiofastnet | aiohttp | aiokafka | aioquic | ale-py | alienplatform | amazon-ion | anastruct | anchorpy-core | angr | anise | anki | annotatedyaml | annoy | ansible-pylibssh | ansys-mapdl-reader | anycrc | apache-beam | apache-flink | apache-sedona | apache-tvm-ffi | aplr | apsw | arc4 | arch | argon2-cffi-bindings | arm-pyart | array-record | arraykit | arro3-compute | arro3-core | arro3-io | arrow-odbc | asammdf | assimp-py | ast-grep-cli | ast-grep-py | astc-encoder-py | astral-dev-toolchain-cargo-deny | astral-dev-toolchain-cargo-nextest | astropy | astropy-healpix | astroscrappy | asv | async-tiff | asyncdb | asynch | asyncmy | asyncmy2 | asyncpg | atheris | atomic-dict | atomicx | audiostretchy | austin-dist | autobahn | av | awkward-cpp | awscrt | awslambdaric | backports-datetime-fromisoformat | baml-py | base2048 | based58 | basedpl | baseten-performance-client | bashkit | bauplan | bcrypt | beancount | bermuda | betterproto-rust-codec | bigdl-nano | biom-format | biopython | biotite | biotraj | biscuit-python | bitarray | bitarray-hardbyte | bitsandbytes | bitstruct | bittensor-core | bittensor-drand | bittensor-wallet | black | blake3 | blastdns | blasthttp | bleak-esphome | blis | blosc | blosc2 | bluetooth-data-tools | blurhash-python | boost-histogram | bottleneck | Box2D | breez-sdk-spark | brotli | brotlicffi | browser-use-core | bsdiff4 | btrees | burner-redis | bx-python | c2pa-python | cachebox | cached-ipaddress | cadquery-ocp-novtk | caio | camb | can-ada | cantera | capstone | capstone6pwndbg | cargo-lambda | cargo-xwin | cargo-zigbuild | cartoboost | cartopy | casadi | cascadio | cassandra-driver | cassetter | cbitstruct | cbor2 | cchardet | cdshealpix | cedarpy | cel-expr-python | certbot-dns-multi | cffi | cffsubr | cftime | cgal | chafa.py | chalk-viztracer | chalkpy-rs | charset-normalizer | chematic | chia-rs | chiabip158 | chialisp | chiapos | chiavdf | chompjs | chonkie-core | chroma-hnswlib | chromadb | chromobius | circt | ciris-server | ciris-verify | ciso8601 | citiespy | cityhash | cityseer | ckzg | clang-format | clang-tidy | clarabel | clevercsv | clickhouse-cityhash | clickhouse-connect | clickhouse-connect-core | clickhouse-driver | clingo | clp-ffi-py | clvm-rs | clvm-tools-rs | cmake | cmarkgfm | cmeel-assimp | cmeel-boost | cmeel-cddlib | cmeel-clp | cmeel-coinutils | cmeel-console-bridge | cmeel-cppad | cmeel-fmt | cmeel-gklib | cmeel-glpk | cmeel-gmp | cmeel-lapack | cmeel-libomp | cmeel-m4 | cmeel-metis | cmeel-octomap | cmeel-qhull | cmeel-qpoases | cmeel-spirv-tools | cmeel-tinyxml | cmeel-tinyxml2 | cmeel-urdfdom | cmeel-yaml-cpp | cmeel-zlib | cmsis-pack-manager | coacd | cocotb | cohere-melody | coincurve | color-operations | comfy-angle | common-expression-language | complexipy | componentize-py | compreffor | comrak | confluent-kafka | connected-components-3d | connectorx | contourpy | convertbng | convex | coolprop | coreforecast | coremltools | correctionlib | couchbase | cppcheck | cppyy-cling | cql2 | cramjam | crc32c | crcmod-plus | crick | cronexpr | crosshair-tool | cryptg | cryptography | cshogi | css-inline | ct3 | ctranslate2 | cumm | curated-tokenizers | cutadapt | cvc5 | cvxopt | cvxpy | cvxpy-base | cwcwidth | cyclonedds | cydifflib | cyksuid | cylp | cymem | cyscale | cysignals | cysystemd | cython | cyvcf2 | daal | daft | daqp | databend-driver | databento-dbn | databricks-zerobus-ingest-sdk | dataframely | datafusion | datafusion-query-builder | datasketches | datatable | datefinder | davey | dbmate-bin | dbt-extractor | dcc-mcp-server | dclab | ddtrace | dearpygui | debugpy | decord | decord2 | dedupe | deebot-client | DeepFilterLib | deepsearch-glm | deflate | delta-kernel-rust-sharing-wrapper | deltalake | deltalite | demoparser2 | dependency-injector | depthai | deptry | dimod | diptest | dipy | dirsql | discord-markdown-py | djade | djlint | djvu-rs | dlib-bin | dm-tree | dnaio | dockerfile | docling-parse | docvortex | dolphin-memory-engine | doppler-dsp | doublemetaphone | dprint-py | dracopy | drjit | dtaidistance | dtw-python | duckdb | duckdb-cli | dukpy | dulwich | dumb-init | dwave-optimization | dwave-samplers | dxpdf | dynet38 | earshot | eccodeslib | eckitlib | eclipse-sumo | eclipse-zenoh | ecos | ed25519-blake2b-fork | editdistance | editdistpy | edlib | edt | efel | eflips-schedule-rust | eigenpy | emcache | emval | endec | enola-cli | enry-python | epam-indigo | epaper-dithering | ephem | epicscorelibs | eppo-server-sdk | espeakng-loader | essentia | etcd-distro | etcpak | ethos-u-vela | exactextract | executorch | exp-gateway-native | extensionclass | extractcode-7z | extractcode-libarchive | ezc3d | ezdxf | fabio | fable-library | faiss-cpu | falcon | fast-diff-match-patch | fast-histogram | fast-json-repair | fast-query-parsers | fast-simplification | fast-sugiyama | fast-walk | fastar | fastavro | fastbloom-rs | fastcluster | fastdigest | fastecdsa | faster-coco-eval | faster-eth-abi | faster-eth-utils | faster-fifo | fastexcel | fastjet | fastnanoid | fastnumbers | fastobo | fastokens | fastparquet | fastremap | fastrlock | fastsafetensors | fasttext-numpy2 | fasttext-predict | fasttext-wheel | fastuuid | fastwarc | fatfs-ng | faust-cchardet | faust-streaming | fckitlib | fenics-basix | fest-mutate | fiftyone-db | fill-voids | filprofiler | fiona | firecrawl-anydoc | fitsio | flashtext2 | floret | flpc | fno | fnv-hash-fast | fonttools | formualizer | foxglove-sdk | fpylll | freetype-py | freud-analysis | frozenlist | fugashi | fullbleed | fuzzysearch | fuzzyset2 | gdstk | gemmi | gensim | geoarrow-c | gersemi | gevent | geventhttpclient | ggshield | gigatoken | gilknocker | gimli.units | git-cliff | glcontext | glfw | glum | gmpy2 | gmsh | gnureadline | google-crc32c | google-re2 | gpiod | GPy | grain | granian | graspologic-native | gribberish | grimp | grpcio | grpcio-observability | grpcio-tools | gsd | gseapy | gsw | guardpycfn | guppy3 | h3 | h5py | habachen | habluetooth | harmonypy | hdbscan | hdf5plugin | hdiffpatch | hdrhistogram | headroom-ai | healpy | hf-transfer | hf-xet | hidapi | hierarchicalforecast | highspy | hiredis | histomicstk | hmmlearn | hnswlib | hogql-parser | hogql-parser-rs | home-assistant-chip-core | html-to-markdown | httpr | httptools | hugr | hunter | hydraters | hypothesis | icechunk | iceoryx2 | icu-messageformat | icu4py | ignore-python | igraph | ijson | imagecodecs | imagequant | img2table | imgsize | imgui | imgui-bundle | iminuit | immutables | impit | implicit | indexed-gzip | inflate64 | infomap | intbitset | intel-pti | interpret-core | iregexp-check | ironcalc | isal | islpy | iteration-utilities | iterfzf | janitor-rs | jdk4py | jellyfish | jenkspy | jina | jiter | jpype1 | jq | json-stream-rs-tokenizer | json-tools-rs | jsonata-rs | jsoncompat | jsonnet | jsonobject | jsonpath-rust-bindings | jsonschema-rs | just-bin | jxlpy | kaldi-native-fbank | kaldialign | kaldifst | kasa-crypt | kcl-rs | keeper-mlkem | kernels | kernels-data | keystone-engine | kfnetlist | kiss-icp | kivy | kiwipiepy | kiwisolver | klayout | kornia-rs | kreuzberg | kuzu | labmaze | ladybug | lalsuite | lameenc | lance-context | lancedb | lap | lapx | lark-cython | laszip | lazrs | lazy-object-proxy | lc3py | ldpc | leakguard | lefthook | leidenalg | leptris | levenshtein | lgpio | lhafile | lib3mf | libclang | libcoal | libcst | libfwsi-python | libigl | libipld | libmav | libpff-python | libpinocchio | libsass | libscca-python | libscrc | libsql | libtorrent | libusb-package | libuuu | libvalkey | liftover | lightgbm | lightsim2grid | ligo-skymap | lilcom | line-profiler | linearmodels | lingua-language-detector | lintrunner | litellm | liteparse | littlefs-python | livekit-blingfire | llguidance | lmdb | lmnr-claude-code-proxy | logbook | longbridge | loro | loudness | lru-dict | lxml | lz4 | lzallright | lzfse | madoka | magika | mahotas | manifold3d | mapbox-earcut | mapfile-parser | mappy | marin-dupekit-native | marin-iris-native | marisa-trie | markdown-it-pyrs | MarkupSafe | materialyoucolor | matplotlib | matscipy | maturin | maxminddb | mcp-grafana | mdanalysis | mdtraj | mecab | mecab-python3 | mediapipe | memory-allocator | memray | mercurial | mergify-cli | metrohash | mft | mgrs | migrate-to-uv | miniaudio | minify-html | minijinja | miniupnpc | mink | minorminer | mistral-vibe | mitmproxy-linux | mitmproxy-rs | mjml-python | ml-dtypes | mlx | mlx-cpu | mmcif | mmh3 | mmhash3 | mnn | moderngl | mojimoji | molbloom | monotonic-alignment-search | moocore | mooncake-transfer-engine-non-cuda | moviepilot-rust | moyopy | mozjpeg-lossless-optimization | mpi4py | mplcairo | mrml | msgpack | msgspec | msprime | mssql-python-rs | mujoco | multi-agent-ale-py | multi-storage-client | multidict | multimark | multimodars | murmurhash | murmurhash2 | mutf8 | mwparserfromhell | mypy | mysql-connector-python | mysql-mimic | nagisa | nanoarrow | nassl | nautilus_trader | navconfig | navigator-api | navigator-auth | nb-clean | ncls | ncompress | ndindex | nemo-relay | neo4j-rust-ext | neonize | netcdf4 | netgen-mesher | netifaces | netifaces-plus | netifaces2 | newrelic | ngrok | ngt | nh3 | ninja | nixl-cu12 | nlopt | no-defaults | nodejs-wheel-binaries | nominal-streaming | numcodecs | numexpr | numpy | numpy-financial | numpy-minmax | numpy-quaternion | numpy-rms | nutpie | nvtx | oai-statsig-python-core | obspy | obstore | ompl | oneagent-sdk | onigurumacffi | onnx | onnxoptimizer | onnxruntime | onnxruntime-extensions | onnxsim | onyx-devtools | onyx-devtools-audit | open-spiel | openai-harmony | openalgo | openbabel-wheel | opencc | opencv-contrib-python | opencv-contrib-python-headless | opencv-python | opencv-python-headless | opendal | openexr | OpenGeode-core | openimageio | openjd-model | openlineage-sql | openmm | openskill | openslide-python | openstep-plist | opentimelineio | opentsne | openturns | opentype-sanitizer | openviking | openvino | optree | oracledb | orange3 | orjson | ormar-utils | ormsgpack | osmium | osqp | oss-harmony | outlines-core | oxapy | p4p | packingsolver | packmol | pact-python-ffi | paddlepaddle | pagefind-bin | pagefind-bin-extended | pairmux | pandas | parasail | passagemath-bliss | passagemath-categories | passagemath-cliquer | passagemath-combinat | passagemath-homfly | passagemath-libbraiding | passagemath-mcqd | passagemath-objects | patchelf | patiencediff | pcodec | pdf-inspector | pdf-oxide | pedalboard | pemja | pendulum | perf-analyzer | persistent | pg0-embedded | pglast | pgparse | pgpq | pgserver | pgtask | phidget22 | phik | phonopy | phonors | photutils | pi-heif | pikepdf | pillow | pillow-avif-plugin | pillow-heif | pillow-jxl-plugin | pinecone | pipdeptree | piper-phonemize | piper-tts | piqp | pixelhog | pixeltable-pgserver | pkgconf | planegcs | playa-pdf | plotext | plyvel | pmdarima | pocketsphinx | point-cloud-utils | polars-cloud | polars-ds | polars-lts-cpu | polars-ols | polars-runtime-32 | polars-runtime-64 | polars-runtime-compat | polyagamma | polyleven | polyscope | portablemc | portforward | poselib | posix-ipc | pot | potpourri3d | power-grid-model | pqcrypto | praat-parselmouth | prek | preshed | primer3-py | primp | private-attribute-cpp | problog | prody | promql-parser | propcache | protobuf | protobuf-py-ext | protovalidate | psd-tools | psutil | psygnal | puhu | pulp | pulsar-client | pvxslibs | py-ballisticcalc-exts | py-bip39-bindings | py-ed25519-zebra-bindings | py-horned-owl | py-lib3mf | py-radix | py-rattler | py-rust-stemmers | py-spy | py-sr25519-bindings | py-yaml12 | py_arkworks_bls12381 | pya2ldb | pyaga8 | pyagrum | pyahocorasick | pyamg | pyarrow | pybammsolvers | pybcj | pybgpkit-parser | pybigtools | pybigwig | pyboolector | pyboy | pybullet | pycapnp | pycares | pycauset | pyceres | pycld2 | pyclipper | pycocotools | pycolmap | pycrc32 | pycrdt | pycryptodome | pycryptodomex | pycryptosat | pycurl | pydantic-core | pydantic-monty-client | pydantic-monty-runtime | pydemumble | pydevd | pye57 | pyedflib | pyerfa | pyexiv2 | pyfarmhash | pyfastx | pyfaup-rs | pyffish | pyFFTW | pyfixest | pyfqmr | pygame | pygame-ce | pygeohash | pyglm | pygraphviz | pygrib | pyhdf | pyheck | pyheif | pyiceberg | pyiceberg-core | pyicu-binary | pyicu-wheels | pyinstaller | pyinstrument | pyinstrument-cext | pyjls | pyjnius | pyjoulescope-driver | pyjpt | pykcs11 | pykdtree | pykrige | pylance | pylerc | pylhasa | pylibczirw | pylibjpeg-libjpeg | pylibjpeg-openjpeg | pylibjpeg-rle | pylibmagic | pylibmc | pylibsrtp | pylife | pylsqpack | pylzss | PyMatching | pymatgen-core | pymavlink | pymaxflow | pymcubes | pymediainfo | pymeshfix | pymetis | pymicro-vad | pymongo | pymongoarrow | pymongocrypt | pymonocypher | pymoo | pymp3 | pymssql | pymsym | pymunk | pymupdf | pymupdf-layout | pymupdfb | PyNaCl | pynini | pynng | pyo | pyodbc | pyodps | pyogrio | pyonmttok | pyopengl-accelerate | pyopenjtalk-plus | pyorc | pyorthomosaic | pyoxigraph | pyoxipng | pypcode | pypolyline | pyppmd | pyproj | pypulseqpp | pyqir | pyqrack-cpu | pyqt5-sip | pyqt6-sip | pyqwest | pyrage | pyramids-gis | pyre-check | pyre2 | pyreadr | pyreadstat | pyrealsense2 | pyrefly | pyreqwest | pyresample | pyrnnoise | pyroaring | pyrodigal | pyroscope-io | pyrosm | pyrsistent | pyrush | pyrxing | pysam | pyscf | pyscipopt | pyscn | pysctp | pysentry-rs | pyside6-essentials | pysimdjson | pysimstring | pysjef | pyslang | pyspeex-noise | pysplashsurf | pysqlite3 | pysqlite3-binary | pystack | pystemmer | pyswisseph | pytango | pytdigest | pytera | pytest-mergify | python-active-directory | python-bidi | python-box | python-calamine | python-crfsuite | python-datamodel | python-fcl | python-flint | python-flirt | python-gdcm | python-geohash | python-kadmin-rs | python-magic-standalone | python-mecab-ko | python-neo-lzf | python-olm | python-pkcs11 | python-rapidjson | python-ripgrep | python-rtmidi | python-sat | python-stretch | pytokens | pytomlpp | pytorch-tokenizers | pytrec-eval-terrier | pytsk3 | pytype | pyuwsgi | pyvex | pyvips-binary | pyvirtualcam | pyvista-validation | pyVRL | pyvrp | pywavelets | pywhispercpp | pyxcp | pyxdameraulevenshtein | pyxdelta | pyxdia | pyxirr | PyYAML | pyyaml-ft | pyzmq | pyzstd | qdk | qdldl | qiskit | qiskit-aer | qiskit-terra | qoi | quadprog | QuantLib | questdb | quickjs | quickjs-ng | quicksectx | rabbitizer | rapidgzip | rapids-logger | rapidyaml | rasterio | rawpy | ray | ray-haproxy | rbloom | rcssmin | rdkit | readcon-db | real-ladybug | rectangle-packer | regex | regions | regopy | regress | rencode | renkin | rensa | reproject | rerun-sdk | resdata | resiliparse | restate-sdk | resvg-py | rfc3161-client | rhino3dm | rignore | rigour | ripgrep | riskcal | riskfolio-lib | river | rjieba | rjsmin | rl_accel | rleveldb | roboticstoolbox-python | robotpy-native-wpimath | robotpy-native-wpiutil | robyn | rocksdict | rpds-py | rpi-gpio | rsloop | rtest | rtoml | rtree | ruamel-yaml-clib | ruckig | ruff-format | rumdl | runai-model-streamer | runai-model-streamer-gcs | runai-model-streamer-s3 | runstats | ruptures | rust-store-py | rustpy-xlsxwriter | rustworkx | s5cmd | safe-pysha3 | safetensors | samplerate | sase-core-rs | scalene | scikit-allel | scikit-bio | scikit-image | scikit-learn | scikit-learn-extra | scikit-learn-intelex | scikit-misc | scikit-network | scikit-survival | scipp | scipy | scipy-openblas32 | scipy-openblas64 | scoring-matrices | scout-apm | scrapli2 | scrypt | scs | scylla-driver | sdbus | secantusdb | secp256k1 | segyio | selectolax | semantic-text-splitter | semgrep | sentencepiece | sentry-cli | sep-pjw | serpyco-rs | setproctitle | sglang-router | sgp4 | shapely | shazamio-core | shellcheck-py | sherpa-onnx | sherpa-onnx-core | shfmt-py | shiboken6 | silx | simpleitk | simplejpeg | simplejson | simplepyble | simplification | simsimd | singlestoredb | siphash24 | siphashc | skia-pathops | skia-python | sleipnirgroup-jormungandr | slh-dsa | slipcover | slixmpp | slycot | small-gicp | smoldyn | snapper-fmt | snowflake-connector-python | solders | soundfile | soxr | spacy | spacy-alignments | spacy-pkuseg | spacy-transformers | sparse-dot-topn | sparsediffpy | spatialgeometry | spconv | speedict | spglib | sphn | spiceypy | spidev | spookyhash | sqlalchemy | sqlcipher3 | sqlcipher3-binary | sqlcipher3-wheels | sqlean-py | sqlfluffrs | sqlglotc | sqlite-vec | sqloxide | sqruff | squawk-cli | squirrel-lang-sq305 | srsly | ssh-python | ssh2-python | sslpsk-pmd3 | sspilib | starlark-pyo3 | statsforecast | statsig-python-core | statsmodels | stim | stpyv8 | stream-inflate | stream-unzip | streaming-form-data | strict-kwargs | stripy | strix-agent | strongtyping | subvertpy | sudachipy | swig | swiglpk | swmm-toolkit | symengine | symusic | syntaqlite | systemrdl-compiler | sysv-ipc | ta-lib | tables | tabmat | tach | tantivy | taplo | tapo | tbb | tblite | tcmlib | tdewolff-minify | temporalio | tenseal | tensor-grep | tensordict | tensorstore | teptris | tesserocr | test-results-parser | text2num | texterrors | textual-speedups | texture2ddecoder | tflite-runtime | tfparse | tgcrypto | thinc | thrift | thriftpy2 | tibs | tiktoken | tiledb | tilelang | time-machine | timezonefinder | tink | tinyobjloader | tl2cgen | tlparse | tls-client | tmtools | tokenizers | tokie | toktok-rs | tombi | tomli | toons | topk-sdk | toppra | torch | torchaudio | torchcodec | torchft | torchrl | torchtext | torchvision | tornado | tosa-tools | traits | tree-sitter-bash | tree-sitter-c | tree-sitter-c-sharp | tree-sitter-cpp | tree-sitter-css | tree-sitter-dart | tree-sitter-dockerfile | tree-sitter-elixir | tree-sitter-embedded-template | tree-sitter-fortran | tree-sitter-fsharp | tree-sitter-go | tree-sitter-groovy | tree-sitter-haskell | tree-sitter-hcl | tree-sitter-html | tree-sitter-java | tree-sitter-javascript | tree-sitter-json | tree-sitter-julia | tree-sitter-kotlin | tree-sitter-language-pack | tree-sitter-languages | tree-sitter-lua | tree-sitter-markdown | tree-sitter-objc | tree-sitter-pascal | tree-sitter-php | tree-sitter-powershell | tree-sitter-python | tree-sitter-regex | tree-sitter-ruby | tree-sitter-rust | tree-sitter-scala | tree-sitter-sql | tree-sitter-starlark | tree-sitter-svelte | tree-sitter-swift | tree-sitter-toml | tree-sitter-typescript | tree-sitter-verilog | tree-sitter-xml | tree-sitter-yaml | tree-sitter-zig | treelite | treelite-runtime | triton | trollimage | truss-transfer | tsdownsample | tskit | tsv2py | turbohtml | type_enforced | typedunits | typeid-python | typos | typst | tzfpy | ua-parser-rs | uamqp | uefi-firmware | ufal.udpipe | uharfbuzz | ujson | ukkonen | ulid-transform | umf | unicode-segmentation-rs | unicodedata2 | unicorn | unrar-cffi | ur-rtde | usd-core | usd-exchange | usearch | uuid-utils | uv | uvloop | vaex-core | valkey-glide | valkey-glide-sync | vapoursynth | vegafusion | verovio | vesin | vhacdx | video-reader-rs | viennarna | vispy | viztracer | vllm | vllm-router | vodozemac | vortex-data | vosk | vowpalwabbit | voyager | vtk | vtracer | vtzero | wandb | warp-lang | wasmtime | watchfiles | wcwidth | webp | webrtcvad-wheels | websockets | whylogs-sketching | wntr | wordcloud | wrapt | wren-core-py | wreq | wsaccel | xa11y | xatlas | xattr | xgboost | xgboost-cpu | xgrammar | xmhuffman | xpress8 | xpress9 | xprof | xrootd | xtcocotools | xtgeo | xxhash | xy | yappi | yara-python | yara-x | yarl | ydf | yggdrasil-engine | z3-solver | zen-engine | zensical | zeroconf | ziglang | zipcodes | zipfile-deflate64 | zizmor | zlib-ng | zlib-state | zodbpickle | zope-container | zope-hookable | zope-i18nmessageid | zope-index | zope-interface | zope-proxy | zope-security | zopfli | zstandard | zstd | zttp | zuban | zxing-cpp | . ",
     "url": "/packages/#list-of-supported-packages",
     
     "relUrl": "/packages/#list-of-supported-packages"
-  },"3082": {
+  },"3084": {
     "doc": "Supported Packages",
     "title": "Supported Packages",
     "content": " ",
     "url": "/packages/",
     
     "relUrl": "/packages/"
-  },"3083": {
+  },"3085": {
     "doc": "Home",
     "title": "RISE Python Wheels",
     "content": "RISE Python Wheels is a public project enabling RISC-V support for the Python ecosystem. It uses the RISE RISC-V Runners project to build wheels on native riscv64 hardware, with the goal of maintaining a riscv64-specific package repository for projects where upstream are not yet ready or able to perform builds themselves. This work continues the earlier wheel_builder project, which hosts binary wheels for a variety of Python modules. For more information about RISE, visit the project website. ",
     "url": "/#rise-python-wheels",
     
     "relUrl": "/#rise-python-wheels"
-  },"3084": {
+  },"3086": {
     "doc": "Home",
     "title": "Sections",
     "content": ". | Motivation | Installing the Packages | Manylinux_2_35 and Manylinux_2_39 | Supported Packages | Development Guide | Infrastructure | Workflows Reference . | Dashboard | . ",
     "url": "/#sections",
     
     "relUrl": "/#sections"
-  },"3085": {
+  },"3087": {
     "doc": "Home",
     "title": "Home",
     "content": " ",
     "url": "/",
     
     "relUrl": "/"
-  },"3086": {
+  },"3088": {
     "doc": "Infrastructure",
     "title": "Infrastructure",
     "content": "The python-wheels project makes use of some supplemental infrastructure available both on GitHub, and externally. The following sections outline these services and how to configure/maintain them. ",
     "url": "/infrastructure.html",
     
     "relUrl": "/infrastructure.html"
-  },"3087": {
+  },"3089": {
     "doc": "Infrastructure",
     "title": "RISE RISC-V Runners",
     "content": "For RISE-hosted builds of Python wheels and upstream submissions, the python-wheels repository uses the RISC-V Runners project. It is already enabled for the repository; to reconfigure, see the installation guide. ",
     "url": "/infrastructure.html#rise-risc-v-runners",
     
     "relUrl": "/infrastructure.html#rise-risc-v-runners"
-  },"3088": {
+  },"3090": {
     "doc": "Infrastructure",
     "title": "GitHub Releases",
     "content": "Built wheels are stored as assets on GitHub Releases. Each successful publish from main creates a new release with a normalized package-and-version title and a unique UTC timestamp in its tag. Releases are created as drafts, populated with all wheel and GPL-source assets, and then published. Immutable releases must remain enabled under the repository’s release settings. Once published, a release’s tag and assets cannot be changed or deleted. The _publish-wheel.yml reusable workflow checks this setting before publishing and verifies that the resulting release is immutable. The workflow uses the repository-provided GITHUB_TOKEN; callers grant the publish job contents: write and pull-requests: write. No external package registry credentials are required. ",
     "url": "/infrastructure.html#github-releases",
     
     "relUrl": "/infrastructure.html#github-releases"
-  },"3089": {
+  },"3091": {
     "doc": "Infrastructure",
     "title": "GitHub Pages Configuration",
     "content": "The .github/workflows/website.yml workflow handles building and deploying documentation. For this to work correctly, the following settings need to be configured under Settings -&gt; Pages -&gt; Build and deployment in the repository: . | Source should be set to Deploy from a branch | Branch should be set to gh-pages /(root) | . When this is configured, any push to main touching the docs folder triggers a docs build and deploy. The deploy replaces the whole content of the gh-pages branch, including the simple/project package index (generated from docs/packages/*.yaml), so nothing should be committed there by hand. The custom domain is written to CNAME by the cname input of peaceiris/actions-gh-pages. Note that the gh-pages branch should be automatically created by the workflows, but if not it must be created manually with an empty .nojekyll file in the project root to avoid long rebuild times. ",
     "url": "/infrastructure.html#github-pages-configuration",
     
     "relUrl": "/infrastructure.html#github-pages-configuration"
-  },"3090": {
+  },"3092": {
     "doc": "Installing the Packages",
     "title": "Installing the Packages",
     "content": "The built wheels are stored as immutable assets in this project’s GitHub Releases and exposed through a static Python Simple Repository API. To install them, first upgrade pip to the latest version, e.g., . python -m pip install --upgrade pip . and then pass the --index-url option to the install command to tell pip to pull packages from the RISE package index, e.g., . python -m pip install scipy --index-url https://pypi.riseproject.dev/simple/ . Some riscv64 packages are now built and published upstream on PyPI. We will no longer build, upgrade and publish them as part of the python-wheels project. To make sure to always install the latest version available, use . python -m pip install scipy --prefer-binary --extra-index-url https://pypi.riseproject.dev/simple/ . This will: . | search both PyPI and the RISE package index. | pick the highest available version. | prefer binary wheels over source distributions. | . This ensures we get wheels from PyPI when available, while falling back to our package index for packages without riscv64 wheels, avoiding unnecessary source builds. In general, --extra-index-url should be used very carefully (see https://peps.python.org/pep-0708/#motivation). The RISE package index only contains wheels for packages that have pre-existing counterparts in PyPI, so it is safe to use it in that context. ",
     "url": "/install.html",
     
     "relUrl": "/install.html"
-  },"3091": {
+  },"3093": {
     "doc": "Manylinux_2_35 and Manylinux_2_39",
     "title": "Manylinux_2_35 and Manylinux_2_39",
     "content": "The packages distributed in this registry are a mix of manylinux_2_35 and manylinux_2_39 wheels. Support for manylinux wheels for riscv64 was added to pip in version 24.1 so you must have pip 24.1 or greater installed locally in order to install the packages. This is why we recommend upgrading pip above before installing anything. Prior to the release of pip 24.1, some wheels with the linux tag were created for a select set of packages and uploaded to this package registry. If your version of pip is older than 24.1 pip will install these older wheels instead of the manylinux wheels, if they are available. This is probably not what you want so do upgrade pip. These older packages in this registry with the ‘linux’ platform tag, e.g., numpy-1.26.4-cp39-cp39-linux_riscv64.whl, actually behave like manylinux_2_35 wheels. These wheels were generated because we didn’t want to wait for the release of pip 24.1 to begin distributing riscv64 wheels, so while we were waiting, we used a modified auditwheel that generates wheels with the linux platform tag that mostly behave like manylinux_2_35 wheels. This means that the wheels will work on any Linux distribution with glibc 2.35 or greater. The wheels also vendor all of their dependencies that are not on the manylinux_2_35 whitelist, e.g., OpenBLAS and libgfortran. One downside of misusing the platform tag in this way is that pip will not warn you when you install the wheels on distributions that use a glibc older than 2.35. In this case the wheels will install but will be unlikely to work. As most riscv64 users are expected to use recent distributions to benefit from the latest riscv64 support from the kernel and toolchains, this hopefully won’t be too much of an issue. The manylinux_2_39 wheels are built with the upstream manylinux_2_39_riscv64 image. There are a few exceptions that were built with a custom manylinux_2_39_riscv64 based on RockyLinux 10 which we used for a short period of time before the official manylinux_2_39_riscv64 images were published. All earlier wheels are built using a custom manylinux_2_35 based on Ubuntu 22.04. See the local riseproject/python/manylinux fork for more details. ",
     "url": "/manylinux.html",
     
     "relUrl": "/manylinux.html"
-  },"3092": {
+  },"3094": {
     "doc": "Motivation",
     "title": "Motivation",
     "content": "Python is commonly used in the fields of scientific computing, data analysis and machine learning. However, the Python packages used in these disciplines aren’t wholly written in Python - they also contain a lot of code written in C/C++ or other languages which needs to be built as part of the module. Such projects typically create binary wheels for each of their releases and upload these wheels to pypi, the Python Package Index. This allows users to easily and quickly install tested, prebuilt versions of their favourite projects using the pip (or uv) tool. Until recently, Python packaging infrastructure like auditwheel, cibuildwheel, and manylinux did not support riscv64, and no native runners for GitHub Actions were available. This made supporting the architecture difficult for open-source projects without complicated build processes and emulated systems. However, the aforementioned infrastructure now supports riscv64, and with the RISE RISC-V Runners project, maintainers have the option of building binary wheels on native riscv64 platforms. The RISE Python Wheels project’s goal is to accelerate this adoption and ensure that the riscv64 architecture is fully-supported for data science and machine learning applications. ",
     "url": "/motivation.html",
     
     "relUrl": "/motivation.html"
-  },"3093": {
+  },"3095": {
     "doc": "Workflows Reference",
     "title": "Workflows",
     "content": "This page describes the complete lifecycle of a package in python-wheels: the first contribution, automated upgrades, publication, documentation, and eventual deprecation. For build implementation details, see the development guide. ",
     "url": "/workflows.html#workflows",
     
     "relUrl": "/workflows.html#workflows"
-  },"3094": {
+  },"3096": {
     "doc": "Workflows Reference",
     "title": "Lifecycle at a glance",
     "content": "A package normally moves through these states: . | A contributor opens a PR containing .github/workflows/build-&lt;pkg&gt;.yml and docs/packages/&lt;pkg&gt;.yaml. The YAML contains a pending version. | The PR builds and tests that version. Its publish job calls _publish-wheel.yml in dry-run mode; no release or automated PR is created. | Merging the PR triggers the package workflow on main. The wheels are built again and published in a new immutable GitHub Release. | The publish job commits the release metadata directly to main, making the release visible in the generated Simple API and triggering website deployment. | Each night, check_versions compares tracked packages with PyPI. An upgrade, yanked release, or deprecation is proposed on the same package/&lt;pkg&gt; branch and in a PR with the same &lt;pkg&gt;: update packages title. | Merging an upgrade PR returns to step 3. A deprecation PR instead retires the package when PyPI provides an upstream riscv64 or universal wheel. | . Nightly version checks use one package/&lt;pkg&gt; branch per package. Publication updates main directly. Publication and nightly version checks are serialized by the publish-wheel concurrency group, which prevents the two automation sources from overwriting one another. ",
     "url": "/workflows.html#lifecycle-at-a-glance",
     
     "relUrl": "/workflows.html#lifecycle-at-a-glance"
-  },"3095": {
+  },"3097": {
     "doc": "Workflows Reference",
     "title": "1. Adding a package",
     "content": "Files in the first PR . A new package contribution contains at least: . | .github/workflows/build-&lt;pkg&gt;.yml; | docs/packages/&lt;pkg&gt;.yaml. | . It may also contain versioned patches under patches/&lt;pkg&gt;/&lt;version&gt;/. A patch must contain a valid Upstream-Status: header. The package YAML itself registers the package for publication and maintenance. The package YAML is the source of truth for versions: . package-name: &lt;pkg&gt; source-code: &lt;upstream repository URL&gt; license: &lt;SPDX identifier&gt; versions: - version: &lt;wheel version&gt; . The version is the value that will appear in the wheel’s METADATA, which is not necessarily identical to the upstream git tag. An entry with neither tag nor files is pending. A released entry has both keys. A partial entry with only one of them is invalid. Required package-workflow triggers . Every build-&lt;pkg&gt;.yml must have all three triggers, with both the workflow and package YAML in the pull_request and push path filters: . on: workflow_dispatch: inputs: version: description: 'Version glob to (re)build; empty builds every version of docs/packages/&lt;pkg&gt;.yaml not released yet' required: false default: '' cancel-in-progress: description: Cancel an in-progress run in the same concurrency group. required: false type: boolean default: true pull_request: branches: [main] paths: - '.github/workflows/build-&lt;pkg&gt;.yml' - 'docs/packages/&lt;pkg&gt;.yaml' push: branches: [main] paths: - '.github/workflows/build-&lt;pkg&gt;.yml' - 'docs/packages/&lt;pkg&gt;.yaml' concurrency: group: $-$ cancel-in-progress: $ . The concurrency key serializes runs of the same workflow and branch. Push runs never cancel an existing run, because a later push may have no pending versions to build. Pull request and manual runs cancel an existing run by default. Set cancel-in-progress to false when queueing a rebuild that must wait for the active run. GitHub retains at most one pending run in a concurrency group, so another dispatch can replace that pending run even when the active run is preserved. They have distinct purposes: . | pull_request registers a brand-new workflow with GitHub and validates the pending versions before merge; | push performs the post-merge build and publication from main; | workflow_dispatch is for an intentional rebuild, selected with a version glob. It is not the normal post-merge mechanism. | . A new workflow cannot be usefully dispatched before GitHub has registered it. The first PR run provides that registration. Do not remove the PR trigger to avoid a duplicate build: the PR run validates, while the main run publishes. Setup and version selection . The first job calls /.github/workflows/_setup.yml: . setup: uses: $/.github/workflows/_setup.yml with: package: &lt;pkg&gt; version: $ . _setup.yml runs ci_scripts/pending_versions.py and returns a JSON version list: . | without a dispatch glob, every pending version is returned, except that on a pull request from a package/&lt;pkg&gt; branch only the versions the PR adds to docs/packages/&lt;pkg&gt;.yaml on top of the base branch are returned, so linking a release does not rebuild versions already merged but not yet released; | with a dispatch glob, every matching declared version is returned, including versions already released; | if nothing is pending, it returns []. | . Every matrix job must guard against the empty list with if: needs.setup.outputs.versions != '[]'. Build and test jobs consume the selected versions as matrix.version, create wheel artifacts, and should mirror upstream’s Linux build and tests as closely as possible. The matrix output is the only source of Python target policy for package workflows. RISE’s CPython floor is 3.11: a package may start later when upstream does, but no workflow may build, test, publish, or document a target below that floor. In particular, an upstream cp39-abi3 target is represented and built as cp311-abi3, not merely renamed. Use needs.setup.outputs.matrix for interpreter rows and expected wheel tags, and configure the project to compile against the selected ABI3 floor. The standard target matrix and implementation patterns are documented in Development guidelines. The publish caller . Every package workflow ends with a matrix job that calls the reusable publish workflow: . publish: name: Publish &lt;pkg&gt; $ needs: [setup, build_wheels] if: needs.setup.outputs.versions != '[]' strategy: fail-fast: false matrix: version: $ permissions: contents: write uses: $/.github/workflows/_publish-wheel.yml with: artifact-pattern: &lt;pkg&gt;-$-*-manylinux_riscv64 secrets: app-private-key: $ . The artifact pattern must select wheels for exactly one normalized package and one version. If GPL source correspondence is required, the caller also supplies gpl-sources-artifact and gpl-sources-description; the source tarball is then published beside the wheels and recorded in the package YAML. What happens on the first PR . The PR’s package workflow builds and tests every pending version. The publish job downloads and inspects the selected wheels, verifies that their normalized project names and versions agree, computes the prospective release tag, and prints a dry-run summary. ci_scripts/update_doc.py also prints the YAML diff it would push to main. Because the ref is not main, a PR run does not create a GitHub Release or push package metadata. Reviewers should verify: . | the workflow follows upstream’s build and test process; | all expected Python/platform wheels exist and no unrelated artifact matched; | wheel metadata contains the declared package name and version; | tests exercised the installed wheel rather than the source checkout; | package and third-party licenses are present; | corresponding GPL sources are configured when required; | the publish dry run shows the expected release and files; | pr-checks.yml accepts the package YAML, workflow association, commits, and any patch headers. | . ",
     "url": "/workflows.html#1-adding-a-package",
     
     "relUrl": "/workflows.html#1-adding-a-package"
-  },"3096": {
+  },"3098": {
     "doc": "Workflows Reference",
     "title": "2. Publishing after merge",
     "content": "Merging the first contribution or an upgrade PR places a pending version on main. The package workflow’s push trigger builds and tests it again. This second build is intentional: only reviewed code from main may publish. For each selected version, _publish-wheel.yml: . | downloads the matching artifacts and rejects an empty or mixed package/version set; | creates a draft GitHub Release targeting the triggering commit; | uses release title &lt;normalized-package&gt;-v&lt;version&gt; and tag &lt;normalized-package&gt;-v&lt;version&gt;-&lt;UTC timestamp&gt;; | uploads all wheels and, when configured, gpl-sources.tar; | publishes the release and verifies that repository immutable releases froze it; | runs ci_scripts/update_doc.py to record the publication. | . Every successful main publication creates a new immutable release. A manual rebuild therefore creates a new timestamped release rather than editing an old one. Publication fails if no wheels match, wheels contain mixed names or versions, the wheel version is undeclared, GPL sources are missing, or the resulting release is not immutable. A rebuild leaves the previous release behind: the YAML entry moves to the new tag, so the old release is linked from nowhere. gc-releases.yml (manual dispatch, dry run by default) runs ci_scripts/gc-releases.py, which deletes every release named &lt;package&gt;-v&lt;version&gt;-&lt;timestamp&gt; whose tag is not the tag of a version entry in docs/packages/*.yaml on main. A tag recorded by the YAML of an open package/&lt;pkg&gt; pull request is also kept, because a nightly declaration and publication may race before publication can push the metadata to main. The script refuses to run if it finds no tag at all or would delete more than half of the releases. It shares the publish-wheel concurrency group so no publication is in flight, and the git tag of a deleted release stays, as an immutable release’s tag cannot be removed. The publication commit . update_doc.py fetches the latest main, commits the publication metadata, and pushes directly to main. If another push wins the race, it rebases the commit and retries. The publication commit fills the declared version entry with: . | the immutable release tag; | every wheel’s filename and SHA-256 digest; | requires-python when present in wheel metadata; | GPL source asset metadata when configured; | patched: true when a matching patch directory exists; | a per-version license only when wheel metadata identifies a meaningful change from the package’s top-level license. | . On a package’s first publication, the package YAML makes it eligible for nightly checks without a separate package list. Serialization . The publish job in _publish-wheel.yml and the check_versions job in nightly.yml use the same repository-wide concurrency group: . concurrency: group: publish-wheel cancel-in-progress: false queue: max . Only one of these jobs mutates package metadata at a time. queue: max retains waiting jobs instead of replacing an older pending job, and cancel-in-progress: false lets the active publication or nightly check finish. This is deliberately job-level concurrency: package builds may proceed in parallel, but package metadata mutation is serialized. ",
     "url": "/workflows.html#2-publishing-after-merge",
     
     "relUrl": "/workflows.html#2-publishing-after-merge"
-  },"3097": {
+  },"3099": {
     "doc": "Workflows Reference",
     "title": "3. Completing publication",
     "content": "The publication workflow validates the complete wheel set before committing metadata. It verifies: . | top-level license is a short valid identifier (preferably SPDX), not a file path or full license text; | every expected wheel is listed exactly once with the correct filename, SHA-256 digest, and requires-python value; | the tag names the expected immutable GitHub Release and its assets match the YAML; | gpl-sources is present when the wheel requires corresponding GPL sources; | patched: true and any comment: or warning: accurately describe carried changes; | no unrelated package files were changed. | . Pushing the publication commit places tag and files on main, so the version is no longer pending. That push has two effects: . | the package build workflow may be triggered by its YAML path, but _setup.yml returns [], so all guarded build/publish jobs skip; | website.yml regenerates package pages and the static PEP 503/691 Simple API, builds the Jekyll site, and deploys it to pypi.riseproject.dev. Its sync-project-status job then runs ci_scripts/sync_project_status.py, which moves the open &lt;pkg&gt; riscv64 support issue of every active package in docs/packages/*.yaml to Available in RISE PyPI in the Python Wheels project, unless it already says Available in RISE PyPI or Available Upstream. The issue stays open; only a deprecation closes it. | . The GitHub Release exists before this push, but pip cannot discover it through the RISE index until the website deployment completes. Publication is therefore not complete until the publication commit reaches main and the site deploy succeeds. ",
     "url": "/workflows.html#3-completing-publication",
     
     "relUrl": "/workflows.html#3-completing-publication"
-  },"3098": {
+  },"3100": {
     "doc": "Workflows Reference",
     "title": "4. Nightly upgrades and maintenance",
     "content": "nightly.yml runs on a schedule (Mondays and Thursdays at 02:00 UTC), by manual dispatch, and for PRs that modify its version-checking logic. Its check_versions job lists active package YAML files under docs/packages/ and compares their release state with PyPI. The detection phase leaves the checkout clean and writes reports. For each package it can detect: . | stable PyPI releases not yet declared in the package YAML; | released versions that PyPI has yanked; | a point where upstream starts shipping a riscv64 wheel; | a point where upstream switches to a universal pure-Python wheel, making a separate RISE binary build unnecessary; | malformed/missing metadata or network/API errors. | . A release already supplied upstream as riscv64 or pure Python is not added as a new RISE build. Deprecation waits until all already-declared versions have been published, so a pending build is not silently abandoned. When --declare adds a version of a package, it copies the patch directory of the version declared immediately before it to patches/&lt;pkg&gt;/&lt;new-version&gt;/ (keeping a local suffix such as +cpu); several new versions chain in order. If that preceding version has no patches, none are copied, since they may have been upstreamed. The build shows whether the copied patches still apply. One branch and PR per package . For every actionable result, the workflow re-runs check_versions.py --declare &lt;package&gt; in isolation. It uses a package/&lt;normalized-pkg&gt; branch: . | fetch the existing package branch when present, otherwise start at main; | rebase existing package work onto the current main and push that rebase even if the requested declaration is already present; | declare new pending versions, mark yanked versions, or apply deprecation; | commit only docs/packages/&lt;pkg&gt;.yaml and any carried patches; | push with a lease when updating an existing branch; | open or update a draft PR titled &lt;normalized-pkg&gt;: update packages. | . The PR body explains the detected upgrade/deprecation/yank. For an upgrade, the new bare - version: entries trigger that package’s build-&lt;pkg&gt;.yml PR run. The build and publish dry run must pass before merge. Merging the nightly PR then invokes the same main publication path described above. Using the existing package branch retains earlier nightly declarations and maintenance updates. Shared concurrency prevents nightly from mutating a package branch while publication updates main. Deprecation and yanks . When upstream supplies riscv64 wheels (including a compatible abi3 wheel) or only universal pure-Python wheels, nightly can propose deprecation. The package YAML is marked with deprecated:. check_deprecated_packages discovers those YAML files directly and continues checking that deprecated upstream support has not disappeared. Versions yanked on PyPI are marked yanked: true in the package YAML. The Simple API renders this using the corresponding package-index yank metadata. A package PR can contain a yank together with an upgrade or deprecation. The other nightly jobs are independent of package-branch mutation: . | check_deprecated_packages verifies that deprecated packages still provide a riscv64 or universal wheel upstream; | pip_audit scans the installed packages and reports vulnerabilities. | . ",
     "url": "/workflows.html#4-nightly-upgrades-and-maintenance",
     
     "relUrl": "/workflows.html#4-nightly-upgrades-and-maintenance"
-  },"3099": {
+  },"3101": {
     "doc": "Workflows Reference",
     "title": "5. Manual rebuilds and failure recovery",
     "content": "Use workflow_dispatch only when intentionally rebuilding a declared version: . gh workflow run build-&lt;pkg&gt;.yml --ref main -f version='&lt;glob&gt;' . To preserve an active run and wait behind it, disable cancellation: . gh workflow run build-&lt;pkg&gt;.yml --ref main -f version='&lt;glob&gt;' -f cancel-in-progress=false . For pending versions across multiple packages, the queue helper disables cancellation by default and limits the number of dispatches made by one invocation: . uv run ci_scripts/queue-pending-versions.py --batch 10 . Repeat --package to focus on specific packages. Naming packages also enables dispatch, even without --batch; each selected workflow receives an empty version input and therefore builds every pending version. A package with nothing pending is a no-op. uv run ci_scripts/queue-pending-versions.py --package numpy --package scipy . The caller is responsible for checking shared riscv64 scheduler capacity before invoking the helper. The helper reports each selected package’s estimated riscv64 matrix size but does not enforce organization-wide limits itself. Because one package workflow can expand into more jobs than the available budget, long backfills may need to dispatch exact versions one at a time. A glob can select released versions as well as pending ones. On main, each match creates a new immutable release and updates its YAML entry to the newest release. On a non-main ref, publication remains a dry run. Important failure boundaries: . | If build or tests fail, no release is created. | If release creation/upload succeeds but documentation update fails, the immutable release may already exist; rerunning creates another release. | If another push reaches main first, the documentation updater rebases and retries. A real conflict fails publication and requires inspection. | Do not dispatch a rebuild merely because the normal post-merge push run is still queued or running. | . ",
     "url": "/workflows.html#5-manual-rebuilds-and-failure-recovery",
     
     "relUrl": "/workflows.html#5-manual-rebuilds-and-failure-recovery"
-  },"3100": {
+  },"3102": {
     "doc": "Workflows Reference",
     "title": "6. Automation credentials",
     "content": "GitHub restricts recursive workflow triggering from the repository’s default GITHUB_TOKEN; depending on the event, runs are suppressed or require manual approval. nightly.yml and _publish-wheel.yml therefore prefer an installation token for the riseproject-dev GitHub App so nightly package PR checks and publication metadata pushes trigger follow-up workflows normally. They fall back to GITHUB_TOKEN when App credentials are unavailable, including untrusted pull-request contexts. Required repository configuration: . | variable RISEPROJECT_APP_CLIENT_ID; | secret RISEPROJECT_APP_PRIVATE_KEY; | App installation access to the repository, with write access to contents and pull requests and read access to issues. | . Because _publish-wheel.yml is reusable, each package workflow must explicitly pass the private key as app-private-key. Token permissions can only be maintained or reduced across a reusable-workflow call, so the caller’s publish job must grant contents: write. Existing callers also grant pull-requests: write for compatibility with nightly package PR automation. ",
     "url": "/workflows.html#6-automation-credentials",
     
     "relUrl": "/workflows.html#6-automation-credentials"
-  },"3101": {
+  },"3103": {
     "doc": "Workflows Reference",
     "title": "7. Related workflows",
     "content": ". | _setup.yml selects pending or explicitly requested package versions. | _publish-wheel.yml inspects artifacts, creates immutable releases, and pushes publication metadata to main. | nightly.yml detects upgrades, yanks, deprecations, installation failures, and known vulnerabilities. | pr-checks.yml checks commit/PR policy, validates package YAML/workflow pairing, and validates patch Upstream-Status headers. | website.yml turns docs/packages/*.yaml into package documentation and the Simple API, deploys GitHub Pages, then marks newly published packages’ issues Available in RISE PyPI in the Python Wheels project. | . ",
     "url": "/workflows.html#7-related-workflows",
     
     "relUrl": "/workflows.html#7-related-workflows"
-  },"3102": {
+  },"3104": {
     "doc": "Workflows Reference",
     "title": "The RISC-V Wheels Dashboard",
     "content": "RISE maintains the RISC-V Wheels dashboard, which tracks riscv64 compatibility across the most-downloaded binary Python wheels, including wheels available in the RISE index but not upstream. Consult it before deciding whether a package still needs a python-wheels build. The dashboard is regenerated during website deployment. Its generator is vendored in ci_scripts/dashboard/ from riseproject-dev/python-wheels-dashboard, which remains its upstream source of truth. ",
     "url": "/workflows.html#the-risc-v-wheels-dashboard",
     
     "relUrl": "/workflows.html#the-risc-v-wheels-dashboard"
-  },"3103": {
+  },"3105": {
     "doc": "Workflows Reference",
     "title": "Workflows Reference",
     "content": " ",
