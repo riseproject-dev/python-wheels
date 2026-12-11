@@ -87,7 +87,9 @@ jobs:
       # deterministic sctypes ordering (numpy c7fe8c9edc22): without it
       # pytest-xdist workers can collect test_constructor_signatures in
       # different orders and abort the full test run. Apply the per-version
-      # backports.
+      # backports. numpy < 2.4 also builds the limited_api2 test extension
+      # with limited_api '3.7', which Cython 3.3 (unpinned in the test
+      # requirements) rejects; those releases raise it to 3.9 as 2.4 does.
       - name: Apply riscv64 patches
         run: |
           set -eux
