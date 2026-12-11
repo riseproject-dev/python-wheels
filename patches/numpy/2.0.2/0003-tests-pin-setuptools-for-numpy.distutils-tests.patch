@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 13:00:00 +0000
+Subject: [PATCH] TST: pin setuptools below Python 3.12 for numpy.distutils tests
+
+numpy 2.0.x leaves setuptools unpinned in requirements/test_requirements.txt
+(the pins are commented out), so the cibuildwheel test environment gets the
+latest setuptools. Its vendored distutils no longer provides
+distutils.msvccompiler and rejects the dry_run argument, so the
+numpy.distutils tests and test_public_api fail to import numpy.distutils on
+CPython 3.11 and older. Restore the pins numpy 2.1 ships: setuptools 65.5.1
+below Python 3.12, unpinned from 3.12 where numpy.distutils is unavailable.
+
+Upstream-Status: Backport [https://github.com/numpy/numpy/blob/v2.1.0/requirements/test_requirements.txt numpy 2.1 restores the setuptools pins]
+---
+diff --git a/requirements/test_requirements.txt b/requirements/test_requirements.txt
+index 4e53f86d355c..6f9a46a6f4b2 100644
+--- a/requirements/test_requirements.txt
++++ b/requirements/test_requirements.txt
+@@ -1,8 +1,7 @@
+ Cython
+ wheel==0.38.1
+-#setuptools==65.5.1 ; python_version < '3.12'
+-#setuptools         ; python_version >= '3.12'
+-setuptools
++setuptools==65.5.1 ; python_version < '3.12'
++setuptools         ; python_version >= '3.12'
+ hypothesis==6.81.1
+ pytest==7.4.0
+ pytz==2023.3.post1
