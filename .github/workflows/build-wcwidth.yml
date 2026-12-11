@@ -63,13 +63,14 @@ jobs:
       cibw-test-environment: "LC_ALL=C.UTF-8 LANG=C.UTF-8"
       # Upstream's test-command runs pytest on {project}/tests, but cibuildwheel
       # runs the test command in an empty directory where /project does not
-      # exist. Stage the suite and the repo-root files it reads by relative
+      # exist. cibw-test-sources land in a wcwidth/ directory below the test
+      # cwd, so run pytest from there. Stage the suite and the repo-root files it reads by relative
       # path (pyproject.toml, setup.py, bin/, libwcwidth/, tox.ini for the
       # pytest config). The wcwidth/ package is deliberately not staged so the
       # tests import the installed wheel.
       cibw-test-requires: "pytest pytest-cov setuptools"
       cibw-test-sources: "tests tox.ini pyproject.toml setup.py bin libwcwidth"
-      cibw-test-command: "python -m pytest tests --verbose --durations=10 --import-mode=importlib --no-cov"
+      cibw-test-command: "cd wcwidth && python -m pytest tests --verbose --durations=10 --import-mode=importlib --no-cov"
 
   publish:
     name: Publish wcwidth ${{ matrix.version }}
