@@ -68,34 +68,45 @@ versions:
     sha256: f30efbf8e04b8d8e9c3b73a7addd70fd94e1580c109fdd1e9e9d32af28d70bfb
     requires-python: '>=3.9'
 - version: 0.8.0
-  tag: httptools-v0.8.0-20260902125649
+  tag: httptools-v0.8.0-20261211070349
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: httptools-0.8.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 92fe53f2bdec410405b7a0a63db729673c9c802f129077a86a78011f58a44538
+    sha256: 1e46d94a4fb548ddd3881856dcf36e23d8d8651b1e3b5921c7c144f451678381
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: httptools-0.8.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 6f491eabfc8450657d6ca6468021a92ad5ead2202bd99722920eaf5529cda51c
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: httptools-0.8.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c7990abdb5fefa2e94bdd44fbd78b9889e2d94df4f591717c7008ac86c1a32f9
+    sha256: 375fcf96cd9858a16383885c0fc2f5f9b2541b253151b2eeb4a0852fa9e065d4
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: httptools-0.8.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 7d957b30dc868c2584ee935010a2f7169c618e50146a2375a87e55733a89bd0b
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: httptools-0.8.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4685cfbfa995c1f87542470c14a040851a0057324df8db3d20c80f31c4ea2421
+    sha256: 36e05102077219efeb4de9bdae92c5513e87bace4c3a4c89a71db882405f053b
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: httptools-0.8.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: ee497a649273d1fb7e2e427fd4980eca67439cb6b8b49ad4bd5055108480a723
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: httptools-0.8.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 09f1bff3b2ab220b4c32247a276970b9e1a29dfc5e24e0f2af80947e5c709bcb
+    sha256: c5bb999e9559aa153fa6522c00e8634bab1124fd451fe2ddf9b5be8c98b11bc4
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: httptools-0.8.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: e90807f779fc46445f4f7608d0345a8c584f313a486493b980c9f550439f4ef5
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: httptools-0.8.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0dc7accff538b2fe2f61b28aaf3821fa95f500f28c904e3214f0e7de5501154a
+    sha256: 602c611d8fb42042acdf335f727265578d01518d3249941431d64a874f67ce43
     requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: httptools-0.8.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 7ae875866e69a77307b09d834b2a251eb462a51115e5eb82e9ec6aae6d8f5cf8
+    requires-python: '>=3.9'
