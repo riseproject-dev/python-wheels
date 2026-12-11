@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux`/`musllinux` jobs of
+# https://github.com/huggingface/hf_transfer/blob/v0.1.9/.github/workflows/CI.yml
+# and on https://github.com/huggingface/hf_transfer/blob/v0.1.9/.github/workflows/test.yml
+name: Build hf-transfer wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/hf-transfer.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hf-transfer.yml'
+      - 'docs/packages/hf-transfer.yaml'
+      - 'patches/hf-transfer/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hf-transfer.yml'
+      - 'docs/packages/hf-transfer.yaml'
+      - 'patches/hf-transfer/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: hf-transfer
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build hf-transfer ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: hf-transfer
+      version: ${{ matrix.version }}
+      repository: huggingface/hf_transfer
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      # patches/ moves pyo3's hardcoded abi3-py38 to abi3-py311 (the RISE CPython floor).
+      patches: true
+      # huggingface_hub at the release contemporary with 0.1.9; upstream's test.yml clones main.
+      pre-build: git clone --depth 1 --branch v0.27.1 https://github.com/huggingface/huggingface_hub.git
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # openssl is built from source (openssl's `vendored` feature), so its Configure needs full perl.
+      cibw-before-all-linux: >-
+        if command -v dnf > /dev/null; then dnf -y install perl libatomic; else apk add --no-cache perl make linux-headers; fi &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
+      cibw-test-requires: huggingface_hub==0.27.1 pytest>=8.1.1,<8.2.2 pytest-env
+      cibw-test-sources: huggingface_hub
+      cibw-test-environment: HF_HUB_ENABLE_HF_TRANSFER=1
+      # Upstream's second command (test_hf_api.py -k test_upload_lfs_file_multipart) is dropped: the module imports gradio, whose dependency tree has no riscv64 wheels.
+      cibw-test-command: >-
+        python -c "import hf_transfer.hf_transfer as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd huggingface_hub && python -m pytest tests/test_file_download.py
+
+  publish:
+    name: Publish hf-transfer ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: hf-transfer-${{ matrix.version }}-*_riscv64
