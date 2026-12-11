@@ -1,0 +1,106 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/microsoft/llguidance/blob/v1.5.0/.github/workflows/wheels.yml
+# and the Python tests of its scripts/test-guidance.sh.
+name: Build llguidance wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/llguidance.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-llguidance.yml'
+      - 'docs/packages/llguidance.yaml'
+      - 'patches/llguidance/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-llguidance.yml'
+      - 'docs/packages/llguidance.yaml'
+      - 'patches/llguidance/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: llguidance
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build llguidance ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: llguidance
+      version: ${{ matrix.version }}
+      repository: microsoft/llguidance
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      # Raises pyo3's hard-coded abi3-py39 feature to the cp311-abi3 floor.
+      patches: true
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >-
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: >-
+        pytest numpy tiktoken jsonschema huggingface_hub
+        jinja2 pydantic requests psutil guidance-stitch==0.1.5
+      # Only the torch_tests that need neither torch (no cp311 riscv64 wheel)
+      # nor llama_cpp_python run, copied out so the checkout's python/ cannot
+      # shadow the wheel. Guidance is pinned to 0.3.1, the release pinning
+      # llguidance==1.5.0, instead of its floating main branch.
+      cibw-test-command: >-
+        python -c "import llguidance._lib as m; assert m.__file__.endswith('.abi3.so'), m.__file__"
+        && cp -r {project}/python/torch_tests .
+        && python -m pytest -v torch_tests/test_matcher.py torch_tests/test_tiktoken.py
+        && git clone --depth 1 -b 0.3.1 https://github.com/guidance-ai/guidance
+        && cd guidance
+        && python -m pytest -v tests/unit/test_[lgmp]*.py tests/unit/library
+      post-build: >-
+        ls ../wheelhouse/llguidance-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl
+
+  publish:
+    name: Publish llguidance ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: llguidance-${{ matrix.version }}-*_riscv64
