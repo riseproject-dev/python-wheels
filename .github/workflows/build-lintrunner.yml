@@ -85,7 +85,11 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         # On riscv64 a missing linter command surfaces as a non-zero exit, not
         # an exec failure, so this test's error-text snapshot differs.
-        run: cargo test -- --skip linter_nonexistent_command
+        # The git/sapling test helpers call std::env::set_current_dir, which is
+        # process-wide, so parallel tests race on the working directory (upstream
+        # papers over it by retrying `cargo test` up to 10 times). Run the tests
+        # serially instead.
+        run: cargo test -- --test-threads=1 --skip linter_nonexistent_command
 
   build_wheel:
     name: Build lintrunner ${{ matrix.version }} manylinux_riscv64
