@@ -48,22 +48,16 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build openai-harmony ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build openai-harmony ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          # pyo3's abi3 feature is on unconditionally (Cargo.toml), so one
-          # abi3 wheel serves every interpreter in our matrix. Upstream
-          # selects abi3-py38; patches/openai-harmony moves it to abi3-py311
-          # so the wheel genuinely targets the CPython 3.11 limited API.
-          - tag: cp311-abi3
-            # Built on cp311 -- the oldest interpreter in our matrix -- and
-            # re-tested on the newer ones via find_compatible_wheel.
-            build: >-
-              cp311-manylinux_riscv64 cp312-manylinux_riscv64
-              cp313-manylinux_riscv64 cp314-manylinux_riscv64
+        # One leg per version and platform from the central matrix. pyo3's
+        # abi3 feature is on unconditionally (Cargo.toml), so one abi3 wheel
+        # serves every interpreter in our matrix. Upstream selects abi3-py38;
+        # patches/openai-harmony moves it to abi3-py311 so the wheel genuinely
+        # targets the CPython 3.11 limited API.
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: ./.github/workflows/_build-cibuildwheel.yml
     with:
@@ -73,9 +67,14 @@ jobs:
       ref: "v${{ matrix.version }}"
       patches: true
       patches-required: false
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
-      cibw-build: "${{ matrix.build }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 90
+      # Built on cp311 -- the oldest interpreter in our matrix -- and
+      # re-tested on the newer ones via find_compatible_wheel.
+      cibw-build: >-
+        cp311-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64
+        cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
       # Assert the emitted tag: the single wheel must be cp311-abi3 before
       # anything is published.
       post-build: |-
@@ -119,4 +118,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: openai-harmony-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: openai-harmony-${{ matrix.version }}-*_riscv64
