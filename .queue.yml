@@ -18194,3 +18194,10 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
     reuses triton-riscv''s own scripts/release.sh directly rather than reimplementing
     its build; a single cp312-abi3 manylinux wheel, no musllinux (buddy-mlir publishes
     no riscv64-musl toolchain release).'
+- pkg: python-box
+  version: 8.1.0
+  home: https://github.com/cdgriffith/Box
+  repo: https://github.com/cdgriffith/Box
+  status: queued
+  pr: null
+  notes: 'Claimed and triaged (run port-20261211T104252Z iteration 1). Fresh state on origin/main: no queue entry, docs/packages yaml, workflow, branch or PR for python-box; pypi.riseproject.dev/simple/python-box/ -> 404. Live PyPI: latest 8.1.0, MIT, requires-python >=3.11, ~no runtime deps. 8.1.0 ships cp311-cp315 compiled (Cython) wheels for manylinux_2_28 x86_64, macOS universal2 and win_amd64 only, plus py3-none-any and sdist; no aarch64 or riscv64 compiled wheel, so riscv64 users get the pure-Python wheel (slower path, same family as slh-dsa/mypyc ports). Upstream pyproject [tool.cibuildwheel] builds Cython with build-frontend build --no-isolation, before-build pip install Cython>=3.3.1 setuptools wheel, test-groups=test, test-command pytest {package}/test. Tag 8.1.0 present at cdgriffith/Box. Stage: implementing the port workflow.'
