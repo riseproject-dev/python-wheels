@@ -69,8 +69,11 @@ jobs:
         PIP_PREFER_BINARY=true
       cibw-test-requires: pytest<9.1 pytest-env pytest-lazy-fixtures lovely-pytest-docker==1.0.0 redis mock pytest-mock
       cibw-test-sources: tests pyproject.toml
+      # cibuildwheel stages the sources under test_cwd/coredis/ (the checkout directory), so
+      # enter it to run the tests from upstream's own layout.
       cibw-test-command: >-
         python -c "import coredis, coredis.parser as m; assert m.__file__.endswith('.so'), m.__file__" &&
+        cd coredis &&
         pytest tests/test_parsers.py tests/test_utils.py tests/test_retry.py tests/test_credentials.py tests/test_lru_cache.py
       timeout-minutes: 180
 
