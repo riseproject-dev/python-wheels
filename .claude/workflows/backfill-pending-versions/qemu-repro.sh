@@ -23,7 +23,7 @@ mkdir -p "$out"
 
 available=$(df -PB1 "$root" | awk 'NR==2 {print $4}')
 used=$(df -P "$root" | awk 'NR==2 {gsub(/%/, "", $5); print $5}')
-if ((used >= 85 || available < 107374182400)); then
+if ((used >= 85)); then
   "$root/.claude/workflows/backfill-pending-versions/cleanup.sh" pressure "$PW_RUN_ID" || true
 fi
 
