@@ -35,7 +35,7 @@ The workflow processes at most 8 packages per invocation. Before every package-a
    - append terminal results to the compact controller result file;
    - replace the queue with `remaining`;
    - run `.claude/workflows/backfill-pending-versions/cleanup.sh pressure <runId>`;
-   - if disk is high, clean completed/stale resources owned by this run, lower activity, and keep reconciling until the reserve is restored. Do not merely stop because disk use is high and do not use global Docker prune commands;
+   - if disk is high, clean completed/stale resources owned by this run, lower activity, and keep reconciling until usage is below 85%. Do not merely stop because disk use is high and do not use global Docker prune commands;
    - invoke the workflow again with exactly `remaining` and the same run ID.
 7. Continue until `remaining` is empty. The Workflow journal makes each invocation resumable. If this controlling session must be interrupted, preserve the run ID and queue file; resume with the same values rather than starting overlapping workers.
 

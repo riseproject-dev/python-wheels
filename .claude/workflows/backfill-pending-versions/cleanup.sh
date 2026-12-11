@@ -16,7 +16,7 @@ measure() {
   worktrees=$(du -sb "$ROOT/.claude/worktrees/backfill/$RUN_ID" 2>/dev/null | awk '{print $1}' || true)
   printf '{"availableBytes":%s,"usedPercent":%s,"scratchBytes":%s,"worktreeBytes":%s}\n' \
     "$available" "$used" "${scratch:-0}" "${worktrees:-0}"
-  (( used < 85 && available >= 107374182400 ))
+  (( used < 85 ))
 }
 
 cleanup_manifest() {

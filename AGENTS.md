@@ -118,10 +118,10 @@ resource.
   from broad global prune commands.
 - Check free bytes, the sizes of backfill worktrees/scratch directories, and
   `docker system df` before every agent wave and after every iteration. At 85%
-  filesystem use or less than 100 GiB free, **clean up instead of stopping**:
+  filesystem use or more, **clean up instead of stopping**:
   remove completed/stale backfill worktrees and scratch directories, stopped
   labeled containers, run-owned volumes and derived images, then remeasure.
-  Lower concurrency and continue cleanup/retry until the reserve is restored.
+  Lower concurrency and continue cleanup/retry until usage is below 85%.
   Never delete resources not owned by the current backfill run.
 - On success, failure, cancellation, or timeout: remove the iteration's labeled
   containers, named volumes and derived images, remove its worktree with
@@ -134,7 +134,7 @@ resource.
   uses it. Never run `docker system prune`, `docker image prune -a`, or an
   equivalent host-wide cleanup.
 - Cap concurrent native subagents initially at 4. Lower the cap when measured
-  per-iteration peak usage would threaten the 100 GiB reserve. Keep a
+  per-iteration peak usage would push the filesystem to 85%. Keep a
   per-package peak byte count so later waves reserve realistic space.
 
 For a workflow repair, use
