@@ -1,0 +1,11 @@
+package-name: wcwidth
+source-code: https://github.com/jquast/wcwidth
+license: MIT
+versions:
+- version: 0.9.6
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
