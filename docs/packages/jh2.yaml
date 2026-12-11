@@ -1,0 +1,10 @@
+package-name: jh2
+source-code: https://github.com/jawah/h2
+license: MIT
+versions:
+- version: 5.0.15
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux

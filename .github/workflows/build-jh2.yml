@@ -1,0 +1,133 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/jawah/h2/blob/5.0.15/.github/workflows/CI.yml
+name: Build jh2 wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/jh2.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-jh2.yml'
+      - 'docs/packages/jh2.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-jh2.yml'
+      - 'docs/packages/jh2.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: jh2
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build jh2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: jh2
+      version: ${{ matrix.version }}
+      repository: jawah/h2
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >-
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      # Upstream builds its abi3 wheel with the abi3-py311 feature instead of the
+      # default abi3-py37 (the RISE floor is 3.11); the free-threaded build keeps the defaults.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS="${{ matrix['abi3-floor'] && '--no-default-features --features abi3-py311' || '' }}"
+      cibw-test-requires: pytest hypothesis
+      # hypothesis is Rust-backed since 6.156 and has no cp314t riscv64 wheel past
+      # 6.170.5 (none for musllinux), so pip would pick a newer sdist that cannot
+      # build here. Binary-only stops at the newest release with a usable wheel.
+      cibw-test-environment: PIP_ONLY_BINARY=hypothesis
+      # pyproject.toml carries the [tool.pytest.ini_options] used upstream. The reusable
+      # workflow stages every source under jh2/, so the command first moves into it.
+      cibw-test-sources: pyproject.toml tests
+      cibw-test-command: >-
+        cd jh2 &&
+        python -c "import jh2._hazmat as h; assert h.__file__.endswith('.so'), h.__file__" &&
+        python -m pytest tests/
+
+  verify_wheels:
+    name: Verify jh2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: jh2-${{ matrix.version }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel carries the compiled extension and its tag
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+
+          path = sys.argv[1]
+          tag = os.environ["WHEEL_TAG"]
+          tag = tag if tag.endswith("abi3") else f"{tag[:-1]}-{tag}"
+          assert f"-{tag}-" in os.path.basename(path) and "riscv64" in path, path
+          names = zipfile.ZipFile(path).namelist()
+          ext = [n for n in names if n.startswith("jh2/_hazmat") and n.endswith(".so")]
+          assert len(ext) == 1, names
+          assert tag.endswith("abi3") == (".abi3.so" in ext[0]), ext
+          licenses = sorted(n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/"))
+          assert licenses == ["LICENSE"], licenses
+          EOF
+
+  publish:
+    name: Publish jh2 ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: jh2-${{ matrix.version }}-*riscv64
