@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-wheels` job in: https://github.com/jawah/charset_normalizer/blob/3.4.2/.github/workflows/cd.yml
+name: Build charset-normalizer wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/charset-normalizer.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-charset-normalizer.yml'
+      - 'docs/packages/charset-normalizer.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-charset-normalizer.yml'
+      - 'docs/packages/charset-normalizer.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: charset-normalizer
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build charset-normalizer ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: charset-normalizer
+      version: ${{ matrix.version }}
+      repository: jawah/charset_normalizer
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build-frontend: build
+      cibw-environment-linux: CHARSET_NORMALIZER_USE_MYPYC='1'
+      cibw-test-requires: pytest
+      # setup.py silently falls back to a pure-Python build without mypyc.
+      # Current pytest rejects upstream's `-c {package}` (a directory).
+      cibw-test-command: >-
+        python -c "import charset_normalizer.md as m; assert m.__file__.endswith('.so'), m.__file__"
+        && pytest -c {package}/pyproject.toml {package}/tests
+
+  publish:
+    name: Publish charset-normalizer ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: charset-normalizer-${{ matrix.version }}-*riscv64
