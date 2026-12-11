@@ -1,0 +1,31 @@
+From c4a5caeea6b876e7b0ddb69291c44fa5321951ee Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Drop the cpython-freethreading cibuildwheel enable group
+
+cibuildwheel 4.x removed the cpython-freethreading enable group, since
+free-threaded interpreters are selected by build identifier (cp314t-*),
+and rejects it at config-parse time with "Unknown enable group", so
+every build fails before a container starts. Upstream dropped the line
+in #1326 after the 6.7.1 tag; carry it until the next release.
+
+Upstream-Status: Backport [https://github.com/aio-libs/multidict/commit/c4a5caeea6b876e7b0ddb69291c44fa5321951ee]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index cf4a8b3..e90989f 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -8,7 +8,6 @@ test-requires = "-r requirements/pytest.txt"
+ test-command = 'pytest -m "not leaks" --no-cov {project}/tests'
+ # don't build PyPy wheels, install from source instead
+ skip = "pp*"
+-enable = ["cpython-freethreading"]
+ 
+ [tool.cibuildwheel.linux]
+ # Re-enable 32-bit builds (disabled by default in cibuildwheel 3.0)
+-- 
+2.43.0

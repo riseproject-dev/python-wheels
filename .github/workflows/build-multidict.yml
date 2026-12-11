@@ -1,0 +1,133 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+#
+# This workflow is based on: https://github.com/aio-libs/multidict/blob/v6.7.1/.github/workflows/ci-cd.yml
+---
+name: Build multidict wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/multidict.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-multidict.yml'
+      - 'docs/packages/multidict.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-multidict.yml'
+      - 'docs/packages/multidict.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: multidict
+      version: ${{ inputs.version }}
+
+  build_sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build multidict ${{ matrix.version }} sdist
+    runs-on: ubuntu-latest
+    env:
+      MULTIDICT_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout multidict ${{ env.MULTIDICT_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: aio-libs/multidict
+          ref: v${{ env.MULTIDICT_VERSION }}
+          persist-credentials: false
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Build sdist
+        env:
+          MULTIDICT_NO_EXTENSIONS: Y
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          uv pip install build
+          python -Im build --sdist --outdir dist
+
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: multidict-${{ matrix.version }}-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_sdist]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build multidict ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: multidict
+      version: ${{ matrix.version }}
+      source: artifact-sdist
+      source-artifact: multidict-${{ matrix.version }}-sdist
+      # Drops the cpython-freethreading enable group that cibuildwheel 4.x rejects (upstream removed it after 6.7.1).
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      # Upstream's test-requires is the relative "-r requirements/pytest.txt", which does not resolve
+      # from the test working directory, so point it at the staged sdist.
+      cibw-test-requires: -r /project/multidict/requirements/pytest.txt
+      cibw-test-sources: tests pytest.ini .coveragerc
+      # Upstream's test-command, run from the staged sdist subdirectory.
+      cibw-test-command: >-
+        cd multidict &&
+        python -Im pytest -m "not leaks" --no-cov tests
+
+  publish:
+    name: Publish multidict ${{ matrix.version }}
+    needs: [setup, build_sdist, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: multidict-${{ matrix.version }}-*_riscv64
