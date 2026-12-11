@@ -66,9 +66,12 @@ jobs:
       # build here. Binary-only stops at the newest release with a usable wheel.
       cibw-test-environment: PIP_ONLY_BINARY=hypothesis
       # The tests read the isort source directory and install the example plugins.
+      # pyproject.toml is staged too: its [tool.isort] skip keeps the suite from
+      # rewriting tests/unit/example_crlf_file.py in place, which the CRLF diff
+      # regression test depends on, exactly as in upstream's checkout.
       # The reusable workflow stages every source under isort/, so the command
       # first moves into that directory to run from the upstream checkout layout.
-      cibw-test-sources: tests isort example_isort_formatting_plugin example_isort_sorting_plugin example_shared_isort_profile
+      cibw-test-sources: pyproject.toml tests isort example_isort_formatting_plugin example_isort_sorting_plugin example_shared_isort_profile
       cibw-test-command: >-
         cd isort &&
         rm isort/__init__.py &&
