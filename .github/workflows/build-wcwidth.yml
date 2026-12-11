@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/jquast/wcwidth/blob/0.9.6/.github/workflows/wheels.yml
+name: Build wcwidth wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/wcwidth.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-wcwidth.yml'
+      - 'docs/packages/wcwidth.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-wcwidth.yml'
+      - 'docs/packages/wcwidth.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: wcwidth
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build wcwidth ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "wcwidth"
+      version: "${{ matrix.version }}"
+      repository: "jquast/wcwidth"
+      ref: "${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
+      cibw-test-environment: "LC_ALL=C.UTF-8 LANG=C.UTF-8"
+      # Upstream's test-command runs pytest on {project}/tests, but cibuildwheel
+      # runs the test command in an empty directory where /project does not
+      # exist. cibw-test-sources land in a wcwidth/ directory below the test
+      # cwd, so run pytest from there. Stage the suite and the repo-root files it reads by relative
+      # path (pyproject.toml, setup.py, bin/, libwcwidth/, tox.ini for the
+      # pytest config). The wcwidth/ package is deliberately not staged so the
+      # tests import the installed wheel.
+      cibw-test-requires: "pytest pytest-cov setuptools"
+      cibw-test-sources: "tests tox.ini pyproject.toml setup.py bin libwcwidth"
+      cibw-test-command: "cd wcwidth && python -m pytest tests --verbose --durations=10 --import-mode=importlib --no-cov"
+
+  publish:
+    name: Publish wcwidth ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: wcwidth-${{ matrix.version }}-*_riscv64

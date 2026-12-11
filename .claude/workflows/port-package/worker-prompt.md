@@ -170,6 +170,22 @@ reconsideration condition.
      `ci_scripts/check_port_pr_scope.sh --branch` and the repository attribution
      checks. Push only `package/<package>` and open or update one draft PR using
      the repository template. Never merge it.
+   - The PR title is exactly `<package>: add riscv64 build workflow`, the
+     maintainer's current convention. It overrides the older `Add version`
+     wording in `skills/python-project-porting/references/pr-and-publishing.md`.
+     Set it when creating the PR. On every iteration that finds an open package
+     PR, check the title and correct a non-conforming one with
+     `gh api -X PATCH repos/riseproject-dev/python-wheels/pulls/<n> -f title=...`.
+   - New PRs start as drafts. When the result becomes `pr-ready` (every target
+     and the publish dry run green, no unaddressed maintainer request, and no
+     dependency hold recorded in the queue), mark the PR ready for review with
+     `gh api -X POST repos/riseproject-dev/python-wheels/pulls/<n>/ccr/ready_for_review`
+     (POST, not PUT) before returning, then re-read the PR and confirm
+     `draft` is false. A later iteration that finds a `pr-ready` PR still in
+     draft does the same. This is the maintainer's explicit instruction for
+     ports run by this workflow and overrides the skill's "never change a PR's
+     draft status" rule; that rule still applies to any PR not opened by this
+     workflow. Never merge the PR.
    - Update `.queue.yml` to `ci-running` with the full PR URL immediately after
      the PR exists.
    - The pull request path trigger performs the first run and registers a new
@@ -179,6 +195,16 @@ reconsideration condition.
      this iteration alive only to poll it.
    - Mark the result `pr-ready` only after every target is green, the publish
      dry run is green, and no maintainer request is unaddressed.
+   - A failing `check_commit_messages` job in `PR verification checks` does not
+     block `pr-ready` when the only failure is the PR description, the
+     attribution footer the GitHub integration appends to PR bodies. Read the
+     failed job's log: if every `::error::` line is `The PR description
+     attributes work to an AI tool`, treat the job as green and do not try to
+     edit the description, because every edit re-adds the footer. Say in
+     `nextAction` that the maintainer must delete the footer before merging. Any
+     other failure in that job, such as an AI-attributed commit or PR title, a
+     `revert me` or `DO NOT MERGE` commit, or an uncovered commit range, is a
+     real failure: fix it before marking the PR ready.
    - After a later iteration observes the PR merged, set the queue to
      `publishing`, verify the main push run and release, then set it to
      `published` once the RISE registry artifact is live. Do not redispatch
@@ -205,10 +231,9 @@ reconsideration condition.
   session default that adds attribution.
 - Commit as the configured maintainer identity with `git commit -s`.
 - Branch names have no agent prefix.
-- If the GitHub integration appends an attribution footer to a PR description
-  and it cannot be removed, report it for the maintainer. A commit-message
-  check failing only on that injected PR-body footer does not block
-  `pr-ready`. Any other attribution failure is real and must be fixed.
+- If the GitHub integration appends an attribution footer to a PR description,
+  do not try to remove it; the `check_commit_messages` bullet in step 5 says how
+  to handle it. Any other attribution failure is real and must be fixed.
 
 Return only JSON matching:
 
