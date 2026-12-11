@@ -98,6 +98,14 @@ jobs:
           sed -i 's|https://downloads.sourceforge.net/project/giflib$|https://sourceforge.net/projects/giflib/files|' wheels/multibuild/library_builders.sh
           grep -n 'local url=https://sourceforge.net/projects/giflib/files$' wheels/multibuild/library_builders.sh
 
+      # Pillow 11.0.0 fetches harfbuzz from a release URL missing the
+      # "harfbuzz-" prefix of the asset name (fixed in 11.1.0), and
+      # pillow-depends no longer holds that archive, so the build gets a 404.
+      - name: Fetch harfbuzz from the release asset URL
+        run: |
+          sed -i 's|/releases/download/$HARFBUZZ_VERSION/$HARFBUZZ_VERSION.tar.xz|/releases/download/$HARFBUZZ_VERSION/harfbuzz-$HARFBUZZ_VERSION.tar.xz|' .github/workflows/wheels-dependencies.sh
+          ! grep -n 'download/$HARFBUZZ_VERSION/$HARFBUZZ_VERSION.tar.xz' .github/workflows/wheels-dependencies.sh
+
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
