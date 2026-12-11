@@ -142,7 +142,7 @@ jobs:
       - name: Test wheel
         run: |
           set -euxo pipefail
-          python -P -c "import outlines_core as m; assert '/site-packages/' in m.__file__, m.__file__; print(m.__version__)"
+          python -P -c "import importlib.metadata as md, outlines_core as m; assert '/site-packages/' in m.__file__, m.__file__; v = md.version('outlines-core'); assert v == '${OUTLINES_CORE_VERSION}', v; print(v)"
           pytest -v tests/test_imports.py tests/test_vocabulary.py tests/test_index.py tests/test_json_schema.py tests/test_guide.py \
             --deselect tests/test_guide.py::test_write_mask_into \
             --deselect tests/test_guide.py::test_write_mask_into_interface
