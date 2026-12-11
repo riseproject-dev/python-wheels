@@ -66,8 +66,11 @@ jobs:
       # build here. Binary-only stops at the newest release with a usable wheel.
       cibw-test-environment: PIP_ONLY_BINARY=hypothesis
       # The tests read the isort source directory and install the example plugins.
+      # The reusable workflow stages every source under isort/, so the command
+      # first moves into that directory to run from the upstream checkout layout.
       cibw-test-sources: tests isort example_isort_formatting_plugin example_isort_sorting_plugin example_shared_isort_profile
       cibw-test-command: >-
+        cd isort &&
         rm isort/__init__.py &&
         python -c "import isort, isort._version as v; assert v._IS_COMPILED and not isort.__file__.startswith('isort/'), isort.__file__" &&
         python -m pip install ./example_isort_formatting_plugin ./example_isort_sorting_plugin ./example_shared_isort_profile &&
