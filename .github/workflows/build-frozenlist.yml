@@ -110,8 +110,10 @@ jobs:
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
       cibw-test-requires: -r /project/frozenlist/requirements/test.txt
       cibw-test-sources: tests pytest.ini .coveragerc
+      # The test sources land in test_cwd/frozenlist/ (the sdist subdirectory), so run from there.
       # Upstream drops the Cython.Coverage plugin for tag builds, which have no line tracing.
       cibw-test-command: >-
+        cd frozenlist &&
         sed -i 's/^plugins = .*//' .coveragerc &&
         python -Im pytest -v
 
