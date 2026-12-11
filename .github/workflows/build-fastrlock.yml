@@ -103,7 +103,10 @@ jobs:
       # Upstream's Makefile flags minus -mtune=generic, which riscv64 GCC rejects.
       cibw-environment-linux: CFLAGS='-O3 -g1 -pipe -fPIC -std=c99' LDFLAGS=-fPIC
       cibw-test-requires: pytest
-      cibw-test-command: cp {project}/fastrlock/tests/test_*.py . && python -m pytest -v .
+      # {package} is the extracted sdist root; the shared {project} rewrite leaves a
+      # path that already starts with {project}/fastrlock alone, which misses the
+      # sdist's own fastrlock/ subdirectory.
+      cibw-test-command: cp {package}/fastrlock/tests/test_*.py . && python -m pytest -v .
 
   publish:
     name: Publish fastrlock ${{ matrix.version }}
