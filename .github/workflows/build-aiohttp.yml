@@ -149,6 +149,8 @@ jobs:
       # The test sources land in <test_cwd>/aiohttp: run from there so setup.cfg's
       # [tool:pytest] is the rootdir config and tests/conftest.py is an initial conftest.
       # The container's IPv6 loopback binds but cannot carry traffic (gotcha 243).
+      # tests/autobahn imports python-on-whales at module level in 3.11.x, so collecting it
+      # errors without that Docker-only dependency; the suite needs a Docker daemon anyway.
       # test_import_time (upstream marks it `internal`) asserts a 295 ms import budget
       # sized for x86 CI machines.
       # Current CPython patch releases refuse control characters in cookie values, so
@@ -156,7 +158,7 @@ jobs:
       # test_parse_set_cookie_headers_uses_unquote_with_octal; later aiohttp drops those
       # cookies and replaced the cases with rejection tests. Not riscv64-specific.
       cibw-test-command: >-
-        cd aiohttp && pytest
+        cd aiohttp && pytest --ignore=tests/autobahn
         -k "not test_uvloop_secure_https_proxy and not test_no_warnings and not without_read_permission
         and not (test_parse_set_cookie_headers_uses_unquote_with_octal and (newline or separated))"
         --deselect "tests/test_test_utils.py::test_test_server_hostnames[::1-::1]"
