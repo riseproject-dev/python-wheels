@@ -1,3 +1,48 @@
+# Package porting queue schema
+#
+# Each item records one PyPI distribution. Keep `pkg` as the normalized PyPI
+# slug, `version` as the latest release actually evaluated, `home` as the user
+# documentation or project page, and `repo` as the source repository used for
+# the decision or build. `version` may be omitted only when no usable release
+# exists. New entries should include `pr: null`; once a PR exists, replace it
+# with its full URL. Older entries may contain a PR number or omit `pr`.
+#
+# `status` values observed and used by the porting process:
+#   queued: discovered or actively being triaged/implemented, before a PR is
+#     open. The notes must say which stage is current.
+#   ci-running: a port PR is open and its builds, reviews, or repairs are in
+#     progress. A green PR awaiting merge remains ci-running.
+#   publishing: the port is merged and the main publish/index result is still
+#     being verified.
+#   published: the riscv64 wheel is published and the port is complete.
+#   blocked-on-dependency: a genuine gap exists, but a required runtime, build,
+#     or test dependency is unavailable. Name it and the unblock condition.
+#   blocked: a genuine gap exists, but a non-dependency technical, legal, or
+#     infrastructure constraint currently prevents a valid port.
+#   no-gap: current users already have equivalent riscv64 support, such as a
+#     universal wheel or the same supported source-build path as other Linux
+#     architectures, so a RISE-specific wheel would close no real gap.
+#   parked: the package is real but deliberately deferred or not worth porting
+#     now, for example because it is obsolete, superseded, or unverifiable.
+#     State the condition that would justify reconsideration.
+#   not-applicable: the dashboard name is not a distinct porting target, such
+#     as a demo, placeholder, or non-package artifact.
+#
+# `notes` is the durable handoff record. Keep it factual and update it for every
+# attempted phase: claim/triage, dependency and blocker checks, local build and
+# test, PR creation, each material CI failure or repair, merge, and publish.
+# Include evidence for the wheel gap or disposition, dependency availability,
+# local validation, current PR/run state, the exact blocker or next action, and
+# an explicit reconsideration condition for nonterminal dispositions. Query
+# live PyPI JSON before every attempt and update `version`; do not assume an old
+# queue note is current. Reconcile against origin/main, all PR states, releases,
+# and pypi.riseproject.dev before restarting work.
+#
+# Queue bookkeeping is separate from a package-port commit. Make each state
+# transition from a fresh origin/main queue-edit worktree, validate the YAML and
+# package count, use ci_scripts/safe_push_main.sh, then re-read the entry from
+# origin/main so concurrent writers cannot silently clobber it.
+
 packages:
 - pkg: slipcover
   version: 1.1.0

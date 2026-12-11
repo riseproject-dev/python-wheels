@@ -5,7 +5,7 @@ ROOT=$(git rev-parse --show-toplevel)
 MODE=${1:?usage: cleanup.sh measure|iteration|pressure RUN_ID [PACKAGE ITERATION]}
 RUN_ID=${2:-}
 STATE_ROOT="$ROOT/.git/pw-scratch/backfill/$RUN_ID"
-LOCK_ROOT="$ROOT/.git/pw-locks/backfill-$RUN_ID"
+LOCK_ROOT="$ROOT/.git/pw-locks/workflow-$RUN_ID"
 mkdir -p "$LOCK_ROOT"
 
 measure() {

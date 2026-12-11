@@ -16,28 +16,44 @@ below `cp311-abi3`.
    - If `$ARGUMENTS` names packages, validate each with `uv run ci_scripts/queue-pending-versions.py --package <slug> --dry-run`. A package with no pending versions is already complete.
    - With no arguments, run `uv run ci_scripts/queue-pending-versions.py` and use every printed slug.
 4. Create one safe run ID and retain it for every continuation, for example `backfill-YYYYMMDDTHHMMSSZ`. Save only the compact controller queue/results under `.git/pw-scratch/backfill/<runId>/controller/`. Package agents own and clean their iteration directories.
-5. Invoke the project workflow by script path, with the absolute repository root:
+5. Invoke one project workflow per package by script path, with the absolute
+   repository root and the same batch run ID. Pass a singleton `packages`
+   array to every workflow:
 
 ```
 Workflow({
   scriptPath: "<absolute-root>/.claude/workflows/backfill-pending-versions.js",
   args: {
     root: "<absolute-root>",
-    runId: "<same-run-id>",
-    packages: [<pending package slugs>]
+    runId: "<same-batch-run-id>",
+    packages: ["<one-pending-package-slug>"]
   }
 })
 ```
 
-The workflow processes at most 8 packages per invocation. Before every package-agent wave, a fresh native load-gate agent reads scheduler usage and outstanding reservations, then selects concurrency from 1 to 4. Every retry is a new `agent()` call. The workflow keeps retrying a package until it reaches a terminal state; it returns `remaining` only for packages beyond the per-invocation batch.
+For `/backfill-pending-versions pkg1 pkg2 pkg3`, launch three workflow calls,
+one per package. Run at most four package workflows concurrently. If more
+packages are pending, launch later waves as slots finish. Each workflow has one
+package agent active at a time. Before every package-agent iteration, its fresh
+load-gate agent reads scheduler usage and outstanding reservations. Every retry
+is a new `agent()` call.
 
-6. After each invocation:
-   - append terminal results to the compact controller result file;
-   - replace the queue with `remaining`;
-   - run `.claude/workflows/backfill-pending-versions/cleanup.sh pressure <runId>`;
-   - if disk is high, clean completed/stale resources owned by this run, lower activity, and keep reconciling until usage is below 85%. Do not merely stop because disk use is high and do not use global Docker prune commands;
-   - invoke the workflow again with exactly `remaining` and the same run ID.
-7. Continue until `remaining` is empty. The Workflow journal makes each invocation resumable. If this controlling session must be interrupted, preserve the run ID and queue file; resume with the same values rather than starting overlapping workers.
+6. After each package workflow invocation:
+   - append its terminal result to the compact controller result file;
+   - retain that package and the batch run ID when another invocation is
+     required;
+   - run `.claude/scripts/cleanup.sh pressure <runId>`;
+   - if disk is high, clean completed or stale resources owned by this run,
+     lower activity, and keep reconciling until usage is below 85% with at
+     least 100 GiB free. Do not merely stop because disk use is high and do not
+     use global Docker prune commands;
+   - fill the free workflow slot with the next package, or relaunch the same
+     package with a singleton `packages` array and the same run ID when its
+     result requires continuation.
+7. Continue until every package reaches a terminal state. The Workflow journal
+   makes each invocation resumable. If this controlling session must be
+   interrupted, preserve the batch run ID and compact per-package results;
+   resume with the same values rather than starting overlapping workers.
 
 Report terminal groups separately:
 - `complete`: publication succeeded on main and no buildable pending version remains;

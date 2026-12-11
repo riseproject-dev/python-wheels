@@ -39,8 +39,8 @@ const MAX_ACTIVE = 50
 // haiku.
 const PACKAGE_MODEL = 'sonnet'
 const HELPER_MODEL = 'haiku'
-const HELPERS = `${ARGS.root}/.claude/workflows/backfill-pending-versions`
-const COORDINATION = `${ARGS.root}/.git/pw-locks/backfill-${ARGS.runId}`
+const SCRIPTS = `${ARGS.root}/.claude/scripts`
+const COORDINATION = `${ARGS.root}/.git/pw-locks/workflow-${ARGS.runId}`
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
 const terminal = []
@@ -59,7 +59,7 @@ const loadSchema = {
 }
 
 function loadPrompt() {
-  return `Run exactly this command and return its output: python3 -I ${HELPERS}/runner-load.py ${COORDINATION}
+  return `Run exactly this command and return its output: python3 -I ${SCRIPTS}/runner-load.py ${COORDINATION}
 
 It prints one JSON object with running, pending and reserved. Return those three numbers and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
 }
@@ -127,7 +127,7 @@ const waitSchema = {
 }
 
 function waitPrompt(runIds) {
-  return `Run exactly this command and return its output: ${HELPERS}/run-status.sh ${runIds.join(' ')}
+  return `Run exactly this command and return its output: ${SCRIPTS}/run-status.sh ${runIds.join(' ')}
 
 It prints one JSON array of {id, status}. Return it as runs. Do nothing else and return no prose.`
 }
