@@ -4,8 +4,21 @@ license: MIT
 versions:
 - version: 0.9.6
   patched: true
+  tag: wcwidth-v0.9.6-20261211153206
   files:
   - python: 3.11-abi3:manylinux
+    filename: wcwidth-0.9.6-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 40904b350192d93d695dc5c211c303542fc938bd7b24eb57e307c79467e770a8
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: wcwidth-0.9.6-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 7a7b0f72106819be1c4365e2292194df659f504703df2849004570876033aa46
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: wcwidth-0.9.6-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e7677c91d4774ff58f0f93de6dcbd2945a12a4c032f234bd997717f229fa2a31
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: wcwidth-0.9.6-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6e513dbb297e6db898c1eb55d7ff8663766ae25aeaf58b6ef38d9ab76ea04acb
+    requires-python: '>=3.9'
