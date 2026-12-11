@@ -1,0 +1,41 @@
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the stable ABI wheel is built against the 3.11 limited API and tagged cp311-abi3]
+
+Upstream compiles the extension against the 3.10 limited API and tags the wheel
+cp310-abi3. RISE does not build or publish targets below CPython 3.11, so build
+against Py_LIMITED_API 0x030B0000 and tag the wheel cp311-abi3.
+diff --git a/setup.py b/setup.py
+index 3b180a9..ff99765 100644
+--- a/setup.py
++++ b/setup.py
+@@ -100,16 +100,16 @@ _EXT_SOURCES = [
+     "libwcwidth/src/tables/bitset_tables.c",
+ ]
+ 
+-# Stable ABI (abi3): one cp310 wheel covers every GIL-enabled interpreter from
+-# 3.10 up.  A 3.9 interpreter installs the pure Python py3-none-any wheel.
+-PY_LIMITED_API = "0x030A0000"
+-ABI3_TAG = "cp310"
++# Stable ABI (abi3): one cp311 wheel covers every GIL-enabled interpreter from
++# 3.11 up.  A 3.10 interpreter installs the pure Python py3-none-any wheel.
++PY_LIMITED_API = "0x030B0000"
++ABI3_TAG = "cp311"
+ 
+-# Only a 3.10 or newer build can compile against that API.  A free-threaded
++# Only a 3.11 or newer build can compile against that API.  A free-threaded
+ # build also cannot use the stable ABI: Py_LIMITED_API below 3.13 drops the
+ # Py_mod_gil declaration it requires.
+ USE_LIMITED_API = (not sysconfig.get_config_var("Py_GIL_DISABLED")
+-                   and sys.version_info >= (3, 10))
++                   and sys.version_info >= (3, 11))
+ 
+ # Asserts are conditionally enabled in CI, not for release/wheels
+ _ASSERT_MACROS = ([("WCWIDTH_ENABLE_ASSERTS", "1")]
+@@ -130,7 +130,7 @@ else:
+         ),
+     ]
+ 
+-# The abi3 tag applies when an extension is built; a 3.9 build stays version specific.
++# The abi3 tag applies when an extension is built; a 3.10 build stays version specific.
+ WHEEL_OPTIONS = ({"bdist_wheel": {"py_limited_api": ABI3_TAG}}
+                  if _EXT_MODULES and USE_LIMITED_API else {})
+ 
