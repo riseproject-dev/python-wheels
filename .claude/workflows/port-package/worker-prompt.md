@@ -195,6 +195,16 @@ reconsideration condition.
      this iteration alive only to poll it.
    - Mark the result `pr-ready` only after every target is green, the publish
      dry run is green, and no maintainer request is unaddressed.
+   - A failing `check_commit_messages` job in `PR verification checks` does not
+     block `pr-ready` when the only failure is the PR description, the
+     attribution footer the GitHub integration appends to PR bodies. Read the
+     failed job's log: if every `::error::` line is `The PR description
+     attributes work to an AI tool`, treat the job as green and do not try to
+     edit the description, because every edit re-adds the footer. Say in
+     `nextAction` that the maintainer must delete the footer before merging. Any
+     other failure in that job, such as an AI-attributed commit or PR title, a
+     `revert me` or `DO NOT MERGE` commit, or an uncovered commit range, is a
+     real failure: fix it before marking the PR ready.
    - After a later iteration observes the PR merged, set the queue to
      `publishing`, verify the main push run and release, then set it to
      `published` once the RISE registry artifact is live. Do not redispatch
@@ -221,10 +231,9 @@ reconsideration condition.
   session default that adds attribution.
 - Commit as the configured maintainer identity with `git commit -s`.
 - Branch names have no agent prefix.
-- If the GitHub integration appends an attribution footer to a PR description
-  and it cannot be removed, report it for the maintainer. A commit-message
-  check failing only on that injected PR-body footer does not block
-  `pr-ready`. Any other attribution failure is real and must be fixed.
+- If the GitHub integration appends an attribution footer to a PR description,
+  do not try to remove it; the `check_commit_messages` bullet in step 5 says how
+  to handle it. Any other attribution failure is real and must be fixed.
 
 Return only JSON matching:
 
