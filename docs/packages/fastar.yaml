@@ -13,39 +13,48 @@ comment: 'The following tests are disabled as they do not pass in our CI:
   '
 versions:
 - version: 0.7.0
-  tag: fastar-v0.7.0-20260902125649
+  tag: fastar-v0.7.0-20261211063935
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: fastar-0.7.0-cp311-cp311-manylinux_2_39_riscv64.whl
-    sha256: b77e911bf36ffe2baf55b9811f08acbd77ffc1f1ebaa4b33d4b3b2cfcb14506e
+    filename: fastar-0.7.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d2eefe66dc6895679f98aa326e0877ac75cd0d677fbb6684d2c3a39c27182895
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: fastar-0.7.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 366fe1ca0342156c511da09e415a531f044908f33b904901b6dec4c301d13556
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: fastar-0.7.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: ae620278296001b4823c4a89ada28b7fdce5c8cdc5815340a8b616d8deb5ccfd
+    filename: fastar-0.7.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ada481977a565e6a7ccbb15bbacbada4d809e93647874a1fbc3baece44dea24d
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: fastar-0.7.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 98e244a9508b842c9915cf8945df46dd9ea36d023c1b66263adbe6dd2f2c448b
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
-    filename: fastar-0.7.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 5760c1071cf2bda999a3e7ea29026d0c030a296ea522d93550c73301246b80ee
+    filename: fastar-0.7.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d085a275b86493854a6b815fe60746df40ce5ccbc4b495c1700a5cc0084cb0b0
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: fastar-0.7.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 537c0665e27d0f80191e9a9f8d403a0fd4ad3e4d9423897d475029ce22209450
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
-    filename: fastar-0.7.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: ed31bd951127a218a9e05638e4947c99e66f48f1ea66ec104e320eacd5f54d3f
+    filename: fastar-0.7.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fc3273a4094554c59c90fed5d64086525ef5049f950c09f62484d650fe4ad373
     requires-python: '>=3.8'
   - python: 3.14:musllinux
+    filename: fastar-0.7.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 27bf39ae29d116f2e9131fe979ec0c2ada08731aaafc508432faa5f77f602ddb
+    requires-python: '>=3.8'
   - python: 3.14t:manylinux
-    filename: fastar-0.7.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: be1dac5a9dcc538ccd06134b4fcd9b7f22bf003f1d63845dd0944c354f4c6464
+    filename: fastar-0.7.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: dcc44f920a3d8aa5c4df03cb0cd0a70693b5bbfb95050943b2908fde2903a57c
     requires-python: '>=3.8'
   - python: 3.14t:musllinux
+    filename: fastar-0.7.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 7eea9852cc0410b27f54d7ddf10f94c62398cd616267bfb0b9cf612effc0c32e
+    requires-python: '>=3.8'
 - version: 0.8.0
   tag: fastar-v0.8.0-20261211063857
   files:
