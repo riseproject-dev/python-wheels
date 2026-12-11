@@ -1,0 +1,234 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-musl` job of
+# https://github.com/PyO3/maturin/blob/v1.9.1/.github/workflows/release.yml
+# and the Linux steps of the `test` and `test-bootstrap` jobs of
+# https://github.com/PyO3/maturin/blob/v1.9.1/.github/workflows/test.yml
+name: Build maturin wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/maturin.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-maturin.yml'
+      - 'docs/packages/maturin.yaml'
+      - 'patches/maturin/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-maturin.yml'
+      - 'docs/packages/maturin.yaml'
+      - 'patches/maturin/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: maturin
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build maturin ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      MATURIN_VERSION: ${{ matrix.version }}
+      CARGO_PROFILE_RELEASE_LTO: fat
+
+    steps:
+      - name: Checkout maturin v${{ env.MATURIN_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: PyO3/maturin
+          ref: v${{ env.MATURIN_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          if compgen -G "python-wheels/patches/maturin/${MATURIN_VERSION}/*.patch" > /dev/null; then
+            git apply -v python-wheels/patches/maturin/${MATURIN_VERSION}/*.patch
+          fi
+          rm -rf python-wheels
+
+      # Upstream builds static *-unknown-linux-musl binaries in rust-musl-cross
+      # images, which have no riscv64 variant, so build glibc.
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          command: build
+          target: riscv64gc-unknown-linux-gnu
+          args: --release -b bin --features password-storage --out dist
+          manylinux: '2_39'
+          before-script-linux: git config --global --add safe.directory "*"
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: maturin-${{ env.MATURIN_VERSION }}-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  cargo_test:
+    name: Test maturin ${{ matrix.version }} (cargo test)
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      MATURIN_VERSION: ${{ matrix.version }}
+      RUST_BACKTRACE: "1"
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout maturin v${{ env.MATURIN_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: PyO3/maturin
+          ref: v${{ env.MATURIN_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          if compgen -G "python-wheels/patches/maturin/${MATURIN_VERSION}/*.patch" > /dev/null; then
+            git apply -v python-wheels/patches/maturin/${MATURIN_VERSION}/*.patch
+          fi
+          rm -rf python-wheels
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.13'
+          activate-environment: true
+          enable-cache: false
+
+      # uniffi-bindgen 0.28.0, conda and zig 0.12.1 have no riscv64 builds;
+      # the test suite skips the cases that need them.
+      - name: Install python packages
+        run: uv pip install virtualenv twine
+
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772  # master
+        with:
+          toolchain: stable
+          targets: wasm32-wasip1
+
+      - name: Install cargo-nextest
+        run: cargo install --locked cargo-nextest
+
+      # Carried from the RISE GitLab recipe: some integration tests are flaky on riscv64.
+      - name: cargo test
+        run: cargo nextest run --features password-storage --retries 3
+
+      - name: test maturin new
+        run: |
+          set -ex
+          target/debug/maturin new -b pyo3 test-crates/pyo3-new
+          target/debug/maturin build -m test-crates/pyo3-new/Cargo.toml --target-dir test-crates/targets/
+          target/debug/maturin new --mixed -b pyo3 test-crates/pyo3-new-mixed
+          target/debug/maturin build -m test-crates/pyo3-new-mixed/Cargo.toml --target-dir test-crates/targets/
+
+  test_wheel:
+    name: Test maturin ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    env:
+      MATURIN_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: maturin-${{ env.MATURIN_VERSION }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772  # master
+        with:
+          toolchain: stable
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links wheelhouse "maturin==${MATURIN_VERSION}"
+
+      - name: Test wheel
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -ex
+          maturin --version
+          python -m maturin --version
+          maturin new -b pyo3 pyo3-new
+          maturin build -m pyo3-new/Cargo.toml --out wheels
+          maturin new --mixed -b pyo3 pyo3-new-mixed
+          maturin build -m pyo3-new-mixed/Cargo.toml --out wheels
+          uv pip install --no-index --find-links wheels pyo3-new pyo3-new-mixed
+          python -c "import pyo3_new, pyo3_new_mixed; assert pyo3_new.sum_as_string(1, 2) == '3'"
+
+  publish:
+    name: Publish maturin ${{ matrix.version }}
+    needs: [setup, build_wheel, cargo_test, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: maturin-${{ matrix.version }}-manylinux_riscv64
