@@ -1,0 +1,222 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `test` and `linux` jobs of
+# https://github.com/suo/lintrunner/blob/v0.12.7/.github/workflows/CI.yml
+name: Build lintrunner wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/lintrunner.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-lintrunner.yml'
+      - 'docs/packages/lintrunner.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-lintrunner.yml'
+      - 'docs/packages/lintrunner.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: lintrunner
+      version: ${{ inputs.version }}
+
+  test:
+    name: Test lintrunner ${{ matrix.version }} (cargo test)
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      LINTRUNNER_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout lintrunner v${{ env.LINTRUNNER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: suo/lintrunner
+          ref: v${{ env.LINTRUNNER_VERSION }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772  # master
+        with:
+          toolchain: stable
+
+      - name: Initialize git config for testing
+        run: |
+          git config --global user.email "fake@email.com"
+          git config --global user.name "mr fake"
+
+      # The tag ships no Cargo.lock. A fresh resolve takes a recent insta whose
+      # console ^0.16 also lands on indicatif and lacks the `std` feature the
+      # binary needs. Pin insta to the release's sdist Cargo.lock version so
+      # every crate resolves to console 0.15.
+      - name: Pin insta
+        run: cargo update -p insta --precise 1.41.1
+
+      - name: Run cargo test
+        env:
+          TMPDIR: ${{ runner.temp }}
+        # On riscv64 a missing linter command surfaces as a non-zero exit, not
+        # an exec failure, so this test's error-text snapshot differs.
+        # The git/sapling test helpers call std::env::set_current_dir, which is
+        # process-wide, so parallel tests race on the working directory (upstream
+        # papers over it by retrying `cargo test` up to 10 times). Run the tests
+        # serially instead.
+        run: cargo test -- --test-threads=1 --skip linter_nonexistent_command
+
+  build_wheel:
+    name: Build lintrunner ${{ matrix.version }} manylinux_riscv64
+    needs: [setup, test]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    # `[tool.maturin] bindings = "bin"`: one py3-none wheel covers every interpreter.
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: lintrunner
+      version: ${{ matrix.version }}
+      repository: suo/lintrunner
+      ref: v${{ matrix.version }}
+      artifact-tag: manylinux_riscv64
+      timeout-minutes: 120
+      maturin-args: --release
+      # pyproject.toml requires `maturin>=0.12,<0.13`, which predates maturin's
+      # riscv64 release assets; maturin-action reads that range unless overridden
+      # (gotcha 344).
+      maturin-version: '1.15.0'
+      maturin-before-script-linux: |
+        git config --global --add safe.directory "*"
+        cargo update -p insta --precise 1.41.1
+
+  test_wheel:
+    name: Test lintrunner ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      LINTRUNNER_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython for 3.12
+      # and download a standalone build for the others.
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: lintrunner-${{ env.LINTRUNNER_VERSION }}-${{ matrix.platform }}_riscv64
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links . lintrunner
+
+      # Upstream's test suite is the Rust `cargo test` above; drive the
+      # installed binary through a real Python linter and patch application.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          lintrunner --version | grep -q "$LINTRUNNER_VERSION"
+
+          work=$(mktemp -d)
+          cd "$work"
+          git init -q
+          git config user.email test@example.com
+          git config user.name Test
+          cat > .lintrunner.toml <<'TOML'
+          [[linter]]
+          code = 'TODO'
+          include_patterns = ['**/*.txt']
+          command = ['python', 'todo_linter.py', '@{{PATHSFILE}}']
+          is_formatter = true
+          TOML
+          cat > todo_linter.py <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1][1:]) as f:
+              paths = f.read().split()
+          for path in paths:
+              with open(path) as f:
+                  original = f.read()
+              if "TODO" in original:
+                  print(json.dumps({
+                      "path": path, "line": 1, "char": None, "code": "TODO",
+                      "severity": "warning", "name": "todo", "description": "TODO left in file",
+                      "original": original, "replacement": original.replace("TODO", "DONE"),
+                  }))
+          PY
+          printf 'TODO: fix me\n' > a.txt
+          printf 'clean\n' > b.txt
+          git add -A
+          git commit -q -m init
+
+          lintrunner list | grep -q TODO
+          set +e
+          out=$(lintrunner --data-path="$work/.data" --all-files --output oneline 2>&1)
+          rc=$?
+          set -e
+          echo "$out"
+          [ "$rc" -ne 0 ]
+          echo "$out" | grep -q 'a.txt.*TODO'
+          ! echo "$out" | grep -q 'b.txt'
+
+          lintrunner --data-path="$work/.data" --all-files -a
+          grep -q 'DONE: fix me' a.txt
+          lintrunner --data-path="$work/.data" --all-files
+
+  publish:
+    name: Publish lintrunner ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: lintrunner-${{ matrix.version }}-manylinux_riscv64
