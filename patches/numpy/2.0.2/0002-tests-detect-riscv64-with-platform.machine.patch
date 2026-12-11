@@ -10,7 +10,7 @@ the signbit checks on the canonical (positive) NaN that riscv64 produces
 fail. platform.machine() reports riscv64 reliably; numpy 2.1 switched
 these checks to it.
 
-Upstream-Status: Backport [https://github.com/numpy/numpy/blob/v2.1.0/numpy/_core/tests/test_umath.py numpy 2.1 tests use platform.machine()]
+Upstream-Status: Backport [https://github.com/numpy/numpy/blob/v2.1.0/numpy/_core/tests/test_umath.py]
 ---
 diff --git a/numpy/_core/tests/test_numeric.py b/numpy/_core/tests/test_numeric.py
 index eeaef657ac00..2a5bc0fcdde4 100644

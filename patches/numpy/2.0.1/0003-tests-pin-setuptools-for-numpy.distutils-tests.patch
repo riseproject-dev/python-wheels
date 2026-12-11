@@ -11,7 +11,7 @@ numpy.distutils tests and test_public_api fail to import numpy.distutils on
 CPython 3.11 and older. Restore the pins numpy 2.1 ships: setuptools 65.5.1
 below Python 3.12, unpinned from 3.12 where numpy.distutils is unavailable.
 
-Upstream-Status: Backport [https://github.com/numpy/numpy/blob/v2.1.0/requirements/test_requirements.txt numpy 2.1 restores the setuptools pins]
+Upstream-Status: Backport [https://github.com/numpy/numpy/blob/v2.1.0/requirements/test_requirements.txt]
 ---
 diff --git a/requirements/test_requirements.txt b/requirements/test_requirements.txt
 index 4e53f86d355c..6f9a46a6f4b2 100644
