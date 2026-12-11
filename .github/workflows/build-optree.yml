@@ -63,6 +63,10 @@ jobs:
       patches: true
       patches-required: false
       pre-build: python3 .github/workflows/set_release.py
+      # Upstream's pyproject.toml test-command runs `make -C "{project}" test`, but
+      # {project} is the workflow checkout root here, not the optree checkout, so
+      # repeat the command; the shared workflow rewrites {project} to the package dir.
+      cibw-test-command: make -C "{project}" test PYTHON=python PYTESTOPTS="--quiet --exitfirst --no-showlocals"
       timeout-minutes: 120
 
   publish:
