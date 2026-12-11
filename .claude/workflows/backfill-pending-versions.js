@@ -28,6 +28,11 @@ const MAX_AGENTS_AT_ONCE = 4
 // iteration agent that would only find the same run still active.
 const WAIT_POLL_MINUTES = 5
 const WAIT_MAX_HOURS = 24
+// Package agents diagnose failures and develop patches, so they run on sonnet.
+// The runner-load gate and the run watchers only read status, so they run on
+// haiku.
+const PACKAGE_MODEL = 'sonnet'
+const HELPER_MODEL = 'haiku'
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
 const terminal = []
@@ -116,6 +121,7 @@ for (let round = 1; active.length; round++) {
       label: `runner-load:${round}`,
       phase: 'Backfill',
       schema: loadSchema,
+      model: HELPER_MODEL,
     })
     if (!load) throw new Error('runner load gate returned no result')
     const concurrency = Math.max(1, Math.min(MAX_AGENTS_AT_ONCE, Math.floor(load.concurrency)))
@@ -127,6 +133,7 @@ for (let round = 1; active.length; round++) {
         label: `backfill:${pkg}:${round}`,
         phase: 'Backfill',
         schema,
+        model: PACKAGE_MODEL,
       })
     })
     for (let index = 0; index < group.length; index++) {
@@ -152,6 +159,7 @@ for (let round = 1; active.length; round++) {
         label: `wait:${pkg}:${round}`,
         phase: 'Backfill',
         schema: waitSchema,
+        model: HELPER_MODEL,
       })
     }))
   }
