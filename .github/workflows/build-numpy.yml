@@ -137,6 +137,11 @@ jobs:
           CIBW_CONTAINER_ENGINE: "docker; create_args: --volume ${{ env.CCACHE_DIR }}:/root/.ccache"
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
           CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
+          # numpy 2.0.x and 2.1.x pin [tool.cibuildwheel.linux]
+          # musllinux-x86_64-image to the bare "musllinux_1_1" alias, which
+          # cibuildwheel 4.x rejects at config-load time for any build, even
+          # this riscv64-only one. Override it; the x86_64 image is never used.
+          CIBW_MUSLLINUX_X86_64_IMAGE: musllinux_1_2
 
       - name: Save compilation cache
         if: always() && github.ref == 'refs/heads/main'
