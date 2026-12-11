@@ -60,9 +60,10 @@ jobs:
       cibw-build: cp311-manylinux_riscv64
       # build[uv] needs a host uv for the audit step, which the riscv64 runner lacks (gotcha 13).
       cibw-build-frontend: build
-      # Repeats pyproject.toml's own `environment` table: CIBW_ENVIRONMENT replaces
+      # setuptools_scm cannot see the tag in the checkout and would emit a dev version, so pin it
+      # (gotcha 3). Also repeats pyproject.toml's own `environment` table: CIBW_ENVIRONMENT replaces
       # rather than merges with it (gotcha 107).
-      cibw-environment-linux: "NINJA_PYTHON_DIST_ALLOW_NINJA_DEP=1"
+      cibw-environment-linux: "NINJA_PYTHON_DIST_ALLOW_NINJA_DEP=1 SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}"
       # cibuildwheel's {project} is the workspace root, not the "ninja" checkout.
       cibw-test-command: "pytest {package}/tests"
       # pytest 9 reads 1.11.1.3's stray [tool.pytest.ini_config] table as native config and refuses to start.
