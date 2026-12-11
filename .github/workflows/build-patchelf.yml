@@ -60,7 +60,11 @@ jobs:
       # wheel.py-api = "py3", so one build serves every interpreter.
       cibw-build: "cp312-manylinux_riscv64"
       # Upstream links statically against musl; glibc builds stay dynamic and keep the manylinux tag.
+      # The test suite links non-PIE executables at riscv64's default base 0x10000, which is
+      # also vm.mmap_min_addr; patchelf grows them downwards and the kernel kills them at exec
+      # (gotcha 595). Raise the base so the upstream tests run as upstream intends.
       cibw-environment-linux: >-
+        LDFLAGS="-Wl,-Ttext-segment=0x200000"
         CXXFLAGS="-D_FORTIFY_SOURCE=2 -fstack-protector-strong -Wformat -Werror=format-security -O2"
         SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
       cibw-repair-wheel-command-linux: "auditwheel repair -w {dest_dir} {wheel}"
