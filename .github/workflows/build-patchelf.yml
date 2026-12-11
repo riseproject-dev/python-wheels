@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/mayeut/patchelf-pypi/blob/v0.17.2.2/.github/workflows/build.yml
+name: Build patchelf wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/patchelf.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-patchelf.yml'
+      - 'docs/packages/patchelf.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-patchelf.yml'
+      - 'docs/packages/patchelf.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: patchelf
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build patchelf ${{ matrix.version }} py3-none-manylinux_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "patchelf"
+      version: "${{ matrix.version }}"
+      repository: "mayeut/patchelf-pypi"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "py3-none-manylinux_riscv64"
+      checkout-submodules: "recursive"
+      # wheel.py-api = "py3", so one build serves every interpreter.
+      cibw-build: "cp312-manylinux_riscv64"
+      # Upstream links statically against musl; glibc builds stay dynamic and keep the manylinux tag.
+      cibw-environment-linux: >-
+        CXXFLAGS="-D_FORTIFY_SOURCE=2 -fstack-protector-strong -Wformat -Werror=format-security -O2"
+        SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
+      cibw-repair-wheel-command-linux: "auditwheel repair -w {dest_dir} {wheel}"
+
+  publish:
+    name: Publish patchelf ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: patchelf-${{ matrix.version }}-*-manylinux_riscv64
