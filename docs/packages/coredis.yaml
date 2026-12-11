@@ -3,9 +3,25 @@ source-code: https://github.com/alisaifee/coredis
 license: MIT
 versions:
 - version: 6.9.0
+  tag: coredis-v6.9.0-20261211203740
   files:
   - python: 3.11:manylinux
+    filename: coredis-6.9.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f025428c9e92b8213cd70ae2e85c172acfb90cf547c274ef859e16049a43756a
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: coredis-6.9.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d20ee27452f0660eb2b3e0474e5d8ff6b3802eae64772f0d49e184171139fd48
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: coredis-6.9.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 63d6ad78db504ca8f25b82c427053cf33620f7c6dd0cb4ac196213f460c30140
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: coredis-6.9.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a40ceb7ab29d3ae97274e3d506fb2c79fb66f332d83194f201213af483a4d7cf
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: coredis-6.9.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f47eaaf606d846e02e0191d32a1ecf3d113ffb074bba6dcb90d1dd99915d8e4c
+    requires-python: '>=3.10'
