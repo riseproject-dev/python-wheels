@@ -170,6 +170,22 @@ reconsideration condition.
      `ci_scripts/check_port_pr_scope.sh --branch` and the repository attribution
      checks. Push only `package/<package>` and open or update one draft PR using
      the repository template. Never merge it.
+   - The PR title is exactly `<package>: add riscv64 build workflow`, the
+     maintainer's current convention. It overrides the older `Add version`
+     wording in `skills/python-project-porting/references/pr-and-publishing.md`.
+     Set it when creating the PR. On every iteration that finds an open package
+     PR, check the title and correct a non-conforming one with
+     `gh api -X PATCH repos/riseproject-dev/python-wheels/pulls/<n> -f title=...`.
+   - New PRs start as drafts. When the result becomes `pr-ready` (every target
+     and the publish dry run green, no unaddressed maintainer request, and no
+     dependency hold recorded in the queue), mark the PR ready for review with
+     `gh api -X POST repos/riseproject-dev/python-wheels/pulls/<n>/ccr/ready_for_review`
+     (POST, not PUT) before returning, then re-read the PR and confirm
+     `draft` is false. A later iteration that finds a `pr-ready` PR still in
+     draft does the same. This is the maintainer's explicit instruction for
+     ports run by this workflow and overrides the skill's "never change a PR's
+     draft status" rule; that rule still applies to any PR not opened by this
+     workflow. Never merge the PR.
    - Update `.queue.yml` to `ci-running` with the full PR URL immediately after
      the PR exists.
    - The pull request path trigger performs the first run and registers a new
