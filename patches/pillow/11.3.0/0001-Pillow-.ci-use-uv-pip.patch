@@ -12,6 +12,11 @@ Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
 
 Refresh the patch to apply on 11.3.0.
 
+Install PyQt6 only from a wheel, as upstream .ci/install.sh does from
+12.3.0. PyPI has no riscv64 PyQt6-Qt6 wheel, so the resolver falls back
+to building the PyQt6 6.0.0 sdist, which fails without qmake. The Qt
+tests are skipped when PyQt6 is not installed.
+
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
  .ci/after_success.sh |  2 +-
@@ -71,7 +76,7 @@ index acb84f0..220109c 100755
          sudo apt-get -qq install libegl1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0
          # TODO Update condition when pyqt6 supports free-threading
 -        if ! [[ "$PYTHON_GIL" == "0" ]]; then python3 -m pip install pyqt6 ; fi
-+        if ! [[ "$PYTHON_GIL" == "0" ]]; then uv pip install pyqt6 ; fi
++        if ! [[ "$PYTHON_GIL" == "0" ]]; then uv pip install --only-binary=:all: pyqt6 || true ; fi
      fi
  
      # Pyroma uses non-isolated build and fails with old setuptools

@@ -89,6 +89,15 @@ jobs:
           sed -i 's|https://download.sourceforge.net/libjpeg-turbo/libjpeg-turbo-|https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${JPEGTURBO_VERSION}/libjpeg-turbo-|' wheels/multibuild/library_builders.sh
           grep -n 'libjpeg-turbo/releases/download/${JPEGTURBO_VERSION}/libjpeg-turbo-${JPEGTURBO_VERSION}.tar.gz' wheels/multibuild/library_builders.sh
 
+      # The same pins fetch giflib (built by build_libwebp up to Pillow 11.1.0)
+      # from downloads.sourceforge.net/project/giflib, which now answers 404.
+      # Use the sourceforge.net/projects/giflib/files URL that current
+      # multibuild uses. A no-op where the pin already uses it.
+      - name: Fetch giflib from the SourceForge project files
+        run: |
+          sed -i 's|https://downloads.sourceforge.net/project/giflib$|https://sourceforge.net/projects/giflib/files|' wheels/multibuild/library_builders.sh
+          grep -n 'local url=https://sourceforge.net/projects/giflib/files$' wheels/multibuild/library_builders.sh
+
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
