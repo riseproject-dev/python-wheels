@@ -18,11 +18,13 @@ on:
     paths:
       - '.github/workflows/build-numpy.yml'
       - 'docs/packages/numpy.yaml'
+      - 'patches/numpy/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-numpy.yml'
       - 'docs/packages/numpy.yaml'
+      - 'patches/numpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -70,7 +72,7 @@ jobs:
       # to the numpy source tree. numpy's pyproject.toml uses
       # `{project}/tools/wheels/cibw_before_build.sh`, which only works when
       # CWD == numpy root at cibuildwheel invocation time. python-wheels is
-      # placed under `python-wheels-repo/` to free the workspace root for numpy.
+      # fetched into $RUNNER_TEMP to keep the workspace root free for numpy.
       - name: Checkout numpy v${{ env.NUMPY_VERSION }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -78,6 +80,23 @@ jobs:
           ref: v${{ env.NUMPY_VERSION }}
           submodules: true
           persist-credentials: false
+
+      # numpy 2.3.x-2.4.x list "cpython-freethreading" in
+      # [tool.cibuildwheel] enable, a group cibuildwheel 4.2.0 rejects before
+      # building anything (gotcha 184). Apply the per-version backport.
+      - name: Apply riscv64 patches
+        run: |
+          set -eux
+          pw="$RUNNER_TEMP/python-wheels"
+          rm -rf "$pw"
+          git init -q "$pw"
+          git -C "$pw" remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git -C "$pw" fetch -q --no-tags --depth=1 origin "${{ github.sha }}"
+          git -C "$pw" checkout -q --detach FETCH_HEAD
+          patches="$pw/patches/numpy/${NUMPY_VERSION}"
+          if [ -d "$patches" ]; then
+            git apply -v "$patches"/*.patch
+          fi
 
       - name: Restore compilation cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
