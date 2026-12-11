@@ -28,9 +28,10 @@ const MAX_AGENTS_AT_ONCE = 4
 // iteration agent that would only find the same run still active.
 const WAIT_POLL_MINUTES = 5
 const WAIT_MAX_HOURS = 24
-// The runner-load gate and the run watchers only read status, so they run on a
-// cheaper model. Package agents, which diagnose failures and develop patches,
-// keep the session model.
+// Package agents diagnose failures and develop patches, so they run on sonnet.
+// The runner-load gate and the run watchers only read status, so they run on
+// haiku.
+const PACKAGE_MODEL = 'sonnet'
 const HELPER_MODEL = 'haiku'
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
@@ -132,6 +133,7 @@ for (let round = 1; active.length; round++) {
         label: `backfill:${pkg}:${round}`,
         phase: 'Backfill',
         schema,
+        model: PACKAGE_MODEL,
       })
     })
     for (let index = 0; index < group.length; index++) {
