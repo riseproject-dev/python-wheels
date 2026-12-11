@@ -252,7 +252,11 @@ jobs:
           # interpreter's flags. CFLAGS would replace them and drop -O3 and
           # -DNDEBUG, leaving upb's debug-only reference to
           # _upb_UnreachableFailure undefined in _message.abi3.so.
-          export CIBW_ENVIRONMENT="CPPFLAGS=\"-DPy_LIMITED_API=${limited_api}\" SETUPTOOLS_EXT_SUFFIX=.abi3.so"
+          # -fvisibility=hidden keeps upb's own PyUpb_* functions out of the
+          # dynamic symbol table: abi3audit reads any exported Py* name as a
+          # non-stable-ABI symbol. 7.36.0 and later set it in setup.py; 7.35.1
+          # does not, and Bazel-built upstream wheels are hidden as well.
+          export CIBW_ENVIRONMENT="CPPFLAGS=\"-DPy_LIMITED_API=${limited_api} -fvisibility=hidden\" SETUPTOOLS_EXT_SUFFIX=.abi3.so"
           export CIBW_CONFIG_SETTINGS="--build-option=--py-limited-api=cp${floor_major}${floor_minor}"
           export CIBW_BUILD="${CIBW_BUILD} cp314-${PLATFORM}_riscv64"
         fi
