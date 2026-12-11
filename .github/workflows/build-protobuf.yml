@@ -248,7 +248,11 @@ jobs:
           floor_major="${ABI3_FLOOR%%.*}"
           floor_minor="${ABI3_FLOOR#*.}"
           limited_api="$(printf '0x%02X%02X0000' "${floor_major}" "${floor_minor}")"
-          export CIBW_ENVIRONMENT="CFLAGS=\"-DPy_LIMITED_API=${limited_api}\" SETUPTOOLS_EXT_SUFFIX=.abi3.so"
+          # Pass the define in CPPFLAGS, which setuptools appends to the
+          # interpreter's flags. CFLAGS would replace them and drop -O3 and
+          # -DNDEBUG, leaving upb's debug-only reference to
+          # _upb_UnreachableFailure undefined in _message.abi3.so.
+          export CIBW_ENVIRONMENT="CPPFLAGS=\"-DPy_LIMITED_API=${limited_api}\" SETUPTOOLS_EXT_SUFFIX=.abi3.so"
           export CIBW_CONFIG_SETTINGS="--build-option=--py-limited-api=cp${floor_major}${floor_minor}"
           export CIBW_BUILD="${CIBW_BUILD} cp314-${PLATFORM}_riscv64"
         fi
