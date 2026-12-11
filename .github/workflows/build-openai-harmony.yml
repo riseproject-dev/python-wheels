@@ -1,0 +1,118 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/openai/harmony/blob/v0.0.8/.github/workflows/CI.yml
+name: Build openai-harmony wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/openai-harmony.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-openai-harmony.yml'
+      - 'docs/packages/openai-harmony.yaml'
+      - 'patches/openai-harmony/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-openai-harmony.yml'
+      - 'docs/packages/openai-harmony.yaml'
+      - 'patches/openai-harmony/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: ./.github/workflows/_setup.yml
+    with:
+      package: openai-harmony
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build openai-harmony ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include:
+          # pyo3's abi3 feature is on unconditionally (Cargo.toml), so one
+          # abi3 wheel serves every interpreter in our matrix. Upstream
+          # selects abi3-py38; patches/openai-harmony moves it to abi3-py311
+          # so the wheel genuinely targets the CPython 3.11 limited API.
+          - tag: cp311-abi3
+            # Built on cp311 -- the oldest interpreter in our matrix -- and
+            # re-tested on the newer ones via find_compatible_wheel.
+            build: >-
+              cp311-manylinux_riscv64 cp312-manylinux_riscv64
+              cp313-manylinux_riscv64 cp314-manylinux_riscv64
+
+    uses: ./.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "openai-harmony"
+      version: "${{ matrix.version }}"
+      repository: "openai/harmony"
+      ref: "v${{ matrix.version }}"
+      patches: true
+      patches-required: false
+      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
+      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+      cibw-build: "${{ matrix.build }}"
+      # Assert the emitted tag: the single wheel must be cp311-abi3 before
+      # anything is published.
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-cp311-abi3-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
+      # openai-harmony ships no [tool.cibuildwheel], so the Rust toolchain
+      # its maturin backend needs is installed in-container.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # pydantic, a runtime dependency, needs pydantic-core, which public
+      # PyPI lacks a riscv64 wheel for on some interpreters.
+      cibw-test-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-requires: "pytest"
+      cibw-test-sources: "tests test-data pyproject.toml"
+      cibw-test-command: >
+        python -c "import openai_harmony.openai_harmony as m; assert m.__file__.endswith('.so'), m.__file__" &&
+        python -m pytest -v tests
+
+  publish:
+    name: Publish openai-harmony ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: openai-harmony-${{ matrix.version }}-*-manylinux_riscv64
