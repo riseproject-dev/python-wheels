@@ -68,8 +68,10 @@ jobs:
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       # numpy, pandas and pytest-examples are x86_64-only in upstream's
       # `testing` group, and the tests skip when they are absent.
+      # pytest-speed 0.3.5 registers conflicting --bench options that
+      # pytest 9 rejects at plugin load; upstream locks pytest 8.4.1.
       cibw-test-requires: >-
-        dirty-equals hypothesis inline-snapshot pytest pytest-mock
+        dirty-equals hypothesis inline-snapshot pytest<9 pytest-mock
         pytest-pretty pytest-run-parallel pytest-speed pytest-timeout
         python-dateutil tzdata typing-inspection>=0.4.1
       cibw-test-environment: "${{ endsWith(matrix.python, 't') && 'PYTEST_ADDOPTS=\"--parallel-threads=2 --inline-snapshot=disable\"' || '' }}"
