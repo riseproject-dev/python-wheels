@@ -3,29 +3,32 @@ source-code: https://github.com/protocolbuffers/protobuf
 license: BSD-3-Clause
 versions:
 - version: 7.35.1
-  tag: protobuf-v7.35.1-20260902125649
   comment: 'Unlike upstream, we build the riscv64 bdist from an sdist using cibuildwheel,
 
     allowing us to circumvent a large Bazel build.
 
     '
+  tag: protobuf-v7.35.1-20261211111926
   files:
-  - python: 3.10-abi3:manylinux
+  - python: 3.11-abi3:manylinux
+    filename: protobuf-7.35.1-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 404bbca0fbecbec6d541ec593482119a32d0492baa2af1686d4aeb51557c5fd7
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: protobuf-7.35.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a92c858ff177514f8cf75610ffcf0e1cbc2490e3d66979f2b20e9fea2f8237e2
+    sha256: 5374e96db708666692484221ae5b35029714698cc7d10b66b130451c8c016ef3
     requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: protobuf-7.35.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: bc19e18ef286a162c09e4d41aec27fc0e49f146271afb23a1f2aae87c66c9337
+    sha256: 370a56faa5801f38be4bfacce66f9b51e7930071e9fe419a5604972650f1b41a
     requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: protobuf-7.35.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 41bbfde2be5d2fcd5cde9857f430b8033f9a8e5b3d24893386604d52c36ac5a7
+    sha256: 06ae81a9999b8491022740fec25b72ec48cba277ec3fa531502ad903cb1c7407
     requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: protobuf-7.35.1-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: dac59dbd4fddc4c4799ecf64fb4a3ccc46554bca3b9370bf0fbe7edb3efe8d03
+    sha256: 3c3dcb1c7815804587e9b8c58538db168c5a79fb4636e960a6e2daa943790fd3
     requires-python: '>=3.10'
 - version: 7.36.0
   tag: protobuf-v7.36.0-20260919000351
