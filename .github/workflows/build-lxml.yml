@@ -71,8 +71,10 @@ jobs:
         print("CIBW_ENVIRONMENT_LINUX=" + " ".join(f"{key}={shlex.quote(value)}" for key, value in environment.items()))
         PY
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      # Upstream's ci.yml test dependencies (tools/ci-run.sh).
-      cibw-test-requires: beautifulsoup4 cssselect html5lib rnc2rng lxml_html_clean
+      # Upstream's ci.yml test dependencies (tools/ci-run.sh). Upstream installs lxml_html_clean with --no-deps;
+      # 0.4.5+ requires lxml>=6.1.1, so pip would replace the wheel under test with a newer lxml. Cap it at the
+      # last release that supports this lxml and pin lxml so any other upgrade fails instead of hiding.
+      cibw-test-requires: lxml==${{ matrix.version }} beautifulsoup4 cssselect html5lib rnc2rng lxml_html_clean<0.4.5
       # The wheel omits lxml/tests, so rebuild upstream's in-place src/ layout from the wheel and run `make test`.
       cibw-test-command: >-
         python -c "import importlib.metadata as m; f = {p.name for p in m.files('lxml') if '.dist-info/' in str(p)}; assert {'LICENSE.libiconv', 'LICENSE.libxml2', 'LICENSE.libxslt', 'LICENSE.zlib'} <= f, f"
