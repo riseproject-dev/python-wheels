@@ -128,7 +128,8 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
-      cibw-test-sources: tests setup.cfg
+      # test_static_file_directory_traversal_attack serves ../README.rst from tests/.
+      cibw-test-sources: tests setup.cfg README.rst
       cibw-test-extras: speedups
       # Upstream's requirements/test.in, without the mypy lint and the Docker-only
       # python-on-whales (the autobahn suite skips itself without it). No musllinux
@@ -150,9 +151,14 @@ jobs:
       # The container's IPv6 loopback binds but cannot carry traffic (gotcha 243).
       # test_import_time (upstream marks it `internal`) asserts a 295 ms import budget
       # sized for x86 CI machines.
+      # Current CPython patch releases refuse control characters in cookie values, so
+      # 3.12.14's parser raises CookieError on the \011 and \012 octal cases of
+      # test_parse_set_cookie_headers_uses_unquote_with_octal; later aiohttp drops those
+      # cookies and replaced the cases with rejection tests. Not riscv64-specific.
       cibw-test-command: >-
         cd aiohttp && pytest
-        -k "not test_uvloop_secure_https_proxy and not test_no_warnings and not without_read_permission"
+        -k "not test_uvloop_secure_https_proxy and not test_no_warnings and not without_read_permission
+        and not (test_parse_set_cookie_headers_uses_unquote_with_octal and (newline or separated))"
         --deselect "tests/test_test_utils.py::test_test_server_hostnames[::1-::1]"
         && PYTHONDEVMODE=1 pytest -m dev_mode --numprocesses=0 -k "not test_import_time"
       timeout-minutes: 120
