@@ -18222,3 +18222,10 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
   status: queued
   pr: null
   notes: 'Iteration 1 (2026-12-11): claimed and triaged. Live PyPI latest 5.0.15 (MIT, jawah/h2 fork of python-hyper/h2 with a Rust PyO3 hazmat extension jh2._hazmat built with maturin). Genuine gap: PyPI ships cp311-abi3 (and cp37-abi3, cp313t, cp314t, pypy) wheels for x86_64, aarch64, armv7l, ppc64le, s390x, i686, macOS, Windows; no riscv64; pypi.riseproject.dev/simple/jh2/ -> 404; no existing PR or branch. No runtime dependencies. Build dep maturin>=1.2,<1.14 (Rust pyo3 0.28.2, httlib-hpack, all vendored via crates.io). No blockers found. Next: implement build-jh2.yml and docs/packages/jh2.yaml mirroring upstream build wheels workflow, with abi3-py311 feature (Cargo feature exists), validate locally, open draft PR.'
+- pkg: pyomo
+  version: 6.11.0
+  home: https://www.pyomo.org
+  repo: https://github.com/Pyomo/pyomo
+  status: queued
+  pr: null
+  notes: 'Iteration 1 (2026-12-11): claim and triage. Live PyPI 6.11.0 (BSD-3-Clause, requires-python >=3.10, no runtime dependencies, install_requires empty). Genuine gap: PyPI ships compiled CPython wheels (cp310-cp315 plus cp314t/cp315t) for manylinux x86_64 and aarch64, macOS and Windows, each containing the pybind11 C++ extension pyomo/contrib/appsi/cmodel/appsi_cmodel; riscv64 only gets the pure py3-none-any wheel without the APPSI cmodel; pypi.riseproject.dev/simple/pyomo/ -> 404; no existing PR, branch or workflow. Upstream recipe: Pyomo/pyomo 6.11.0 .github/workflows/release_wheel_creation.yml uses cibuildwheel with CIBW_ENVIRONMENT PYOMO_SETUP_ARGS=--without-cython --with-distributable-extensions (cp311+); build requires setuptools>=77, wheel, pybind11 (cython only for cp310). No blockers found. Next: implement build-pyomo.yml and docs/packages/pyomo.yaml, validate locally, open draft PR.'
