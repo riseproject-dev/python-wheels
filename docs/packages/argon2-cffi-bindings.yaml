@@ -4,13 +4,19 @@ source-code: https://github.com/hynek/argon2-cffi-bindings
 license: MIT/CC0(libargon2)
 versions:
 - version: 21.2.0
-  tag: argon2-cffi-bindings-v21.2.0-20260902125649
+  tag: argon2-cffi-bindings-v21.2.0-20261211061400
   files:
-  - python: 3.6-abi3:manylinux
-  - python: 3.6-abi3:musllinux
-  - python: 3.10-abi3:manylinux
-    filename: argon2_cffi_bindings-21.2.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 30dcfa8a93862062e9186d6c1064ed2f16525c3cb42e2cc8054ab167e3012c2f
+  - python: 3.11-abi3:manylinux
+    filename: argon2_cffi_bindings-21.2.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4a8c017e3fcfbf869662456162bb918602ebc8fefb18256d4eafade508a50d73
+    requires-python: '>=3.6'
+  - python: 3.11-abi3:musllinux
+    filename: argon2_cffi_bindings-21.2.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: e1fbfc57404e345c3ed9dd6481e03f06f83bdd7210a9cb7b5641b66962637f54
+    requires-python: '>=3.6'
+  - python: 3.11-abi3:manylinux
+    filename: argon2_cffi_bindings-21.2.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4a8c017e3fcfbf869662456162bb918602ebc8fefb18256d4eafade508a50d73
     requires-python: '>=3.6'
 - version: 25.1.0
   tag: argon2-cffi-bindings-v25.1.0-20261211061338
