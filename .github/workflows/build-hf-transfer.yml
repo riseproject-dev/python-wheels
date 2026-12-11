@@ -71,14 +71,21 @@ jobs:
       cibw-before-all-linux: >-
         if command -v dnf > /dev/null; then dnf -y install perl libatomic; else apk add --no-cache perl make linux-headers; fi &&
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
+      # musl's <sys/syscall.h> in musllinux_1_2 lacks __NR_riscv_hwprobe while linux-headers ships
+      # <asm/hwprobe.h>, so OpenSSL 3.4's crypto/riscvcap.c fails to compile; supply the generic
+      # riscv syscall number (244 + 14) to the musl target's C compiles only (cc-rs reads CFLAGS_<target>).
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        CFLAGS_riscv64gc_unknown_linux_musl="-D__NR_riscv_hwprobe=258"
       cibw-test-requires: huggingface_hub==0.27.1 pytest>=8.1.1,<8.2.2 pytest-env
+      # _build-cibuildwheel prefixes test-sources with the checkout dir, so the clone lands in
+      # test_cwd/hf-transfer/huggingface_hub (gotchas 36/104).
       cibw-test-sources: huggingface_hub
       cibw-test-environment: HF_HUB_ENABLE_HF_TRANSFER=1
       # Upstream's second command (test_hf_api.py -k test_upload_lfs_file_multipart) is dropped: the module imports gradio, whose dependency tree has no riscv64 wheels.
       cibw-test-command: >-
         python -c "import hf_transfer.hf_transfer as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
-        cd huggingface_hub && python -m pytest tests/test_file_download.py
+        cd hf-transfer/huggingface_hub && python -m pytest tests/test_file_download.py
 
   publish:
     name: Publish hf-transfer ${{ matrix.version }}
