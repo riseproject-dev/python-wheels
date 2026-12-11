@@ -29,10 +29,13 @@ const MAX_AGENTS_AT_ONCE = 4
 const WAIT_POLL_MINUTES = 5
 const WAIT_MAX_HOURS = 24
 // Package agents diagnose failures and develop patches, so they run on sonnet.
-// The runner-load gate and the run watchers only read status, so they run on
-// haiku.
+// The runner-load gate must keep to its rules and wait for capacity inside one
+// turn; on haiku it sometimes ended its turn without a result or returned
+// while the limits were reached, so it runs on sonnet. The run watchers only
+// poll run status, so they run on haiku.
 const PACKAGE_MODEL = 'sonnet'
-const HELPER_MODEL = 'haiku'
+const GATE_MODEL = 'sonnet'
+const WAIT_MODEL = 'haiku'
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
 const terminal = []
@@ -121,7 +124,7 @@ for (let round = 1; active.length; round++) {
       label: `runner-load:${round}`,
       phase: 'Backfill',
       schema: loadSchema,
-      model: HELPER_MODEL,
+      model: GATE_MODEL,
     })
     if (!load) throw new Error('runner load gate returned no result')
     const concurrency = Math.max(1, Math.min(MAX_AGENTS_AT_ONCE, Math.floor(load.concurrency)))
@@ -159,7 +162,7 @@ for (let round = 1; active.length; round++) {
         label: `wait:${pkg}:${round}`,
         phase: 'Backfill',
         schema: waitSchema,
-        model: HELPER_MODEL,
+        model: WAIT_MODEL,
       })
     }))
   }
