@@ -23,16 +23,24 @@ for (const pkg of allPackages) {
 
 const MAX_PACKAGES = 8
 const MAX_AGENTS_AT_ONCE = 4
-// A package that returns retry while one of its runs is still active waits
-// for that run here, under a cheap watcher, instead of starting a new
-// iteration agent that would only find the same run still active.
-const WAIT_POLL_MINUTES = 5
+// A package that returns retry while one of its runs is still active waits for
+// that run here, in code, instead of starting a new iteration agent that would
+// only find the same run still active. The script has no network access, so
+// each poll is a short agent that runs a checked-in script and returns its
+// output; every decision (thresholds, concurrency, when to stop waiting) is
+// made below.
+const WAIT_POLL_MINUTES = 10
 const WAIT_MAX_HOURS = 24
+const GATE_POLL_MINUTES = 5
+const MAX_RUNNING = 40
+const MAX_ACTIVE = 50
 // Package agents diagnose failures and develop patches, so they run on sonnet.
-// The runner-load gate and the run watchers only read status, so they run on
+// The poll agents only run one script and return its output, so they run on
 // haiku.
 const PACKAGE_MODEL = 'sonnet'
 const HELPER_MODEL = 'haiku'
+const HELPERS = `${ARGS.root}/.claude/workflows/backfill-pending-versions`
+const COORDINATION = `${ARGS.root}/.git/pw-locks/backfill-${ARGS.runId}`
 const selected = allPackages.slice(0, MAX_PACKAGES)
 const notStarted = allPackages.slice(MAX_PACKAGES)
 const terminal = []
@@ -41,27 +49,51 @@ let calls = 0
 
 const loadSchema = {
   type: 'object',
-  required: ['running', 'pending', 'reserved', 'effectiveActive', 'concurrency'],
+  required: ['running', 'pending', 'reserved', 'error'],
   properties: {
     running: { type: 'number' },
     pending: { type: 'number' },
     reserved: { type: 'number' },
-    effectiveActive: { type: 'number' },
-    concurrency: { type: 'number', minimum: 1, maximum: MAX_AGENTS_AT_ONCE },
+    error: { type: 'string' },
   },
 }
 
 function loadPrompt() {
-  return `Act only as the riscv64 load gate for backfill ${ARGS.runId}. Do not modify source code and do not spawn subagents.
+  return `Run exactly this command and return its output: python3 -I ${HELPERS}/runner-load.py ${COORDINATION}
 
-Poll https://riseriscvrunnerappqdvknz9s-scheduler.functions.fnc.fr-par.scw.cloud/usage.json and count running and pending jobs whose entity_name is exactly riseproject-dev. Under ${ARGS.root}/.git/pw-locks/backfill-${ARGS.runId}/dispatch.lock, read reservations.json if present. Remove reservations whose GitHub run completed or whose run ID is now present in a usage.json job html_url, because visible jobs are already counted by the scheduler. Sum only dispatched jobs not yet visible as reserved.
+It prints one JSON object with running, pending and reserved. Return those three numbers and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
+}
 
-Compute effectiveActive = running + pending + reserved. Never return while running >= 40 or effectiveActive >= 50. If either limit is reached, or the endpoint is unavailable or malformed, wait 60 seconds and retry. Once capacity exists, choose native package-agent concurrency conservatively:
-- 4 when 30 or more active-job slots remain;
-- 3 when 20-29 remain;
-- 2 when 10-19 remain;
-- 1 when 1-9 remain.
-Cap it at ${MAX_AGENTS_AT_ONCE}. Persist the pruned reservations atomically while holding the lock, then return the counts. Return no prose.`
+function concurrencyFor(slots) {
+  const wanted = slots >= 30 ? 4 : slots >= 20 ? 3 : slots >= 10 ? 2 : 1
+  return Math.min(wanted, MAX_AGENTS_AT_ONCE)
+}
+
+const sleep = minutes => new Promise(resolve => setTimeout(resolve, minutes * 60 * 1000))
+
+// Returns once the riseproject-dev queue has room: running below MAX_RUNNING and
+// running + pending + reserved below MAX_ACTIVE. Never returns while the
+// scheduler cannot be read.
+async function waitForCapacity(round) {
+  for (;;) {
+    calls += 1
+    const load = await agent(loadPrompt(), {
+      label: `runner-load:${round}`,
+      phase: 'Backfill',
+      schema: loadSchema,
+      model: HELPER_MODEL,
+    })
+    if (load && !load.error) {
+      const effectiveActive = load.running + load.pending + load.reserved
+      if (load.running < MAX_RUNNING && effectiveActive < MAX_ACTIVE) {
+        return { ...load, effectiveActive, concurrency: concurrencyFor(MAX_ACTIVE - effectiveActive) }
+      }
+      log(`Runner gate closed: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved; checking again in ${GATE_POLL_MINUTES} min`)
+    } else {
+      log(`Runner gate could not read the scheduler (${load ? load.error : 'no result'}); checking again in ${GATE_POLL_MINUTES} min`)
+    }
+    await sleep(GATE_POLL_MINUTES)
+  }
 }
 
 const schema = {
@@ -81,23 +113,51 @@ const schema = {
 
 const waitSchema = {
   type: 'object',
-  required: ['finished', 'stillActive'],
+  required: ['runs'],
   properties: {
-    finished: { type: 'array', items: { type: 'string' } },
-    stillActive: { type: 'array', items: { type: 'string' } },
+    runs: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['id', 'status'],
+        properties: { id: { type: 'string' }, status: { type: 'string' } },
+      },
+    },
   },
 }
 
-function waitPrompt(pkg, runIds) {
-  return `Act only as a run watcher for backfill ${ARGS.runId}, package ${pkg}. Do not modify source code, dispatch, rerun, cancel, or spawn subagents.
+function waitPrompt(runIds) {
+  return `Run exactly this command and return its output: ${HELPERS}/run-status.sh ${runIds.join(' ')}
 
-Poll these GitHub Actions run IDs in riseproject-dev/python-wheels with \`gh api repos/riseproject-dev/python-wheels/actions/runs/<id> -q .status\`: ${runIds.join(', ')}. Check every ${WAIT_POLL_MINUTES} minutes with one background or monitored polling loop; foreground sleep may be blocked. Stop polling once every run has status completed, or after ${WAIT_MAX_HOURS} hours, whichever comes first. Return the run IDs that completed in finished and the others in stillActive. Return no prose.`
+It prints one JSON array of {id, status}. Return it as runs. Do nothing else and return no prose.`
+}
+
+// Polls the given runs until every one has completed or WAIT_MAX_HOURS have
+// passed. Returns the run IDs that are still active; a run whose status
+// cannot be read counts as active.
+async function waitForRuns(pkg, round, runIds) {
+  let remaining = [...runIds]
+  const maxPolls = Math.ceil((WAIT_MAX_HOURS * 60) / WAIT_POLL_MINUTES)
+  for (let poll = 1; poll <= maxPolls && remaining.length; poll++) {
+    calls += 1
+    const result = await agent(waitPrompt(remaining), {
+      label: `wait:${pkg}:${round}`,
+      phase: 'Backfill',
+      schema: waitSchema,
+      model: HELPER_MODEL,
+    })
+    if (result) {
+      const done = new Set(result.runs.filter(run => run.status === 'completed').map(run => run.id))
+      remaining = remaining.filter(id => !done.has(id))
+    }
+    if (remaining.length && poll < maxPolls) await sleep(WAIT_POLL_MINUTES)
+  }
+  return remaining
 }
 
 function prompt(pkg, iteration) {
   const worktree = `${ARGS.root}/.claude/worktrees/backfill/${ARGS.runId}/${pkg}/${iteration}`
   const scratch = `${ARGS.root}/.git/pw-scratch/backfill/${ARGS.runId}/${pkg}/${iteration}`
-  const coordination = `${ARGS.root}/.git/pw-locks/backfill-${ARGS.runId}`
   return `Read ${ARGS.root}/.claude/workflows/backfill-pending-versions/worker-prompt.md and follow it exactly as your task. Substitute these literal values everywhere in that template:
 __PACKAGE__=${pkg}
 __RUN_ID__=${ARGS.runId}
@@ -105,7 +165,7 @@ __ITERATION__=${iteration}
 __ROOT__=${ARGS.root}
 __WORKTREE__=${worktree}
 __SCRATCH__=${scratch}
-__COORDINATION__=${coordination}
+__COORDINATION__=${COORDINATION}
 
 You are a fresh native Claude subagent for only this iteration. Do not spawn subagents. Disk cleanup and cleanupComplete=true are mandatory even on failure.`
 }
@@ -116,15 +176,8 @@ for (let round = 1; active.length; round++) {
   const activeRuns = {}
   let waiting = [...active]
   while (waiting.length) {
-    calls += 1
-    const load = await agent(loadPrompt(), {
-      label: `runner-load:${round}`,
-      phase: 'Backfill',
-      schema: loadSchema,
-      model: HELPER_MODEL,
-    })
-    if (!load) throw new Error('runner load gate returned no result')
-    const concurrency = Math.max(1, Math.min(MAX_AGENTS_AT_ONCE, Math.floor(load.concurrency)))
+    const load = await waitForCapacity(round)
+    const concurrency = load.concurrency
     log(`Runner load: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved; launching ${concurrency} package agent(s)`)
     const group = waiting.splice(0, concurrency)
     const results = await pipeline(group, pkg => {
@@ -153,15 +206,7 @@ for (let round = 1; active.length; round++) {
   const watched = active.filter(pkg => activeRuns[pkg])
   if (watched.length) {
     log(`Waiting for active runs of ${watched.join(', ')} before the next iteration`)
-    await parallel(watched.map(pkg => () => {
-      calls += 1
-      return agent(waitPrompt(pkg, activeRuns[pkg]), {
-        label: `wait:${pkg}:${round}`,
-        phase: 'Backfill',
-        schema: waitSchema,
-        model: HELPER_MODEL,
-      })
-    }))
+    await parallel(watched.map(pkg => () => waitForRuns(pkg, round, activeRuns[pkg])))
   }
 }
 
