@@ -31,24 +31,27 @@ versions:
     sha256: 3c3dcb1c7815804587e9b8c58538db168c5a79fb4636e960a6e2daa943790fd3
     requires-python: '>=3.10'
 - version: 7.36.0
-  tag: protobuf-v7.36.0-20260919000351
+  tag: protobuf-v7.36.0-20261211111948
   files:
-  - python: 3.10-abi3:manylinux
+  - python: 3.11-abi3:manylinux
+    filename: protobuf-7.36.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 51a7f5d31fe65b80c0ed78638bec1de068e53c5df1a67905bb91dfb8337ea13e
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: protobuf-7.36.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 34c8054e6b0aebeebf3661f0acff41bbfdf63d81566ffd9e455607d0eebdca77
+    sha256: ffc060596fcf9fec738aee324d06ef2635678839872ecefd5ed14f545b119c90
     requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: protobuf-7.36.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e05fd3bd1228728f5a9adedb8ada11d1b43b145902828703c1cd4d8203ed524e
+    sha256: 53bd8106a5b25ea5453009beef4469b767c20278477a151a8e23f9c41175beef
     requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: protobuf-7.36.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e6d27f8ec8abb50967f7d28aa6ae43178bae43c10b1ab0f87b9aef322f13d3a6
+    sha256: 75d038ae72594460d01fb6575ca5fbb7cd0716c1ea8c134e85d2796899337b60
     requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: protobuf-7.36.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 7c003b9bf83e556fc64b995285e88b742c8ecf1faa662edb8574bb4b2f6b768d
+    sha256: 5850e3ca98538a31123e6f643ed0cec51e716dd103f09ab077d934b245c66191
     requires-python: '>=3.10'
 - version: 7.36.1
   tag: protobuf-v7.36.1-20260919000435
