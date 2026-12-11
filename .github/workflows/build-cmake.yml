@@ -64,6 +64,12 @@ jobs:
       # Repeats pyproject.toml's own `environment` tables: CIBW_ENVIRONMENT replaces
       # rather than merges with them (gotcha 107).
       cibw-environment-linux: "CMAKE_PYTHON_DIST_FORCE_NINJA_DEP=1 PKG_CONFIG_PATH=/usr/local/ssl/lib/pkgconfig"
+      # cibuildwheel runs from the workspace root with package-dir "cmake", so the
+      # container's /project is the workspace and upstream's cwd-relative
+      # before-all and {project}-based test paths miss the checkout. Repeat them
+      # against {package}; CIBW_* variables take precedence over pyproject overrides.
+      cibw-before-all-linux: "{package}/scripts/manylinux-build-and-install-openssl.sh"
+      cibw-test-command: "pytest {package}/tests"
       timeout-minutes: 1440
 
   publish:
