@@ -65,8 +65,9 @@ jobs:
       # The registry's numpy wheels are glibc-only, so musllinux builds numpy from the PyPI sdist.
       cibw-test-environment: ${{ matrix.platform == 'manylinux' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}
       cibw-test-requires: pytest numpy
+      # The staged tests keep their checkout-relative position, so they land in blake3/tests.
       cibw-test-sources: tests
-      cibw-test-command: python -u -m pytest --verbose tests
+      cibw-test-command: python -u -m pytest --verbose blake3/tests
 
   publish:
     name: Publish blake3 ${{ matrix.version }}
