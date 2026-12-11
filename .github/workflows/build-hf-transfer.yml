@@ -83,9 +83,17 @@ jobs:
       cibw-test-sources: huggingface_hub
       cibw-test-environment: HF_HUB_ENABLE_HF_TRANSFER=1
       # Upstream's second command (test_hf_api.py -k test_upload_lfs_file_multipart) is dropped: the module imports gradio, whose dependency tree has no riscv64 wheels.
+      # The four deselected tests assert the live Hub's redirect chain as of huggingface_hub 0.27.1
+      # (no redirect for small files, a cdn-lfs location, exactly HEAD+HEAD+GET). The Hub now routes
+      # /resolve/ through /api/resolve-cache/ and serves LFS from a xet CDN, so they fail on any
+      # architecture; even huggingface_hub 0.36.2 still expects the previous xethub.hf.co host.
       cibw-test-command: >-
         python -c "import hf_transfer.hf_transfer as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
         cd hf-transfer/huggingface_hub && python -m pytest tests/test_file_download.py
+        --deselect tests/test_file_download.py::CachedDownloadTests::test_get_hf_file_metadata_basic
+        --deselect tests/test_file_download.py::CachedDownloadTests::test_get_hf_file_metadata_from_a_lfs_file
+        --deselect tests/test_file_download.py::CachedDownloadTests::test_get_hf_file_metadata_from_a_renamed_repo
+        --deselect tests/test_file_download.py::CachedDownloadTests::test_hf_hub_download_with_user_agent
 
   publish:
     name: Publish hf-transfer ${{ matrix.version }}
