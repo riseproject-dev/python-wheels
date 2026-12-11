@@ -68,6 +68,9 @@ jobs:
         CXXFLAGS="-D_FORTIFY_SOURCE=2 -fstack-protector-strong -Wformat -Werror=format-security -O2"
         SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
       cibw-repair-wheel-command-linux: "auditwheel repair -w {dest_dir} {wheel}"
+      # Upstream's [tool.cibuildwheel] test-command uses {project}/tests, which the reusable workflow
+      # only rewrites for the workflow's inputs; passing it here points it at the package checkout.
+      cibw-test-command: "pip check && pytest {project}/tests"
 
   publish:
     name: Publish patchelf ${{ matrix.version }}
