@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 180
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
 
@@ -126,7 +126,7 @@ jobs:
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 90
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
 

@@ -87,7 +87,7 @@ jobs:
     needs: [setup, build_admin_ui]
     if: needs.setup.outputs.versions != '[]'
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       # The versions are built side by side, and with all of them compiling at once
       # jobs stall for hours or have rustc killed (SIGABRT) while the same version
       # builds in about 90 minutes alone; a few at a time stays well inside the limit.

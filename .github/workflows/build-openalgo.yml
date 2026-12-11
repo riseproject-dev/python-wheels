@@ -78,7 +78,7 @@ jobs:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     uses: $/.github/workflows/_build-maturin.yml

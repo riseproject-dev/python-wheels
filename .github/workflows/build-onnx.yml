@@ -53,7 +53,7 @@ jobs:
     name: Build onnx ${{ matrix.version }} ${{ matrix.build }}
     runs-on: ubuntu-24.04-riscv
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # cp312 wheel is abi3, so only cp314t needs a separate build

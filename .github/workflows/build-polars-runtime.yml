@@ -114,7 +114,7 @@ jobs:
     if: needs.plan.outputs.versions != '[]'
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.plan.outputs.versions) }}
 

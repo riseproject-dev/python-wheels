@@ -53,7 +53,7 @@ jobs:
     # No env context in jobs.<id>.name: the floor is spelled out (see ABI3_FLOOR).
     name: Build tcod ${{ matrix.version }} cp310-abi3-manylinux_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
@@ -93,7 +93,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build tcod ${{ matrix.version }} cp314t-manylinux_riscv64
     strategy:
-      fail-fast: false
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
