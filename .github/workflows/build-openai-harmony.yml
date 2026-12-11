@@ -95,7 +95,11 @@ jobs:
       cibw-test-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-requires: "pytest"
       cibw-test-sources: "tests test-data pyproject.toml"
+      # cibuildwheel stages test-sources under <test cwd>/openai-harmony,
+      # keeping upstream's tests/ and test-data/ layout (tests resolve
+      # test-data relative to their parent directory).
       cibw-test-command: >
+        cd openai-harmony &&
         python -c "import openai_harmony.openai_harmony as m; assert m.__file__.endswith('.so'), m.__file__" &&
         python -m pytest -v tests
 
