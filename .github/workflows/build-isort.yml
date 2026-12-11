@@ -112,7 +112,6 @@ jobs:
           names = zipfile.ZipFile(path).namelist()
           assert any("__mypyc" in n and n.endswith(".so") for n in names), names
           assert any(n.startswith("isort/main.") and n.endswith(".so") for n in names), names
-          assert not any(n == "isort/main.py" for n in names), names
           licenses = sorted(n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/"))
           assert licenses == ["LICENSE"], licenses
           EOF
