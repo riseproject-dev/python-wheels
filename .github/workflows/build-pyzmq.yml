@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the `wheel` job of https://github.com/zeromq/pyzmq/blob/v27.1.0/.github/workflows/wheels.yml
+name: Build pyzmq wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyzmq.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyzmq.yml'
+      - 'docs/packages/pyzmq.yaml'
+      - 'patches/pyzmq/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyzmq.yml'
+      - 'docs/packages/pyzmq.yaml'
+      - 'patches/pyzmq/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyzmq
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pyzmq ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pyzmq
+      version: ${{ matrix.version }}
+      repository: zeromq/pyzmq
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      # cibuildwheel 4.2.0 rejects upstream's removed `cpython-freethreading` enable group (gotcha 184).
+      patches: true
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # cibuildwheel 4.x copies the whole checkout to /project and runs before-all there, not in the package directory,
+      # so upstream's `bash tools/install_libzmq.sh` cannot find the script: run it from {package}.
+      cibw-before-all-linux: cd {package} && bash tools/install_libzmq.sh
+      # Upstream's pyproject test-sources is resolved against the checkout root, not the package directory,
+      # so restate it here (the reusable workflow prefixes it with the package directory,
+      # and cibuildwheel keeps that prefix under the test directory).
+      cibw-test-sources: tools/test_wheel.py
+      cibw-test-command: python -m pytest -vsx pyzmq/tools/test_wheel.py
+      # The reusable workflow's CIBW_ENVIRONMENT masks upstream's pyproject environment tables, so restate them.
+      cibw-environment-linux: >-
+        ZMQ_PREFIX=/usr/local
+        NO_CYTHON_COMPILE=true
+        CFLAGS=-Wl,-strip-all
+        CXXFLAGS=-Wl,-strip-all
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+
+  publish:
+    name: Publish pyzmq ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pyzmq-${{ matrix.version }}-*_riscv64
