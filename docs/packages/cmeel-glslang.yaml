@@ -1,11 +1,33 @@
 package-name: cmeel-glslang
 source-code: https://github.com/cmake-wheel/cmeel-glslang.git
-license: BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2
+license: BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0 AND GPL-3.0-or-later
+  WITH Bison-exception-2.2
 versions:
 - version: 13.1.1
+  tag: cmeel-glslang-v13.1.1-20261212210148
   files:
   - python: 3.11:manylinux
+    filename: cmeel_glslang-13.1.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5e5306861e01c46eae8973ca5f9ca652a1c513c8b8cca8be13ca94770e2837b7
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.12:manylinux
+    filename: cmeel_glslang-13.1.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5e5306861e01c46eae8973ca5f9ca652a1c513c8b8cca8be13ca94770e2837b7
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.13:manylinux
+    filename: cmeel_glslang-13.1.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5e5306861e01c46eae8973ca5f9ca652a1c513c8b8cca8be13ca94770e2837b7
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.14:manylinux
+    filename: cmeel_glslang-13.1.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5e5306861e01c46eae8973ca5f9ca652a1c513c8b8cca8be13ca94770e2837b7
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.15:manylinux
+    filename: cmeel_glslang-13.1.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5e5306861e01c46eae8973ca5f9ca652a1c513c8b8cca8be13ca94770e2837b7
+    platform: manylinux
+    requires-python: '>= 3.8'
