@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 21:40:00 +0000
+Subject: [PATCH] build_environment: keep the SDL3 binary dir outside the source prefix
+
+ExternalProject places the SDL3 binary tree in external_sdl-build, next to the
+source tree external_sdl. SDL 3.4's sdl_source_group() decides whether a
+generated file belongs to the source tree with a plain string prefix test, so
+the Wayland protocol sources under external_sdl-build match the prefix
+.../external_sdl and are passed to source_group(TREE ...), which fails with
+"is not a prefix of file" and aborts the configure step.
+
+Give external_sdl an explicit BINARY_DIR whose name does not begin with the
+source directory name.
+
+Upstream-Status: Inappropriate [riscv64 is not a Blender-supported platform for the deps build]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/build_files/build_environment/cmake/sdl.cmake b/build_files/build_environment/cmake/sdl.cmake
+--- a/build_files/build_environment/cmake/sdl.cmake
++++ b/build_files/build_environment/cmake/sdl.cmake
+@@ -23,6 +23,7 @@
+   DOWNLOAD_DIR ${DOWNLOAD_DIR}
+   URL_HASH ${SDL_HASH_TYPE}=${SDL_HASH}
+   PREFIX ${BUILD_DIR}/sdl
++  BINARY_DIR ${BUILD_DIR}/sdl/work_build
+   CMAKE_GENERATOR ${PLATFORM_ALT_GENERATOR}
+ 
+   CMAKE_ARGS
