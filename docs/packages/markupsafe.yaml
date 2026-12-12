@@ -23,35 +23,32 @@ versions:
     sha256: 4a9750988b0516d25b2f8e78599c680aa849710eeafb6b78a392421ef77f2358
     requires-python: '>=3.7'
 - version: 3.0.1
-  tag: markupsafe-v3.0.1-20260902125649
+  tag: markupsafe-v3.0.1-20261212113231
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: MarkupSafe-3.0.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 2c9075342a2485f1c8cc8c6734e25ad3e0b5bdb21643282c1431908407b26249
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: MarkupSafe-3.0.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 0390af8d08c52d1712a3a3e4a97e16e008663563494bc0a97009ab002ff8d73e
+    filename: markupsafe-3.0.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c53e2c3e434882e0929bcf4ff7090496f08b6c8f8526c5d49a09c4e65b631079
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: markupsafe-3.0.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e4af2b4481b0f77ad076024752c75b9f3a5a4db16b957a8257adefd5ca3fd152
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: MarkupSafe-3.0.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: db76fbc3675c15145bde6701848a58966ca9e99e4e771444fdd50d76ee011fd4
+    filename: markupsafe-3.0.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3f38469320822f2750a482b368428a0c16ab0c1fdeef8e7cee89d132d4082f6c
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: markupsafe-3.0.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 71e7d02709d7f2d0fbde6414cb831521b7e4fffb09ce01fd2814e1b0ddc7bc77
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: MarkupSafe-3.0.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 0df8ed22f8547f40365ed8520108268c9a12579464de752a64ea6617e0c6e874
+    filename: markupsafe-3.0.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7f04faf2d44e01a7fde3d862a196829705b514fa0a19be83af24260dc0697c33
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-    filename: MarkupSafe-3.0.1-cp313-cp313t-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 8c3088c099c543557541e05b6efd41a5ab718556d3faabe11adc5a9221cf616f
+    filename: markupsafe-3.0.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 574fd548b040794fd9d7d02bf07f4ee71b86bd7f7d92141059857a5f78e96081
     requires-python: '>=3.9'
-  - python: 3.13t:musllinux
 - version: 3.0.2
   tag: markupsafe-v3.0.2-20260902125649
   files:
