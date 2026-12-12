@@ -121,13 +121,14 @@ jobs:
         cd .. && rm -rf yaml-0.2.5 libyaml.tar.gz
       cibw-environment-linux: PYYAML_FORCE_CYTHON=1 PYYAML_FORCE_LIBYAML=1
       cibw-test-requires: pytest
+      # 6.0.1 predates upstream's pytest suite and runs tests/lib/test_all.py, whose exit status is wrapped to fail on errors.
       # The extra checks fail the build if libyaml was not linked or its licence was not shipped.
       cibw-test-command: >-
         python -c "import importlib.metadata as m, yaml;
         assert yaml.__with_libyaml__;
         names = [str(f).rsplit('/', 1)[-1] for f in m.files('pyyaml') if '.dist-info/licenses/' in str(f)];
         assert sorted(names) == ['LICENSE', 'LICENSE.libyaml'], names"
-        && cd {project} && pytest
+        && cd {project} && ${{ matrix.version == '6.0.1' && 'PYTHONPATH=tests/lib python -c "import sys, test_all; sys.exit(not test_all.main())"' || 'pytest' }}
       timeout-minutes: 90
 
   publish:
