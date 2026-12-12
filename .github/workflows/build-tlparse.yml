@@ -1,0 +1,138 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/ezyang/tlparse/blob/v0.4.3/.github/workflows/CI.yml
+name: Build tlparse wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/tlparse.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tlparse.yml'
+      - 'docs/packages/tlparse.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tlparse.yml'
+      - 'docs/packages/tlparse.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: tlparse
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build tlparse ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    # `[tool.maturin] bindings = "bin"`: the wheel is one compiled executable
+    # with no ABI tag, so a single native build covers every interpreter.
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: tlparse
+      version: ${{ matrix.version }}
+      repository: ezyang/tlparse
+      ref: v${{ matrix.version }}
+      artifact-tag: manylinux_riscv64
+      timeout-minutes: 120
+      maturin-args: --release --locked
+
+  test_wheel:
+    name: Test tlparse ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      TLPARSE_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython for 3.12
+      # and download a standalone build for the others.
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout tlparse v${{ env.TLPARSE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ezyang/tlparse
+          ref: v${{ env.TLPARSE_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: tlparse-${{ env.TLPARSE_VERSION }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links dist tlparse
+
+      # Upstream's tests (tests/integration_test.rs) drive the CLI through
+      # cargo; run the same invocations against the installed wheel's binary,
+      # on upstream's own fixtures.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          tlparse --version
+          out=$(mktemp -d)
+
+          tlparse tests/inputs/simple.log --strict -o "$out/simple" --no-browser
+          for f in index.html compile_directory.json failures_and_restarts.html raw.jsonl; do
+            test -s "$out/simple/$f"
+          done
+
+          tlparse tests/inputs/multi_rank_logs --all-ranks-html --overwrite -o "$out/ranks" --no-browser
+          test -s "$out/ranks/index.html"
+
+  publish:
+    name: Publish tlparse ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: tlparse-${{ matrix.version }}-manylinux_riscv64
