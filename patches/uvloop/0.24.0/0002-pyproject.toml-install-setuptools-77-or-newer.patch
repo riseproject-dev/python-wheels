@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] pyproject.toml: install setuptools 77 or newer
+
+Make sure the build installs a setuptools that understands PEP 639
+license fields.
+
+Upstream-Status: Inappropriate [needed for our licensing]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/pyproject.toml b/pyproject.toml
+index e27a019..530e17b 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -51,7 +51,7 @@ test = [
+ ]
+ dev = [
+     'packaging>=20',
+-    'setuptools>=60',
++    'setuptools>=77,<81',
+     'Cython~=3.1',
+ ]
+ docs = [
+@@ -63,7 +63,7 @@ docs = [
+ [build-system]
+ requires = [
+     "packaging>=20",
+-    "setuptools>=60",
++    "setuptools>=77,<81",
+     "Cython~=3.1",
+ ]
+ build-backend = "setuptools.build_meta"
