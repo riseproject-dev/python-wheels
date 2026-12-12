@@ -121,6 +121,18 @@ jobs:
           sed -i 's|/releases/download/$HARFBUZZ_VERSION/$HARFBUZZ_VERSION.tar.xz|/releases/download/$HARFBUZZ_VERSION/harfbuzz-$HARFBUZZ_VERSION.tar.xz|' .github/workflows/wheels-dependencies.sh
           ! grep -n 'download/$HARFBUZZ_VERSION/$HARFBUZZ_VERSION.tar.xz' .github/workflows/wheels-dependencies.sh
 
+      # libpng 1.6.47 and later enable their RISC-V vector (RVV) filters at
+      # build time on riscv64 without a runtime check, so the wheel's bundled
+      # libpng executes vector instructions that the riscv64 runners (and
+      # non-RVV hardware in general) lack, and decoding a PNG dies with
+      # "Illegal instruction" (Pillow 11.3.0 test_cbdt). Build libpng with the
+      # portable scalar filters. A no-op where the libpng release has no RVV
+      # code (configure only warns about the unknown option).
+      - name: Build libpng without RVV filters
+        run: |
+          sed -i -E 's|^( *build_simple libpng \$LIBPNG_VERSION https://download.sourceforge.net/libpng)$|\1 tar.gz --disable-riscv-rvv|' wheels/multibuild/library_builders.sh
+          grep -n 'build_simple libpng $LIBPNG_VERSION https://download.sourceforge.net/libpng tar.gz --disable-riscv-rvv$' wheels/multibuild/library_builders.sh
+
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
