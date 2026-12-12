@@ -68,7 +68,11 @@ jobs:
       patches: true
       patches-required: false
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 90
+      # pydantic-core, needed by the tests, has no musllinux riscv64 wheel
+      # on any index, so each of the four test interpreters compiles it
+      # from source (~19 min each under the musllinux job; run 48904338563
+      # hit the 90 minute limit twice). Give musllinux room for that.
+      timeout-minutes: ${{ matrix.platform == 'musllinux' && 240 || 90 }}
       # Built on cp311 -- the oldest interpreter in our matrix -- and
       # re-tested on the newer ones via find_compatible_wheel.
       cibw-build: >-
