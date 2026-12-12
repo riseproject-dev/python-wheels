@@ -1,0 +1,79 @@
+From 77d836fa5c5994da6521ef322c1438c2fc2e591a Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Thu, 23 Jul 2026 08:54:31 -0400
+Subject: [PATCH] Pillow: .ci: use 'uv pip'
+
+We use uv in our workflows, so replace 'python3 -m pip' with 'uv pip' in
+the .ci scripts run by the Pillow pipelines.
+
+Upstream-Status: Inappropriate [different Python management tooling]
+
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+
+Refresh the patch to apply on 12.1.1.
+
+Install PyQt6 only from a wheel, as upstream .ci/install.sh does from
+12.3.0. PyPI has no riscv64 PyQt6-Qt6 wheel, so the resolver falls back
+to building the PyQt6 6.0.0 sdist, which fails without qmake. The Qt
+tests are skipped when PyQt6 is not installed.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ .ci/after_success.sh |  2 +-
+ .ci/install.sh       | 26 +++++++++++++-------------
+ 2 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/.ci/after_success.sh b/.ci/after_success.sh
+index 6da27b9..daacfd2 100755
+--- a/.ci/after_success.sh
++++ b/.ci/after_success.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+ 
+ # gather the coverage data
+-python3 -m pip install coverage
++uv pip install coverage
+ python3 -m coverage xml
+diff --git a/.ci/install.sh b/.ci/install.sh
+index aeb5e65..5266b86 100755
+--- a/.ci/install.sh
++++ b/.ci/install.sh
+@@ -22,25 +22,25 @@ sudo apt-get -qq install libfreetype6-dev liblcms2-dev libtiff-dev python3-tk\
+                          cmake meson imagemagick libharfbuzz-dev libfribidi-dev\
+                          sway wl-clipboard libopenblas-dev nasm
+ 
+-python3 -m pip install --upgrade pip
+-python3 -m pip install --upgrade wheel
+-python3 -m pip install coverage
+-python3 -m pip install defusedxml
+-python3 -m pip install ipython
+-python3 -m pip install olefile
+-python3 -m pip install -U pytest
+-python3 -m pip install -U pytest-cov
+-python3 -m pip install -U pytest-timeout
+-python3 -m pip install pyroma
++uv pip install --upgrade pip
++uv pip install --upgrade wheel
++uv pip install coverage
++uv pip install defusedxml
++uv pip install ipython
++uv pip install olefile
++uv pip install -U pytest
++uv pip install -U pytest-cov
++uv pip install -U pytest-timeout
++uv pip install pyroma
+ # optional test dependencies, only install if there's a binary package.
+-python3 -m pip install --only-binary=:all: numpy || true
+-python3 -m pip install --only-binary=:all: pyarrow || true
++uv pip install --only-binary=:all: numpy || true
++uv pip install --only-binary=:all: pyarrow || true
+ 
+ # PyQt6 doesn't support PyPy3
+ if [[ $GHA_PYTHON_VERSION == 3.* ]]; then
+     sudo apt-get -qq install libegl1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxkbcommon-x11-0
+     # TODO Update condition when pyqt6 supports free-threading
+-    if ! [[ "$PYTHON_GIL" == "0" ]]; then python3 -m pip install pyqt6 ; fi
++    if ! [[ "$PYTHON_GIL" == "0" ]]; then uv pip install --only-binary=:all: pyqt6 || true ; fi
+ fi
+ 
+ # webp

@@ -80,6 +80,59 @@ jobs:
         run: |
           git apply python-wheels/patches/pillow/${{ env.PILLOW_VERSION }}/00*.patch
 
+      # No numpy wheel exists for musllinux_riscv64, and uv would otherwise pick
+      # the glibc-only linux_riscv64 build of numpy 2.0.0 (which fails to import
+      # on musl) or find no wheel at all. Pillow's tests skip the numpy ones
+      # when it is not installed, and upstream already skips its install on
+      # musllinux for 10.3 and 10.4. Drop numpy from the musllinux test
+      # requirements: from wheels-test.sh up to 11.1.0, from the cibuildwheel
+      # test-requires of 11.3.0 and later.
+      - name: Skip numpy in the musllinux wheel tests
+        if: matrix.platform == 'musllinux'
+        run: |
+          sed -i -E '/^(python3 -m pip|uv pip) install .*numpy$/d' .github/workflows/wheels-test.sh
+          sed -i '/^test-requires = \[$/,/^\]$/{/^  "numpy",$/d}' pyproject.toml
+          ! grep -nE '^(python3 -m pip|uv pip) install .*numpy$' .github/workflows/wheels-test.sh &&
+            ! grep -n '^  "numpy",$' pyproject.toml
+
+      # The multibuild submodule pinned by older Pillow releases downloads
+      # libjpeg-turbo from download.sourceforge.net, which now answers 404 for
+      # every libjpeg-turbo release. Point it at the GitHub release tarball,
+      # as current multibuild does. A no-op where the pin already uses GitHub.
+      - name: Fetch libjpeg-turbo from GitHub releases
+        run: |
+          sed -i 's|https://download.sourceforge.net/libjpeg-turbo/libjpeg-turbo-|https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/${JPEGTURBO_VERSION}/libjpeg-turbo-|' wheels/multibuild/library_builders.sh
+          grep -n 'libjpeg-turbo/releases/download/${JPEGTURBO_VERSION}/libjpeg-turbo-${JPEGTURBO_VERSION}.tar.gz' wheels/multibuild/library_builders.sh
+
+      # The same pins fetch giflib (built by build_libwebp up to Pillow 11.1.0)
+      # from downloads.sourceforge.net/project/giflib, which now answers 404.
+      # Use the sourceforge.net/projects/giflib/files URL that current
+      # multibuild uses. A no-op where the pin already uses it.
+      - name: Fetch giflib from the SourceForge project files
+        run: |
+          sed -i 's|https://downloads.sourceforge.net/project/giflib$|https://sourceforge.net/projects/giflib/files|' wheels/multibuild/library_builders.sh
+          grep -n 'local url=https://sourceforge.net/projects/giflib/files$' wheels/multibuild/library_builders.sh
+
+      # Pillow 11.0.0 fetches harfbuzz from a release URL missing the
+      # "harfbuzz-" prefix of the asset name (fixed in 11.1.0), and
+      # pillow-depends no longer holds that archive, so the build gets a 404.
+      - name: Fetch harfbuzz from the release asset URL
+        run: |
+          sed -i 's|/releases/download/$HARFBUZZ_VERSION/$HARFBUZZ_VERSION.tar.xz|/releases/download/$HARFBUZZ_VERSION/harfbuzz-$HARFBUZZ_VERSION.tar.xz|' .github/workflows/wheels-dependencies.sh
+          ! grep -n 'download/$HARFBUZZ_VERSION/$HARFBUZZ_VERSION.tar.xz' .github/workflows/wheels-dependencies.sh
+
+      # libpng 1.6.47 and later enable their RISC-V vector (RVV) filters at
+      # build time on riscv64 without a runtime check, so the wheel's bundled
+      # libpng executes vector instructions that the riscv64 runners (and
+      # non-RVV hardware in general) lack, and decoding a PNG dies with
+      # "Illegal instruction" (Pillow 11.3.0 test_cbdt). Build libpng with the
+      # portable scalar filters. A no-op where the libpng release has no RVV
+      # code (configure only warns about the unknown option).
+      - name: Build libpng without RVV filters
+        run: |
+          sed -i -E 's|^( *build_simple libpng \$LIBPNG_VERSION https://download.sourceforge.net/libpng)$|\1 tar.gz --disable-riscv-rvv|' wheels/multibuild/library_builders.sh
+          grep -n 'build_simple libpng $LIBPNG_VERSION https://download.sourceforge.net/libpng tar.gz --disable-riscv-rvv$' wheels/multibuild/library_builders.sh
+
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
@@ -155,6 +208,24 @@ jobs:
         run: |
           git apply python-wheels/patches/pillow/${{ env.PILLOW_VERSION }}/00*.patch
 
+      # depends/install_*.sh download their source archives from the main
+      # branch of python-pillow/pillow-depends, which drops archives once
+      # Pillow moves to newer releases, so older tags hit 404s. Pin each
+      # older release to the newest pillow-depends commit that still holds
+      # every archive its scripts fetch. Newer releases keep main.
+      - name: Fetch pillow-depends archives from a pinned commit
+        run: |
+          case "$PILLOW_VERSION" in
+            10.3.0) ref=f74ae71628b2b8a8ca63c6c9c8494c1f132779d1 ;;
+            10.4.0) ref=0c856fcf20ec2e1f72697592287edfa46eedddbf ;;
+            11.0.0|11.1.0) ref=00cfdeefca12cc308922d2d2f177dc05b2c1952a ;;
+            11.3.0) ref=4547e27f282549719e036e5644b4997452b19d6c ;;
+            12.0.0|12.1.0|12.1.1|12.2.0) ref=8aa03253ae251784d8cbee25d783fefde7589a70 ;;
+            *) exit 0 ;;
+          esac
+          sed -i "s|python-pillow/pillow-depends/main/|python-pillow/pillow-depends/$ref/|" depends/install_*.sh
+          ! grep -n 'python-pillow/pillow-depends/main/' depends/install_*.sh
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
@@ -167,6 +238,12 @@ jobs:
           .ci/install.sh
         env:
           GHA_PYTHON_VERSION: ${{ matrix.python-version }}
+
+      # Pillow's CI relies on these -dev packages being preinstalled on
+      # GitHub-hosted images; the riscv64 runner image lacks them.
+      - name: Install Pillow build headers
+        run: |
+          sudo apt-get -qq install libjpeg-dev libtiff-dev zlib1g-dev
 
       - name: Build
         run: |
@@ -205,4 +282,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pillow-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: pillow-${{ matrix.version }}-*riscv64

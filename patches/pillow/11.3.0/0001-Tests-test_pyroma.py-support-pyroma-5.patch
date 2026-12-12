@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 04:41:53 +0000
+Subject: [PATCH] Tests: test_pyroma.py: support pyroma 5
+
+The tests extra installs an unpinned pyroma, which now resolves to pyroma
+5. pyroma 5 rates a source tree by running check-manifest on it, which
+fails on the wheel-test checkout, and it removed the
+projectdata.map_metadata_keys() helper. Rate the installed Pillow
+metadata instead, as upstream's Tests/test_pyroma.py does from 12.0.0,
+where it also requires pyroma>=5. Every pending release still gets the
+perfect (10, []) rating with pyroma 5.0.1.
+
+Upstream-Status: Backport [https://github.com/python-pillow/Pillow/blob/12.0.0/Tests/test_pyroma.py]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ Tests/test_pyroma.py | 33 ++++++++++++++++++++++++---------
+ 1 file changed, 24 insertions(+), 9 deletions(-)
+
+diff --git a/Tests/test_pyroma.py b/Tests/test_pyroma.py
+index 9669f485a6f66b7ce76aba562d979cb5309a801d..5871a72134abab98192988489e5e39d95d642675 100644
+--- a/Tests/test_pyroma.py
++++ b/Tests/test_pyroma.py
+@@ -9,9 +9,30 @@ from PIL import __version__
+ pyroma = pytest.importorskip("pyroma", reason="Pyroma not installed")
+ 
+ 
++def map_metadata_keys(md):
++    # Convert installed wheel metadata into canonical Core Metadata 2.4 format.
++    # This was a utility method in pyroma 4.3.3; it was removed in 5.0.
++    # This implementation is constructed from the relevant logic from
++    # Pyroma 5.0's `build_metadata()` implementation. This has been submitted
++    # upstream to Pyroma as https://github.com/regebro/pyroma/pull/116,
++    # so it may be possible to simplify this test in future.
++    data = {}
++    for key in set(md.keys()):
++        value = md.get_all(key)
++        key = pyroma.projectdata.normalize(key)
++
++        if len(value) == 1:
++            value = value[0]
++            if value.strip() == "UNKNOWN":
++                continue
++
++        data[key] = value
++    return data
++
++
+ def test_pyroma() -> None:
+     # Arrange
+-    data = pyroma.projectdata.map_metadata_keys(metadata("Pillow"))
++    data = map_metadata_keys(metadata("Pillow"))
+ 
+     # Act
+     rating = pyroma.ratings.rate(data)
+@@ -25,11 +46,5 @@ def test_pyroma() -> None:
+         )
+ 
+     else:
+-        # Should have a perfect score, but pyroma does not support PEP 639 yet.
+-        assert rating == (
+-            9,
+-            [
+-                "Your package does neither have a license field "
+-                "nor any license classifiers."
+-            ],
+-        )
++        # Should have a perfect score
++        assert rating == (10, [])
+-- 
+2.43.0
+
