@@ -1,0 +1,124 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux-wheels-aarch64` job in:
+# https://github.com/PennyLaneAI/pennylane-lightning/blob/v0.45.0/.github/workflows/wheel_linux_aarch64.yml
+name: Build pennylane-lightning wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pennylane-lightning.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pennylane-lightning.yml'
+      - 'docs/packages/pennylane-lightning.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pennylane-lightning.yml'
+      - 'docs/packages/pennylane-lightning.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pennylane-lightning
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pennylane-lightning ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pennylane-lightning
+      version: ${{ matrix.version }}
+      repository: PennyLaneAI/pennylane-lightning
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-build-linux: |
+        python -m pip install tomlkit
+        PL_BACKEND=lightning_qubit python scripts/configure_pyproject_toml.py
+      cibw-environment-linux: >-
+        CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Release -DLQ_ENABLE_KERNEL_OMP=ON"
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: pytest pytest-benchmark pytest-cov pytest-mock pytest-rng pytest-xdist pytest-split flaky
+      cibw-test-command: >-
+        python -c "import pennylane as qp, pennylane_lightning.lightning_qubit_ops as ops; assert ops.__file__.endswith('.so'), ops.__file__; print(qp.device('lightning.qubit', wires=3))" &&
+        pl-device-test --device=lightning.qubit --skip-ops -x --tb=short
+      timeout-minutes: 360
+
+  verify_wheels:
+    name: Verify pennylane-lightning ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pennylane-lightning-${{ matrix.version }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel carries the compiled lightning.qubit extension
+        env:
+          PYTHON: ${{ matrix.python }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+
+          wheel = sys.argv[1]
+          assert f"-{os.environ['PYTHON']}-{os.environ['PYTHON']}-" in os.path.basename(wheel), wheel
+          names = zipfile.ZipFile(wheel).namelist()
+          assert any(
+              n.startswith("pennylane_lightning/lightning_qubit_ops") and ".so" in n for n in names
+          ), names
+          assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+          EOF
+
+  publish:
+    name: Publish pennylane-lightning ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pennylane-lightning-${{ matrix.version }}-*-manylinux_riscv64
