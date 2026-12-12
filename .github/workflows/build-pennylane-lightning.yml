@@ -60,7 +60,7 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-before-build-linux: |
         python -m pip install tomlkit
-        PL_BACKEND=lightning_qubit python scripts/configure_pyproject_toml.py
+        cd {project} && PL_BACKEND=lightning_qubit python scripts/configure_pyproject_toml.py
       cibw-environment-linux: >-
         CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Release -DLQ_ENABLE_KERNEL_OMP=ON"
       cibw-test-environment-linux: >-
