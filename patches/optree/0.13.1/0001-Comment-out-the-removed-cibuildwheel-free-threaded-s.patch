@@ -1,0 +1,24 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] Comment out the removed cibuildwheel free-threaded-support
+ option
+
+cibuildwheel dropped `free-threaded-support` in 3.0: the option is now
+rejected outright ("Option 'free-threaded-support' not supported in a
+config file"), so any build of this tag with a current cibuildwheel fails
+before it starts.
+
+Upstream-Status: To upstream [not yet submitted; same change as the one explosion made in thinc 6f3a08b1]
+---
+diff --git a/pyproject.toml b/pyproject.toml
+index e5e0b610c96..5bd3cb25bb5 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -112,7 +112,7 @@ optree = ['*.so', '*.pyd']
+ # Reference: https://cibuildwheel.readthedocs.io
+ [tool.cibuildwheel]
+ archs = ["native"]
+-free-threaded-support = true
++#free-threaded-support = true
+ skip = "*musllinux*"
+ build-frontend = "build"
+ test-extras = ["test"]
