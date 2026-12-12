@@ -21,11 +21,13 @@ on:
     paths:
       - '.github/workflows/build-pyzmq.yml'
       - 'docs/packages/pyzmq.yaml'
+      - 'patches/pyzmq/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-pyzmq.yml'
       - 'docs/packages/pyzmq.yaml'
+      - 'patches/pyzmq/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -57,6 +59,8 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 120
+      # cibuildwheel 4.2.0 rejects upstream's removed `cpython-freethreading` enable group (gotcha 184).
+      patches: true
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       # The reusable workflow's CIBW_ENVIRONMENT masks upstream's pyproject environment tables, so restate them.

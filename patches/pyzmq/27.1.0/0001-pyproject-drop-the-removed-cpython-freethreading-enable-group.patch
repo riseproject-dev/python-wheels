@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 10:00:00 +0100
+Subject: [PATCH] pyproject: drop the removed cpython-freethreading enable
+ group
+
+cibuildwheel 4.2.0 (the version this repo pins for riscv64 builds) no
+longer recognises "cpython-freethreading" as an enable group -- it
+errors "Failed to parse enable group" before any build starts, on
+every interpreter, since [tool.cibuildwheel] is parsed as a whole.
+Free-threaded builds (cp314t) no longer need an opt-in.
+
+Upstream-Status: Backport [https://github.com/zeromq/pyzmq/blob/v27.2.0/pyproject.toml#L146]
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -151,7 +151,7 @@
+ 
+ [tool.cibuildwheel]
+ build-verbosity = "1"
+-enable = ["cpython-freethreading", "pypy", "pypy-eol"]
++enable = ["pypy", "pypy-eol"]
+ test-requires = ["pytest>=6", "importlib_metadata"]
+ test-sources = ["tools/test_wheel.py"]
+ test-command = "python -m pytest -vsx tools/test_wheel.py"
