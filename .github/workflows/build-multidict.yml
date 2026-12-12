@@ -100,8 +100,9 @@ jobs:
       version: ${{ matrix.version }}
       source: artifact-sdist
       source-artifact: multidict-${{ matrix.version }}-sdist
-      # Drops the cpython-freethreading enable group that cibuildwheel 4.x rejects (upstream removed it after 6.7.1).
+      # Drops the cpython-freethreading enable group that cibuildwheel 4.x rejects; releases before 6.5.1 never had it.
       patches: true
+      patches-required: false
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
