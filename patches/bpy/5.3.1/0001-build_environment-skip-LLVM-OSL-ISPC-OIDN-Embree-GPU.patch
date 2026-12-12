@@ -1,0 +1,217 @@
+From 13ab383924a057a718123dabfd037bc7b0ba2e32 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 09:16:43 +0000
+Subject: [PATCH] build_environment: skip LLVM/OSL/ISPC/OIDN/Embree/level-zero
+ and the GPU-vendor cluster on riscv64
+
+build_files/build_environment (the standalone CMake project behind `make deps`)
+include()s a target for every dependency, gated only by BLENDER_PLATFORM_ARM
+for the Intel GPU-vendor toolchain cluster. LLVM, OSL (needs LLVM), ISPC,
+Embree, OpenImageDenoise and level-zero have no riscv64 support, and the
+GPU-vendor cluster (hiprt, dpcpp, igc, gmmlib, ocloc) is x86/CUDA/HIP/oneAPI
+only.
+
+Add BLENDER_PLATFORM_RISCV64 (set from CMAKE_SYSTEM_PROCESSOR like the adjacent
+BLENDER_PLATFORM_ARM) and use it to skip the include()s of those targets, and
+mirror every cut in download.cmake, which otherwise fetches each source archive
+at configure time even when nothing builds it.
+
+USD, MaterialX, OpenVDB, Alembic, Draco, OpenSubdiv, Manifold and Ceres keep
+building from source, as on every other non-ARM platform.
+
+Upstream-Status: Inappropriate [riscv64 is unsupported by these dependencies; the GPU-vendor cluster is x86/CUDA/HIP/oneAPI-only]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ build_files/build_environment/CMakeLists.txt  | 20 ++++--
+ .../build_environment/cmake/download.cmake    | 64 +++++++++++--------
+ .../build_environment/cmake/options.cmake     |  4 ++
+ 3 files changed, 56 insertions(+), 32 deletions(-)
+
+diff --git a/build_files/build_environment/CMakeLists.txt b/build_files/build_environment/CMakeLists.txt
+index d8dd305a..7cc30d67 100644
+--- a/build_files/build_environment/CMakeLists.txt
++++ b/build_files/build_environment/CMakeLists.txt
+@@ -75,8 +75,10 @@ elseif(UNIX AND NOT APPLE)
+ endif()
+ include(cmake/tbb.cmake)
+ include(cmake/python.cmake)
+-include(cmake/llvm.cmake)
+-include(cmake/osl.cmake)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  include(cmake/llvm.cmake)
++  include(cmake/osl.cmake)
++endif()
+ include(cmake/cython.cmake)
+ include(cmake/numpy.cmake)
+ include(cmake/zstandard.cmake)
+@@ -94,7 +96,7 @@ include(cmake/fribidi.cmake)
+ include(cmake/harfbuzz.cmake)
+ include(cmake/xr_openxr_sdk.cmake)
+ if(NOT APPLE)
+-  if(NOT BLENDER_PLATFORM_ARM)
++  if(NOT (BLENDER_PLATFORM_ARM OR BLENDER_PLATFORM_RISCV64))
+     include(cmake/hiprt.cmake)
+     include(cmake/dpcpp.cmake)
+     include(cmake/dpcpp_deps.cmake)
+@@ -107,14 +109,16 @@ if(NOT APPLE)
+     endif()
+   endif()
+ endif()
+-include(cmake/ispc.cmake)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  include(cmake/ispc.cmake)
++endif()
+ include(cmake/openpgl.cmake)
+ # EMBREE needs to be included after `dpcpp` as it uses it for compiling with GPU support
+ if(BLENDER_PLATFORM_WINDOWS_ARM)
+   # WoA needs EMBREE to be built with the VS Generator + LLVM,
+   # put it in its own file to avoid clutter.
+   include(cmake/embree_windows_arm.cmake)
+-else()
++elseif(NOT BLENDER_PLATFORM_RISCV64)
+   include(cmake/embree.cmake)
+ endif()
+ include(cmake/fmt.cmake)
+@@ -136,7 +140,7 @@ if(BLENDER_PLATFORM_ARM)
+ endif()
+ 
+ include(cmake/webp.cmake)
+-if(NOT APPLE)
++if(NOT APPLE AND NOT BLENDER_PLATFORM_RISCV64)
+   include(cmake/level-zero.cmake)
+ endif()
+ 
+@@ -147,7 +151,9 @@ if(NOT WIN32 OR ENABLE_MSYS2)
+   include(cmake/fftw.cmake)
+   include(cmake/aom.cmake)
+   if(NOT WIN32 OR BUILD_MODE STREQUAL Release)
+-    include(cmake/openimagedenoise.cmake)
++    if(NOT BLENDER_PLATFORM_RISCV64)
++      include(cmake/openimagedenoise.cmake)
++    endif()
+     include(cmake/lame.cmake)
+     include(cmake/ogg.cmake)
+     include(cmake/vorbis.cmake)
+diff --git a/build_files/build_environment/cmake/download.cmake b/build_files/build_environment/cmake/download.cmake
+index ce2c777e..a8cfcfd9 100644
+--- a/build_files/build_environment/cmake/download.cmake
++++ b/build_files/build_environment/cmake/download.cmake
+@@ -91,10 +91,14 @@ download_source(OPENSUBDIV)
+ download_source(SDL)
+ download_source(OPENCOLORIO)
+ download_source(MINIZIPNG)
+-download_source(LLVM)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(LLVM)
++endif()
+ download_source(OPENIMAGEIO)
+ download_source(TIFF)
+-download_source(OSL)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(OSL)
++endif()
+ download_source(PYTHON)
+ download_source(TBB)
+ download_source(OPENVDB)
+@@ -128,16 +132,22 @@ download_source(FFI)
+ download_source(LZMA)
+ download_source(SSL)
+ download_source(SQLITE)
+-download_source(EMBREE)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(EMBREE)
++endif()
+ download_source(USD)
+ download_source(MATERIALX)
+-download_source(OIDN)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(OIDN)
++endif()
+ download_source(NASM)
+ download_source(XR_OPENXR_SDK)
+ download_source(WL_PROTOCOLS)
+ download_source(WAYLAND)
+ download_source(WAYLAND_WESTON)
+-download_source(ISPC)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(ISPC)
++endif()
+ download_source(GMP)
+ download_source(POTRACE)
+ download_source(HARU)
+@@ -150,25 +160,27 @@ download_source(ROBINMAP)
+ download_source(IMATH)
+ download_source(PYSTRING)
+ download_source(OPENPGL)
+-download_source(LEVEL_ZERO)
+-download_source(DPCPP)
+-download_source(VCINTRINSICS)
+-download_source(OPENCLHEADERS)
+-download_source(ICDLOADER)
+-download_source(EMHASH)
+-download_source(DPCPP_SPIRV_HEADERS)
+-download_source(UNIFIED_MEMORY_FRAMEWORK)
+-download_source(PARALLEL_HASHMAP)
+-download_source(HWLOC)
+-download_source(IGC)
+-download_source(IGC_LLVM)
+-download_source(IGC_OPENCL_CLANG)
+-download_source(IGC_VCINTRINSICS)
+-download_source(IGC_SPIRV_HEADERS)
+-download_source(IGC_SPIRV_TOOLS)
+-download_source(IGC_SPIRV_TRANSLATOR)
+-download_source(GMMLIB)
+-download_source(OCLOC)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(LEVEL_ZERO)
++  download_source(DPCPP)
++  download_source(VCINTRINSICS)
++  download_source(OPENCLHEADERS)
++  download_source(ICDLOADER)
++  download_source(EMHASH)
++  download_source(DPCPP_SPIRV_HEADERS)
++  download_source(UNIFIED_MEMORY_FRAMEWORK)
++  download_source(PARALLEL_HASHMAP)
++  download_source(HWLOC)
++  download_source(IGC)
++  download_source(IGC_LLVM)
++  download_source(IGC_OPENCL_CLANG)
++  download_source(IGC_VCINTRINSICS)
++  download_source(IGC_SPIRV_HEADERS)
++  download_source(IGC_SPIRV_TOOLS)
++  download_source(IGC_SPIRV_TRANSLATOR)
++  download_source(GMMLIB)
++  download_source(OCLOC)
++endif()
+ download_source(AOM)
+ download_source(FRIBIDI)
+ download_source(HARFBUZZ)
+@@ -183,7 +195,9 @@ download_source(SPIRV_TOOLS)
+ download_source(VULKAN_MEMORY_ALLOCATOR)
+ download_source(PYBIND11)
+ download_source(DEFLATE)
+-download_source(HIPRT)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(HIPRT)
++endif()
+ download_source(NANOBIND)
+ download_source(MANIFOLD)
+ download_source(RUBBERBAND)
+diff --git a/build_files/build_environment/cmake/options.cmake b/build_files/build_environment/cmake/options.cmake
+index 46bc3e9e..8a660991 100644
+--- a/build_files/build_environment/cmake/options.cmake
++++ b/build_files/build_environment/cmake/options.cmake
+@@ -242,6 +242,10 @@ else()
+       set(BLENDER_PLATFORM_ARM ON)
+     endif()
+ 
++    if("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "riscv64")
++      set(BLENDER_PLATFORM_RISCV64 ON)
++    endif()
++
+     set(PLATFORM_CFLAGS "-fPIC")
+     set(PLATFORM_CXXFLAGS "-std=c++20 -fPIC")
+     set(PLATFORM_LDFLAGS "")
+-- 
+2.43.0
+
