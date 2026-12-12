@@ -1,0 +1,10 @@
+package-name: dissect-util
+source-code: https://github.com/fox-it/dissect.util
+license: Apache-2.0
+versions:
+- version: '3.24'
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux

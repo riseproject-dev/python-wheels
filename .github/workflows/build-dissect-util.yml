@@ -1,0 +1,113 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's native wheel builder:
+#   https://github.com/fox-it/dissect-workflow-templates/blob/main/.github/workflows/dissect-ci-template.yml
+name: Build dissect-util wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/dissect-util.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dissect-util.yml'
+      - 'docs/packages/dissect-util.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dissect-util.yml'
+      - 'docs/packages/dissect-util.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: dissect-util
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build dissect-util ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: dissect-util
+      version: ${{ matrix.version }}
+      repository: fox-it/dissect.util
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 90
+      # tests/_data/* are LFS pointers and the runner has no git-lfs client (gotcha 296).
+      pre-build: |
+        for f in tests/_data/*; do
+          curl -sSfL "https://media.githubusercontent.com/media/fox-it/dissect.util/${{ matrix.version }}/$f" -o "$f"
+        done
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      # setuptools_scm cannot see the tag from the shallow checkout.
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
+      # Upstream's tox pkgenv builds abi3 against the floor; free-threaded wheels are not abi3.
+      cibw-config-settings: ${{ endsWith(matrix.python, 't') && '--build-rust' || format('--build-rust --build-option=--py-limited-api={0}', matrix.python) }}
+      # Upstream's tox -e native: pytest --force-native on the staged tests, importing the installed wheel.
+      cibw-test-requires: pytest
+      cibw-test-sources: tests
+      cibw-test-command: cd dissect-util && pytest --import-mode=append --force-native tests
+      post-build: |
+        python3 - <<'PY'
+        import glob
+        import zipfile
+
+        wheels = glob.glob("../wheelhouse/*.whl")
+        assert len(wheels) == 1, wheels
+        name = wheels[0].rsplit("/", 1)[1]
+        assert "-${{ matrix.wheel-tag }}-" in name, name
+        with zipfile.ZipFile(wheels[0]) as wheel:
+            names = wheel.namelist()
+        native = [n for n in names if n.startswith("dissect/util/_native.") and n.endswith(".so")]
+        assert len(native) == 1, names
+        assert ("abi3" in native[0]) == ("${{ matrix.wheel-tag }}".endswith("abi3")), native
+        assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+        print(name, native[0])
+        PY
+
+  publish:
+    name: Publish dissect-util ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: dissect-util-${{ matrix.version }}-*_riscv64
