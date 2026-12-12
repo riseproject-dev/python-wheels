@@ -1,0 +1,11 @@
+package-name: imagededup
+source-code: https://github.com/idealo/imagededup
+license: Apache-2.0
+versions:
+- version: 0.3.3.post2
+  patched: true
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
