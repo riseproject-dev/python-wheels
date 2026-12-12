@@ -60,8 +60,11 @@ jobs:
       checkout-submodules: true
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       patches: true
+      # The `test` extra pulls pyOpenSSL -> cryptography, which has no
+      # musllinux riscv64 wheel and no cp315t wheel yet; its sdist needs cargo
+      # and OpenSSL/libffi headers (rustup does not support riscv64 bootstrap).
       cibw-before-all-linux: >-
-        ${{ matrix.python == 'cp315t' && 'if command -v apk; then apk add --no-cache openssl-dev libffi-dev pkgconf; else dnf install -y openssl-devel libffi-devel pkgconf-pkg-config; fi' || '' }}
+        ${{ (matrix.platform == 'musllinux' || matrix.python == 'cp315t') && 'if command -v apk >/dev/null; then apk add --no-cache cargo openssl-dev libffi-dev pkgconf; else dnf install -y cargo openssl-devel libffi-devel pkgconf-pkg-config; fi' || '' }}
       cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
       cibw-environment-pass-linux: GITHUB_WORKFLOW
       cibw-test-extras: test
