@@ -110,7 +110,8 @@ jobs:
 
           mkdir -p "$INSTALL/mujoco_plugin"
           for lib in actuator sensor sdf_plugin; do
-            find /tmp/build/lib -maxdepth 2 -name "lib${lib}.*" -exec cp -P {} "$INSTALL/mujoco_plugin/" \;
+            find /tmp/build -name "lib${lib}.*" -exec cp -P {} "$INSTALL/mujoco_plugin/" \;
+            ls "$INSTALL/mujoco_plugin/lib${lib}."*
           done
 
           /opt/python/cp312-cp312/bin/python -m venv /tmp/venv
