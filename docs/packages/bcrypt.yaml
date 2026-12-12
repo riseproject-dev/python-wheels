@@ -17,3 +17,9 @@ versions:
     filename: bcrypt-5.0.0-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 20309a315015af7c34e160ba84e7f1e5235b4108131738c1585981bcf1a3ae8b
     requires-python: '>=3.8'
+- version: 5.1.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
