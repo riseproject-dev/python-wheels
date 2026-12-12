@@ -76,11 +76,11 @@ jobs:
       cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
       # Upstream gets fsspec through torch.
       cibw-test-requires: "pytest numpy fsspec"
-      # test-sources resolves against the checkout root, not package-dir.
+      # test-sources resolves against the checkout root, not package-dir; tests are staged under test_cwd/safetensors/.
       cibw-test-sources: "bindings/python/tests"
       # The torch, flax and tensorflow comparison tests need frameworks without riscv64 wheels.
       cibw-test-command: >
-        cd bindings/python &&
+        cd safetensors/bindings/python &&
         python -c "import safetensors._safetensors_rust as m; assert m.__file__.endswith('.so'), m.__file__" &&
         python -m pytest -sv tests
         --ignore=tests/test_flax_comparison.py
