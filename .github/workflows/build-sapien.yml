@@ -269,11 +269,18 @@ jobs:
             "$PYBIN/python3" -c "
           import sapien
 
-          scene = sapien.Scene()
+          # Physics-only scene: the default Scene() also creates a RenderSystem,
+          # which needs a Vulkan device that this runner does not have.
+          scene = sapien.Scene([sapien.physx.PhysxCpuSystem()])
           scene.physx_system.timestep = 1 / 100
           scene.create_actor_builder().add_box_collision(half_size=[1, 1, 1]).build_static()
+          builder = scene.create_actor_builder()
+          builder.add_box_collision(half_size=[0.1, 0.1, 0.1])
+          box = builder.build()
+          box.set_pose(sapien.Pose([0, 0, 10]))
           for _ in range(10):
               scene.step()
+          assert box.pose.p[2] < 10, box.pose
           print('sapien physx smoke test OK:', sapien.__version__)
           "
           done
