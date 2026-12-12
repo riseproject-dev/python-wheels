@@ -77,10 +77,14 @@ jobs:
       cibw-before-test-linux: "${{ matrix.platform == 'manylinux' && 'dnf install -y procps-ng' || '' }}"
       cibw-test-environment: "PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL_TESTING=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
       # PYTHONPATH makes the staged psutil/tests importable as "tests" from the
-      # subprocesses the tests spawn.
+      # subprocesses the tests spawn. The second, PYTHONMALLOC=malloc pass of
+      # test_memleaks.py is skipped on free-threaded builds: they only support
+      # mimalloc and abort with "PYTHONMALLOC: unknown allocator".
       cibw-test-command: >-
         ${{ matrix.platform == 'manylinux'
-        && 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests && PSUTIL_ROOT_DIR={project} PYTHONMALLOC=malloc python -m pytest psutil/tests -k test_memleaks.py'
+        && (endsWith(matrix.python, 't')
+        && 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests'
+        || 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests && PSUTIL_ROOT_DIR={project} PYTHONMALLOC=malloc python -m pytest psutil/tests -k test_memleaks.py')
         || 'python -c "import psutil; print(psutil.__version__)"' }}
 
   publish:
