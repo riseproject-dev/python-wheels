@@ -18257,3 +18257,10 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
   status: queued
   pr: null
   notes: 'Iteration 1 (2026-12-12): claimed. Live PyPI latest 3.24 (Apache-2.0, fox-it/dissect.util, tag 3.24). Triage: genuine gap. 3.24 ships setuptools-rust/pyo3 cp310-abi3 and cp314t manylinux_2_28 wheels for x86_64, aarch64, i686, ppc64le, s390x, armv7l (+musllinux x86_64/aarch64, macOS, Windows, pypy) plus py3-none-any fallback; no riscv64; pypi.riseproject.dev/simple/dissect-util/ -> 404; no PR or branch exists. Native crate deps are crates.io (pyo3 0.26, lz4_flex, lzokay-native), pure Rust. Next: check dependencies, build recipe, implement port.'
+- home: https://github.com/PennyLaneAI/pennylane-lightning
+  notes: 'Iteration 1 (2026-12-12): claimed and triaged, stage = research/implementation. Live PyPI latest 0.45.0 (Apache-2.0, PennyLaneAI/pennylane-lightning tag v0.45.0, requires-python >=3.11). Genuine gap: PyPI ships compiled lightning_qubit_ops (CMake/C++20, setuptools CMakeBuild) cp311-cp314 wheels only for manylinux_2_28 x86_64/aarch64, macOS arm64, Windows amd64, plus py3-none-any fallback without the extension; pypi.riseproject.dev/simple/pennylane-lightning/ -> 404; no PR, workflow or docs yaml on origin/main. Dependencies: pennylane (pure Python; its deps scipy, numpy, rustworkx have RISE riscv64 wheels, autograd and others pure), scipy-openblas32 has RISE riscv64 manylinux and musllinux wheels. Scope: lightning_qubit backend only (dist pennylane-lightning); kokkos/GPU variants are separate dists. Next: write build-pennylane-lightning.yml mirroring upstream wheel_linux_x86_64.yml, validate on QEMU riscv64, open draft PR.'
+  pkg: pennylane-lightning
+  pr: null
+  repo: https://github.com/PennyLaneAI/pennylane-lightning
+  status: queued
+  version: 0.45.0
