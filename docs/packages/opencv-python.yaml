@@ -9,3 +9,6 @@ versions:
     filename: opencv_python-5.0.0.93-cp37-abi3-manylinux_2_39_riscv64.whl
     sha256: 3733397a6664a04821b4a876c1bc8459111e4a3bdea9095970c5fe98153a3f62
     requires-python: '>=3.6'
+- version: 5.1.0.95
+  files:
+  - python: 3.11-abi3:manylinux
