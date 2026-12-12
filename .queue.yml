@@ -18250,3 +18250,10 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
   status: no-gap
   pr: null
   notes: 'Iteration 1 (2026-12-12): triaged, terminal no-gap. Live PyPI latest 3.4.0 (LGPL-2.1-or-later, vpelletier/python-libusb1, pure-Python ctypes wrapper). Release files: libusb1-3.4.0-py3-none-any.whl, py3-none-win32, py3-none-win_amd64 (bundled DLLs) and sdist; the Linux universal wheel contains only Python modules (usb1/, libusb1.py), no compiled payload, and loads the system libusb-1.0 shared library through ctypes at runtime. riscv64 users already install the py3-none-any wheel; the native library comes from the distro libusb package, so a RISE wheel would close no gap. No origin/main workflow or docs yaml, no PR or branch for libusb1 (closed PRs matched by search concern other packages: hidapi #1097, libusb-package entry separate), not on pypi.riseproject.dev. No worktree or CI created. Reconsider if upstream starts shipping a compiled or bundled-libusb Linux payload instead of the universal wheel.'
+- pkg: dissect-util
+  version: 3.24
+  home: https://docs.dissect.tools/en/latest/projects/dissect.util
+  repo: https://github.com/fox-it/dissect.util
+  status: queued
+  pr: null
+  notes: 'Iteration 1 (2026-12-12): claimed. Live PyPI latest 3.24 (Apache-2.0, fox-it/dissect.util, tag 3.24). Triage: genuine gap. 3.24 ships setuptools-rust/pyo3 cp310-abi3 and cp314t manylinux_2_28 wheels for x86_64, aarch64, i686, ppc64le, s390x, armv7l (+musllinux x86_64/aarch64, macOS, Windows, pypy) plus py3-none-any fallback; no riscv64; pypi.riseproject.dev/simple/dissect-util/ -> 404; no PR or branch exists. Native crate deps are crates.io (pyo3 0.26, lz4_flex, lzokay-native), pure Rust. Next: check dependencies, build recipe, implement port.'
