@@ -108,6 +108,15 @@ jobs:
             gettext gettext-devel texinfo help2man pkgconf-pkg-config tcl \
             python3-mako zip openssl-devel
 
+          # The manylinux image ships a minimal perl; OpenSSL's ./Configure (built by
+          # build_environment) needs FindBin, lib and the other core modules split out
+          # into separate packages on Rocky 10.
+          dnf install -y --setopt=install_weak_deps=False \
+            perl-FindBin perl-lib perl-IPC-Cmd perl-File-Compare perl-File-Copy \
+            perl-File-Find perl-File-Path perl-File-Temp perl-Getopt-Long perl-Env \
+            perl-Time-Piece perl-Math-BigInt perl-Text-Template perl-Data-Dumper \
+            perl-Pod-Html
+
           # check_software.cmake requires patchelf and yasm unconditionally, but
           # neither is installable via dnf here (patchelf needs EPEL, which the image
           # disables for riscv64). Use the riscv64 patchelf wheel we publish, and build
