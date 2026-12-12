@@ -61,7 +61,8 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-test-sources: tests bench.sh
-      cibw-test-command: python -m unittest discover -vv tests && ./bench.sh
+      # test-sources keep their path under the package directory (gotcha 36)
+      cibw-test-command: cd xxhash && python -m unittest discover -vv tests && bash ./bench.sh
       timeout-minutes: 60
 
   publish:
