@@ -3,5 +3,9 @@ source-code: https://github.com/docling-project/docling.rs
 license: MIT
 versions:
 - version: 2.100.1
+  tag: docling-rs-v2.100.1-20261212173518
   files:
   - python: 3.11-abi3:manylinux
+    filename: docling_rs-2.100.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 4a113c74cdbd09bcb2b7ba7cdd8b504a8a384100ea729203fdeb0fc56a8eed06
+    requires-python: '>=3.9'
