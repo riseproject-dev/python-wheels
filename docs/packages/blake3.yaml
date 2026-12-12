@@ -25,34 +25,32 @@ versions:
     filename: blake3-1.0.5-cp313-cp313-musllinux_1_2_riscv64.whl
     sha256: 7dad967cb6dba1e89462635fb7a8d88b21abc52a6ba5873b5ffd7fb95166cd69
 - version: 1.0.6
-  tag: blake3-v1.0.6-20260902125649
+  tag: blake3-v1.0.6-20261212134304
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: blake3-1.0.6-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: 62e8f4bcc0492a9c66bb356b3b323a9f22f1a7eefac8e079d59c0ed62d09ad89
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: blake3-1.0.6-cp311-cp311-manylinux_2_34_riscv64.whl
-    sha256: 540536d646c75af139ba946ba1de8dc61ce047dd9f0f08ab5a0fc5bac340815d
+    filename: blake3-1.0.6-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a30fbe23c1b80e08563648f4d2eb6891b4ec89213363c087dc89c9f744c12f40
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: blake3-1.0.6-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 828da0e3ced7737c5fccc88da19361c4bda4de3a76f1edd95c96bc03eab9eab8
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: blake3-1.0.6-cp312-cp312-manylinux_2_34_riscv64.whl
-    sha256: 8a07451ca10c219ef9ab77fac3e94c580a09de777d3c95bc5e7814b67dc316e0
+    filename: blake3-1.0.6-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a5597e045f8fdabdf0f04814a8c5532d867b87b7c0957716c8f2fd40c9080835
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: blake3-1.0.6-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 52d7d86e0399d8aaf557af3cf7ece822e122d9df129cc1fb718928ff918edb3f
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
-    filename: blake3-1.0.6-cp313-cp313-manylinux_2_34_riscv64.whl
-    sha256: e38a18df2970f549b6a4adefc0b55baadccc83bf035b7635c300e246164fadac
+    filename: blake3-1.0.6-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 422f038ef4f4a83c7940c0ce9a6b8ce08cbcba4cc0566b46414db82d746811da
     requires-python: '>=3.8'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: blake3-1.0.6-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a7a21fd029283a1a246e8dbea2238466afded3b841a27218745d7eb09c503f89
+    requires-python: '>=3.8'
 - version: 1.0.7
   tag: blake3-v1.0.7-20261212134158
   files:
