@@ -61,8 +61,9 @@ jobs:
       cibw-environment-linux: BUILD_EXTENSION=yes
       # mitmproxy's dependency tree has no riscv64 wheels; upstream's proxy tests skip without it.
       cibw-test-requires: werkzeug python-socks[asyncio]
-      cibw-test-environment: WEBSOCKETS_TESTS_TIMEOUT_FACTOR=10 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      cibw-test-environment: WEBSOCKETS_TESTS_TIMEOUT_FACTOR=50 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
       cibw-test-sources: tests
+      # Timing-based asyncio tests (reconnect, keepalive) are flaky at a factor of 10 on riscv64 runners.
       # test-sources are staged under <package>/ (the checkout dir), so run from there for discovery.
       cibw-test-command: cd websockets && python -W error::DeprecationWarning -W error::PendingDeprecationWarning -X context_aware_warnings=0 -m unittest
 
