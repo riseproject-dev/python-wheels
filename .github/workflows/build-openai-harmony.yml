@@ -88,7 +88,14 @@ jobs:
       # its maturin backend needs is installed in-container.
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # The riscv64 musl-hosted rustc segfaults (signal 11) compiling the
+      # final openai-harmony cdylib at opt-level=3, identically on both
+      # attempts of run 48874388512; the glibc-hosted rustc is fine. Lower
+      # the opt-level on musllinux only (the build-cryptography.yml
+      # precedent), so the manylinux wheel keeps upstream's release profile.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        CARGO_PROFILE_RELEASE_OPT_LEVEL=${{ matrix.platform == 'musllinux' && '1' || '3' }}
       # pydantic, a runtime dependency, needs pydantic-core, which public
       # PyPI lacks a riscv64 wheel for on some interpreters.
       cibw-test-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
