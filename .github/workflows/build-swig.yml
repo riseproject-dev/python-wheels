@@ -75,6 +75,11 @@ jobs:
           only: cp312-manylinux_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          # swig-pypi pins manylinux2010 for x86_64 and i686 in [tool.cibuildwheel.linux]; cibuildwheel 4.x
+          # rejects that short name while validating options even when only riscv64 is built, so override
+          # them with full OCI references that are never used on this riscv64 build.
+          CIBW_MANYLINUX_X86_64_IMAGE: quay.io/pypa/manylinux_2_28_x86_64
+          CIBW_MANYLINUX_I686_IMAGE: quay.io/pypa/manylinux2014_i686
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
