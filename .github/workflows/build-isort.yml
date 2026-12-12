@@ -108,7 +108,8 @@ jobs:
           import os, sys, zipfile
 
           path = sys.argv[1]
-          assert f"-{os.environ['PYTHON_TAG']}-{os.environ['PYTHON_TAG']}-" in path and "riscv64" in path, path
+          abi = os.environ["PYTHON_TAG"]
+          assert f"-{abi.removesuffix('t')}-{abi}-" in path and "riscv64" in path, path
           names = zipfile.ZipFile(path).namelist()
           assert any("__mypyc" in n and n.endswith(".so") for n in names), names
           assert any(n.startswith("isort/main.") and n.endswith(".so") for n in names), names
