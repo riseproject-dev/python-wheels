@@ -4,8 +4,21 @@ license: Apache-2.0
 versions:
 - version: 0.3.3.post2
   patched: true
+  tag: imagededup-v0.3.3.post2-20261212140309
   files:
   - python: 3.12:manylinux
+    filename: imagededup-0.3.3.post2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ce495b7b81684d8017fdf7b3b7ba27de882b4f4eabee26b705d45057caddbf41
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: imagededup-0.3.3.post2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d9a3ad7a2cf0fc6060ca1cd8f3b0b04cee4506ed26a7c15b4b1101d8e2db7844
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: imagededup-0.3.3.post2-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 68040e897c2ff69c941fc972b448ac81b0860cd8555a676220571010293d1fbb
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: imagededup-0.3.3.post2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4889e0df884124a640c157a16130965f37b9c5bedba066aadeabb0d7f5186ac2
+    requires-python: '>=3.9'
