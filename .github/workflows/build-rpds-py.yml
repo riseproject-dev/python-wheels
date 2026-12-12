@@ -64,7 +64,7 @@ jobs:
       cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
       cibw-test-requires: pytest pytest-run-parallel
       cibw-test-sources: tests
-      cibw-test-command: python -m pytest --parallel-threads=10 tests
+      cibw-test-command: python -m pytest --parallel-threads=10 rpds-py/tests
 
   publish:
     name: Publish rpds-py ${{ matrix.version }}
