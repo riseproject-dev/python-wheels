@@ -53,3 +53,10 @@ versions:
     filename: black-26.10.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: cd37040a60f7c7a28c035849ac4b79437184938b429a7e29474e19cf3404bf83
     requires-python: '>=3.10'
+- version: 26.12.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
