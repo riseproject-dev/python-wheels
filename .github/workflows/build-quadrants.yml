@@ -1,0 +1,226 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/Genesis-Embodied-AI/quadrants/blob/v1.5.0/.github/workflows/manylinux_wheel.yml
+name: Build quadrants wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/quadrants.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-quadrants.yml'
+      - 'docs/packages/quadrants.yaml'
+      - 'patches/quadrants/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-quadrants.yml'
+      - 'docs/packages/quadrants.yaml'
+      - 'patches/quadrants/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  LLVM_VERSION: 22.1.0
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: quadrants
+      version: ${{ inputs.version }}
+
+  build_llvm:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build LLVM for quadrants (riscv64)
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440  # full LLVM and clang compile from source
+
+    steps:
+      # upstream downloads a prebuilt LLVM from quadrants-sdk-builds, which has no riscv64 build
+      - name: Build and install LLVM and clang
+        run: |
+          docker run --rm -e LLVM_VERSION -v "$(pwd):/work" -w /work "${MANYLINUX_RISCV64_IMAGE}" bash -c '
+            set -euxo pipefail
+            export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true
+            /opt/python/cp312-cp312/bin/pip install "cmake==3.31.6" "ninja==1.11.1.3"
+            export PATH=/opt/python/cp312-cp312/bin:$PATH
+            curl -fsSL -o llvm-project.src.tar.xz \
+              "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/llvm-project-${LLVM_VERSION}.src.tar.xz"
+            tar xf llvm-project.src.tar.xz
+            cmake -S "llvm-project-${LLVM_VERSION}.src/llvm" -B build -G Ninja \
+              -DLLVM_ENABLE_PROJECTS=clang \
+              -DLLVM_TARGETS_TO_BUILD=RISCV \
+              -DBUILD_SHARED_LIBS=OFF \
+              -DLLVM_ENABLE_RTTI=ON \
+              -DLLVM_ENABLE_ZLIB=OFF \
+              -DLLVM_ENABLE_ZSTD=OFF \
+              -DLLVM_ENABLE_TERMINFO=OFF \
+              -DLLVM_ENABLE_LIBXML2=OFF \
+              -DLLVM_INCLUDE_TESTS=OFF \
+              -DLLVM_INCLUDE_EXAMPLES=OFF \
+              -DLLVM_INCLUDE_BENCHMARKS=OFF \
+              -DLLVM_PARALLEL_LINK_JOBS=1 \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_INSTALL_PREFIX=/work/llvm-install
+            cmake --build build --target install -j"$(nproc)"
+            tar czf llvm-install.tar.gz llvm-install
+          '
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: quadrants-llvm-${{ env.LLVM_VERSION }}-riscv64
+          path: llvm-install.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  build_wheels:
+    needs: [setup, build_llvm]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build quadrants ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+
+    env:
+      QUADRANTS_VERSION: ${{ matrix.version }}
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      PIP_PREFER_BINARY: 'true'
+      SETUPTOOLS_SCM_PRETEND_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout quadrants v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Genesis-Embodied-AI/quadrants
+          ref: v${{ matrix.version }}
+          submodules: recursive
+          path: quadrants
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch quadrants source
+        run: git -C quadrants apply ../python-wheels/patches/quadrants/${{ matrix.version }}/*.patch
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: quadrants-llvm-${{ env.LLVM_VERSION }}-riscv64
+
+      # libstdc++-static is CRB-only; 1_prerequisites.sh installs it without the repository.
+      - name: Build and check the wheel
+        run: |
+          tar xzf llvm-install.tar.gz
+          docker run --rm -v "$(pwd):/work" -w /work/quadrants \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY -e SETUPTOOLS_SCM_PRETEND_VERSION \
+            -e LLVM_DIR=/work/llvm-install -e GITHUB_WORKSPACE=/work/quadrants \
+            "${MANYLINUX_RISCV64_IMAGE}" bash -c '
+              set -euxo pipefail
+              export PATH=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin:$PATH
+              dnf -y --enablerepo=crb install libstdc++-static
+              bash .github/workflows/scripts_new/manylinux_wheel/1_prerequisites.sh
+              bash .github/workflows/scripts_new/manylinux_wheel/2_build.sh
+              bash .github/workflows/scripts_new/manylinux_wheel/3_check.sh
+            '
+
+      - name: Verify the wheel
+        run: |
+          shopt -s nullglob
+          wheels=(quadrants/wheelhouse/*.whl)
+          test "${#wheels[@]}" -eq 1
+          python3 - "${wheels[0]}" "${{ matrix.wheel-tag }}" "${{ matrix.version }}" <<'PYEOF'
+          import re, sys, zipfile
+          path, tag, version = sys.argv[1:]
+          name = path.rsplit("/", 1)[1]
+          pattern = rf"quadrants-{re.escape(version)}-{tag}-{tag}-manylinux_\d+_\d+_riscv64(\.manylinux_\d+_\d+_riscv64)*\.whl"
+          assert re.fullmatch(pattern, name), name
+          names = zipfile.ZipFile(path).namelist()
+          assert any(re.search(r"quadrants_python.*\.so$", n) for n in names), "compiled core missing"
+          assert any(n.endswith(".bc") for n in names), "LLVM runtime bitcode missing"
+          assert any(n.startswith("quadrants-") and "/licenses/" in n and "LICENSE" in n for n in names), "LICENSE missing"
+          print("verified", name)
+          PYEOF
+
+      # upstream test_wheel job (5_test.sh) runs the python suite against the installed wheel; the
+      # pyright-based stub test and the torch tests need packages that have no riscv64 wheel
+      - name: Test the wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work/quadrants \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY \
+            "${MANYLINUX_RISCV64_IMAGE}" bash -c '
+              set -euxo pipefail
+              export PATH=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin:$PATH
+              pip install -U pip
+              pip install wheelhouse/*.whl
+              pip install Pillow pytest "pytest-rerunfailures<16.0" pytest-cov pytest-retry "pytest-xdist>=3.7.0" \
+                psutil autograd requests cffi scipy setproctitle nbmake marko PyYAML pyevtk
+              python -c "import quadrants as qd; qd.init(arch=qd.cpu); print(qd.__version__)"
+              python tests/run_tests.py -v -r 1 -m "not needs_torch" -k "not test_pyi_stubs"
+            '
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: quadrants-${{ matrix.version }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          path: quadrants/wheelhouse/*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for quadrants ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: quadrants
+      version: ${{ matrix.version }}
+      # the extension links -static-libgcc -static-libstdc++, embedding the image's gcc runtime
+      packages: gcc
+
+  publish:
+    name: Publish quadrants ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: quadrants-${{ matrix.version }}-*_riscv64
+      gpl-sources-artifact: quadrants-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
