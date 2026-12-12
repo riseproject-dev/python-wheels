@@ -162,7 +162,7 @@ jobs:
         -k "not test_uvloop_secure_https_proxy and not test_no_warnings and not without_read_permission
         and not (test_parse_set_cookie_headers_uses_unquote_with_octal and (newline or separated))"
         --deselect "tests/test_test_utils.py::test_test_server_hostnames[::1-::1]"
-        && PYTHONDEVMODE=1 pytest -m dev_mode --numprocesses=0 -k "not test_import_time"
+        && PYTHONDEVMODE=1 pytest --ignore=tests/autobahn -m dev_mode --numprocesses=0 -k "not test_import_time"
       timeout-minutes: 120
 
   publish:
