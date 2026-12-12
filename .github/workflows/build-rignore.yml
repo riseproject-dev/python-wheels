@@ -90,4 +90,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: rignore-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: rignore-${{ matrix.version }}-*_riscv64
