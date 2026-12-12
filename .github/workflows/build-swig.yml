@@ -1,0 +1,119 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/nightlark/swig-pypi/blob/4.3.1/.github/workflows/build.yml
+name: Build swig wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/swig.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-swig.yml'
+      - 'docs/packages/swig.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-swig.yml'
+      - 'docs/packages/swig.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: swig
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build swig ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+
+    env:
+      SWIG_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout swig-pypi ${{ env.SWIG_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: nightlark/swig-pypi
+          ref: ${{ env.SWIG_VERSION }}
+          fetch-depth: 0  # setuptools_scm derives the version from tags
+          persist-credentials: false
+
+      - name: Write the cibuildwheel configuration
+        # Replaces swig-pypi's [tool.cibuildwheel] table, which pins manylinux2010 for x86_64 and i686 (cibuildwheel 4.x
+        # rejects that short name while validating options even when only riscv64 is built) and is otherwise copied
+        # unchanged: test-command and PIP_ONLY_BINARY. The file lives outside the checkout so setuptools_scm stays clean.
+        # CMAKE_POLICY_VERSION_MINIMUM lets the PCRE2 10.40 ExternalProject configure with the CMake 4.x of the
+        # manylinux image; its CMakeLists.txt declares a minimum below 3.5.
+        run: |
+          cat > "$RUNNER_TEMP/cibuildwheel.toml" <<'EOF'
+          [tool.cibuildwheel]
+          test-command = [
+            "swig -version",
+            "swig -pcreversion",
+            "swig -help",
+          ]
+          environment = { PIP_ONLY_BINARY = ":all:", CMAKE_POLICY_VERSION_MINIMUM = "3.5" }
+          EOF
+
+      - name: Build wheel
+        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
+        with:
+          output-dir: wheelhouse/
+          # wheel.py-api = "py3" makes the wheel interpreter-independent, so one build serves every interpreter.
+          only: cp312-manylinux_riscv64
+          config-file: ${{ runner.temp }}/cibuildwheel.toml
+        env:
+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: swig-${{ env.SWIG_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish swig ${{ matrix.version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: swig-${{ matrix.version }}-*-manylinux_riscv64
