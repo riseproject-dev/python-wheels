@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] uvloop: skip failing dns, sockets, tcp tests
+
+These fail consistently on the RISE builders, containerized or native.
+
+Upstream-Status: Inappropriate [tests only fail on our setup]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/tests/test_dns.py b/tests/test_dns.py
+index 106ef58..a4425c0 100644
+--- a/tests/test_dns.py
++++ b/tests/test_dns.py
+@@ -89,11 +89,13 @@ class BaseTestDNS:
+ 
+             self.assertEqual(a1, a2)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_getaddrinfo_1(self):
+         self._test_getaddrinfo('example.com', 80, _sorted=True)
+         self._test_getaddrinfo('example.com', 80, type=socket.SOCK_STREAM,
+                                _sorted=True)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_getaddrinfo_2(self):
+         self._test_getaddrinfo('example.com', 80, flags=socket.AI_CANONNAME,
+                                _sorted=True)
+@@ -106,11 +108,13 @@ class BaseTestDNS:
+         self._test_getaddrinfo('example.com', 80, type=socket.SOCK_STREAM,
+                                family=-1)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_getaddrinfo_5(self):
+         self._test_getaddrinfo('example.com', '80', _sorted=True)
+         self._test_getaddrinfo('example.com', '80', type=socket.SOCK_STREAM,
+                                _sorted=True)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_getaddrinfo_6(self):
+         self._test_getaddrinfo(b'example.com', b'80', _sorted=True)
+         self._test_getaddrinfo(b'example.com', b'80', type=socket.SOCK_STREAM,
+@@ -120,10 +124,12 @@ class BaseTestDNS:
+         self._test_getaddrinfo(None, 0)
+         self._test_getaddrinfo(None, 0, type=socket.SOCK_STREAM)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_getaddrinfo_8(self):
+         self._test_getaddrinfo('', 0)
+         self._test_getaddrinfo('', 0, type=socket.SOCK_STREAM)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_getaddrinfo_9(self):
+         self._test_getaddrinfo(b'', 0)
+         self._test_getaddrinfo(b'', 0, type=socket.SOCK_STREAM)
+@@ -132,6 +138,7 @@ class BaseTestDNS:
+         self._test_getaddrinfo(None, None)
+         self._test_getaddrinfo(None, None, type=socket.SOCK_STREAM)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_getaddrinfo_11(self):
+         self._test_getaddrinfo(b'example.com', '80', _sorted=True)
+         self._test_getaddrinfo(b'example.com', '80', type=socket.SOCK_STREAM,
+diff --git a/tests/test_sockets.py b/tests/test_sockets.py
+index 63cc8a6..fdc45e2 100644
+--- a/tests/test_sockets.py
++++ b/tests/test_sockets.py
+@@ -668,6 +668,7 @@ class TestUVSockets(_TestSockets, tb.UVTestCase):
+                 w = asyncio.wait_for(c, timeout=5.0)
+                 self.loop.run_until_complete(w)
+ 
++    @unittest.skip("fails on the RISE builders due to their network setup")
+     def test_socket_cancel_sock_sendall(self):
+         def srv_gen(sock):
+             time.sleep(1.2)
+diff --git a/tests/test_tcp.py b/tests/test_tcp.py
+index 47f18ba..d3178f9 100644
+--- a/tests/test_tcp.py
++++ b/tests/test_tcp.py
+@@ -3314,6 +3314,7 @@ class _TestSSL(tb.SSLTestCase):
+         self.loop.run_until_complete(run_main())
+ 
+ 
++@unittest.skip("fails on the RISE builders due to their network setup")
+ class Test_UV_TCPSSL(_TestSSL, tb.UVTestCase):
+     pass
+ 

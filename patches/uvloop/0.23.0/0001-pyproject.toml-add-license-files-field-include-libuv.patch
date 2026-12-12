@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] pyproject.toml: add license-files field, include libuv files
+
+Use an SPDX license expression and ship the vendored libuv LICENSE files,
+since libuv is statically linked into the wheel.
+
+Upstream-Status: Issue [https://github.com/MagicStack/uvloop/issues/684]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/pyproject.toml b/pyproject.toml
+index d547cca..e27a019 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -4,7 +4,12 @@ description = "Fast implementation of asyncio event loop on top of libuv"
+ authors = [{name = "Yury Selivanov", email = "yury@magic.io"}]
+ requires-python = '>=3.8.1'
+ readme = "README.rst"
+-license = {text = "MIT License"}
++license = "MIT AND Apache-2.0"
++license-files = [
++    "LICENSE-MIT",
++    "LICENSE-APACHE",
++    "vendor/libuv/LICENSE*",
++]
+ dynamic = ["version"]
+ keywords = [
+     "asyncio",
+@@ -14,8 +19,6 @@ classifiers = [
+     "Development Status :: 5 - Production/Stable",
+     "Framework :: AsyncIO",
+     "Intended Audience :: Developers",
+-    "License :: OSI Approved :: Apache Software License",
+-    "License :: OSI Approved :: MIT License",
+     "Operating System :: POSIX",
+     "Operating System :: MacOS :: MacOS X",
+     "Programming Language :: Python :: 3 :: Only",
