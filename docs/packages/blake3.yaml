@@ -4,30 +4,26 @@ source-code: https://github.com/oconnor663/blake3-py
 license: CC0-1.0 OR Apache-2.0
 versions:
 - version: 1.0.5
-  tag: blake3-v1.0.5-20260902125649
+  tag: blake3-v1.0.5-20261212134243
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: blake3-1.0.5-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 7eefeb051373ac3aa433c6b05ff1a6e83d62a68ba78190566086dd792297974b
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: blake3-1.0.5-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 1e48fd1fe989b39782367b54a7e248211fab6a79e64d00e0243da766dbe356ac
+    filename: blake3-1.0.5-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e3a7d884ce257b37773d6077979e99c183d5b19b93132bc4be747c00844170e0
   - python: 3.11:musllinux
+    filename: blake3-1.0.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 8a1a1a0ad1b788b6f5d1ca3c601c025c33fbde45eafba00750d8723bebe24159
   - python: 3.12:manylinux
-    filename: blake3-1.0.5-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 1d041cf23d333594584bd473a103c681f588ff9407b08e3c8262cd952d0359f0
+    filename: blake3-1.0.5-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1f03b92bf8bbf6ad8927c5927f8420d409a439882923e6198beed3e895a1383a
   - python: 3.12:musllinux
+    filename: blake3-1.0.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 9d53af889c80f7e9cf49a8a92f89b6b66b0db7538ae265b94aaf4d85ae08a698
   - python: 3.13:manylinux
-    filename: blake3-1.0.5-cp313-cp313-manylinux_2_35_riscv64.whl
-    sha256: 5ca481f61193b1314798b2fc83d1e64163ec5bf56f948a769a60b92e8808d56c
+    filename: blake3-1.0.5-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 85e7ad9d4f3fefa4c286c6af5555a6d9bbeadef791b716a19042e1d8ac7d74e3
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: blake3-1.0.5-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 7dad967cb6dba1e89462635fb7a8d88b21abc52a6ba5873b5ffd7fb95166cd69
 - version: 1.0.6
   tag: blake3-v1.0.6-20260902125649
   files:
