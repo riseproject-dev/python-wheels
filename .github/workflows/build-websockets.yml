@@ -61,11 +61,21 @@ jobs:
       cibw-environment-linux: BUILD_EXTENSION=yes
       # mitmproxy's dependency tree has no riscv64 wheels; upstream's proxy tests skip without it.
       cibw-test-requires: werkzeug python-socks[asyncio]
-      cibw-test-environment: WEBSOCKETS_TESTS_TIMEOUT_FACTOR=50 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      cibw-test-environment: WEBSOCKETS_TESTS_TIMEOUT_FACTOR=50 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1 WS_TEST_DESELECT=${{ endsWith(matrix.python, 't') && 'test_writing_in_recv_events_fails' || '' }}
       cibw-test-sources: tests
       # Timing-based asyncio tests (reconnect, keepalive) are flaky at a factor of 10 on riscv64 runners.
       # test-sources are staged under <package>/ (the checkout dir), so run from there for discovery.
-      cibw-test-command: cd websockets && python -W error::DeprecationWarning -W error::PendingDeprecationWarning -X context_aware_warnings=0 -m unittest
+      # unittest cannot deselect a test, so the command discovers the suite exactly as
+      # `python -m unittest` does and drops the test named in WS_TEST_DESELECT. It is set on the
+      # free-threaded entries only: tests/sync/test_connection.py test_writing_in_recv_events_fails
+      # shuts down the local socket for writing, then expects remote_connection.ping() to still
+      # succeed before the remote's recv thread observes the resulting EOF. With true parallelism the
+      # remote thread wins that race every time (both ClientConnectionTests and ServerConnectionTests,
+      # manylinux and musllinux, runs 48962488319 and 48962307819), so ping() raises
+      # ConnectionClosedError instead of the test reaching its assertion. cp311-cp314 pass the test.
+      cibw-test-command: >-
+        cd websockets && python -W error::DeprecationWarning -W error::PendingDeprecationWarning -X context_aware_warnings=0
+        -c "import os,sys,unittest as u;f=lambda s:[x for t in s for x in (f(t) if isinstance(t,u.TestSuite) else [t])];d=os.environ.get('WS_TEST_DESELECT');s=u.TestSuite(t for t in f(u.defaultTestLoader.discover('.')) if not (d and t.id().endswith('.'+d)));sys.exit(not u.TextTestRunner().run(s).wasSuccessful())"
 
   publish:
     name: Publish websockets ${{ matrix.version }}
