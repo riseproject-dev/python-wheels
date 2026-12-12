@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on https://github.com/pyca/pynacl/blob/1.6.2/.github/workflows/wheel-builder.yml
+name: Build PyNaCl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pynacl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pynacl.yml'
+      - 'docs/packages/pynacl.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pynacl.yml'
+      - 'docs/packages/pynacl.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pynacl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build PyNaCl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pynacl
+      version: ${{ matrix.version }}
+      repository: pyca/pynacl
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 90
+
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # Upstream builds the abi3 wheel with --py-limited-api=cp38; the RISE
+      # floor is CPython 3.11, so the limited API is compiled against cp311.
+      cibw-config-settings: ${{ contains(matrix.wheel-tag, 'abi3') && '--build-option=--py-limited-api=cp311' || '' }}
+      # cffi, a build and runtime dependency, has riscv64 wheels only on our
+      # registry and only for manylinux; elsewhere it builds against libffi.
+      cibw-before-all-linux: "${{ matrix.platform == 'manylinux' && 'yum install -y libffi-devel' || 'apk add libffi-dev' }}"
+      cibw-environment-linux: LIBSODIUM_MAKE_ARGS="-j$(nproc)" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      cibw-test-environment: PIP_PREFER_BINARY=1
+      # Upstream's nox `tests` session (pytest + hypothesis) and the
+      # sign/verify smoke check of its wheel-builder, plus a wheel-tag check.
+      cibw-test-requires: pytest hypothesis
+      # The reusable workflow checks upstream out under pynacl/ and prefixes
+      # test-sources with it, so the suite is staged at pynacl/tests.
+      cibw-test-sources: tests pyproject.toml
+      cibw-test-command: >-
+        python -c "import nacl.signing, nacl._sodium as m; key = nacl.signing.SigningKey.generate(); key.verify_key.verify(key.sign(b'test')); assert ('.abi3.' in m.__file__) == ${{ contains(matrix.wheel-tag, 'abi3') && 'True' || 'False' }}, m.__file__"
+        && python -m pytest pynacl/tests
+
+  publish:
+    name: Publish PyNaCl ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pynacl-${{ matrix.version }}-*riscv64
