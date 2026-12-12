@@ -80,6 +80,21 @@ jobs:
         run: |
           git apply python-wheels/patches/pillow/${{ env.PILLOW_VERSION }}/00*.patch
 
+      # No numpy wheel exists for musllinux_riscv64, and uv would otherwise pick
+      # the glibc-only linux_riscv64 build of numpy 2.0.0 (which fails to import
+      # on musl) or find no wheel at all. Pillow's tests skip the numpy ones
+      # when it is not installed, and upstream already skips its install on
+      # musllinux for 10.3 and 10.4. Drop numpy from the musllinux test
+      # requirements: from wheels-test.sh up to 11.1.0, from the cibuildwheel
+      # test-requires of 11.3.0 and later.
+      - name: Skip numpy in the musllinux wheel tests
+        if: matrix.platform == 'musllinux'
+        run: |
+          sed -i -E '/^(python3 -m pip|uv pip) install .*numpy$/d' .github/workflows/wheels-test.sh
+          sed -i '/^test-requires = \[$/,/^\]$/{/^  "numpy",$/d}' pyproject.toml
+          ! grep -nE '^(python3 -m pip|uv pip) install .*numpy$' .github/workflows/wheels-test.sh &&
+            ! grep -n '^  "numpy",$' pyproject.toml
+
       # The multibuild submodule pinned by older Pillow releases downloads
       # libjpeg-turbo from download.sourceforge.net, which now answers 404 for
       # every libjpeg-turbo release. Point it at the GitHub release tarball,
