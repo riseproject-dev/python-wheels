@@ -19,3 +19,10 @@ versions:
     filename: google_re2-1.1.20251105-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 04c19b3c3c495a7fcb0c57d5cb6cbdb78ba27d47e3729c7a951fea2b2b844933
     requires-python: ~=3.9
+- version: 1.1.20261208
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
