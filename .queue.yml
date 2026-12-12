@@ -44,6 +44,13 @@
 # origin/main so concurrent writers cannot silently clobber it.
 
 packages:
+- pkg: mujoco-core
+  version: 4.1.0
+  home: https://mujoco.readthedocs.io
+  repo: https://github.com/google-deepmind/mujoco
+  status: queued
+  pr: null
+  notes: 'Claimed 2026-12-12, triage passed, implementation next. Genuine gap: mujoco-core 4.1.0 (Apache-2.0, requires-python >=3.11, only runtime dep numpy) is the compiled split of mujoco 4.x (the mujoco 4.1.0 facade requires mujoco-core==4.1.0 and mujoco-studio==4.1.0). PyPI ships cp311-cp315 plus cp314t/cp315t wheels for manylinux_2_27/2_28 x86_64 and aarch64, macOS arm64 and win_amd64, no riscv64; pypi.riseproject.dev/simple/mujoco-core/ -> 404. Not related to the published legacy mujoco 3.x entry (build-mujoco.yml, tags 3.12-3.15 published). Dependencies: numpy has riscv64 wheels cp312-cp314t on the RISE registry (2.5.3); glfw py2.py3-none riscv64 wheel on RISE registry; pyopengl is pure. sdist is self-contained setuptools+CMake (FetchContent of ccd/qhull/tinyxml2/tinyobjloader/miniz/pybind11). Plan: new build-mujoco-core.yml + docs/packages/mujoco-core.yaml, CMake build in manylinux_2_39_riscv64 image modeled on build-mujoco.yml, central matrix floor 3.11, auditwheel excluding libmujoco. mujoco-studio (Filament) is a separate unevaluated package. Next: write workflow, validate in riscv64 image, open draft PR.'
 - pkg: wcwidth
   version: 0.9.6
   home: https://github.com/jquast/wcwidth
