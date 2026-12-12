@@ -9,7 +9,9 @@ The _http_parser extension statically compiles the vendored llhttp
 parser (MIT), but setup.cfg only lists LICENSE.txt in license_files, so
 the wheel ships without llhttp's licence text (aio-libs/aiohttp#11225).
 aiohttp 3.12.15 added vendor/llhttp/LICENSE to license_files; this
-backports that change. Not riscv64-specific.
+backports that change. The llhttp revision pinned by 3.11.18 names the
+file LICENSE-MIT, so the entry uses that name here; setuptools silently
+ignores a license_files glob that matches nothing. Not riscv64-specific.
 
 Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
@@ -27,7 +29,7 @@ diff --git a/setup.cfg b/setup.cfg
 -license_files = LICENSE.txt
 +license_files =
 +    LICENSE.txt
-+    vendor/llhttp/LICENSE
++    vendor/llhttp/LICENSE-MIT
  classifiers =
    Development Status :: 5 - Production/Stable
 

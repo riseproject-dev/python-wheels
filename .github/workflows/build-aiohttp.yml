@@ -122,7 +122,7 @@ jobs:
         import sys, zipfile
         names = zipfile.ZipFile(sys.argv[1]).namelist()
         assert any(n.startswith("aiohttp/_http_parser") and n.endswith(".so") for n in names), names
-        assert any(".dist-info/" in n and n.endswith("llhttp/LICENSE") for n in names), names
+        assert any(".dist-info/" in n and n.endswith(("llhttp/LICENSE", "llhttp/LICENSE-MIT")) for n in names), names
         print("ok")
         EOF
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
