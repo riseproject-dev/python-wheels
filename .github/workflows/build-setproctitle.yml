@@ -84,4 +84,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: setproctitle-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: setproctitle-${{ matrix.version }}-*riscv64
