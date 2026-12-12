@@ -18236,3 +18236,10 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
   status: no-gap
   pr: null
   notes: 'Iteration 1 (2026-12-12): No-gap (pure-Python shape, gotcha 27/50/126). Live PyPI latest 2.50.1 (Apache-2.0, ecmwf/eccodes-python). Release files: py3-none-any wheel, sdist, and Windows-only cp310-cp315 win_amd64 wheels that bundle the DLL. Inspected the py3-none-any wheel: only Python sources, headers (gribapi/*.h for cffi), markdown and LICENSE; no compiled extension. Linux loads libeccodes at runtime through findlibs/cffi, so the same pure wheel installs on every architecture; the native library is already published separately as eccodeslib (published, pypi.riseproject.dev). Nothing riscv64-specific to build. No worktree/branch/PR created. Reconsider only if upstream starts shipping compiled Linux wheels.'
+- pkg: libusb1
+  version: 3.4.0
+  home: https://github.com/vpelletier/python-libusb1
+  repo: https://github.com/vpelletier/python-libusb1
+  status: no-gap
+  pr: null
+  notes: 'Iteration 1 (2026-12-12): triaged, terminal no-gap. Live PyPI latest 3.4.0 (LGPL-2.1-or-later, vpelletier/python-libusb1, pure-Python ctypes wrapper). Release files: libusb1-3.4.0-py3-none-any.whl, py3-none-win32, py3-none-win_amd64 (bundled DLLs) and sdist; the Linux universal wheel contains only Python modules (usb1/, libusb1.py), no compiled payload, and loads the system libusb-1.0 shared library through ctypes at runtime. riscv64 users already install the py3-none-any wheel; the native library comes from the distro libusb package, so a RISE wheel would close no gap. No origin/main workflow or docs yaml, no PR or branch for libusb1 (closed PRs matched by search concern other packages: hidapi #1097, libusb-package entry separate), not on pypi.riseproject.dev. No worktree or CI created. Reconsider if upstream starts shipping a compiled or bundled-libusb Linux payload instead of the universal wheel.'
