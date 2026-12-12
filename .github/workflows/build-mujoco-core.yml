@@ -189,7 +189,9 @@ jobs:
       - name: Verify the wheel tag
         run: |
           shopt -s nullglob
-          wheels=(output/mujoco_core-*-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-manylinux*_riscv64*.whl)
+          # A free-threaded wheel is tagged cp314-cp314t (matrix tag cp314t), so derive the Python tag by dropping the trailing t.
+          abi='${{ matrix.wheel-tag }}'
+          wheels=(output/mujoco_core-*-"${abi%t}"-"$abi"-manylinux*_riscv64*.whl)
           test "${#wheels[@]}" -eq 1
           unzip -l "${wheels[0]}" | grep -E 'mujoco/_functions\.cpython-.*\.so'
           unzip -l "${wheels[0]}" | grep -E 'dist-info/licenses/(LICENSE|LICENSES_THIRD_PARTY\.md)'
