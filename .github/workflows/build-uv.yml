@@ -105,8 +105,11 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           "$HOME/.cargo/bin/rustup" show
 
+      # The newest cargo-nextest needs a newer rustc than the 1.86 toolchain
+      # pinned by upstream's rust-toolchain.toml, so pin the last release that
+      # supports rustc 1.86.
       - name: Install cargo nextest
-        run: cargo install --locked cargo-nextest
+        run: cargo install --locked cargo-nextest --version 0.9.106
 
       # Skipped tests need network access, keyring/ssh credentials, or
       # python builds that are not published for riscv64.
@@ -181,16 +184,24 @@ jobs:
         with:
           name: uv-${{ env.UV_VERSION }}-manylinux_riscv64
 
+      # The runner's pip does not recognise manylinux_2_39_riscv64 wheels, so
+      # install with the uv that setup-uv provides.
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
       # Mirrors upstream's own "Test wheel" step.
       - name: Install and test wheel
         run: |
           set -euo pipefail
-          python3 -m venv venv
-          venv/bin/pip install uv --no-index --find-links . --force-reinstall
-          venv/bin/uv --help
-          venv/bin/python -m uv --help
-          venv/bin/uvx --help
-          test "$(venv/bin/uv --version | cut -d' ' -f2)" = "$UV_VERSION"
+          uv pip install --reinstall --no-index --find-links . uv
+          .venv/bin/uv --help
+          .venv/bin/python -m uv --help
+          .venv/bin/uvx --help
+          test "$(.venv/bin/uv --version | cut -d' ' -f2)" = "$UV_VERSION"
 
   publish:
     name: Publish uv ${{ matrix.version }}
