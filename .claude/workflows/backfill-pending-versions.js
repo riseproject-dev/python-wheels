@@ -1,7 +1,7 @@
 export const meta = {
   name: 'backfill-pending-versions',
   description: 'Run fresh native package agents that backfill pending riscv64 versions and prepare repair PRs',
-  whenToUse: 'Invoked by the project backfill-pending-versions command with args {root, runId, packages}. Processes a bounded batch and returns packages that need another workflow invocation.',
+  whenToUse: 'Invoked by the project backfill-pending-versions command with args {root, runId, packages} where packages holds exactly one slug. One workflow handles one package; run one workflow per package.',
   phases: [
     { title: 'Backfill', detail: 'dispatch and observe package workflows under the shared riscv64 runner budget' },
     { title: 'Repair', detail: 'reproduce failures locally under QEMU, repair package workflows, and validate PRs' },
@@ -11,18 +11,18 @@ export const meta = {
 
 const ARGS = typeof args === 'string' ? (() => { try { return JSON.parse(args) } catch { return args } })() : args
 if (!ARGS || typeof ARGS !== 'object' || !Array.isArray(ARGS.packages) || typeof ARGS.root !== 'string' || typeof ARGS.runId !== 'string') {
-  throw new Error('requires args {root: "/absolute/repo", runId: "safe-id", packages: ["slug", ...]}')
+  throw new Error('requires args {root: "/absolute/repo", runId: "safe-id", packages: ["slug"]}')
 }
 if (!ARGS.root.startsWith('/') || !/^[A-Za-z0-9._-]+$/.test(ARGS.runId)) throw new Error('unsafe root or runId')
-const allPackages = [...new Set(ARGS.packages)]
-for (const pkg of allPackages) {
-  if (typeof pkg !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/.test(pkg) || pkg.includes('..')) {
-    throw new Error(`unsafe package slug ${JSON.stringify(pkg)}`)
-  }
+// One workflow handles exactly one package. Launch one workflow per package.
+if (ARGS.packages.length !== 1) {
+  throw new Error(`a workflow handles exactly one package, got ${ARGS.packages.length}: launch one workflow per package`)
+}
+const PACKAGE = ARGS.packages[0]
+if (typeof PACKAGE !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/.test(PACKAGE) || PACKAGE.includes('..')) {
+  throw new Error(`unsafe package slug ${JSON.stringify(PACKAGE)}`)
 }
 
-const MAX_PACKAGES = 8
-const MAX_AGENTS_AT_ONCE = 4
 // A package that returns retry while one of its runs is still active waits for
 // that run here, in code, instead of starting a new iteration agent that would
 // only find the same run still active. The script has no network access, so
@@ -41,10 +41,6 @@ const PACKAGE_MODEL = 'sonnet'
 const HELPER_MODEL = 'haiku'
 const SCRIPTS = `${ARGS.root}/.claude/scripts`
 const COORDINATION = `${ARGS.root}/.git/pw-locks/workflow-${ARGS.runId}`
-const selected = allPackages.slice(0, MAX_PACKAGES)
-const notStarted = allPackages.slice(MAX_PACKAGES)
-const terminal = []
-let active = selected
 let calls = 0
 
 const loadSchema = {
@@ -64,11 +60,6 @@ function loadPrompt() {
 It prints one JSON object with running, pending and reserved. Return those three numbers and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
 }
 
-function concurrencyFor(slots) {
-  const wanted = slots >= 30 ? 4 : slots >= 20 ? 3 : slots >= 10 ? 2 : 1
-  return Math.min(wanted, MAX_AGENTS_AT_ONCE)
-}
-
 const sleep = minutes => new Promise(resolve => setTimeout(resolve, minutes * 60 * 1000))
 
 // Returns once the riseproject-dev queue has room: running below MAX_RUNNING and
@@ -86,7 +77,7 @@ async function waitForCapacity(round) {
     if (load && !load.error) {
       const effectiveActive = load.running + load.pending + load.reserved
       if (load.running < MAX_RUNNING && effectiveActive < MAX_ACTIVE) {
-        return { ...load, effectiveActive, concurrency: concurrencyFor(MAX_ACTIVE - effectiveActive) }
+        return { ...load, effectiveActive }
       }
       log(`Runner gate closed: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved; checking again in ${GATE_POLL_MINUTES} min`)
     } else {
@@ -170,54 +161,35 @@ __COORDINATION__=${COORDINATION}
 You are a fresh native Claude subagent for only this iteration. Do not spawn subagents. Disk cleanup and cleanupComplete=true are mandatory even on failure.`
 }
 
-for (let round = 1; active.length; round++) {
-  log(`Round ${round}: ${active.length} package iteration(s), dynamically capped at ${MAX_AGENTS_AT_ONCE} native agents`)
-  const retry = []
-  const activeRuns = {}
-  let waiting = [...active]
-  while (waiting.length) {
-    const load = await waitForCapacity(round)
-    const concurrency = load.concurrency
-    log(`Runner load: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved; launching ${concurrency} package agent(s)`)
-    const group = waiting.splice(0, concurrency)
-    const results = await pipeline(group, pkg => {
-      calls += 1
-      return agent(prompt(pkg, round), {
-        label: `backfill:${pkg}:${round}`,
-        phase: 'Backfill',
-        schema,
-        model: PACKAGE_MODEL,
-      })
-    })
-    for (let index = 0; index < group.length; index++) {
-      const result = results[index]
-      if (!result) {
-        retry.push(group[index])
-      } else if (result.status === 'retry') {
-        retry.push(result.package)
-        const ids = (result.activeRuns || []).filter(id => /^[0-9]+$/.test(String(id)))
-        if (ids.length) activeRuns[result.package] = ids
-      } else {
-        terminal.push(result)
-      }
-    }
+let result = null
+for (let round = 1; !result; round++) {
+  const load = await waitForCapacity(round)
+  log(`${PACKAGE} iteration ${round}: runner load ${load.running} running, ${load.pending} pending, ${load.reserved} reserved`)
+  calls += 1
+  const outcome = await agent(prompt(PACKAGE, round), {
+    label: `backfill:${PACKAGE}:${round}`,
+    phase: 'Backfill',
+    schema,
+    model: PACKAGE_MODEL,
+  })
+  if (!outcome) continue
+  if (outcome.status !== 'retry') {
+    result = outcome
+    break
   }
-  active = [...new Set(retry)]
-  const watched = active.filter(pkg => activeRuns[pkg])
-  if (watched.length) {
-    log(`Waiting for active runs of ${watched.join(', ')} before the next iteration`)
-    await parallel(watched.map(pkg => () => waitForRuns(pkg, round, activeRuns[pkg])))
+  const ids = (outcome.activeRuns || []).filter(id => /^[0-9]+$/.test(String(id)))
+  if (ids.length) {
+    log(`Waiting for active runs of ${PACKAGE} before the next iteration`)
+    await waitForRuns(PACKAGE, round, ids)
   }
 }
 
 return {
   runId: ARGS.runId,
-  results: terminal,
-  retry: active,
-  notStarted,
-  remaining: [...new Set([...active, ...notStarted])],
+  package: PACKAGE,
+  results: [result],
+  retry: [],
+  remaining: [],
   agentCalls: calls,
-  next: active.length || notStarted.length
-    ? 'Invoke this workflow again with the same root and runId and packages set to remaining.'
-    : 'The requested package set reached terminal states.',
+  next: 'The package reached a terminal state.',
 }

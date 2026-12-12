@@ -18,7 +18,8 @@ below `cp311-abi3`.
 4. Create one safe run ID and retain it for every continuation, for example `backfill-YYYYMMDDTHHMMSSZ`. Save only the compact controller queue/results under `.git/pw-scratch/backfill/<runId>/controller/`. Package agents own and clean their iteration directories.
 5. Invoke one project workflow per package by script path, with the absolute
    repository root and the same batch run ID. Pass a singleton `packages`
-   array to every workflow:
+   array to every workflow. A workflow handles exactly one package and the
+   script rejects any other count:
 
 ```
 Workflow({
