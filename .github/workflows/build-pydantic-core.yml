@@ -76,9 +76,11 @@ jobs:
         python-dateutil tzdata typing-inspection>=0.4.1
       cibw-test-environment: "${{ endsWith(matrix.python, 't') && 'PYTEST_ADDOPTS=\"--parallel-threads=2 --inline-snapshot=disable\"' || '' }}"
       cibw-test-sources: "tests pyproject.toml"
+      # The reusable workflow copies the test sources under
+      # <package>/ in the test directory, so run pytest from there.
       cibw-test-command: >
         python -c "import pydantic_core._pydantic_core as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest tests
+        cd pydantic-core && python -m pytest tests
 
   publish:
     name: Publish pydantic-core ${{ matrix.version }}
