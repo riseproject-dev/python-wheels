@@ -159,8 +159,7 @@ jobs:
           targets: wasm32-wasip1
 
       # The develop_uniffi_* and integration_uniffi_* tests run when
-      # GITHUB_ACTIONS is set and need uniffi-bindgen 0.28.0 on PATH, as
-      # upstream CI installs it. It has no riscv64 wheel on PyPI, so uv builds
+      # uniffi-bindgen 0.28.0 is on PATH, as upstream CI installs it. It has no riscv64 wheel on PyPI, so uv builds
       # the sdist (the maturin build backend comes from PyPI).
       - name: Install uniffi-bindgen
         run: uv pip install uniffi-bindgen==0.28.0
@@ -176,7 +175,15 @@ jobs:
         env:
           PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           PIP_ONLY_BINARY: cffi
-        run: cargo nextest run --features password-storage --retries 3
+        run: |
+          # The managed CPython is a shared build; the pyo3-bin test crate
+          # embeds the interpreter and loads libpython at run time.
+          libdir=$(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))')
+          export LD_LIBRARY_PATH="${libdir}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+          # Unset GITHUB_ACTIONS to disable the zig related tests, as upstream
+          # does: zig has no riscv64 build. The uniffi tests still run because
+          # uniffi-bindgen is on PATH.
+          env -u GITHUB_ACTIONS cargo nextest run --features password-storage --retries 3
 
       - name: test maturin new
         run: |
