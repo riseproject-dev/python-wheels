@@ -69,10 +69,14 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # bindings/python has no LICENSE of its own, so maturin would ship none.
       # The tests read these two fixtures, which upstream's Makefile fetches.
+      # big.txt is downloaded whole: piping curl into head makes curl fail
+      # with exit 23 once head closes the pipe (pipefail).
       pre-build: |-
         cp LICENSE bindings/python/
         mkdir -p bindings/python/data
-        curl -fsSL https://norvig.com/big.txt | head -100 > bindings/python/data/small.txt
+        curl -fsSL https://norvig.com/big.txt -o bindings/python/data/big.txt
+        head -100 bindings/python/data/big.txt > bindings/python/data/small.txt
+        rm bindings/python/data/big.txt
         curl -fsSL https://huggingface.co/roberta-large/raw/main/tokenizer.json -o bindings/python/data/roberta.json
       # tokenizers ships no [tool.cibuildwheel], so the Rust toolchain its
       # maturin backend needs is installed in-container.
