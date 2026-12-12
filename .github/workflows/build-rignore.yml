@@ -67,10 +67,12 @@ jobs:
         sh -s -- -y --profile minimal
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest typing_extensions inline-snapshot"
+      # test-sources keep their position relative to the checkout, so the
+      # suite is staged at rignore/tests inside the test cwd (gotchas 36, 104).
       cibw-test-sources: "tests"
       cibw-test-command: >
         python -c "import rignore.rignore as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest -v tests
+        python -m pytest -v rignore/tests
 
   publish:
     name: Publish rignore ${{ matrix.version }}
