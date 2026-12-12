@@ -60,6 +60,9 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: manylinux_riscv64
       timeout-minutes: 120
+      # Upstream's pyproject.toml requires maturin>=1.4.0,<1.5.0, which has no
+      # riscv64 release asset (maturin-action's install step gets a 404).
+      maturin-version: '1.15.0'
       maturin-args: --release --locked
 
   test_wheel:
