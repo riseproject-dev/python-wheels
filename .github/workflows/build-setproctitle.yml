@@ -50,11 +50,14 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
+    # 1.3.7's pyproject.toml still lists the cpython-freethreading enable group,
+    # which cibuildwheel 4.x rejects; the backported patch drops it.
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: setproctitle
       version: ${{ matrix.version }}
       source: checkout
+      patches: true
       repository: dvarrazzo/py-setproctitle
       ref: version-${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
