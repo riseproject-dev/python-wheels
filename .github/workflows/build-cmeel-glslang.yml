@@ -1,0 +1,180 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-glslang/blob/v13.1.1.c0/.github/workflows/release.yml
+name: Build cmeel-glslang wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-glslang.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-glslang.yml'
+      - 'docs/packages/cmeel-glslang.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-glslang.yml'
+      - 'docs/packages/cmeel-glslang.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-glslang
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-glslang ${{ matrix.version }} py3-none-manylinux_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "cmeel-glslang"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/cmeel-glslang"
+      ref: "v${{ matrix.version }}.c0"
+      artifact-tag: "py3-none-manylinux_riscv64"
+      timeout-minutes: 180
+      checkout-submodules: "true"
+      pre-build: |-
+        # The real published wheel (cmeel_glslang-13.1.1-0-py3-none-
+        # manylinux_2_28_x86_64.whl, confirmed via unzip -l) ships no
+        # license file at all - the same wrapper-level gap already fixed
+        # for cmeel-spirv-tools/cmeel-m4/cmeel-glpk. glslang's own top-level
+        # LICENSE.txt (3-Clause BSD, 2-Clause BSD, MIT, Apache-2.0 and GPL 3
+        # with the Bison exception for the generated parser) is in-tree at
+        # glslang/LICENSE.txt, so add an install rule at the top of the
+        # existing ENABLE_GLSLANG_INSTALL block (unique anchor line, confirmed
+        # against the real source at the pinned submodule commit).
+        sed -i '/^if(ENABLE_GLSLANG_INSTALL)$/a\    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt" DESTINATION share/cmeel-glslang/)' glslang/CMakeLists.txt
+        grep -n -B1 LICENSE glslang/CMakeLists.txt
+
+        while IFS='=' read -r pw_key pw_value; do
+          [[ $pw_key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
+          printf -v "$pw_key" '%s' "$pw_value"
+          export "$pw_key"
+        done < "$GITHUB_ENV"
+      cibw-build: "cp312-manylinux_riscv64"
+      # build-system.requires pulls in cmeel-spirv-tools (the wrapper
+      # configures with -DALLOW_EXTERNAL_SPIRV_TOOLS=ON and cmeel.patch links
+      # glslang-standalone against SPIRV-Tools-shared). _build-cibuildwheel.yml
+      # already sets PIP_EXTRA_INDEX_URL to the RISE registry, so build
+      # isolation installs our riscv64 cmeel-spirv-tools wheel (public PyPI
+      # has none) instead of building it from sdist.
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=DEBUG"
+      # cmeel installs everything into its own shared prefix; nothing to
+      # repair (the glslang-standalone binaries resolve
+      # libSPIRV-Tools-shared.so from the cmeel-spirv-tools prefix).
+      cibw-repair-wheel-command: ''
+
+  verify_wheels:
+    name: Test cmeel-glslang ${{ matrix.version }} py3-none-manylinux_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      CMEEL_GLSLANG_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cmeel-glslang-${{ env.CMEEL_GLSLANG_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python3 - wheelhouse/*.whl "$CMEEL_GLSLANG_VERSION" <<'EOF'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          major = sys.argv[2].split(".")[0]
+          for b in ("glslang", "glslangValidator", "spirv-remap"):
+              assert f"cmeel.prefix/bin/{b}" in names, (b, names)
+          for lib in ("glslang", "SPIRV", "HLSL", "SPVRemapper", "glslang-default-resource-limits"):
+              assert f"cmeel.prefix/lib/lib{lib}.so.{major}" in names, (lib, names)
+          assert "cmeel.prefix/lib/cmake/glslang/glslang-config.cmake" in names, names
+          assert "cmeel.prefix/share/cmeel-glslang/LICENSE.txt" in names, names
+          EOF
+
+      - name: Smoke-test the built library and tools
+        env:
+          # The wheel itself has no runtime requirement on cmeel-spirv-tools
+          # (build extra only), but glslangValidator links its shared
+          # library, so install it from the RISE registry for the test.
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-venv
+          python3 -m venv .venv
+          . .venv/bin/activate
+          # gotcha 234: stock Ubuntu 24.04 apt pip (24.0) has zero manylinux_*_riscv64
+          # tags, so it rejects the riscv64 wheel outright without upgrading first.
+          pip install -q --upgrade pip
+          pip install -q --only-binary :all: cmeel-spirv-tools wheelhouse/*.whl
+          prefix="$(python3 -c "import pathlib, sysconfig; print(pathlib.Path(sysconfig.get_paths()['purelib']) / 'cmeel.prefix')")"
+          python3 -c "
+          import ctypes, sys
+          handle = ctypes.CDLL(sys.argv[1] + '/lib/libglslang.so')
+          print(sys.argv[1])
+          " "$prefix"
+          export LD_LIBRARY_PATH="$prefix/lib"
+          "$prefix/bin/glslangValidator" --version
+          cat > shader.vert <<'EOF'
+          #version 450
+          layout(location = 0) in vec3 pos;
+          void main() { gl_Position = vec4(pos, 1.0); }
+          EOF
+          "$prefix/bin/glslangValidator" -V shader.vert -o shader.spv
+          test -s shader.spv
+          python3 -c "
+          import struct
+          magic = struct.unpack('<I', open('shader.spv', 'rb').read(4))[0]
+          assert magic == 0x07230203, hex(magic)
+          "
+          "$prefix/bin/spirv-dis" shader.spv 2>/dev/null || "$prefix/bin/spirv-dis" --version
+
+  publish:
+    name: Publish cmeel-glslang ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: cmeel-glslang-${{ matrix.version }}-py3-none-manylinux_riscv64
