@@ -1,0 +1,30 @@
+From efedbaa4e5e816abae3933be8156c34e01c49f4d Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@baylibre.com>
+Date: Mon, 3 Mar 2025 11:56:18 -0500
+Subject: [PATCH] nextest.toml: add riscv64 profile
+
+This significantly increases the maximum test time allowed for the uv
+tests.
+
+Upstream-Status: Inappropriate [only need increased timeout for riscv64 builds]
+
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+---
+ .config/nextest.toml | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/.config/nextest.toml b/.config/nextest.toml
+index c063bb861..6fa3c82fe 100644
+--- a/.config/nextest.toml
++++ b/.config/nextest.toml
+@@ -2,3 +2,7 @@
+ # Mark tests that take longer than 10s as slow.
+ # Terminate after 90s as a stop-gap measure to terminate on deadlock.
+ slow-timeout =  { period = "10s", terminate-after = 9 }
++
++[profile.riscv64]
++slow-timeout = { period = "60s", terminate-after = 10 }
++fail-fast = false
+-- 
+2.39.5
+

@@ -1,0 +1,345 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/astral-sh/uv/blob/0.7.13/.github/workflows/build-binaries.yml
+# and the `cargo-test-linux` job of
+# https://github.com/astral-sh/uv/blob/0.7.13/.github/workflows/ci.yml
+name: Build uv wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/uv.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-uv.yml'
+      - 'docs/packages/uv.yaml'
+      - 'patches/uv/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-uv.yml'
+      - 'docs/packages/uv.yaml'
+      - 'patches/uv/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: uv
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build uv ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    # The wheel is one compiled executable with no ABI tag, so a single
+    # native build covers every interpreter.
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: uv
+      version: ${{ matrix.version }}
+      repository: astral-sh/uv
+      ref: ${{ matrix.version }}
+      artifact-tag: manylinux_riscv64
+      timeout-minutes: 360
+      maturin-args: --release --locked --features self-update
+
+  cargo_test:
+    name: Cargo test uv ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      UV_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout uv ${{ env.UV_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: astral-sh/uv
+          ref: ${{ env.UV_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply python-wheels/patches/uv/"$UV_VERSION"/*.patch
+
+      - name: Install Rust toolchain
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain none --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" show
+
+      # The newest cargo-nextest needs a newer rustc than the 1.86 toolchain
+      # pinned by upstream's rust-toolchain.toml, so pin the last release that
+      # supports rustc 1.86.
+      - name: Install cargo nextest
+        run: cargo install --locked cargo-nextest --version 0.9.106
+
+      # Skipped tests need network access, keyring/ssh credentials, or
+      # python builds that are not published for riscv64.
+      # `uv_cannot_run` lists the tests that fail on this runner only because
+      # they need a CPython interpreter that is not installed ("Could not find
+      # Python X for test"), private git/registry credentials, or live PyPI
+      # data that has drifted from upstream's snapshots. The venv snapshots
+      # print an "Activate with" hint only when SHELL is set, as on GitHub's
+      # hosted runners, hence the SHELL variable.
+      - name: Cargo test
+        env:
+          SHELL: /bin/bash
+        run: |
+          set -euo pipefail
+          skips=(
+            python_find python_install python_list tool_install
+            cache_prune::prune_unzipped
+            ecosystem::saleor ecosystem::transformers ecosystem::warehouse
+            edit::add_index edit::add_full_url_in_keyring edit::add_git_private_source
+            edit::add_git_private_raw edit::add_git_raw edit::add_non_normalized_source
+            edit::add_git edit::add_unnamed
+            export::requirements_txt_ssh_git_username
+            help::help_subsubcommand
+            lock::lock_git_plus_prefix lock::lock_keyring_credentials
+            lock::lock_keyring_explicit_always lock::lock_mismatched_sources
+            lock::lock_mismatched_versions lock::lock_pytorch_local_preference
+            lock::lock_redact_git_pep508 lock::lock_redact_git_pep508_non_project
+            lock::lock_redact_git_sources lock::lock_sdist_git_pep508
+            lock::lock_shared_build_dependency lock::lock_sdist_git
+            lock::lock_sdist_git_short_rev
+            pip_compile::compile_numpy_py38
+            pip_compile::emit_index_annotation_multiple_indexes
+            pip_install::deptry_gitignore pip_install::install_editable_pep_508_cli
+            pip_install::install_editable_pep_508_requirements_txt
+            pip_install::install_git_private_https_pat_not_authorized
+            pip_install::install_package_basic_auth_from_keyring
+            pip_install::install_package_basic_auth_from_keyring_wrong_password
+            pip_install::install_package_basic_auth_from_keyring_wrong_username
+            pip_install::install_pinned_polars_invalid_metadata
+            pip_install::verify_hashes_editable
+            pip_sync::compile pip_sync::find_links pip_sync::install_numpy_py38
+            pip_sync::install_symlink_no_cache
+            pip_tree::multiple_packages_shared_descendant pip_tree::no_dedupe
+            pip_tree::no_dedupe_and_invert pip_tree::with_editable
+            publish::check_keyring_behaviours
+            python_pin::python_pin_resolve
+            run::run_from_directory run::run_repeated run::run_without_overlay
+            sync::sync_git_path_dependency sync::sync_git_repeated_member_backwards_path
+            sync::sync_git_repeated_member_dynamic_metadata
+            sync::sync_required_environment_hint sync::sync_reset_state
+            sync::sync_stale_egg_info
+            test::test_locate_system_config_xdg_unix_permissions
+            tool_list::tool_list_bad_environment tool_list::tool_list_show_with
+            tool_run::tool_run_cache tool_run::tool_run_from_install
+            tool_run::tool_run_warn_executable_not_in_from
+            tool_uninstall::tool_uninstall_multiple_names
+          )
+          args=()
+          for s in "${skips[@]}"; do args+=(--skip "$s"); done
+          uv_cannot_run=(
+            edit::add_with_build_constraints export::pep_751_https_git_credentials
+            export::requirements_txt_https_git_credentials
+            init::init_existing_environment init::init_existing_environment_parent
+            init::init_python_variant init::init_requires_python_specifiers
+            init::init_requires_python_version_file
+            init::init_script_python_version
+            lock::lock_conditional_dependency_extra
+            lock::lock_conflict_for_disjoint_python_version
+            lock::lock_non_project_fork lock::lock_non_project_group
+            lock::lock_project_with_build_constraint_sources
+            lock::lock_python_version_marker_complement lock::lock_requires_python
+            lock::lock_requires_python_disjoint lock::lock_requires_python_exact
+            lock::lock_requires_python_fewest_versions
+            lock::lock_requires_python_fork
+            lock::lock_requires_python_maximum_version
+            lock::lock_requires_python_pre lock::lock_requires_python_star
+            lock::lock_requires_python_unbounded lock::lock_requires_python_upper
+            lock::lock_requires_python_wheels lock::lock_simplified_environments
+            lock_conflict::extras_are_namespaced
+            lock_conflict::overlapping_resolution_markers
+            lock_conflict::shared_optional_dependency_extra2
+            lock_conflict::shared_optional_dependency_group2
+            lock_conflict::shared_optional_dependency_mixed2
+            pip_compile::compatible_build_constraint
+            pip_compile::compatible_build_constraint_in_pyproject_toml
+            pip_compile::compatible_build_constraint_merged_with_pyproject_toml
+            pip_compile::compile_enumerate_no_versions
+            pip_compile::compile_fallback_interpreter
+            pip_compile::compile_fallback_interpreter_broken_in_path
+            pip_compile::compile_preserve_requires_python_split
+            pip_compile::compile_python_build_version_different_than_target
+            pip_compile::disjoint_requires_python
+            pip_compile::emit_marker_expression_direct
+            pip_compile::emit_marker_expression_exciting_linux
+            pip_compile::emit_marker_expression_pypy
+            pip_compile::incompatible_cuda
+            pip_compile::index_has_no_requires_python
+            pip_compile::invalid_platform
+            pip_compile::lowest_direct_fork_max_python
+            pip_compile::lowest_direct_fork_min_python
+            pip_compile::lowest_fork_max_python
+            pip_compile::lowest_fork_min_python
+            pip_compile::max_python_requirement
+            pip_compile::requires_python_prefetch
+            pip_compile::same_version_multi_index_incompatibility
+            pip_compile::universal_disjoint_base_or_local_requirement
+            pip_compile::unsupported_requires_python_dynamic_metadata
+            pip_compile::unsupported_requires_python_static_metadata
+            pip_compile_scenarios::compatible_python_incompatible_override
+            pip_compile_scenarios::incompatible_python_compatible_override
+            pip_compile_scenarios::incompatible_python_compatible_override_available_no_wheels
+            pip_compile_scenarios::incompatible_python_compatible_override_no_compatible_wheels
+            pip_compile_scenarios::incompatible_python_compatible_override_other_wheel
+            pip_compile_scenarios::incompatible_python_compatible_override_unavailable_no_wheels
+            pip_compile_scenarios::python_patch_override_no_patch
+            pip_compile_scenarios::python_patch_override_patch_compatible
+            pip_freeze::freeze_with_egg_info_file pip_install::avoid_cached_wheel
+            pip_install::bad_crc32 pip_install::compatible_build_constraint
+            pip_install::compatible_build_constraint_in_pyproject_toml
+            pip_install::compatible_build_constraint_merged_with_pyproject_toml
+            pip_install::cyclic_build_dependency
+            pip_install::install_git_private_https_multiple_pat
+            pip_install::install_git_private_https_pat
+            pip_install::install_git_private_https_pat_at_ref
+            pip_install::install_git_private_https_pat_mixed_with_public
+            pip_install::install_github_artifact_private_https_multiple_pat
+            pip_install::install_github_artifact_private_https_pat_mixed_with_public
+            pip_install::install_incompatible_python_version
+            pip_install::install_incompatible_python_version_interpreter_broken_in_path
+            pip_install_scenarios::python_greater_than_current
+            pip_install_scenarios::python_greater_than_current_backtrack
+            pip_install_scenarios::python_greater_than_current_excluded
+            pip_install_scenarios::python_greater_than_current_many
+            pip_install_scenarios::python_greater_than_current_patch
+            pip_install_scenarios::python_less_than_current
+            pip_sync::compatible_build_constraint
+            pip_sync::incompatible_build_constraint
+            pip_sync::install_sdist_archive_type_bz2 pip_sync::sync_seed
+            publish::invalid_token publish::username_password_no_longer_supported
+            python_pin::python_pin
+            python_pin::python_pin_compatible_with_requires_python
+            python_pin::python_pin_global_if_no_local
+            python_pin::python_pin_global_use_local_if_available
+            python_pin::warning_pinned_python_version_not_installed
+            run::run_active_project_environment run::run_active_script_environment
+            run::run_isolated_incompatible_python run::run_isolated_python_version
+            run::run_no_sync_incompatible_python
+            run::run_pep723_script_build_constraints
+            run::run_pep723_script_requires_python run::run_with_build_constraints
+            run::run_with_python_version sync::mixed_requires_python
+            sync::sync_active_project_environment
+            sync::sync_active_script_environment
+            sync::sync_custom_environment_path sync::sync_dry_run
+            sync::sync_git_repeated_member_static_metadata
+            sync::sync_invalid_environment sync::sync_locked_script
+            sync::sync_python_version sync::sync_script
+            sync::sync_script_with_compatible_build_constraints
+            sync::sync_script_with_incompatible_build_constraints
+            tool_run::tool_run_python_at_version tool_run::tool_run_python_from
+            tool_run::tool_run_with_compatible_build_constraints
+            tool_run::tool_run_with_incompatible_build_constraints
+            tool_upgrade::tool_upgrade_python
+            tool_upgrade::tool_upgrade_python_with_all venv::create_venv_313
+            venv::create_venv_explicit_request_takes_priority_over_python_version_file
+            venv::create_venv_python_patch
+            venv::create_venv_reads_request_from_python_version_file
+            venv::create_venv_reads_request_from_python_versions_file
+            venv::create_venv_respects_pyproject_requires_python
+            venv::seed_older_python_version
+            workspace::workspace_unsatisfiable_member_dependencies
+          )
+          filter="all()"
+          for t in "${uv_cannot_run[@]}"; do filter+=" - test(=$t)"; done
+          cargo nextest run --features python-patch --workspace --profile riscv64 \
+            --status-level skip --failure-output immediate-final --no-fail-fast \
+            -E "$filter" \
+            -- "${args[@]}"
+
+  test_wheel:
+    name: Test uv ${{ matrix.version }} wheel
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      UV_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: uv-${{ env.UV_VERSION }}-manylinux_riscv64
+
+      # The runner's pip does not recognise manylinux_2_39_riscv64 wheels, so
+      # install with the uv that setup-uv provides.
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      # Mirrors upstream's own "Test wheel" step.
+      - name: Install and test wheel
+        run: |
+          set -euo pipefail
+          uv pip install --reinstall --no-index --find-links . uv
+          .venv/bin/uv --help
+          .venv/bin/python -m uv --help
+          .venv/bin/uvx --help
+          test "$(.venv/bin/uv --version | cut -d' ' -f2)" = "$UV_VERSION"
+
+  publish:
+    name: Publish uv ${{ matrix.version }}
+    needs: [setup, build_wheel, cargo_test, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: uv-${{ matrix.version }}-manylinux_riscv64
