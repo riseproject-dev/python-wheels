@@ -66,26 +66,35 @@ versions:
     sha256: 4b258efc2832f654ca04623df9d5c2dca52ecd447d1b9eae016120405799b630
     requires-python: '>=3.10'
 - version: 6.166.0
-  tag: hypothesis-v6.166.0-20260923180828
+  tag: hypothesis-v6.166.0-20261212233553
   files:
-  - python: 3.10-abi3:manylinux
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+    filename: hypothesis-6.166.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1f4dedd4e98c13c0c3cff3622b0b47c18fe409ace076323aa063c2a1090e1892
+    requires-python: '>=3.10'
+  - python: 3.11-abi3:musllinux
+    filename: hypothesis-6.166.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 67546ff8e91867a7b1f3602c2b4aa250efb1eacdcafb8154fa4da1c88e219c01
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: hypothesis-6.166.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e66d735aa600fca7a15d3017f43731af5a064efeb492805e3b18d794e2dd4fc3
+    sha256: 311bcee6f604a32595bb720838e56bcea9be204bc301f22a082194f635c5a7f6
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: hypothesis-6.166.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: fb42f633c0cf8ee451c810e92b18b74aa4290755936b7d74961fab545ea3cdaa
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: hypothesis-6.166.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 79b3f86593cac503982689a1b21562b0078d7f433e762c0d23ec1ac0455e0364
+    sha256: 8baff396890a808d9042f053b5c8d58dd1d6924c97f049eef7257ce2b80078ca
     requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: hypothesis-6.166.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 817da4ebd331bdede34a08619dc50da180ea87c9aacb37735ce2bc099ff8ece0
+    sha256: 8a08c85c6db472c0a510f8f9dd1f714b243ce01b6a98e9557a3880029f32d2c0
     requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: hypothesis-6.166.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ad3d498005598c9048d9a691b10cf99fd1cb1081a208d107f50cbd817ccbf2c7
+    sha256: 051b3b95d1c8f17c63ba33de3b4b5b21c62e7854ea773b22def1cc030c17b3bf
     requires-python: '>=3.10'
 - version: 6.167.0
   tag: hypothesis-v6.167.0-20260923180433
