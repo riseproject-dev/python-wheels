@@ -1,0 +1,251 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/gcanat/video_reader-rs/blob/v0.2.10/.github/workflows/build.yml
+# and the `tests` job of
+# https://github.com/gcanat/video_reader-rs/blob/v0.2.10/.github/workflows/ci.yml
+name: Build video-reader-rs wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/video-reader-rs.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-video-reader-rs.yml'
+      - 'docs/packages/video-reader-rs.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-video-reader-rs.yml'
+      - 'docs/packages/video-reader-rs.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  FFMPEG_VERSION: 4.4.6
+  FFMPEG_SHA256: 2290461f467c08ab801731ed412d8e724a5511d6c33173654bd9c1d2e25d0617
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: video-reader-rs
+      version: ${{ inputs.version }}
+
+  # The wheels bundle the FFmpeg shared libraries built below (LGPL), so their
+  # corresponding source has to stay available.
+  gpl_sources:
+    name: Collect video-reader-rs ${{ matrix.version }} FFmpeg sources
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    steps:
+      - name: Download FFmpeg ${{ env.FFMPEG_VERSION }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error -O "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
+          echo "${FFMPEG_SHA256}  ffmpeg-${FFMPEG_VERSION}.tar.xz" | sha256sum --check
+          tar -cf gpl-sources.tar "ffmpeg-${FFMPEG_VERSION}.tar.xz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: video-reader-rs-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  build_wheels:
+    name: Build video-reader-rs ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      VIDEO_READER_RS_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout video_reader-rs v${{ env.VIDEO_READER_RS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: gcanat/video_reader-rs
+          ref: v${{ env.VIDEO_READER_RS_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/video-reader-rs
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/video-reader-rs/${{ env.VIDEO_READER_RS_VERSION }}/*.patch
+
+      - name: Select interpreters
+        id: interpreters
+        env:
+          MATRIX: ${{ needs.setup.outputs.matrix }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          pythons = [
+              "python" + e["python-version"]
+              for e in json.loads(os.environ["MATRIX"])
+              if e["version"] == os.environ["VIDEO_READER_RS_VERSION"]
+          ]
+          print("list=" + " ".join(pythons))
+          print("first=" + pythons[0])
+          EOF
+
+      # Upstream links a prebuilt FFmpeg 4.4 tarball it does not publish, so FFmpeg is built here.
+      - name: Build wheels
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          target: riscv64gc-unknown-linux-gnu
+          manylinux: '2_39'
+          args: --release --out dist --interpreter ${{ steps.interpreters.outputs.list }}
+          docker-options: -e FFMPEG_DIR=/usr/local/ffmpeg -e PYO3_PYTHON=${{ steps.interpreters.outputs.first }}
+          before-script-linux: |
+            set -euo pipefail
+            git config --global --add safe.directory "*"
+            dnf -y install autoconf automake bzip2 bzip2-devel clang cmake freetype-devel gcc gcc-c++ git libtool make pkgconfig zlib-devel
+            curl --fail --location --silent --show-error -O "https://ffmpeg.org/releases/ffmpeg-${{ env.FFMPEG_VERSION }}.tar.xz"
+            echo "${{ env.FFMPEG_SHA256 }}  ffmpeg-${{ env.FFMPEG_VERSION }}.tar.xz" | sha256sum --check
+            mkdir ffmpeg-src
+            tar xf "ffmpeg-${{ env.FFMPEG_VERSION }}.tar.xz" -C ffmpeg-src --strip-components=1
+            (cd ffmpeg-src && ./configure --prefix=/usr/local/ffmpeg --enable-pic --enable-shared --disable-doc --disable-programs --disable-static --arch=riscv64 && make -j"$(nproc)" && make install)
+            rm -rf ffmpeg-src "ffmpeg-${{ env.FFMPEG_VERSION }}.tar.xz"
+            export LD_LIBRARY_PATH=/usr/local/ffmpeg/lib:${LD_LIBRARY_PATH:-}
+            cargo test
+
+      - name: Verify the wheels
+        env:
+          MATRIX: ${{ needs.setup.outputs.matrix }}
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os, zipfile
+
+          expected = set()
+          for e in json.loads(os.environ["MATRIX"]):
+              if e["version"] == os.environ["VIDEO_READER_RS_VERSION"]:
+                  tag = e["wheel-tag"]
+                  expected.add(f"{tag.rstrip('t')}-{tag}-manylinux_2_39_riscv64")
+          wheels = sorted(glob.glob("dist/*.whl"))
+          found = {os.path.basename(w).split("-", 2)[2][: -len(".whl")] for w in wheels}
+          assert found == expected, (found, expected)
+          for wheel in wheels:
+              names = zipfile.ZipFile(wheel).namelist()
+              assert any(n.startswith("video_reader/") and n.endswith(".so") for n in names), names
+              assert any("libavcodec" in n for n in names), names
+              assert any(n.endswith(".dist-info/licenses/license_notes.md") for n in names), names
+              print(wheel, "ok")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: video-reader-rs-${{ env.VIDEO_READER_RS_VERSION }}-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheels:
+    name: Test video-reader-rs ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      VIDEO_READER_RS_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+
+    steps:
+      - name: Checkout video_reader-rs v${{ env.VIDEO_READER_RS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: gcanat/video_reader-rs
+          ref: v${{ env.VIDEO_READER_RS_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: video-reader-rs-${{ env.VIDEO_READER_RS_VERSION }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: |
+          uv pip install --only-binary numpy numpy
+          uv pip install video-reader-rs --no-index --no-deps --find-links dist --force-reinstall
+
+      # Upstream's tests are the Rust unit tests, run once before the build; this decodes its test video.
+      - name: Test wheel
+        run: |
+          python - <<'EOF'
+          from video_reader import PyVideoReader
+
+          vr = PyVideoReader("assets/input.mp4")
+          n, h, w = vr.get_shape()[:3]
+          assert n > 0 and len(vr) == n
+          frames = vr.get_batch([0, n - 1])
+          assert frames.shape == (2, h, w, 3), frames.shape
+          assert frames.any()
+          assert int(vr.get_info()["height"]) == h
+          EOF
+
+  publish:
+    name: Publish video-reader-rs ${{ matrix.version }}
+    needs: [setup, gpl_sources, build_wheels, test_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: video-reader-rs-${{ matrix.version }}-manylinux_riscv64
+      gpl-sources-artifact: video-reader-rs-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: FFmpeg
