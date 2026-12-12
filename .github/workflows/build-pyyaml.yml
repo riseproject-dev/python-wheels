@@ -1,0 +1,149 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `python_sdist`, `linux_libyaml` and `linux_pyyaml` jobs of:
+# https://github.com/yaml/pyyaml/blob/6.0.3/.github/workflows/ci.yaml
+name: Build pyyaml wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyyaml.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyyaml.yml'
+      - 'docs/packages/pyyaml.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyyaml.yml'
+      - 'docs/packages/pyyaml.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyyaml
+      version: ${{ inputs.version }}
+
+  build_sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build pyyaml ${{ matrix.version }} sdist
+    runs-on: ubuntu-latest
+    env:
+      PYYAML_VERSION: ${{ matrix.version }}
+      PYYAML_FORCE_CYTHON: 1
+      PYYAML_FORCE_LIBYAML: 0
+
+    steps:
+      - name: Checkout pyyaml ${{ env.PYYAML_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: yaml/pyyaml
+          ref: ${{ env.PYYAML_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/pyyaml
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/pyyaml/${{ env.PYYAML_VERSION }}/*.patch
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Make sdist
+        run: |
+          uv pip install build
+          python -m build --sdist
+
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyyaml-${{ matrix.version }}-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_sdist]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pyyaml ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pyyaml
+      version: ${{ matrix.version }}
+      source: artifact-sdist
+      source-artifact: pyyaml-${{ matrix.version }}-sdist
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # Upstream's libyaml.sh clones and bootstraps libyaml; its release tarball ships a generated
+      # configure, which also avoids installing autotools in the musllinux image.
+      cibw-before-all-linux: >-
+        set -eux &&
+        curl -fsSL -o libyaml.tar.gz https://github.com/yaml/libyaml/releases/download/0.2.5/yaml-0.2.5.tar.gz &&
+        tar xzf libyaml.tar.gz && cd yaml-0.2.5 &&
+        ./configure --disable-dependency-tracking --with-pic --enable-shared=no &&
+        make -j"$(nproc)" && make install &&
+        cd .. && rm -rf yaml-0.2.5 libyaml.tar.gz
+      cibw-environment-linux: PYYAML_FORCE_CYTHON=1 PYYAML_FORCE_LIBYAML=1
+      cibw-test-requires: pytest
+      # The extra checks fail the build if libyaml was not linked or its licence was not shipped.
+      cibw-test-command: >-
+        python -c "import importlib.metadata as m, yaml;
+        assert yaml.__with_libyaml__;
+        names = [str(f).rsplit('/', 1)[-1] for f in m.files('pyyaml') if '.dist-info/licenses/' in str(f)];
+        assert sorted(names) == ['LICENSE', 'LICENSE.libyaml'], names"
+        && cd {project} && pytest
+      timeout-minutes: 90
+
+  publish:
+    name: Publish pyyaml ${{ matrix.version }}
+    needs: [setup, build_sdist, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pyyaml-${{ matrix.version }}-*riscv64
