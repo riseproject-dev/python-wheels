@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 12:00:00 +0000
+Subject: [PATCH] TST: detect riscv64 with platform.machine()
+
+The riscv64 NaN-sign exemptions in test_umath and test_numeric test
+platform.processor(), which reads `uname -p` and is empty inside the
+manylinux and musllinux containers. The exemptions never apply there, so
+the signbit checks on the canonical (positive) NaN that riscv64 produces
+fail. platform.machine() reports riscv64 reliably; numpy 2.1 switched
+these checks to it.
+
+Upstream-Status: Backport [https://github.com/numpy/numpy/blob/v2.1.0/numpy/_core/tests/test_umath.py]
+---
+diff --git a/numpy/_core/tests/test_numeric.py b/numpy/_core/tests/test_numeric.py
+index eeaef657ac00..2a5bc0fcdde4 100644
+--- a/numpy/_core/tests/test_numeric.py
++++ b/numpy/_core/tests/test_numeric.py
+@@ -798,7 +798,7 @@ class TestBoolCmp:
+         # Propagation of the RISC-V Unprivileged ISA for more details.
+         # We disable the float32 sign test on riscv64 for -np.nan as the sign
+         # of the NaN will be lost when it's converted to a float32.
+-        if platform.processor() != 'riscv64':
++        if platform.machine() != 'riscv64':
+             self.signf[3::6][self.ef[3::6]] = -np.nan
+         self.signd[3::6][self.ed[3::6]] = -np.nan
+         self.signf[4::6][self.ef[4::6]] = -0.
+diff --git a/numpy/_core/tests/test_umath.py b/numpy/_core/tests/test_umath.py
+index dcde973c0374..9e4afe45a583 100644
+--- a/numpy/_core/tests/test_umath.py
++++ b/numpy/_core/tests/test_umath.py
+@@ -1855,7 +1855,7 @@ class TestFPClass:
+         assert_equal(np.isnan(arr_f64[::stride]), nan[::stride])
+         assert_equal(np.isinf(arr_f32[::stride]), inf[::stride])
+         assert_equal(np.isinf(arr_f64[::stride]), inf[::stride])
+-        if platform.processor() == 'riscv64':
++        if platform.machine() == 'riscv64':
+             # On RISC-V, many operations that produce NaNs, such as converting
+             # a -NaN from f64 to f32, return a canonical NaN.  The canonical
+             # NaNs are always positive.  See section 11.3 NaN Generation and
+@@ -1892,7 +1892,7 @@ class TestFPClass:
+         ncontig_out = out[1::3]
+         contig_in = np.array(ncontig_in)
+ 
+-        if platform.processor() == 'riscv64':
++        if platform.machine() == 'riscv64':
+             # Disable the -np.nan signbit tests on riscv64.  See comments in
+             # test_fpclass for more details.
+             data_rv = np.copy(data)
+@@ -1931,7 +1931,7 @@ class TestFPClass:
+         finite_split = np.array(np.array_split(finite, 2))
+         assert_equal(np.isnan(data_split), nan_split)
+         assert_equal(np.isinf(data_split), inf_split)
+-        if platform.processor() == 'riscv64':
++        if platform.machine() == 'riscv64':
+             data_split_rv = np.array(np.array_split(data_rv, 2))
+             assert_equal(np.signbit(data_split_rv), sign_split)
+         else:
+-- 
+2.43.0

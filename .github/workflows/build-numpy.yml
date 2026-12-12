@@ -18,11 +18,13 @@ on:
     paths:
       - '.github/workflows/build-numpy.yml'
       - 'docs/packages/numpy.yaml'
+      - 'patches/numpy/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-numpy.yml'
       - 'docs/packages/numpy.yaml'
+      - 'patches/numpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -70,7 +72,7 @@ jobs:
       # to the numpy source tree. numpy's pyproject.toml uses
       # `{project}/tools/wheels/cibw_before_build.sh`, which only works when
       # CWD == numpy root at cibuildwheel invocation time. python-wheels is
-      # placed under `python-wheels-repo/` to free the workspace root for numpy.
+      # fetched into $RUNNER_TEMP to keep the workspace root free for numpy.
       - name: Checkout numpy v${{ env.NUMPY_VERSION }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -78,6 +80,29 @@ jobs:
           ref: v${{ env.NUMPY_VERSION }}
           submodules: true
           persist-credentials: false
+
+      # numpy 2.3.x-2.4.x list "cpython-freethreading" in
+      # [tool.cibuildwheel] enable, a group cibuildwheel 4.2.0 rejects before
+      # building anything (gotcha 184). 2.4.x also needs upstream's
+      # deterministic sctypes ordering (numpy c7fe8c9edc22): without it
+      # pytest-xdist workers can collect test_constructor_signatures in
+      # different orders and abort the full test run. Apply the per-version
+      # backports. numpy < 2.4 also builds the limited_api2 test extension
+      # with limited_api '3.7', which Cython 3.3 (unpinned in the test
+      # requirements) rejects; those releases raise it to 3.9 as 2.4 does.
+      - name: Apply riscv64 patches
+        run: |
+          set -eux
+          pw="$RUNNER_TEMP/python-wheels"
+          rm -rf "$pw"
+          git init -q "$pw"
+          git -C "$pw" remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git -C "$pw" fetch -q --no-tags --depth=1 origin "${{ github.sha }}"
+          git -C "$pw" checkout -q --detach FETCH_HEAD
+          patches="$pw/patches/numpy/${NUMPY_VERSION}"
+          if [ -d "$patches" ]; then
+            git apply -v "$patches"/*.patch
+          fi
 
       - name: Restore compilation cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
@@ -100,12 +125,25 @@ jobs:
               tar -xvzf - --strip-components 1 -C /usr/local/bin ccache-${CCACHE_VERSION}-linux-$(uname -m)-musl-static/ccache
             ccache --version
             ccache --zero-stats
+          # numpy's before-build installs requirements/ci_requirements.txt
+          # (scipy-openblas32/64) with pip inside the build container. PyPI
+          # ships only manylinux riscv64 scipy-openblas wheels, so the
+          # musllinux build needs our index for them. Pass the variable
+          # through instead of setting CIBW_ENVIRONMENT, which would replace
+          # upstream's [tool.cibuildwheel.linux.environment] table (gotcha 107).
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           CIBW_ENVIRONMENT_PASS_LINUX: >-
             CCACHE_BASEDIR
             CCACHE_COMPILERCHECK
+            PIP_EXTRA_INDEX_URL
           CIBW_CONTAINER_ENGINE: "docker; create_args: --volume ${{ env.CCACHE_DIR }}:/root/.ccache"
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
           CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
+          # numpy 2.0.x and 2.1.x pin [tool.cibuildwheel.linux]
+          # musllinux-x86_64-image to the bare "musllinux_1_1" alias, which
+          # cibuildwheel 4.x rejects at config-load time for any build, even
+          # this riscv64-only one. Override it; the x86_64 image is never used.
+          CIBW_MUSLLINUX_X86_64_IMAGE: musllinux_1_2
 
       - name: Save compilation cache
         if: always() && github.ref == 'refs/heads/main'
