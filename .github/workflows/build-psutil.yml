@@ -1,0 +1,106 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/giampaolo/psutil/blob/release-7.2.2/.github/workflows/build.yml
+# ported from the RISE GitLab wheel_builder recipe.
+name: Build psutil wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/psutil.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-psutil.yml'
+      - 'docs/packages/psutil.yaml'
+      - 'patches/psutil/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-psutil.yml'
+      - 'docs/packages/psutil.yaml'
+      - 'patches/psutil/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: psutil
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build psutil ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "psutil"
+      version: "${{ matrix.version }}"
+      repository: "giampaolo/psutil"
+      ref: "release-${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 90
+
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
+      # Like upstream's pyproject.toml, only the manylinux wheels run the full
+      # suite; musllinux wheels get the import check.
+      cibw-test-extras: "${{ matrix.platform == 'manylinux' && 'test' || '' }}"
+      # The repository's top-level tests/ is staged under the checkout directory
+      # name, i.e. psutil/tests in the empty test directory (gotcha 104).
+      cibw-test-sources: "${{ matrix.platform == 'manylinux' && 'tests' || '' }}"
+      # The test suite shells out to ps, free and vmstat to cross-check psutil's
+      # numbers; the manylinux_riscv64 image does not ship procps.
+      cibw-before-test-linux: "${{ matrix.platform == 'manylinux' && 'dnf install -y procps-ng' || '' }}"
+      cibw-test-environment: "PYTHONWARNINGS=always PYTHONUNBUFFERED=1 PSUTIL_DEBUG=1 PSUTIL_TESTING=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
+      # PYTHONPATH makes the staged psutil/tests importable as "tests" from the
+      # subprocesses the tests spawn. The second, PYTHONMALLOC=malloc pass of
+      # test_memleaks.py is skipped on free-threaded builds: they only support
+      # mimalloc and abort with "PYTHONMALLOC: unknown allocator".
+      cibw-test-command: >-
+        ${{ matrix.platform == 'manylinux'
+        && (endsWith(matrix.python, 't')
+        && 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests'
+        || 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests && PSUTIL_ROOT_DIR={project} PYTHONMALLOC=malloc python -m pytest psutil/tests -k test_memleaks.py')
+        || 'python -c "import psutil; print(psutil.__version__)"' }}
+
+  publish:
+    name: Publish psutil ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: psutil-${{ matrix.version }}-*_riscv64
