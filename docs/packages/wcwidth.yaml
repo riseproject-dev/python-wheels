@@ -22,3 +22,37 @@ versions:
     filename: wcwidth-0.9.6-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 6e513dbb297e6db898c1eb55d7ff8663766ae25aeaf58b6ef38d9ab76ea04acb
     requires-python: '>=3.9'
+- version: 0.9.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+- version: 0.9.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+- version: 0.9.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
+- version: 0.9.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
+- version: 0.9.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
+- version: 0.9.5
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
