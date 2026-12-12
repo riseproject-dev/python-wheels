@@ -67,23 +67,32 @@ jobs:
           fetch-depth: 0  # setuptools_scm derives the version from tags
           persist-credentials: false
 
+      - name: Write the cibuildwheel configuration
+        # Replaces swig-pypi's [tool.cibuildwheel] table, which pins manylinux2010 for x86_64 and i686 (cibuildwheel 4.x
+        # rejects that short name while validating options even when only riscv64 is built) and is otherwise copied
+        # unchanged: test-command and PIP_ONLY_BINARY. The file lives outside the checkout so setuptools_scm stays clean.
+        # CMAKE_POLICY_VERSION_MINIMUM lets the PCRE2 10.40 ExternalProject configure with the CMake 4.x of the
+        # manylinux image; its CMakeLists.txt declares a minimum below 3.5.
+        run: |
+          cat > "$RUNNER_TEMP/cibuildwheel.toml" <<'EOF'
+          [tool.cibuildwheel]
+          test-command = [
+            "swig -version",
+            "swig -pcreversion",
+            "swig -help",
+          ]
+          environment = { PIP_ONLY_BINARY = ":all:", CMAKE_POLICY_VERSION_MINIMUM = "3.5" }
+          EOF
+
       - name: Build wheel
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
         with:
           output-dir: wheelhouse/
           # wheel.py-api = "py3" makes the wheel interpreter-independent, so one build serves every interpreter.
           only: cp312-manylinux_riscv64
+          config-file: ${{ runner.temp }}/cibuildwheel.toml
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
-          # swig-pypi pins manylinux2010 for x86_64 and i686 in [tool.cibuildwheel.linux]; cibuildwheel 4.x
-          # rejects that short name while validating options even when only riscv64 is built, so override
-          # them with full OCI references that are never used on this riscv64 build.
-          CIBW_MANYLINUX_X86_64_IMAGE: quay.io/pypa/manylinux_2_28_x86_64
-          CIBW_MANYLINUX_I686_IMAGE: quay.io/pypa/manylinux2014_i686
-          # swig-pypi builds PCRE2 10.40 through ExternalProject; its CMakeLists.txt declares a minimum below 3.5,
-          # which the CMake 4.x of the manylinux image rejects. The environment variable lets it configure anyway.
-          # CIBW_ENVIRONMENT replaces upstream's [tool.cibuildwheel] environment, so keep PIP_ONLY_BINARY.
-          CIBW_ENVIRONMENT: "PIP_ONLY_BINARY=:all: CMAKE_POLICY_VERSION_MINIMUM=3.5"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
