@@ -63,6 +63,9 @@ jobs:
       patches: true
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # cibuildwheel 4.x copies the whole checkout to /project and runs before-all there, not in the package directory,
+      # so upstream's `bash tools/install_libzmq.sh` cannot find the script: run it from {package}.
+      cibw-before-all-linux: cd {package} && bash tools/install_libzmq.sh
       # The reusable workflow's CIBW_ENVIRONMENT masks upstream's pyproject environment tables, so restate them.
       cibw-environment-linux: >-
         ZMQ_PREFIX=/usr/local
