@@ -102,37 +102,65 @@ versions:
     sha256: 2afc482a07c4f46128e7e89a8727d03c6dbed5f3442f07535e0b6726aaeb52cb
     requires-python: '>=3.9'
 - version: 2.1.0
-  tag: cffi-v2.1.0-20260902125649
   license: MIT-0
+  tag: cffi-v2.1.0-20261212143556
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
+    filename: cffi-2.1.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3c275ee2d03374ea6f920e093fdc250ea0dd35e1d0eb6612b731a598cb66886c
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: cffi-2.1.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 868d62ba7ba07c5f400361ec8580c24c4245cb38bdf71e948fa8646deecd33be
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: cffi-2.1.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 29ed90c6c0b04a13f707018764356978411783fbe2281eb968ef342b22ad7757
+    sha256: 537df2c9f3ced444d53989bffa86f3893a68e9e1f6e01bfb29ff86a6fd46f74d
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: cffi-2.1.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: f855cb1608b71af0e795e4d0b4d847a4f4fc547d9afb31cea412a89eeca660e1
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: cffi-2.1.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 480349ed3416c4a1c9d4f4567aa3e6518807d69dbf3eb2cf7d95aa6b27af993a
+    sha256: a372bce94d31ac4882a1671309dcdcc77010e1ee04d4defcdf18f279faebdafa
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: cffi-2.1.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 79b95347a68177287fafbc50caa1799eca688fad35b9d326d0bc7139a2d3ebb4
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: cffi-2.1.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 66208ab45daf7444076a6e321f6379ca19730762a086a76d444a9cb5bfdc663b
+    sha256: 4038a9b61d3bb0294c6ecf049f26a640a2e076a7a076f69ced4d7bc941fc02fc
     requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: cffi-2.1.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: f97179302c23c988c12e4959fa876d84209f04d26acbc463e186c5bf0e055772
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: cffi-2.1.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ef0dbf92016f2c647932431a9b92ccc738043574c17c7aa9f37fab2689cafa7c
+    sha256: abdb81c991d0073c65e4435faa36bca68bf921a9408c8b95540e04e6a6515c09
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: cffi-2.1.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: f8986bc64ee4ce1c396a9a25f858a7454d33e3ddcf0e232759aa7d7d18ebee7f
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: cffi-2.1.0-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6f530872093f206918a06e041221e0bd975159ac3cfcb1c8cc05514b958eeb19
+    requires-python: '>=3.10'
   - python: 3.15:musllinux
+    filename: cffi-2.1.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: ca58a1238ede20ee7264d42be496ca90fa6a5734d31da0d78804663b1adccfbc
+    requires-python: '>=3.10'
   - python: 3.15t:manylinux
+    filename: cffi-2.1.0-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f71617409b680179edc0bf6098ba96ef4bad0619b5fa899fa0b48cea9115cf2a
+    requires-python: '>=3.10'
   - python: 3.15t:musllinux
+    filename: cffi-2.1.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: e8af19e58ba84ba2edfa05790a11d80d84243d4cc5505ec605e521946b1820bf
+    requires-python: '>=3.10'
 - version: 2.1.1
   tag: cffi-v2.1.1-20260902125649
   files:
