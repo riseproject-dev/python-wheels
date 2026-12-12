@@ -4,31 +4,32 @@ license: MIT
 comment: We append the files in the libffi LICENSE to the LICENSE file in the wheel
 versions:
 - version: 1.17.0
-  tag: cffi-v1.17.0-20260902125649
+  tag: cffi-v1.17.0-20261212143442
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-    filename: cffi-1.17.0-cp39-cp39-manylinux_2_35_riscv64.whl
-    sha256: f9901b82e02bce207c11943aa95772d17d76091b4205a4aa2eafb2de1558f07f
-    requires-python: '>=3.8'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: cffi-1.17.0-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 49b6637a31136011c7ba98cd28ab0d51617bff6bf24e7bc7173c3459e7be543b
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: cffi-1.17.0-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 965c355adee1dc2b5ef8bf52cd16eca5c3680373dab64cddb1471309d33ca75d
+    filename: cffi-1.17.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1c60f1aa62b46d535eaf562eebdbf6954a7aca611b3a51533fffd1fc4c0ace13
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: cffi-1.17.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 2584982c052e4ca8d8dc6021b153ce4db0b17d74cf351039fccb1ac1dade3e18
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: cffi-1.17.0-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: a6c927ca403f0744bcb8d97d68a4fd0c5c58c21f76efb0824684b135f9c0cc0b
+    filename: cffi-1.17.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 13e2d0e0f57bc4133ecc524e62a27ff25727994b116e7df463993ca33504dbfe
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: cffi-1.17.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: c70c3f07cae6f8f362c810e3c7212a00c17094cbddb7a25e78c2a07d845e8b0e
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: cffi-1.17.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2fc4a377a9f17bb3aaaa23b6159a2a805e69f73baa3a26870bde29f0890c0f7b
+    requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: cffi-1.17.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: d7e066a198434af02441b033d008475909f2f0fd91095454b5345a3ff782ec62
+    requires-python: '>=3.8'
 - version: 1.17.1
   tag: cffi-v1.17.1-20260902125649
   files:
