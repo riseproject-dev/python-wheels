@@ -1,0 +1,9 @@
+package-name: quadrants
+source-code: https://github.com/Genesis-Embodied-AI/quadrants
+license: Apache-2.0
+versions:
+- version: 1.5.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
