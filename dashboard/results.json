@@ -6787,10 +6787,10 @@
   {
    "downloads": 613212,
    "name": "mujoco-core",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 605483,
@@ -7531,10 +7531,10 @@
   {
    "downloads": 463590,
    "name": "dissect-util",
-   "css_class": "pure-py",
-   "icon": "\ud83d\udc0d",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 463562,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Saturday, 12 December 2026, 16:23:35 UTC"
+ "last_update": "Saturday, 12 December 2026, 16:40:59 UTC"
 }
