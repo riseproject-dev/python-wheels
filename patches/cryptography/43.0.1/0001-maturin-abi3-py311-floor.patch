@@ -1,0 +1,22 @@
+Upstream-Status: Inappropriate [RISE distribution floor is CPython 3.11; upstream still supports 3.7]
+
+cryptography 43.0.1 hard-codes the abi3-py37 PyO3 feature in [tool.maturin],
+so maturin compiles the extension against the CPython 3.7 limited API and
+tags the wheel cp37-abi3 whatever interpreter builds it. RISE publishes no
+ABI3 target below cp311-abi3, so raise the feature to abi3-py311: PyO3 then
+compiles against the 3.11 limited API and maturin emits a genuine
+cp311-abi3 wheel (newer releases use the plain abi3 feature, which floors at
+the cp311 build interpreter on its own).
+diff --git a/pyproject.toml b/pyproject.toml
+index e5b801d..22d6c42 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -86,7 +86,7 @@ manifest-path = "src/rust/Cargo.toml"
+ module-name = "cryptography.hazmat.bindings._rust"
+ locked = true
+ sdist-generator = "git"
+-features = ["pyo3/abi3-py37"]
++features = ["pyo3/abi3-py311"]
+ include = [
+     "CHANGELOG.rst",
+     "CONTRIBUTING.rst",
