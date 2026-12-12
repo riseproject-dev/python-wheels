@@ -108,6 +108,13 @@ jobs:
       with:
         name: cffi-${{ env.CFFI_VERSION }}-sdist
 
+    - name: checkout patches
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        path: python-wheels
+        sparse-checkout: patches/cffi
+        persist-credentials: false
+
     - name: setup uv
       uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
       with:
@@ -132,7 +139,10 @@ jobs:
           make install && \
           cd .. && \
           rm -rf libffi-3.4.6
-        CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja  # 3.12+ no longer includes distutils, just always ensure setuptools is present
+        # 3.12+ no longer includes distutils, just always ensure setuptools is present.
+        # pycparser 3 rewrote its parser and changed the error messages that cffi 2.0.0's
+        # test_parsing.py asserts verbatim, so test against the 2.x series cffi was released with.
+        CIBW_TEST_REQUIRES: pytest setuptools meson-python ninja pycparser<3
         CIBW_TEST_COMMAND: PYTHONUNBUFFERED=1 python -m pytest {project}
       run: |
         set -eux
@@ -140,6 +150,11 @@ jobs:
         mkdir cffi
 
         tar zxf ${{ steps.fetch_sdist.outputs.download-path }}/cffi*.tar.gz --strip-components=1 -C cffi
+
+        shopt -s nullglob
+        for patch in python-wheels/patches/cffi/${CFFI_VERSION}/*.patch; do
+          git -C cffi apply -v "$PWD/$patch"
+        done
         uv pip install --upgrade cibuildwheel
 
         # actually build libffi + wheel (using env tweaks above)
@@ -169,4 +184,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cffi-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: cffi-${{ matrix.version }}-*riscv64

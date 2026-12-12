@@ -1,0 +1,21 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] test_zintegration: install snippets with --no-build-isolation
+
+Upstream-Status: Backport [https://github.com/python-cffi/cffi/blob/v2.0.0/testing/cffi0/test_zintegration.py]
+
+The snippets' setup.py import cffi, which is only reachable through the PYTHONPATH of the
+test venv. Current pip builds in an isolated environment that drops it, so the install
+fails with "No module named 'cffi'". cffi 2.0.0 passes --no-build-isolation; backport that.
+
+diff --git a/testing/cffi0/test_zintegration.py b/testing/cffi0/test_zintegration.py
+--- a/testing/cffi0/test_zintegration.py
++++ b/testing/cffi0/test_zintegration.py
+@@ -98,7 +98,7 @@ def really_run_setup_and_program(dirname, venv_dir_and_paths, python_snippet):
+         # there's a setuptools/easy_install bug that causes this to fail when the build/install occur together and
+         # we're in the same directory with the build (it tries to look up dependencies for itself on PyPI);
+         # subsequent runs will succeed because this test doesn't properly clean up the build- use pip for now.
+-        subprocess.check_call((vp, '-m', 'pip', 'install', '.'), env=env)
++        subprocess.check_call((vp, '-m', 'pip', 'install', '.', '--no-build-isolation'), env=env)
+         subprocess.check_call((vp, str(python_f)), env=env)
+     finally:
+         os.chdir(olddir)
