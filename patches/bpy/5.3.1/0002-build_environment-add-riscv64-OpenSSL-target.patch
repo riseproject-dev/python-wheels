@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 10:30:00 +0000
+Subject: [PATCH] build_environment: add a riscv64 OpenSSL target
+
+external_ssl hands OpenSSL's ./Configure a Blender-defined target from ssl.conf,
+chosen in ssl.cmake as blender-linux-aarch64 for BLENDER_PLATFORM_ARM and
+otherwise by pointer size, so riscv64 falls into blender-linux-x86_64, which
+inherits linux-x86_64 and compiles with -m64 (rejected by riscv64 gcc).
+
+Add blender-linux-riscv64 inheriting OpenSSL's portable linux-generic64 target
+(plus -fPIC like the others) and select it for BLENDER_PLATFORM_RISCV64, which
+the preceding patch defines.
+
+Upstream-Status: Inappropriate [riscv64 is not a Blender-supported platform for the deps build]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/build_files/build_environment/cmake/ssl.cmake b/build_files/build_environment/cmake/ssl.cmake
+--- a/build_files/build_environment/cmake/ssl.cmake
++++ b/build_files/build_environment/cmake/ssl.cmake
+@@ -23,6 +23,8 @@
+   else()
+     if(BLENDER_PLATFORM_ARM)
+       set(SSL_OS_COMPILER "blender-linux-aarch64")
++    elseif(BLENDER_PLATFORM_RISCV64)
++      set(SSL_OS_COMPILER "blender-linux-riscv64")
+     elseif("${CMAKE_SIZEOF_VOID_P}" EQUAL "8")
+       set(SSL_EXTRA_ARGS enable-ec_nistp_64_gcc_128)
+       set(SSL_OS_COMPILER "blender-linux-x86_64")
+diff --git a/build_files/build_environment/cmake/ssl.conf b/build_files/build_environment/cmake/ssl.conf
+--- a/build_files/build_environment/cmake/ssl.conf
++++ b/build_files/build_environment/cmake/ssl.conf
+@@ -13,6 +13,11 @@
+     cxxflags => add("-fPIC"),
+     cflags => add("-fPIC"),
+   },
++  "blender-linux-riscv64" => {
++    inherit_from     => [ "linux-generic64" ],
++    cxxflags => add("-fPIC"),
++    cflags => add("-fPIC"),
++  },
+   "blender-darwin-x86_64" => {
+     inherit_from     => [ "darwin64-x86_64-cc" ],
+     cflags => add("-fPIC"),
