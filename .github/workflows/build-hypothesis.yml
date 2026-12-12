@@ -60,19 +60,27 @@ jobs:
       cibw-package-dir: hypothesis
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build-frontend: build
-      # Upstream marks riscv64 `abi3-only`, so it ships cp310-abi3 and a cp315
-      # abi3t wheel; abi3t starts at 3.15, leaving cp314t with no wheel. These are
-      # upstream's per-interpreter builds, which it runs only for x86_64/aarch64.
+      # Upstream marks riscv64 `abi3-only`, so it ships an abi3 wheel (`--features
+      # abi3`) and a cp315 abi3t wheel; abi3t starts at 3.15, leaving cp314t with no
+      # wheel. The cpXY legs are upstream's per-interpreter builds, which it runs
+      # only for x86_64/aarch64. The abi3 leg enables pyo3's 3.11 limited API
+      # directly: releases before 6.169.0 map `abi3` to abi3-py310, below the RISE
+      # CPython floor, and pyo3 would keep the lowest enabled floor.
       cibw-before-all-linux: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-      cibw-environment-linux: "PATH=$PATH:$HOME/.cargo/bin"
-      # Paths are relative to cibuildwheel's cwd (the checkout root), not package-dir.
+      cibw-environment-linux: >-
+        ${{ case(matrix.abi3-floor == '3.11', 'MATURIN_PEP517_ARGS="--features pyo3/abi3-py311"', '') }}
+        PATH=$PATH:$HOME/.cargo/bin
+      # Paths are relative to the upstream checkout root, not package-dir. The reusable
+      # workflow checks upstream out into `hypothesis/` and prefixes test-sources with it,
+      # so the suite is staged at `hypothesis/hypothesis/tests` inside the test cwd and the
+      # command must use that path (pytest-xdist turns a missing path into 0 items, exit 5).
       # Staging only tests/ keeps src/hypothesis out of the test cwd, so the wheel is imported.
       cibw-test-sources: hypothesis/tests
       cibw-test-requires: pytest pytest-xdist
       # Upstream's `brief` tox env, plus a check that the compiled module is the one imported.
       cibw-test-command: >-
         python -c "import hypothesis._native as n; assert n.__file__.endswith('.so'), n.__file__" &&
-        python -bb -X dev -m pytest -n auto hypothesis/tests/cover/test_testdecorators.py
+        python -bb -X dev -m pytest -n auto hypothesis/hypothesis/tests/cover/test_testdecorators.py
       timeout-minutes: 240
 
   publish:
@@ -91,4 +99,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: hypothesis-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: hypothesis-${{ matrix.version }}-*linux_riscv64
