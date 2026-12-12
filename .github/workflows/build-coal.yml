@@ -62,8 +62,10 @@ jobs:
       checkout-submodules: "true"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # CMEEL_RUN_TESTS=ON runs upstream's C++ and Python unit tests during the build.
-      # numpy's newest release has no riscv64 wheel; the registry's must win over its sdist.
-      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"ON\" PIP_ONLY_BINARY=numpy"
+      # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's CIBW_ENVIRONMENT, so the
+      # registry index must be named here or the isolated build env cannot find the
+      # riscv64-only cmeel-assimp 6.0.5. Binary-only keeps every dependency a registry wheel.
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"ON\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_ONLY_BINARY=:all:"
       # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
       cibw-repair-wheel-command: ''
 
