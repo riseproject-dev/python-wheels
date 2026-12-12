@@ -78,9 +78,15 @@ jobs:
       cibw-test-sources: "tests pyproject.toml"
       # The reusable workflow copies the test sources under
       # <package>/ in the test directory, so run pytest from there.
+      # pytest-run-parallel (--parallel-threads) runs the tests in Python
+      # threads, which get musl's small default pthread stack; the deeply
+      # recursive serializer tests then overflow it and the free-threaded
+      # musllinux leg dies with SIGSEGV (exit 139) in tests/serializers/
+      # test_any.py. Give threads a stack comparable to glibc's 8 MiB.
       cibw-test-command: >
         python -c "import pydantic_core._pydantic_core as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        cd pydantic-core && python -m pytest tests
+        cd pydantic-core &&
+        python -X faulthandler -c "import sys, threading, pytest; threading.stack_size(16 * 1024 * 1024); sys.exit(pytest.main(['tests']))"
 
   publish:
     name: Publish pydantic-core ${{ matrix.version }}
