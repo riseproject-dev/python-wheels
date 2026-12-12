@@ -1,0 +1,284 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on: https://projects.blender.org/blender/blender (build_files/build_environment,
+# build_files/cmake/config/bpy_module.cmake and build_files/utils/make_bpy_wheel.py at the
+# release tag). Blender does not publish a riscv64 dependency bundle, so the whole
+# dependency stack is built from source (`build_files/build_environment`, patched to skip the
+# x86/GPU-only targets), then Blender is configured as a Python module against that harvest
+# and packaged with Blender's own make_bpy_wheel.py.
+name: Build bpy wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/bpy.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-bpy.yml'
+      - 'docs/packages/bpy.yaml'
+      - 'patches/bpy/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-bpy.yml'
+      - 'docs/packages/bpy.yaml'
+      - 'patches/bpy/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: bpy
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build bpy ${{ matrix.version }} cp313-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 4320  # 72h: USD/OIIO/OpenVDB/OpenColorIO/Alembic/Draco/OpenSubdiv/FFmpeg and Blender itself from source
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      BPY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout blender v${{ env.BPY_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: blender/blender
+          ref: v${{ env.BPY_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch blender for riscv64
+        run: git apply python-wheels/patches/bpy/${{ env.BPY_VERSION }}/*.patch
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      - name: Pull manylinux_riscv64 image
+        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
+
+      - name: Build Blender's dependency stack (build_environment)
+        env:
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+        run: |
+          mkdir -p harvest
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e PIP_EXTRA_INDEX_URL \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT'
+          set -euxo pipefail
+
+          # gettext-devel provides autopoint, which check_software.cmake requires.
+          dnf install -y --setopt=install_weak_deps=False \
+            autoconf automake libtool bison flex ninja-build meson \
+            gettext gettext-devel texinfo help2man pkgconf-pkg-config tcl \
+            python3-mako zip openssl-devel
+
+          # The manylinux image ships a minimal perl; OpenSSL's ./Configure (built by
+          # build_environment) needs FindBin, lib and the other core modules split out
+          # into separate packages on Rocky 10.
+          dnf install -y --setopt=install_weak_deps=False \
+            perl-FindBin perl-lib perl-IPC-Cmd perl-File-Compare perl-File-Copy \
+            perl-File-Find perl-File-Path perl-File-Temp perl-Getopt-Long perl-Env \
+            perl-Time-Piece perl-Math-BigInt perl-Text-Template perl-Data-Dumper \
+            perl-Pod-Html
+
+          # build_environment's OpenAL Soft (openal.cmake) hard-requires the ALSA, OSS
+          # and PulseAudio backends on Linux; OSS comes from the kernel headers.
+          dnf install -y --setopt=install_weak_deps=False \
+            alsa-lib-devel pulseaudio-libs-devel
+
+          # build_environment's SDL3 (sdl.cmake) turns XSCRNSAVER and XTEST off but
+          # requires the other X11 extensions (XCURSOR, XRANDR, ...) and the system
+          # libraries it can load dynamically: Rocky 10 splits these into -devel packages.
+          dnf install -y --setopt=install_weak_deps=False \
+            libX11-devel libXext-devel libXcursor-devel libXrandr-devel libXi-devel \
+            libXfixes-devel libXrender-devel libxkbcommon-devel wayland-devel \
+            wayland-protocols-devel libdecor-devel dbus-devel libdrm-devel \
+            mesa-libgbm-devel mesa-libGL-devel mesa-libEGL-devel systemd-devel
+
+          # check_software.cmake requires patchelf and yasm unconditionally, but
+          # neither is installable via dnf here (patchelf needs EPEL, which the image
+          # disables for riscv64). Use the riscv64 patchelf wheel we publish, and build
+          # yasm from its pre-generated-configure release tarball (portable C).
+          /opt/python/cp312-cp312/bin/pip install --quiet patchelf==0.17.2.2
+          # The image already ships /usr/local/bin/patchelf; force ours on PATH.
+          ln -sf /opt/python/cp312-cp312/bin/patchelf /usr/local/bin/patchelf
+
+          curl -fsSL -o /tmp/yasm.tar.gz \
+            https://github.com/yasm/yasm/releases/download/v1.3.0/yasm-1.3.0.tar.gz
+          mkdir -p /tmp/yasm-src
+          tar -C /tmp/yasm-src --strip-components=1 -xzf /tmp/yasm.tar.gz
+          # yasm 1.3.0's config.guess predates riscv64; use automake's current copies.
+          cp /usr/share/automake-*/config.guess /usr/share/automake-*/config.sub /tmp/yasm-src/config/
+          ( cd /tmp/yasm-src && ./configure --prefix=/usr/local && make -j"$(nproc)" && make install )
+
+          # gmplib.org resets connections mid-download; pre-seed the identical
+          # tarball from the GNU mirror so download.cmake skips it.
+          mkdir -p deps_build/packages
+          curl -fsSL --retry 5 --retry-all-errors -o deps_build/packages/gmp-6.3.0.tar.xz \
+            https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz
+          echo '956dc04e864001a9c22429f761f2c283  deps_build/packages/gmp-6.3.0.tar.xz' | md5sum -c -
+
+          export SOURCE_DATE_EPOCH=1745584760
+          # CMake 4 rejects dependency sources (openal-soft 1.23.1, ...) whose
+          # cmake_minimum_required is below 3.5; the variable is inherited by the
+          # nested ExternalProject cmake invocations.
+          export CMAKE_POLICY_VERSION_MINIMUM=3.5
+          cmake -S build_files/build_environment -B deps_build \
+            -DHARVEST_TARGET=/work/harvest
+          # The wrapper re-invokes itself as $MAKE from inside each sub-project
+          # directory, so it must be called by absolute path (a relative path fails
+          # with "No such file" once make changes directory).
+          /work/build_files/build_environment/linux/make_deps_wrapper.sh -s \
+            -C deps_build -j"$(nproc)" install
+          SCRIPT
+
+      - name: Build bpy and package the wheel
+        run: |
+          mkdir -p dist
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT'
+          set -euxo pipefail
+
+          dnf install -y --setopt=install_weak_deps=False \
+            ninja-build libX11-devel libXi-devel libXxf86vm-devel libXrender-devel \
+            libXfixes-devel libxkbcommon-devel mesa-libGL-devel mesa-libEGL-devel \
+            wayland-devel wayland-protocols-devel libdecor-devel dbus-devel \
+            libffi-devel libuuid-devel zlib-devel
+
+          pybin=/opt/python/cp313-cp313/bin
+          "$pybin/pip" install --quiet setuptools wheel numpy zstandard cython requests cattrs
+
+          # Blender normally takes precompiled libraries from lib/<platform>; point it at
+          # the harvest tree built above. Cycles keeps CPU rendering but loses the
+          # x86/GPU-only integrations (OSL, Embree, OIDN, CUDA/HIP/oneAPI/Metal).
+          cmake -S /work -B /work/build_bpy -G Ninja \
+            -C /work/build_files/cmake/config/bpy_module.cmake \
+            -DLIBDIR=/work/harvest \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPython3_EXECUTABLE="$pybin/python3" \
+            -DWITH_CYCLES_OSL=OFF -DWITH_CYCLES_EMBREE=OFF \
+            -DWITH_OPENIMAGEDENOISE=OFF -DWITH_LLVM=OFF -DWITH_CLANG=OFF \
+            -DWITH_CYCLES_DEVICE_CUDA=OFF -DWITH_CYCLES_DEVICE_OPTIX=OFF \
+            -DWITH_CYCLES_DEVICE_HIP=OFF -DWITH_CYCLES_DEVICE_HIPRT=OFF \
+            -DWITH_CYCLES_DEVICE_ONEAPI=OFF -DWITH_CYCLES_DEVICE_METAL=OFF \
+            -DWITH_CYCLES_CUDA_BINARIES=OFF -DWITH_CYCLES_HIP_BINARIES=OFF \
+            -DWITH_GTESTS=OFF -DWITH_COMPILER_ASAN=OFF
+          ninja -C /work/build_bpy -j"$(nproc)" install
+
+          # Blender's own packaging script tags the wheel from the host glibc.
+          "$pybin/python3" /work/build_files/utils/make_bpy_wheel.py \
+            /work/build_bpy/bin --output-dir=/work/dist
+          SCRIPT
+          ls -l dist
+
+      - name: Test wheel
+        run: |
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e BPY_VERSION \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT'
+          set -euxo pipefail
+          pybin=/opt/python/cp313-cp313/bin
+          "$pybin/python3" -m venv /tmp/venv
+          /tmp/venv/bin/pip install --quiet /work/dist/bpy-*.whl
+          cat > /tmp/smoke.py <<'PY'
+          import os, tempfile
+          import bpy
+          assert bpy.app.version_string.startswith(os.environ["BPY_VERSION"][:3]), bpy.app.version_string
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          bpy.ops.mesh.primitive_cube_add()
+          cube = bpy.context.active_object
+          assert len(cube.data.vertices) == 8
+          path = os.path.join(tempfile.mkdtemp(), "t.blend")
+          bpy.ops.wm.save_as_mainfile(filepath=path)
+          bpy.ops.wm.open_mainfile(filepath=path)
+          assert any(o.type == "MESH" for o in bpy.data.objects)
+          print("bpy", bpy.app.version_string, "OK")
+          PY
+          BPY_VERSION="${BPY_VERSION}" /tmp/venv/bin/python /tmp/smoke.py
+          unzip -l /work/dist/bpy-*.whl | grep -i -E 'licen|copying' || true
+          SCRIPT
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: bpy-${{ env.BPY_VERSION }}-cp313-manylinux_riscv64
+          path: dist/bpy-*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for bpy ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: bpy
+      version: ${{ matrix.version }}
+      # The wheel bundles libgcc/libstdc++/libgomp-class runtime libraries from the image.
+      packages: gcc
+
+  publish:
+    name: Publish bpy ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: bpy-${{ matrix.version }}-*-manylinux_riscv64
+      gpl-sources-artifact: bpy-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
