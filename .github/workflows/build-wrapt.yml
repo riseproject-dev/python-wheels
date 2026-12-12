@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel build:
+#   https://github.com/GrahamDumpleton/wrapt/blob/1.17.3/.github/workflows/build-test-release.yml
+name: Build wrapt wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/wrapt.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-wrapt.yml'
+      - 'docs/packages/wrapt.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-wrapt.yml'
+      - 'docs/packages/wrapt.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: wrapt
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build wrapt ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: wrapt
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # Force the C extension: setup.py silently falls back to pure Python otherwise.
+      cibw-environment-linux: WRAPT_INSTALL_EXTENSIONS=true
+      # tests/conftest.py uses the path= hook argument removed in pytest 9.
+      cibw-test-requires: pytest<9
+      cibw-test-sources: tests
+      # Upstream's wheel job runs no tests; run its pytest suite (what tox runs).
+      # cibuildwheel copies the test sources to <package>/tests in the test cwd.
+      cibw-test-command: >
+        python -c "import wrapt._wrappers" &&
+        python -m pytest wrapt/tests
+      timeout-minutes: 60
+
+  publish:
+    name: Publish wrapt ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: wrapt-${{ matrix.version }}-*riscv64
