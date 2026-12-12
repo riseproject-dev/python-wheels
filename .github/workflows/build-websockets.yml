@@ -63,7 +63,8 @@ jobs:
       cibw-test-requires: werkzeug python-socks[asyncio]
       cibw-test-environment: WEBSOCKETS_TESTS_TIMEOUT_FACTOR=10 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
       cibw-test-sources: tests
-      cibw-test-command: python -W error::DeprecationWarning -W error::PendingDeprecationWarning -X context_aware_warnings=0 -m unittest
+      # test-sources are staged under <package>/ (the checkout dir), so run from there for discovery.
+      cibw-test-command: cd websockets && python -W error::DeprecationWarning -W error::PendingDeprecationWarning -X context_aware_warnings=0 -m unittest
 
   publish:
     name: Publish websockets ${{ matrix.version }}
