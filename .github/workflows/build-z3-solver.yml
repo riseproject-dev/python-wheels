@@ -1,0 +1,186 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the manylinux-python-amd64 job of
+# https://github.com/Z3Prover/z3/blob/z3-4.16.0/.github/workflows/ci.yml
+name: Build z3-solver wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/z3-solver.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-z3-solver.yml'
+      - 'docs/packages/z3-solver.yaml'
+      - 'patches/z3-solver/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-z3-solver.yml'
+      - 'docs/packages/z3-solver.yaml'
+      - 'patches/z3-solver/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: z3-solver
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build z3-solver ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    defaults:
+      run:
+        shell: bash
+    env:
+      Z3_SOLVER_VERSION: ${{ matrix.version }}
+
+    steps:
+      # The wheel version carries a fourth component that upstream's z3-X.Y.Z tags lack.
+      - name: Resolve upstream tag
+        run: echo "Z3_TAG=z3-${Z3_SOLVER_VERSION%.0}" >> "$GITHUB_ENV"
+
+      - name: Checkout z3 ${{ env.Z3_SOLVER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Z3Prover/z3
+          ref: ${{ env.Z3_TAG }}
+          persist-credentials: false
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply python-wheels/patches/z3-solver/${{ env.Z3_SOLVER_VERSION }}/*.patch
+
+      - name: Build wheel
+        working-directory: src/api/python
+        run: |
+          /opt/python/cp311-cp311/bin/python -m venv "$GITHUB_WORKSPACE/env"
+          source "$GITHUB_WORKSPACE/env/bin/activate"
+          pip install build auditwheel
+          python -m build
+          auditwheel repair dist/*.whl
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: z3-solver-${{ env.Z3_SOLVER_VERSION }}-py3-none-manylinux_riscv64
+          path: src/api/python/wheelhouse/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Test z3-solver ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    defaults:
+      run:
+        shell: bash
+    env:
+      Z3_SOLVER_VERSION: ${{ matrix.version }}
+
+    steps:
+      # The wheel version carries a fourth component that upstream's z3-X.Y.Z tags lack.
+      - name: Resolve upstream tag
+        run: echo "Z3_TAG=z3-${Z3_SOLVER_VERSION%.0}" >> "$GITHUB_ENV"
+
+      - name: Checkout z3 ${{ env.Z3_SOLVER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Z3Prover/z3
+          ref: ${{ env.Z3_TAG }}
+          sparse-checkout: src/api/python/z3test.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: z3-solver-${{ env.Z3_SOLVER_VERSION }}-py3-none-manylinux_riscv64
+          path: dist
+
+      - name: Use manylinux Python
+        run: |
+          tag="${{ matrix.python }}"
+          echo "/opt/python/${tag%t}-${tag}/bin" >> "$GITHUB_PATH"
+
+      - name: Install wheel
+        run: python -m pip install dist/*.whl
+
+      - name: Test
+        run: |
+          python - <src/api/python/z3test.py z3
+          python - <src/api/python/z3test.py z3num
+
+  gpl_sources:
+    name: Collect GPL sources for z3-solver ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: z3-solver
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's libatomic into the wheel.
+      packages: gcc
+
+  publish:
+    name: Publish z3-solver ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: z3-solver-${{ matrix.version }}-*-manylinux_riscv64
+      gpl-sources-artifact: z3-solver-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

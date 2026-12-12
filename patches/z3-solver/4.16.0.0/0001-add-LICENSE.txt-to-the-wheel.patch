@@ -1,0 +1,31 @@
+From 7b3c6cfa6eee8205fd1421771add8d6726b6e4e2 Mon Sep 17 00:00:00 2001
+From: Mark Ryan <markdryan@rivosinc.com>
+Date: Thu, 3 Apr 2025 08:20:45 +0000
+Subject: [PATCH 1/2] add LICENSE.txt to the wheel
+
+Upstream-Status: Issue [https://github.com/Z3Prover/z3/issues/7604]
+---
+ src/api/python/LICENSE.txt | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+ create mode 100644 src/api/python/LICENSE.txt
+
+diff --git a/src/api/python/LICENSE.txt b/src/api/python/LICENSE.txt
+new file mode 100644
+index 000000000..cc90bed74
+--- /dev/null
++++ b/src/api/python/LICENSE.txt
+@@ -0,0 +1,10 @@
++Z3
++Copyright (c) Microsoft Corporation
++All rights reserved. 
++MIT License
++
++Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED *AS IS*, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+\ No newline at end of file
+-- 
+2.54.0
+
