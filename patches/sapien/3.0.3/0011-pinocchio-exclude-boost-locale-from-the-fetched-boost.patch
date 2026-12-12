@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] pinocchio: exclude Boost.Locale from the FetchContent'd boost
+
+Upstream-Status: To upstream [not riscv64-specific: hits any build using CMake >= 4 with the pinned boost-1.81.0 tarball, not yet submitted]
+
+pinocchio/cmake/pinocchio.cmake fetches the boost-1.81.0 super-project
+tarball and adds it with FetchContent_MakeAvailable(), which configures
+every Boost library. boost-1.81.0's libs/locale/CMakeLists.txt:224 calls
+source_group(TREE) with a root that is not a prefix of the listed files,
+a hard error since CMake 4 (the manylinux_2_39_riscv64 image ships
+CMake 4.x; upstream's gcc-toolset-11 Docker image has an older CMake):
+
+  CMake Error at libs/locale/CMakeLists.txt:224 (source_group):
+    source_group Files ... is not a prefix of file
+
+SAPIEN only links Boost::math, filesystem, serialization, system, asio,
+iostreams, foreach, format and property_tree, never Boost::locale, so
+exclude it via BOOST_EXCLUDE_LIBRARIES before the boost project is added.
+Configuring the pinned tarball with CMake 4.5.1 fails unpatched and
+succeeds with this patch.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pinocchio/cmake/pinocchio.cmake | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/pinocchio/cmake/pinocchio.cmake b/pinocchio/cmake/pinocchio.cmake
+index 0000000..0000000 100644
+--- a/pinocchio/cmake/pinocchio.cmake
++++ b/pinocchio/cmake/pinocchio.cmake
+@@ -59,6 +59,8 @@ FetchContent_Declare(
+     OVERRIDE_FIND_PACKAGE
+ )
+ 
++set(BOOST_EXCLUDE_LIBRARIES locale CACHE STRING "Boost libraries pinocchio does not use; boost-1.81.0 libs/locale breaks on CMake >= 4" FORCE)
++
+ FetchContent_MakeAvailable(boost)
+ FetchContent_MakeAvailable(tinyxml)
+ FetchContent_MakeAvailable(urdfdom_headers)
