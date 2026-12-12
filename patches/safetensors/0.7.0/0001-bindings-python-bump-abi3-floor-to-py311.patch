@@ -1,0 +1,32 @@
+From 5c1f0a7e2b9d4c3a8e6f1b0d7a2c9e4f3b8d6a10 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] bindings/python: bump abi3 floor to py311
+
+Upstream-Status: Inappropriate [RISE only builds and publishes CPython 3.11 and newer]
+
+pyo3 carries abi3-py38 unconditionally in the extension crate, so the
+wheel would be tagged cp38-abi3 although RISE builds and tests nothing
+older than CPython 3.11. Bump the pyo3 feature to abi3-py311 so the
+extension is compiled against the 3.11 limited API and the wheel is
+honestly tagged cp311-abi3; every other platform's wheel is unaffected.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ bindings/python/Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/bindings/python/Cargo.toml b/bindings/python/Cargo.toml
+--- a/bindings/python/Cargo.toml
++++ b/bindings/python/Cargo.toml
+@@ -10,7 +10,7 @@ name = "safetensors_rust"
+ crate-type = ["cdylib"]
+ 
+ [dependencies]
+-pyo3 = { version = "0.25", features = ["abi3", "abi3-py38"] }
++pyo3 = { version = "0.25", features = ["abi3", "abi3-py311"] }
+ memmap2 = "0.9"
+ serde_json = "1.0"
+ 
+-- 
+2.43.0
