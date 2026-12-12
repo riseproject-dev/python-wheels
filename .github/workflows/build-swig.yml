@@ -80,6 +80,10 @@ jobs:
           # them with full OCI references that are never used on this riscv64 build.
           CIBW_MANYLINUX_X86_64_IMAGE: quay.io/pypa/manylinux_2_28_x86_64
           CIBW_MANYLINUX_I686_IMAGE: quay.io/pypa/manylinux2014_i686
+          # swig-pypi builds PCRE2 10.40 through ExternalProject; its CMakeLists.txt declares a minimum below 3.5,
+          # which the CMake 4.x of the manylinux image rejects. The environment variable lets it configure anyway.
+          # CIBW_ENVIRONMENT replaces upstream's [tool.cibuildwheel] environment, so keep PIP_ONLY_BINARY.
+          CIBW_ENVIRONMENT: "PIP_ONLY_BINARY=:all: CMAKE_POLICY_VERSION_MINIMUM=3.5"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
