@@ -64,9 +64,10 @@ jobs:
       cibw-test-requires: pytest<9
       cibw-test-sources: tests
       # Upstream's wheel job runs no tests; run its pytest suite (what tox runs).
+      # cibuildwheel copies the test sources to <package>/tests in the test cwd.
       cibw-test-command: >
         python -c "import wrapt._wrappers" &&
-        python -m pytest tests
+        python -m pytest wrapt/tests
       timeout-minutes: 60
 
   publish:
