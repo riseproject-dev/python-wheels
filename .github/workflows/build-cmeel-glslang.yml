@@ -86,10 +86,16 @@ jobs:
       # isolation installs our riscv64 cmeel-spirv-tools wheel (public PyPI
       # has none) instead of building it from sdist.
       cibw-environment-linux: "CMEEL_LOG_LEVEL=DEBUG"
-      # cmeel installs everything into its own shared prefix; nothing to
-      # repair (the glslang-standalone binaries resolve
-      # libSPIRV-Tools-shared.so from the cmeel-spirv-tools prefix).
-      cibw-repair-wheel-command: ''
+      # cmeel installs everything into its own shared prefix and already
+      # tags the built wheel manylinux_2_39_riscv64, so there is nothing to
+      # repair; upstream's release.yml disables repair. An empty value is
+      # dropped by _build-cibuildwheel.yml and cibuildwheel then runs its
+      # default auditwheel repair, which fails here because
+      # glslangValidator's DT_NEEDED libglslang.so.13 lives in the cmeel
+      # prefix, not on the loader path ("Cannot repair wheel, because
+      # required library libglslang.so.13 could not be located"). Copy the
+      # wheel unchanged instead.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
 
   verify_wheels:
     name: Test cmeel-glslang ${{ matrix.version }} py3-none-manylinux_riscv64
