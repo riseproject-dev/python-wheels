@@ -66,6 +66,11 @@ jobs:
       # cibuildwheel 4.x copies the whole checkout to /project and runs before-all there, not in the package directory,
       # so upstream's `bash tools/install_libzmq.sh` cannot find the script: run it from {package}.
       cibw-before-all-linux: cd {package} && bash tools/install_libzmq.sh
+      # Upstream's pyproject test-sources is resolved against the checkout root, not the package directory,
+      # so restate it here (the reusable workflow prefixes it with the package directory,
+      # and cibuildwheel keeps that prefix under the test directory).
+      cibw-test-sources: tools/test_wheel.py
+      cibw-test-command: python -m pytest -vsx pyzmq/tools/test_wheel.py
       # The reusable workflow's CIBW_ENVIRONMENT masks upstream's pyproject environment tables, so restate them.
       cibw-environment-linux: >-
         ZMQ_PREFIX=/usr/local
