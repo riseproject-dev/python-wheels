@@ -1,0 +1,45 @@
+From 7402a482a40e8f40b6bef900b456b40f65782ccd Mon Sep 17 00:00:00 2001
+From: Trevor Gamblin <tgamblin@ecocode.ca>
+Date: Thu, 24 Jul 2025 00:51:39 -0400
+Subject: [PATCH] pyproject.toml: add license-files (#2690)
+
+Upstream-Status: Backport [https://github.com/PyO3/maturin/commit/7402a482a40e8f40b6bef900b456b40f65782ccd]
+Fixes: #2689
+
+This ensures that when a maturin wheel is built, both the MIT and Apache
+2.0 license files are included with the package. For example, with a
+v1.9.1 build:
+
+|tgamblin@megalith ~/workspace/baylibre/rise/maturin
+(tgamblin/add-license-files-metadata)$ unzip -l
+dist/maturin-1.9.1-py3-none-manylinux_2_39_x86_64.whl | grep license
+| 1051 07-23-2025 13:47 maturin-1.9.1.dist-info/licenses/license-mit
+| 10847 07-23-2025 13:47 maturin-1.9.1.dist-info/licenses/license-apache
+
+---------
+
+Signed-off-by: Trevor Gamblin <tgamblin@baylibre.com>
+---
+ pyproject.toml | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index e6d0d857..7bbc8ca6 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -14,7 +14,11 @@ description = "Build and publish crates with pyo3, cffi and uniffi bindings as w
+ authors = [{ name = "konstin", email = "konstin@mailbox.org" }]
+ readme = { file = "README.md", content-type = "text/markdown" }
+ requires-python = ">=3.7"
+-license = { text = "MIT OR Apache-2.0" }
++license = "MIT OR Apache-2.0"
++license-files = [
++    "license-mit",
++    "license-apache",
++]
+ classifiers = [
+     "Topic :: Software Development :: Build Tools",
+     "Programming Language :: Rust",
+-- 
+2.49.0
+
