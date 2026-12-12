@@ -44,6 +44,13 @@
 # origin/main so concurrent writers cannot silently clobber it.
 
 packages:
+- pkg: pennylane-lightning
+  version: 0.45.0
+  home: https://docs.pennylane.ai/projects/lightning
+  repo: https://github.com/PennyLaneAI/pennylane-lightning
+  status: queued
+  pr: null
+  notes: 'Claimed 2026-12-12 (iteration 1), triage in progress. PyPI 0.45.0 (requires-python >=3.11) ships cp311-cp314 wheels for manylinux_2_27/2_28 x86_64 and aarch64, macOS arm64, win_amd64 plus py3-none-any, no riscv64; pypi.riseproject.dev/simple/pennylane-lightning/ -> 404; no existing PR or branch. Runtime deps: pennylane (pure, not on RISE registry), scipy-openblas32 (riscv64 wheel on RISE 0.3.34.106.0), rustworkx (riscv64 abi3 wheel on RISE). Next: inspect wheel payload and upstream build recipe, then write workflow.'
 - pkg: mujoco-core
   version: 4.1.0
   home: https://mujoco.readthedocs.io
