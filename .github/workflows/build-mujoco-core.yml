@@ -1,0 +1,252 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors upstream .github/workflows/build.yml and build_steps.sh: configure and
+# build libmujoco plus the plugins and install them, make the mujoco-core sdist
+# with python/make_sdist.sh, build the wheel against MUJOCO_PATH, then run
+# `pytest --pyargs mujoco`. The core library is Python independent, so it is built
+# once per version and reused by every interpreter row.
+name: Build mujoco-core wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/mujoco-core.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mujoco-core.yml'
+      - 'docs/packages/mujoco-core.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mujoco-core.yml'
+      - 'docs/packages/mujoco-core.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+  PIP_PREFER_BINARY: 'true'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: mujoco-core
+      # numpy, a mandatory runtime dependency, has no riscv64 wheel for CPython 3.15 yet.
+      python-exclude: 'cp315*'
+      version: ${{ inputs.version }}
+
+  build_core:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build libmujoco ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      MUJOCO_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout google-deepmind/mujoco ${{ env.MUJOCO_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: google-deepmind/mujoco
+          ref: ${{ env.MUJOCO_VERSION }}
+          path: mujoco
+          persist-credentials: false
+
+      - name: Build and install libmujoco, plugins and the sdist
+        run: |
+          mkdir -p output
+          docker run -i --rm \
+            -v "$PWD/mujoco:/mujoco" \
+            -v "$PWD/output:/output" \
+            -e PIP_EXTRA_INDEX_URL \
+            -e PIP_PREFER_BINARY \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'MUJOCO_CORE_EOF'
+          set -euxo pipefail
+
+          dnf install -y --setopt=install_weak_deps=False \
+            ninja-build git \
+            libXinerama-devel libXrandr-devel libXcursor-devel libXi-devel \
+            wayland-devel libxkbcommon-devel wayland-protocols-devel
+
+          INSTALL=/tmp/mujoco_install
+          cmake -S /mujoco -B /tmp/build -G Ninja \
+            --no-warn-unused-cli \
+            -DCMAKE_BUILD_TYPE:STRING=Release \
+            -DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=OFF \
+            -DCMAKE_INSTALL_PREFIX:STRING="$INSTALL" \
+            -DMUJOCO_BUILD_EXAMPLES:BOOL=OFF \
+            -DMUJOCO_BUILD_TESTS:BOOL=OFF \
+            -DMUJOCO_TEST_PYTHON_UTIL:BOOL=OFF \
+            -DMUJOCO_BUILD_STUDIO:BOOL=OFF \
+            -DMUJOCO_WITH_USD:BOOL=OFF \
+            -DMUJOCO_USE_FILAMENT:BOOL=OFF \
+            -DUSE_STATIC_LIBCXX:BOOL=OFF
+          cmake --build /tmp/build --target mujoco actuator sensor sdf_plugin -j "$(nproc)"
+          cmake --build /tmp/build -j "$(nproc)"
+          cmake --install /tmp/build
+
+          mkdir -p "$INSTALL/mujoco_plugin"
+          for lib in actuator sensor sdf_plugin; do
+            find /tmp/build/lib -maxdepth 2 -name "lib${lib}.*" -exec cp -P {} "$INSTALL/mujoco_plugin/" \;
+          done
+
+          /opt/python/cp312-cp312/bin/python -m venv /tmp/venv
+          . /tmp/venv/bin/activate
+          cd /mujoco/python
+          ./make_sdist.sh
+          cp dist/mujoco_core-*.tar.gz /output/
+
+          tar -C /tmp -czf /output/mujoco_install.tar.gz mujoco_install
+          ls -la /output
+          MUJOCO_CORE_EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: mujoco-core-lib-${{ env.MUJOCO_VERSION }}
+          path: output/*
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_core]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build mujoco-core ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      MUJOCO_VERSION: ${{ matrix.version }}
+
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: mujoco-core-lib-${{ env.MUJOCO_VERSION }}
+          path: core
+
+      - name: Build the mujoco-core wheel
+        run: |
+          mkdir -p output
+          docker run -i --rm \
+            -v "$PWD/core:/core" \
+            -v "$PWD/output:/output" \
+            -e PIP_EXTRA_INDEX_URL \
+            -e PIP_PREFER_BINARY \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'MUJOCO_WHEEL_EOF'
+          set -euxo pipefail
+
+          PYTAG=${{ matrix.python }}
+          PYBIN=/opt/python/${PYTAG%t}-${PYTAG}/bin
+
+          dnf install -y --setopt=install_weak_deps=False \
+            ninja-build git \
+            libXinerama-devel libXrandr-devel libXcursor-devel libXi-devel \
+            wayland-devel libxkbcommon-devel wayland-protocols-devel
+
+          tar -C /tmp -xzf /core/mujoco_install.tar.gz
+          "$PYBIN/python3" -m venv /tmp/venv
+          . /tmp/venv/bin/activate
+          pip install -U setuptools numpy auditwheel
+
+          mkdir -p /tmp/wheelhouse
+          cd /tmp/wheelhouse
+          MUJOCO_PATH=/tmp/mujoco_install \
+          MUJOCO_PLUGIN_PATH=/tmp/mujoco_install/mujoco_plugin \
+          MUJOCO_CMAKE_ARGS="--no-warn-unused-cli -DCMAKE_INTERPROCEDURAL_OPTIMIZATION:BOOL=OFF -G Ninja" \
+          pip wheel -v --no-deps --no-build-isolation /core/mujoco_core-*.tar.gz
+
+          # libmujoco stays external: the plugins must resolve the same libmujoco instance as the extension modules.
+          auditwheel repair --exclude 'libmujoco.so.*' --strip mujoco_core-*.whl -w /output
+          ls -la /output
+          MUJOCO_WHEEL_EOF
+
+      - name: Verify the wheel tag
+        run: |
+          shopt -s nullglob
+          wheels=(output/mujoco_core-*-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-manylinux*_riscv64*.whl)
+          test "${#wheels[@]}" -eq 1
+          unzip -l "${wheels[0]}" | grep -E 'mujoco/_functions\.cpython-.*\.so'
+          unzip -l "${wheels[0]}" | grep -E 'dist-info/licenses/(LICENSE|LICENSES_THIRD_PARTY\.md)'
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: mujoco-core-${{ env.MUJOCO_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: output/*.whl
+          if-no-files-found: error
+
+      - name: Test mujoco-core wheel
+        run: |
+          # MUJOCO_GL=disable mirrors upstream's "Test Python bindings" step; without it GLContext falls back to GLFW and hangs on a headless runner.
+          docker run -i --rm \
+            -v "$PWD/output:/output" \
+            -e PIP_EXTRA_INDEX_URL \
+            -e PIP_PREFER_BINARY \
+            -e MUJOCO_GL=disable \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'MUJOCO_TEST_EOF'
+          set -euxo pipefail
+
+          PYTAG=${{ matrix.python }}
+          PYBIN=/opt/python/${PYTAG%t}-${PYTAG}/bin
+
+          "$PYBIN/python3" -m venv /tmp/venv
+          . /tmp/venv/bin/activate
+          pip install /output/mujoco_core-*.whl
+          pip install pytest absl-py "etils[epath]" glfw pyopengl \
+            scipy matplotlib pyyaml colorama imageio jinja2 plotly tabulate typing_extensions
+          pip check
+
+          python -c "import mujoco; print(mujoco.__version__)"
+          python -c "import mujoco; m = mujoco.MjModel.from_xml_string('<mujoco/>'); mujoco.mj_step(m, mujoco.MjData(m))"
+
+          # Run from outside any checkout so the installed wheel, not a source tree, is imported.
+          mkdir -p /tmp/run && cd /tmp/run
+          python -m pytest -v --pyargs mujoco
+
+          doc_dir=$(python -c "import mujoco, os; print(os.path.join(os.path.dirname(mujoco.__file__), 'doc'))")
+          test -f "$doc_dir/index.rst"
+          test -f "$doc_dir/APIreference/functions.rst"
+          test -f "$doc_dir/skills/python/SKILL.md"
+          MUJOCO_TEST_EOF
+
+  publish:
+    name: Publish mujoco-core ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: mujoco-core-${{ matrix.version }}-*-manylinux_riscv64
