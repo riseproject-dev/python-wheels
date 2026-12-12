@@ -63,9 +63,14 @@ jobs:
       # The `test` extra pulls pyOpenSSL -> cryptography, which has no
       # musllinux riscv64 wheel and no cp315t wheel yet; its sdist needs cargo
       # and OpenSSL/libffi headers (rustup does not support riscv64 bootstrap).
+      # The `test` extra also pulls psutil; the index only carries a
+      # linux_riscv64 (glibc) psutil wheel, which pip accepts on musllinux but
+      # cannot load there, so build psutil from its sdist on musllinux
+      # (needs linux-headers).
       cibw-before-all-linux: >-
-        ${{ (matrix.platform == 'musllinux' || matrix.python == 'cp315t') && 'if command -v apk >/dev/null; then apk add --no-cache cargo openssl-dev libffi-dev pkgconf; else dnf install -y cargo openssl-devel libffi-devel pkgconf-pkg-config; fi' || '' }}
-      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+        ${{ (matrix.platform == 'musllinux' || matrix.python == 'cp315t') && 'if command -v apk >/dev/null; then apk add --no-cache cargo openssl-dev libffi-dev pkgconf linux-headers; else dnf install -y cargo openssl-devel libffi-devel pkgconf-pkg-config; fi' || '' }}
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1${{ matrix.platform == 'musllinux' && ' PIP_NO_BINARY=psutil' || '' }}
       cibw-environment-pass-linux: GITHUB_WORKFLOW
       cibw-test-extras: test
       cibw-test-command: python -m unittest discover -v {project}/tests
