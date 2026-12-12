@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] setup: do not build with -march=native
+
+-march=native tunes the extension to the CPU of the build host, so a wheel
+built on one runner may use instructions another machine lacks. The
+brute-force extension only needs portable C++ (builtin.h has generic
+fallbacks), so build with the baseline -O3 flags.
+
+Upstream-Status: Inappropriate [a redistributable wheel must not be tuned to the build host CPU]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/setup.py b/setup.py
+index 82b17da..a6e64b2 100644
+--- a/setup.py
++++ b/setup.py
+@@ -17,17 +17,11 @@ MOD_PATH = 'imagededup/handlers/search/brute_force_cython_ext'
+ COMPILE_ARGS_BASE = ['-O3']
+ COMPILE_ARGS_OSX = ['-stdlib=libc++']
+ LINK_ARGS_OSX = ['-lc++', '-nodefaultlibs']
+-COMPILE_ARGS_NATIVE = ['-march=native', '-mtune=native']
+ 
+ # Start with base args
+ compile_args = COMPILE_ARGS_BASE.copy()
+ link_args = COMPILE_ARGS_BASE.copy()
+ 
+-# Only use -march=native if not doing macOS universal builds
+-if not on_mac and not on_windows:
+-    compile_args += COMPILE_ARGS_NATIVE
+-    link_args += COMPILE_ARGS_NATIVE
+-
+ # macOS-specific adjustments
+ if on_mac:
+     compile_args += COMPILE_ARGS_OSX
