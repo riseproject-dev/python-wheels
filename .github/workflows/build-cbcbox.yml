@@ -220,7 +220,7 @@ jobs:
                   elfs.append(n)
           print("\n".join(elfs))
           for dist in ("cbc_dist", "cbc_dist_debug"):
-              assert any(n.startswith(f"cbcbox/{dist}/") for n in elfs), (dist, elfs)
+              assert any(f"/cbcbox/{dist}/" in n or n.startswith(f"cbcbox/{dist}/") for n in elfs), (dist, elfs)
           EOF
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
