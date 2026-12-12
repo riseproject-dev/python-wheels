@@ -1,0 +1,131 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/docling-project/docling.rs/blob/v2.100.1/.github/workflows/pypi-publish.yml
+name: Build docling-rs wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/docling-rs.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-docling-rs.yml'
+      - 'docs/packages/docling-rs.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-docling-rs.yml'
+      - 'docs/packages/docling-rs.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: docling-rs
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build docling-rs ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "docling-rs"
+      version: "${{ matrix.version }}"
+      repository: "docling-project/docling.rs"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      patches: true
+      # Upstream builds from a maturin sdist after sedding the release version
+      # into pyproject.toml; the checkout carries a fallback version instead.
+      pre-build: >
+        sed -i -E '0,/^version = ".*"/s//version = "${{ matrix.version }}"/' crates/docling-py/pyproject.toml &&
+        cp LICENSE crates/docling-py/LICENSE
+      cibw-package-dir: "crates/docling-py"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+      cibw-environment-linux: >-
+        PATH="$HOME/.cargo/bin:$PATH"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # pyke ships no ONNX Runtime for riscv64: load libonnxruntime at run time
+      # as upstream does for its s390x wheel.
+      cibw-config-settings: "build-args=--features=ort-load-dynamic"
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: "pytest docling-core"
+      # Upstream's CI only imports the module; the README documents this
+      # declarative suite. Its tests resolve fixtures from the repository root
+      # (parents[3]), so the staged paths keep their checkout layout and the
+      # python/ source tree is not staged, so the tests import the wheel.
+      cibw-test-sources: >-
+        crates/docling-py/tests
+        crates/docling-py/python/docling_rs/models.py
+        crates/docling/sample.html
+        crates/docling/tests/data/ipynb/sources
+        crates/docling/tests/data/csv/sources
+        crates/docling/tests/data/docx/sources
+        crates/docling/tests/data/html/sources
+        crates/docling/tests/data/encrypted
+        crates/docling/tests/data/youtube
+        scripts/install/models_catalog.json
+        tests/data/html/sources
+        tests/data/docx/sources
+        tests/data/md/sources
+        tests/data/email/sources
+        tests/data/xlsx/sources
+        tests/data/pptx/sources
+        tests/data/pdf/sources
+        tests/data/pdf_password/sources
+        tests/data/scanned/sources
+        tests/data/chunks
+      cibw-test-command: >
+        cd docling-rs/crates/docling-py &&
+        python -c "import importlib.metadata as md, docling_rs._native as n;
+        assert 'Tag: cp311-abi3-' in md.distribution('docling-rs').read_text('WHEEL');
+        assert n.__file__.endswith('.abi3.so'), n.__file__;
+        assert any(str(p).endswith('licenses/LICENSE') for p in md.files('docling-rs'))" &&
+        python -m pytest tests -v
+
+  publish:
+    name: Publish docling-rs ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: docling-rs-${{ matrix.version }}-*_riscv64
