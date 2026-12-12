@@ -117,6 +117,11 @@ jobs:
             perl-Time-Piece perl-Math-BigInt perl-Text-Template perl-Data-Dumper \
             perl-Pod-Html
 
+          # build_environment's OpenAL Soft (openal.cmake) hard-requires the ALSA, OSS
+          # and PulseAudio backends on Linux; OSS comes from the kernel headers.
+          dnf install -y --setopt=install_weak_deps=False \
+            alsa-lib-devel pulseaudio-libs-devel
+
           # check_software.cmake requires patchelf and yasm unconditionally, but
           # neither is installable via dnf here (patchelf needs EPEL, which the image
           # disables for riscv64). Use the riscv64 patchelf wheel we publish, and build
