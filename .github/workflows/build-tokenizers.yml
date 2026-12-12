@@ -1,0 +1,121 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build` job of
+# https://github.com/huggingface/tokenizers/blob/v0.22.2/.github/workflows/python-release.yml
+# and the `build_and_test` job of
+# https://github.com/huggingface/tokenizers/blob/v0.22.2/.github/workflows/python.yml
+name: Build tokenizers wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/tokenizers.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tokenizers.yml'
+      - 'docs/packages/tokenizers.yaml'
+      - 'patches/tokenizers/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tokenizers.yml'
+      - 'docs/packages/tokenizers.yaml'
+      - 'patches/tokenizers/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: tokenizers
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build tokenizers ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "tokenizers"
+      version: "${{ matrix.version }}"
+      repository: "huggingface/tokenizers"
+      ref: "v${{ matrix.version }}"
+      # patches/ moves pyo3's abi3 floor from 3.9 to 3.11, so the central
+      # matrix's single cp311-abi3 row builds a genuine cp311-abi3 wheel.
+      patches: true
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      cibw-package-dir: "bindings/python"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # bindings/python has no LICENSE of its own, so maturin would ship none.
+      # The tests read these two fixtures, which upstream's Makefile fetches.
+      # big.txt is downloaded whole: piping curl into head makes curl fail
+      # with exit 23 once head closes the pipe (pipefail).
+      pre-build: |-
+        cp LICENSE bindings/python/
+        mkdir -p bindings/python/data
+        curl -fsSL https://norvig.com/big.txt -o bindings/python/data/big.txt
+        head -100 bindings/python/data/big.txt > bindings/python/data/small.txt
+        rm bindings/python/data/big.txt
+        curl -fsSL https://huggingface.co/roberta-large/raw/main/tokenizer.json -o bindings/python/data/roberta.json
+      # tokenizers ships no [tool.cibuildwheel], so the Rust toolchain its
+      # maturin backend needs is installed in-container.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so the
+      # RISE index is repeated here for the test dependencies (numpy).
+      cibw-environment-linux: 'PATH="$PATH:$HOME/.cargo/bin" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple'
+      # On manylinux, PIP_ONLY_BINARY keeps pip from source-building PyPI's
+      # newer numpy, which has no riscv64 wheel; the RISE index has one. It
+      # has no musllinux numpy wheel, so musllinux builds numpy from source.
+      cibw-test-environment: "${{ matrix.platform == 'manylinux' && 'PIP_ONLY_BINARY=numpy' || '' }}"
+      cibw-test-requires: "pytest pytest-asyncio requests setuptools_rust numpy"
+      # The tests assert the working directory ends in `python`, so run them
+      # from bindings/python. The explicit /tokenizers prefix keeps the
+      # shared workflow from rewriting {project} to {project}/tokenizers,
+      # which is the repository root, where tests/ does not exist.
+      # test_tutorial_train_from_iterators.py is
+      # skipped: it needs `datasets`, which requires pyarrow, and pyarrow
+      # publishes no riscv64 wheel.
+      cibw-test-command: >
+        cd {project}/tokenizers/bindings/python &&
+        python -m pytest -s -v tests
+        --ignore=tests/documentation/test_tutorial_train_from_iterators.py
+
+  publish:
+    name: Publish tokenizers ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: tokenizers-${{ matrix.version }}-*riscv64
