@@ -122,6 +122,15 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False \
             alsa-lib-devel pulseaudio-libs-devel
 
+          # build_environment's SDL3 (sdl.cmake) turns XSCRNSAVER and XTEST off but
+          # requires the other X11 extensions (XCURSOR, XRANDR, ...) and the system
+          # libraries it can load dynamically: Rocky 10 splits these into -devel packages.
+          dnf install -y --setopt=install_weak_deps=False \
+            libX11-devel libXext-devel libXcursor-devel libXrandr-devel libXi-devel \
+            libXfixes-devel libXrender-devel libxkbcommon-devel wayland-devel \
+            wayland-protocols-devel libdecor-devel dbus-devel libdrm-devel \
+            mesa-libgbm-devel mesa-libGL-devel mesa-libEGL-devel systemd-devel
+
           # check_software.cmake requires patchelf and yasm unconditionally, but
           # neither is installable via dnf here (patchelf needs EPEL, which the image
           # disables for riscv64). Use the riscv64 patchelf wheel we publish, and build
