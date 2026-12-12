@@ -46,6 +46,8 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: vllm
+      # torch has no riscv64 wheel for CPython 3.11; the cp311-abi3 floor is built on cp312.
+      python-exclude: 'cp311'
       version: ${{ inputs.version }}
 
   build_wheels:
@@ -66,6 +68,14 @@ jobs:
       # The wheel carries vLLM's CPU-build local segment (0.29.0+cpu); the tag does not.
       - id: ref
         run: echo "ref=v${VLLM_VERSION%+cpu}" >> "$GITHUB_OUTPUT"
+
+      - id: abi3
+        env:
+          MATRIX: ${{ needs.setup.outputs.matrix }}
+        run: |
+          floor=$(jq -r --arg v "$VLLM_VERSION" \
+            '[.[] | select(.version == $v and has("abi3-floor")) | .["abi3-floor"]] | first' <<< "$MATRIX")
+          echo "tag=cp${floor/./}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout vllm ${{ steps.ref.outputs.ref }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -101,10 +111,9 @@ jobs:
             | sh -s -- -y --default-toolchain none
           CIBW_BUILD_FRONTEND: "pip; args: --no-build-isolation"
           # Upstream's Dockerfile.cpu passes --py-limited-api to bdist_wheel; cibuildwheel
-          # does not, and without it the abi3 extensions get a cp312-only wheel tag. cp312
-          # rather than upstream's cp38 because torch 2.13.0 starts at cp312 on riscv64, so
-          # cp312 is the oldest interpreter this wheel is ever built on (gotcha 96).
-          CIBW_CONFIG_SETTINGS: "--build-option=--py-limited-api=cp312"
+          # does not, and without it the abi3 extensions get a cp312-only wheel tag. The
+          # floor is the setup matrix's, built on cp312 because torch has no cp311 wheel.
+          CIBW_CONFIG_SETTINGS: "--build-option=--py-limited-api=${{ steps.abi3.outputs.tag }}"
           CIBW_BEFORE_BUILD: >-
             pip install --only-binary=:all: -r {package}/requirements/build/cpu.txt
           CIBW_ENVIRONMENT: >-
@@ -135,6 +144,7 @@ jobs:
           # build without jpeg headers.
           CIBW_TEST_ENVIRONMENT: >-
             PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
+            PIP_PREFER_BINARY=true
             PIP_ONLY_BINARY=pillow
             VLLM_TARGET_DEVICE=cpu
             PATH="$PATH:$HOME/.cargo/bin"
@@ -148,6 +158,9 @@ jobs:
           name: vllm-${{ env.VLLM_VERSION }}-abi3-manylinux_riscv64
           path: ./wheelhouse/*.whl
           if-no-files-found: error
+
+      - name: Check the wheel tag
+        run: ls wheelhouse/vllm-*-${{ steps.abi3.outputs.tag }}-abi3-manylinux_2_39_riscv64.whl
 
   publish:
     name: Publish vllm ${{ matrix.version }}
