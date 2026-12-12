@@ -1,0 +1,33 @@
+From 71da01e9803f8bd51e6eaf86d6641617bc87f1ad Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 02:17:19 +0000
+Subject: [PATCH] Cargo.toml: bump abi3 floor to py311
+
+Upstream-Status: Inappropriate [RISE publishes no wheel below CPython 3.11]
+
+RISE's distribution floor is CPython 3.11, so the riscv64 wheel must not
+claim cp38-abi3. Compile against the 3.11 limited API (pyo3 abi3-py311)
+so the wheel is genuinely cp311-abi3 rather than renamed; every other
+platform's wheel is unaffected.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 23cdb31..f50e704 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -11,7 +11,7 @@ crate-type = ["cdylib"]
+ [dependencies]
+ futures = "0.3"
+ openssl = { version = "0.10", features = ["vendored"] }
+-pyo3 = { version = "0.23", features = ["extension-module", "abi3-py38"] }
++pyo3 = { version = "0.23", features = ["extension-module", "abi3-py311"] }
+ rand = "0.8.5"
+ reqwest = { version = "0.12", features = ["stream"] }
+ tokio = { version = "1.42", features = ["rt", "rt-multi-thread", "fs"] }
+-- 
+2.43.0
+
