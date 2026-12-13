@@ -139,6 +139,9 @@ jobs:
       SKILL_SCANNER_VERSION: ${{ matrix.version }}
       UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
       UV_INDEX_STRATEGY: unsafe-best-match
+      # PyPI has newer sdist-only releases (cryptography, yara-x, numpy, litellm) than the RISE
+      # riscv64 wheels; install wheels only so the resolver falls back to the newest prebuilt one.
+      UV_NO_BUILD: 'true'
       UV_PYTHON_PREFERENCE: only-managed
     strategy:
       fail-fast: false
