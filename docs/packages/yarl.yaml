@@ -4,30 +4,32 @@ source-code: https://github.com/aio-libs/yarl/
 license: Apache 2.0
 versions:
 - version: 1.18.3
-  tag: yarl-v1.18.3-20260902125649
+  tag: yarl-v1.18.3-20261213213512
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: yarl-1.18.3-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 51382b6bc95964cf61b0927b2b7735eda9c2491b2998bdc353fd49a3075a26b6
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: yarl-1.18.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 46341acaad6f1182411c3e5232dd2961cd35d1d6af757be8765312ec75a6a4db
+    filename: yarl-1.18.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 86ad3ff9663332ad58b0a83c892414fb956d554fb2c65bcc83696854f0c1c747
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: yarl-1.18.3-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 1992acb7a9b74a3864a0fe30f3e87da3602de1c8f18754c055513753b7fd3c24
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: yarl-1.18.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 7a6abe08acf7f411083bebf262491a30cf17ad0d72c15a3426a5fc61b6a6fceb
+    filename: yarl-1.18.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1ddae5ef9d892ac3d84f0e10b13427cfdc2583441983f84918b189050c5511b3
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: yarl-1.18.3-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: accdc3c72949f3171236275cb01f0b3abd012575f822d95a78e8de61cf096805
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: yarl-1.18.3-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: bcc0eb93c7cfd308e304ba9b326c269efa147827665ba3382cfe92d2e6e0c9c9
+    filename: yarl-1.18.3-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3fa3f13f9e76f8d1a1906836020e3605fc4a4a3fed79d49821037a9fb3c9afe5
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: yarl-1.18.3-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 4f6b8426d19bef5d5ec9828305aa3a98ad9f479a6962a9d8f0b5bd029003c6ec
+    requires-python: '>=3.9'
 - version: 1.20.0
   patched: true
   tag: yarl-v1.20.0-20261213213450
