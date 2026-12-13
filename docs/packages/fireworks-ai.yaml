@@ -1,0 +1,8 @@
+package-name: fireworks-ai
+source-code: https://github.com/fw-ai-external/python-sdk
+license: Apache-2.0
+versions:
+- version: 1.2.44
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux
