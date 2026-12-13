@@ -1,0 +1,33 @@
+From 00ae63b18f5258f28406525bb0bf32f2961e3221 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 13 Dec 2026 09:39:03 +0000
+Subject: [PATCH] strsimpy-py: bump abi3 floor to py311
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the riscv64 wheel must be a genuine cp311-abi3]
+
+Build pyo3 against the CPython 3.11 limited API so the riscv64 wheel is
+tagged cp311-abi3 by compiling for that floor, not by renaming a cp310-abi3
+wheel. Other platforms' wheels are unaffected since the patch only applies
+to this repository's checkout.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ crates/strsimpy-py/Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/crates/strsimpy-py/Cargo.toml b/crates/strsimpy-py/Cargo.toml
+index 81ffec7..d215535 100644
+--- a/crates/strsimpy-py/Cargo.toml
++++ b/crates/strsimpy-py/Cargo.toml
+@@ -14,7 +14,7 @@ name = "_strsimpy"
+ crate-type = ["cdylib"]
+ 
+ [dependencies]
+-pyo3 = { version = "0.30.1", features = ["abi3-py310"] }
++pyo3 = { version = "0.30.1", features = ["abi3-py311"] }
+ strsimpy-core = { path = "../strsimpy-core" }
+ 
+ [features]
+-- 
+2.43.0
+
