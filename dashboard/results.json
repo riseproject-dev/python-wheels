@@ -7611,10 +7611,10 @@
   {
    "downloads": 445784,
    "name": "cisco-ai-skill-scanner",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 443975,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Sunday, 13 December 2026, 19:32:12 UTC"
+ "last_update": "Sunday, 13 December 2026, 19:37:49 UTC"
 }
