@@ -176,7 +176,9 @@ jobs:
           enable-cache: false
 
       - name: Install wheel
-        run: uv pip install --reinstall --no-index --find-links wheelhouse cua-driver pytest
+        run: |
+          uv pip install --reinstall --no-index --find-links wheelhouse cua-driver
+          uv pip install pytest
 
       # The tests run from the source checkout against the installed wheel: src/ is not on sys.path.
       - name: Test wheel
