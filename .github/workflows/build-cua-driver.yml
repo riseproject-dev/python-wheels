@@ -1,0 +1,206 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the Linux job of
+# https://github.com/trycua/cua/blob/main/.github/workflows/cd-rust-cua-driver.yml
+# and the wheel packaging of libs/cua-driver/python/build_wheel.py
+name: Build cua-driver wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cua-driver.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cua-driver.yml'
+      - 'docs/packages/cua-driver.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cua-driver.yml'
+      - 'docs/packages/cua-driver.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  CARGO_NET_RETRY: "10"
+  CARGO_HTTP_MULTIPLEXING: "false"
+  CARGO_NET_TIMEOUT: "60"
+  # Upstream's [profile.release] sets lto = "fat" and codegen-units = 1 over one large
+  # crate graph; that exceeds the 15 GiB, swapless riscv64 runners (gotchas 228, 421).
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_BUILD_JOBS: "2"
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cua-driver
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build cua-driver ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      CUA_DRIVER_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout trycua/cua cua-driver-rs-v${{ env.CUA_DRIVER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: trycua/cua
+          ref: cua-driver-rs-v${{ env.CUA_DRIVER_VERSION }}
+          persist-credentials: false
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential pkg-config libx11-dev libxi-dev libxtst-dev libxext-dev \
+            libwayland-dev libxkbcommon-dev
+
+      - name: Install Rust toolchain
+        working-directory: libs/cua-driver/rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain none --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+
+      - name: Build cua-driver and the UniFFI library
+        working-directory: libs/cua-driver/rust
+        run: cargo build --locked -p cua-driver -p cua-driver-sdk --release --features cua-driver/portal-input
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Stage payload and build wheel
+        working-directory: libs/cua-driver
+        env:
+          CUA_DRIVER_WHEEL_TAG: py3-none-manylinux_2_39_riscv64
+        run: |
+          set -euo pipefail
+          mkdir -p python/src/cua_driver/bin
+          install -m 0755 rust/target/release/cua-driver python/src/cua_driver/bin/cua-driver
+          install -m 0755 rust/target/release/libcua_driver_sdk.so python/src/cua_driver/libcua_driver_sdk.so
+          # hatchling packages NOTICE* next to LICENSE; the binary statically links these crates.
+          cp rust/THIRD_PARTY_NOTICES.md python/NOTICE.third-party.md
+          uv build --wheel --out-dir dist python
+
+      - name: Check the wheel
+        working-directory: libs/cua-driver
+        run: |
+          python3 - dist/*.whl <<'PY'
+          import sys, zipfile
+          path = sys.argv[1]
+          assert path.endswith("-py3-none-manylinux_2_39_riscv64.whl"), path
+          names = zipfile.ZipFile(path).namelist()
+          for needed in ("cua_driver/bin/cua-driver", "cua_driver/libcua_driver_sdk.so",
+                         "cua_driver/_native.py"):
+              assert needed in names, needed
+          for lic in ("LICENSE", "NOTICE.third-party.md"):
+              assert any(n.endswith(".dist-info/licenses/" + lic) for n in names), lic
+          z = zipfile.ZipFile(path)
+          for elf in ("cua_driver/bin/cua-driver", "cua_driver/libcua_driver_sdk.so"):
+              head = z.read(elf)[:20]
+              assert head[:4] == b"\x7fELF" and int.from_bytes(head[18:20], "little") == 243, elf
+          print(path, "ok")
+          PY
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: cua-driver-${{ env.CUA_DRIVER_VERSION }}-manylinux_riscv64
+          path: libs/cua-driver/dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test cua-driver ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      CUA_DRIVER_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout trycua/cua cua-driver-rs-v${{ env.CUA_DRIVER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: trycua/cua
+          ref: cua-driver-rs-v${{ env.CUA_DRIVER_VERSION }}
+          sparse-checkout: libs/cua-driver/python
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cua-driver-${{ env.CUA_DRIVER_VERSION }}-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links wheelhouse cua-driver pytest
+
+      # The tests run from the source checkout against the installed wheel: src/ is not on sys.path.
+      - name: Test wheel
+        working-directory: libs/cua-driver/python
+        run: |
+          set -euo pipefail
+          cua-driver --version | grep -F "$CUA_DRIVER_VERSION"
+          python -c "import cua_driver; assert cua_driver.__version__ == '$CUA_DRIVER_VERSION'"
+          python -m pytest tests -q -p no:cacheprovider
+
+  publish:
+    name: Publish cua-driver ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: cua-driver-${{ matrix.version }}-manylinux_riscv64
