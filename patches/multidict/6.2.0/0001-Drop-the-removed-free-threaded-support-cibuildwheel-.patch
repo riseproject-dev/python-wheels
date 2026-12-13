@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 13 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Drop the removed free-threaded-support cibuildwheel option
+
+cibuildwheel 4.x removed the free-threaded-support option, since
+free-threaded interpreters are selected by build identifier (cp314t-*),
+and rejects it at config-parse time with "Option 'free-threaded-support'
+not supported in a config file", so every build fails before a container
+starts. Upstream dropped the option in a later release; carry the removal
+for this release.
+
+Upstream-Status: Inappropriate [cibuildwheel 4.x compatibility for an already released version]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -8,7 +8,6 @@
+ test-command = "pytest {project}/tests"
+ # don't build PyPy wheels, install from source instead
+ skip = "pp*"
+-free-threaded-support = true
+ 
+ [tool.cibuildwheel.linux]
+ before-all = "yum install -y libffi-devel || apk add --upgrade libffi-dev || apt-get install libffi-dev"
+-- 
+2.43.0

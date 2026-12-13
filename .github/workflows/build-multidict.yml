@@ -100,7 +100,8 @@ jobs:
       version: ${{ matrix.version }}
       source: artifact-sdist
       source-artifact: multidict-${{ matrix.version }}-sdist
-      # Drops the cpython-freethreading enable group that cibuildwheel 4.x rejects; releases before 6.5.1 never had it.
+      # Drops the cpython-freethreading enable group (6.5.1 and later) or the free-threaded-support option (6.2.0 to 6.4.4)
+      # that cibuildwheel 4.x rejects; 6.1.0 has neither.
       patches: true
       patches-required: false
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
