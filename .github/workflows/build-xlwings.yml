@@ -68,14 +68,16 @@ jobs:
       cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
       cibw-test-environment: XLWINGS_LICENSE_KEY=noncommercial
       cibw-test-requires: pytest
+      # Staged at <test cwd>/xlwings/tests: test-sources keep their path relative to the
+      # build's cwd, which holds the sdist checkout under xlwings/ (gotcha 104).
       cibw-test-sources: tests
       cibw-test-command: >
         python -c "from xlwings import xlwingslib; assert xlwingslib.__file__.endswith('.so'), xlwingslib.__file__" &&
-        python -m pytest tests/test_engines/test_chunksize_defaults.py &&
-        XLWINGS_ENGINE=remote python -m pytest tests/test_engines/test_engines.py &&
-        XLWINGS_ENGINE=calamine XLWINGS_FILE_EXTENSION=xlsm python -m pytest tests/test_engines/test_engines.py &&
-        XLWINGS_ENGINE=calamine XLWINGS_FILE_EXTENSION=xlsb python -m pytest tests/test_engines/test_engines.py &&
-        XLWINGS_ENGINE=calamine XLWINGS_FILE_EXTENSION=xls python -m pytest tests/test_engines/test_engines.py
+        python -m pytest xlwings/tests/test_engines/test_chunksize_defaults.py &&
+        XLWINGS_ENGINE=remote python -m pytest xlwings/tests/test_engines/test_engines.py &&
+        XLWINGS_ENGINE=calamine XLWINGS_FILE_EXTENSION=xlsm python -m pytest xlwings/tests/test_engines/test_engines.py &&
+        XLWINGS_ENGINE=calamine XLWINGS_FILE_EXTENSION=xlsb python -m pytest xlwings/tests/test_engines/test_engines.py &&
+        XLWINGS_ENGINE=calamine XLWINGS_FILE_EXTENSION=xls python -m pytest xlwings/tests/test_engines/test_engines.py
 
   publish:
     name: Publish xlwings ${{ matrix.version }}
