@@ -1,0 +1,224 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on `scripts/build_native_wheel.py` of
+# https://github.com/fw-ai-external/python-sdk/blob/v1.2.44/scripts/build_native_wheel.py
+name: Build fireworks-ai wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/fireworks-ai.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fireworks-ai.yml'
+      - 'docs/packages/fireworks-ai.yaml'
+      - 'patches/fireworks-ai/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fireworks-ai.yml'
+      - 'docs/packages/fireworks-ai.yaml'
+      - 'patches/fireworks-ai/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: fireworks-ai
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build fireworks-ai ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    defaults:
+      run:
+        shell: bash
+    env:
+      FIREWORKS_AI_VERSION: ${{ matrix.version }}
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      PIP_PREFER_BINARY: 'true'
+
+    steps:
+      - name: Checkout python-sdk v${{ env.FIREWORKS_AI_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: fw-ai-external/python-sdk
+          ref: v${{ env.FIREWORKS_AI_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/fireworks-ai
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/fireworks-ai/${{ env.FIREWORKS_AI_VERSION }}/*.patch
+
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "/opt/python/cp312-cp312/bin" >> "$GITHUB_PATH"
+
+      - name: Build TITO extension
+        run: |
+          python -m pip install maturin build wheel
+          (cd native/tito && maturin build --locked --release \
+            --compatibility manylinux_2_34 --interpreter python --out "$RUNNER_TEMP/tito")
+          python - "$RUNNER_TEMP/tito" <<'EOF'
+          import pathlib, sys, zipfile
+          out = pathlib.Path(sys.argv[1])
+          (wheel,) = out.glob("*-cp311-abi3-*_riscv64*.whl")
+          with zipfile.ZipFile(wheel) as archive:
+              (module,) = [n for n in archive.namelist() if pathlib.Path(n).name == "_native.abi3.so"]
+              (out / "_native.abi3.so").write_bytes(archive.read(module))
+          platform = wheel.name.removesuffix(".whl").split("-cp311-abi3-")[1]
+          pathlib.Path(sys.argv[1], "platform").write_text(platform)
+          EOF
+
+      - name: Build wheel
+        run: |
+          FIREWORKS_TITO_NATIVE_EXTENSION="$RUNNER_TEMP/tito/_native.abi3.so" \
+          FIREWORKS_TITO_WHEEL_PLATFORM="$(cat "$RUNNER_TEMP/tito/platform")" \
+            python -m build --wheel --outdir dist
+
+      - name: Bundle third-party Rust licences
+        run: |
+          cargo metadata --locked --format-version 1 --filter-platform riscv64gc-unknown-linux-gnu --manifest-path native/tito/Cargo.toml > "$RUNNER_TEMP/metadata.json"
+          python - "$RUNNER_TEMP/metadata.json" <<'EOF'
+          import json, pathlib, sys
+          names = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "UNLICENSE")
+          parts = []
+          for package in sorted(json.load(open(sys.argv[1]))["packages"], key=lambda p: p["id"]):
+              if package["source"] is None:
+                  continue
+              crate = pathlib.Path(package["manifest_path"]).parent
+              for file in sorted(crate.iterdir()):
+                  if file.is_file() and file.name.upper().startswith(names):
+                      parts.append(f"==== {package['name']} {package['version']}: {file.name} ====\n{file.read_text(errors='replace')}\n")
+          assert parts, "no crate licences found"
+          pathlib.Path("THIRD-PARTY-RUST-LICENSES.txt").write_text("\n".join(parts))
+          EOF
+          python -m wheel unpack dist/*.whl --dest unpacked
+          cp THIRD-PARTY-RUST-LICENSES.txt unpacked/*/fireworks_ai-*.dist-info/licenses/
+          rm dist/*.whl
+          python -m wheel pack unpacked/* --dest-dir dist
+
+      - name: Check wheel
+        run: |
+          python - dist/*.whl <<'EOF'
+          import re, sys, zipfile
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          assert re.search(r"-cp311-abi3-manylinux_\d+_\d+_riscv64", wheels[0]), wheels[0]
+          names = zipfile.ZipFile(wheels[0]).namelist()
+          assert "fireworks/training/sdk/tito/_native.abi3.so" in names, names
+          licenses = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+          assert licenses == {"LICENSE", "THIRD-PARTY-RUST-LICENSES.txt"}, licenses
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: fireworks_ai-${{ env.FIREWORKS_AI_VERSION }}-cp311-abi3-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Test fireworks-ai ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      FIREWORKS_AI_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout python-sdk v${{ env.FIREWORKS_AI_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: fw-ai-external/python-sdk
+          ref: v${{ env.FIREWORKS_AI_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: fireworks_ai-${{ env.FIREWORKS_AI_VERSION }}-cp311-abi3-manylinux_riscv64
+          path: dist
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: |
+          # uv ignores UV_ONLY_BINARY, so the flag must be on the command line;
+          # otherwise it builds the newest PyPI sdist of numpy/orjson/zstandard
+          # instead of backtracking to a version with a riscv64 wheel.
+          uv pip install --only-binary pydantic-core,jiter,numpy,orjson,zstandard,pyqwest,aiohttp,multidict,yarl,frozenlist,propcache \
+            "$(ls dist/*.whl)[training-sdk]" openai pytest pytest-asyncio
+
+      - name: Test
+        run: |
+          python -c "from fireworks.training.sdk.tito import _native; assert _native.__file__.endswith('.so'), _native.__file__"
+          python -m pytest tests_training/test_native_contract.py tests_training/test_native_input_contracts.py \
+            tests_training/test_native_lifecycle.py tests_training/test_native_proto_records.py \
+            tests_training/test_native_runtime.py tests_training/test_tito.py \
+            tests_training/test_tito_artifact_stream.py tests_training/test_tito_debug.py \
+            tests_training/test_tito_failure_traces.py tests_training/test_tito_parser_diagnostics.py \
+            --import-mode=importlib -p no:cacheprovider
+
+  publish:
+    name: Publish fireworks-ai ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: fireworks_ai-${{ matrix.version }}-*-manylinux_riscv64
