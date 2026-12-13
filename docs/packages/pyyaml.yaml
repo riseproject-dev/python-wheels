@@ -22,35 +22,32 @@ versions:
     sha256: 936b9c48f72236a8b1a0b2efaa8158f6e3daad6fe786b85adf5e3ea07790d82f
     requires-python: '>=3.6'
 - version: 6.0.2
-  tag: pyyaml-v6.0.2-20260902125649
+  tag: pyyaml-v6.0.2-20261213184326
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-    filename: PyYAML-6.0.2-cp39-cp39-manylinux_2_35_riscv64.whl
-    sha256: 0bd868ed10948e90143869fbc15b8779860b9f4416e09b9988687e7a5e9d4d8c
-    requires-python: '>=3.8'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: PyYAML-6.0.2-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 38b1db276e7cd58a629e8c9f4d8893721c6b8a513b75b5b9431744a20f693e55
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: PyYAML-6.0.2-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 9a220c7e6e1ba0021605b3cb456cac9d0106074c9bfe1aad94f152fd6eae336c
+    filename: pyyaml-6.0.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0229c4aaf8474965a82bc235d2340d5028404693c2602be5390607308816aede
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: pyyaml-6.0.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 8c0611dd77d4d233740a7913d53444eba95f9cfcb4f30a916359ebf8a887de9e
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: PyYAML-6.0.2-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 988ec095377ee5e0f0db1f7d751deee33d77250aa028e0237399a0265e353357
+    filename: pyyaml-6.0.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: be1b4dd2bd077454a549c28f87714af637c4ad3eadbbd4249a737a8e7f404ca7
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: pyyaml-6.0.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: a9efc2a63350a8328dfe405e26c0d9cdcd4eb7e071b19fde993843f1219ab216
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
-    filename: pyyaml-6.0.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: a36fba10570370e23bdc193827933ed9140baa657688099ee99f451a29afca22
+    filename: pyyaml-6.0.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2e8da17671c4559636e9515b7f95e2809fc5c9a12de98af4691f7e90742ee32d
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: pyyaml-6.0.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a1f91298249f88f90d81b071657f506a0a06d7e164b6ab910a9c2a82ac80fa29
+    requires-python: '>=3.8'
 - version: 6.0.3
   tag: pyyaml-v6.0.3-20261213184203
   files:
