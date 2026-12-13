@@ -127,7 +127,8 @@ jobs:
           persist-credentials: false
 
       - name: Patch quadrants source
-        run: git -C quadrants apply ../python-wheels/patches/quadrants/${{ matrix.version }}/*.patch
+        working-directory: quadrants
+        run: git apply -v ../python-wheels/patches/quadrants/${{ matrix.version }}/*.patch
 
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
