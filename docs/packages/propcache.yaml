@@ -4,32 +4,32 @@ source-code: https://github.com/aio-libs/propcache/
 license: Apache 2.0
 versions:
 - version: 0.2.0
-  tag: propcache-v0.2.0-20260902125649
+  tag: propcache-v0.2.0-20261213164238
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: propcache-0.2.0-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: cf74a2866a0f1eae76f51ad18402e68b3311c1ae76457d2e2664d7cdaf3c4dc2
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: propcache-0.2.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: f036588ad8eb5e16cbef9fe0652f2866500e26eaa8dc41cd2f35e33d528708b8
+    filename: propcache-0.2.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9652ba1621adcdfed5f93b54dfcfa137f36afd3a574c8c285bced655963586c8
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: propcache-0.2.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: c9ffadf8f47bdbe4b11bbdd7680a13194e02c8e7fcf70410c3bfbc3b74403096
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: propcache-0.2.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: da0cbe62af47fd06034a40e047dee3071e60be749d5ee8c2df5d84436c32edf7
+    filename: propcache-0.2.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cc4d97911408ce88e2d486481f6ead13918a4bf5f7d92f173c763467d5649e6b
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: propcache-0.2.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 3de1fb7df618ab1763f45f8515c0f025231bbfa05b15d2f873e343fc73fb8d3f
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
-    filename: propcache-0.2.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 68ec74fe6fc9aefbf53a15e07f312f679e032828b01ca52f8dd0a5875285a3d9
+    filename: propcache-0.2.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 51ce62b572ff4509ceaf26e69c70426c01252a1cb7d201954b4177ce1e3bccc9
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: propcache-0.2.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 6b2a20bd46f5e81a6ee0a83419dbcd9c03c4a35482f2b5fc469842932ffedfcc
+    requires-python: '>=3.8'
 - version: 0.2.1
   tag: propcache-v0.2.1-20260902125649
   files:
