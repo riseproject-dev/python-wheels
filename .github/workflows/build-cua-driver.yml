@@ -175,6 +175,13 @@ jobs:
           activate-environment: true
           enable-cache: false
 
+      # The wheel's ELF files link libxkbcommon, libX11 and libXi dynamically (readelf NEEDED);
+      # the runner image does not ship them, and users install them from their distribution.
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libxkbcommon0 libx11-6 libxi6 libxtst6
+
       - name: Install wheel
         run: |
           uv pip install --reinstall --no-index --find-links wheelhouse cua-driver
