@@ -3,9 +3,30 @@ source-code: https://github.com/BerriAI/litellm
 license: MIT License
 versions:
 - version: 1.113.4
+  tag: litellm-proxy-v1.113.4-20261213223849
   files:
   - python: 3.11:manylinux
+    filename: litellm_proxy-1.113.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b41774a18c88cc952a235bf5cbe1ad86798c9ea8ef7389fd16e667c1236184b2
+    platform: manylinux
+    requires-python: '>=3.10, <3.16'
   - python: 3.12:manylinux
+    filename: litellm_proxy-1.113.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b41774a18c88cc952a235bf5cbe1ad86798c9ea8ef7389fd16e667c1236184b2
+    platform: manylinux
+    requires-python: '>=3.10, <3.16'
   - python: 3.13:manylinux
+    filename: litellm_proxy-1.113.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b41774a18c88cc952a235bf5cbe1ad86798c9ea8ef7389fd16e667c1236184b2
+    platform: manylinux
+    requires-python: '>=3.10, <3.16'
   - python: 3.14:manylinux
+    filename: litellm_proxy-1.113.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b41774a18c88cc952a235bf5cbe1ad86798c9ea8ef7389fd16e667c1236184b2
+    platform: manylinux
+    requires-python: '>=3.10, <3.16'
   - python: 3.15:manylinux
+    filename: litellm_proxy-1.113.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b41774a18c88cc952a235bf5cbe1ad86798c9ea8ef7389fd16e667c1236184b2
+    platform: manylinux
+    requires-python: '>=3.10, <3.16'
