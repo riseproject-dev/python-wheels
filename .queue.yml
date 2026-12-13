@@ -13528,7 +13528,7 @@ Iteration 1 (2026-12-12): draft PR #5104 opened from package/cbcbox (files: buil
   version: 4.8.4
   home: https://aiotieba.cc/
   repo: https://github.com/lumina37/aiotieba/
-  status: queued
+  status: publishing
   pr: null
   notes: 'Requeued 2026-12-11: PR #4866 was closed without merging; port again from scratch (stage: not started). STALE STATUS CORRECTED 2026-11-14: was marked published, but docs/packages/aiotieba.yaml has no tag: for any version - only 4.8.1 (original port, PR #3187 merged) was ever actually published; the nightly update-packages PR (#4531, merged 2026-11-04) added pending 4.8.2/4.8.3/4.8.4 entries that have never built successfully since. Real cause (confirmed via job log 131606340269, run 43337190579): the test step''s wheel install resolves cryptography to a version/interpreter combo this registry has no riscv64 wheel for, falling back to a source build via maturin, which fails because maturin computes the wrong rustc target triple (riscv64-unknown-linux-gnu, missing the required "gc") and its on-demand rustup auto-install then rejects that triple outright. PR #4866 installs rustup ourselves via CIBW_BEFORE_ALL_LINUX so a real toolchain is already on PATH before maturin ever reaches its broken auto-install path (gotcha 10). Original PR #3187 (4.8.1 build mechanics) superseded as the tracking link now that #4866 is the live fix; its own notes on the plain-C crypto extension and bundled licences still apply unchanged.'
 - pkg: box2d
