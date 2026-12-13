@@ -498,7 +498,7 @@
   },"71": {
     "doc": "PyYAML",
     "title": "PyYAML",
-    "content": "Source code: https://github.com/yaml/pyyaml . Select version: 6.0.4 (latest) 6.0.3 6.0.2 6.0.1 pip install PyYAML --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.4-20261212214214 . pip install PyYAML==6.0.3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.3-20260902125649 . pip install PyYAML==6.0.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.2-20260902125649 . pip install PyYAML==6.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.1-20260902125649 . ",
+    "content": "Source code: https://github.com/yaml/pyyaml . Select version: 6.0.4 (latest) 6.0.3 6.0.2 6.0.1 pip install PyYAML --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.4-20261212214214 . pip install PyYAML==6.0.3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.3-20261213184203 . pip install PyYAML==6.0.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.2-20260902125649 . pip install PyYAML==6.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pyyaml-v6.0.1-20260902125649 . ",
     "url": "/project/PyYAML/#pyyaml",
     
     "relUrl": "/project/PyYAML/#pyyaml"
