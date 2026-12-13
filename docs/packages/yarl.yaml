@@ -29,30 +29,30 @@ versions:
     requires-python: '>=3.9'
   - python: 3.13:musllinux
 - version: 1.20.0
-  tag: yarl-v1.20.0-20260902125649
   patched: true
+  tag: yarl-v1.20.0-20261213213450
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: yarl-1.20.0-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: a6f092f17488ef04a347cd021d760605f139ecf7190892d4ab8d0fc6b2f35f7b
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: yarl-1.20.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: fb2e18a96e6c50b851e603fa73c20f4d0ad6bc4ef7a5f1473f8771bf4d9dbf22
+    filename: yarl-1.20.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: eaa435750b63d89353d8e11badd8d6b4c1a11cff23b008d21e3d76ae3691ea0f
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: yarl-1.20.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ef4ebb53b487d39fd9f5de04404a66b85d42c573a926076ed24cb97862b071fa
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: yarl-1.20.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 496482e794756bb7366b5b5d6428b2bbdd39dc2cf312c149eb2fdc8bb7ce6565
+    filename: yarl-1.20.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 296cd397792cf74ed8083064efbe75a6c3d13113dfbfad5d1632d71a298f8dc0
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: yarl-1.20.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 11bb7abcca0c811a36973f14d3ae17489d595489e649fdc8dbd0acdb45711fd0
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: yarl-1.20.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 586db1ac9c954a991b1fbd5f14c548be5df08878fbeffe139180ee1b2b180bb0
+    filename: yarl-1.20.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 984a13ea41dcda02e65f1b1f2dc331c8cf1567e766a60db52a6ee895f4e4df7b
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: yarl-1.20.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 3271dcf0288dcf573c82b896cee09816ee2011216065b3b9ce51f0a992e9ad87
+    requires-python: '>=3.9'
