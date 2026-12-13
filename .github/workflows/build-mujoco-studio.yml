@@ -244,7 +244,11 @@ jobs:
           pip check
 
           # Same module list as upstream's smoke_test_python_bindings for a Studio build.
-          python -c "import mujoco._render_filament, mujoco.studio.window, mujoco.studio.ux, mujoco.studio.sim, mujoco.studio.native_viewer, mujoco.studio.web.headless_ui, mujoco.studio.web.state_payload"
+          python -c "import mujoco._render_filament, mujoco.studio.window, mujoco.studio.ux, mujoco.studio.sim, mujoco.studio.web.headless_ui, mujoco.studio.web.state_payload"
+          # Upstream's mujoco/rendering/filament/renderer.py does `from collections.abc import Buffer`, which only exists on CPython 3.12+, so native_viewer cannot import on 3.11 in any upstream wheel.
+          if python -c "import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)"; then
+            python -c "import mujoco.studio.native_viewer"
+          fi
 
           # Run from outside any checkout so the installed wheel, not a source tree, is imported.
           mkdir -p /tmp/run && cd /tmp/run
