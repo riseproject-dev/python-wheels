@@ -139,7 +139,11 @@ jobs:
         pytest pytest-cov pytest-mock pytest-xdist pytest-codspeed
         re-assert trustme wait-for-it zlib-ng
         ${{ matrix.platform == 'manylinux' && 'uvloop' || '' }}
-      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      # With the cp311 musllinux riscv64 cffi wheel, pycares' shutdown thread dies with
+      # "ares_queue_wait_empty() method: bad call flags" and the suite fails on the unhandled
+      # thread exception. Building cffi from its sdist, as before that wheel existed, passes.
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1${{ matrix.python == 'cp311' && matrix.platform == 'musllinux' && ' PIP_NO_BINARY=cffi' || '' }}
       # trustme needs cryptography, which has no musllinux riscv64 wheel and whose
       # sdist build cannot fetch a riscv64 musl toolchain from rustup; use Alpine's.
       cibw-before-test-linux: >-
