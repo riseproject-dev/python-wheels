@@ -85,7 +85,7 @@ packages:
   repo: https://github.com/thinking-machines-lab/tinker
   status: queued
   pr: null
-  notes: 'Triaged 2026-12-13 against PyPI 0.43.0 (live): genuine gap. Wheels are cp311-abi3 for macOS/win/linux x86_64+aarch64 only; no riscv64. Maturin/pyo3 0.29 Rust extension (tinker._native, abi3-py311 feature already default in pyproject). Deps all resolve for riscv64 (pyqwest cp311-abi3 on PyPI, pydantic-core, tokenizers, safetensors, hf-xet, orjson, zstandard, tiktoken, numpy, protobuf on PyPI/RISE). Upstream has no git tags, so source is the PyPI sdist (source: pypi-sdist). Free-threaded has no wheel upstream (stable ABI unavailable), skipped. Stage: implementing workflow + docs yaml (cp311-abi3 only). Next: local QEMU validation, then draft PR.'
+  notes: 'Local validation done 2026-12-13 (riscv64 image digest sha256:ad0a1e116cf258602d8eeeb93d7af05a97758fc1df3f9f3fa7cc2a0322072e33 under QEMU): maturin build from the PyPI 0.43.0 sdist yields tinker-0.43.0-cp311-abi3-manylinux_2_34_riscv64.whl (47 min emulated); installed with binary-only deps, tinker._native loads from .so, 151 upstream tests (src/tinker/lib/*_test.py, shipped in the wheel) pass. Branch package/tinker has workflow + docs yaml committed locally (scope and attribution checks pass). Stage: waiting for riscv64 runner capacity (running 19 + pending 42 >= 50) before pushing the branch and opening the draft PR; then watch the PR run. Next: push package/tinker, open draft PR titled ''tinker: add riscv64 build workflow''.'
 - pkg: nccl-extensions
   version: 0.3.0
   home: https://github.com/NVIDIA/nccl-extensions
