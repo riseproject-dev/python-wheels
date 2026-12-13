@@ -21,11 +21,13 @@ on:
     paths:
       - '.github/workflows/build-shiboken6.yml'
       - 'docs/packages/shiboken6.yaml'
+      - 'patches/shiboken6/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-shiboken6.yml'
       - 'docs/packages/shiboken6.yaml'
+      - 'patches/shiboken6/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -57,7 +59,7 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build shiboken6 ${{ matrix.version }} cp310-abi3-manylinux_riscv64
+    name: Build shiboken6 ${{ matrix.version }} cp311-abi3-manylinux_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 360
 
@@ -71,6 +73,16 @@ jobs:
           repository: pyside/pyside-setup
           ref: ${{ env.SHIBOKEN_VERSION }}
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/shiboken6
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/shiboken6/${{ env.SHIBOKEN_VERSION }}/*.patch
 
       - name: Pull manylinux_riscv64 image
         run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
@@ -130,13 +142,14 @@ jobs:
               -w audited dist/shiboken6-*.whl
             rm -f dist/shiboken6-*.whl
             mv audited/*.whl dist/
+            ls dist/shiboken6-*-cp311-abi3-manylinux_2_39_riscv64.whl
             "$pybin/pip" install -q dist/shiboken6-*.whl
             "$pybin/python3" -c "import shiboken6; print(\"shiboken6 import OK\")"
           '
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: shiboken6-${{ env.SHIBOKEN_VERSION }}-cp310-abi3-manylinux_riscv64
+          name: shiboken6-${{ env.SHIBOKEN_VERSION }}-cp311-abi3-manylinux_riscv64
           path: dist/shiboken6-*.whl
           if-no-files-found: error
 
