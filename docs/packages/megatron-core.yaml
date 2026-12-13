@@ -1,0 +1,8 @@
+package-name: megatron-core
+source-code: https://github.com/NVIDIA/Megatron-LM
+license: Apache-2.0
+versions:
+- version: 0.20.1
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
