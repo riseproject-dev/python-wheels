@@ -47,22 +47,22 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build mistralai-vibe-harness ${{ matrix.version }} cp312-abi3-manylinux_riscv64
+    name: Build mistralai-vibe-harness ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: mistralai-vibe-harness
       version: ${{ matrix.version }}
       source: pypi-sdist
-      artifact-tag: cp312-abi3-manylinux_riscv64
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 720
-      # pyo3 is built with abi3-py312: one cp312-abi3 wheel, tested on every interpreter.
+      # pyo3 is built with abi3-py312: the setup matrix yields one cp312-abi3 wheel.
       # musllinux is out of reach: rustup ships no riscv64 musl host toolchain.
-      cibw-build: cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
         sh -s -- -y --profile minimal
