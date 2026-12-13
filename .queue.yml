@@ -64,14 +64,14 @@ packages:
   repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
   status: blocked-on-dependency
   pr: null
-  notes: 'Triaged 2026-12-13 (live PyPI 6.12.1.140; no PR, branch or workflow exists). Genuine gap: 5 wheels upstream (cp310-abi3 macosx_14_0_universal2, manylinux_2_34_x86_64, manylinux_2_39_aarch64, win_amd64, win_arm64), no riscv64 on PyPI or pypi.riseproject.dev. Blockers: (1) exact version-locked companion chain pyside6-webengine==6.12.1.140 -> PySide6_Addons==6.12.1 -> PySide6_Essentials==6.12.1 -> shiboken6==6.12.1; the RISE registry has no pyside6-addons at all, pyside6-essentials only 6.11.2, shiboken6 only 6.11.2 and 6.12.0 (queue shows pyside6-essentials published at 6.11.2; no 6.12.1 build or docs entry exists). (2) The Rocky 10 riscv64 AppStream repo (manylinux_2_39_riscv64 base) ships no qt6-qtwebengine package (checked the Packages/q listing 2026-12-13), and QtWebEngine bundles Chromium, which has no supported riscv64 build path here; the pyside6-essentials triage already recorded WebEngine/Pdf/Graphs/HttpServer/WebView as uncovered by Rocky 10 riscv64. Unblock when: shiboken6, pyside6-essentials and pyside6-addons 6.12.1 are published on pypi.riseproject.dev AND a riscv64 QtWebEngine (Qt 6.12 qtwebengine built for riscv64, from-source or distro package) is available to build against. Reconsider after the pyside6-addons port lands. No worktree/branch opened for the port.'
+  notes: 'Triaged 2026-12-13 (live PyPI 6.12.1.140; no PR, branch or workflow exists). Genuine gap: 5 wheels upstream (cp310-abi3 macosx_14_0_universal2, manylinux_2_34_x86_64, manylinux_2_39_aarch64, win_amd64, win_arm64), no riscv64 on PyPI or pypi.riseproject.dev. Blockers: (1) exact version-locked companion chain pyside6-webengine==6.12.1.140 -> PySide6_Addons==6.12.1 -> PySide6_Essentials==6.12.1 -> shiboken6==6.12.1; the RISE registry has no pyside6-addons at all, pyside6-essentials only 6.11.2, shiboken6 only 6.11.2 and 6.12.0 (queue shows pyside6-essentials published at 6.11.2; no 6.12.1 build or docs entry exists). (2) The Rocky 10 riscv64 AppStream repo (manylinux_2_39_riscv64 base) ships no qt6-qtwebengine package (checked the Packages/q listing 2026-12-13), and QtWebEngine bundles Chromium, which has no supported riscv64 build path here; the pyside6-essentials triage already recorded WebEngine/Pdf/Graphs/HttpServer/WebView as uncovered by Rocky 10 riscv64. Unblock when: shiboken6, pyside6-essentials and pyside6-addons 6.12.1 are published on pypi.riseproject.dev AND a riscv64 QtWebEngine (Qt 6.12 qtwebengine built for riscv64, from-source or distro package) is available to build against. Reconsider after the pyside6-addons port lands. No worktree/branch opened for the port. Decision 2026-12-13: pyside6-addons must ship all 41 modules, so the QtWebEngine riscv64 provider is a hard prerequisite, not an optional omission; this stays blocked until it exists.'
 - pkg: pyside6-pdf
   version: 6.12.1.140
   home: https://doc.qt.io/qtforpython
   repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
   status: blocked-on-dependency
   pr: null
-  notes: 'Triaged 2026-12-13 against live PyPI (latest 6.12.1.140, requires_python >=3.10,<3.16, files: macOS/manylinux_2_34 x86_64/manylinux_2_39 aarch64/win; no riscv64, no sdist, so genuine gap). Hard dependency Requires-Dist PySide6_Essentials==6.12.1 (exact pin); pypi.riseproject.dev has only pyside6-essentials 6.11.2 (no 6.12.x) and shiboken6 6.11.2/6.12.0. No open or merged PR for pyside6-pdf; no build-pyside6-pdf.yml on origin/main. Additional risk: the build-pyside6-essentials notes record Rocky 10 AppStream lacks Qt Pdf -devel coverage (Addons build gap). Unblock: publish pyside6-essentials 6.12.1 (and matching shiboken6 6.12.1) on pypi.riseproject.dev, and confirm Qt Pdf devel packages are available in the riscv64 build image; then re-triage and port from the shared pyside-setup Addons build. Stage: blocked-on-dependency.'
+  notes: 'Triaged 2026-12-13 against live PyPI (latest 6.12.1.140, requires_python >=3.10,<3.16, files: macOS/manylinux_2_34 x86_64/manylinux_2_39 aarch64/win; no riscv64, no sdist, so genuine gap). Hard dependency Requires-Dist PySide6_Essentials==6.12.1 (exact pin); pypi.riseproject.dev has only pyside6-essentials 6.11.2 (no 6.12.x) and shiboken6 6.11.2/6.12.0. No open or merged PR for pyside6-pdf; no build-pyside6-pdf.yml on origin/main. Additional risk: the build-pyside6-essentials notes record Rocky 10 AppStream lacks Qt Pdf -devel coverage (Addons build gap). Unblock: publish pyside6-essentials 6.12.1 (and matching shiboken6 6.12.1) on pypi.riseproject.dev, and confirm Qt Pdf devel packages are available in the riscv64 build image; then re-triage and port from the shared pyside-setup Addons build. Stage: blocked-on-dependency. Decision 2026-12-13: pyside6-addons must ship all 41 modules, so a riscv64 QtPdf provider is a hard prerequisite, not an optional omission; this stays blocked until it exists.'
 - pkg: comfy-aimdo
   version: 0.6.2
   home: https://pypi.org/project/comfy-aimdo/
@@ -3805,9 +3805,9 @@ packages:
     qt6-qtspeech, qt6-qtvirtualkeyboard, qt6-qtwebchannel, qt6-qtwebsockets, qt6-qtlocation
     - all verified present), so a reduced 32/41-module addons wheel is technically producible:
     create_wheels.py only prints "Warning: <file> does not exist" (and only when verbose
-    > 0) for missing payload, it does not fail. Whether to ship a wheel carrying upstream''s
-    name and version while missing a quarter of its advertised modules is a deliberate decision
-    for that port, not something to let a suppressed warning make. Unlike pyqt5-qt5 this is
+    > 0) for missing payload, it does not fail. A reduced wheel carrying upstream''s
+    name and version while missing a quarter of its advertised modules is rejected by the
+    maintainer decision recorded at the end of this note. Unlike pyqt5-qt5 this is
     NOT a park: source is fully open (LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only), most
     of the Qt6 module set is already packaged for riscv64, and the blocker is an unported
     sibling rather than absent source. Evidence gathered read-only: PyPI JSON for the five
@@ -3818,7 +3818,7 @@ packages:
     egress proxy MITM-ing TLS to mirrors.rockylinux.org (same limitation recorded on the
     pyqt5-qt5 entry), though the image itself pulled fine and confirmed Rocky 10.2 with those
     four repos enabled. No local build was attempted: there is no addons-only build to attempt.
-    No worktree, branch, PR or workflow created. Pattern recorded as gotcha 382 (feasibility-and-triage).'
+    No worktree, branch, PR or workflow created. Pattern recorded as gotcha 382 (feasibility-and-triage). Decision 2026-12-13: ship all 41 modules for parity with x86_64/aarch64; no reduced 32-module wheel. Blocked until a riscv64 Qt provider exists for every module (QtWebEngine, QtPdf, QtGraphs, QtHttpServer, QtWebView and related) and essentials/shiboken6 6.12.1 are published.'
 - pkg: pylance
   version: 11.0.0
   home: https://lancedb.github.io/lance/
@@ -3915,7 +3915,7 @@ packages:
     confirmatory `dnf install` of the 30-package Qt6 -devel set was still running after ~15 min on
     a contended host when this was recorded. No worktree, branch, PR or workflow created; no
     docs/packages/pyside6.yaml added. Re-queue only once pyside6-essentials and pyside6-addons
-    riscv64 wheels are published, or fold this entry into that combined port.'
+    riscv64 wheels are published, or fold this entry into that combined port. Decision 2026-12-13: follows pyside6-addons, which must ship all 41 modules (no reduced 32-module wheel; the open addons module-set question above is settled); stays blocked until pyside6-addons is unblocked.'
 - pkg: vtk
   version: 9.7.0
   home: https://vtk.org
