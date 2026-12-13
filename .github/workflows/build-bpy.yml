@@ -131,6 +131,10 @@ jobs:
             wayland-protocols-devel libdecor-devel dbus-devel libdrm-devel \
             mesa-libgbm-devel mesa-libGL-devel mesa-libEGL-devel systemd-devel
 
+          # build_environment's MaterialX (materialx.cmake) builds MaterialXRenderGlsl,
+          # whose CMakeLists hard-fails without the X Toolkit (libXt) headers.
+          dnf install -y --setopt=install_weak_deps=False libXt-devel
+
           # check_software.cmake requires patchelf and yasm unconditionally, but
           # neither is installable via dnf here (patchelf needs EPEL, which the image
           # disables for riscv64). Use the riscv64 patchelf wheel we publish, and build
