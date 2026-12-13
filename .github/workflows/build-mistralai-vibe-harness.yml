@@ -147,7 +147,7 @@ jobs:
         PYTEST
       cibw-test-requires: pytest
       cibw-test-sources: tests
-      cibw-test-command: python -m pytest -v tests
+      cibw-test-command: python -m pytest -v mistralai-vibe-harness/tests
 
   publish:
     name: Publish mistralai-vibe-harness ${{ matrix.version }}
