@@ -85,7 +85,7 @@ packages:
   repo: https://github.com/thinking-machines-lab/tinker
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5132
-  notes: 'Draft PR #5132 opened 2026-12-13 (title ''tinker: add riscv64 build workflow''), branch package/tinker: build-tinker.yml (maturin from PyPI 0.43.0 sdist, cp311-abi3 manylinux riscv64, upstream colocated tests) + docs/packages/tinker.yaml. Local QEMU validation passed (151 tests). Stage: PR first run in progress (build_abi3 + publish dry run). Next: watch PR run; mark ready for review when all targets and publish dry run are green; maintainer merges; then verify publishing.'
+  notes: 'Draft PR #5132 (title ''tinker: add riscv64 build workflow''), branch package/tinker: build-tinker.yml (maturin from PyPI 0.43.0 sdist, cp311-abi3 manylinux riscv64, upstream colocated tests) + docs/packages/tinker.yaml. Local QEMU validation passed (151 tests). First PR run 49104915826: build_abi3 Build wheels step was cancelled at the 2h timeout-minutes limit (no test or compile failure reported; publish skipped); PR verification checks green. Repair (gotcha 365, heavy Rust tree stalls/overruns on riscv64): timeout-minutes 120 -> 1440, pushed as 8fa34e71; new PR run 49118813800 in progress. Next: watch run 49118813800; if build runs to completion mark ready for review when all targets and publish dry run are green; if it times out or hangs again treat as deterministic and investigate build time (CARGO_BUILD_JOBS, LTO); maintainer merges; then verify publishing.'
 - pkg: nccl-extensions
   version: 0.3.0
   home: https://github.com/NVIDIA/nccl-extensions
