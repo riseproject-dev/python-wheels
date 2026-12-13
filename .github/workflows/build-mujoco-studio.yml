@@ -106,8 +106,25 @@ jobs:
             -DMUJOCO_BUILD_STUDIO:BOOL=ON \
             -DMUJOCO_USE_FILAMENT:BOOL=ON \
             -DUSE_STATIC_LIBCXX:BOOL=OFF
+
+          # Filament's bluegl ships GL stubs for x86_64 and aarch64 only. Derive the riscv64
+          # stubs from the aarch64 file (same structure: GOT slot -> pointer -> jump) and
+          # select them in the universal wrapper, as upstream does for aarch64.
+          bluegl=build/_deps/filament-src/libs/bluegl/src
+          sed -E \
+            -e 's/^\tadrp\tx16, :got:(.*)$/\t1: auipc\tt1, %got_pcrel_hi(\1)/' \
+            -e 's/^\tldr\tx16, \[x16, #:got_lo12:.*\]$/\tld\tt1, %pcrel_lo(1b)(t1)/' \
+            -e 's/^\tldr\tx16, \[x16\]$/\tld\tt1, 0(t1)/' \
+            -e 's/^\tbr\tx16$/\tjr\tt1/' \
+            "$bluegl/BlueGLCoreLinuxAArch64Impl.S" > "$bluegl/BlueGLCoreLinuxRiscv64Impl.S"
+          ! grep -E 'x16|adrp|got_lo12' "$bluegl/BlueGLCoreLinuxRiscv64Impl.S"
+          sed -i 's/^#if defined(__aarch64__)$/#if defined(__riscv) \&\& __riscv_xlen == 64\n#   include "BlueGLCoreLinuxRiscv64Impl.S"\n#elif defined(__aarch64__)/' \
+            "$bluegl/BlueGLCoreLinuxUniversalImpl.S"
+          grep -q BlueGLCoreLinuxRiscv64Impl.S "$bluegl/BlueGLCoreLinuxUniversalImpl.S"
+
           cmake --build build --target mujoco actuator sensor sdf_plugin -j "$(nproc)"
-          cmake --build build --target mujoco_studio -j "$(nproc)"
+          # -k 0 keeps going after a failure so one run reports every riscv64 compile error.
+          cmake --build build --target mujoco_studio -j "$(nproc)" -- -k 0
 
           TMPDIR=/tmp bash .github/workflows/build_steps.sh install_studio_platform
           ls -la /tmp/mujoco_install /tmp/mujoco_install/lib
