@@ -103,6 +103,7 @@ jobs:
       source-artifact: yarl-${{ matrix.version }}-sdist
       # cibuildwheel 4.x rejects upstream's cpython-freethreading enable group.
       patches: true
+      patches-required: false
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # Replaces upstream's [tool.cibuildwheel.environment]; keep its Cython pin, made absolute for the sdist subdirectory.
