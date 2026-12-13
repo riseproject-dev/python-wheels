@@ -168,8 +168,25 @@ reconsideration condition.
 5. **Open or advance the package PR.**
    - Commit with the configured maintainer identity and `git commit -s`. Run
      `ci_scripts/check_port_pr_scope.sh --branch` and the repository attribution
-     checks. Push only `package/<package>` and open or update one draft PR using
-     the repository template. Never merge it.
+     checks. Push only `package/<package>` and open or update one draft PR whose
+     description follows the "PR description template" section of
+     `skills/python-project-porting/references/pr-and-publishing.md` verbatim
+     (there is no template file under `.github`; that section is the template).
+     Never merge it.
+   - The PR description is checked by the orchestrator on every status check,
+     and a deviation is sent back to you as a warning. It must open with the four
+     bullets `* **Package**: `<pkg>``, `* **Version**: `<ver>``, `* **Source**: <url>`
+     and `* **Docs**: <url>`, then one lead sentence plus "Upstream publishes no
+     riscv64 wheel.", a "Mirrors [upstream's ...]" line, and the bold sections
+     **Differs from upstream**, **Testing** and **License** (plus **Matrix** and
+     **Patches** only when they apply), ending with a counts-only line. No
+     markdown headings, no hard wrapping, 100-200 words, no mention of YAML
+     parsing, actionlint, `gotcha N`, the publish dry run or build mechanics.
+     On every iteration that finds an open package PR, compare its description
+     with that template and rewrite a non-conforming one with
+     `gh api -X PATCH repos/riseproject-dev/python-wheels/pulls/<n> -f body=...`.
+     The attribution footer the GitHub integration appends is not yours to fix,
+     and `main` now ignores it in `check_commit_messages`.
    - The PR title is exactly `<package>: add riscv64 build workflow`, the
      maintainer's current convention. It overrides the older `Add version`
      wording in `skills/python-project-porting/references/pr-and-publishing.md`.
