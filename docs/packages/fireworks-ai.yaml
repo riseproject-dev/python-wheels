@@ -4,5 +4,9 @@ license: Apache-2.0
 versions:
 - version: 1.2.44
   patched: true
+  tag: fireworks-ai-v1.2.44-20261213141641
   files:
   - python: 3.11-abi3:manylinux
+    filename: fireworks_ai-1.2.44-cp311-abi3-manylinux_2_34_riscv64.whl
+    sha256: 735ac89d4044cda16ce6680bbae9dc90f55ec57e815bf15eb922166d1444d955
+    requires-python: '>=3.9'
