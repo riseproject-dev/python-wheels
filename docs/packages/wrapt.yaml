@@ -36,36 +36,45 @@ versions:
     requires-python: '>=3.8'
   - python: 3.13t:musllinux
 - version: 1.17.3
-  tag: wrapt-v1.17.3-20260902125649
+  tag: wrapt-v1.17.3-20261213092106
   files:
-  - python: 3.8:manylinux
-    filename: wrapt-1.17.3-cp38-cp38-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 17092ba41fcfee498bb2ded069c04aa7b4636cfdb7de6da183d8b6a15bacdfdd
-    requires-python: '>=3.8'
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: wrapt-1.17.3-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f13909099ccdfa2e9102fe596c350b3d183c732b2135dc81f150d3dfc8b821cc
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: wrapt-1.17.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 8d8ba88222a7636c56d2be9aba4b883d4336562b95214825cf468d4cecfc464f
+    sha256: b2e74c4eb067c2ad4b5e2da03d414273e488480cd9e2c28af9d2145093660115
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: wrapt-1.17.3-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 17a356d0ca9ef6e513b2349437c9299b15eca26396008c26c03e3c82408fc58d
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: wrapt-1.17.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b2f3628a35933f8eeb02d1300f9612f7aa5ae9598474406f94c19e01eb50cfe8
+    sha256: 73abb2fb63d70f6bb29f652249ecb721efdac5eb6ef4d5590f75d05fe0895aab
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: wrapt-1.17.3-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: cb6ca3212de608f4f603c51c22e961fb57328b88907929fcd7fc0ba920b61c13
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
     filename: wrapt-1.17.3-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b8eec493d5c4fdce536251808204ad9cc905f7c2e84b6b2b8aec6905af5e95cb
+    sha256: 2eb21d114955750c78aabc5a8ca064047df24341a2c150426ff7f2e23d9e8c76
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: wrapt-1.17.3-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 1cb17b93a5f9a20004460e508ecd6052c5234abb3ef360ad4741aeff55395dbb
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: wrapt-1.17.3-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 49ca4dec84dafdea41fb2050cecadef5d778a3d9f0adbd0a6ef8b751f64428f9
+    requires-python: '>=3.8'
   - python: 3.14:musllinux
+    filename: wrapt-1.17.3-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: cb7d52e627f3925c6ccff1cdd16251400db7a4ba9f30d32cda3f0211983636cf
+    requires-python: '>=3.8'
   - python: 3.14t:manylinux
+    filename: wrapt-1.17.3-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4d196e694bf5dacbc59deb9826d3f09d8ad5d3d4e1694e44bcb1ce55873e3242
+    requires-python: '>=3.8'
   - python: 3.14t:musllinux
+    filename: wrapt-1.17.3-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 40e33fb2bfe63044e55ee3b93881c92beeb182f05fe64bdfcc11d6db23501b91
+    requires-python: '>=3.8'
