@@ -1,0 +1,273 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `cli` job of
+# https://github.com/databricks/cli/blob/v1.31.0/.github/workflows/release-build.yml
+# and on .goreleaser.yaml (the release binaries) and tools/build_cli_wheels.py
+# (the databricks wheels those binaries are repackaged into). databricks/cli
+# publishes no linux-riscv64 binary, so it is built from source here with the
+# goreleaser build settings and handed to upstream's own wheel builder.
+name: Build databricks wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/databricks.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-databricks.yml'
+      - 'docs/packages/databricks.yaml'
+      - 'patches/databricks/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-databricks.yml'
+      - 'docs/packages/databricks.yaml'
+      - 'patches/databricks/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: databricks
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build databricks ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 90
+
+    env:
+      DATABRICKS_VERSION: ${{ matrix.version }}
+      CGO_ENABLED: '0'
+      GOFIPS140: v1.0.0
+
+    steps:
+      - name: Checkout databricks/cli v${{ env.DATABRICKS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: databricks/cli
+          ref: v${{ env.DATABRICKS_VERSION }}
+          path: cli
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: cli/go.mod
+          cache-dependency-path: cli/go.sum
+
+      - run: go mod download
+        working-directory: cli
+
+      - name: Bundle the latest skills release
+        working-directory: cli
+        run: |
+          set -euo pipefail
+          skills=https://raw.githubusercontent.com/databricks/databricks-agent-skills
+          v=$(curl -fsSL --retry 5 --retry-all-errors --max-time 30 "$skills/main/metaplugin/version.meta.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_version"])')
+          v=${v#v}
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          curl -fsSL --retry 5 --retry-all-errors --max-time 30 -o /dev/null "$skills/v$v/manifest.json"
+          echo "Latest skills release: $v"
+          echo "DATABRICKS_SKILLS_FALLBACK_VERSION=$v" >> "$GITHUB_ENV"
+          if [ -d internal/build/skillssnapshot ]; then
+            go run ./internal/build/skillssnapshot -skip=false -ref "v$v"
+          fi
+
+      - name: Build the databricks binary
+        working-directory: cli
+        run: |
+          set -euo pipefail
+          IFS=. read -r major minor patch <<< "${DATABRICKS_VERSION}"
+          pkg=github.com/databricks/cli/internal/build
+          commit=$(git rev-parse HEAD)
+          go build -trimpath -o databricks-linux-riscv64 \
+            -ldflags "-s -w \
+              -X ${pkg}.buildProjectName=cli \
+              -X ${pkg}.buildVersion=${DATABRICKS_VERSION} \
+              -X ${pkg}.buildBranch=HEAD \
+              -X ${pkg}.buildTag=v${DATABRICKS_VERSION} \
+              -X ${pkg}.buildShortCommit=${commit:0:7} \
+              -X ${pkg}.buildFullCommit=${commit} \
+              -X ${pkg}.buildCommitTimestamp=$(git show -s --format=%ct HEAD) \
+              -X ${pkg}.buildSummary=v${DATABRICKS_VERSION} \
+              -X ${pkg}.buildMajor=${major} \
+              -X ${pkg}.buildMinor=${minor} \
+              -X ${pkg}.buildPatch=${patch} \
+              -X ${pkg}.buildIsSnapshot=false \
+              -X ${pkg}.agentSkillsFallbackVersion=${DATABRICKS_SKILLS_FALLBACK_VERSION} \
+              -X ${pkg}.buildTimestamp=$(date +%s)" \
+            .
+
+      - name: Check the binary
+        working-directory: cli
+        run: |
+          set -euo pipefail
+          file databricks-linux-riscv64
+          ./databricks-linux-riscv64 --version
+          [ "$(./databricks-linux-riscv64 --version)" = "Databricks CLI v${DATABRICKS_VERSION}" ]
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Unit-test upstream's wheel builder
+        working-directory: cli/tools
+        run: |
+          uv pip install -r requirements.txt
+          python -m unittest -q test_build_cli_wheels
+
+      - name: Build wheel
+        run: |
+          python - <<'EOF'
+          import os
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "cli/tools")
+          import build_cli_wheels as upstream
+
+          version = os.environ["DATABRICKS_VERSION"]
+          out = Path("wheelhouse")
+          out.mkdir()
+          print(
+              upstream.build_wheel(
+                  out,
+                  upstream.pep440(version),
+                  "manylinux_2_39_riscv64",
+                  "databricks",
+                  Path("cli/databricks-linux-riscv64").read_bytes(),
+                  Path("cli/LICENSE").read_bytes(),
+              )
+          )
+          EOF
+
+      # Upstream's wheel carries LICENSE only; the Go modules compiled into
+      # the binary have their attributions in NOTICE.
+      - name: Add upstream's NOTICE to the wheel
+        run: |
+          set -euo pipefail
+          uv pip install wheel
+          wheel unpack -d unpacked wheelhouse/*.whl
+          distinfo=$(ls -d unpacked/databricks-*/databricks-*.dist-info)
+          cp cli/NOTICE "${distinfo}/licenses/NOTICE"
+          sed -i 's/^License-File: LICENSE$/&\nLicense-File: NOTICE/' "${distinfo}/METADATA"
+          mkdir dist
+          wheel pack -d dist unpacked/databricks-*
+
+      - name: Check the wheel
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import os, sys, zipfile
+          version = os.environ["DATABRICKS_VERSION"]
+          path = sys.argv[1]
+          assert os.path.basename(path) == f"databricks-{version}-py3-none-manylinux_2_39_riscv64.whl", path
+          with zipfile.ZipFile(path) as zf:
+              names = sorted(zf.namelist())
+              script = f"databricks-{version}.data/scripts/databricks"
+              assert script in names, names
+              licenses = sorted(n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n)
+              assert licenses == ["LICENSE", "NOTICE"], licenses
+              assert zf.getinfo(script).external_attr >> 16 == 0o100755
+              header = zf.read(script)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header  # e_machine EM_RISCV
+              meta = zf.read(f"databricks-{version}.dist-info/METADATA").decode()
+              assert "License-File: NOTICE" in meta, meta
+              wheel = zf.read(f"databricks-{version}.dist-info/WHEEL").decode()
+              assert "Tag: py3-none-manylinux_2_39_riscv64" in wheel, wheel
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: databricks-${{ env.DATABRICKS_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test databricks ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 15
+    env:
+      DATABRICKS_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython for 3.12
+      # and download a standalone build for the others.
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: databricks-${{ env.DATABRICKS_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links . databricks
+
+      # The wheel installs only the binary into the environment's bin/, so
+      # these run the same commands as upstream's `uvx databricks` flow offline.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          [ "$(command -v databricks)" = "${VIRTUAL_ENV}/bin/databricks" ]
+          [ "$(databricks --version)" = "Databricks CLI v${DATABRICKS_VERSION}" ]
+          databricks --help | grep -q 'bundle'
+          databricks completion bash | grep -q databricks
+          databricks bundle schema | python3 -c 'import json, sys; assert "bundle" in json.load(sys.stdin)["properties"]'
+          databricks bundle validate --help >/dev/null
+
+  publish:
+    name: Publish databricks ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: databricks-${{ matrix.version }}-py3-none-manylinux_riscv64
