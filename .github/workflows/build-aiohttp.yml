@@ -139,7 +139,11 @@ jobs:
         pytest pytest-cov pytest-mock pytest-xdist pytest-codspeed
         re-assert trustme wait-for-it zlib-ng
         ${{ matrix.platform == 'manylinux' && 'uvloop' || '' }}
-      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+      # With the cp311 musllinux riscv64 cffi wheel, pycares' shutdown thread dies with
+      # "ares_queue_wait_empty() method: bad call flags" and the suite fails on the unhandled
+      # thread exception. Building cffi from its sdist, as before that wheel existed, passes.
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1${{ matrix.python == 'cp311' && matrix.platform == 'musllinux' && ' PIP_NO_BINARY=cffi' || '' }}
       # trustme needs cryptography, which has no musllinux riscv64 wheel and whose
       # sdist build cannot fetch a riscv64 musl toolchain from rustup; use Alpine's.
       cibw-before-test-linux: >-
@@ -157,12 +161,14 @@ jobs:
       # 3.12.14's parser raises CookieError on the \011 and \012 octal cases of
       # test_parse_set_cookie_headers_uses_unquote_with_octal; later aiohttp drops those
       # cookies and replaced the cases with rejection tests. Not riscv64-specific.
+      # The riscv64 containers can start with a small soft RLIMIT_NOFILE; the 4 xdist
+      # workers then exhaust it (OSError 24 on every connect). Raise it to the maximum.
       cibw-test-command: >-
-        cd aiohttp && pytest --ignore=tests/autobahn
+        (ulimit -n 1048576 2>/dev/null || ulimit -n "$(ulimit -Hn)"; ulimit -n; cd aiohttp && pytest --ignore=tests/autobahn
         -k "not test_uvloop_secure_https_proxy and not test_no_warnings and not without_read_permission
         and not (test_parse_set_cookie_headers_uses_unquote_with_octal and (newline or separated))"
-        --deselect "tests/test_test_utils.py::test_test_server_hostnames[::1-::1]"
-        && PYTHONDEVMODE=1 pytest --ignore=tests/autobahn -m dev_mode --numprocesses=0 -k "not test_import_time"
+        --deselect "tests/test_test_utils.py::test_test_server_hostnames[::1-::1]")
+        && (ulimit -n 1048576 2>/dev/null || ulimit -n "$(ulimit -Hn)"; cd aiohttp && PYTHONDEVMODE=1 pytest --ignore=tests/autobahn -m dev_mode --numprocesses=0 -k "not test_import_time")
       timeout-minutes: 120
 
   publish:
