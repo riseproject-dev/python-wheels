@@ -4,12 +4,15 @@ license: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 versions:
 - version: 6.11.2
   patched: true
-  tag: shiboken6-v6.11.2-20260911093740
+  tag: shiboken6-v6.11.2-20261213210635
   files:
-  - python: 3.10-abi3:manylinux
-  - python: 3.7-abi3:manylinux
-    filename: shiboken6-6.11.2-6.10.1-cp37-abi3-manylinux_2_39_riscv64.whl
-    sha256: a2496bab976d90c0704127a6a3958c0b51f20ec136f59312504b9247e08d1d9b
+  - python: 3.11-abi3:manylinux
+    filename: shiboken6-6.11.2-6.10.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 76360baf0fda3fac86e6c844630a97c6fb40da264c6de9e0bd9af821457fd59f
+    requires-python: '>=3.10, <3.15'
+  - python: 3.11-abi3:manylinux
+    filename: shiboken6-6.11.2-6.10.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 76360baf0fda3fac86e6c844630a97c6fb40da264c6de9e0bd9af821457fd59f
     requires-python: '>=3.10, <3.15'
 - version: 6.12.0
   tag: shiboken6-v6.12.0-20261012125631
