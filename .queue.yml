@@ -106,7 +106,7 @@ packages:
   repo: https://github.com/fw-ai-external/python-sdk
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,545,309 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-13 (port-20261211T104252Z iter 1). Triage: genuine gap. PyPI 1.2.44 ships py3-none-any plus cp311-abi3-manylinux_2_34_x86_64 only; the x86_64 wheel adds fireworks/training/sdk/tito/_native.abi3.so (Rust pyo3 abi3-py311 crate native/tito in the sdist, Apache-2.0), required by TITO rollouts (RuntimeError without it). Not on pypi.riseproject.dev. Stage: implementing workflow (maturin build + hatch hook FIREWORKS_TITO_NATIVE_EXTENSION). Next: local QEMU validation, then draft PR.'
 - pkg: livekit-plugins-krisp-internal
   version: 0.2.3
   home: https://pypi.org/project/livekit-plugins-krisp-internal/
