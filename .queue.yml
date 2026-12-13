@@ -44,6 +44,2295 @@
 # origin/main so concurrent writers cannot silently clobber it.
 
 packages:
+- pkg: sounddevice
+  version: 0.5.6
+  home: https://python-sounddevice.readthedocs.io/
+  repo: https://github.com/spatialaudio/python-sounddevice/
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~15,257,245 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comfy-kitchen
+  version: 0.2.43
+  home: https://github.com/Comfy-Org/comfy-kitchen
+  repo: https://github.com/Comfy-Org/comfy-kitchen
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~2,960,470 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyside6-webengine
+  version: 6.12.1.140
+  home: https://doc.qt.io/qtforpython
+  repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~2,603,247 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyside6-pdf
+  version: 6.12.1.140
+  home: https://doc.qt.io/qtforpython
+  repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~2,509,227 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comfy-aimdo
+  version: 0.6.2
+  home: https://pypi.org/project/comfy-aimdo/
+  repo: https://github.com/Comfy-Org/comfy-aimdo
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~2,211,981 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tinker
+  version: 0.43.0
+  home: https://tinker-docs.thinkingmachines.ai/
+  repo: https://github.com/thinking-machines-lab/tinker
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~2,143,137 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nccl-extensions
+  version: 0.3.0
+  home: https://github.com/NVIDIA/nccl-extensions
+  repo: https://github.com/NVIDIA/nccl-extensions
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,935,220 downloads/month). Not triaged yet (stage: not started).'
+- pkg: plum-dispatch
+  version: 2.10.1
+  home: https://beartype.github.io/plum
+  repo: https://github.com/beartype/plum
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,676,968 downloads/month). Not triaged yet (stage: not started).'
+- pkg: fireworks-ai
+  version: 1.2.44
+  home: https://github.com/fw-ai-external/python-sdk
+  repo: https://github.com/fw-ai-external/python-sdk
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,545,309 downloads/month). Not triaged yet (stage: not started).'
+- pkg: livekit-plugins-krisp-internal
+  version: 0.2.3
+  home: https://pypi.org/project/livekit-plugins-krisp-internal/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,283,960 downloads/month). Not triaged yet (stage: not started).'
+- pkg: databricks
+  version: 1.31.0
+  home: https://docs.databricks.com/dev-tools/cli/
+  repo: https://github.com/databricks/cli
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,263,961 downloads/month). Not triaged yet (stage: not started).'
+- pkg: xlwings
+  version: 0.37.17
+  home: https://docs.xlwings.org
+  repo: https://github.com/xlwings/xlwings
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~767,227 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sgl-flash-mla
+  version: 1.0.5
+  home: https://github.com/sgl-project/FlashMLA
+  repo: https://github.com/sgl-project/FlashMLA
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~706,215 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cua-driver
+  version: 0.73.1
+  home: https://github.com/trycua/cua/tree/main/libs/cua-driver
+  repo: https://github.com/trycua/cua
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~657,163 downloads/month). Not triaged yet (stage: not started).'
+- pkg: onecache
+  version: 0.10.0
+  home: https://github.com/sonic182/onecache
+  repo: https://github.com/sonic182/onecache
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~586,265 downloads/month). Not triaged yet (stage: not started).'
+- pkg: litellm-proxy
+  version: 1.113.4
+  home: https://pypi.org/project/litellm-proxy/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~577,121 downloads/month). Not triaged yet (stage: not started).'
+- pkg: hoglint
+  version: 0.3.10
+  home: https://pypi.org/project/hoglint/
+  repo: https://github.com/PostHog/hoglint
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~552,265 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mujoco-studio
+  version: 4.1.0
+  home: https://mujoco.readthedocs.io/en/4.1.0
+  repo: https://github.com/google-deepmind/mujoco
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~529,697 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pytest-boorst
+  version: 0.1.6
+  home: https://pypi.org/project/pytest-boorst/
+  repo: https://github.com/dnikolayev/pytest-boorst
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~474,877 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cisco-ai-skill-scanner
+  version: 2.3.3
+  home: https://github.com/cisco-ai-defense/skill-scanner#readme
+  repo: https://github.com/cisco-ai-defense/skill-scanner
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~445,784 downloads/month). Not triaged yet (stage: not started).'
+- pkg: strsimpy
+  version: 0.5.0
+  home: https://github.com/luozhouyang/python-string-similarity
+  repo: https://github.com/luozhouyang/python-string-similarity
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~443,278 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mistralai-vibe-harness
+  version: 0.1.43
+  home: https://pypi.org/project/mistralai-vibe-harness/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~426,976 downloads/month). Not triaged yet (stage: not started).'
+- pkg: solana-anchor-events
+  version: 0.1.0
+  home: https://pypi.org/project/solana-anchor-events/
+  repo: https://github.com/markosnarinian/solana-anchor-events
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~421,154 downloads/month). Not triaged yet (stage: not started).'
+- pkg: lagom
+  version: 2.7.7
+  home: https://lagom-di.readthedocs.io/
+  repo: https://github.com/meadsteve/lagom
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~395,512 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyarmor-cli-core
+  version: 8.2.1
+  home: https://github.com/dashingsoft/pyarmor
+  repo: https://github.com/dashingsoft/pyarmor
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~368,453 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nemo-switchyard
+  version: 0.4.0
+  home: https://nvidia-nemo.github.io/Switchyard/
+  repo: https://github.com/NVIDIA-NeMo/Switchyard
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~348,920 downloads/month). Not triaged yet (stage: not started).'
+- pkg: plutoprint
+  version: 0.24.0
+  home: https://plutoprint.readthedocs.io
+  repo: https://github.com/plutoprint/plutoprint
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~324,323 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pilk
+  version: 0.2.4
+  home: https://github.com/foyoux/pilk
+  repo: https://github.com/foyoux/pilk
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~295,212 downloads/month). Not triaged yet (stage: not started).'
+- pkg: vulture-rs
+  version: 1.0.0
+  home: https://pypi.org/project/vulture-rs/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~293,819 downloads/month). Not triaged yet (stage: not started).'
+- pkg: snowflake-code-unit-registry
+  version: 0.9.31
+  home: https://pypi.org/project/snowflake-code-unit-registry/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~287,288 downloads/month). Not triaged yet (stage: not started).'
+- pkg: postgast
+  version: 0.2.0
+  home: https://postgast.readthedocs.io
+  repo: https://github.com/eddieland/postgast
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~284,456 downloads/month). Not triaged yet (stage: not started).'
+- pkg: local-wallet-standard
+  version: 0.2.27
+  home: https://pypi.org/project/local-wallet-standard/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~275,315 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ptvsd
+  version: 4.3.2
+  home: https://aka.ms/ptvs
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~271,352 downloads/month). Not triaged yet (stage: not started).'
+- pkg: astral-yaml
+  version: 0.0.9
+  home: https://pypi.org/project/astral-yaml/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~268,626 downloads/month). Not triaged yet (stage: not started).'
+- pkg: schema-salad
+  version: 8.10.20261106141337
+  home: https://schema-salad.readthedocs.io/
+  repo: https://github.com/common-workflow-language/schema_salad/
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~259,041 downloads/month). Not triaged yet (stage: not started).'
+- pkg: fastpybase64
+  version: 0.2.4
+  home: https://github.com/simdutf/fastpybase64
+  repo: https://github.com/simdutf/fastpybase64
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~245,995 downloads/month). Not triaged yet (stage: not started).'
+- pkg: core-universal
+  version: 4.16.5
+  home: http://www.applitools.com
+  repo: https://github.com/applitools/eyes.sdk.javascript1/tree/master/js/packages/core
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~245,259 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dxcam
+  version: 0.3.0
+  home: https://pypi.org/project/dxcam/
+  repo: https://github.com/ra1nty/DXcam
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~243,513 downloads/month). Not triaged yet (stage: not started).'
+- pkg: streamlink
+  version: 8.6.3
+  home: https://streamlink.github.io/
+  repo: https://github.com/streamlink/streamlink
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~242,581 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comfy-agent
+  version: 0.2.3
+  home: https://www.comfy.org
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~234,628 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mo-dots
+  version: 11.6.26318
+  home: https://github.com/klahnakoski/mo-dots
+  repo: https://github.com/klahnakoski/mo-dots
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~233,787 downloads/month). Not triaged yet (stage: not started).'
+- pkg: onnxruntime-directml
+  version: 1.24.4
+  home: https://onnxruntime.ai
+  repo: https://github.com/microsoft/onnxruntime
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~231,022 downloads/month). Not triaged yet (stage: not started).'
+- pkg: seisbench
+  version: 0.13.0
+  home: https://seisbench.readthedocs.io/en/latest/
+  repo: https://github.com/seisbench/seisbench
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~224,892 downloads/month). Not triaged yet (stage: not started).'
+- pkg: zbic
+  version: 1.0.1.post1
+  home: https://github.com/kinnay/zbic
+  repo: https://github.com/kinnay/zbic
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~219,830 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyyaml-cp315
+  version: 6.0.3
+  home: https://pyyaml.org/
+  repo: https://github.com/yaml/pyyaml
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~218,021 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pipecat-resampler
+  version: 0.2.0
+  home: https://pypi.org/project/pipecat-resampler/
+  repo: https://github.com/pipecat-ai/pipecat-resampler
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~215,037 downloads/month). Not triaged yet (stage: not started).'
+- pkg: d2-bin
+  version: 0.9.0.post1
+  home: https://github.com/terrastruct/d2
+  repo: https://github.com/h0rv/d2-python
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~214,099 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mariadb-binary
+  version: 2.0.0rc2
+  home: https://mariadb-corporation.github.io/mariadb-connector-python/
+  repo: https://www.github.com/mariadb-corporation/mariadb-connector-python
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~212,979 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nvidia-npp-cu12
+  version: 12.4.1.87
+  home: https://developer.nvidia.com/cuda-zone
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~212,047 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sgl-fa3
+  version: 0.1.0.post1
+  home: https://github.com/sgl-project/sgl-flash-attn/tree/sgl-kernel/sgl_fa3
+  repo: https://github.com/sgl-project/sglang
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~211,324 downloads/month). Not triaged yet (stage: not started).'
+- pkg: flexablelib
+  version: 3.7.19
+  home: https://github.com/Opus-Perpetuus/flexablelib
+  repo: https://github.com/Opus-Perpetuus/flexablelib
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~204,778 downloads/month). Not triaged yet (stage: not started).'
+- pkg: metatrader5
+  version: 5.0.6231
+  home: https://www.metatrader5.com
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~202,116 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cadquery-ocp-stubs
+  version: 8.0.1.1.0
+  home: https://pypi.org/project/cadquery-ocp-stubs/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~198,543 downloads/month). Not triaged yet (stage: not started).'
+- pkg: httpcloak
+  version: 1.7.4
+  home: https://github.com/sardanioss/httpcloak#readme
+  repo: https://github.com/sardanioss/httpcloak
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~197,418 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ochreml
+  version: 0.3.7
+  home: https://ochreml.takataka.tech
+  repo: https://github.com/arufadesuwa/ochreml
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~195,740 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pygohcl
+  version: 1.2.10
+  home: https://github.com/Scalr/pygohcl
+  repo: https://github.com/Scalr/pygohcl
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~192,074 downloads/month). Not triaged yet (stage: not started).'
+- pkg: odclib
+  version: 1.6.3.32
+  home: https://pypi.org/project/odclib/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~184,843 downloads/month). Not triaged yet (stage: not started).'
+- pkg: msvc-runtime
+  version: 14.51.36231
+  home: https://pypi.org/project/msvc-runtime/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~184,754 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comfy-agent-go
+  version: 0.2.3
+  home: https://www.comfy.org
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~184,258 downloads/month). Not triaged yet (stage: not started).'
+- pkg: twisted-iocpsupport
+  version: 25.10.1
+  home: https://github.com/twisted/twisted-iocpsupport
+  repo: https://github.com/twisted/twisted-iocpsupport
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~181,742 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nemo-fabric-runtime
+  version: 0.7.1
+  home: https://docs.nvidia.com/nemo/fabric
+  repo: https://github.com/NVIDIA/NeMo-Fabric
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~179,832 downloads/month). Not triaged yet (stage: not started).'
+- pkg: probe-research-cli
+  version: 0.853.0
+  home: https://pypi.org/project/probe-research-cli/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~179,392 downloads/month). Not triaged yet (stage: not started).'
+- pkg: lemmagen3
+  version: 3.5.2
+  home: https://github.com/vpodpecan/lemmagen3/
+  repo: https://github.com/vpodpecan/lemmagen3
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~174,849 downloads/month). Not triaged yet (stage: not started).'
+- pkg: unref
+  version: 0.7.1
+  home: https://unref.readthedocs.io/
+  repo: https://github.com/Apakottur/unref
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~174,090 downloads/month). Not triaged yet (stage: not started).'
+- pkg: hier-config
+  version: 4.0.0
+  home: https://github.com/netdevops/hier_config
+  repo: https://github.com/netdevops/hier_config
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~173,943 downloads/month). Not triaged yet (stage: not started).'
+- pkg: serialx
+  version: 1.15.1
+  home: https://puddly.github.io/serialx/
+  repo: https://github.com/puddly/serialx
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~170,681 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cc-transcript
+  version: 14.48.0
+  home: https://yasyf.github.io/cc-transcript/
+  repo: https://github.com/yasyf/cc-transcript
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~170,472 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tpu-sync-jax
+  version: 0.1.1
+  home: https://github.com/google/tpu-raiden
+  repo: https://github.com/google/tpu-raiden
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~170,391 downloads/month). Not triaged yet (stage: not started).'
+- pkg: river-client
+  version: 0.25.0
+  home: https://river.ai
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~170,120 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mtkahypar
+  version: 1.7.1
+  home: https://pypi.org/project/mtkahypar/
+  repo: https://github.com/kahypar/mt-kahypar
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~167,957 downloads/month). Not triaged yet (stage: not started).'
+- pkg: h2o-wave
+  version: 1.8.19
+  home: https://wave.h2o.ai/
+  repo: https://github.com/h2oai/wave
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~165,243 downloads/month). Not triaged yet (stage: not started).'
+- pkg: best-driver
+  version: 0.4.1
+  home: https://github.com/real-coder-xD/best-driver#readme
+  repo: https://github.com/real-coder-xD/best-driver
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~162,182 downloads/month). Not triaged yet (stage: not started).'
+- pkg: apischema
+  version: 0.19.0
+  home: https://wyfo.github.io/apischema
+  repo: https://github.com/wyfo/apischema
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~158,653 downloads/month). Not triaged yet (stage: not started).'
+- pkg: winsdk
+  version: 1.0.0b10
+  home: https://github.com/pywinrt/python-winsdk
+  repo: https://github.com/pywinrt/python-winsdk
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~156,487 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pybamm
+  version: 26.12.0.0
+  home: https://docs.pybamm.org
+  repo: https://github.com/pybamm-team/PyBaMM
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~156,211 downloads/month). Not triaged yet (stage: not started).'
+- pkg: wuji-sdk
+  version: 2026.12.7
+  home: https://pypi.org/project/wuji-sdk/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~154,764 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyshtools
+  version: 4.14.1
+  home: https://shtools.github.io/SHTOOLS/
+  repo: https://github.com/SHTOOLS/SHTOOLS
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~153,829 downloads/month). Not triaged yet (stage: not started).'
+- pkg: eiquadprog
+  version: 1.3.2
+  home: https://github.com/cmake-wheel/eiquadprog
+  repo: https://github.com/cmake-wheel/eiquadprog
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~153,528 downloads/month). Not triaged yet (stage: not started).'
+- pkg: muru
+  version: 0.1.0a46
+  home: https://docs.muruhq.dev/
+  repo: https://github.com/muruhq/muru
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~153,351 downloads/month). Not triaged yet (stage: not started).'
+- pkg: slatedb
+  version: 0.18.1
+  home: https://slatedb.io
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~152,632 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tensorflow-intel
+  version: 2.18.0
+  home: https://www.tensorflow.org/
+  repo: https://github.com/tensorflow/tensorflow
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~151,633 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyaudiowpatch
+  version: 0.2.12.9
+  home: https://github.com/s0d3s/PyAudioWPatch/
+  repo: https://github.com/s0d3s/PyAudioWPatch
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~150,844 downloads/month). Not triaged yet (stage: not started).'
+- pkg: winloop
+  version: 0.8.4
+  home: https://pypi.org/project/winloop/
+  repo: https://github.com/Vizonex/Winloop
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~149,522 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyocto
+  version: 0.2.2
+  home: https://pypi.org/project/pyocto/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~148,316 downloads/month). Not triaged yet (stage: not started).'
+- pkg: karva
+  version: 0.0.1a14
+  home: https://github.com/MatthewMckee4/karva
+  repo: https://github.com/MatthewMckee4/karva
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~147,767 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ry
+  version: 0.0.115
+  home: https://ryo3.dev
+  repo: https://github.com/jessekrubin/ry
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~146,647 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ihm
+  version: '2.13'
+  home: https://github.com/ihmwg/python-ihm
+  repo: https://github.com/ihmwg/python-ihm
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~146,532 downloads/month). Not triaged yet (stage: not started).'
+- pkg: jscpd
+  version: 5.4.3
+  home: https://jscpd.dev
+  repo: https://github.com/kucherenko/jscpd
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~145,337 downloads/month). Not triaged yet (stage: not started).'
+- pkg: threaded
+  version: 4.2.0
+  home: https://github.com/python-useful-helpers/threaded
+  repo: https://github.com/python-useful-helpers/threaded
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~141,820 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cozy-runtime
+  version: 0.49.0
+  home: https://pypi.org/project/cozy-runtime/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~140,598 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sid-sdk
+  version: 0.2.1
+  home: https://github.com/sidhq/sid-python
+  repo: https://github.com/sidhq/sid-python
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~139,800 downloads/month). Not triaged yet (stage: not started).'
+- pkg: valgebra
+  version: 0.0.39
+  home: https://ppigazzini.github.io/valgebra/
+  repo: https://github.com/ppigazzini/valgebra
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~139,677 downloads/month). Not triaged yet (stage: not started).'
+- pkg: hyperlight-sandbox-python-guest
+  version: 0.10.0
+  home: https://pypi.org/project/hyperlight-sandbox-python-guest/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~138,808 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dotted-notation
+  version: 0.57.7
+  home: https://github.com/freywaid/dotted
+  repo: https://github.com/freywaid/dotted
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~135,820 downloads/month). Not triaged yet (stage: not started).'
+- pkg: windows-curses
+  version: 2.4.2
+  home: https://github.com/zephyrproject-rtos/windows-curses
+  repo: https://github.com/zephyrproject-rtos/windows-curses
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~135,414 downloads/month). Not triaged yet (stage: not started).'
+- pkg: spawnllm
+  version: 0.18.1
+  home: https://yasyf.github.io/spawnllm/
+  repo: https://github.com/yasyf/spawnllm
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~134,773 downloads/month). Not triaged yet (stage: not started).'
+- pkg: moonshine-voice
+  version: 0.1.6
+  home: https://github.com/moonshine-ai/moonshine
+  repo: https://github.com/moonshine-ai/moonshine
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~131,686 downloads/month). Not triaged yet (stage: not started).'
+- pkg: scikit-fmm
+  version: 2025.6.23
+  home: https://pypi.org/project/scikit-fmm/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~130,693 downloads/month). Not triaged yet (stage: not started).'
+- pkg: typetreegeneratorapi
+  version: 0.0.10
+  home: https://pypi.org/project/typetreegeneratorapi/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~130,640 downloads/month). Not triaged yet (stage: not started).'
+- pkg: shellsim
+  version: 0.1.39
+  home: https://github.com/rjpower/shellsim
+  repo: https://github.com/rjpower/shellsim
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~129,815 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pysilero-vad
+  version: 3.4.1
+  home: http://github.com/rhasspy/pysilero-vad
+  repo: http://github.com/rhasspy/pysilero-vad
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~128,718 downloads/month). Not triaged yet (stage: not started).'
+- pkg: flyteplugins-union
+  version: 0.26.3
+  home: https://docs.union.ai/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~128,404 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rjsonnet
+  version: 0.5.6
+  home: https://github.com/messense/rjsonnet-py
+  repo: https://github.com/messense/rjsonnet-py.git
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~127,268 downloads/month). Not triaged yet (stage: not started).'
+- pkg: crackle-codec
+  version: 0.55.3
+  home: https://github.com/seung-lab/crackle
+  repo: https://github.com/seung-lab/crackle
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~126,892 downloads/month). Not triaged yet (stage: not started).'
+- pkg: covalence
+  version: 0.1.0.dev12
+  home: https://github.com/hiloopai/covalence/blob/main/crates/python/README.md
+  repo: https://github.com/hiloopai/covalence
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~125,444 downloads/month). Not triaged yet (stage: not started).'
+- pkg: microsandbox
+  version: 0.8.5
+  home: https://docs.microsandbox.dev
+  repo: https://github.com/superradcompany/microsandbox
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~125,430 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cutensornet-cu13
+  version: 2.15.0
+  home: https://developer.nvidia.com/cuquantum-sdk
+  repo: https://github.com/NVIDIA/cuQuantum
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~122,564 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cutensor-cu13
+  version: 2.9.0
+  home: https://developer.nvidia.com/cutensor
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~122,525 downloads/month). Not triaged yet (stage: not started).'
+- pkg: bubblewrap-bin
+  version: 0.11.0
+  home: https://github.com/anomalyco/HALO
+  repo: https://github.com/anomalyco/HALO/tree/main/bubblewrap-bin
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~121,840 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-raylib
+  version: 6.0.0.1.post116
+  home: https://pypi.org/project/comma-deps-raylib/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~121,774 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-json11
+  version: 20170411.0.post116
+  home: https://pypi.org/project/comma-deps-json11/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~121,527 downloads/month). Not triaged yet (stage: not started).'
+- pkg: crowdypy
+  version: 0.45.0
+  home: https://github.com/CrowdedKingdoms/CrowdyPy#readme
+  repo: https://github.com/CrowdedKingdoms/CrowdyPy
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~121,097 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-acados
+  version: 0.2.2.post112
+  home: https://pypi.org/project/comma-deps-acados/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~120,644 downloads/month). Not triaged yet (stage: not started).'
+- pkg: gazetteer-matcher
+  version: 1.2.0
+  home: https://pypi.org/project/gazetteer-matcher/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~120,499 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-gcc-arm-none-eabi
+  version: 13.2.1.post116
+  home: https://pypi.org/project/comma-deps-gcc-arm-none-eabi/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~120,210 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-capnproto
+  version: 1.0.1.post116
+  home: https://pypi.org/project/comma-deps-capnproto/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~119,436 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-ffmpeg
+  version: 7.1.0.post116
+  home: https://pypi.org/project/comma-deps-ffmpeg/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~119,237 downloads/month). Not triaged yet (stage: not started).'
+- pkg: netgen-occt
+  version: 8.0.1.2
+  home: https://pypi.org/project/netgen-occt/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~119,050 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-eigen
+  version: 3.4.0.post116
+  home: https://pypi.org/project/comma-deps-eigen/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~119,049 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-zstd
+  version: 1.5.6.post116
+  home: https://pypi.org/project/comma-deps-zstd/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,972 downloads/month). Not triaged yet (stage: not started).'
+- pkg: envpool
+  version: 1.3.0
+  home: https://github.com/sail-sg/envpool
+  repo: https://github.com/sail-sg/envpool
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,422 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-imgui
+  version: 1.92.7.post116
+  home: https://pypi.org/project/comma-deps-imgui/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,392 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-ncurses
+  version: 6.5.post116
+  home: https://pypi.org/project/comma-deps-ncurses/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,354 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comma-deps-libusb
+  version: 1.0.29.post116
+  home: https://pypi.org/project/comma-deps-libusb/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,197 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pymupdf-lite
+  version: '2.2'
+  home: https://pymupdf.readthedocs.io/
+  repo: https://github.com/pymupdf/pymupdf
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~117,850 downloads/month). Not triaged yet (stage: not started).'
+- pkg: kumoai
+  version: 2.22.0
+  home: https://kumo.ai/docs
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~117,340 downloads/month). Not triaged yet (stage: not started).'
+- pkg: comfy-agent-node
+  version: 22.23.2.post2
+  home: https://www.comfy.org
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~117,062 downloads/month). Not triaged yet (stage: not started).'
+- pkg: placo
+  version: 0.12.0
+  home: https://placo.readthedocs.io/en/latest/
+  repo: https://github.com/rhoban/placo.git
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~116,851 downloads/month). Not triaged yet (stage: not started).'
+- pkg: radixtarget
+  version: 4.3.1
+  home: https://github.com/blacklanternsecurity/radixtarget
+  repo: https://github.com/blacklanternsecurity/radixtarget
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~115,240 downloads/month). Not triaged yet (stage: not started).'
+- pkg: torchrl-nightly
+  version: 2026.12.13
+  home: https://pytorch.org/rl
+  repo: https://github.com/pytorch/rl
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~114,925 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cudensitymat-cu13
+  version: 0.7.1
+  home: https://developer.nvidia.com/cuquantum-sdk
+  repo: https://github.com/NVIDIA/cuQuantum
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~113,373 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyrocko
+  version: 2026.11.20
+  home: https://pyrocko.org/docs
+  repo: https://git.pyrocko.org/pyrocko/pyrocko
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~111,679 downloads/month). Not triaged yet (stage: not started).'
+- pkg: local-operator
+  version: 0.122.29
+  home: https://github.com/damianvtran/local-operator
+  repo: https://github.com/damianvtran/local-operator
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~111,262 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rainbow-api
+  version: 1.10.0
+  home: https://rainbow-api.readthedocs.io
+  repo: https://github.com/evanyeyeye/rainbow
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~110,442 downloads/month). Not triaged yet (stage: not started).'
+- pkg: chik-wallet-sdk
+  version: 0.39.0
+  home: https://pypi.org/project/chik-wallet-sdk/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~110,413 downloads/month). Not triaged yet (stage: not started).'
+- pkg: embedded-postgres
+  version: 18.6.3
+  home: https://pypi.org/project/embedded-postgres/
+  repo: https://github.com/kainpl/embedded-postgres
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~109,635 downloads/month). Not triaged yet (stage: not started).'
+- pkg: custatevec-cu13
+  version: 1.15.1
+  home: https://developer.nvidia.com/cuquantum-sdk
+  repo: https://github.com/NVIDIA/cuQuantum
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~109,563 downloads/month). Not triaged yet (stage: not started).'
+- pkg: witan
+  version: 0.14.0
+  home: https://github.com/witanlabs/witan-cli
+  repo: https://github.com/witanlabs/witan-cli
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~109,504 downloads/month). Not triaged yet (stage: not started).'
+- pkg: modelica
+  version: 0.1.79
+  home: https://cardona-oss.gitlab.io/modelica/
+  repo: https://gitlab.com/cardona-oss/modelica
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~109,377 downloads/month). Not triaged yet (stage: not started).'
+- pkg: flexablelib-speedups
+  version: 3.7.19
+  home: https://github.com/Opus-Perpetuus/flexablelib
+  repo: https://github.com/Opus-Perpetuus/flexablelib
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~108,349 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ngsolve
+  version: 6.2.2608
+  home: https://pypi.org/project/ngsolve/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,558 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rustypot
+  version: 1.16.0
+  home: https://www.pollen-robotics.com
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,321 downloads/month). Not triaged yet (stage: not started).'
+- pkg: hol-guard
+  version: 3.62.0
+  home: https://github.com/hashgraph-online/hol-guard/tree/main/docs/guard
+  repo: https://github.com/hashgraph-online/hol-guard
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,285 downloads/month). Not triaged yet (stage: not started).'
+- pkg: metafile-render
+  version: 0.4.2
+  home: https://pypi.org/project/metafile-render/
+  repo: https://github.com/myhloli/metafile-render
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,279 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cuequivariance-ops-torch-cu13
+  version: 0.14.0
+  home: https://docs.nvidia.com/cuda/cuequivariance/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,064 downloads/month). Not triaged yet (stage: not started).'
+- pkg: libucx-cu13
+  version: 1.22.0
+  home: https://github.com/openucx/ucx
+  repo: https://github.com/openucx/ucx
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,026 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dss-python-backend
+  version: 0.14.5
+  home: https://github.com/dss-extensions/dss_python_backend/
+  repo: https://github.com/dss-extensions/dss_python_backend
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~105,328 downloads/month). Not triaged yet (stage: not started).'
+- pkg: litellm-core
+  version: 1.113.4
+  home: https://docs.litellm.ai
+  repo: https://github.com/BerriAI/litellm
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~105,308 downloads/month). Not triaged yet (stage: not started).'
+- pkg: libucxx-cu13
+  version: 0.53.0
+  home: https://github.com/rapidsai/ucxx
+  repo: https://github.com/rapidsai/ucxx
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~105,275 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ucxx-cu13
+  version: 0.53.0
+  home: https://github.com/rapidsai/ucxx
+  repo: https://github.com/rapidsai/ucxx
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~105,115 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pykd
+  version: 0.3.4.15
+  home: https://pypi.org/project/pykd/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~105,019 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rhoban-cmeel-jsoncpp
+  version: 1.9.4.9
+  home: https://github.com/rhobandeps/jsoncpp
+  repo: https://github.com/rhobandeps/jsoncpp.git
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,950 downloads/month). Not triaged yet (stage: not started).'
+- pkg: gudhi
+  version: 3.13.0
+  home: https://gudhi.inria.fr/python/latest/
+  repo: https://github.com/GUDHI/gudhi-devel
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,698 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dagz
+  version: 0.3.3
+  home: https://dagz.run/docs
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,518 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ovphysx
+  version: 0.8.1.45833638316
+  home: https://nvidia-omniverse.github.io/PhysX/ovphysx/latest/index.html
+  repo: https://github.com/NVIDIA-Omniverse/PhysX
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,418 downloads/month). Not triaged yet (stage: not started).'
+- pkg: databricks-sql-kernel
+  version: 1.7.0
+  home: https://pypi.org/project/databricks-sql-kernel/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,262 downloads/month). Not triaged yet (stage: not started).'
+- pkg: flyshell
+  version: 1.8.4
+  home: https://pypi.org/project/flyshell/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,133 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sqlglot-mypy
+  version: 2.3.0.post2
+  home: https://mypy.readthedocs.io/en/stable/index.html
+  repo: https://github.com/vaggelisd/sqlglot-mypy
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~102,562 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sunpy
+  version: 8.0.1
+  home: https://docs.sunpy.org
+  repo: https://github.com/sunpy/sunpy
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~102,389 downloads/month). Not triaged yet (stage: not started).'
+- pkg: opening-hours-py
+  version: 2.1.6
+  home: https://github.com/remi-dupre/opening-hours-rs/tree/master/opening-hours-py
+  repo: https://github.com/remi-dupre/opening-hours-rs
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~101,959 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pytest-impacted-rs
+  version: 0.47.3
+  home: https://github.com/promptromp/pytest-impacted
+  repo: https://github.com/promptromp/pytest-impacted
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~101,058 downloads/month). Not triaged yet (stage: not started).'
+- pkg: metatensor-core
+  version: 0.2.7
+  home: https://docs.metatensor.org/latest/
+  repo: https://github.com/metatensor/metatensor
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~100,655 downloads/month). Not triaged yet (stage: not started).'
+- pkg: libroadrunner
+  version: 2.12.0
+  home: http://libroadrunner.org
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~100,523 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pymbusparser
+  version: 0.9.0
+  home: https://maebli.github.io/
+  repo: https://github.com/maebli/m-bus-parser
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~100,097 downloads/month). Not triaged yet (stage: not started).'
+- pkg: django-rusty-templates-agentic
+  version: 2026.12.1
+  home: https://pypi.org/project/django-rusty-templates-agentic/
+  repo: https://github.com/jefftriplett/django-rusty-templates-agentic
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~99,884 downloads/month). Not triaged yet (stage: not started).'
+- pkg: skylos
+  version: 5.12.0
+  home: https://docs.skylos.dev
+  repo: https://github.com/duriantaco/skylos
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~99,385 downloads/month). Not triaged yet (stage: not started).'
+- pkg: python3-dtls
+  version: 1.3.0
+  home: https://github.com/mcfreis/pydtls
+  repo: https://github.com/mcfreis/pydtls
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~99,290 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tensorfs
+  version: 0.28.0
+  home: https://github.com/cozy-creator/cozy-creator/blob/master/crates/tensorfs-py/API.md
+  repo: https://github.com/cozy-creator/cozy-creator
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~98,554 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sea-g2p
+  version: 0.11.0
+  home: https://github.com/pnnbao97/sea-g2p/blob/main/README.md
+  repo: https://github.com/pnnbao97/sea-g2p
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~97,485 downloads/month). Not triaged yet (stage: not started).'
+- pkg: momwire
+  version: 0.104.0
+  home: https://github.com/stevenmburns/momwire
+  repo: https://github.com/stevenmburns/momwire
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~97,111 downloads/month). Not triaged yet (stage: not started).'
+- pkg: reclass-rs
+  version: 0.12.0
+  home: https://pypi.org/project/reclass-rs/
+  repo: https://github.com/projectsyn/reclass-rs
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~96,943 downloads/month). Not triaged yet (stage: not started).'
+- pkg: test-xhd-wallet-api
+  version: 1.19.0
+  home: https://pypi.org/project/test-xhd-wallet-api/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~96,908 downloads/month). Not triaged yet (stage: not started).'
+- pkg: zecowallet
+  version: 0.1.0
+  home: https://github.com/zecolabs/wallet
+  repo: https://github.com/zecolabs/wallet
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~96,412 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cuda-quantum-cu13
+  version: 0.17.0
+  home: https://nvidia.github.io/cuda-quantum
+  repo: https://github.com/NVIDIA/cuda-quantum
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~95,900 downloads/month). Not triaged yet (stage: not started).'
+- pkg: xhd-wallet-api
+  version: 1.0.0
+  home: https://pypi.org/project/xhd-wallet-api/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~95,719 downloads/month). Not triaged yet (stage: not started).'
+- pkg: diffsol-jax
+  version: 0.1.0
+  home: https://github.com/jackbmontgomery/diffsol-jax
+  repo: https://github.com/jackbmontgomery/diffsol-jax
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~95,389 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tree-sitter-cmake
+  version: 0.7.2.post1
+  home: https://github.com/uyha/tree-sitter-cmake
+  repo: https://github.com/uyha/tree-sitter-cmake
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~94,587 downloads/month). Not triaged yet (stage: not started).'
+- pkg: snowflake-connector-python-nightly
+  version: 2025.12.13
+  home: https://www.snowflake.com/
+  repo: https://github.com/keller00/snowflake-connector-python-nightlies/
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~94,267 downloads/month). Not triaged yet (stage: not started).'
+- pkg: google-tunix
+  version: 0.1.8
+  home: https://pypi.org/project/google-tunix/
+  repo: https://github.com/google/tunix
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~93,395 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rpy2-rinterface
+  version: 3.6.7
+  home: https://rpy2.github.io/doc.html
+  repo: https://github.com/rpy2/rpy2
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~92,622 downloads/month). Not triaged yet (stage: not started).'
+- pkg: neologdn
+  version: 0.5.6
+  home: https://github.com/ikegami-yukino/neologdn
+  repo: https://github.com/ikegami-yukino/neologdn.git
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~92,520 downloads/month). Not triaged yet (stage: not started).'
+- pkg: numeric-al
+  version: 2026.12.6
+  home: https://reche23.github.io/NumericAL/
+  repo: https://github.com/RECHE23/NumericAL
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~92,408 downloads/month). Not triaged yet (stage: not started).'
+- pkg: python-msilib
+  version: 0.7.4
+  home: https://docs.python.org/3.12/library/msilib.html
+  repo: https://github.com/marcelotduarte/python-msilib
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~92,179 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dd
+  version: 0.6.0
+  home: https://github.com/tulip-control/dd
+  repo: https://github.com/tulip-control/dd
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~91,925 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cudaq-logical
+  version: 0.2.0
+  home: https://nvidia.github.io/cuda-quantum
+  repo: https://github.com/NVIDIA/cuda-quantum
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,970 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nostr-sdk
+  version: 0.45.2
+  home: https://nostrdevkit.org
+  repo: https://github.com/nostrdevkit/nostr-sdk-ffi
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,728 downloads/month). Not triaged yet (stage: not started).'
+- pkg: certora-cli
+  version: 8.21.0
+  home: https://pypi.org/project/certora-cli
+  repo: https://github.com/Certora/CertoraProver
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,680 downloads/month). Not triaged yet (stage: not started).'
+- pkg: py-lean-pq
+  version: 0.23.0
+  home: https://pypi.org/project/py-lean-pq/
+  repo: https://github.com/leanEthereum/leanVM/tree/main/bindings/python
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,615 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyevermizer
+  version: 0.50.1
+  home: https://github.com/black-sliver/pyevermizer
+  repo: https://github.com/black-sliver/pyevermizer
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,600 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mineru-llama-cpp
+  version: 0.2.3
+  home: https://pypi.org/project/mineru-llama-cpp/
+  repo: https://github.com/opendatalab/mineru-llama-cpp
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,577 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pynesys-pynecore
+  version: 6.16.4
+  home: https://pynecore.org/docs
+  repo: https://github.com/pynesys/pynecore
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,129 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dinkster-opentimelineio
+  version: 0.19.0
+  home: http://opentimeline.io
+  repo: https://github.com/AcademySoftwareFoundation/OpenTimelineIO
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~89,757 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tinysoundfont
+  version: 0.3.7
+  home: https://pypi.org/project/tinysoundfont/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~89,304 downloads/month). Not triaged yet (stage: not started).'
+- pkg: libzim
+  version: 4.1.0
+  home: https://github.com/openzim/python-libzim
+  repo: https://github.com/openzim/python-libzim
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~89,122 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pure-magic-rs
+  version: 0.6.2
+  home: https://pypi.org/project/pure-magic-rs/
+  repo: https://github.com/qjerome/magic-rs
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~88,950 downloads/month). Not triaged yet (stage: not started).'
+- pkg: semble-grammars
+  version: 0.1.2
+  home: https://github.com/MinishLab/semble-grammars
+  repo: https://github.com/MinishLab/semble-grammars
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~88,384 downloads/month). Not triaged yet (stage: not started).'
+- pkg: chalkcompute
+  version: 2.15.3
+  home: https://pypi.org/project/chalkcompute/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~87,596 downloads/month). Not triaged yet (stage: not started).'
+- pkg: metatensor-torch
+  version: 0.10.9
+  home: https://docs.metatensor.org/latest/
+  repo: https://github.com/metatensor/metatensor
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,970 downloads/month). Not triaged yet (stage: not started).'
+- pkg: xraylib
+  version: 4.3.0
+  home: https://github.com/tschoonj/xraylib
+  repo: https://github.com/tschoonj/xraylib
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,517 downloads/month). Not triaged yet (stage: not started).'
+- pkg: astral-dev-toolchain-jaq
+  version: 3.2.0
+  home: https://pypi.org/project/astral-dev-toolchain-jaq/
+  repo: https://github.com/01mf02/jaq
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,228 downloads/month). Not triaged yet (stage: not started).'
+- pkg: xpd
+  version: 10.5.0
+  home: https://xpd.dynd.ai/
+  repo: https://git.cafe/dynd/xpd
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,192 downloads/month). Not triaged yet (stage: not started).'
+- pkg: jsbsim
+  version: 1.3.3
+  home: https://jsbsim-team.github.io/jsbsim/python/
+  repo: https://github.com/JSBSim-Team/jsbsim
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,117 downloads/month). Not triaged yet (stage: not started).'
+- pkg: smlibpy
+  version: 0.6.2
+  home: https://github.com/awv-informatik/smlibpy
+  repo: https://github.com/awv-informatik/smlibpy
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~85,925 downloads/month). Not triaged yet (stage: not started).'
+- pkg: python-lcms2
+  version: 0.7.1
+  home: https://github.com/wzjoriv/python-lcms2
+  repo: https://github.com/wzjoriv/python-lcms2
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~85,623 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sqlload-cli
+  version: 0.98.0
+  home: https://github.com/sqlstack-io/sqlload
+  repo: https://github.com/sqlstack-io/sqlload
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~85,212 downloads/month). Not triaged yet (stage: not started).'
+- pkg: contrast-agent
+  version: 12.1.0
+  home: https://pypi.org/project/contrast-agent/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~85,160 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ovstorage
+  version: 0.3.0
+  home: https://pypi.org/project/ovstorage/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~85,126 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ezdwg
+  version: 0.24.0
+  home: https://pypi.org/project/ezdwg/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~84,682 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pulumi-rs-yaml
+  version: 0.5.47
+  home: https://pypi.org/project/pulumi-rs-yaml/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~84,656 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sqlload
+  version: 0.98.0
+  home: https://github.com/sqlstack-io/sqlload
+  repo: https://github.com/sqlstack-io/sqlload
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~84,466 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sep
+  version: 1.4.1
+  home: http://sep-pjw.readthedocs.org
+  repo: https://github.com/sep-developers/sep
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~84,146 downloads/month). Not triaged yet (stage: not started).'
+- pkg: babeldoc
+  version: 0.8.2
+  home: https://github.com/funstory-ai/BabelDOC
+  repo: https://github.com/funstory-ai/BabelDOC
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~83,907 downloads/month). Not triaged yet (stage: not started).'
+- pkg: djc-core
+  version: 1.4.0
+  home: https://github.com/django-components/djc-core/
+  repo: https://github.com/django-components/djc-core
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~83,451 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyperscan
+  version: 0.4.0
+  home: https://github.com/vlaci/pyperscan
+  repo: https://github.com/vlaci/pyperscan
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~83,275 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rustmy
+  version: 1.6.4
+  home: https://m4rc0sx.github.io/rustmy/
+  repo: https://github.com/M4RC0Sx/rustmy
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~83,089 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rustwright
+  version: 0.3.1
+  home: https://github.com/Skyvern-AI/rustwright
+  repo: https://github.com/Skyvern-AI/rustwright
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~82,868 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nvidia-dali-cuda120
+  version: 2.4.0
+  home: https://github.com/NVIDIA/dali
+  repo: https://github.com/NVIDIA/dali
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~82,825 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dlisio
+  version: 1.0.5
+  home: https://github.com/equinor/dlisio
+  repo: https://github.com/equinor/dlisio
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~82,709 downloads/month). Not triaged yet (stage: not started).'
+- pkg: zoo-kcl
+  version: 0.3.200
+  home: https://pypi.org/project/zoo-kcl/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~82,489 downloads/month). Not triaged yet (stage: not started).'
+- pkg: usd-optimize
+  version: 1.4.0
+  home: https://github.com/NVIDIA-Omniverse/usd-optimize
+  repo: https://github.com/NVIDIA-Omniverse/usd-optimize
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~82,161 downloads/month). Not triaged yet (stage: not started).'
+- pkg: vsql-python
+  version: 1.3.6
+  home: https://github.com/elliotchance/vsql-python
+  repo: https://github.com/elliotchance/vsql-python
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~81,988 downloads/month). Not triaged yet (stage: not started).'
+- pkg: a11-kit
+  version: 0.8.1
+  home: https://docs.a11.to/
+  repo: https://github.com/hpnkv/a11
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~81,553 downloads/month). Not triaged yet (stage: not started).'
+- pkg: flet-desktop-light
+  version: 0.82.2
+  home: https://flet.dev/docs
+  repo: https://github.com/flet-dev/flet
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~81,268 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nominal-compute
+  version: 0.1584.0
+  home: https://nominal.io
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,990 downloads/month). Not triaged yet (stage: not started).'
+- pkg: astral-dev-toolchain-cargo-codspeed
+  version: 6.1.0
+  home: https://codspeed.io
+  repo: https://github.com/CodSpeedHQ/codspeed-rust
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,939 downloads/month). Not triaged yet (stage: not started).'
+- pkg: djust
+  version: 1.3.6
+  home: https://djust.org/quickstart/
+  repo: https://github.com/djust-org/djust
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,858 downloads/month). Not triaged yet (stage: not started).'
+- pkg: astral-dev-toolchain-cargo-shear
+  version: 1.14.1
+  home: https://pypi.org/project/astral-dev-toolchain-cargo-shear/
+  repo: https://github.com/Boshen/cargo-shear
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,510 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dgl
+  version: 2.2.1
+  home: https://github.com/dmlc/dgl
+  repo: https://github.com/dmlc/dgl
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,414 downloads/month). Not triaged yet (stage: not started).'
+- pkg: wigners
+  version: 0.4.1
+  home: https://github.com/Luthaf/wigners
+  repo: https://github.com/Luthaf/wigners
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,250 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ultrafast-pycocotools
+  version: 0.1.20
+  home: https://github.com/developer0hye/ultrafast-pycocotools
+  repo: https://github.com/developer0hye/ultrafast-pycocotools
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,076 downloads/month). Not triaged yet (stage: not started).'
+- pkg: bencode2
+  version: 0.3.38
+  home: https://github.com/trim21/bencode-py
+  repo: https://github.com/trim21/bencode-py
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~79,770 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rosettasciio
+  version: 0.16.0
+  home: https://hyperspy.org/rosettasciio
+  repo: https://github.com/hyperspy/rosettasciio
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~79,633 downloads/month). Not triaged yet (stage: not started).'
+- pkg: lsst-sphgeom
+  version: 30.2026.4800
+  home: https://github.com/lsst/sphgeom
+  repo: https://github.com/lsst/sphgeom
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~78,815 downloads/month). Not triaged yet (stage: not started).'
+- pkg: blacksheep
+  version: 2.6.4
+  home: https://www.neoteroi.dev/blacksheep/
+  repo: https://github.com/Neoteroi/BlackSheep
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~78,203 downloads/month). Not triaged yet (stage: not started).'
+- pkg: aicspylibczi
+  version: 4.0.1
+  home: https://github.com/bioio-devs/aicspylibczi
+  repo: https://github.com/bioio-devs/aicspylibczi
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,976 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mattersim
+  version: 1.2.5
+  home: https://github.com/microsoft/mattersim
+  repo: https://github.com/microsoft/mattersim
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,872 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dora-rs
+  version: 1.2.0
+  home: https://pypi.org/project/dora-rs/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,837 downloads/month). Not triaged yet (stage: not started).'
+- pkg: baml-bridge
+  version: 0.28.0
+  home: https://pypi.org/project/baml-bridge/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,822 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sogen
+  version: 0.0.1.dev7929
+  home: https://pypi.org/project/sogen/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,684 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mpich
+  version: 5.0.2
+  home: https://www.mpich.org
+  repo: https://github.com/pmodels/mpich
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,682 downloads/month). Not triaged yet (stage: not started).'
+- pkg: kaldi-decoder
+  version: 0.6.5
+  home: https://github.com/k2-fsa/kaldi-decoder
+  repo: https://github.com/k2-fsa/kaldi-decoder
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,609 downloads/month). Not triaged yet (stage: not started).'
+- pkg: office-oxide
+  version: 0.1.17
+  home: https://oxide.fyi
+  repo: https://github.com/yfedoseev/office_oxide
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,383 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyfai
+  version: 2026.9.0
+  home: http://www.silx.org/doc/pyFAI/latest/
+  repo: https://github.com/silx-kit/pyFAI
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,309 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sql-impressao
+  version: 1.13.0
+  home: https://pypi.org/project/sql-impressao/
+  repo: https://github.com/adamchainz/sql-impressao
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,287 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cua
+  version: 0.31.16
+  home: https://github.com/trycua/cua
+  repo: https://github.com/trycua/cua
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,110 downloads/month). Not triaged yet (stage: not started).'
+- pkg: fastfpe
+  version: 0.2.1
+  home: https://github.com/pjwerneck/fastfpe#readme
+  repo: https://github.com/pjwerneck/fastfpe
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,097 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cyberwave-geometry
+  version: 0.2.7
+  home: https://pypi.org/project/cyberwave-geometry/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~76,910 downloads/month). Not triaged yet (stage: not started).'
+- pkg: amplifier-core
+  version: 2.0.2
+  home: https://github.com/microsoft/amplifier-core/tree/main/docs
+  repo: https://github.com/microsoft/amplifier-core
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~76,839 downloads/month). Not triaged yet (stage: not started).'
+- pkg: uu-graph-r
+  version: 0.6.2
+  home: https://pypi.org/project/uu-graph-r/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~76,650 downloads/month). Not triaged yet (stage: not started).'
+- pkg: fastsimdjson
+  version: 2.2.0
+  home: https://github.com/simdjson/fastpysimdjson
+  repo: https://github.com/simdjson/fastpysimdjson
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~76,184 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tree-sitter-vb-dotnet
+  version: 0.3.0
+  home: https://github.com/repowise-dev/tree-sitter-vb-dotnet
+  repo: https://github.com/repowise-dev/tree-sitter-vb-dotnet
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,877 downloads/month). Not triaged yet (stage: not started).'
+- pkg: btclib-secp256k1
+  version: 0.8.0.16
+  home: https://btclib-secp256k1.readthedocs.io/
+  repo: https://github.com/btclib-org/btclib-secp256k1
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,649 downloads/month). Not triaged yet (stage: not started).'
+- pkg: par-term-emu-core-rust
+  version: 0.99.0
+  home: https://github.com/paulrobello/par-term-emu-core-rust/blob/main/README.md
+  repo: https://github.com/paulrobello/par-term-emu-core-rust
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,465 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pysui-fastcrypto
+  version: 0.7.7
+  home: https://github.com/FrankC01/pysui-fastcrypto
+  repo: https://github.com/FrankC01/pysui-fastcrypto
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,274 downloads/month). Not triaged yet (stage: not started).'
+- pkg: langgraph-api-core-bin
+  version: 0.20.2
+  home: https://pypi.org/project/langgraph-api-core-bin/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,229 downloads/month). Not triaged yet (stage: not started).'
+- pkg: materialx
+  version: 1.39.6
+  home: https://materialx.org
+  repo: https://github.com/AcademySoftwareFoundation/MaterialX
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,116 downloads/month). Not triaged yet (stage: not started).'
+- pkg: openodd-py
+  version: 0.47.1
+  home: https://pypi.org/project/openodd-py/
+  repo: https://github.com/hakuturu583/openodd_py
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,054 downloads/month). Not triaged yet (stage: not started).'
+- pkg: zeit-cdts
+  version: 3.10.0
+  home: https://sacridini.github.io/zeit-cdts/
+  repo: https://github.com/sacridini/zeit-cdts
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,896 downloads/month). Not triaged yet (stage: not started).'
+- pkg: noise
+  version: 1.2.2
+  home: https://github.com/caseman/noise
+  repo: https://github.com/caseman/noise
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,862 downloads/month). Not triaged yet (stage: not started).'
+- pkg: dioptrin
+  version: 0.21.0
+  home: https://dioptrin.readthedocs.io/
+  repo: https://github.com/CPrescher/Dioptrin
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,686 downloads/month). Not triaged yet (stage: not started).'
+- pkg: nvidia-npp
+  version: 13.3.0.6
+  home: https://pypi.org/project/nvidia-npp/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,678 downloads/month). Not triaged yet (stage: not started).'
+- pkg: adamo
+  version: 1.1.3
+  home: https://docs.adamohq.com
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,566 downloads/month). Not triaged yet (stage: not started).'
+- pkg: statsx
+  version: 0.1.100
+  home: https://cardona-oss.gitlab.io/statsx/
+  repo: https://gitlab.com/cardona-oss/statsx
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,539 downloads/month). Not triaged yet (stage: not started).'
+- pkg: typedb-driver
+  version: 3.15.0
+  home: https://github.com/typedb/typedb-driver
+  repo: https://github.com/typedb/typedb-driver
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,264 downloads/month). Not triaged yet (stage: not started).'
+- pkg: raygeo
+  version: 2.9.3
+  home: https://pypi.org/project/raygeo/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,116 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ansys-dpf-core
+  version: 0.16.3
+  home: https://dpf.docs.pyansys.com/
+  repo: https://github.com/ansys/pydpf-core
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,984 downloads/month). Not triaged yet (stage: not started).'
+- pkg: line-protocol-parser
+  version: 2.0.2
+  home: https://github.com/Penlect/line-protocol-parser
+  repo: https://github.com/Penlect/line-protocol-parser
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,893 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pysciqlop-cache
+  version: 0.4.4
+  home: https://sciqlop-cache.readthedocs.io/en/latest/
+  repo: https://github.com/SciQLop/Sciqlop-cache
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,852 downloads/month). Not triaged yet (stage: not started).'
+- pkg: sumo-data
+  version: 1.29.0
+  home: https://sumo.dlr.de/docs/
+  repo: https://github.com/eclipse-sumo/sumo
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,769 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mars-agents
+  version: 0.47.7
+  home: https://github.com/haowjy/mars-agents
+  repo: https://github.com/haowjy/mars-agents
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,418 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pulumi-resource-gcpx
+  version: 0.1.2
+  home: https://pypi.org/project/pulumi-resource-gcpx/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,380 downloads/month). Not triaged yet (stage: not started).'
+- pkg: contourrs
+  version: 0.9.0
+  home: https://research.taylorgeospatial.org/contourrs/
+  repo: https://github.com/taylor-geospatial/contourrs
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,361 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ngsolve-openblas
+  version: 0.3.33.post1
+  home: https://pypi.org/project/ngsolve-openblas/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,058 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ai-edge-model-explorer-adapter
+  version: 0.2.2
+  home: https://github.com/google-ai-edge/model-explorer
+  repo: https://github.com/google-ai-edge/model-explorer
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~72,949 downloads/month). Not triaged yet (stage: not started).'
+- pkg: opengeode-geosciencesio
+  version: 6.4.0
+  home: https://pypi.org/project/opengeode-geosciencesio/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~72,936 downloads/month). Not triaged yet (stage: not started).'
+- pkg: omfiles
+  version: 1.2.0
+  home: https://open-meteo.github.io/python-omfiles/
+  repo: https://github.com/open-meteo/python-omfiles
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~72,868 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rdflib-turbo
+  version: 0.2.0a65
+  home: https://pypi.org/project/rdflib-turbo/
+  repo: https://github.com/legra-ai/rdflib-turbo
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~72,202 downloads/month). Not triaged yet (stage: not started).'
+- pkg: hstrat
+  version: 1.27.1
+  home: https://hstrat.readthedocs.io
+  repo: https://github.com/mmore500/hstrat
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,916 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ripser
+  version: 0.6.16
+  home: https://ripser.scikit-tda.org
+  repo: https://github.com/scikit-tda/ripser.py
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,542 downloads/month). Not triaged yet (stage: not started).'
+- pkg: httpunk
+  version: 0.6.0
+  home: https://github.com/gi0baro/httpunk
+  repo: https://github.com/gi0baro/httpunk
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,504 downloads/month). Not triaged yet (stage: not started).'
+- pkg: spyrrow
+  version: 0.10.0
+  home: https://spyrrow.readthedocs.io/
+  repo: https://github.com/PaulDL-RS/spyrrow
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,460 downloads/month). Not triaged yet (stage: not started).'
+- pkg: cadquery-vtk
+  version: 9.3.1
+  home: https://vtk.org
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,369 downloads/month). Not triaged yet (stage: not started).'
+- pkg: gojsonnet
+  version: 0.22.0
+  home: https://jsonnet.org
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,050 downloads/month). Not triaged yet (stage: not started).'
+- pkg: kaldi-hmm-gmm
+  version: 1.4.0
+  home: https://github.com/csukuangfj/kaldi-hmm-gmm
+  repo: https://github.com/csukuangfj/kaldi-hmm-gmm
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,590 downloads/month). Not triaged yet (stage: not started).'
+- pkg: windows-capture
+  version: 2.0.1
+  home: https://pypi.org/project/windows-capture/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,588 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mefikit
+  version: 0.7.1
+  home: https://pypi.org/project/mefikit/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,583 downloads/month). Not triaged yet (stage: not started).'
+- pkg: release-tag
+  version: 0.6.1
+  home: https://pypi.org/project/release-tag/
+  repo: https://github.com/jmelahman/tag
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,550 downloads/month). Not triaged yet (stage: not started).'
+- pkg: chatxdk
+  version: 0.8.2
+  home: https://github.com/xdevplatform/chat-xdk/blob/main/docs/API.md
+  repo: https://github.com/xdevplatform/chat-xdk
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,533 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pykx
+  version: 4.2.0
+  home: https://github.com/KxSystems/pykx
+  repo: https://github.com/KxSystems/pykx
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,457 downloads/month). Not triaged yet (stage: not started).'
+- pkg: batman-package
+  version: 2.5.3
+  home: https://github.com/lkreidberg/batman
+  repo: https://github.com/lkreidberg/batman
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,437 downloads/month). Not triaged yet (stage: not started).'
+- pkg: qpython3
+  version: 1.0.1
+  home: https://github.com/finos/qPython
+  repo: https://github.com/finos/qPython
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,387 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pywebrtc-audio
+  version: 0.2.0
+  home: https://github.com/strands-labs/pywebrtc-audio
+  repo: https://github.com/strands-labs/pywebrtc-audio
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,310 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyramids-core
+  version: 0.88.0
+  home: https://serapeum-org.github.io/pyramids-core
+  repo: https://github.com/serapeum-org/pyramids-core
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,299 downloads/month). Not triaged yet (stage: not started).'
+- pkg: chgnet
+  version: 0.4.2
+  home: https://pypi.org/project/chgnet/
+  repo: https://github.com/CederGroupHub/chgnet
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,190 downloads/month). Not triaged yet (stage: not started).'
+- pkg: optimaru
+  version: 0.18.2
+  home: https://optimaru.com
+  repo: https://github.com/optimaru/optimaru
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,102 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyccl
+  version: 3.3.6
+  home: https://ccl.readthedocs.io/en/latest/
+  repo: https://github.com/LSSTDESC/CCL
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~69,990 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pgembed
+  version: 0.2.0
+  home: https://pypi.org/project/pgembed/
+  repo: https://github.com/Ladybug-Memory/pgembed
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~69,692 downloads/month). Not triaged yet (stage: not started).'
+- pkg: randomgen
+  version: 2.5.1
+  home: https://bashtage.github.io/randomgen/
+  repo: https://github.com/bashtage/randomgen
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~69,559 downloads/month). Not triaged yet (stage: not started).'
+- pkg: stonefish-license-manager
+  version: 0.8.0
+  home: https://pypi.org/project/stonefish-license-manager/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,901 downloads/month). Not triaged yet (stage: not started).'
+- pkg: bmdwire
+  version: 1.15.0
+  home: https://pypi.org/project/bmdwire/
+  repo: https://github.com/lucas-romanenko/bmdwire
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,626 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pysdl2-dll
+  version: 2.32.10
+  home: https://github.com/a-hurst/pysdl2-dll
+  repo: https://github.com/a-hurst/pysdl2-dll
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,544 downloads/month). Not triaged yet (stage: not started).'
+- pkg: msdrg
+  version: 1.2.0
+  home: https://github.com/Bedrock-Billing/mz-drg
+  repo: https://github.com/Bedrock-Billing/mz-drg
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,266 downloads/month). Not triaged yet (stage: not started).'
+- pkg: mirage-solana
+  version: 0.1.0
+  home: https://miragesdk.com/docs/getting-started/overview
+  repo: https://github.com/miragesolana/mirage-sdk
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,238 downloads/month). Not triaged yet (stage: not started).'
+- pkg: auto-editor
+  version: 31.12.0
+  home: https://auto-editor.com
+  repo: https://github.com/WyattBlue/auto-editor
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,168 downloads/month). Not triaged yet (stage: not started).'
+- pkg: fasttext-predict-v2
+  version: 1.1.0
+  home: https://pypi.org/project/fasttext-predict-v2/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,128 downloads/month). Not triaged yet (stage: not started).'
+- pkg: elaraai-east-py
+  version: 1.0.132
+  home: https://github.com/elaraai/east-py/tree/main/packages/east-py
+  repo: https://github.com/elaraai/east-py
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,026 downloads/month). Not triaged yet (stage: not started).'
+- pkg: perspective-python
+  version: 5.12.0
+  home: https://perspective-dev.github.io
+  repo: https://github.com/perspective-dev/perspective
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,887 downloads/month). Not triaged yet (stage: not started).'
+- pkg: opensim
+  version: '4.6'
+  home: http://opensim.stanford.edu/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,885 downloads/month). Not triaged yet (stage: not started).'
+- pkg: tflite-runtime-nightly
+  version: 2.20.0.dev20250409
+  home: https://www.tensorflow.org/lite/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,739 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ezsnmp-data-logger
+  version: 2026.11.29
+  home: https://carlkidcrypto.github.io/ezsnmp_data_logger/
+  repo: https://github.com/carlkidcrypto/ezsnmp_data_logger
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,732 downloads/month). Not triaged yet (stage: not started).'
+- pkg: onnxruntime-ep-webgpu
+  version: 0.6.0
+  home: https://onnxruntime.ai
+  repo: https://github.com/microsoft/onnxruntime
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,610 downloads/month). Not triaged yet (stage: not started).'
+- pkg: najaeda
+  version: 0.8.6
+  home: https://github.com/keplertech/naja
+  repo: https://github.com/keplertech/naja
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,535 downloads/month). Not triaged yet (stage: not started).'
+- pkg: llm-runtime-metrics
+  version: 0.0.26
+  home: https://github.com/basetenlabs/dynamo
+  repo: https://github.com/basetenlabs/dynamo
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,501 downloads/month). Not triaged yet (stage: not started).'
+- pkg: apsw-sqlite3mc
+  version: 3.54.1.1
+  home: https://github.com/utelle/apsw-sqlite3mc
+  repo: https://github.com/utelle/apsw-sqlite3mc
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,405 downloads/month). Not triaged yet (stage: not started).'
+- pkg: hotcoco
+  version: 1.6.1
+  home: https://derekallman.github.io/hotcoco/
+  repo: https://github.com/derekallman/hotcoco
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,319 downloads/month). Not triaged yet (stage: not started).'
+- pkg: modelly-abm
+  version: 1.5.2
+  home: https://remipelloux.github.io/Modelly/
+  repo: https://github.com/RemiPelloux/Modelly
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,315 downloads/month). Not triaged yet (stage: not started).'
+- pkg: elaraai-east-py-datascience
+  version: 1.0.132
+  home: https://pypi.org/project/elaraai-east-py-datascience/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,310 downloads/month). Not triaged yet (stage: not started).'
+- pkg: ezsnmp
+  version: 2026.11.28
+  home: https://github.com/carlkidcrypto/ezsnmp
+  repo: https://github.com/carlkidcrypto/ezsnmp
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,297 downloads/month). Not triaged yet (stage: not started).'
+- pkg: astral-dev-toolchain-hyperfine
+  version: 2.0.0
+  home: https://github.com/sharkdp/hyperfine
+  repo: https://github.com/sharkdp/hyperfine
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,242 downloads/month). Not triaged yet (stage: not started).'
+- pkg: bed-reader
+  version: 1.3.0
+  home: https://fastlmm.github.io/
+  repo: https://github.com/fastlmm/bed-reader
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,236 downloads/month). Not triaged yet (stage: not started).'
+- pkg: rustup
+  version: 1.29.3
+  home: https://pypi.org/project/rustup/
+  repo: https://github.com/konstin/rustup-pypi
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,112 downloads/month). Not triaged yet (stage: not started).'
+- pkg: numba-cuda-mlir
+  version: 0.6.1
+  home: https://github.com/NVIDIA/numba-cuda-mlir
+  repo: https://github.com/NVIDIA/numba-cuda-mlir
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,096 downloads/month). Not triaged yet (stage: not started).'
+- pkg: real-time-monitor
+  version: 1.0.1
+  home: https://pypi.org/project/real-time-monitor/
+  repo: null
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,078 downloads/month). Not triaged yet (stage: not started).'
+- pkg: featomic
+  version: 0.6.7
+  home: https://metatensor.github.io/featomic/latest/
+  repo: https://github.com/metatensor/featomic
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~66,997 downloads/month). Not triaged yet (stage: not started).'
+- pkg: openrsxl
+  version: 0.5.1
+  home: https://github.com/AmirShokry/openrsxl
+  repo: https://github.com/AmirShokry/openrsxl
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~66,922 downloads/month). Not triaged yet (stage: not started).'
+- pkg: pyqrack
+  version: 2.33.3
+  home: https://github.com/vm6502q/pyqrack
+  repo: https://github.com/vm6502q/pyqrack
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~66,641 downloads/month). Not triaged yet (stage: not started).'
+- pkg: datagrunt
+  version: 5.8.2
+  home: https://www.datagrunt.io/
+  repo: https://github.com/pmgraham/datagrunt
+  status: queued
+  pr: null
+  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~66,593 downloads/month). Not triaged yet (stage: not started).'
 - pkg: pennylane-lightning
   version: 0.45.0
   home: https://docs.pennylane.ai/projects/lightning
