@@ -3,30 +3,24 @@ source-code: https://github.com/yaml/pyyaml
 license: MIT
 versions:
 - version: 6.0.1
-  tag: pyyaml-v6.0.1-20260902125649
+  tag: pyyaml-v6.0.1-20261213184229
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-    filename: PyYAML-6.0.1-cp39-cp39-linux_riscv64.whl
-    sha256: 78098cb00d19974db7ec26c81ed1b90c1a445168345e9173f7d599c667f5127e
-    requires-python: '>=3.6'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: PyYAML-6.0.1-cp310-cp310-linux_riscv64.whl
-    sha256: 11c1f8defaa136cbc1500ee844d536498d3e3226cf0fab97b2c3e5823fbc3544
-    requires-python: '>=3.6'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: PyYAML-6.0.1-cp311-cp311-linux_riscv64.whl
-    sha256: bba25cfa21d62b538785e171877848ba432424100db28d1b551bd166f0677f85
+    filename: pyyaml-6.0.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7ae55c9dd12f40c164a253d841370246a363cdc6e8fa8c9b1d23e0612ddfa7d3
     requires-python: '>=3.6'
   - python: 3.11:musllinux
+    filename: pyyaml-6.0.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 5aa036b2b508020b6700b2af90633e95c962c5d4776287158e024314d90c33a9
+    requires-python: '>=3.6'
   - python: 3.12:manylinux
-    filename: PyYAML-6.0.1-cp312-cp312-linux_riscv64.whl
-    sha256: f6545e9e51296f67c7a3d58195c75a627ebadaa9258b1c3a9623d2d3696bfc6f
+    filename: pyyaml-6.0.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7b2d4612a347d5c4805fe115984ba849767e7484f736c600af95bf963f7bb8f8
     requires-python: '>=3.6'
   - python: 3.12:musllinux
+    filename: pyyaml-6.0.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 936b9c48f72236a8b1a0b2efaa8158f6e3daad6fe786b85adf5e3ea07790d82f
+    requires-python: '>=3.6'
 - version: 6.0.2
   tag: pyyaml-v6.0.2-20260902125649
   files:
