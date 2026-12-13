@@ -7643,10 +7643,10 @@
   {
    "downloads": 443278,
    "name": "strsimpy",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 441224,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Sunday, 13 December 2026, 16:58:34 UTC"
+ "last_update": "Sunday, 13 December 2026, 17:24:14 UTC"
 }
