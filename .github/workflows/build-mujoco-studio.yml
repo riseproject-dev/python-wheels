@@ -124,9 +124,9 @@ jobs:
 
           cmake --build build --target mujoco actuator sensor sdf_plugin -j "$(nproc)"
           # -k 0 keeps going after a failure so one run reports every riscv64 compile error.
-          cmake --build build --target mujoco_studio -j "$(nproc)" -- -k 0
+          cmake --build build --target mujoco_studio mujoco_studio_assets -j "$(nproc)" -- -k 0
 
-          TMPDIR=/tmp bash .github/workflows/build_steps.sh install_studio_platform
+          MUJOCO_NATIVE_BUILD_DIR=/mujoco/build TMPDIR=/tmp bash .github/workflows/build_steps.sh install_studio_platform
           ls -la /tmp/mujoco_install /tmp/mujoco_install/lib
           test -f /tmp/mujoco_install/lib/libmujoco_studio_platform.a
           test -f /tmp/mujoco_install/assets/fontawesome-webfont.ttf
