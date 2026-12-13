@@ -97,9 +97,9 @@ packages:
   version: 2.10.1
   home: https://beartype.github.io/plum
   repo: https://github.com/beartype/plum
-  status: queued
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,676,968 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-13 against live PyPI 2.10.1 (requires-python >=3.10, MIT, hatchling build): the release ships a universal plum_dispatch-2.10.1-py3-none-any.whl with the full pure-Python plum package, plus optional hatch-mypyc compiled accelerator wheels (cp310-cp313 for x86_64 manylinux, macOS, Windows; no aarch64 Linux either). pip on riscv64 installs the universal wheel and gets full functionality, so a RISE-specific wheel would close no real gap. No PR opened, no worktree created. Reconsider only if upstream drops the py3-none-any wheel or makes the compiled extension mandatory.'
 - pkg: fireworks-ai
   version: 1.2.44
   home: https://github.com/fw-ai-external/python-sdk
