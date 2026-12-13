@@ -83,9 +83,9 @@ packages:
   version: 0.43.0
   home: https://tinker-docs.thinkingmachines.ai/
   repo: https://github.com/thinking-machines-lab/tinker
-  status: queued
-  pr: null
-  notes: 'Local validation done 2026-12-13 (riscv64 image digest sha256:ad0a1e116cf258602d8eeeb93d7af05a97758fc1df3f9f3fa7cc2a0322072e33 under QEMU): maturin build from the PyPI 0.43.0 sdist yields tinker-0.43.0-cp311-abi3-manylinux_2_34_riscv64.whl (47 min emulated); installed with binary-only deps, tinker._native loads from .so, 151 upstream tests (src/tinker/lib/*_test.py, shipped in the wheel) pass. Branch package/tinker has workflow + docs yaml committed locally (scope and attribution checks pass). Stage: waiting for riscv64 runner capacity (running 19 + pending 42 >= 50) before pushing the branch and opening the draft PR; then watch the PR run. Next: push package/tinker, open draft PR titled ''tinker: add riscv64 build workflow''.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5132
+  notes: 'Draft PR #5132 opened 2026-12-13 (title ''tinker: add riscv64 build workflow''), branch package/tinker: build-tinker.yml (maturin from PyPI 0.43.0 sdist, cp311-abi3 manylinux riscv64, upstream colocated tests) + docs/packages/tinker.yaml. Local QEMU validation passed (151 tests). Stage: PR first run in progress (build_abi3 + publish dry run). Next: watch PR run; mark ready for review when all targets and publish dry run are green; maintainer merges; then verify publishing.'
 - pkg: nccl-extensions
   version: 0.3.0
   home: https://github.com/NVIDIA/nccl-extensions
