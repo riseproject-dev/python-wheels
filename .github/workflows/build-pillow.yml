@@ -133,6 +133,20 @@ jobs:
           sed -i -E 's|^( *build_simple libpng \$LIBPNG_VERSION https://download.sourceforge.net/libpng)$|\1 tar.gz --disable-riscv-rvv|' wheels/multibuild/library_builders.sh
           grep -n 'build_simple libpng $LIBPNG_VERSION https://download.sourceforge.net/libpng tar.gz --disable-riscv-rvv$' wheels/multibuild/library_builders.sh
 
+      # zlib-ng 2.2.5 enables its RISC-V vector (RVV) code on riscv64, and the
+      # --zlib-compat libz installed in the manylinux container makes the
+      # container's python3 die with "Illegal instruction" as soon as pip
+      # imports zlib (Pillow 12.0.0, wheels-dependencies.sh "pip install meson
+      # ninja"). Build zlib-ng with the portable scalar code. Only applied from
+      # 2.2.5, as older configure scripts reject the option.
+      - name: Build zlib-ng without RVV
+        run: |
+          zlib_ng=$(sed -n 's/^ZLIB_NG_VERSION=//p' .github/workflows/wheels-dependencies.sh)
+          if [ "$(printf '%s\n2.2.5\n' "$zlib_ng" | sort -V | head -n1)" = 2.2.5 ]; then
+            sed -i 's|build_github zlib-ng/zlib-ng \$ZLIB_NG_VERSION --zlib-compat$|& --without-rvv|' .github/workflows/wheels-dependencies.sh
+            grep -n 'build_github zlib-ng/zlib-ng $ZLIB_NG_VERSION --zlib-compat --without-rvv$' .github/workflows/wheels-dependencies.sh
+          fi
+
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
