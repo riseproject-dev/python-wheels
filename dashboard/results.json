@@ -4603,10 +4603,10 @@
   {
    "downloads": 1545309,
    "name": "fireworks-ai",
-   "css_class": "pure-py",
-   "icon": "\ud83d\udc0d",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 1542368,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Sunday, 13 December 2026, 13:50:54 UTC"
+ "last_update": "Sunday, 13 December 2026, 14:07:53 UTC"
 }
