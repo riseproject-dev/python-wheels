@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Upstream publishes no git tags and no wheel build workflow of its own, so the
+# release sdist from PyPI is the source of truth. Its pyproject.toml already
+# selects maturin with the `abi3` + `python-extension` features
+# (pyo3/abi3-py311), which yields the same `cp311-abi3` wheel upstream ships
+# for its other Linux architectures.
+name: Build tinker wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/tinker.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tinker.yml'
+      - 'docs/packages/tinker.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tinker.yml'
+      - 'docs/packages/tinker.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: tinker
+      version: ${{ inputs.version }}
+
+  # One cp311-abi3 wheel: cibuildwheel builds it once and reuses+tests it on
+  # cp312/cp313/cp314 (find_compatible_wheel). Free-threaded CPython has no
+  # stable ABI and upstream ships no free-threaded wheel, so none is built.
+  build_abi3:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build tinker ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: tinker
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: cp311-abi3-manylinux_riscv64
+      timeout-minutes: 120
+      cibw-build: cp311-* cp312-* cp313-* cp314-*
+      # No Rust toolchain in the manylinux image; maturin needs one.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
+      # Upstream's Python tests are colocated with the package (src/tinker/lib/
+      # *_test.py) and ship in the wheel, so run them against the installed
+      # wheel (which carries the compiled tinker._native), not the source tree.
+      cibw-test-requires: pytest pytest-asyncio
+      cibw-test-command: >
+        python -c "import tinker._native as m; assert m.__file__.endswith('.so'), m.__file__"
+        && python -m pytest -q -p no:cacheprovider -o asyncio_mode=auto
+        -o asyncio_default_fixture_loop_scope=session
+        "$(python -c 'import tinker, os; print(os.path.dirname(tinker.__file__))')/lib"
+
+  publish:
+    name: Publish tinker ${{ matrix.version }}
+    needs: [setup, build_abi3]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: tinker-${{ matrix.version }}-*-manylinux_riscv64
