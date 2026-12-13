@@ -132,9 +132,9 @@ packages:
   version: 1.0.5
   home: https://github.com/sgl-project/FlashMLA
   repo: https://github.com/sgl-project/FlashMLA
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~706,215 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-13 against live PyPI 1.0.5 (Requires-Python >=3.10, Requires-Dist torch>=2.14.1): only cp310-abi3 manylinux2014 x86_64 and aarch64 wheels exist, no sdist and no universal wheel. Both wheels ship CUDA-only extensions (flash_mla/cuda.abi3.so and _C_legacy.abi3.so, loaded via torch.ops.load_library; _loader.py raises ImportError if cuda.abi3.so is absent, so there is no CPU path). The README requires CUDA 13.1+ and an SM100/SM103 GPU (SM90 for the legacy kernels). CUDA toolkit and NVIDIA GPUs are unavailable on riscv64, and the RISE registry torch riscv64 wheels are CPU-only 2.14.0 builds (below the required >=2.14.1; PyPI torch is 2.15.0). No PR, workflow, docs or patches for sgl-flash-mla on origin/main and no riscv64 wheel on pypi.riseproject.dev. Reconsider if CUDA on riscv64 becomes available or upstream ships a CPU/non-CUDA backend.'
 - pkg: cua-driver
   version: 0.73.1
   home: https://github.com/trycua/cua/tree/main/libs/cua-driver
