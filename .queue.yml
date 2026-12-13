@@ -48,9 +48,9 @@ packages:
   version: 0.5.6
   home: https://python-sounddevice.readthedocs.io/
   repo: https://github.com/spatialaudio/python-sounddevice/
-  status: queued
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~15,257,245 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap (gotcha 116 shape, feasibility-and-triage.md), triaged 2026-12-13. Live PyPI JSON: latest 0.5.6; releases ship sounddevice-0.5.6-py3-none-any.whl (pure Python: _sounddevice.py + sounddevice.py + dist-info, Requires-Dist cffi, MIT, Requires-Python >=3.7), plus macOS and Windows wheels that bundle a PortAudio binary, and the sdist. Linux users on every architecture, x86_64 and aarch64 included, install the identical universal wheel, which uses cffi ABI mode (ffi.dlopen of the system libportaudio at import time); no compiled code and no ext_modules exist at build or install, so a riscv64 build would produce the same bytes. Whether libportaudio is installed is a host-distro concern identical on all Linux arches. cffi is a separate dependency that already has riscv64 coverage. No package PR, branch or worktree exists (origin/main has no sounddevice workflow; no PR matches). RISE registry /simple/sounddevice/ returns 404. Reconsider only if upstream starts shipping per-platform Linux wheels bundling PortAudio.'
 - pkg: comfy-kitchen
   version: 0.2.43
   home: https://github.com/Comfy-Org/comfy-kitchen
