@@ -23,5 +23,9 @@ versions:
     requires-python: '>=3.10, <3.16'
 - version: 6.12.1
   patched: true
+  tag: shiboken6-v6.12.1-20261213210701
   files:
   - python: 3.11-abi3:manylinux
+    filename: shiboken6-6.12.1-6.10.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 2e0d6d8fddec08a8e55b6f1bf7fe3aba95ce4db872b9eb5c84a5648fa47c67f3
+    requires-python: '>=3.10, <3.16'
