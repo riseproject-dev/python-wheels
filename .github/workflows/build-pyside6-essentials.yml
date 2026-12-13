@@ -54,7 +54,7 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build pyside6-essentials ${{ matrix.version }} cp310-abi3-manylinux_riscv64
+    name: Build pyside6-essentials ${{ matrix.version }} cp311-abi3-manylinux_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440
 
@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: pyside/pyside-setup
-          ref: ${{ env.PYSIDE_VERSION }}
+          ref: v${{ env.PYSIDE_VERSION }}
           persist-credentials: false
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -91,6 +91,7 @@ jobs:
         run: |
           docker run --rm -v "$(pwd):/work" -w /work \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
             -e PATCHELF_VERSION="${PATCHELF_VERSION}" \
             -e PATCHELF_SHA256="${PATCHELF_SHA256}" \
             "${MANYLINUX_RISCV64_IMAGE}" bash -c '
@@ -196,7 +197,7 @@ jobs:
             # that real wheel own Qt/lib tree, so it is left to be vendored exactly
             # as auditwheel already decided.
             "$pybin/python3" -m auditwheel -v repair --plat manylinux_2_39_riscv64 \
-              --exclude libshiboken6.abi3.so.6.11 \
+              --exclude "libshiboken6.abi3.so.${PYSIDE_VERSION%.*}" \
               --exclude libQt6Concurrent.so.6 \
               --exclude libQt6Core.so.6 \
               --exclude libQt6DBus.so.6 \
@@ -328,7 +329,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: pyside6-essentials-${{ env.PYSIDE_VERSION }}-cp310-abi3-manylinux_riscv64
+          name: pyside6-essentials-${{ env.PYSIDE_VERSION }}-cp311-abi3-manylinux_riscv64
           path: dist/pyside6_essentials-*.whl
           if-no-files-found: error
 
