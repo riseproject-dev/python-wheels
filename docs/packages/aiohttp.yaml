@@ -52,28 +52,30 @@ versions:
     sha256: 54b49c26ecc597ea4c31e338a16dc0814b98f1834ef375d483ab00c23e3c404a
     requires-python: '>=3.9'
 - version: 3.12.14
-  tag: aiohttp-v3.12.14-20260902125649
   patched: true
+  tag: aiohttp-v3.12.14-20261213213039
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: aiohttp-3.12.14-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 793ed2567fd2f41f9b07e504688238bebebdddac0686aab1670bceb28dd5ee27
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: aiohttp-3.12.14-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 2997ffd579236db731de0fc00f187eb6e125ac3f2f5953ae831800656081c5d8
+    filename: aiohttp-3.12.14-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 31b0aa178642e713548a51540a32128a5a4bffccb3a527dceed9a91f938d4fc2
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: aiohttp-3.12.14-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: c94e19b0686d4ee9dea41cd76b2eaaa1911b2cab978e01ce67fa3b84b47c3527
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: aiohttp-3.12.14-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 64e8d453e4318d56ee63691ec3d09116b6c3d79fe010e9499221525f6b0c028e
+    filename: aiohttp-3.12.14-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 43c6ae63fe1d8b40feeb336a13b2b38a9bc79de8521369d76d4c87fa6a911a9e
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: aiohttp-3.12.14-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 739688649e7229d7a1e2d71639f82f3ba95617cf1c2a71ba58a33544f15541d7
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: aiohttp-3.12.14-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: df52e1535cba698ee300bb032de50fcbb6cc8b6c7f811e5e7e47b30a4460b271
+    filename: aiohttp-3.12.14-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c17c07b3d3d32bde9d5d19736cc698c5d1382492fc55432d845e1e6291423a3d
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: aiohttp-3.12.14-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: ef27101590e492ecd351e57d0cd6ddb2b1659d37c2d9f212e7a2804529788735
+    requires-python: '>=3.9'
