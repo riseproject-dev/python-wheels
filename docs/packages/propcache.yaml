@@ -31,30 +31,32 @@ versions:
     sha256: 6b2a20bd46f5e81a6ee0a83419dbcd9c03c4a35482f2b5fc469842932ffedfcc
     requires-python: '>=3.8'
 - version: 0.2.1
-  tag: propcache-v0.2.1-20260902125649
+  tag: propcache-v0.2.1-20261213164256
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: propcache-0.2.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 7875b6d6e17a52510f0e3b905628adfa1291c796bde4615617869b95fbe9151d
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: propcache-0.2.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 30702dfa94ac8bfd69a4c3fa9d717187c68ed254d2b0f37b57a6ec9af30aca67
+    filename: propcache-0.2.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 472541daa82b76981e8d516da854c999838bae243f47e8ac1bcf187a05cdc04f
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: propcache-0.2.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 0acd059e40b3d009cc85c46896894e27f4cca330668448639fcd0264920fa38b
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: propcache-0.2.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 294117671ba4dcfcf6e5c9cfb9239aab3791297f4050b7a46de926a146e7387a
+    filename: propcache-0.2.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3afe89a0933f29e316b396baa76f4bccca8c9fdc184541b66e308f44f22d46ed
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: propcache-0.2.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 7dc0385a40153d3793d62bcb2d93b142ec945e45b7f794c06452740394588918
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: propcache-0.2.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 15c7a3f6d32da282bd85dd1dfb08ab8f3b08118def612e2c47d15b84b1ae926b
+    filename: propcache-0.2.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6f6b4a7ee74965ebb74b9880e77d146e25292ffbb605920e52553d4fe73ffde1
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: propcache-0.2.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a477e67140c2bb3d9c3204ec3a5732a0d9a5767ab72498f0e8a4e379406c9e3f
+    requires-python: '>=3.9'
 - version: 0.3.0
   tag: propcache-v0.3.0-20260902125649
   patched: true
