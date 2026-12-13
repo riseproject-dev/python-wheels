@@ -159,7 +159,9 @@ jobs:
         with:
           repository: trycua/cua
           ref: cua-driver-rs-v${{ env.CUA_DRIVER_VERSION }}
-          sparse-checkout: libs/cua-driver/python
+          sparse-checkout: |
+            libs/cua-driver/python
+            libs/cua-driver/compat-fixtures
           persist-credentials: false
 
       - name: Download wheel
@@ -188,6 +190,7 @@ jobs:
           uv pip install pytest
 
       # The tests run from the source checkout against the installed wheel: src/ is not on sys.path.
+      # test_compatibility_contract.py reads ../compat-fixtures/python-package.json, hence the second sparse path.
       - name: Test wheel
         working-directory: libs/cua-driver/python
         run: |
