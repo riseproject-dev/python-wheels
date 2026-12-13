@@ -84,12 +84,17 @@ jobs:
 
       - name: Bundle the latest skills release
         working-directory: cli
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          skills=https://raw.githubusercontent.com/databricks/databricks-agent-skills
+          v=$(curl -fsSL --retry 5 --retry-all-errors --max-time 30 "$skills/main/metaplugin/version.meta.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["current_version"])')
+          v=${v#v}
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          curl -fsSL --retry 5 --retry-all-errors --max-time 30 -o /dev/null "$skills/v$v/manifest.json"
+          echo "Latest skills release: $v"
+          echo "DATABRICKS_SKILLS_FALLBACK_VERSION=$v" >> "$GITHUB_ENV"
           if [ -d internal/build/skillssnapshot ]; then
-            go run ./internal/build/skillssnapshot -skip=false
+            go run ./internal/build/skillssnapshot -skip=false -ref "v$v"
           fi
 
       - name: Build the databricks binary
@@ -113,6 +118,7 @@ jobs:
               -X ${pkg}.buildMinor=${minor} \
               -X ${pkg}.buildPatch=${patch} \
               -X ${pkg}.buildIsSnapshot=false \
+              -X ${pkg}.agentSkillsFallbackVersion=${DATABRICKS_SKILLS_FALLBACK_VERSION} \
               -X ${pkg}.buildTimestamp=$(date +%s)" \
             .
 
