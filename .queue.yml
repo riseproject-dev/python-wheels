@@ -127,7 +127,7 @@ packages:
   repo: https://github.com/xlwings/xlwings
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~767,227 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-13 against live PyPI 0.37.17 (Requires-Python >=3.11): genuine gap. Release ships py3-none-any plus compiled cp311-cp315 wheels (manylinux x86_64/aarch64/armv7l, musllinux, win, macOS) containing xlwings/xlwingslib.cpython-*.so, a Rust/pyo3 (maturin, non-abi3, calamine git dependency) extension needed by the Linux calamine reader engine; no riscv64 wheel on PyPI or pypi.riseproject.dev (simple index 404). No runtime deps on Linux. BSD-3-Clause. No existing PR, branch, workflow or patches. Stage: triage passed, implementing workflow build-xlwings.yml (maturin from upstream checkout, tag 0.37.17). Next: local QEMU validation, then draft PR.'
 - pkg: sgl-flash-mla
   version: 1.0.5
   home: https://github.com/sgl-project/FlashMLA
