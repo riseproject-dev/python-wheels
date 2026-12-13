@@ -134,10 +134,13 @@ jobs:
       # 0.3.31.126.4. Its PyPI release was built from 4f7139b (main after
       # PR #257, "fix bad re-zip"), the last commit whose pyproject.toml
       # still carries version 0.3.31.126.1.
+      # 0.3.34.237.2 was likewise never tagged: 596ed7c (merge of PR #284)
+      # is the last commit still carrying that version.
       - name: Determine upstream ref for ${{ env.OPENBLAS_VERSION }}
         run: |
           case "$OPENBLAS_VERSION" in
             0.3.31.126.1) echo "OPENBLAS_REF=4f7139b3af79ba02126f755bdd946dae796b151e" >> "$GITHUB_ENV" ;;
+            0.3.34.237.2) echo "OPENBLAS_REF=596ed7c42625e6a85b03cd1112b019d2e4c4b350" >> "$GITHUB_ENV" ;;
             *) echo "OPENBLAS_REF=v$OPENBLAS_VERSION" >> "$GITHUB_ENV" ;;
           esac
 
