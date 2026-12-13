@@ -182,6 +182,11 @@ jobs:
             wayland-devel libxkbcommon-devel wayland-protocols-devel
 
           tar -C /tmp -xzf /sdk/mujoco_install.tar.gz
+          # The sdist's CMake looks for libmujoco_studio_platform.a and its static deps next to
+          # libmujoco.so (lib64 on this image), but install_studio_platform puts them in lib.
+          mkdir -p /tmp/mujoco_install/lib64
+          cp -an /tmp/mujoco_install/lib/. /tmp/mujoco_install/lib64/
+          test -f /tmp/mujoco_install/lib64/libmujoco_studio_platform.a
           "$PYBIN/python3" -m venv /tmp/venv
           . /tmp/venv/bin/activate
           pip install -U setuptools numpy auditwheel
