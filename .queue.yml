@@ -125,9 +125,9 @@ packages:
   version: 0.37.17
   home: https://docs.xlwings.org
   repo: https://github.com/xlwings/xlwings
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-13 against live PyPI 0.37.17 (Requires-Python >=3.11): genuine gap. Release ships py3-none-any plus compiled cp311-cp315 wheels (manylinux x86_64/aarch64/armv7l, musllinux, win, macOS) containing xlwings/xlwingslib.cpython-*.so, a Rust/pyo3 (maturin, non-abi3, calamine git dependency) extension needed by the Linux calamine reader engine; no riscv64 wheel on PyPI or pypi.riseproject.dev (simple index 404). No runtime deps on Linux. BSD-3-Clause. No existing PR, branch, workflow or patches. Stage: triage passed, implementing workflow build-xlwings.yml (maturin from upstream checkout, tag 0.37.17). Next: local QEMU validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5130
+  notes: 'Triaged 2026-12-13 against live PyPI 0.37.17: genuine gap (Rust/pyo3 xlwings.xlwingslib extension, no riscv64 wheel on PyPI or pypi.riseproject.dev; py3-none-any fallback lacks the calamine Reader). Draft PR #5130 (package/xlwings) adds build-xlwings.yml (cibuildwheel+maturin, source pypi-sdist because upstream stamps version, VBA add-in and licence secret in a Windows job with a proprietary Aspose licence; musllinux dropped, no riscv64 rustup musl) and docs/packages/xlwings.yaml (cp311-cp315 manylinux). Local QEMU riscv64 validation on cp312: cargo release build 21m, upstream engine tests passed (69, 693, 3x41). Stage: first PR CI run in progress. Next: check PR run results, then repair or mark ready. Maintainer note: package ships xlwings.pro under the commercial xlwings PRO EULA, as upstream wheels do; review before merge.'
 - pkg: sgl-flash-mla
   version: 1.0.5
   home: https://github.com/sgl-project/FlashMLA
