@@ -100,15 +100,18 @@ jobs:
       source: artifact-sdist
       source-artifact: frozenlist-${{ matrix.version }}-sdist
       # 0001 fixes test_iface on CPython 3.14; 0002 drops the cpython-freethreading
-      # enable group that cibuildwheel 4.x rejects (upstream removed it after 1.8.0).
+      # enable group that cibuildwheel 4.x rejects (upstream removed it after 1.8.0); 1.5.0 has no such line and gets 0001 only.
       patches: true
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # Replaces upstream's [tool.cibuildwheel.environment]; keep its Cython pin, made absolute for the sdist subdirectory.
+      # 1.5.0 predates requirements/cython.txt and test.txt; its dev requirements pin cython==3.0.6 and the test tools.
+      # 1.6.0 comments out upstream's PIP_CONSTRAINT because its backend needs Cython >= 3.0.12 while requirements/cython.txt still pins 3.0.6, so it gets an empty constraints file.
+      cibw-before-build-linux: ${{ matrix.version == '1.5.0' && 'echo cython==3.0.6 > /tmp/cython.txt' || matrix.version == '1.6.0' && 'echo > /tmp/cython.txt' || '' }}
       cibw-environment-linux: >-
-        PIP_CONSTRAINT=/project/frozenlist/requirements/cython.txt
+        PIP_CONSTRAINT=${{ (matrix.version == '1.5.0' || matrix.version == '1.6.0') && '/tmp/cython.txt' || '/project/frozenlist/requirements/cython.txt' }}
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
-      cibw-test-requires: -r /project/frozenlist/requirements/test.txt
+      cibw-test-requires: ${{ matrix.version == '1.5.0' && 'coverage==7.6.1 pytest==7.4.3 pytest-cov==4.1.0' || '-r /project/frozenlist/requirements/test.txt' }}
       cibw-test-sources: tests pytest.ini .coveragerc
       # The test sources land in test_cwd/frozenlist/ (the sdist subdirectory), so run from there.
       # Upstream drops the Cython.Coverage plugin for tag builds, which have no line tracing.
