@@ -1,0 +1,15 @@
+package-name: databricks
+source-code: https://github.com/databricks/cli
+license: LicenseRef-Databricks
+comment: databricks/cli publishes no linux-riscv64 release binary, so the statically
+  linked Go binary is built from the tagged source with the goreleaser build settings
+  and packed by upstream's own tools/build_cli_wheels.py wheel builder; the wheel also
+  ships upstream's NOTICE next to LICENSE.
+versions:
+- version: 1.31.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
