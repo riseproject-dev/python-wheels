@@ -62,7 +62,10 @@ jobs:
       version: ${{ matrix.version }}
       source: pypi-sdist
       artifact-tag: cp311-abi3-manylinux_riscv64
-      timeout-minutes: 120
+      # Heavy PyO3/Rust dependency tree can stall on the riscv64 runner for hours
+      # with no log output (the 120-minute attempt was cancelled at the limit), so
+      # leave a generous margin rather than rely on the happy-path duration.
+      timeout-minutes: 1440
       cibw-build: cp311-* cp312-* cp313-* cp314-*
       # No Rust toolchain in the manylinux image; maturin needs one.
       cibw-before-all-linux: >
