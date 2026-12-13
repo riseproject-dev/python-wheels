@@ -104,9 +104,9 @@ packages:
   version: 1.2.44
   home: https://github.com/fw-ai-external/python-sdk
   repo: https://github.com/fw-ai-external/python-sdk
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-13 (port-20261211T104252Z iter 1). Triage: genuine gap. PyPI 1.2.44 ships py3-none-any plus cp311-abi3-manylinux_2_34_x86_64 only; the x86_64 wheel adds fireworks/training/sdk/tito/_native.abi3.so (Rust pyo3 abi3-py311 crate native/tito in the sdist, Apache-2.0), required by TITO rollouts (RuntimeError without it). Not on pypi.riseproject.dev. Stage: implementing workflow (maturin build + hatch hook FIREWORKS_TITO_NATIVE_EXTENSION). Next: local QEMU validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5129
+  notes: 'Genuine gap confirmed 2026-12-13: PyPI 1.2.44 has py3-none-any plus cp311-abi3-manylinux_2_34_x86_64 only (adds tito/_native.abi3.so, Rust pyo3 abi3-py311, Apache-2.0); nothing on pypi.riseproject.dev. Runtime/test deps (numpy, orjson, pydantic-core, zstandard, pyqwest, aiohttp, jiter) have cp311 riscv64 wheels on PyPI or the RISE index. Draft PR #5129 opened: workflow build-fireworks-ai.yml (maturin build of native/tito + upstream hatch hook, one patch for the hard-coded x86_64 tag, Rust licence bundle, tests_training native/tito suites), docs/packages/fireworks-ai.yaml, patches/fireworks-ai/1.2.44. Local QEMU validation: extension+wheel build OK (cp311-abi3-manylinux_2_34_riscv64), 376 passed 2 skipped + openai-dependent test passed. Next: watch first PR run (build_wheel, test_wheel, publish dry run); mark ready when all green.'
 - pkg: livekit-plugins-krisp-internal
   version: 0.2.3
   home: https://pypi.org/project/livekit-plugins-krisp-internal/
