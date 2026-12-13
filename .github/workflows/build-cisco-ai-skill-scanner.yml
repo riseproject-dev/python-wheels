@@ -139,9 +139,6 @@ jobs:
       SKILL_SCANNER_VERSION: ${{ matrix.version }}
       UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
       UV_INDEX_STRATEGY: unsafe-best-match
-      # PyPI has newer sdist-only releases (cryptography, yara-x, numpy, litellm) than the RISE
-      # riscv64 wheels; install wheels only so the resolver falls back to the newest prebuilt one.
-      UV_NO_BUILD: 'true'
       UV_PYTHON_PREFERENCE: only-managed
     strategy:
       fail-fast: false
@@ -168,6 +165,14 @@ jobs:
           python-version: ${{ matrix.python-version }}
           activate-environment: true
           enable-cache: false
+
+      - name: Install wheels only
+        # PyPI has newer sdist-only releases (cryptography, yara-x, numpy, litellm) than the RISE
+        # riscv64 wheels; `uv pip install` ignores UV_NO_BUILD, so set no-build in a uv config file
+        # and the resolver falls back to the newest prebuilt wheel.
+        run: |
+          printf '[pip]\nno-build = true\n' > "$RUNNER_TEMP/uv.toml"
+          echo "UV_CONFIG_FILE=$RUNNER_TEMP/uv.toml" >> "$GITHUB_ENV"
 
       - name: Install, import, and validate the exact built wheel
         run: >-
