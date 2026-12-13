@@ -3,13 +3,29 @@ source-code: https://github.com/databricks/cli
 license: LicenseRef-Databricks
 comment: databricks/cli publishes no linux-riscv64 release binary, so the statically
   linked Go binary is built from the tagged source with the goreleaser build settings
-  and packed by upstream's own tools/build_cli_wheels.py wheel builder; the wheel also
-  ships upstream's NOTICE next to LICENSE.
+  and packed by upstream's own tools/build_cli_wheels.py wheel builder; the wheel
+  also ships upstream's NOTICE next to LICENSE.
 versions:
 - version: 1.31.0
+  tag: databricks-v1.31.0-20261213124021
   files:
   - python: 3.11:manylinux
+    filename: databricks-1.31.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 78cfabc54a2e49cf308f74cf86636800628c173810c6c486de6194da9b2ec150
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: databricks-1.31.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 78cfabc54a2e49cf308f74cf86636800628c173810c6c486de6194da9b2ec150
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: databricks-1.31.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 78cfabc54a2e49cf308f74cf86636800628c173810c6c486de6194da9b2ec150
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: databricks-1.31.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 78cfabc54a2e49cf308f74cf86636800628c173810c6c486de6194da9b2ec150
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: databricks-1.31.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 78cfabc54a2e49cf308f74cf86636800628c173810c6c486de6194da9b2ec150
+    platform: manylinux
