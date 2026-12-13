@@ -146,9 +146,9 @@ packages:
   version: 0.10.0
   home: https://github.com/sonic182/onecache
   repo: https://github.com/sonic182/onecache
-  status: queued
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~586,265 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap (optional accelerator shape, same as plum-dispatch/fastdtw; gotcha 50/116/126), triaged 2026-12-13. Live PyPI JSON: latest 0.10.0 (MIT, Requires-Python >=3.8, no runtime deps). The release ships onecache-0.10.0-py3-none-any.whl (pure Python: onecache/__init__.py, _core.py, cache_value.py, utils.py) alongside cp38-cp314 wheels for macOS, Windows and manylinux/musllinux x86_64 and aarch64 that only add the optional Cython extension onecache/_ccore. setup.py builds it optionally (ONECACHE_NO_EXTENSIONS skips it, a failed or Cython-less build falls back to pure Python) and onecache/__init__.py falls back to onecache._core on ImportError with COMPILED=False, so riscv64 pip installs the universal wheel with full functionality and a RISE wheel would only add a speed-up. Not on pypi.riseproject.dev (/simple/onecache/ 404). origin/main has no onecache workflow, docs yaml or patches; no PR or branch matches. No worktree or PR created. Reconsider only if upstream drops the py3-none-any wheel or makes the compiled extension mandatory.'
 - pkg: litellm-proxy
   version: 1.113.4
   home: https://pypi.org/project/litellm-proxy/
