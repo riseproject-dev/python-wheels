@@ -85,7 +85,7 @@ packages:
   repo: https://github.com/thinking-machines-lab/tinker
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~2,143,137 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-13 against PyPI 0.43.0 (live): genuine gap. Wheels are cp311-abi3 for macOS/win/linux x86_64+aarch64 only; no riscv64. Maturin/pyo3 0.29 Rust extension (tinker._native, abi3-py311 feature already default in pyproject). Deps all resolve for riscv64 (pyqwest cp311-abi3 on PyPI, pydantic-core, tokenizers, safetensors, hf-xet, orjson, zstandard, tiktoken, numpy, protobuf on PyPI/RISE). Upstream has no git tags, so source is the PyPI sdist (source: pypi-sdist). Free-threaded has no wheel upstream (stable ABI unavailable), skipped. Stage: implementing workflow + docs yaml (cp311-abi3 only). Next: local QEMU validation, then draft PR.'
 - pkg: nccl-extensions
   version: 0.3.0
   home: https://github.com/NVIDIA/nccl-extensions
