@@ -1,0 +1,192 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-wheels` job of
+# https://github.com/cisco-ai-defense/skill-scanner/blob/2.3.3/.github/workflows/release.yml
+name: Build cisco-ai-skill-scanner wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cisco-ai-skill-scanner.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cisco-ai-skill-scanner.yml'
+      - 'docs/packages/cisco-ai-skill-scanner.yaml'
+      - 'patches/cisco-ai-skill-scanner/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cisco-ai-skill-scanner.yml'
+      - 'docs/packages/cisco-ai-skill-scanner.yaml'
+      - 'patches/cisco-ai-skill-scanner/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cisco-ai-skill-scanner
+      # The RISE registry has no riscv64 onnxruntime wheel for CPython 3.11, a hard dependency of magika.
+      python-exclude: 'cp311'
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build cisco-ai-skill-scanner ${{ matrix.version }} manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+
+    env:
+      SKILL_SCANNER_VERSION: ${{ matrix.version }}
+      SKILL_SCANNER_CEL_GO_TARGET: linux-riscv64
+      SETUPTOOLS_SCM_PRETEND_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout skill-scanner ${{ env.SKILL_SCANNER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: cisco-ai-defense/skill-scanner
+          ref: ${{ env.SKILL_SCANNER_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch skill-scanner source
+        run: git apply python-wheels/patches/cisco-ai-skill-scanner/${{ env.SKILL_SCANNER_VERSION }}/0001-*.patch
+
+      - name: Install qualified Go toolchain
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version: '1.27.1'
+          cache-dependency-path: tools/cel_runtime/go.sum
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          enable-cache: false
+
+      - name: Test CEL helper
+        working-directory: tools/cel_runtime
+        run: go test ./...
+
+      - name: Build exact platform wheel
+        run: uv build --wheel --out-dir dist
+
+      - name: Verify wheel tag, manifest, architecture, and native execution
+        run: >-
+          uv run --no-project python scripts/verify_cel_wheel.py
+          --wheel-dir dist
+          --target linux-riscv64
+          --project-version "$SKILL_SCANNER_VERSION"
+          --smoke
+
+      - name: Check the wheel ships the riscv64 helper and the LICENSE
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import sys, zipfile
+          wheel = sys.argv[1]
+          assert wheel.endswith("-py3-none-manylinux_2_39_riscv64.whl"), wheel
+          with zipfile.ZipFile(wheel) as zf:
+              names = zf.namelist()
+              helper = "skill_scanner/core/cel/_bin/skill-scanner-cel-go-linux-riscv64"
+              assert helper in names, names
+              header = zf.read(helper)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header  # e_machine EM_RISCV
+              licenses = sorted(n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/"))
+              assert licenses == ["LICENSE"], licenses
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: cisco-ai-skill-scanner-${{ env.SKILL_SCANNER_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/cisco_ai_skill_scanner-*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test cisco-ai-skill-scanner ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 45
+    env:
+      SKILL_SCANNER_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout skill-scanner ${{ env.SKILL_SCANNER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: cisco-ai-defense/skill-scanner
+          ref: ${{ env.SKILL_SCANNER_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cisco-ai-skill-scanner-${{ env.SKILL_SCANNER_VERSION }}-py3-none-manylinux_riscv64
+          path: dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install, import, and validate the exact built wheel
+        run: >-
+          uv run --no-project --python ${{ matrix.python-version }}
+          python scripts/smoke_cel_wheel_install.py
+          --wheel-dir dist
+          --expected-python ${{ matrix.python-version }}
+
+  publish:
+    name: Publish cisco-ai-skill-scanner ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: cisco-ai-skill-scanner-${{ matrix.version }}-py3-none-manylinux_riscv64
