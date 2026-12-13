@@ -3749,12 +3749,12 @@ packages:
   pr: 1697
   notes: 'Builds Skia from source (GN/Ninja), not a prebuilt-binary download -- different shape from gotcha 335/340/341/342. Reimplements scripts/build_Linux.sh''s `yum install ninja-build gn` (EPEL-only, riscv64 has no EPEL) inline: ninja from its own riscv64 PyPI wheel, gn bootstrapped from source, patched to skip its riscv64-less CIPD download. MILESTONE: the full multi-interpreter build (cp312/cp313/cp314/cp314t, Skia GN/Ninja compile + wheel build + tests) went fully green in run 34544835553. Only the publish dry-run job failed: the single combined-interpreter artifact name (no per-leg segment) didn''t match _publish-wheel.yml''s artifact-pattern wildcard -- fixed by dropping the wildcard to match exactly. A `gh run rerun --failed` confirmed reruns pin to the original run''s workflow snapshot (didn''t pick up the fix), so a fresh `gh workflow run --ref skia-python` dispatch (run 34594707848) is validating the fix end-to-end now. PR #1697, should be the last iteration.'
 - pkg: pyside6-addons
-  version: 6.11.2
+  version: 6.12.1
   home: https://pyside.org
   repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
   status: blocked-on-dependency
   pr: null
-  notes: '2 Linux wheels upstream (abi: cp310-abi3, manylinux_2_34_x86_64 + manylinux_2_39_aarch64,
+  notes: 'Refreshed 2026-12-13 against live PyPI: latest is now 6.12.1 (requires_python >=3.10,<3.16, requires_dist PySide6_Essentials==6.12.1 exact pin; Linux wheels cp310-abi3 manylinux_2_34_x86_64 and manylinux_2_39_aarch64, no riscv64, no sdist). pypi.riseproject.dev: pyside6-addons and pyside6 404; pyside6-essentials only 6.11.2; shiboken6 6.11.2 and 6.12.0. No pyside6/shiboken PR is open, and origin/main has only build-pyside6-essentials.yml and build-shiboken6.yml (essentials docs entry still 6.11.2). Disposition unchanged: blocked-on-dependency. Unblock: pyside6-essentials 6.12.1 (with shiboken6 6.12.1) is published on pypi.riseproject.dev through the combined --build-type=pyside6 port (pyside6-essentials owner), and that same build carves out the Addons wheel (any new floor-compliant cp311-abi3 target per central matrix policy); then re-triage. Earlier findings follow. 2 Linux wheels upstream (abi: cp310-abi3, manylinux_2_34_x86_64 + manylinux_2_39_aarch64,
     175 MB each); no riscv64 on PyPI or pypi.riseproject.dev (checked directly: /simple/pyside6-addons/,
     /simple/pyside6-essentials/ and /simple/pyside6/ all 404; only shiboken6 6.11.2 riscv64
     is live). 6.11.2 re-confirmed latest on PyPI for all five pyside-setup distributions
