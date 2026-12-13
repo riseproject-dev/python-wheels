@@ -120,7 +120,7 @@ packages:
   repo: https://github.com/databricks/cli
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~1,263,961 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-13 (port-20261211T104252Z iter 1). Live PyPI latest 1.31.0 (tag v1.31.0 in databricks/cli). Real gap: PyPI ships only py3-none wheels for manylinux_2_17/musllinux_1_1 x86_64+aarch64, macOS 13 x86_64/arm64, win_amd64/arm64 (no sdist); not on pypi.riseproject.dev; no riscv64 wheel. Shape: wheel is only the statically linked Go CLI binary (CGO_ENABLED=0, GOFIPS140=v1.0.0) in .data/scripts, packed by upstream tools/build_cli_wheels.py from goreleaser archives (goreleaser targets linux/darwin/windows x amd64/arm64 only). Go supports linux/riscv64; no Python runtime deps. Stage: triage passed, implementing build-databricks.yml (checkout tag, setup-go, go build with goreleaser flags, pack with upstream build_wheel, retag manylinux_2_39_riscv64 like dbmate-bin). No PR yet.'
 - pkg: xlwings
   version: 0.37.17
   home: https://docs.xlwings.org
