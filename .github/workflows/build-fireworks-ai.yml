@@ -166,7 +166,6 @@ jobs:
       FIREWORKS_AI_VERSION: ${{ matrix.version }}
       UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
       UV_INDEX_STRATEGY: unsafe-best-match
-      UV_ONLY_BINARY: pydantic-core,jiter,numpy,orjson,zstandard,pyqwest,aiohttp,multidict,yarl,frozenlist,propcache
       UV_PYTHON_PREFERENCE: only-managed
 
     steps:
@@ -190,7 +189,11 @@ jobs:
 
       - name: Install wheel
         run: |
-          uv pip install "$(ls dist/*.whl)[training-sdk]" openai pytest pytest-asyncio
+          # uv ignores UV_ONLY_BINARY, so the flag must be on the command line;
+          # otherwise it builds the newest PyPI sdist of numpy/orjson/zstandard
+          # instead of backtracking to a version with a riscv64 wheel.
+          uv pip install --only-binary pydantic-core,jiter,numpy,orjson,zstandard,pyqwest,aiohttp,multidict,yarl,frozenlist,propcache \
+            "$(ls dist/*.whl)[training-sdk]" openai pytest pytest-asyncio
 
       - name: Test
         run: |
