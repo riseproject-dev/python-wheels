@@ -220,14 +220,10 @@ already in a running backfill; they get their turn in that backfill.
   when the maintainer explicitly asks for one for a named package. Record each
   in the state file with the reason. Do not edit the workflow script to
   implement a waiver.
-- A running workflow agent cannot be messaged: SendMessage is refused and only
-  TaskStop exists, which discards the iteration's work. Try before claiming it
-  is impossible, report the refusal honestly, and do not stop an agent unless
-  the maintainer asks.
-- `.claude/scripts/runner-load.py` takes `dispatch.lock`, and several probes
-  queued behind one `flock -w 120` have jammed it. Do not run probes in a tight
-  loop. If a probe hangs, check the lock holder, stop only a probe you started,
-  and report the jam.
+- A running package agent can be sent a message with `SendMessage`, for example
+  to relay a maintainer instruction or ask it to move faster. Prefer messaging
+  over stopping it, and do not stop an agent with TaskStop unless the
+  maintainer asks.
 - Do not retest a version that already passed on an older PR head when the
   package's own files (workflow, `patches/<pkg>`, `docs/packages/<pkg>.yaml`)
   are unchanged after a rebase; the worker prompt already says so.
