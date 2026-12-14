@@ -11,9 +11,26 @@ the wheels that upstream's targets pin above 3.11.
 
 Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only]
 ---
- setup.py | 10 ++++++++--
- 1 file changed, 8 insertions(+), 2 deletions(-)
+ psutil/_psutil_common.h |  6 ++++++
+ setup.py                | 10 ++++++++--
+ 2 files changed, 14 insertions(+), 2 deletions(-)
 
+diff --git a/psutil/_psutil_common.h b/psutil/_psutil_common.h
+--- a/psutil/_psutil_common.h
++++ b/psutil/_psutil_common.h
+@@ -5,6 +5,12 @@
+  */
+ 
+ #include <Python.h>
++#include <errno.h>
++#include <limits.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
+ 
+ // ====================================================================
+ // --- Global vars / constants
 diff --git a/setup.py b/setup.py
 --- a/setup.py
 +++ b/setup.py
