@@ -28,7 +28,9 @@ never assume that an earlier result still describes the package.
    `https://raw.githubusercontent.com/riseproject-dev/python-wheels/refs/heads/gh-pages/dashboard/results.json`.
    Use its download counts to prioritise packages with the most downloads.
    Re-fetch rather than carrying download counts from an earlier day.
-2. Enumerate every active `docs/packages/*.yaml` file and identify every
+2. Before any dry run or pending-version check, run `git fetch origin main`
+   and `git checkout --detach origin/main`. A stale checkout has produced false
+   "N jobs pending" results (aiohttp, shiboken6, lxml, jiter). Enumerate every active `docs/packages/*.yaml` file and identify every
    package with any version or target that is not fully published. Use
    `uv run ci_scripts/queue-pending-versions.py` and package-specific dry runs,
    then reconcile them with the package YAML, the RISE registry, open PRs and
@@ -109,6 +111,16 @@ A package is ready to launch only when all three conditions hold.
    - When a dependency's backfill completes, re-check every package that was
      blocked on it (for example relaunch `grpcio-tools` once `grpcio` is
      published).
+   - Packages that depend on another package's wheels (pandas and scipy on
+     numpy and scipy-openblas, grpcio-tools on grpcio) are held until those
+     wheels are published.
+   - If upstream publishes a dependency only for some targets (for example
+     scipy-openblas manylinux riscv64 without musllinux), the dependent package
+     is blocked until RISE builds the missing target. Declare the exact pinned
+     version with all needed targets, backfill it first, and relaunch the
+     blocked package (numpy 2.5.5 on scipy-openblas32/64 0.3.34.237.2) only
+     after the main run has published the wheels. A blocked agent that returns
+     without dispatching is correct, not a failure.
    - Prefer packages that are common root dependencies of many others.
 
 2. **Nothing external blocks it.**
@@ -168,6 +180,19 @@ musllinux targets) and workflow-only fixes (a publish fix, a matrix fix) build
 nothing on merge; launch a backfill for the package after the maintainer
 merges them.
 
+A merged repair PR builds nothing by itself, so every merged package PR needs a
+main backfill launch. Verify the main run and a dry run on a fresh `origin/main`
+before declaring the package complete. A `pr-ready` package is only done after
+the maintainer merges it and that main backfill has finished.
+
+When new upstream versions are declared on `main`, a push that changes
+`docs/packages/<pkg>.yaml` builds the new versions immediately, and a newer
+pending run in the same concurrency group cancels an older pending one. Have a
+subagent stage such pushes behind the runner gate (running below 40 and running
+plus pending below 50), and do not push a package whose `build-<pkg>.yml`
+already has an active main run. Commit titles for version declarations are
+`<pkg>: add versions <ver> <ver>...`.
+
 Before launching, clean the package list: map typos to the real workflow name
 (`grcpio` is `grpcio`), drop duplicates, and leave out packages that are
 already in a running backfill; they get their turn in that backfill.
@@ -178,13 +203,30 @@ already in a running backfill; they get their turn in that backfill.
   riscv64 binfmt with the `F` flag, the scheduler endpoint and the cleanup
   script; create one batch run ID and keep it for every package workflow and
   relaunch.
-- Launch one workflow per package with the same batch run ID and a singleton
-  `packages` array.
+- Launch exactly one package per workflow with a singleton `packages` array
+  and the same batch run ID on every relaunch of that package. Never put a
+  queued package under a new run ID.
 - After each package workflow invocation returns: append its terminal result to
-  controller `results.jsonl`, run
-  `.claude/scripts/cleanup.sh pressure <runId>`, fill the free workflow slot,
-  and relaunch that package with the same run ID only when its result requires
+  that run's `controller/results.jsonl`, remove the package from `queue.json`
+  and `inflight.json` (a `blocked` package stays queued but leaves
+  `inflight.json`), run `.claude/scripts/cleanup.sh pressure <runId>`, re-check
+  tracked PRs live, and fill the freed slot only while fewer than 12 workflows
+  run. Relaunch that package with the same run ID only when its result requires
   another invocation.
+- Persist the running-workflow table, run IDs, queue heads and maintainer
+  directives in `.git/pw-scratch/backfill/orchestrator-state.md` so a restarted
+  session can resume.
+- Cap exceptions (more than 12 workflows) and runner-gate waivers happen only
+  when the maintainer explicitly asks for one for a named package. Record each
+  in the state file with the reason. Do not edit the workflow script to
+  implement a waiver.
+- A running package agent can be sent a message with `SendMessage`, for example
+  to relay a maintainer instruction or ask it to move faster. Prefer messaging
+  over stopping it, and do not stop an agent with TaskStop unless the
+  maintainer asks.
+- Do not retest a version that already passed on an older PR head when the
+  package's own files (workflow, `patches/<pkg>`, `docs/packages/<pkg>.yaml`)
+  are unchanged after a rebase; the worker prompt already says so.
 - When the maintainer merges a change to `main`, pull `origin/main`
   (fast-forward only). If you kept an uncommitted local copy of that change,
   drop it once it is identical to `main`.
@@ -215,7 +257,8 @@ The workflows stop and Docker is down. `service docker start` fails here, so
 start `dockerd` directly, wait for `docker info`, mount `binfmt_misc` if
 needed, register QEMU riscv64 with `tonistiigi/binfmt --install riscv64`, and
 check that `/proc/sys/fs/binfmt_misc/qemu-riscv64` shows the `F` flag. Run the
-pressure cleanup for each run, then relaunch every workflow with its run ID.
+pressure cleanup for each run, then relaunch every workflow with its run ID, skipping completed packages.
+Resume from `.git/pw-scratch/backfill/orchestrator-state.md`.
 
 ## Rules that apply to everything you publish
 
@@ -248,6 +291,9 @@ nothing uses it.
 
 ## Reporting
 
+- On every status request, re-check every tracked PR live through the REST API
+  (state, draft, merged, head sha, comments). Never report PR state from
+  memory; a merged PR was once reported as "ready for review".
 - Keep reports short: a table with one row per package, giving its state, its
   PR, and the run it is waiting on, then only what needs the maintainer's
   attention.
