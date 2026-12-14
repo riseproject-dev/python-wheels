@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 09:00:00 +0000
+Subject: [PATCH] pyproject: drop the removed cpython-freethreading enable
+ group
+
+cibuildwheel 4.2.0 (the version this repo pins for riscv64 builds) no
+longer recognises "cpython-freethreading" as an enable group. It errors
+"Failed to parse enable group" before any build starts, on every
+interpreter, since [tool.cibuildwheel] is parsed as a whole.
+Free-threaded builds (cp314t) no longer need an opt-in.
+
+Upstream-Status: Backport [https://github.com/numpy/numpy/commit/a5df4859bc20d1947ae3ea3e77c2d3fa0c3f45e2]
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -188,7 +188,7 @@ skip = ["*_i686", "*_ppc64le", "*_s390x", "*_universal2"]
+ before-build = "bash {project}/tools/wheels/cibw_before_build.sh {project}"
+ before-test = "pip install -r {project}/requirements/test_requirements.txt"
+ test-command = "bash {project}/tools/wheels/cibw_test_command.sh {project}"
+-enable = ["cpython-freethreading", "pypy", "cpython-prerelease"]
++enable = ["pypy", "cpython-prerelease"]
+ 
+ # The build will use openblas64 everywhere, except on arm64 macOS >=14.0 (uses Accelerate)
+ [tool.cibuildwheel.config-settings]
+-- 
+2.43.0

@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 10:00:00 +0000
+Subject: [PATCH] TST: build the limited_api2 test extension against the 3.9
+ limited API
+
+Cython 3.3 refuses to compile with a Py_LIMITED_API older than 3.9
+("Cython 3.3 requires the Python Limited API version to be 3.9 or
+greater."), so test_limited_api cannot build limited_api2 with the
+'3.7' this release asks for, and the wheel test run fails during setup.
+numpy raised the limit to 3.9 in 2.4.
+
+Upstream-Status: Inappropriate [numpy 2.4 already builds limited_api2 with limited_api 3.9; older releases are not rebuilt upstream]
+---
+  numpy/_core/tests/examples/limited_api/meson.build | 2 +-
+  1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/numpy/_core/tests/examples/limited_api/meson.build b/numpy/_core/tests/examples/limited_api/meson.build
+index a6d2903..d39464d 100644
+--- a/numpy/_core/tests/examples/limited_api/meson.build
++++ b/numpy/_core/tests/examples/limited_api/meson.build
+@@ -45,5 +45,5 @@ py.extension_module(
+       '-DCYTHON_LIMITED_API=1',
+     ],
+     include_directories: [npy_include_path],
+-    limited_api: '3.7',
++    limited_api: '3.9',
+ )
+-- 
+2.43.0
