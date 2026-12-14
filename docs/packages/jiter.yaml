@@ -131,35 +131,45 @@ versions:
     sha256: 8552243c0569887b899ee9227cc64cd2ef6a7780c30539d161d13b580ffdc6b3
     requires-python: '>=3.9'
 - version: 0.11.0
-  tag: jiter-v0.11.0-20260902125649
   patched: true
+  tag: jiter-v0.11.0-20261214011646
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: jiter-0.11.0-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: b0be95ceb888a537e0b3bb17bdaa1520a82dcb1c65be69fcabc2eba2e2ea47cb
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: jiter-0.11.0-cp311-cp311-manylinux_2_34_riscv64.whl
-    sha256: d57b7e247c85369b3c00c483eaae604884996955fd98f943fee4939a94d64f6c
+    filename: jiter-0.11.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b8b5a77c47cacc54d7c8b7a1aaa6fa0ef1e702f4ceeb0bfb36b33300e8370d11
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: jiter-0.11.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 545132dda413c3bc9da324b0fc36c38978920e89b64beaac7008ad5972d68174
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: jiter-0.11.0-cp312-cp312-manylinux_2_34_riscv64.whl
-    sha256: f214b443e1d1aea83f0fa95e5ffa095f701d0f797bdcfc266432dfd3e61e1fb4
+    filename: jiter-0.11.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cf3afd7f65aefa732ebfde7a6a5fc8438d98764d5c6a070c5a91304daaaa97e6
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: jiter-0.11.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 4e18ac0f2d4af05534446dd02e43dbd2d463d350ddd564d1677c2f01059a5e7e
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: jiter-0.11.0-cp313-cp313-manylinux_2_34_riscv64.whl
-    sha256: 9f3264976bb0610eb1ce47a3c9f8410499acbfc429bc2f71e5945c8177032af0
+    filename: jiter-0.11.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 30fc9aa35b7bbfac4c96d132d80c96ceeda2945edbd2e37b0413411172ea04fa
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
+    filename: jiter-0.11.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: f9b914ccd25d164d32c3eb03d5131a1d8ee6b77ed493c797781f67de9dd80d7d
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: jiter-0.11.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6a0d52d9a9443bb76047cdf62b1b5ac072e434049a1742ae179d03c6d1cd6ec5
+    requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: jiter-0.11.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 6d4a116e21b016233a296c7a8e1535dee5d69612623e147c34062a1f1ac2f76a
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: jiter-0.11.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5130445d7af42a03e14fd86654ccd02f33beb596baedcfb307a67813c472899a
+    requires-python: '>=3.9'
 - version: 0.11.1
   tag: jiter-v0.11.1-20260902125649
   files:
