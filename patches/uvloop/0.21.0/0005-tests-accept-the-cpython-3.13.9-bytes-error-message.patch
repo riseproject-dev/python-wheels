@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] tests: accept the CPython 3.13.9 bytes error message
+
+CPython 3.13.9 reworded the TypeError raised by StreamWriter.write() for a
+str argument, so the regex that does not allow the new wording fails
+test_create_connection_open_con_addr on 3.13. Allow it from 3.13.9, as
+upstream does since 0.23.0.
+
+Upstream-Status: Backport [https://github.com/MagicStack/uvloop/commit/b93141a59f089aa6d0d7529d0b9a61e2fa4564a0]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/tests/test_tcp.py b/tests/test_tcp.py
+index 5e139fa..4fa07be 100644
+--- a/tests/test_tcp.py
++++ b/tests/test_tcp.py
+@@ -405,6 +405,8 @@ class _TestTCP:
+             self.assertEqual(await reader.readexactly(2), b'OK')
+ 
+             re = r'(a bytes-like object)|(must be byte-ish)'
++            if sys.version_info >= (3, 13, 9):
++                re += r'|(must be a bytes, bytearray, or memoryview object)'
+             with self.assertRaisesRegex(TypeError, re):
+                 writer.write('AAAA')
+ 
