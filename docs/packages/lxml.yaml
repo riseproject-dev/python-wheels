@@ -4,29 +4,29 @@ source-code: https://github.com/lxml/lxml
 license: BSD 3-Clause
 versions:
 - version: 5.3.0
-  tag: lxml-v5.3.0-20260902125649
+  tag: lxml-v5.3.0-20261214000524
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-    filename: lxml-5.3.0-cp39-cp39-manylinux_2_35_riscv64.whl
-    sha256: f7c2934a702f6202e56fd1bfe229b769935638f4991ede0cba53e72f06377118
-    requires-python: '>=3.6'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: lxml-5.3.0-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 45de30e3289d591a604ebe2ccdb527f8f95376ef103fc934887a079312186cb3
-    requires-python: '>=3.6'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: lxml-5.3.0-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 0b4db373d8b0fadf4cc18aba14340d921acd07b7d90c9b887f4dfb92bd4b8f2d
+    filename: lxml-5.3.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3c9cc02c063fee8ccfbc3763157616f720dea769672d65be7854bb8a8261d01a
     requires-python: '>=3.6'
   - python: 3.11:musllinux
+    filename: lxml-5.3.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 08805cb5b3f847150c321a7b0716e456452e97b276660ab0728052042bae19aa
+    requires-python: '>=3.6'
   - python: 3.12:manylinux
-    filename: lxml-5.3.0-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: b0a92029e91c7c825749cc522701ecb368f2049ada15240e5882b0cf7a4fa24e
+    filename: lxml-5.3.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 03ed021c1fb4d2ac63b76ce48c77dfc67152cb182e2e4c883bafa75d445425e9
     requires-python: '>=3.6'
   - python: 3.12:musllinux
+    filename: lxml-5.3.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 899fcb4859f6d202d9c07490297a5f716fa0f9bee79228035614ef43772f8d21
+    requires-python: '>=3.6'
   - python: 3.13:manylinux
+    filename: lxml-5.3.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6ffd395ff76d251f140ad6a93260d130c64cad1279001b6b79dc9e6f13f0675b
+    requires-python: '>=3.6'
   - python: 3.13:musllinux
+    filename: lxml-5.3.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 87a190159a5c49ebe70c8c3ab975f32bd800d1283299c0025f14650619d2bb34
+    requires-python: '>=3.6'
