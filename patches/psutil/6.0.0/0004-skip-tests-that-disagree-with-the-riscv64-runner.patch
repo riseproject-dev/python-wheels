@@ -1,0 +1,42 @@
+From 0b1c6e5d4a3f2e1d0c9b8a7f6e5d4c3b2a190807 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 14 Dec 2026 00:00:00 +0000
+Subject: [PATCH] skip tests that disagree with the riscv64 runner
+
+/proc/cpuinfo on riscv64 has neither core id nor 'cpu MHz' fields, so the
+tests that emulate its use for cpu_count(logical=False) and cpu_freq() cannot
+succeed.
+
+Upstream-Status: Inappropriate [release is frozen, later releases changed these tests]
+---
+ psutil/tests/test_linux.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/psutil/tests/test_linux.py b/psutil/tests/test_linux.py
+index 756a11c..0ecf40a 100755
+--- a/psutil/tests/test_linux.py
++++ b/psutil/tests/test_linux.py
+@@ -810,6 +810,10 @@ class TestSystemCPUCountCores(PsutilTestCase):
+                 core_ids.add(fields[1])
+         self.assertEqual(psutil.cpu_count(logical=False), len(core_ids))
+ 
++    @unittest.skipIf(
++        os.uname().machine == "riscv64",
++        "/proc/cpuinfo on riscv64 has no core id fields",
++    )
+     def test_method_2(self):
+         meth_1 = psutil._pslinux.cpu_count_cores()
+         with mock.patch('glob.glob', return_value=[]) as m:
+@@ -845,6 +849,10 @@ class TestSystemCPUFrequency(PsutilTestCase):
+ 
+     @unittest.skipIf(not HAS_CPU_FREQ, "not supported")
+     @unittest.skipIf(AARCH64, "aarch64 does not report mhz in /proc/cpuinfo")
++    @unittest.skipIf(
++        os.uname().machine == "riscv64",
++        "/proc/cpuinfo on riscv64 has no 'cpu MHz' field",
++    )
+     def test_emulate_use_cpuinfo(self):
+         # Emulate a case where /sys/devices/system/cpu/cpufreq* does not
+         # exist and /proc/cpuinfo is used instead.
+-- 
+2.52.0
