@@ -1,0 +1,35 @@
+From cfc93c7f2cc0b7912744a4eec3cc8db3f31a501b Mon Sep 17 00:00:00 2001
+From: Julien Stephan <jstephan@baylibre.com>
+Date: Wed, 16 Apr 2025 18:12:28 +0200
+Subject: [PATCH 2/2] skip test_emulate_multi_cpu
+
+This test is broken and needs to be fixed. See https://github.com/giampaolo/psutil/issues/2557#issuecomment-2810009196
+
+Upstream-Status: Issue [https://github.com/giampaolo/psutil/issues/2557]
+
+Signed-off-by: Julien Stephan <jstephan@baylibre.com>
+---
+ tests/test_linux.py | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/tests/test_linux.py b/tests/test_linux.py
+index 33417e50..86190c54 100755
+--- a/tests/test_linux.py
++++ b/tests/test_linux.py
+@@ -830,6 +830,13 @@ class TestSystemCPUFrequency(PsutilTestCase):
+                     assert freq.max == 700.0
+ 
+     @pytest.mark.skipif(not HAS_CPU_FREQ, reason="not supported")
++    @pytest.mark.skipif(
++        RISCV64,
++        reason=(
++            "Test is broken."
++            "See https://github.com/giampaolo/psutil/issues/2557#issuecomment-2810009196"
++        ),
++    )
+     def test_emulate_multi_cpu(self):
+         def open_mock(name, *args, **kwargs):
+             n = name
+-- 
+2.52.0
+
