@@ -48,20 +48,23 @@ jobs:
   # One cp311-abi3 wheel: cibuildwheel builds it once and reuses+tests it on
   # cp312/cp313/cp314 (find_compatible_wheel). Free-threaded CPython has no
   # stable ABI and upstream ships no free-threaded wheel, so none is built.
+  # The matrix supplies the artifact tag and platform. The cibw-build list is
+  # kept by hand on purpose: it selects the test interpreters, which the matrix
+  # cannot express. Narrowing it to matrix.python would drop the cp312-cp314 runs.
   build_abi3:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build tinker ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build tinker ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: tinker
       version: ${{ matrix.version }}
       source: pypi-sdist
-      artifact-tag: cp311-abi3-manylinux_riscv64
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
       # Heavy PyO3/Rust dependency tree can stall on the riscv64 runner for hours
       # with no log output (the 120-minute attempt was cancelled at the limit), so
       # leave a generous margin rather than rely on the happy-path duration.
