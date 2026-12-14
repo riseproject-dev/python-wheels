@@ -3,9 +3,30 @@ source-code: https://github.com/trycua/cua
 license: MIT
 versions:
 - version: 0.73.1
+  tag: cua-driver-v0.73.1-20261214121128
   files:
   - python: 3.11:manylinux
+    filename: cua_driver-0.73.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8e694d4fac687d80a79cb64c95d708a1978f4983c70754c913f95681f6bf0458
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: cua_driver-0.73.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8e694d4fac687d80a79cb64c95d708a1978f4983c70754c913f95681f6bf0458
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: cua_driver-0.73.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8e694d4fac687d80a79cb64c95d708a1978f4983c70754c913f95681f6bf0458
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: cua_driver-0.73.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8e694d4fac687d80a79cb64c95d708a1978f4983c70754c913f95681f6bf0458
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: cua_driver-0.73.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8e694d4fac687d80a79cb64c95d708a1978f4983c70754c913f95681f6bf0458
+    platform: manylinux
+    requires-python: '>=3.10'
