@@ -1,0 +1,111 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/markosnarinian/solana-anchor-events/blob/fdc32fa300976d852c492abf1b82894eec68b8a6/.github/workflows/CI.yml
+name: Build solana-anchor-events wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/solana-anchor-events.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-solana-anchor-events.yml'
+      - 'docs/packages/solana-anchor-events.yaml'
+      - 'patches/solana-anchor-events/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-solana-anchor-events.yml'
+      - 'docs/packages/solana-anchor-events.yaml'
+      - 'patches/solana-anchor-events/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # Upstream cuts releases without git tags (only v0.0.1 exists), so pin the
+  # release commit: its tree is byte-identical to the 0.1.0 PyPI sdist
+  # (Cargo.toml differs only by maturin normalization). Update it alongside
+  # the version in docs/packages/solana-anchor-events.yaml.
+  SOLANA_ANCHOR_EVENTS_REF: fdc32fa300976d852c492abf1b82894eec68b8a6
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: solana-anchor-events
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build solana-anchor-events ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: solana-anchor-events
+      version: ${{ matrix.version }}
+      repository: markosnarinian/solana-anchor-events
+      ref: fdc32fa300976d852c492abf1b82894eec68b8a6
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 90
+      # patches/ moves pyo3's hardcoded abi3-py39 to abi3-py311 (the RISE CPython
+      # floor); the free-threaded leg ignores abi3 and builds a plain cp314t wheel,
+      # like upstream's extra `-i python3.14t` build.
+      patches: true
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # rustup.rs ships no riscv64 musl toolchain, so only manylinux is built.
+      cibw-before-all-linux: >-
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
+      cibw-test-requires: pytest
+      cibw-test-sources: tests
+      # Assert the emitted tag before anything is published.
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-${{ matrix.wheel-tag }}-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
+      # Upstream's CI runs `pytest` against the installed wheel.
+      cibw-test-command: >-
+        python -c "import solana_anchor_events._solana_anchor_events as m; assert m.__file__.endswith('.so'), m.__file__" &&
+        python -m pytest -v tests
+
+  publish:
+    name: Publish solana-anchor-events ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: solana-anchor-events-${{ matrix.version }}-*_riscv64
