@@ -61,8 +61,10 @@ jobs:
       package: sqlalchemy
       version: ${{ matrix.version }}
       # The patches skip ConcurrentAutomapTest.test_concurrent_automaps_w_configure, a test-side thread race.
+      # Only 2.0.53 and later carry them; 2.0.52 builds unpatched.
       source: pypi-sdist
       patches: true
+      patches-required: false
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # Extensions are optional=; force the build to fail rather than silently
@@ -72,6 +74,10 @@ jobs:
       # over the source tree, but -s doesn't reach xdist -n workers; the env var
       # does, so workers test the compiled wheel (CLAUDE.md gotcha 21).
       cibw-test-environment: PYTHONNOUSERSITE=1
+      # Upstream's command with {package}: the sdist is built from a subdirectory, so {project} has no pyproject.toml.
+      cibw-test-command: >
+        python -s -m pytest -c {package}/pyproject.toml -n4 -q
+        --nomemory --notimingintensive --nomypy {package}/test
 
   publish:
     name: Publish sqlalchemy ${{ matrix.version }}
@@ -89,4 +95,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: sqlalchemy-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: sqlalchemy-${{ matrix.version }}-*riscv64
