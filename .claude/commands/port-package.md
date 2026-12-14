@@ -53,7 +53,7 @@ Workflow({
 ```
 
 For `/port-package pkg1 pkg2 pkg3`, launch three workflow calls, one per
-package. Run at most four package workflows concurrently. If more packages are
+package. Run at most 12 package workflows concurrently. If more packages are
 requested, launch later waves as slots finish. Every package workflow runs only
 one package agent at a time, and every retry is a new `agent()` call.
 

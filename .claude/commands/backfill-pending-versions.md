@@ -33,7 +33,7 @@ Workflow({
 ```
 
 For `/backfill-pending-versions pkg1 pkg2 pkg3`, launch three workflow calls,
-one per package. Run at most four package workflows concurrently. If more
+one per package. Run at most 12 package workflows concurrently. If more
 packages are pending, launch later waves as slots finish. Each workflow has one
 package agent active at a time. Before every package-agent iteration, its fresh
 load-gate agent reads scheduler usage and outstanding reservations. Every retry
