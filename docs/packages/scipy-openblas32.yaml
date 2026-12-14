@@ -857,17 +857,61 @@ versions:
     filename: gpl-sources.tar
     description: gcc
 - version: 0.3.34.481.4
+  tag: scipy-openblas32-v0.3.34.481.4-20261214083810
   files:
   - python: 3.11:manylinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d56034281c28cbbc24d6111495063e554c18cc33e0d3a122cff0182072f08495
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.11:musllinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-musllinux_1_2_riscv64.whl
+    sha256: b16a72408557d6203d3aafb1c83ce2ebbbee25b936977f02ef21cab25c44efbe
+    platform: musllinux
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d56034281c28cbbc24d6111495063e554c18cc33e0d3a122cff0182072f08495
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.12:musllinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-musllinux_1_2_riscv64.whl
+    sha256: b16a72408557d6203d3aafb1c83ce2ebbbee25b936977f02ef21cab25c44efbe
+    platform: musllinux
+    requires-python: '>=3.7'
   - python: 3.13:manylinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d56034281c28cbbc24d6111495063e554c18cc33e0d3a122cff0182072f08495
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.13:musllinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-musllinux_1_2_riscv64.whl
+    sha256: b16a72408557d6203d3aafb1c83ce2ebbbee25b936977f02ef21cab25c44efbe
+    platform: musllinux
+    requires-python: '>=3.7'
   - python: 3.14:manylinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d56034281c28cbbc24d6111495063e554c18cc33e0d3a122cff0182072f08495
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.14:musllinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-musllinux_1_2_riscv64.whl
+    sha256: b16a72408557d6203d3aafb1c83ce2ebbbee25b936977f02ef21cab25c44efbe
+    platform: musllinux
+    requires-python: '>=3.7'
   - python: 3.15:manylinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d56034281c28cbbc24d6111495063e554c18cc33e0d3a122cff0182072f08495
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.15:musllinux
+    filename: scipy_openblas32-0.3.34.481.4-py3-none-musllinux_1_2_riscv64.whl
+    sha256: b16a72408557d6203d3aafb1c83ce2ebbbee25b936977f02ef21cab25c44efbe
+    platform: musllinux
+    requires-python: '>=3.7'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
 - version: 0.3.34.481.5
   tag: scipy-openblas32-v0.3.34.481.5-20261214083617
   files:
