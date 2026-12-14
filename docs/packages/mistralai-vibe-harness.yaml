@@ -3,5 +3,9 @@ source-code: https://pypi.org/project/mistralai-vibe-harness/
 license: Apache-2.0
 versions:
 - version: 0.1.43
+  tag: mistralai-vibe-harness-v0.1.43-20261214081558
   files:
   - python: 3.12-abi3:manylinux
+    filename: mistralai_vibe_harness-0.1.43-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0ca5866206fccdc2464b75ca82d82ddc272f455b26683c896a810a0cb537c515
+    requires-python: '>=3.12, <3.16'
