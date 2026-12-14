@@ -90,7 +90,7 @@ jobs:
       # Upstream's CI runs `pytest` against the installed wheel.
       cibw-test-command: >-
         python -c "import solana_anchor_events._solana_anchor_events as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest -v tests
+        python -m pytest -v solana-anchor-events/tests
 
   publish:
     name: Publish solana-anchor-events ${{ matrix.version }}
