@@ -1,0 +1,168 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# mistralai-vibe-harness has no public source repository: Mistral AI publishes
+# only the PyPI sdist, which carries the whole Cargo crate, so the sdist is the
+# upstream tree. The build mirrors upstream's packaging: maturin over
+# harness/core/Cargo.toml with PyO3 abi3-py312 (one cp312-abi3 wheel).
+name: Build mistralai-vibe-harness wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/mistralai-vibe-harness.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mistralai-vibe-harness.yml'
+      - 'docs/packages/mistralai-vibe-harness.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mistralai-vibe-harness.yml'
+      - 'docs/packages/mistralai-vibe-harness.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: mistralai-vibe-harness
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build mistralai-vibe-harness ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: mistralai-vibe-harness
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 720
+      # pyo3 is built with abi3-py312: the setup matrix yields one cp312-abi3 wheel.
+      # musllinux is out of reach: rustup ships no riscv64 musl host toolchain.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal
+      # PyPI's newest cryptography has no riscv64 wheel and would otherwise be
+      # source-built (needs OpenSSL headers) when installing the wheel's mcp
+      # dependency; PIP_ONLY_BINARY lands on the RISE registry's wheel.
+      # rusty_v8 downloads its prebuilt riscv64 static library (v150.1.0 onward).
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS=--locked
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
+        PIP_ONLY_BINARY=cryptography
+      # Upstream ships no Python tests in the sdist, so smoke tests exercise the
+      # compiled extension (the V8-linked cdylib, the image and permission code).
+      pre-build: |-
+        mkdir -p tests
+        cat > tests/test_native.py <<'PYTEST'
+        import struct
+        import zlib
+
+        import pytest
+
+        from mistralai.vibe.harness.core import _native
+
+
+        def _png(width, height):
+            def chunk(kind, data):
+                body = kind + data
+                return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+            raw = b"".join(b"\x00" + b"\x80\x40\x20" * width for _ in range(height))
+            return (
+                b"\x89PNG\r\n\x1a\n"
+                + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+                + chunk(b"IDAT", zlib.compress(raw))
+                + chunk(b"IEND", b"")
+            )
+
+
+        def test_extension_is_abi3():
+            assert _native.__file__.endswith(".abi3.so"), _native.__file__
+
+
+        def test_normalize_image_accepts_small_png():
+            data = _png(8, 8)
+            assert _native.normalize_image(data, "image/png") == (data, "image/png")
+
+
+        def test_normalize_image_resizes_oversized_png():
+            data = _png(3000, 3000)
+            result = _native.normalize_image(data, "image/png")
+            assert result is not None
+            resized, mime_type = result
+            assert resized != data
+            assert mime_type.startswith("image/")
+
+
+        def test_permission_patterns():
+            _native.validate_permission_pattern("bash")
+            with pytest.raises(ValueError):
+                _native.validate_permission_pattern("[", arguments=False)
+            assert _native.permission_tool_pattern_namespace("bash") is None or isinstance(
+                _native.permission_tool_pattern_namespace("bash"), str
+            )
+
+
+        def test_shell_guidance_is_text_or_none():
+            for background in (False, True):
+                advice = _native.process_tools_shell_guidance(
+                    background_processes=background, command_environment="unix"
+                )
+                assert advice is None or isinstance(advice, str)
+
+
+        def test_invalid_configuration_is_rejected():
+            with pytest.raises(ValueError):
+                _native.core_tool_names("not json")
+
+
+        def test_protocol_module_imports():
+            import mistralai.vibe.harness.core.protocol  # noqa: F401
+        PYTEST
+      cibw-test-requires: pytest
+      cibw-test-sources: tests
+      cibw-test-command: python -m pytest -v mistralai-vibe-harness/tests
+
+  publish:
+    name: Publish mistralai-vibe-harness ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: mistralai-vibe-harness-${{ matrix.version }}-*-manylinux_riscv64
