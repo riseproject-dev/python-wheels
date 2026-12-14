@@ -14218,7 +14218,7 @@
   },"2031": {
     "doc": "google-crc32c",
     "title": "google-crc32c",
-    "content": "Source code: https://github.com/googleapis/google-cloud-python . Select version: 1.9.0 (latest) 1.8.0 pip install google-crc32c --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: google-crc32c-v1.9.0-20260927165804 . pip install google-crc32c==1.8.0 --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: google-crc32c-v1.8.0-20260902125649 . ",
+    "content": "Source code: https://github.com/googleapis/google-cloud-python . Select version: 1.9.1 (latest) 1.9.0 1.8.0 pip install google-crc32c --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: google-crc32c-v1.9.1-20261214070716 . pip install google-crc32c==1.9.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: google-crc32c-v1.9.0-20260927165804 . pip install google-crc32c==1.8.0 --index-url https://pypi.riseproject.dev/simple/ . License: Unknown . Download files: google-crc32c-v1.8.0-20260902125649 . ",
     "url": "/project/google-crc32c/#google-crc32c",
     
     "relUrl": "/project/google-crc32c/#google-crc32c"
