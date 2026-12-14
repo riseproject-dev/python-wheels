@@ -40,9 +40,25 @@ versions:
     requires-python: '>=3.10'
   - python: 3.15:manylinux
 - version: 1.9.1
+  tag: google-crc32c-v1.9.1-20261214070716
   files:
   - python: 3.11:manylinux
+    filename: google_crc32c-1.9.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4bfa0d8cec4f2f8f9c43971c26e9e3a1e36dade0127d63a9168efbcedb440827
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: google_crc32c-1.9.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2f8b7656a9443d7ed02fbb81c288ce540d591b1fad402dddb8739486302a2032
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: google_crc32c-1.9.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 467e82f600e2e0183ef262c3ab68d4f127bab53b820cba934c9b28db123d4e4c
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: google_crc32c-1.9.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3d239029af77b039d59c6dcd8a300af9c07f2af85dbfd8dd977487e12918b713
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: google_crc32c-1.9.1-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cbcf47ab51f3213d549751a74ba841f81a0d2e044a35a69122d3f63abcfe5805
+    requires-python: '>=3.10'
