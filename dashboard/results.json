@@ -6563,10 +6563,10 @@
   {
    "downloads": 657163,
    "name": "cua-driver",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 655564,
@@ -7179,10 +7179,10 @@
   {
    "downloads": 529697,
    "name": "mujoco-studio",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 526618,
@@ -7795,10 +7795,10 @@
   {
    "downloads": 426976,
    "name": "mistralai-vibe-harness",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 425671,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Monday, 14 December 2026, 06:21:33 UTC"
+ "last_update": "Monday, 14 December 2026, 06:27:51 UTC"
 }
