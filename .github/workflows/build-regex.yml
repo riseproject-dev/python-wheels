@@ -58,9 +58,10 @@ jobs:
       ref: ${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Releases before 2025.10.22 install the suite as regex.test_regex
       cibw-test-command: >-
         python -c "import regex._regex; assert regex._regex.__file__.endswith('.so'), regex._regex.__file__"
-        && python -m unittest regex.tests.test_regex
+        && python -m unittest $(python -c "import importlib.util as u; print('regex.tests.test_regex' if u.find_spec('regex.tests') else 'regex.test_regex')")
       timeout-minutes: 60
 
   publish:
