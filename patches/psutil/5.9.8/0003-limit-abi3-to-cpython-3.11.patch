@@ -9,16 +9,19 @@ CPython 3.11 limited API (Py_LIMITED_API 0x030B0000) and tag the wheel
 cp311-abi3 instead of cp36-abi3. PSUTIL_ABI3_FLOOR selects a newer floor for
 the wheels that upstream's targets pin above 3.11.
 
+Rename psutil's PyErr_SetFromOSErrnoWithSyscall helper, which abi3audit
+reports as a non-abi3 CPython symbol.
+
 Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only]
 ---
- psutil/_psutil_common.h |  6 ++++++
+ psutil/_psutil_common.h | 10 ++++++++++
  setup.py                | 10 ++++++++--
- 2 files changed, 14 insertions(+), 2 deletions(-)
+ 2 files changed, 18 insertions(+), 2 deletions(-)
 
 diff --git a/psutil/_psutil_common.h b/psutil/_psutil_common.h
 --- a/psutil/_psutil_common.h
 +++ b/psutil/_psutil_common.h
-@@ -5,6 +5,12 @@
+@@ -5,6 +5,16 @@
   */
  
  #include <Python.h>
@@ -28,6 +31,10 @@ diff --git a/psutil/_psutil_common.h b/psutil/_psutil_common.h
 +#include <stdio.h>
 +#include <stdlib.h>
 +#include <string.h>
++
++// psutil's own helper must not carry the name of a CPython API function:
++// abi3audit reads any exported Py* symbol as a use of a non-abi3 function.
++#define PyErr_SetFromOSErrnoWithSyscall psutil_PyErr_SetFromOSErrnoWithSyscall
  
  // ====================================================================
  // --- Global vars / constants
