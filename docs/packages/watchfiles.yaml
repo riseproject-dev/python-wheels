@@ -69,33 +69,45 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 1.1.1
-  tag: watchfiles-v1.1.1-20260902125649
+  tag: watchfiles-v1.1.1-20261214231056
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: watchfiles-1.1.1-cp311-cp311-manylinux_2_34_riscv64.whl
-    sha256: 8292ffed0616b19756fcbcdea5128399c8e7585b7798898a39d0400630818992
+    filename: watchfiles-1.1.1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6a2efe0e7c1af8cd18377c41b46357f84c07263b3165e8ff21b2c74bd0001452
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: watchfiles-1.1.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: c63115d39e5bef7937fc27381958f49d7567b2fa9f05f4087799567bb62c9599
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: watchfiles-1.1.1-cp312-cp312-manylinux_2_34_riscv64.whl
-    sha256: 08a89787186ac35cfd9c51a237b03108c377d20ae4bcb6bb91897f2318a1cfdd
+    filename: watchfiles-1.1.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8f56611a115feaa37606b84153beac862cafd89ff0f8481ffc3c79f1b52ce9ce
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: watchfiles-1.1.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: ed4ca89db1c92ce02d6b80bd85f7d06a80c7f92548d1c9170fc914d7b33e116c
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: watchfiles-1.1.1-cp313-cp313-manylinux_2_34_riscv64.whl
-    sha256: 921a787e8f8f3fba15488c60a78234868169347839c3a4cfa40df5714a85a85d
+    filename: watchfiles-1.1.1-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: aef530de7b07909c62edbaaf8532208abe816400e74e1ec4da68fbad1439c689
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: watchfiles-1.1.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 74fbfe7de485d8ac4893d918958d423caffbaddfecc5a26ae9f964eb277fca06
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
-    filename: watchfiles-1.1.1-cp314-cp314-manylinux_2_34_riscv64.whl
-    sha256: 93a3b868cc36c4a85cd6b8a33589bacde78270b33eee25956b7db36a4de07427
+    filename: watchfiles-1.1.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 06d727586efefb02da459cd484171a7ce477d0409e40ce4b16836b599bf7610a
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: watchfiles-1.1.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 0c2180fc8b52f410f548e95a19d192abd0df11fa677a5721f674692dbba90e98
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: watchfiles-1.1.1-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 992d2b148f037ea85b6634b93c4603f5b1b1f802d5339e93fa1b54a7f88c80ec
+    requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: watchfiles-1.1.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 505cf608feca245329ee69d4fecca70a11d04c5ef8a4c2328cc270f6040f5dc6
+    requires-python: '>=3.9'
