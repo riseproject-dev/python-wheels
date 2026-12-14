@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 14 Dec 2026 18:00:00 +0000
+Subject: [PATCH] build_environment: skip OpenPGL on riscv64
+
+OpenPGL (Cycles path guiding) compiles its sources with x86-only SIMD flags
+(-msse2, -msse4.1, -mavx2, -mf16c, -mfma, -mlzcnt, -mbmi, -mbmi2) and gcc stops
+with "unrecognized command-line option" on riscv64. Skip the include() and the
+source download for BLENDER_PLATFORM_RISCV64. Blender itself falls back to
+WITH_CYCLES_PATH_GUIDING=OFF when the openpgl package is not found, and the
+workflow passes the option explicitly.
+
+Upstream-Status: Inappropriate [path guiding needs x86 SIMD; riscv64 is not a Blender-supported platform for the deps build]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/build_files/build_environment/CMakeLists.txt b/build_files/build_environment/CMakeLists.txt
+index 7cc30d67..2672370a 100644
+--- a/build_files/build_environment/CMakeLists.txt
++++ b/build_files/build_environment/CMakeLists.txt
+@@ -112,7 +112,9 @@ endif()
+ if(NOT BLENDER_PLATFORM_RISCV64)
+   include(cmake/ispc.cmake)
+ endif()
+-include(cmake/openpgl.cmake)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  include(cmake/openpgl.cmake)
++endif()
+ # EMBREE needs to be included after `dpcpp` as it uses it for compiling with GPU support
+ if(BLENDER_PLATFORM_WINDOWS_ARM)
+   # WoA needs EMBREE to be built with the VS Generator + LLVM,
+diff --git a/build_files/build_environment/cmake/download.cmake b/build_files/build_environment/cmake/download.cmake
+index a8cfcfd9..0b64ed89 100644
+--- a/build_files/build_environment/cmake/download.cmake
++++ b/build_files/build_environment/cmake/download.cmake
+@@ -159,7 +159,9 @@ download_source(FMT)
+ download_source(ROBINMAP)
+ download_source(IMATH)
+ download_source(PYSTRING)
+-download_source(OPENPGL)
++if(NOT BLENDER_PLATFORM_RISCV64)
++  download_source(OPENPGL)
++endif()
+ if(NOT BLENDER_PLATFORM_RISCV64)
+   download_source(LEVEL_ZERO)
+   download_source(DPCPP)
