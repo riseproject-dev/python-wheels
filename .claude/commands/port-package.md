@@ -81,6 +81,10 @@ Report terminal groups separately:
   include the exact evidence and unblock or reconsideration condition;
 - `failed`: include the last run and PR URLs.
 
+The workflow gates each package iteration on runner load, except an iteration
+that a read-only check (`.claude/scripts/ci-settled.py`) finds has nothing to
+push or dispatch; the first iteration is always gated.
+
 Never merge PRs, push package changes directly to main, bypass runner
 reservations, delete resources not owned by this run, dispatch when scheduler
 data cannot be read, or run two workflows for the same package.

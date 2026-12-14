@@ -184,8 +184,8 @@ Relaunch a workflow only when it cannot interrupt anything on GitHub.
   with the same batch run ID and package.
 - GitHub runs keep going when the local workflow stops or restarts; the
   relaunched package agent finds active runs and waits for them.
-- Each workflow has a finite agent-call budget, and every load-gate and watcher
-  poll is one call. Relaunch it with the same run ID when it reaches the limit.
+- Each workflow has a finite agent-call budget, and every load-gate, pre-check
+  and watcher poll is one call. Relaunch it with the same run ID when it reaches the limit.
 
 ### After a container restart
 

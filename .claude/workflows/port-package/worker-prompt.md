@@ -61,6 +61,15 @@ now appears in a scheduler job URL. Include only dispatched-but-not-yet-visible
 reservations, recheck scheduler data, reserve the exact new matrix job count,
 dispatch, and record the exact run ID before releasing the lock.
 
+The workflow gates an iteration on runner load before starting you unless a
+read-only check found nothing to push or dispatch (`Runner-load gate: skipped`
+in your task). When the gate was skipped, you must not dispatch a workflow,
+rerun a job, push a commit or branch, or open a PR. Reading results, editing the
+PR description or title, marking the PR ready and updating `.queue.yml` are
+fine. If you find that a push, dispatch or rerun is needed, make no such
+change, persist nothing that claims it happened, and return `retry` with
+`needsCapacity: true` so the next iteration runs behind the gate.
+
 Do not dispatch when running jobs are 40 or more, or running plus pending plus
 not-yet-visible reservations are 50 or more. It is acceptable for a newly
 dispatched matrix to take the queue slightly over 50. If capacity is
@@ -267,11 +276,14 @@ Return only JSON matching:
   "pullRequest": "URL or empty string",
   "activeRuns": ["numeric run IDs still queued or in progress"],
   "peakBytes": 0,
-  "cleanupComplete": true
+  "cleanupComplete": true,
+  "needsCapacity": false
 }
 ```
 
 Use `retry` when another fresh package iteration is needed. When returning
 `retry` because a run is active, list every numeric run ID in `activeRuns`.
-Set `queuePersisted` or `cleanupComplete` to true only after verifying the
+Set `needsCapacity` to true when the next iteration may push, dispatch or rerun
+anything, or when you are unsure; otherwise false (for example when only
+waiting on active runs or finishing a green PR). Set `queuePersisted` or `cleanupComplete` to true only after verifying the
 corresponding operation.

@@ -50,6 +50,29 @@ function loadPrompt() {
 It prints one JSON object with running, pending and reserved. Return those three numbers and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
 }
 
+const settledSchema = {
+  type: 'object',
+  required: ['settled', 'reason'],
+  properties: { settled: { type: 'boolean' }, reason: { type: 'string' } },
+}
+
+// Read-only pre-check. True only when the package PR is open, has no failed
+// check and has no feedback newer than its head commit, so the next iteration
+// has nothing to push or dispatch. Any doubt or error means the gate stays.
+async function canSkipGate() {
+  calls += 1
+  const result = await agent(`Run exactly this command and return its output: python3 -I ${SCRIPTS}/ci-settled.py ${ARGS.package}
+
+It prints one JSON object with settled and reason. Return those two values. If the command fails or prints anything else, return settled false and the error text as reason. Do nothing else and return no prose.`, {
+    label: `ci-settled:${ARGS.package}`,
+    phase: 'Triage',
+    schema: settledSchema,
+    model: HELPER_MODEL,
+  })
+  if (result && result.settled === true) return { skip: true, reason: result.reason }
+  return { skip: false, reason: result ? result.reason : 'no result' }
+}
+
 async function waitForCapacity() {
   for (;;) {
     calls += 1
@@ -72,7 +95,7 @@ async function waitForCapacity() {
 
 const resultSchema = {
   type: 'object',
-  required: ['package', 'version', 'status', 'queueStatus', 'queuePersisted', 'summary', 'nextAction', 'workflowRuns', 'pullRequest', 'activeRuns', 'peakBytes', 'cleanupComplete'],
+  required: ['package', 'version', 'status', 'queueStatus', 'queuePersisted', 'summary', 'nextAction', 'workflowRuns', 'pullRequest', 'activeRuns', 'peakBytes', 'cleanupComplete', 'needsCapacity'],
   properties: {
     package: { type: 'string' },
     version: { type: 'string' },
@@ -89,6 +112,7 @@ const resultSchema = {
     activeRuns: { type: 'array', items: { type: 'string' } },
     peakBytes: { type: 'number' },
     cleanupComplete: { type: 'boolean' },
+    needsCapacity: { type: 'boolean' },
   },
 }
 
@@ -107,7 +131,7 @@ const waitSchema = {
   },
 }
 
-function workerTask() {
+function workerTask(gated) {
   const worktree = `${ARGS.root}/.claude/worktrees/backfill/${ARGS.runId}/${ARGS.package}/${iteration}`
   const scratch = `${ARGS.root}/.git/pw-scratch/backfill/${ARGS.runId}/${ARGS.package}/${iteration}`
   return `Read ${WORKER_PROMPT} and follow it exactly as your task.
@@ -119,6 +143,7 @@ Repository root: ${ARGS.root}
 Worktree: ${worktree}
 Scratch root: ${scratch}
 Coordination root: ${COORDINATION}
+Runner-load gate: ${gated ? 'passed' : 'skipped'}
 
 Determine the next bounded phase from live PyPI data, .queue.yml, origin/main, all PR states, the RISE registry, and current Actions runs. Perform exactly that phase, persist every required queue transition, clean all iteration resources, and return only the required structured result. Do not spawn subagents.`
 }
@@ -149,12 +174,29 @@ async function waitForRuns(runIds) {
   return remaining
 }
 
+// The gate only protects riscv64 capacity, so it runs only before an iteration
+// that can add load (dispatch, push or open a PR). The first iteration, and
+// any iteration after an unconfirmed one, is always gated.
+let mustGate = true
 for (;;) {
   iteration += 1
-  const load = await waitForCapacity()
-  log(`Runner load: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved; starting ${ARGS.package} iteration ${iteration}`)
+  let gated = true
+  if (!mustGate) {
+    const check = await canSkipGate()
+    if (check.skip) {
+      gated = false
+      log(`Runner gate skipped for ${ARGS.package} iteration ${iteration}: ${check.reason}`)
+    } else {
+      log(`Runner gate kept for ${ARGS.package} iteration ${iteration}: ${check.reason}`)
+    }
+  }
+  if (gated) {
+    const load = await waitForCapacity()
+    log(`Runner load: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved; starting ${ARGS.package} iteration ${iteration}`)
+  }
+  mustGate = true
   calls += 1
-  const result = await agent(workerTask(), {
+  const result = await agent(workerTask(gated), {
     label: `port:${ARGS.package}:${iteration}`,
     phase: 'Triage',
     schema: resultSchema,
@@ -166,6 +208,8 @@ for (;;) {
     log(`Iteration ${iteration} did not confirm cleanup; retrying with a fresh package agent`)
     continue
   }
+  // An ungated worker that found it needs capacity changed nothing and asks for a gated rerun.
+  mustGate = result.needsCapacity !== false
   if (result.status !== 'retry') {
     return { runId: ARGS.runId, package: ARGS.package, result, agentCalls: calls, next: 'Package reached a terminal or maintainer-owned state.' }
   }
