@@ -4,6 +4,7 @@ license: Apache 2.0
 versions:
 - version: 1.5.0
   tag: frozenlist-v1.5.0-20260902125649
+  patched: true
   files:
   - python: 3.8:manylinux
   - python: 3.8:musllinux
@@ -31,6 +32,7 @@ versions:
   - python: 3.13:musllinux
 - version: 1.6.0
   tag: frozenlist-v1.6.0-20260902125649
+  patched: true
   files:
   - python: 3.9:manylinux
   - python: 3.9:musllinux
