@@ -3,9 +3,30 @@ source-code: https://github.com/slatedb/slatedb
 license: Apache-2.0
 versions:
 - version: 0.18.1
+  tag: slatedb-v0.18.1-20261215231730
   files:
   - python: 3.11:manylinux
+    filename: slatedb-0.18.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0ee7644b854b4316299045e8cd4591597bdc5740ac90940f33fc0ea245e9ec32
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: slatedb-0.18.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0ee7644b854b4316299045e8cd4591597bdc5740ac90940f33fc0ea245e9ec32
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: slatedb-0.18.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0ee7644b854b4316299045e8cd4591597bdc5740ac90940f33fc0ea245e9ec32
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: slatedb-0.18.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0ee7644b854b4316299045e8cd4591597bdc5740ac90940f33fc0ea245e9ec32
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: slatedb-0.18.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0ee7644b854b4316299045e8cd4591597bdc5740ac90940f33fc0ea245e9ec32
+    platform: manylinux
+    requires-python: '>=3.10'
