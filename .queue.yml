@@ -349,9 +349,9 @@ packages:
   version: 1.0.1.post1
   home: https://github.com/kinnay/zbic
   repo: https://github.com/kinnay/zbic
-  status: queued
-  pr: null
-  notes: 'Triage passed 2026-12-15 (stage: implementing). Live PyPI 1.0.1.post1 ships compiled C-extension wheels (cp39-cp315, cp314t/cp315t) for manylinux/musllinux x86_64 and aarch64 plus macOS/Windows, but no riscv64 wheel; pypi.riseproject.dev /simple/zbic/ returns 404; no PR, branch or workflow on origin/main. Pure C ext (src/module.c plus bundled zstd.c), no runtime or build deps beyond setuptools, GPLv2 (all code in the wheel, source offered by the sdist and upstream repo). Upstream has no tags and no tests; HEAD 11b08f2 of kinnay/zbic matches the sdist (same setup.py, version 1.0.1.post1). Plan: cibuildwheel per setup-matrix target from that commit with a compress/decompress roundtrip test. Next: write workflow and docs yaml, validate locally under QEMU, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5200
+  notes: 'PR opened 2026-12-15: https://github.com/riseproject-dev/python-wheels/pull/5200 (draft, branch package/zbic, title ''zbic: add riscv64 build workflow''). Adds build-zbic.yml (cibuildwheel via _build-cibuildwheel.yml, setup matrix of 14 targets: cp311-cp315 plus 3.14t/3.15t, manylinux and musllinux; source kinnay/zbic commit 11b08f2 because upstream has no tags), docs/packages/zbic.yaml (GPL-2.0-only). Local validation: x86_64 native build of the same commit with setuptools gave a wheel with the extension and dist-info LICENSE, and the compress/decompress/error round-trip test passed; QEMU riscv64 repro was queued behind other runs for over an hour on the shared qemu lock and not exercised, so riscv64 is validated by CI only. First PR run 49540792640 (Build zbic wheels, 14 jobs) queued. Next: watch run, repair failures, mark PR ready when all targets and the publish dry run are green. PR description attribution footer is added by the integration; maintainer must delete it before merge.'
 - pkg: pyyaml-cp315
   version: 6.0.3
   home: https://pyyaml.org/
