@@ -10571,10 +10571,10 @@
   {
    "downloads": 192074,
    "name": "pygohcl",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 191784,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Tuesday, 15 December 2026, 16:20:24 UTC"
+ "last_update": "Tuesday, 15 December 2026, 17:09:11 UTC"
 }
