@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Upstream builds every mostrobotpy meson subproject in one job (dist.yml's
+# build-meson, `python -m devtools ci build-meson-wheels`) on the native host per
+# Python version; this narrows that to robotpy-wpimath alone via cibuildwheel, against
+# the already-published robotpy-native-wpimath and robotpy-wpiutil wheels
+# (build-robotpy-native-wpimath.yml, build-robotpy-wpiutil.yml).
+name: Build robotpy-wpimath wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/robotpy-wpimath.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-robotpy-wpimath.yml'
+      - 'docs/packages/robotpy-wpimath.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-robotpy-wpimath.yml'
+      - 'docs/packages/robotpy-wpimath.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: robotpy-wpimath
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build robotpy-wpimath ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # subprojects/robotpy-wpimath has no licence of its own, so upstream's wheel ships none.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "robotpy-wpimath"
+      version: "${{ matrix.version }}"
+      repository: "robotpy/mostrobotpy"
+      ref: "${{ matrix.version }}"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 90
+      pre-build: "cp LICENSE.md subprojects/robotpy-wpimath/LICENSE.md"
+      cibw-package-dir: "subprojects/robotpy-wpimath"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # libwpimath.so and libwpiutil.so come from the robotpy-native-* dependencies, as upstream's wheel expects.
+      cibw-repair-wheel-command: "auditwheel repair -w {dest_dir} {wheel} --exclude libwpimath.so --exclude libwpiutil.so"
+      cibw-test-requires: "pytest numpy hatch-meson hatchling ninja semiwrap~=0.3.0"
+      cibw-test-command: >
+        pip install --no-build-isolation {package}/tests/cpp &&
+        pytest {package}/tests
+
+  publish:
+    name: Publish robotpy-wpimath ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: robotpy-wpimath-${{ matrix.version }}-*-manylinux_riscv64
