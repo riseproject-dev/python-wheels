@@ -81,7 +81,7 @@ jobs:
       cibw-test-requires: pytest
       cibw-test-command: >-
         python -c "import ihm.format as f; assert f._format is not None" &&
-        pytest -v test
+        pytest -v ihm/test
       timeout-minutes: 90
 
   publish:
