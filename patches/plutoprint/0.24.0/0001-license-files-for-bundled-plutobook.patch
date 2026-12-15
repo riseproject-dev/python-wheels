@@ -18,7 +18,7 @@ index 5db3337..670f83f 100644
 +    'LICENSE',
 +    'plutobook-linux-riscv64/LICENSE',
 +    'plutobook-linux-riscv64/CREDITS',
-+    'plutobook-linux-riscv64/licenses/**',
++    'plutobook-linux-riscv64/licenses/**/*',
 +]
  authors = [
      {name = 'Samuel Ugochukwu', email = 'sammycageagle@gmail.com'},
