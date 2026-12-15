@@ -433,9 +433,9 @@ packages:
   version: 1.2.10
   home: https://github.com/Scalr/pygohcl
   repo: https://github.com/Scalr/pygohcl
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-15 (run port-20261211T104252Z iter 1). Live PyPI 1.2.10 (cp310-cp315 wheels for manylinux x86_64/aarch64, macOS, win_amd64; no riscv64); RISE /simple/pygohcl/ 404; no PR, branch or workflow on origin/main. Genuine gap: setuptools-golang c-shared Go extension (+ cffi ABI-mode wrapper, no compiled cffi module), same shape as tfparse (gotcha 530); upstream wheel ships no LICENSE. Tag v1.2.10, go.mod needs Go 1.26.4 (go.dev ships linux-riscv64, sha256 2b9ba137...0555). Central matrix: cp311-cp315 manylinux. cffi riscv64 wheels exist on RISE. Stage: local implementation done (build-pygohcl.yml via _build-cibuildwheel.yml, docs/packages/pygohcl.yaml, not yet pushed); validating one cp312 wheel under QEMU (porting-agent image sha256:28dadb85...4e58). Next: finish local validation, push package/pygohcl, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5220
+  notes: 'Claimed 2026-12-15 (run port-20261211T104252Z iter 1). Live PyPI 1.2.10 (no riscv64 wheel); RISE /simple/pygohcl/ 404. Genuine gap: setuptools-golang c-shared Go extension (+ cffi ABI-mode wrapper), same shape as tfparse (gotcha 530). Draft PR https://github.com/riseproject-dev/python-wheels/pull/5220 opened 2026-12-15 (branch package/pygohcl, commit 69a51b96; build-pygohcl.yml via _build-cibuildwheel.yml, ref v1.2.10, Go 1.26.4 linux-riscv64 in before-all, cp311-cp315 manylinux from central matrix; docs/packages/pygohcl.yaml). Local validation: QEMU riscv64 (porting-agent image sha256:28dadb85...4e58) built one cp312 wheel with setuptools-golang and ran upstream tests/: 32 passed. Not locally validated: cibuildwheel manylinux_2_39 container, cp311/cp313-cp315, publish dry run. Next: watch the first PR run, repair failures, mark ready when green.'
 - pkg: odclib
   version: 1.6.3.32
   home: https://github.com/ecmwf/odc
