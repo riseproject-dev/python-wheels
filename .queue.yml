@@ -260,7 +260,7 @@ packages:
   repo: https://github.com/eddieland/postgast
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~284,456 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-15 against live PyPI 0.2.0 (stage: triage passed, implementing; no PR yet). Genuine gap: 0.2.0 ships cp310-cp314 platform wheels for macOS arm64, manylinux x86_64/aarch64, musllinux x86_64/aarch64 and win_amd64 plus an sdist; each platform wheel bundles a compiled libpg_query shared library (postgast/libpg_query.so, loaded via ctypes) built by the hatch build hook (make build_shared), so there is no riscv64 wheel and a universal wheel cannot substitute. No wheel on pypi.riseproject.dev (/simple/postgast/ 404). origin/main has no build-postgast.yml, branch or PR. Dependencies: protobuf>=5.29 (pure Python wheel available); test deps pytest, hypothesis, ruamel.yaml are pure Python (psycopg is not imported by tests). License BSD-2-Clause with vendored libpg_query BSD-3-Clause (THIRD-PARTY-LICENSES in sdist). Upstream recipe: eddieland/postgast v0.2.0 publish.yml, cibuildwheel with a git submodule (vendor/libpg_query) and uv-dynamic-versioning from the git tag. Next: add build-postgast.yml, docs/packages/postgast.yaml, validate under QEMU, open draft PR.'
 - pkg: local-wallet-standard
   version: 0.2.27
   home: https://pypi.org/project/local-wallet-standard/
