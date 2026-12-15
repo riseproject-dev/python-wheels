@@ -68,6 +68,9 @@ jobs:
         d=$(mktemp -d) &&
         python3 -m zipfile -e {wheel} "$d" &&
         LD_LIBRARY_PATH="$d/lib64:$LD_LIBRARY_PATH" auditwheel repair -w {dest_dir} {wheel}
+      # The sdist's own test command points at {project}, which here is the repository checkout,
+      # not the extracted sdist; the shared workflow maps {project} to the package directory.
+      cibw-test-command: python3 {project}/python/tests/test_mtkahypar.py
 
   publish:
     name: Publish mtkahypar ${{ matrix.version }}
