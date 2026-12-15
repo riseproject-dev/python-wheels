@@ -251,9 +251,9 @@ packages:
   version: 0.9.34
   home: https://pypi.org/project/snowflake-code-unit-registry/
   repo: null
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-15 (iteration 1) against live PyPI 0.9.34 (queue said 0.9.31). Genuine gap: the release ships cp39-abi3 wheels for macOS, Windows and manylinux_2_28 x86_64/aarch64 only, built by maturin from a PyO3 0.29 Rust extension (_native); no riscv64 wheel on PyPI, and pypi.riseproject.dev returns 404 for the project. The sdist is the whole Cargo workspace (scai-state-core, scai-log, scai-error-derive, scai-state-python), and PyPI lists no project URLs (Cargo.toml names snowflake-eng/scai-state, not public/accessible), so the sdist is the upstream tree, gotcha 156/518 shape. Runtime dependency pydantic>=2 is pure Python and pydantic-core already has RISE riscv64 wheels for cp311 to cp314. Upstream abi3 floor cp39 is clamped to cp311-abi3 per the distribution floor. Licence: metadata says Apache-2.0 but the sdist ships no LICENSE file and Cargo.toml says SEE LICENSE IN LICENSE, so flag to the maintainer. Stage: triage passed, local implementation next. Next action: write build-snowflake-code-unit-registry.yml and docs yaml, validate under QEMU, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5203
+  notes: 'Triaged 2026-12-15 against live PyPI 0.9.34. Genuine gap: manylinux x86_64/aarch64 cp39-abi3 wheels only, built by maturin from a PyO3 0.29 crate; no riscv64 wheel on PyPI and pypi.riseproject.dev returns 404. Source repo (snowflake-eng/scai-state) is not public, so the PyPI sdist (whole Cargo workspace) is the upstream tree. Runtime dep pydantic is pure Python and pydantic-core has RISE riscv64 wheels. Licence: metadata Apache-2.0 but sdist ships no LICENSE file, flagged in the PR. Stage: draft PR open (ci-running). Local validation: x86 maturin build gave cp311-abi3 wheel with 92 tests passing; under QEMU riscv64 (porting-agent image sha256:89928b9d) maturin built snowflake_code_unit_registry-0.9.34-cp311-abi3-linux_riscv64.whl and 92 tests passed (test_cloud_state.py excluded: scai-cloud-state not on a public index). Next action: watch the PR build, test and publish dry-run jobs on riscv64; mark ready when green. Reconsider/unblock: none.'
 - pkg: postgast
   version: 0.2.0
   home: https://postgast.readthedocs.io
