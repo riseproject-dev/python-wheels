@@ -300,9 +300,9 @@ packages:
   version: 4.16.5
   home: http://www.applitools.com
   repo: https://github.com/applitools/eyes.sdk.javascript1/tree/master/js/packages/core
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~245,259 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (licensing), triaged 2026-12-15 against live PyPI 4.16.5. Genuine gap in form: wheels are py2.py3-none-manylinux1_x86_64 / manylinux2014_aarch64 / musllinux x86_64 / macOS / win_amd64 bundling a 110 MB Node-compiled server binary (applitools/core_universal/bin/core); no sdist, no riscv64 wheel on PyPI, and /simple/core-universal/ on pypi.riseproject.dev returns 404. The 4.16.5 release currently has only the macosx_10_7_x86_64 wheel uploaded (4.16.1 is the latest full set). The wheel LICENSE is the proprietary Applitools SDK License Agreement: software may be used solely for personal, non-commercial purposes, commercial use requires contacting Applitools. Publishing a wheel to a public index is redistribution (gotcha on non-OSI licences, licensing-and-gpl.md), so RISE cannot republish a riscv64 build under these terms. Package is Requires-Python <4,>=2.7, no declared dependencies. Not verified: upstream source repo licence (session had no access to applitools/eyes.sdk.javascript1). No PR, branch or worktree opened; no workflow on origin/main. Reconsider if Applitools relicenses the SDK under an OSI/redistributable licence or grants RISE written redistribution permission, and a riscv64 Node pkg base binary is available.'
 - pkg: dxcam
   version: 0.3.0
   home: https://pypi.org/project/dxcam/
