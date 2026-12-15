@@ -591,12 +591,12 @@ packages:
   pr: null
   notes: 'Triaged 2026-12-15 (stage: triage passed, implementation not started; next: create package/eiquadprog worktree and author build-eiquadprog.yml + docs/packages/eiquadprog.yaml mirroring build-libcoal.yml). Live PyPI 1.3.2 (LGPL-3.0-or-later, requires cmeel and cmeel-boost~=1.90.0): py3-none manylinux_2_28 aarch64 and x86_64 plus macOS wheels and sdist; no riscv64 wheel on PyPI and /simple/eiquadprog/ on pypi.riseproject.dev returns 404, so the gap is genuine. The wheel is a compiled C++ library (cmeel.prefix/lib/libeiquadprog.so plus headers and cmake config), has-sitelib = false so one py3-none wheel built on cp312 covers every interpreter (gotcha 487). Dependencies: cmeel is py3-none-any, cmeel-eigen and jrl-cmakemodules are py3-none-any, cmeel-boost 1.90.0 has riscv64 cp312/cp313/cp314 wheels on pypi.riseproject.dev (PR 1810 merged), so the build runs on cp312. Upstream tag v1.3.2.c0 on cmake-wheel/eiquadprog (release.yml: cibuildwheel, CIBW_REPAIR_WHEEL_COMMAND empty, cmeel-boost cmeel-eigen jrl-cmakemodules). No PR, branch or workflow for eiquadprog exists. Reconsider only if upstream ships riscv64 wheels.'
 - pkg: muru
-  version: 0.1.0a46
+  version: 0.1.0a47
   home: https://docs.muruhq.dev/
   repo: https://github.com/muruhq/muru
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~153,351 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 (stage: triage passed, implementation not started; next: create package/muru worktree and author build-muru.yml + docs/packages/muru.yaml + a build.rs patch). Live PyPI 0.1.0a47 (Apache-2.0, requires-python >=3.11, no runtime deps): cp311-cp315 plus cp314t/cp315t wheels for manylinux_2_28 and musllinux_1_2 on x86_64/aarch64 and macOS, no riscv64 wheel and /simple/muru/ on pypi.riseproject.dev returns 404, so the gap is genuine. Compiled Rust/pyo3 extension muru._native built with maturin from packages/muru (manifest ../../crates/muru-py), tag v0.1.0-alpha.47 maps to wheel 0.1.0a47. Upstream release.yml uses maturin-action with interpreters 3.11 3.12 3.13 3.14 3.14t 3.15 3.15t. Rust deps are pure crates (tokio, tonic, prost, pyo3; TLS is ring and is not linked into muru-py). Blocker found: crates/muru-proto/build.rs calls protoc_bin_vendored::protoc_bin_path(), which has no riscv64 binary, so a small patch must honour PROTOC (Rocky 10 CRB protobuf-compiler 3.19 plus PROTOC_INCLUDE=/usr/include, gotcha 100); all protos are proto3. The sibling distribution muructl is a separate binary wheel and is out of scope for this port. No PR, branch or workflow exists. Reconsider only if upstream ships riscv64 wheels.'
 - pkg: slatedb
   version: 0.18.1
   home: https://slatedb.io
