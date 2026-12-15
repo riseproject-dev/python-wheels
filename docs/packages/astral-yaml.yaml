@@ -3,5 +3,9 @@ source-code: https://github.com/astral-sh/astral-yaml
 license: MIT OR Apache-2.0
 versions:
 - version: 0.0.9
+  tag: astral-yaml-v0.0.9-20261215120236
   files:
   - python: 3.11-abi3:manylinux
+    filename: astral_yaml-0.0.9-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2f31ba548e2bff1f3572e5f5a4905fc55c430ea8097d25c2571cbe84d4e57b3a
+    requires-python: '>=3.11'
