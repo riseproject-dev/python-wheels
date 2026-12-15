@@ -74,11 +74,13 @@ jobs:
       cibw-test-requires: "pytest pytest-asyncio pytest-timeout"
       # pyproject.toml carries the pytest ini (asyncio_mode, timeout). The
       # other tests exercise repository tooling (docs, Go bindings, benchmark
-      # scripts) rather than the wheel.
+      # scripts) rather than the wheel. The sources are staged under the
+      # checkout directory name, so pytest is pointed at nemo-switchyard/tests
+      # from the test working directory.
       cibw-test-sources: "pyproject.toml tests/__init__.py tests/test_libsy_minimal_bindings.py tests/test_libsy_cancellation.py tests/test_algorithm_factory.py tests/test_translation.py tests/test_translation_stream.py tests/test_translation_terminal.py"
       cibw-test-command: >
         python -c "import switchyard_rust._switchyard_rust as m; assert m.__file__.endswith('.so'), m.__file__"
-        && python -m pytest -v tests
+        && python -m pytest -v nemo-switchyard/tests
 
   publish:
     name: Publish nemo-switchyard ${{ matrix.version }}
