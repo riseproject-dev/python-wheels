@@ -1,0 +1,139 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/Apakottur/unref/blob/v0.7.3/.github/workflows/build.yml
+name: Build unref wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/unref.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-unref.yml'
+      - 'docs/packages/unref.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-unref.yml'
+      - 'docs/packages/unref.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: unref
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build unref ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    # `[tool.maturin] bindings = "bin"`: the wheel is one compiled executable
+    # with no ABI tag, so a single native build covers every interpreter.
+    # Upstream's release workflow stamps the tag's version into Cargo.toml and
+    # Cargo.lock with scripts/set_version.py before building; do the same.
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: unref
+      version: ${{ matrix.version }}
+      repository: Apakottur/unref
+      ref: v${{ matrix.version }}
+      artifact-tag: manylinux_riscv64
+      timeout-minutes: 360
+      maturin-args: --release --locked
+      maturin-before-script-linux: |
+        git config --global --add safe.directory "*"
+        sed -i '0,/^version = "[^"]*"/s//version = "${{ matrix.version }}"/' Cargo.toml
+        sed -i '/^name = "unref"$/{n;s/^version = .*/version = "${{ matrix.version }}"/}' Cargo.lock
+
+  test_wheel:
+    name: Test unref ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      UNREF_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython for 3.12
+      # and download a standalone build for the others.
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout Apakottur/unref v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Apakottur/unref
+          ref: v${{ matrix.version }}
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: unref-${{ env.UNREF_VERSION }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          uv pip install --reinstall --no-index --find-links wheelhouse unref
+          uv pip install --only-binary psutil pytest shpyx
+
+      # Upstream's tests run the installed `unref` command against tests/cases.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          unref --version
+          pytest -c tests/pytest.ini
+
+  publish:
+    name: Publish unref ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: unref-${{ matrix.version }}-manylinux_riscv64
