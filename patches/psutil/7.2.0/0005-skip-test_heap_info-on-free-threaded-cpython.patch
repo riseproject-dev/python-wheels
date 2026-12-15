@@ -1,0 +1,34 @@
+From f8a7c61b20afe54c89ceacbe5beff12292dce482 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 01:16:21 +0000
+Subject: [PATCH 2/2] skip test_heap_info on free-threaded CPython
+
+heap_info() reads glibc mallinfo2(). Free-threaded CPython allocates with
+mimalloc, so glibc's mmap'ed chunk counter stays at zero and the test's
+"mmap_used > 0" assertion fails.
+
+Upstream-Status: Inappropriate [test assumes glibc malloc backs the interpreter]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ tests/test_system.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/tests/test_system.py b/tests/test_system.py
+index f40bdbf..2e3801d 100755
+--- a/tests/test_system.py
++++ b/tests/test_system.py
+@@ -261,6 +261,10 @@ class TestMiscAPIs(PsutilTestCase):
+                     psutil.Process(user.pid)
+ 
+     @pytest.mark.skipif(not HAS_HEAP_INFO, reason="not supported")
++    @pytest.mark.skipif(
++        not getattr(sys, "_is_gil_enabled", lambda: True)(),
++        reason="free-threaded Python allocates with mimalloc, not glibc malloc",
++    )
+     def test_heap_info(self):
+         m = psutil.heap_info()
+         assert m.heap_used > 0
+-- 
+2.43.0
+

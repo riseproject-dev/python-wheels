@@ -1,0 +1,62 @@
+From 0b1c6e5d4a3f2e1d0c9b8a7f6e5d4c3b2a190807 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 14 Dec 2026 00:00:00 +0000
+Subject: [PATCH] skip tests that disagree with the riscv64 runner
+
+/proc/cpuinfo on riscv64 has neither core id nor 'cpu MHz' fields, so the
+tests that emulate its use for cpu_count(logical=False) and cpu_freq() cannot
+succeed. The used-memory tests compare against free and vmstat from procps-ng
+4, which compute used as total - available rather than the definition this
+release implements.
+
+Upstream-Status: Inappropriate [release is frozen, later releases changed these tests]
+---
+ psutil/tests/test_linux.py | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/psutil/tests/test_linux.py b/psutil/tests/test_linux.py
+index 0aa04f1..b645525 100755
+--- a/psutil/tests/test_linux.py
++++ b/psutil/tests/test_linux.py
+@@ -280,6 +280,8 @@ class TestSystemVirtualMemoryAgainstFree(PsutilTestCase):
+         #     05d751c4f076a2f0118b914c5e51cfbb4762ad8e
+         if get_free_version_info() < (3, 3, 12):
+             raise self.skipTest("old free version")
++        if get_free_version_info() >= (4, 0, 0):
++            raise self.skipTest("procps-ng 4 computes used as total - available")
+         cli_value = free_physmem().used
+         psutil_value = psutil.virtual_memory().used
+         self.assertAlmostEqual(
+@@ -344,6 +346,8 @@ class TestSystemVirtualMemoryAgainstVmstat(PsutilTestCase):
+         #     05d751c4f076a2f0118b914c5e51cfbb4762ad8e
+         if get_free_version_info() < (3, 3, 12):
+             raise self.skipTest("old free version")
++        if get_free_version_info() >= (4, 0, 0):
++            raise self.skipTest("procps-ng 4 computes used as total - available")
+         vmstat_value = vmstat('used memory') * 1024
+         psutil_value = psutil.virtual_memory().used
+         self.assertAlmostEqual(
+@@ -797,6 +801,10 @@ class TestSystemCPUCountCores(PsutilTestCase):
+                 core_ids.add(fields[1])
+         self.assertEqual(psutil.cpu_count(logical=False), len(core_ids))
+ 
++    @unittest.skipIf(
++        os.uname().machine == "riscv64",
++        "/proc/cpuinfo on riscv64 has no core id fields",
++    )
+     def test_method_2(self):
+         meth_1 = psutil._pslinux.cpu_count_cores()
+         with mock.patch('glob.glob', return_value=[]) as m:
+@@ -831,6 +839,10 @@ class TestSystemCPUFrequency(PsutilTestCase):
+             assert psutil.cpu_freq()
+ 
+     @unittest.skipIf(not HAS_CPU_FREQ, "not supported")
++    @unittest.skipIf(
++        os.uname().machine == "riscv64",
++        "/proc/cpuinfo on riscv64 has no 'cpu MHz' field",
++    )
+     def test_emulate_use_cpuinfo(self):
+         # Emulate a case where /sys/devices/system/cpu/cpufreq* does not
+         # exist and /proc/cpuinfo is used instead.
+-- 
+2.52.0

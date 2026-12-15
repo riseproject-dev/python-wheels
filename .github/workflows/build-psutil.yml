@@ -66,12 +66,14 @@ jobs:
       patches: true
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PSUTIL_ABI3_FLOOR=${{ matrix['abi3-floor'] }}"
       # Like upstream's pyproject.toml, only the manylinux wheels run the full
       # suite; musllinux wheels get the import check.
       cibw-test-extras: "${{ matrix.platform == 'manylinux' && 'test' || '' }}"
-      # The repository's top-level tests/ is staged under the checkout directory
-      # name, i.e. psutil/tests in the empty test directory (gotcha 104).
-      cibw-test-sources: "${{ matrix.platform == 'manylinux' && 'tests' || '' }}"
+      # From 7.2 the repository's top-level tests/ is staged under the checkout
+      # directory name, i.e. psutil/tests in the empty test directory (gotcha 104).
+      # Earlier releases ship psutil/tests inside the wheel.
+      cibw-test-sources: "${{ matrix.platform == 'manylinux' && !(startsWith(matrix.version, '5.') || startsWith(matrix.version, '6.') || startsWith(matrix.version, '7.0.') || startsWith(matrix.version, '7.1.')) && 'tests' || '' }}"
       # The test suite shells out to ps, free and vmstat to cross-check psutil's
       # numbers; the manylinux_riscv64 image does not ship procps.
       cibw-before-test-linux: "${{ matrix.platform == 'manylinux' && 'dnf install -y procps-ng' || '' }}"
@@ -80,11 +82,19 @@ jobs:
       # subprocesses the tests spawn. The second, PYTHONMALLOC=malloc pass of
       # test_memleaks.py is skipped on free-threaded builds: they only support
       # mimalloc and abort with "PYTHONMALLOC: unknown allocator".
+      # 5.x and 6.x run upstream's unittest runner and 7.0 and 7.1 its pytest
+      # suite, both from the psutil.tests package installed in the wheel.
       cibw-test-command: >-
         ${{ matrix.platform == 'manylinux'
+        && ((startsWith(matrix.version, '5.') || startsWith(matrix.version, '6.'))
+        && 'python -m psutil.tests.runner && python -m psutil.tests.runner psutil.tests.test_memleaks'
+        || (startsWith(matrix.version, '7.0.') || startsWith(matrix.version, '7.1.'))
         && (endsWith(matrix.python, 't')
+        && 'python -m pytest --pyargs psutil.tests'
+        || 'python -m pytest --pyargs psutil.tests && PYTHONMALLOC=malloc python -m pytest --pyargs psutil.tests -k test_memleaks.py')
+        || (endsWith(matrix.python, 't')
         && 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests'
-        || 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests && PSUTIL_ROOT_DIR={project} PYTHONMALLOC=malloc python -m pytest psutil/tests -k test_memleaks.py')
+        || 'export PYTHONPATH=$PWD/psutil && PSUTIL_ROOT_DIR={project} python -m pytest psutil/tests && PSUTIL_ROOT_DIR={project} PYTHONMALLOC=malloc python -m pytest psutil/tests -k test_memleaks.py'))
         || 'python -c "import psutil; print(psutil.__version__)"' }}
 
   publish:

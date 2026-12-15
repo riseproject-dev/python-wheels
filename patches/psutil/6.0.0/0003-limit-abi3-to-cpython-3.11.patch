@@ -1,0 +1,73 @@
+From 5d2a6c1e0b7f4a39c8e1d2f3a4b5c6d7e8f90a1b Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] limit abi3 to CPython 3.11
+
+RISE distributes wheels for CPython 3.11 and newer only, so the abi3 wheel
+must not promise installation on older interpreters. Compile against the
+CPython 3.11 limited API (Py_LIMITED_API 0x030B0000) and tag the wheel
+cp311-abi3 instead of cp36-abi3. PSUTIL_ABI3_FLOOR selects a newer floor for
+the wheels that upstream's targets pin above 3.11.
+
+Rename psutil's PyErr_SetFromOSErrnoWithSyscall helper, which abi3audit
+reports as a non-abi3 CPython symbol.
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only]
+---
+ psutil/_psutil_common.h | 10 ++++++++++
+ setup.py                | 10 ++++++++--
+ 2 files changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/psutil/_psutil_common.h b/psutil/_psutil_common.h
+--- a/psutil/_psutil_common.h
++++ b/psutil/_psutil_common.h
+@@ -5,6 +5,16 @@
+  */
+ 
+ #include <Python.h>
++#include <errno.h>
++#include <limits.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++// psutil's own helper must not carry the name of a CPython API function:
++// abi3audit reads any exported Py* symbol as a use of a non-abi3 function.
++#define PyErr_SetFromOSErrnoWithSyscall psutil_PyErr_SetFromOSErrnoWithSyscall
+ 
+ // ====================================================================
+ // --- Global vars / constants
+diff --git a/setup.py b/setup.py
+--- a/setup.py
++++ b/setup.py
+@@ -118,11 +118,17 @@ def get_version():
+ VERSION = get_version()
+ macros.append(('PSUTIL_VERSION', int(VERSION.replace('.', ''))))
+ 
++# RISE distributes CPython 3.11 and newer only: the abi3 floor is 3.11 unless
++# the build asks for a newer one.
++ABI3_FLOOR = tuple(
++    int(x) for x in os.environ.get("PSUTIL_ABI3_FLOOR", "3.11").split(".")
++)
++
+ # Py_LIMITED_API lets us create a single wheel which works with multiple
+ # python versions, including unreleased ones.
+ if bdist_wheel and CP36_PLUS and (MACOS or LINUX) and not Py_GIL_DISABLED:
+     py_limited_api = {"py_limited_api": True}
+-    macros.append(('Py_LIMITED_API', '0x03060000'))
++    macros.append(('Py_LIMITED_API', '0x%02X%02X0000' % ABI3_FLOOR))
+ elif bdist_wheel and CP37_PLUS and WINDOWS and not Py_GIL_DISABLED:
+     # PyErr_SetFromWindowsErr / PyErr_SetFromWindowsErrWithFilename are
+     # part of the stable API/ABI starting with CPython 3.7
+@@ -432,7 +438,7 @@ if py_limited_api:
+     class bdist_wheel_abi3(bdist_wheel):
+         def get_tag(self):
+             python, _abi, plat = bdist_wheel.get_tag(self)
+-            return python, "abi3", plat
++            return "cp%d%d" % ABI3_FLOOR, "abi3", plat
+ 
+     cmdclass["bdist_wheel"] = bdist_wheel_abi3
+ 
+-- 
+2.52.0
