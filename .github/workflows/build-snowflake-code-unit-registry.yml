@@ -1,0 +1,144 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# snowflake-code-unit-registry's source repository (snowflake-eng/scai-state) is not
+# public, so the PyPI sdist, which carries the whole Cargo workspace, is the upstream
+# tree. Otherwise this mirrors upstream's packaging: maturin over the PyO3 crate,
+# one abi3 wheel per platform.
+name: Build snowflake-code-unit-registry wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/snowflake-code-unit-registry.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-snowflake-code-unit-registry.yml'
+      - 'docs/packages/snowflake-code-unit-registry.yaml'
+      - 'patches/snowflake-code-unit-registry/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-snowflake-code-unit-registry.yml'
+      - 'docs/packages/snowflake-code-unit-registry.yaml'
+      - 'patches/snowflake-code-unit-registry/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: snowflake-code-unit-registry
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build snowflake-code-unit-registry ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/snowflake-code-unit-registry
+          persist-credentials: false
+
+      - name: Fetch snowflake-code-unit-registry ${{ env.SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION }} sdist
+        run: |
+          url="$(curl -sSfL "https://pypi.org/pypi/snowflake-code-unit-registry/${SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION}/json" \
+            | python3 -c 'import json,sys; print(next(u["url"] for u in json.load(sys.stdin)["urls"] if u["packagetype"] == "sdist"))')"
+          curl -sSfL -o sdist.tar.gz "$url"
+          tar xzf sdist.tar.gz
+          mv "snowflake_code_unit_registry-${SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION}" snowflake-code-unit-registry
+
+      - name: Apply patches
+        working-directory: snowflake-code-unit-registry
+        run: git apply -v ../python-wheels/patches/snowflake-code-unit-registry/${{ env.SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION }}/*.patch
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          target: riscv64gc-unknown-linux-gnu
+          working-directory: snowflake-code-unit-registry
+          args: --release --out dist -i python3.11
+          manylinux: '2_39'
+
+      # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
+      - name: Check wheel tag
+        working-directory: snowflake-code-unit-registry
+        run: |
+          python3 - dist/*.whl <<'EOF2'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          assert "-cp311-abi3-" in wheels[0], wheels[0]
+          EOF2
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      # The abi3 wheel is built on its cp311 floor and tested on every interpreter it claims.
+      # test_cloud_state.py needs the optional scai-cloud-state extra, which is on no public index.
+      - name: Test wheel
+        working-directory: snowflake-code-unit-registry
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          for py in 3.11 3.12 3.13 3.14; do
+            venv="$RUNNER_TEMP/venv-$py"
+            uv venv -p "$py" "$venv"
+            VIRTUAL_ENV="$venv" uv pip install --only-binary pydantic-core dist/*.whl pytest
+            "$venv/bin/python" -c 'import snowflake_code_unit_registry._native as m; assert m.__file__.endswith(".so"), m.__file__'
+            "$venv/bin/python" -m pytest -v crates/scai-state-python/tests --ignore crates/scai-state-python/tests/test_cloud_state.py
+          done
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: snowflake-code-unit-registry-${{ env.SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION }}-cp311-abi3-manylinux_riscv64
+          path: snowflake-code-unit-registry/dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish snowflake-code-unit-registry ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: snowflake-code-unit-registry-${{ matrix.version }}-*-manylinux_riscv64
