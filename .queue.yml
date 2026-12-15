@@ -608,9 +608,9 @@ packages:
   version: 2.18.0
   home: https://www.tensorflow.org/
   repo: https://github.com/tensorflow/tensorflow
-  status: queued
+  status: not-applicable
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~151,633 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 2.18.0 (Apache-2.0, requires-python >=3.9). Every release file is a Windows wheel (cp39 to cp312 win_amd64 only); the project ships no Linux, macOS or sdist artifact. It is the Windows x86_64 payload package that the tensorflow facade pulls in only on Windows (tensorflow 2.18.0 requires_dist has no tensorflow-intel entry; tensorflow itself ships manylinux x86_64/aarch64, macOS arm64 and win_amd64 wheels). A Linux riscv64 build of tensorflow-intel would therefore close no gap and is not a distinct porting target; any riscv64 TensorFlow effort belongs to the tensorflow distribution (Bazel build, separate triage). RISE /simple/tensorflow-intel/ returns 404; no PR, branch or workflow exists. Reconsider only if upstream publishes non-Windows tensorflow-intel artifacts.'
 - pkg: pyaudiowpatch
   version: 0.2.12.9
   home: https://github.com/s0d3s/PyAudioWPatch/
