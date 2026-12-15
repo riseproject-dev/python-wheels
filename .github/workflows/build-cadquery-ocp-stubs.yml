@@ -1,0 +1,160 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors CadQuery/ocp-build-system's build-ocp-source action (PYWRAP=false):
+# download the OCP_src_stubs_Linux.zip release asset, build pypi-stubs/ and retag
+# the pure wheel with a platform tag.
+name: Build cadquery-ocp-stubs wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cadquery-ocp-stubs.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cadquery-ocp-stubs.yml'
+      - 'docs/packages/cadquery-ocp-stubs.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cadquery-ocp-stubs.yml'
+      - 'docs/packages/cadquery-ocp-stubs.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cadquery-ocp-stubs
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cadquery-ocp-stubs ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      OCP_STUBS_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout ocp-build-system v${{ env.OCP_STUBS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: CadQuery/ocp-build-system
+          ref: v${{ env.OCP_STUBS_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Patch ocp-build-system
+        run: |
+          git apply python-wheels/patches/cadquery-ocp-stubs/${{ env.OCP_STUBS_VERSION }}/00*.patch
+          cp LICENSE pypi-stubs/LICENSE
+
+      - name: Download the OCP stubs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-venv unzip
+          # The release is tagged with the OCP version, the wheel version minus its last component
+          OCP_VERSION="${OCP_STUBS_VERSION%.*}"
+          curl -fsSLO "https://github.com/CadQuery/OCP/releases/download/${OCP_VERSION}/OCP_src_stubs_Linux.zip"
+          unzip -q OCP_src_stubs_Linux.zip -d OCP_src
+          mv OCP_src/OCP-stubs pypi-stubs/
+
+      - name: Build the stubs wheel
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -q build "wheel>=0.42"
+          cd pypi-stubs
+          sed -i "s/0\.0\.0\.0/${OCP_STUBS_VERSION}/g" pyproject.toml
+          python -m build --wheel --outdir ../dist
+          cd ..
+          python -m wheel tags --platform-tag manylinux_2_39_riscv64 --remove dist/*.whl
+          mkdir wheelhouse
+          mv dist/*.whl wheelhouse/
+
+      - name: Check the wheel
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+
+          (whl,) = sys.argv[1:]
+          assert whl.endswith(f"-{os.environ['OCP_STUBS_VERSION']}-py3-none-manylinux_2_39_riscv64.whl"), whl
+          names = zipfile.ZipFile(whl).namelist()
+          stubs = [n for n in names if n.startswith("OCP-stubs/") and n.endswith(".pyi")]
+          assert "OCP-stubs/gp/__init__.pyi" in names and len(stubs) > 300, len(stubs)
+          assert not any(n.endswith((".so", ".py")) for n in names), names
+          assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+          print(whl, len(stubs), "stub modules ok")
+          EOF
+
+      - name: Test the wheel
+        run: |
+          python3 -m venv test-env
+          . test-env/bin/activate
+          # pip 24.0 on the runner does not know manylinux_2_39_riscv64
+          pip install -q -U pip
+          pip install -q mypy wheelhouse/*.whl
+          mkdir check
+          cat > check/check_ocp.py <<'EOF'
+          from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+          from OCP.gp import gp_Pnt
+
+          box = BRepPrimAPI_MakeBox(gp_Pnt(0.0, 0.0, 0.0), 1.0, 2.0, 3.0)
+          reveal_type(box.Shape())
+          reveal_type(gp_Pnt(0.0, 0.0, 0.0).X())
+          EOF
+          mypy --no-incremental check/check_ocp.py | tee mypy.log
+          grep -q 'Revealed type is "OCP.TopoDS.TopoDS_Shape"' mypy.log
+          grep -q 'Revealed type is "float"' mypy.log
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: cadquery-ocp-stubs-${{ env.OCP_STUBS_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish cadquery-ocp-stubs ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: cadquery-ocp-stubs-${{ matrix.version }}-*-manylinux_riscv64
