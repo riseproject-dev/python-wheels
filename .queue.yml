@@ -622,9 +622,9 @@ packages:
   version: 0.8.4
   home: https://pypi.org/project/winloop/
   repo: https://github.com/Vizonex/Winloop
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~149,522 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked, triaged 2026-12-15 against live PyPI 0.8.4 (MIT/Apache-2.0, Requires-Python >=3.9). Description is "Windows version of uvloop". The release ships only Windows wheels (cp39-cp315 win_amd64 and win_arm64; cp314t/cp315t free-threaded) plus the sdist, and no Linux or macOS wheel on any arch in any of 41 releases, so no Linux user of any architecture has a prebuilt install path to match. setup.py only compiles the vendored libuv Windows sources on win32; the non-win32 branch is an unmaintained uvloop-derived fallback, and the README tells non-Windows users to import uvloop instead (uvloop is on pypi.riseproject.dev, /simple/uvloop/ returns 200). A riscv64 wheel would be a Windows-only event loop with no supported Linux use. No PR, branch or workflow exists for winloop in this repo; pypi.riseproject.dev /simple/winloop/ returns 404. Reconsider only if upstream publishes Linux wheels or documents a supported non-Windows backend.'
 - pkg: pyocto
   version: 0.2.2
   home: https://pypi.org/project/pyocto/
