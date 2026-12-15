@@ -450,55 +450,55 @@ versions:
   - python: 3.15t:musllinux
 - version: 2.5.3
   license: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
-  tag: numpy-v2.5.3-20261215161650
+  tag: numpy-v2.5.3-20261215171734
   files:
   - python: 3.12:manylinux
     filename: numpy-2.5.3-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e3ef918d9d2c81bfc66945d0ecc32c3b4353e7d8b312ec0c6f5f28a8472d5c2c
+    sha256: 107c34dd81a9743e7a61717e67a06a58de679f99290799283d78ecc137972658
     requires-python: '>=3.12'
   - python: 3.12:musllinux
     filename: numpy-2.5.3-cp312-cp312-musllinux_1_2_riscv64.whl
-    sha256: d2196230169fd46bb5e624c7c879c9536f7bbb1f0c46cad6f05ba8f7b706b9c1
+    sha256: b5300ca684533afca0303160376bf46ed6962c43d3354d61dcc2219c705eeb62
     requires-python: '>=3.12'
   - python: 3.13:manylinux
     filename: numpy-2.5.3-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d5f6405151c66bb60952b77a9519106f363f11598ca69a9a8dc9f5ffaddb4521
+    sha256: eb1c895d4df65e703b581e16ce9792385f948d9ae58654fae4ed868e90f7a8dd
     requires-python: '>=3.12'
   - python: 3.13:musllinux
     filename: numpy-2.5.3-cp313-cp313-musllinux_1_2_riscv64.whl
-    sha256: 1bc4f0fcb27081957396c685254466e6a8285e65b4b9c109a4a4128163970079
+    sha256: 9d1f176aa39e9bfd2b91a904889600adb39006cc5ab018a981c16fecb6ffd63b
     requires-python: '>=3.12'
   - python: 3.14:manylinux
     filename: numpy-2.5.3-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 3e3e648280a23cee36d5dd88783ce790321ec1cc3244026fb7765ba85c4abf98
+    sha256: dd1117b5656d37275d82101cfb6240525fc36b5789ec0ef4112e17de1c22ea9a
     requires-python: '>=3.12'
   - python: 3.14:musllinux
     filename: numpy-2.5.3-cp314-cp314-musllinux_1_2_riscv64.whl
-    sha256: d9abec6b0487c8de0556c378ba898df14799357d0c585f3546e6d414bf818657
+    sha256: 9118a39551f5bcb0dbc66300faa1a8db399c55825bb9d59096993b6ff27ef33b
     requires-python: '>=3.12'
   - python: 3.14t:manylinux
     filename: numpy-2.5.3-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9bf18b225e231e8ca850e200c8ffd4f892089dbba48477e7118aa84bd8a74122
+    sha256: e0816bdf22d5bd2fb46834d2b95d2e9f190dd2f359f9d3727974f1201b751264
     requires-python: '>=3.12'
   - python: 3.14t:musllinux
     filename: numpy-2.5.3-cp314-cp314t-musllinux_1_2_riscv64.whl
-    sha256: a3cafc568068f8eb80666c898397940f7e892f8b5e50896794da85cf25d09c81
+    sha256: 4703f4f13e7a21dc5699c1b25c24707cb5b73643a4d6cf7f6df1ea9575231389
     requires-python: '>=3.12'
   - python: 3.15:manylinux
     filename: numpy-2.5.3-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e19660a3a0dd2cf5c665e627b500c8be44b99044ee827b770252a63166769612
+    sha256: 00c9fad780b3a0feb4c6ca6c4a7e649d4f8f57f193c9dbe90e681ce98274c579
     requires-python: '>=3.12'
   - python: 3.15:musllinux
     filename: numpy-2.5.3-cp315-cp315-musllinux_1_2_riscv64.whl
-    sha256: 5f7c8385b746ce30b29a5ac7589ee2d627b27a1f188dad41c084b05c81fb6b26
+    sha256: 0db74508b00a8751837099a83df8d2811f24a84fc3e900cbb6edcb3e15b4065a
     requires-python: '>=3.12'
   - python: 3.15t:manylinux
     filename: numpy-2.5.3-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 6936d957db3fb5b331a42701c8d1089ffa2e7d5d6ec549eab1c998fa143a8d5e
+    sha256: 61a44595c4335d7a92b27dc834dd3f01d4a67df60547c928fb71deb2a9a8e9e1
     requires-python: '>=3.12'
   - python: 3.15t:musllinux
     filename: numpy-2.5.3-cp315-cp315t-musllinux_1_2_riscv64.whl
-    sha256: 9b929e236e8e997ea36d99f40145e040960c50e209220a53641369fa088190f6
+    sha256: 456d5b8d615da47285fbafb616dc2dc85c108a4bd71ac75871a9631c463cf06d
     requires-python: '>=3.12'
 - version: 2.5.4
   tag: numpy-v2.5.4-20261215130925
