@@ -78,7 +78,8 @@ jobs:
         PIP_PREFER_BINARY=1
       cibw-test-requires: pytest
       cibw-test-sources: tests
-      cibw-test-command: python -m pytest -q tests
+      # test-sources are staged under the checkout directory name in the empty test cwd.
+      cibw-test-command: python -m pytest -q pygohcl/tests
       timeout-minutes: 120
 
   publish:
