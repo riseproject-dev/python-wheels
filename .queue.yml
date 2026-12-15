@@ -600,10 +600,10 @@ packages:
 - pkg: slatedb
   version: 0.18.1
   home: https://slatedb.io
-  repo: null
+  repo: https://github.com/slatedb/slatedb
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~152,632 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 (stage: triage passed, implementation not started; next: create package/slatedb from origin/main and port, then validate locally in the riscv64 image). Live PyPI 0.18.1 (Apache-2.0, requires-python >=3.10, no runtime deps): 12 platform wheels tagged py3-none-<platform> (manylinux2014 x86_64/aarch64/armv7l/i686/ppc64le, musllinux_1_2 x86_64/aarch64/armv7l/i686, win32, win_amd64, macosx_11_0_arm64), no riscv64 wheel on PyPI, /simple/slatedb/ on pypi.riseproject.dev returns 404, so the gap is genuine. Wheel payload is a compiled Rust cdylib (slatedb/uniffi/_slatedb_uniffi/libslatedb_uniffi.so, ~29 MB) plus UniFFI-generated slatedb.py and a CycloneDX sbom, built by maturin (bindings = uniffi, manifest-path bindings/uniffi/Cargo.toml, build-requires maturin>=1.10,<2.0 and uniffi-bindgen==0.31.0). The tag is py3-none (not cpXY), so the matrix needs one build per platform not per interpreter; Requires-Python >=3.10 but RISE floor is 3.11, so test on 3.11 and newer only. The sdist (slatedb-0.18.1.tar.gz) contains the full Rust workspace with Cargo.lock (490 packages; native-build crates ring, aws-lc-sys, zstd-sys, lz4-sys all support riscv64 through cc) and no protoc/cmake/openssl-sys requirement found, but no python tests; upstream tests live in the git repo (bindings/python) so the workflow should check out slatedb/slatedb at the release tag for the real pytest suite (pytest and pytest-asyncio>=0.25 from the test extra). The sandbox could not read slatedb/slatedb through the GitHub API, so the tag name, upstream publish workflow and test path must be confirmed at implementation. Mirrors the glean-sdk and breez-sdk-spark uniffi ports for the in-container rustup and uniffi flow. No PR, branch or worktree exists on origin/main for slatedb. Not blocked; license Apache-2.0 needs LICENSE material included in the wheel.'
 - pkg: tensorflow-intel
   version: 2.18.0
   home: https://www.tensorflow.org/
