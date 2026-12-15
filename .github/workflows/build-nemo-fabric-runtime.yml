@@ -77,11 +77,13 @@ jobs:
       # network services rather than the wheel. The staged files keep their
       # checkout layout: tests/conftest.py and tests/python/conftest.py supply
       # the fixtures and schemas/ holds the JSON schemas the tests validate
-      # against, so only the installed wheel can provide nemo_fabric.
+      # against, so only the installed wheel can provide nemo_fabric. cibuildwheel
+      # stages them below a nemo-fabric-runtime/ directory of the test cwd, so the
+      # test command changes into it before running pytest.
       cibw-test-sources: "pyproject.toml schemas tests/conftest.py tests/python/conftest.py tests/python/test_checks.py tests/python/test_runtime.py tests/python/test_sdk_contract.py tests/python/test_session_resume.py tests/python/test_skill_config.py"
       cibw-test-command: >
         python -c "import nemo_fabric._native as m; assert m.__file__.endswith('.so'), m.__file__; print(m.version())"
-        && python -m pytest -v tests/python
+        && cd nemo-fabric-runtime && python -m pytest -v tests/python
 
   publish:
     name: Publish nemo-fabric-runtime ${{ matrix.version }}
