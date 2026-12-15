@@ -470,7 +470,7 @@ packages:
   repo: https://github.com/NVIDIA/NeMo-Fabric
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~179,832 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-15 against live PyPI 0.7.1 (stable; 0.8.0b1 and nightly 0.8.0aYYYYMMDD prereleases exist, not targeted). Genuine gap: 0.7.1 ships cp311-abi3 wheels for manylinux_2_17 x86_64/aarch64, macOS arm64 and win_amd64 only, containing the compiled Rust/pyo3 extension nemo_fabric._native (maturin, crates/fabric-python, pyo3 abi3-py311 already, so no ABI3 patch needed); no sdist, no riscv64 wheel on PyPI, RISE registry /simple/nemo-fabric-runtime/ returns 404. Runtime deps nemo-fabric-evidence==0.7.1 and httpx/pydantic/typing-extensions are universal or already covered (evidence 0.7.1 is py3-none-any on PyPI); optional collector is py3-none-any. License Apache-2.0, requires-python >=3.11. No PR, branch or workflow on origin/main. Upstream recipe: just wheels (maturin build --release --locked --compatibility manylinux_2_17 --zig). Stage: implementing workflow build-nemo-fabric-runtime.yml using _build-cibuildwheel.yml (rustup in before-all) modeled on build-nemo-switchyard.yml.'
 - pkg: probe-research-cli
   version: 0.892.0
   home: https://pypi.org/project/probe-research-cli/
