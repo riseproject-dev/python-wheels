@@ -4,32 +4,32 @@ source-code: https://github.com/pydantic/pydantic-core
 license: MIT
 versions:
 - version: 2.27.2
-  tag: pydantic-core-v2.27.2-20260902125649
+  tag: pydantic-core-v2.27.2-20261215092306
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: pydantic_core-2.27.2-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: ace38673f08a3823f18962fd78fc46e809f8f2ec869acc8dbb7ad6bbd054fde6
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: pydantic_core-2.27.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: a37bbbbd53ef1deb6c9c15a5d1c98299d6ce27cb2f839595ebbcb2ea2021d3dd
+    filename: pydantic_core-2.27.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2a343c144244aa2e999f0324cf8d2f4ac37b3b299242266ad12983f05592fba5
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: pydantic_core-2.27.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e144635d439263ad49bd85dc99718ddc2858ffd3ac63a3e43a4da43362874894
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: pydantic_core-2.27.2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 087f64d3ca119625a0a52a7bb0ae1484a859ed306cfb2844da1a1350a66602e6
+    filename: pydantic_core-2.27.2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 26df2308945e3807fe5c37815bfa3a1d02bf4885a816f9bdfc510bf388af3183
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: pydantic_core-2.27.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 60ed834fddd1f49dda5452ceadca19770bb22395c0172cef6e3af3860ccbfd23
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
-    filename: pydantic_core-2.27.2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: b7ef283e55ee77b927c5b6e0361f7722b4fd5ebbd05d1e6d1408cd1ed805b1c4
+    filename: pydantic_core-2.27.2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3924833e2091f7ff29bac20949fbd6c8d739013d86d5d156f6e503167918dd42
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: pydantic_core-2.27.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 92800155ffad47414c3f59de71bb6675b58fae98695cf5b82037a966231c6b6d
+    requires-python: '>=3.8'
 - version: 2.33.2
   comment: Built without PGO
   tag: pydantic-core-v2.33.2-20261215092236
