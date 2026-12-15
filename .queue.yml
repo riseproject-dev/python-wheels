@@ -351,7 +351,7 @@ packages:
   repo: https://github.com/kinnay/zbic
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~219,830 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-15 (stage: implementing). Live PyPI 1.0.1.post1 ships compiled C-extension wheels (cp39-cp315, cp314t/cp315t) for manylinux/musllinux x86_64 and aarch64 plus macOS/Windows, but no riscv64 wheel; pypi.riseproject.dev /simple/zbic/ returns 404; no PR, branch or workflow on origin/main. Pure C ext (src/module.c plus bundled zstd.c), no runtime or build deps beyond setuptools, GPLv2 (all code in the wheel, source offered by the sdist and upstream repo). Upstream has no tags and no tests; HEAD 11b08f2 of kinnay/zbic matches the sdist (same setup.py, version 1.0.1.post1). Plan: cibuildwheel per setup-matrix target from that commit with a compress/decompress roundtrip test. Next: write workflow and docs yaml, validate locally under QEMU, open draft PR.'
 - pkg: pyyaml-cp315
   version: 6.0.3
   home: https://pyyaml.org/
