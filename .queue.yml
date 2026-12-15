@@ -461,9 +461,9 @@ packages:
   version: 25.10.1
   home: https://github.com/twisted/twisted-iocpsupport
   repo: https://github.com/twisted/twisted-iocpsupport
-  status: queued
+  status: not-applicable
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~181,742 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Not-applicable, triaged 2026-12-15. Live PyPI latest 25.10.1; releases ship only Windows win_amd64 wheels (cp39-cp314, pp310/pp311) plus the sdist. The package is the Windows I/O Completion Ports extension for the Twisted IOCP reactor: setup.py builds twisted_iocpsupport.iocpsupport from iocpsupport.pyx and winsock_pointers.c linked against ws2_32 (Winsock), so it cannot compile or be used on Linux of any architecture and there is no Linux wheel gap to close for riscv64. No PR, branch, workflow or docs entry exists on origin/main; RISE registry /simple/twisted-iocpsupport/ returns 404. Reconsider only if upstream adds a non-Windows implementation or Linux wheels.'
 - pkg: nemo-fabric-runtime
   version: 0.7.1
   home: https://docs.nvidia.com/nemo/fabric
