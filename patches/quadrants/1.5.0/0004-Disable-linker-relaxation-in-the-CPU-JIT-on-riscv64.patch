@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Tue, 15 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Disable linker relaxation in the CPU JIT on riscv64
+
+The RISC-V backend emits an R_RISCV_RELAX relocation next to every call and
+PC-relative pair while linker relaxation is on. The CPU JIT links objects in
+memory with RuntimeDyld, which has no handler for it, so qd.init(arch=qd.cpu)
+aborts with "Unimplemented reloc type: 51". Turn the "relax" subtarget feature
+off for the JIT target machine; nothing relaxes JIT output anyway.
+
+Upstream-Status: To upstream [blocked on no upstream riscv64 CI to test against]
+Signed-off-by: RISE Project CI <ci@riseproject.dev>
+---
+ quadrants/runtime/cpu/jit_cpu.cpp | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/quadrants/runtime/cpu/jit_cpu.cpp b/quadrants/runtime/cpu/jit_cpu.cpp
+index 4531f50..d32fe95 100644
+--- a/quadrants/runtime/cpu/jit_cpu.cpp
++++ b/quadrants/runtime/cpu/jit_cpu.cpp
+@@ -73,6 +73,11 @@ std::pair<JITTargetMachineBuilder, llvm::DataLayout> get_host_target_info() {
+   if (!expected_jtmb)
+     QD_ERROR("LLVM TargetMachineBuilder has failed.");
+   auto jtmb = *expected_jtmb;
++#if defined(__riscv)
++  // RuntimeDyld has no handler for R_RISCV_RELAX (reloc type 51), which the backend attaches to every
++  // call and PC-relative pair when linker relaxation is on. The JIT links in memory and never relaxes.
++  jtmb.getFeatures().AddFeature("-relax");
++#endif
+   auto expected_data_layout = jtmb.getDefaultDataLayoutForTarget();
+   if (!expected_data_layout) {
+     QD_ERROR("LLVM TargetMachineBuilder has failed when getting data layout.");
