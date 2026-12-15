@@ -405,9 +405,9 @@ packages:
   version: 5.0.6231
   home: https://www.metatrader5.com
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~202,116 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (proprietary Windows-only binary), triaged 2026-12-15. Live PyPI JSON: latest 5.0.6231 (MIT metadata, Requires-Python >=3.6,<4); the only release files are nine win_amd64 wheels (cp36-cp314) and there is no sdist and no other platform wheel. The package is a closed-source binary wrapper (MetaQuotes) that talks to a locally running Windows MetaTrader 5 terminal; no source repository is published (project_urls point only to metatrader5.com and mql5.com docs), so there is nothing to build from upstream source for riscv64, and the terminal it drives has no Linux riscv64 build. No package PR or branch exists and origin/main has no metatrader5 files. RISE registry /simple/metatrader5/ returns 404. Reconsider only if upstream publishes source or a Linux/riscv64-capable release (sdist or manylinux wheels).'
 - pkg: cadquery-ocp-stubs
   version: 8.0.1.1.0
   home: https://pypi.org/project/cadquery-ocp-stubs/
