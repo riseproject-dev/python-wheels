@@ -10,7 +10,7 @@ Upstream-Status: Inappropriate [tests only fail on our setup]
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
 diff --git a/tests/test_dns.py b/tests/test_dns.py
-index 106ef58..a4425c0 100644
+index 106ef58..157b6f0 100644
 --- a/tests/test_dns.py
 +++ b/tests/test_dns.py
 @@ -89,11 +89,13 @@ class BaseTestDNS:
@@ -63,10 +63,10 @@ index 106ef58..a4425c0 100644
          self._test_getaddrinfo(b'example.com', '80', _sorted=True)
          self._test_getaddrinfo(b'example.com', '80', type=socket.SOCK_STREAM,
 diff --git a/tests/test_sockets.py b/tests/test_sockets.py
-index 63cc8a6..fdc45e2 100644
+index 809ec5d..eb38834 100644
 --- a/tests/test_sockets.py
 +++ b/tests/test_sockets.py
-@@ -668,6 +668,7 @@ class TestUVSockets(_TestSockets, tb.UVTestCase):
+@@ -657,6 +657,7 @@ class TestUVSockets(_TestSockets, tb.UVTestCase):
                  w = asyncio.wait_for(c, timeout=5.0)
                  self.loop.run_until_complete(w)
  
@@ -75,11 +75,11 @@ index 63cc8a6..fdc45e2 100644
          def srv_gen(sock):
              time.sleep(1.2)
 diff --git a/tests/test_tcp.py b/tests/test_tcp.py
-index 47f18ba..d3178f9 100644
+index f60fb2e..017dcad 100644
 --- a/tests/test_tcp.py
 +++ b/tests/test_tcp.py
-@@ -3314,6 +3314,7 @@ class _TestSSL(tb.SSLTestCase):
-         self.loop.run_until_complete(run_main())
+@@ -3384,6 +3384,7 @@ class _TestSSL(tb.SSLTestCase):
+         self.loop.run_until_complete(test())
  
  
 +@unittest.skip("fails on the RISE builders due to their network setup")

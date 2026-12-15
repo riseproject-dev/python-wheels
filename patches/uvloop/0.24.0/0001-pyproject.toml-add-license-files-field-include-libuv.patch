@@ -11,12 +11,12 @@ Upstream-Status: Issue [https://github.com/MagicStack/uvloop/issues/684]
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
 diff --git a/pyproject.toml b/pyproject.toml
-index d547cca..e27a019 100644
+index 70a57e0..84f74b6 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
 @@ -4,7 +4,12 @@ description = "Fast implementation of asyncio event loop on top of libuv"
  authors = [{name = "Yury Selivanov", email = "yury@magic.io"}]
- requires-python = '>=3.8.1'
+ requires-python = '>=3.9'
  readme = "README.rst"
 -license = {text = "MIT License"}
 +license = "MIT AND Apache-2.0"

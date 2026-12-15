@@ -11,10 +11,10 @@ Upstream-Status: Inappropriate [needed for our licensing]
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
 diff --git a/pyproject.toml b/pyproject.toml
-index e27a019..530e17b 100644
+index 84f74b6..b88ecd8 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -51,7 +51,7 @@ test = [
+@@ -48,7 +48,7 @@ test = [
  ]
  dev = [
      'packaging>=20',
@@ -23,7 +23,7 @@ index e27a019..530e17b 100644
      'Cython~=3.1',
  ]
  docs = [
-@@ -63,7 +63,7 @@ docs = [
+@@ -60,7 +60,7 @@ docs = [
  [build-system]
  requires = [
      "packaging>=20",
