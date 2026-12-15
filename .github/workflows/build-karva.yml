@@ -85,11 +85,12 @@ jobs:
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" MATURIN_PEP517_ARGS=--locked"
       # The installed-wheel smoke project upstream runs after every build.
       cibw-test-sources: "crates/karva/tests/projects/wheel-smoke"
+      # cibuildwheel copies the test sources under the checkout directory name.
       cibw-test-command: >
         python -c "import karva._karva as m; assert m.__file__.endswith('.so'), m.__file__"
         && karva --help
         && python -m karva --help
-        && cd crates/karva/tests/projects/wheel-smoke
+        && cd karva/crates/karva/tests/projects/wheel-smoke
         && python -m karva test --no-parallel --status-level=skip --final-status-level=skip
 
   publish:
