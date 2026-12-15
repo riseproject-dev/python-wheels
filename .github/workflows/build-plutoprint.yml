@@ -193,7 +193,12 @@ jobs:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
           CIBW_BEFORE_ALL_LINUX: >-
             mkdir -p /plutobook &&
-            mv /project/plutobook-linux-riscv64 /plutobook/
+            mv /project/plutobook-linux-riscv64 /plutobook/ &&
+            mkdir /project/plutobook-linux-riscv64 &&
+            cp -r /plutobook/plutobook-linux-riscv64/LICENSE
+            /plutobook/plutobook-linux-riscv64/CREDITS
+            /plutobook/plutobook-linux-riscv64/licenses
+            /project/plutobook-linux-riscv64/
           CIBW_CONFIG_SETTINGS: |
             setup-args="-Dplutobook-libdir=/plutobook/plutobook-linux-riscv64/lib"
             setup-args="-Dplutobook-incdir=/plutobook/plutobook-linux-riscv64/include/plutobook"
