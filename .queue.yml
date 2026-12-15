@@ -510,9 +510,9 @@ packages:
   version: 14.48.0
   home: https://yasyf.github.io/cc-transcript/
   repo: https://github.com/yasyf/cc-transcript
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-15 (run port-20261211T104252Z iter 1). Live PyPI 14.48.0, Requires-Python >=3.13, orjson>=3.10 only runtime dep. Release files: cp313-abi3 wheels for macOS arm64/x86_64 and manylinux_2_28 x86_64/aarch64 plus sdist, no riscv64 wheel on PyPI; pypi.riseproject.dev /simple/cc-transcript/ is 404. Genuine gap: PyO3 (abi3-py313) Rust extension built with maturin, plus the cc-transcript-owner binary shipped as a wheel script. orjson has cp313 riscv64 wheels on the RISE registry. No PR, branch or workflow exists on origin/main. License PolyForm-Noncommercial-1.0.0 (distribution permitted with notice, LICENSE ships in wheel). Stage: triage passed, implementing build-cc-transcript.yml (maturin, cp313-abi3, repo yasyf/cc-transcript tag v14.48.0). Next: local validation then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5222
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5222 opened 2026-12-15 (branch package/cc-transcript, workflow build-cc-transcript.yml + docs/packages/cc-transcript.yaml, one cp313-abi3 target). Live PyPI 14.48.0 (Requires-Python >=3.13, orjson>=3.10; upstream ships cp313-abi3 manylinux_2_28 x86_64/aarch64 and macOS only; RISE registry has no cc-transcript; orjson cp313 riscv64 wheels exist on the registry). Gap: PyO3 abi3-py313 Rust extension (udpipe-rs vendored C++, includes embedded en-ewt model) plus cc-transcript-owner script binary, built with _build-maturin.yml in the manylinux riscv64 image. License PolyForm-Noncommercial-1.0.0, LICENSE ships in wheel. Local validation: workflow YAML parses, central matrix yields only 3.13-abi3 manylinux, check_port_pr_scope --branch clean; QEMU riscv64 repro not possible for the Rust compile because the container cannot reach crates.io through the sandbox proxy. Stage: first CI run on the PR in progress. Next: watch build_wheel/test_wheel/publish dry run, repair deterministic failures, then mark ready.'
 - pkg: tpu-sync-jax
   version: 0.1.1
   home: https://github.com/google/tpu-raiden
