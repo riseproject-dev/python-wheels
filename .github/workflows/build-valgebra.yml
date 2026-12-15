@@ -79,6 +79,7 @@ jobs:
         assert v.Validator(list[int]).is_valid([1, 2]);
         assert v.Validator(int).is_valid_json('1');
         assert not (sysconfig.get_config_var('Py_GIL_DISABLED') and sys._is_gil_enabled())" &&
+        cd valgebra &&
         python -m pytest -q -m "not repository" tests
 
   publish:
