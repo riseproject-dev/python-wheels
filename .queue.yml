@@ -423,12 +423,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~197,418 downloads/month). Not triaged yet (stage: not started).'
 - pkg: ochreml
-  version: 0.3.7
+  version: 1.0.0
   home: https://ochreml.takataka.tech
   repo: https://github.com/arufadesuwa/ochreml
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~195,740 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-15 (run port-20261211T104252Z iter 1). Live PyPI latest 1.0.0 (queue had 0.3.7). Genuine gap: Rust/maturin (pyo3 0.29.3) cp310-cp313 wheels with a 23 MB compiled _ochreml.cpython-*.so on manylinux2014 x86_64/aarch64, macOS, win_amd64; no riscv64 on PyPI, none on pypi.riseproject.dev (/simple/ochreml/ 404), no dependencies (Requires-Dist empty), MIT OR Apache-2.0, Requires-Python >=3.9, upstream tag v1.0.0 exists, upstream release.yml uses maturin-action with -i python3.10..3.13. Targets for RISE: cp311, cp312, cp313 (3.10 dropped by the 3.11 floor). No PR, branch or workflow on origin/main. Stage: triage passed, implementing package/ochreml from build-ahocorasick-rs precedent (cibuildwheel + rustup). Next: local QEMU validation, then draft PR.'
 - pkg: pygohcl
   version: 1.2.10
   home: https://github.com/Scalr/pygohcl
