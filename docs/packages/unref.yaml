@@ -3,9 +3,30 @@ source-code: https://github.com/Apakottur/unref
 license: MIT
 versions:
 - version: 0.7.3
+  tag: unref-v0.7.3-20261215215719
   files:
   - python: 3.11:manylinux
+    filename: unref-0.7.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0753675f7b1783252215daa6a91faa4e4392fdbba97732e983c1bcd8e98ec0b6
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: unref-0.7.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0753675f7b1783252215daa6a91faa4e4392fdbba97732e983c1bcd8e98ec0b6
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: unref-0.7.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0753675f7b1783252215daa6a91faa4e4392fdbba97732e983c1bcd8e98ec0b6
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: unref-0.7.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0753675f7b1783252215daa6a91faa4e4392fdbba97732e983c1bcd8e98ec0b6
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: unref-0.7.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0753675f7b1783252215daa6a91faa4e4392fdbba97732e983c1bcd8e98ec0b6
+    platform: manylinux
+    requires-python: '>=3.11'
