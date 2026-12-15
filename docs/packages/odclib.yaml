@@ -3,8 +3,21 @@ source-code: https://github.com/ecmwf/odc
 license: Apache-2.0
 versions:
 - version: 1.6.3.32
+  tag: odclib-v1.6.3.32-20261215214134
   files:
   - python: 3.11:manylinux
+    filename: odclib-1.6.3.32-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8f4b9d04f452613c5852daf62a3173457c2170acb3f832978b6e23198d117bfa
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: odclib-1.6.3.32-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8f4b9d04f452613c5852daf62a3173457c2170acb3f832978b6e23198d117bfa
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: odclib-1.6.3.32-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8f4b9d04f452613c5852daf62a3173457c2170acb3f832978b6e23198d117bfa
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: odclib-1.6.3.32-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8f4b9d04f452613c5852daf62a3173457c2170acb3f832978b6e23198d117bfa
+    platform: manylinux
