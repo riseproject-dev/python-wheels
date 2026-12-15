@@ -440,9 +440,9 @@ packages:
   version: 1.6.3.32
   home: https://github.com/ecmwf/odc
   repo: https://github.com/ecmwf/odc
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-15, genuine gap, feasible; stage: implementing (local QEMU configure, then draft PR). Live PyPI 1.6.3.32 ships cp311-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels with compiled libodccore/libodctools/libodctest.so and the odc CLI (ECMWF python_wrapper wheel, upstream tag 1.6.3, no Python API, no sdist); no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/odclib/ returns 404. Dependency odclib requires eckitlib==2.5.0.32 exactly: public PyPI has no riscv64 eckitlib, but the RISE registry serves eckitlib-2.5.0.32-py3-none-manylinux_2_39_riscv64.whl, so the pin is satisfied. Upstream python_wrapper/buildconfig: CMAKE_PARAMS=-Deckit_ROOT=<eckitlib>, DEPENDENCIES=[eckitlib]. Content is Python-ABI independent, so plan is one py3-none wheel like eckitlib/fckitlib, with RPATH $ORIGIN/../lib64:$ORIGIN/../../eckitlib/lib64. No existing PR or branch for odclib.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5221
+  notes: 'PR #5221 (draft) opened 2026-12-15 from package/odclib; stage: waiting on first CI run (pull_request path trigger). Triage: genuine gap, upstream python_wrapper wheel with compiled libodccore/libodctools/libodctest and the odc CLI, no riscv64 wheel on PyPI or RISE; dependency eckitlib==2.5.0.32 is served by pypi.riseproject.dev (py3-none manylinux_2_39 riscv64). Workflow build-odclib.yml builds one py3-none wheel from ecmwf/odc 1.6.3 against that eckitlib via ecbuild, runs ctest, patches RPATH to the sibling eckitlib. Local QEMU riscv64 validation in the manylinux_2_39 image: configure, build, 88 of 89 ctest pass; odc_test_codecs_write fails only on a signalling-NaN payload that RISC-V canonicalises (float to double convert), so it is excluded with a comment; wheel installs and odc --version runs with RPATH resolving into a sibling eckitlib. Next: watch the PR run (build, smoke, publish dry run); mark ready when all green. Reconsider the NaN exclusion only if upstream changes that test.'
 - pkg: msvc-runtime
   version: 14.51.36231
   home: https://pypi.org/project/msvc-runtime/
