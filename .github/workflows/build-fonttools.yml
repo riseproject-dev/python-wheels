@@ -65,7 +65,7 @@ jobs:
       timeout-minutes: 90
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Force the Cython extensions to compile (else setup.py ships a pure wheel).
-      cibw-environment-linux: "CYTHON_SPEC=cython<3.3.0 FONTTOOLS_WITH_CYTHON=1"
+      cibw-environment-linux: "CYTHON_SPEC='cython<3.3.0' FONTTOOLS_WITH_CYTHON=1"
       # setup.py's setup_requires fetches Cython via easy_install (ignores pip
       # pins), so preinstall the pinned one and disable isolation to use it.
       cibw-before-build: "pip install \"${CYTHON_SPEC}\" setuptools wheel"
@@ -91,4 +91,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: fonttools-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: fonttools-${{ matrix.version }}-*riscv64
