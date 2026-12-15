@@ -3,7 +3,17 @@ source-code: https://github.com/arufadesuwa/ochreml
 license: MIT OR Apache-2.0
 versions:
 - version: 1.0.0
+  tag: ochreml-v1.0.0-20261215231106
   files:
   - python: 3.11:manylinux
+    filename: ochreml-1.0.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 48d82b38293d946b0961c3e9cb41388881df1fda9dc06439299691518dddbce5
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: ochreml-1.0.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b8afc5531cbb216fb393d300ee00473f96cf085393ec3b9704526b1ea43a2450
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: ochreml-1.0.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4bbac7de0f2aa2cd8e9c381efd513bd72e1470f47b0bf1d42da10ccbfc45766f
+    requires-python: '>=3.9'
