@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/yetinam/pyocto/blob/v0.2.2/.github/workflows/publish.yml
+name: Build pyocto wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyocto.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyocto.yml'
+      - 'docs/packages/pyocto.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyocto.yml'
+      - 'docs/packages/pyocto.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyocto
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pyocto ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # BSD-3-Clause: the vendored pybind11 headers are compiled into the extension, and
+    # no published wheel carries its notice. At the project root it is picked up by
+    # scikit-build-core's default licence glob.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "pyocto"
+      version: "${{ matrix.version }}"
+      repository: "yetinam/pyocto"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 90
+      checkout-submodules: "recursive"
+      pre-build: "cp extern/pybind11/LICENSE LICENSE-pybind11"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-test-extras: "test"
+      # The reusable workflow stages test sources below the checkout directory name,
+      # so the suite lands in test_cwd/pyocto/tests; the tests open
+      # data files relative to the directory that holds tests/, so run from there.
+      cibw-test-sources: "tests"
+      cibw-test-command: >
+        python -c "import importlib.metadata as m, pyocto._core; f = {p.name for p in m.files('pyocto') if '.dist-info/licenses/' in str(p)}; assert f == {'LICENSE', 'LICENSE-pybind11'}, f"
+        && cd pyocto && pytest tests
+      # pyproj, pyarrow and pyrocko have no riscv64 wheel on public PyPI.
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1"
+
+  publish:
+    name: Publish pyocto ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pyocto-${{ matrix.version }}-*-manylinux_riscv64
