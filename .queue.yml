@@ -377,9 +377,9 @@ packages:
   version: 2.0.0rc2
   home: https://mariadb-corporation.github.io/mariadb-connector-python/
   repo: https://www.github.com/mariadb-corporation/mariadb-connector-python
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~212,979 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked 2026-12-15 (triage). Live PyPI JSON: mariadb-binary has only two releases, 2.0.0rc1 and 2.0.0rc2, both pre-releases (latest info.version 2.0.0rc2, requires_python >=3.10); no stable release and no sdist exist. Files per release: cp310-cp314 manylinux2014/musllinux_1_2 x86_64+aarch64, macOS arm64 and win_amd64 wheels, no riscv64, so a genuine gap exists (same gap as the mariadb 1.1.x/2.0 triage recorded in the mariadb entry: upstream release.yml build-wheels-linux builds Connector/C 3.4.11 from source via cibuildwheel). Not ported because ci_scripts/check_versions.py skips pre-releases, so no pending version can be generated, and RISE does not publish release candidates. No PR, branch, workflow or docs entry for mariadb or mariadb-binary on origin/main; pypi.riseproject.dev/simple/mariadb-binary/ returns 404. Reconsider when mariadb-binary 2.0.0 (stable) appears on PyPI: then port by mirroring the 2.0 branch release.yml build-wheels-linux job with arch riscv64 on manylinux_2_39 (cp311+ per the central matrix; Connector/C from source as upstream does, or AppStream mariadb-connector-c-devel 3.4.4), keeping Connector/C LGPL license material.'
 - pkg: nvidia-npp-cu12
   version: 12.4.1.87
   home: https://developer.nvidia.com/cuda-zone
