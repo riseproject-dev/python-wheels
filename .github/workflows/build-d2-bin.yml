@@ -1,0 +1,212 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the release build of
+# https://github.com/terrastruct/d2/blob/v0.9.0/ci/release/_build.sh and on
+# packages/d2-bin/build_wheels.py of https://github.com/h0rv/d2-python.
+name: Build d2-bin wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/d2-bin.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-d2-bin.yml'
+      - 'docs/packages/d2-bin.yaml'
+      - 'patches/d2-bin/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-d2-bin.yml'
+      - 'docs/packages/d2-bin.yaml'
+      - 'patches/d2-bin/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: d2-bin
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build d2-bin ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+
+    env:
+      D2_BIN_VERSION: ${{ matrix.version }}
+
+    steps:
+      # The d2-bin wheel version carries a .postN suffix; the D2 tag does not.
+      - name: Resolve the D2 version
+        run: echo "D2_VERSION=${D2_BIN_VERSION%%.post*}" >> "$GITHUB_ENV"
+
+      - name: Checkout D2 v${{ env.D2_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: terrastruct/d2
+          ref: v${{ env.D2_VERSION }}
+          path: d2
+          persist-credentials: false
+
+      - name: Checkout d2-python d2-bin-v${{ env.D2_BIN_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: h0rv/d2-python
+          ref: d2-bin-v${{ env.D2_BIN_VERSION }}
+          path: d2-python
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch the wheel build script
+        run: git -C d2-python apply "$GITHUB_WORKSPACE"/python-wheels/patches/d2-bin/${{ env.D2_BIN_VERSION }}/*.patch
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: d2/go.mod
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      # Mirrors the build and archive steps of upstream's ci/release/_build.sh
+      # for linux/riscv64, which its release workflow does not publish.
+      - name: Build the D2 release archive
+        working-directory: d2
+        run: |
+          set -euo pipefail
+          root="release/d2-v${D2_VERSION}"
+          mkdir -p "$root/bin"
+          cp ci/release/template/LICENSE.txt THIRD_PARTY_NOTICES.txt "$root/"
+          GOTOOLCHAIN=local GOWORK=off GOFLAGS= GOEXPERIMENT= CGO_ENABLED=0 \
+            GOOS=linux GOARCH=riscv64 \
+            go build -mod=readonly -pgo=off -buildvcs=true -trimpath \
+              -ldflags "-s -w -X github.com/d2lang/d2/lib/version.Version=v${D2_VERSION}" \
+              -o "$root/bin/d2" .
+          tar -C release -czf "$PWD/d2-linux-riscv64.tar.gz" "d2-v${D2_VERSION}"
+
+      - name: Build wheel
+        env:
+          D2_LINUX_RISCV64_ARCHIVE: ${{ github.workspace }}/d2/d2-linux-riscv64.tar.gz
+        run: uv run d2-python/packages/d2-bin/build_wheels.py linux-riscv64 --out-dir dist
+
+      - name: Check the wheel ships the riscv64 d2 binary and licenses
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import os, sys, zipfile
+          version = os.environ["D2_BIN_VERSION"]
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              names = zf.namelist()
+              assert sys.argv[1].endswith(f"d2_bin-{version}-py3-none-manylinux_2_39_riscv64.whl"), sys.argv[1]
+              script = f"d2_bin-{version}.data/scripts/d2"
+              assert script in names, names
+              licenses = sorted(n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n)
+              assert licenses == ["LICENSE.txt", "THIRD_PARTY_NOTICES.txt"], licenses
+              header = zf.read(script)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header  # e_machine EM_RISCV
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: d2-bin-${{ env.D2_BIN_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test d2-bin ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 15
+    env:
+      D2_BIN_VERSION: ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: d2-bin-${{ env.D2_BIN_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links . d2-bin
+
+      # Mirrors the d2-bin README quickstart: run the installed d2 and the
+      # d2-bin entry point, then render a diagram to SVG.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          [ "$(d2 --version)" = "v${D2_BIN_VERSION%%.post*}" ]
+          [ "$(d2-bin --version)" = "v${D2_BIN_VERSION%%.post*}" ]
+
+          work=$(mktemp -d)
+          cd "$work"
+          cat > diagram.d2 <<'D2'
+          riscv: RISC-V host
+          wheel: d2-bin wheel
+          riscv -> wheel: runs
+          D2
+          d2 diagram.d2 diagram.svg
+          grep -q '<svg' diagram.svg
+          grep -q 'RISC-V host' diagram.svg
+          grep -q 'd2-bin wheel' diagram.svg
+
+  publish:
+    name: Publish d2-bin ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: d2-bin-${{ matrix.version }}-py3-none-manylinux_riscv64

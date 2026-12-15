@@ -1,0 +1,67 @@
+From 57fc962c40b51418965084d5e22e31a5abcd1268 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Tue, 15 Dec 2026 12:00:00 +0000
+Subject: [PATCH] add a linux-riscv64 platform built from the d2 source tag
+
+Upstream-Status: Inappropriate [d2 publishes no linux-riscv64 release archive, so the wheel script consumes an archive RISE builds from the same tag]
+
+build_wheels.py repacks the official release archives of terrastruct/d2,
+downloading each one and checking it against SHA256SUMS. The release has
+no linux-riscv64 asset, so add that platform with the
+manylinux_2_39_riscv64 tag used by this project's riscv64 images, and read
+its archive from the path in D2_LINUX_RISCV64_ARCHIVE instead of
+downloading it. That archive is produced from the same v0.9.0 tag with
+the release recipe in ci/release/_build.sh. The checksum manifest is
+skipped when only that platform is requested, as no checksum exists for it.
+Existing platforms are unchanged.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/packages/d2-bin/build_wheels.py b/packages/d2-bin/build_wheels.py
+index 1d175e5..bac6dc1 100644
+--- a/packages/d2-bin/build_wheels.py
++++ b/packages/d2-bin/build_wheels.py
+@@ -6,6 +6,7 @@ import argparse
+ import base64
+ import hashlib
+ import io
++import os
+ import sys
+ import tarfile
+ import urllib.request
+@@ -21,6 +22,7 @@ RELEASE_URL = f"https://github.com/terrastruct/d2/releases/download/{D2_TAG}"
+ Platform = Literal[
+     "linux-amd64",
+     "linux-arm64",
++    "linux-riscv64",
+     "macos-amd64",
+     "macos-arm64",
+     "windows-amd64",
+@@ -30,6 +32,7 @@ Platform = Literal[
+ WHEEL_TAGS: dict[Platform, str] = {
+     "linux-amd64": "manylinux_2_17_x86_64.manylinux2014_x86_64.musllinux_1_1_x86_64",
+     "linux-arm64": "manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64",
++    "linux-riscv64": "manylinux_2_39_riscv64",
+     "macos-amd64": "macosx_10_12_x86_64",
+     "macos-arm64": "macosx_11_0_arm64",
+     "windows-amd64": "win_amd64",
+@@ -72,6 +75,10 @@ def read_checksums() -> dict[str, str]:
+ 
+ 
+ def fetch_release(platform: Platform, checksums: dict[str, str]) -> tarfile.TarFile:
++    if platform == "linux-riscv64":
++        # The official release has no riscv64 asset; use the archive built from
++        # the same source tag with the release recipe.
++        return tarfile.open(os.environ["D2_LINUX_RISCV64_ARCHIVE"], mode="r:gz")
+     name = f"d2-{D2_TAG}-{platform}.tar.gz"
+     data = download(f"{RELEASE_URL}/{name}")
+     actual = hashlib.sha256(data).hexdigest()
+@@ -178,7 +185,7 @@ def main() -> None:
+     parser.add_argument("--out-dir", type=Path, default=Path("dist"))
+     args = parser.parse_args(namespace=Arguments())
+ 
+-    checksums = read_checksums()
++    checksums = {} if args.platforms == ["linux-riscv64"] else read_checksums()
+     for platform in args.platforms or list(WHEEL_TAGS):
+         sys.stdout.write(f"{build_wheel(platform, checksums, args.out_dir)}\n")
+ 
