@@ -191,11 +191,14 @@ jobs:
         env:
           CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          CIBW_BEFORE_ALL_LINUX: >-
+            mkdir -p /plutobook &&
+            mv /project/plutobook-linux-riscv64 /plutobook/
           CIBW_CONFIG_SETTINGS: |
-            setup-args="-Dplutobook-libdir=/project/plutobook-linux-riscv64/lib"
-            setup-args="-Dplutobook-incdir=/project/plutobook-linux-riscv64/include/plutobook"
+            setup-args="-Dplutobook-libdir=/plutobook/plutobook-linux-riscv64/lib"
+            setup-args="-Dplutobook-incdir=/plutobook/plutobook-linux-riscv64/include/plutobook"
           CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
-            LD_LIBRARY_PATH=/project/plutobook-linux-riscv64/lib
+            LD_LIBRARY_PATH=/plutobook/plutobook-linux-riscv64/lib
             auditwheel repair -w {dest_dir} {wheel}
           CIBW_TEST_REQUIRES: pytest
           CIBW_TEST_SOURCES: tests
