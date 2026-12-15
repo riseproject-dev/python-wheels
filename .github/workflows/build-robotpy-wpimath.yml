@@ -65,7 +65,9 @@ jobs:
       repository: "robotpy/mostrobotpy"
       ref: "${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 90
+      # 360: the 709-unit meson build compiled 608 units in 83 min on a 4-core runner and the 90 min
+      # limit cancelled all four jobs (run 49558984017) before the install and test steps.
+      timeout-minutes: 360
       pre-build: "cp LICENSE.md subprojects/robotpy-wpimath/LICENSE.md"
       cibw-package-dir: "subprojects/robotpy-wpimath"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
