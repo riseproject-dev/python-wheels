@@ -79,6 +79,7 @@ jobs:
           v="${{ matrix.python }}"
           v="${v#cp}"
           echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
           echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
 
       - name: Record git sha
@@ -99,7 +100,7 @@ jobs:
           ls -l dist
           wheel="$(ls dist/*.whl)"
           case "$wheel" in
-            *-${{ matrix.python }}-${{ matrix.python }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
             *) echo "unexpected wheel name: $wheel"; exit 1 ;;
           esac
           unzip -l "$wheel" | grep -E 'ry/ryo3.*\.so$'
