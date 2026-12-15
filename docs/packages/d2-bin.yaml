@@ -4,9 +4,30 @@ license: MPL-2.0
 versions:
 - version: 0.9.0.post1
   patched: true
+  tag: d2-bin-v0.9.0.post1-20261215161402
   files:
   - python: 3.11:manylinux
+    filename: d2_bin-0.9.0.post1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 7aa7eb5101e158d321b5ebb65b5133da23f9977a4f6ecbf20839dfa9250eb0e2
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: d2_bin-0.9.0.post1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 7aa7eb5101e158d321b5ebb65b5133da23f9977a4f6ecbf20839dfa9250eb0e2
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: d2_bin-0.9.0.post1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 7aa7eb5101e158d321b5ebb65b5133da23f9977a4f6ecbf20839dfa9250eb0e2
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: d2_bin-0.9.0.post1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 7aa7eb5101e158d321b5ebb65b5133da23f9977a4f6ecbf20839dfa9250eb0e2
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: d2_bin-0.9.0.post1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 7aa7eb5101e158d321b5ebb65b5133da23f9977a4f6ecbf20839dfa9250eb0e2
+    platform: manylinux
+    requires-python: '>=3.8'
