@@ -46,11 +46,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build pipecat-resampler ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    name: Build pipecat-resampler ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -58,14 +58,12 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "pipecat-ai/pipecat-resampler"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "cp311-abi3-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       # pyo3's abi3-py311 feature (crates/python/Cargo.toml) makes one wheel
-      # serve every interpreter. Built on cp311 -- the oldest it claims -- and
-      # re-tested on the newer ones via find_compatible_wheel. musllinux is
-      # dropped: numpy has no cp311 musllinux_riscv64 wheel for the tests.
-      cibw-build: >-
-        cp311-manylinux_riscv64 cp312-manylinux_riscv64
-        cp313-manylinux_riscv64 cp314-manylinux_riscv64
+      # serve every interpreter. The setup matrix yields one cp311-abi3 row,
+      # built and tested on cp311. musllinux is dropped: numpy has no cp311
+      # musllinux_riscv64 wheel for the tests.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       post-build: |-
         python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
         import os, sys
