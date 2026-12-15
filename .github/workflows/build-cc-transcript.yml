@@ -115,8 +115,9 @@ jobs:
       - name: Smoke test wheel
         run: |
           set -euxo pipefail
-          python -c "import cc_transcript, cc_transcript._native as n; assert n.__file__.endswith('.abi3.so'), n.__file__; assert cc_transcript.parse(b'').path is None"
-          python -c "from cc_transcript.nlp import analyze; assert [t.form for t in analyze('can not believe this is broken')]"
+          # Isolated mode keeps the upstream checkout's cc_transcript/ source tree off sys.path.
+          python -I -c "import cc_transcript, cc_transcript._native as n; assert n.__file__.endswith('.abi3.so'), n.__file__; assert cc_transcript.parse(b'').path is None"
+          python -I -c "from cc_transcript.nlp import analyze; assert [t.form for t in analyze('can not believe this is broken')]"
           cc-transcript-owner --build smoke < /dev/null
           cc-transcript --help > /dev/null
 
