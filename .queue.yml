@@ -484,7 +484,7 @@ packages:
   repo: https://github.com/vpodpecan/lemmagen3
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5223
-  notes: 'Draft PR #5223 opened 2026-12-15 (package/lemmagen3, cibuildwheel build-from-checkout via _build-cibuildwheel.yml, matrix cp311-cp314t x manylinux/musllinux = 10 jobs). Local QEMU validation (porting-agent image sha256:026fb517385d, one cp312 wheel): built lemmagen3-3.5.2-cp312-cp312-linux_riscv64.whl with _lemmagen .so and LICENSE, install + en/sl lemmatize assertions passed. Stage: first PR run in progress. Next: watch build/test/publish dry-run jobs, repair failures, mark ready when all green. Triage evidence: live PyPI 3.5.2 ships compiled pybind11 wheels, no Linux aarch64/riscv64; RISE registry 404.'
+  notes: 'Draft PR #5223 (package/lemmagen3, cibuildwheel via _build-cibuildwheel.yml, 10 jobs cp311-cp314t x manylinux/musllinux). Local QEMU validation earlier: one cp312 wheel built and en/sl lemmatize assertions passed. First PR run 49592691515: all 10 build/test jobs green, publish dry run failed in Validate complete wheel set because artifact-pattern only matched manylinux_riscv64 ("no wheel was built for ...:musllinux"). Repair 2026-12-15: artifact-pattern changed to lemmagen3-${{ matrix.version }}-*riscv64 (the common pattern), rebased on origin/main, scope check clean, pushed 87e4df5d; new runs 49599744712 (build) and 49599744330 (verification) in progress. Next: watch the publish dry run; mark PR ready when all green.'
 - pkg: unref
   version: 0.7.3
   home: https://unref.readthedocs.io/
