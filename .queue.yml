@@ -335,9 +335,9 @@ packages:
   version: 1.24.4
   home: https://onnxruntime.ai
   repo: https://github.com/microsoft/onnxruntime
-  status: queued
+  status: not-applicable
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~231,022 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 1.24.4 (Requires-Python >=3.11, MIT). Every release file is a Windows wheel (cp311-cp314 win_amd64 only; no Linux wheel for any architecture, no sdist). The DirectML execution provider is built on DirectX 12 and exists only on Windows, so there is no Linux build target and no riscv64 wheel gap to close; the dashboard download count comes from Windows users. Linux riscv64 users already install onnxruntime from pypi.riseproject.dev (cp312-cp314 manylinux_2_39_riscv64 wheels published). No PR, branch, workflow or docs entry exists for this package; RISE registry /simple/onnxruntime-directml/ returns 404. Reconsider only if upstream ships a non-Windows onnxruntime-directml build.'
 - pkg: seisbench
   version: 0.13.0
   home: https://seisbench.readthedocs.io/en/latest/
