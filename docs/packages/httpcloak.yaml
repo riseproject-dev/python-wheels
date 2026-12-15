@@ -3,9 +3,30 @@ source-code: https://github.com/sardanioss/httpcloak
 license: MIT
 versions:
 - version: 1.7.4
+  tag: httpcloak-v1.7.4-20261215161332
   files:
   - python: 3.11:manylinux
+    filename: httpcloak-1.7.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 905150b3ba5ed5dd5af7bbdba84c1ab6575010a11eff41e8beb4efd0e2f238db
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: httpcloak-1.7.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 905150b3ba5ed5dd5af7bbdba84c1ab6575010a11eff41e8beb4efd0e2f238db
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: httpcloak-1.7.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 905150b3ba5ed5dd5af7bbdba84c1ab6575010a11eff41e8beb4efd0e2f238db
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: httpcloak-1.7.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 905150b3ba5ed5dd5af7bbdba84c1ab6575010a11eff41e8beb4efd0e2f238db
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: httpcloak-1.7.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 905150b3ba5ed5dd5af7bbdba84c1ab6575010a11eff41e8beb4efd0e2f238db
+    platform: manylinux
+    requires-python: '>=3.8'
