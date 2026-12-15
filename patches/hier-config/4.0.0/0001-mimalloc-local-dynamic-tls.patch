@@ -1,0 +1,15 @@
+Upstream-Status: To upstream [not yet submitted]
+
+The cdylib sets mimalloc as the global allocator. With the default initial-exec TLS model the extension cannot be dlopen()ed on musl, so import fails with "initial-exec TLS resolves to dynamic definition". Enable mimalloc's local_dynamic_tls feature, which uses a TLS model that is safe for a dlopen'd module.
+
+--- a/crates/hier_config_py/Cargo.toml
++++ b/crates/hier_config_py/Cargo.toml
+@@ -20,7 +20,7 @@
+ 
+ [dependencies]
+ hier_config_core.workspace = true
+-mimalloc = "0.1.52"
++mimalloc = { version = "0.1.52", features = ["local_dynamic_tls"] }
+ pyo3.workspace = true
+ pyo3-stub-gen = { version = "=0.23.0", default-features = false, features = ["infer_signature"] }
+ serde.workspace = true

@@ -1,0 +1,10 @@
+package-name: hier-config
+source-code: https://github.com/netdevops/hier_config
+license: MIT
+versions:
+- version: 4.0.0
+  patched: true
+  comment: The musllinux wheel is built with mimalloc's local-dynamic TLS model so the extension can be loaded on musl.
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+#   https://github.com/netdevops/hier_config/blob/v4.0.0/.github/workflows/deploy-pypi.yml
+#   https://github.com/netdevops/hier_config/blob/v4.0.0/.github/workflows/build-and-test.yml
+name: Build hier-config wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/hier-config.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hier-config.yml'
+      - 'docs/packages/hier-config.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hier-config.yml'
+      - 'docs/packages/hier-config.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: hier-config
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    name: Build hier-config ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: hier-config
+      version: ${{ matrix.version }}
+      repository: netdevops/hier_config
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # mimalloc's default initial-exec TLS cannot be dlopen'd on musl; the patch enables its local-dynamic TLS.
+      patches: ${{ matrix.platform == 'musllinux' }}
+      # The crate declares rust-version 1.98.1, newer than the manylinux image's toolchain; the 1.98.1 channel manifest has no riscv64 musl host rustc, so musllinux uses stable.
+      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain ${{ matrix.platform == 'musllinux' && 'stable' || '1.98.1' }}"
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-test-requires: "pytest pyyaml typer"
+      # Sources are staged under the checkout directory; the suite reads fixtures relative to its cwd, so run it from there.
+      # test_load_platform_rules_fallback_to_disk reads crates/ from the source tree next to the package, which an installed wheel does not ship.
+      cibw-test-sources: "tests pyproject.toml scripts testdata"
+      cibw-test-command: "python -c \"import hier_config._hier_config_rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__\" && cd hier-config && python -m pytest tests --deselect tests/native/test_platform_driver_dry.py::test_load_platform_rules_fallback_to_disk"
+
+  publish:
+    name: Publish hier-config ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: hier-config-${{ matrix.version }}-*_riscv64
