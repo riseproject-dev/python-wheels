@@ -472,12 +472,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~179,832 downloads/month). Not triaged yet (stage: not started).'
 - pkg: probe-research-cli
-  version: 0.853.0
+  version: 0.892.0
   home: https://pypi.org/project/probe-research-cli/
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~179,392 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (legal and source availability), triaged 2026-12-15 against live PyPI 0.892.0 (queue previously said 0.853.0). Genuine gap: the release ships only four cp310-abi3 wheels (macosx x86_64 and arm64, manylinux_2_28 x86_64 and aarch64, 61-82 MB each) and no sdist and no universal wheel, so riscv64 users cannot install it. But the metadata declares license_expression LicenseRef-Proprietary, the summary says "Probe''s CLI, daemon and service, compiled. Installed by probe-research", project_urls and home_page are empty and the entry has no source repository: the compiled payload is closed-source and cannot be built from upstream source or redistributed under a riscv64 build. The open-source companion probe-research 0.892.0 (Apache-2.0, py3-none-any, repo github.com/prbe-ai/probe) pins probe-research-cli==0.892.0 as a hard dependency, so it is also not installable on riscv64 without it. The upstream floor of cp310-abi3 would have to be clamped to cp311-abi3 anyway. No PR, branch or workflow on origin/main; RISE registry /simple/probe-research-cli/ returns 404. Reconsider only if upstream publishes the CLI source under an open-source license or an sdist, or ships riscv64 wheels itself.'
 - pkg: lemmagen3
   version: 3.5.2
   home: https://github.com/vpodpecan/lemmagen3/
