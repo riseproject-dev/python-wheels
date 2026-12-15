@@ -3,5 +3,9 @@ source-code: https://github.com/pipecat-ai/pipecat-resampler
 license: BSD-2-Clause
 versions:
 - version: 0.4.0
+  tag: pipecat-resampler-v0.4.0-20261215155833
   files:
   - python: 3.11-abi3:manylinux
+    filename: pipecat_resampler-0.4.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 10b2bfb7237cc2907a59e164fb3d2c4d7adf6f6ba7a4228c90b931aa369637f9
+    requires-python: '>=3.11'
