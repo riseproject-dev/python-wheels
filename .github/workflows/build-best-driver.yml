@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/real-coder-xD/best-driver/blob/v0.4.1/.github/workflows/CI.yml
+name: Build best-driver wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/best-driver.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-best-driver.yml'
+      - 'docs/packages/best-driver.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-best-driver.yml'
+      - 'docs/packages/best-driver.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: best-driver
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build best-driver ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      BEST_DRIVER_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout best-driver ${{ env.BEST_DRIVER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: real-coder-xD/best-driver
+          ref: v${{ env.BEST_DRIVER_VERSION }}
+          path: best-driver
+          persist-credentials: false
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          target: riscv64gc-unknown-linux-gnu
+          working-directory: best-driver
+          args: --release --out dist -i python${{ matrix.python-version }}
+          manylinux: '2_39'
+
+      - name: Check wheel tag
+        working-directory: best-driver
+        run: |
+          python3 - dist/*.whl <<'EOF2'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          tag = "${{ matrix.wheel-tag }}"
+          expected = f"-{tag.removesuffix('t')}-{tag}-manylinux_"
+          assert expected in wheels[0], (expected, wheels[0])
+          EOF2
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      # The E2E tests drive a real Chromium, which riscv64 does not provide, so only the browser-independent tests run.
+      - name: Test wheel
+        working-directory: best-driver
+        run: |
+          venv="$RUNNER_TEMP/venv"
+          uv venv -p "${{ matrix.python-version }}" "$venv"
+          VIRTUAL_ENV="$venv" uv pip install dist/*.whl pytest
+          "$venv/bin/python" - <<'EOF2'
+          import best_driver
+          from best_driver import best_driver as native
+          assert native.__file__.endswith(".so"), native.__file__
+          for name in ("Browser", "BrowserContext", "Element", "Tab", "connect", "start"):
+              assert hasattr(best_driver, name), name
+          EOF2
+          "$venv/bin/python" -m pytest -v tests/test_regressions.py -k "proxy_creds or extract_profile_dir"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: best-driver-${{ env.BEST_DRIVER_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: best-driver/dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish best-driver ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: best-driver-${{ matrix.version }}-*-manylinux_riscv64
