@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Tue, 15 Dec 2026 20:00:00 +0100
+Subject: [PATCH] pyproject: require numpy at build time for stub generation
+
+Upstream-Status: Inappropriate [upstream builds with numpy preinstalled; its isolated-build requirement is commented out for raspbian CI]
+
+The semiwrap make_pyi step imports numpy to resolve the numpy.float64,
+numpy.typing.NDArray and numpy.typing.ArrayLike annotations of the Eigen
+bindings. Upstream's CI builds in an environment that already has numpy and
+comments it out of build-system.requires ("broken in raspbian CI"), so an
+isolated build, as cibuildwheel runs it, fails at the end of the compile with
+"Can't find/import 'numpy.float64'". Re-enable the requirement.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ subprojects/robotpy-wpimath/pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/subprojects/robotpy-wpimath/pyproject.toml b/subprojects/robotpy-wpimath/pyproject.toml
+index 7f2d39d..78faa2a 100644
+--- a/subprojects/robotpy-wpimath/pyproject.toml
++++ b/subprojects/robotpy-wpimath/pyproject.toml
+@@ -7,7 +7,7 @@ requires = [
+     "hatchling",
+     "robotpy-native-wpimath==2026.2.2",
+     "robotpy-wpiutil==2026.2.2",
+-    # "numpy", # broken in raspbian CI
++    "numpy",
+ ]
+ 
+ [project]
+-- 
+2.43.0

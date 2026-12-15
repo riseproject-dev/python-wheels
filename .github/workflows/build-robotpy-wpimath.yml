@@ -68,12 +68,15 @@ jobs:
       # 360: the 709-unit meson build compiled 608 units in 83 min on a 4-core runner and the 90 min
       # limit cancelled all four jobs (run 49558984017) before the install and test steps.
       timeout-minutes: 360
+      patches: true
       pre-build: "cp LICENSE.md subprojects/robotpy-wpimath/LICENSE.md"
       cibw-package-dir: "subprojects/robotpy-wpimath"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # libwpimath.so and libwpiutil.so come from the robotpy-native-* dependencies, as upstream's wheel expects.
       cibw-repair-wheel-command: "auditwheel repair -w {dest_dir} {wheel} --exclude libwpimath.so --exclude libwpiutil.so"
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
       cibw-test-requires: "pytest numpy hatch-meson hatchling ninja semiwrap~=0.3.0"
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
       cibw-test-command: >
         pip install --no-build-isolation {package}/tests/cpp &&
         pytest {package}/tests
