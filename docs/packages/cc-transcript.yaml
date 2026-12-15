@@ -3,5 +3,9 @@ source-code: https://github.com/yasyf/cc-transcript
 license: PolyForm-Noncommercial-1.0.0
 versions:
 - version: 14.48.0
+  tag: cc-transcript-v14.48.0-20261215230827
   files:
   - python: 3.13-abi3:manylinux
+    filename: cc_transcript-14.48.0-cp313-abi3-manylinux_2_39_riscv64.whl
+    sha256: 7ef089e79e307a0e3cd15d42e189a08619ecddd3e2f85979133dd40cd34771e7
+    requires-python: '>=3.13'
