@@ -572,10 +572,10 @@ packages:
 - pkg: wuji-sdk
   version: 2026.12.7
   home: https://pypi.org/project/wuji-sdk/
-  repo: null
-  status: queued
+  repo: https://github.com/wuji-technology/wuji-sdk
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~154,764 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (no buildable source), triaged 2026-12-15 against live PyPI 2026.12.7 (MIT, Requires-Python >=3.8). PyPI ships wheels only, no sdist: cp38-cp314 manylinux_2_17 x86_64/aarch64, macOS arm64, win_amd64. Each wheel holds a prebuilt 28 MB compiled extension (wuji_sdk.cpython-3NN-*.so, apparently Rust, auditwheel-bundled libudev/libdw/libcap) plus a .pyi stub; it is not a universal wheel, so riscv64 is a genuine gap (pypi.riseproject.dev /simple/wuji-sdk/ is 404). Metadata lists no repo; the only public upstream repo, github.com/wuji-technology/wuji-sdk (MIT LICENSE), contains only README, docker/, examples/ (C and Python); no pyproject, Cargo.toml or native sources, so the extension cannot be built from upstream source. No PR, branch or build-wuji-sdk.yml exists. Unblock when: upstream publishes an sdist or the SDK source (or riscv64 wheels itself); then re-triage and port from source.'
 - pkg: pyshtools
   version: 4.14.1
   home: https://shtools.github.io/SHTOOLS/
