@@ -447,9 +447,9 @@ packages:
   version: 14.51.36231
   home: https://pypi.org/project/msvc-runtime/
   repo: null
-  status: queued
+  status: not-applicable
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~184,754 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Not-applicable, triaged 2026-12-15 against live PyPI 14.51.36231. All 18 release files are Windows-only wheels (win32, win_amd64, win_arm64; cp312 to cp315 incl. free-threaded) with no sdist and no Linux or macOS file. The package installs the proprietary Microsoft Visual C++ runtime DLLs into sys.prefix (classifiers: Operating System :: Microsoft :: Windows, License :: Other/Proprietary License), which have no meaning on Linux and cannot be built from source. No riscv64 Linux wheel can exist or be useful. No PR, branch or workflow on origin/main; RISE registry /simple/msvc-runtime/ returns 404. Reconsider only if upstream starts publishing Linux wheels.'
 - pkg: comfy-agent-go
   version: 0.2.3
   home: https://www.comfy.org
