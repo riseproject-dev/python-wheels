@@ -69,8 +69,11 @@ jobs:
         MATURIN_PEP517_ARGS="--locked"
       cibw-test-requires: "pytest>=9.2 inline-snapshot>=0.37"
       cibw-test-sources: "crates/astral-yaml-python/tests crates/astral-yaml-serde/tests/support/policy.yaml pyproject.toml"
+      # cibuildwheel copies the test sources under the checkout directory name; the
+      # tests locate their policy fixture from pytest's rootdir, which is that directory.
       cibw-test-command: >
         python -c "import astral_yaml.astral_yaml as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd astral-yaml &&
         python -m pytest -v
 
   publish:
