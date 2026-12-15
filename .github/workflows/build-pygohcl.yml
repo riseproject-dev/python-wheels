@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Upstream builds Linux wheels with cibuildwheel + setuptools-golang (which runs
+# `go build -buildmode=c-shared` on pygohcl.go, wrapping HashiCorp's HCL2 parser):
+# https://github.com/Scalr/pygohcl/blob/v1.2.10/.github/workflows/default.yml
+name: Build pygohcl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pygohcl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pygohcl.yml'
+      - 'docs/packages/pygohcl.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pygohcl.yml'
+      - 'docs/packages/pygohcl.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pygohcl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pygohcl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pygohcl
+      version: ${{ matrix.version }}
+      repository: Scalr/pygohcl
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # setuptools_scm derives the version from the tag.
+      checkout-fetch-depth: 0
+      checkout-fetch-tags: true
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # go.mod requires Go 1.26.4; upstream's pre-build-command.sh downloads a
+      # linux-amd64/arm64 toolchain only, so fetch the riscv64 one instead.
+      cibw-before-all-linux: >-
+        curl -sSfL -o /tmp/go.tar.gz https://go.dev/dl/go1.26.4.linux-riscv64.tar.gz &&
+        echo "2b9ba137baaa3031fd74330cb36ab54c5abe380867ca9fbab7c552f3db740555  /tmp/go.tar.gz" | sha256sum -c &&
+        tar -zxf /tmp/go.tar.gz -C /usr/local/ &&
+        rm /tmp/go.tar.gz
+      cibw-environment-linux: >-
+        PATH="/usr/local/go/bin:$PATH"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=1
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=1
+      cibw-test-requires: pytest
+      cibw-test-sources: tests
+      # test-sources are staged under the checkout directory name in the empty test cwd.
+      cibw-test-command: python -m pytest -q pygohcl/tests
+      timeout-minutes: 120
+
+  publish:
+    name: Publish pygohcl ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pygohcl-${{ matrix.version }}-*-manylinux_riscv64
