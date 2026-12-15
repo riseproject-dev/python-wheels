@@ -258,9 +258,9 @@ packages:
   version: 0.2.0
   home: https://postgast.readthedocs.io
   repo: https://github.com/eddieland/postgast
-  status: queued
-  pr: null
-  notes: 'Claimed and triaged 2026-12-15 against live PyPI 0.2.0 (stage: triage passed, implementing; no PR yet). Genuine gap: 0.2.0 ships cp310-cp314 platform wheels for macOS arm64, manylinux x86_64/aarch64, musllinux x86_64/aarch64 and win_amd64 plus an sdist; each platform wheel bundles a compiled libpg_query shared library (postgast/libpg_query.so, loaded via ctypes) built by the hatch build hook (make build_shared), so there is no riscv64 wheel and a universal wheel cannot substitute. No wheel on pypi.riseproject.dev (/simple/postgast/ 404). origin/main has no build-postgast.yml, branch or PR. Dependencies: protobuf>=5.29 (pure Python wheel available); test deps pytest, hypothesis, ruamel.yaml are pure Python (psycopg is not imported by tests). License BSD-2-Clause with vendored libpg_query BSD-3-Clause (THIRD-PARTY-LICENSES in sdist). Upstream recipe: eddieland/postgast v0.2.0 publish.yml, cibuildwheel with a git submodule (vendor/libpg_query) and uv-dynamic-versioning from the git tag. Next: add build-postgast.yml, docs/packages/postgast.yaml, validate under QEMU, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5192
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5192 opened 2026-12-15 (stage: CI running, first pull_request run). Adds build-postgast.yml (reusable _build-cibuildwheel.yml, eddieland/postgast v0.2.0 with the libpg_query submodule, fetch-depth 0 and tags for uv-dynamic-versioning; cp311-cp314 manylinux and musllinux from the central matrix) and docs/packages/postgast.yaml. Local validation under QEMU in the pinned porting-agent riscv64 image (digest sha256:026fb517385d2ac9d672f39e05e10f969b9e1e2eb6d325ccb0b473f8d87e59bc): built postgast-0.2.0-cp312 wheel (libpg_query.so is ELF RISC-V; LICENSE and THIRD-PARTY-LICENSES in dist-info) and ran upstream pytest suite from the installed wheel: 1053 passed, 2 skipped. Deps resolved from RISE registry plus PyPI. Next: watch the PR run, repair any failures, then mark ready when every target and the publish dry run are green.'
 - pkg: local-wallet-standard
   version: 0.2.27
   home: https://pypi.org/project/local-wallet-standard/
