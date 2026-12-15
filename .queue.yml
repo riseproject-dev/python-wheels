@@ -496,9 +496,9 @@ packages:
   version: 4.0.0
   home: https://github.com/netdevops/hier_config
   repo: https://github.com/netdevops/hier_config
-  status: queued
-  pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~173,943 downloads/month). Not triaged yet (stage: not started).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5224
+  notes: 'Triaged 2026-12-15 against live PyPI 4.0.0 (Requires-Python >=3.11): genuine gap, wheels are cp311-abi3 compiled PyO3/maturin extension for macOS, manylinux/musllinux x86_64 and aarch64, Windows; no riscv64 on PyPI or pypi.riseproject.dev. Runtime dep pydantic>=2.9 (pydantic-core has riscv64 wheels on the RISE registry); optional pyyaml also on RISE. No prior PR or workflow. Draft PR 5224 opened with build-hier-config.yml (cibuildwheel, manylinux + musllinux cp311-abi3, Rust 1.98.1 via rustup, upstream pytest tests) and docs/packages/hier-config.yaml. Local validation: YAML parse and pending_versions matrix only; the QEMU repro of rustup/cargo failed on TLS to sh.rustup.rs inside the container (no proxy CA), so no local compile. Stage: waiting for first CI run. Next: watch build, test and publish dry-run jobs; musllinux riscv64 host rustc may fail (gotchas 636/639), in which case repair.'
 - pkg: serialx
   version: 1.15.1
   home: https://puddly.github.io/serialx/
