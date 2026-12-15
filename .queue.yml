@@ -244,9 +244,9 @@ packages:
   version: 1.0.0
   home: https://pypi.org/project/vulture-rs/
   repo: null
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~293,819 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI JSON (latest 1.0.0, uploaded 2026-07-15, MIT, Requires-Python >=3.9). Genuine wheel gap: only py3-none manylinux_2_17 x86_64, manylinux_2_17 aarch64 and macosx_11_0_arm64 wheels (a maturin bin-bindings package shipping a Rust `vulture` binary in .data/scripts), no riscv64 on PyPI, and /simple/vulture-rs/ on pypi.riseproject.dev returns 404. Not portable now because no source can be identified: PyPI publishes NO sdist (README says wheels only), project_urls and home_page are empty, wheel METADATA and the README link only the Python vulture and ruff projects, and GitHub repository and code searches find no vulture-rs Rust project (only an unrelated roguelike). The port rule requires building from an upstream checkout, never from the PyPI wheel contents, and the licence/source (GPL-sources, REUSE) review needs a repo. The Rust code also pins ruff_* crates by git tag. No PR, branch, workflow or patches exist on origin/main. Reconsider when the maintainers publish a source repository URL or an sdist for vulture-rs; then re-triage and port with maturin for riscv64 (py3-none, target needs ruff git deps to build).'
 - pkg: snowflake-code-unit-registry
   version: 0.9.34
   home: https://pypi.org/project/snowflake-code-unit-registry/
