@@ -482,9 +482,9 @@ packages:
   version: 3.5.2
   home: https://github.com/vpodpecan/lemmagen3/
   repo: https://github.com/vpodpecan/lemmagen3
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-15 against live PyPI 3.5.2 (tag v3.5.2). Genuine gap: 54 wheels + sdist, all compiled pybind11 C++ extension lemmagen3._lemmagen (cp38-cp314 + cp314t; manylinux_2_27/2_28 x86_64, musllinux x86_64, win, macOS), no aarch64 or riscv64 Linux wheel, no riscv64 on pypi.riseproject.dev (404). Deps: pybind11>=2.4 only (pure Python, setup_requires; no riscv64 gap). No PR, branch or workflow on origin/main. Upstream builds with cibuildwheel (v3.4.1) from the checkout with no pyproject; only test is test/test.py smoke script. License: LGPL (C++ lemmagen) + MIT + CC BY-SA 4.0 models (some non-commercial language models, bundled upstream too). Stage: implementing (worktree package/lemmagen3, cibuildwheel build-from-checkout via _build-cibuildwheel.yml). Next: local QEMU validation then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5223
+  notes: 'Draft PR #5223 opened 2026-12-15 (package/lemmagen3, cibuildwheel build-from-checkout via _build-cibuildwheel.yml, matrix cp311-cp314t x manylinux/musllinux = 10 jobs). Local QEMU validation (porting-agent image sha256:026fb517385d, one cp312 wheel): built lemmagen3-3.5.2-cp312-cp312-linux_riscv64.whl with _lemmagen .so and LICENSE, install + en/sl lemmatize assertions passed. Stage: first PR run in progress. Next: watch build/test/publish dry-run jobs, repair failures, mark ready when all green. Triage evidence: live PyPI 3.5.2 ships compiled pybind11 wheels, no Linux aarch64/riscv64; RISE registry 404.'
 - pkg: unref
   version: 0.7.3
   home: https://unref.readthedocs.io/
