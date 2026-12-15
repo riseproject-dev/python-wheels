@@ -72,27 +72,64 @@ versions:
     requires-python: '>=3.8.1'
   - python: 3.14t:musllinux
 - version: 0.23.0
+  tag: uvloop-v0.23.0-20261215110127
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
+    filename: uvloop-0.23.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 623456860f81b6f3f4511e8d39f27c48a6460f5c3b9fb32fd639519a3db79c40
+    requires-python: '>=3.8.1'
   - python: 3.11:musllinux
+    filename: uvloop-0.23.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 05b1f7381297b8a2e9dfc0377339679e8c2d8c2facc00694510567a6778208b9
+    requires-python: '>=3.8.1'
   - python: 3.12:manylinux
+    filename: uvloop-0.23.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9628c21e80dfa12cda7c9b172411e967ba40875ffc13119bcb3797a027dfcf8a
+    requires-python: '>=3.8.1'
   - python: 3.12:musllinux
+    filename: uvloop-0.23.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 6e55fcbcd460595957c61377c173804ca53b749dcaa54ef810106203be123430
+    requires-python: '>=3.8.1'
   - python: 3.13:manylinux
+    filename: uvloop-0.23.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 84b949b6fe02585a17f656d95650f300b6ce6ac2489d32f7cc36a7ff160c643a
+    requires-python: '>=3.8.1'
   - python: 3.13:musllinux
+    filename: uvloop-0.23.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 02ed7877b68cddc28f58907e4f862d4734d27af86fbdc879debb409399bb211b
+    requires-python: '>=3.8.1'
   - python: 3.14:manylinux
+    filename: uvloop-0.23.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 56c43485c200db59d55ee8300ba2353a273b076ef7d486bcc8f0fe7df5fad94f
+    requires-python: '>=3.8.1'
   - python: 3.14:musllinux
+    filename: uvloop-0.23.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: fb8fd795b54c6ea2d8d053ed0f1b52eac1db56484b4107acda71e54879ccc813
+    requires-python: '>=3.8.1'
   - python: 3.14t:manylinux
+    filename: uvloop-0.23.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: dfd01e7fdd9224d3f7501093f5bde09604e4c64357619c0bc1ec106f5fb8a9c6
+    requires-python: '>=3.8.1'
   - python: 3.14t:musllinux
+    filename: uvloop-0.23.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: bc44189a41d66c7d88e28d63ec694266b895d091654b4e794480da492a9ed8e0
+    requires-python: '>=3.8.1'
   - python: 3.15:manylinux
+    filename: uvloop-0.23.0-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a40b9a8ab9e1a799a067d8f71a48fe7ba9a66ec6c2c5a25cc833ac71da784d2a
+    requires-python: '>=3.8.1'
   - python: 3.15:musllinux
+    filename: uvloop-0.23.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 49d815dc614683d78e37c07f9005c0f8a6a3d35ef23a08d3126c7f635c73a4dd
+    requires-python: '>=3.8.1'
   - python: 3.15t:manylinux
+    filename: uvloop-0.23.0-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1e0ea47ee6bfcc1c50914ef868637dfea133813f0691f98b125a8f37331b82d7
+    requires-python: '>=3.8.1'
   - python: 3.15t:musllinux
+    filename: uvloop-0.23.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 2e4e4c6143cb420a2cff5eea2ba938ef6ea7bf1cae26b60b0f92c73b47cff548
+    requires-python: '>=3.8.1'
 - version: 0.24.0
   tag: uvloop-v0.24.0-20261215110058
   files:
