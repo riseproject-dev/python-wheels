@@ -531,9 +531,9 @@ packages:
   version: 1.7.1
   home: https://pypi.org/project/mtkahypar/
   repo: https://github.com/kahypar/mt-kahypar
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-15 against live PyPI 1.7.1 (MIT): genuine gap. Upstream ships compiled cp39-cp315/cp314t/cp315t wheels (pybind11 module + bundled libhwloc, libtbb, libtbbmalloc via auditwheel) for manylinux x86_64/aarch64, macOS, Windows; no riscv64 wheel on PyPI or pypi.riseproject.dev (/simple/mtkahypar/ 404). Build is scikit-build-core + cibuildwheel from the PyPI sdist (CMake FetchContent of oneTBB v2023.1.0, pybind11, CLI11, parlaylib, WHFC; hwloc-devel from the OS); x86 SSE4.2/AVX are optional check_source_runs probes and aarch64 already builds, so no mandatory x86 path. Runtime Python deps: none. No PR, branch or workflow on origin/main. Stage: implementing build-mtkahypar.yml (source pypi-sdist via _build-cibuildwheel.yml) and docs/packages/mtkahypar.yaml; next: validate locally then open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5226
+  notes: 'Triaged 2026-12-15: genuine gap (compiled upstream wheels for x86_64/aarch64/macOS/Windows, none for riscv64; /simple/mtkahypar/ 404 on RISE registry). Draft PR #5226 opened from package/mtkahypar: build-mtkahypar.yml builds the PyPI sdist via _build-cibuildwheel.yml (sdist pyproject supplies hwloc-devel before-build, auditwheel repair and python/tests/test_mtkahypar.py), docs/packages/mtkahypar.yaml with 7 targets cp311..cp315t. Local validation under QEMU riscv64 (manylinux_2_39_riscv64@sha256:4a685fd4f6fa...): dnf install hwloc-devel works and the sdist cmake configure with upstream flags succeeds (oneTBB v2023.1.0, pybind11 v3.0.4, hwloc 2.11.1 found); full compile not run locally (too large for emulation). Next: watch first PR run, fix any build/test failure, mark ready when all targets and publish dry run are green.'
 - pkg: h2o-wave
   version: 1.8.19
   home: https://wave.h2o.ai/
