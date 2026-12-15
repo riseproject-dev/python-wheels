@@ -223,9 +223,9 @@ packages:
   version: 0.4.0
   home: https://nvidia-nemo.github.io/Switchyard/
   repo: https://github.com/NVIDIA-NeMo/Switchyard
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-15 (run port-20261211T104252Z iteration 1). Triage passed: live PyPI 0.4.0 ships cp310-abi3 wheels for manylinux_2_17 x86_64/aarch64, macOS and Windows plus sdist, no riscv64 wheel on PyPI and pypi.riseproject.dev/simple/nemo-switchyard/ returns 404. Rust/maturin (pyo3 0.28 abi3-py310), no Python runtime dependencies, Apache-2.0, upstream tag v0.4.0. Native crates need no unavailable system library (rustls via aws-lc-sys, cmake in image). Needs a patch for abi3-py311 (RISE floor cp311-abi3). Stage: implementing build-nemo-switchyard.yml on branch package/nemo-switchyard, modeled on build-nemo-relay.yml. Next: local validation then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5189
+  notes: 'Draft PR #5189 opened 2026-12-15 on branch package/nemo-switchyard (one commit: build-nemo-switchyard.yml, docs/packages/nemo-switchyard.yaml, patches/nemo-switchyard/0.4.0 raising pyo3 abi3-py310 to abi3-py311 for the cp311-abi3 floor). Single cibuildwheel job builds on cp311 and tests on cp311-cp314 with the six wheel-level upstream test files. Local validation: patch applies to v0.4.0; riscv64 rustup installs the pinned 1.99.1 toolchain; cargo fetch --locked resolves the full lockfile; cargo build of switchyard-py under QEMU was in progress when the PR was opened. Stage: awaiting first CI run on the PR. Next: watch build, test and publish dry-run jobs; fix failures; mark ready when green.'
 - pkg: plutoprint
   version: 0.24.0
   home: https://plutoprint.readthedocs.io
