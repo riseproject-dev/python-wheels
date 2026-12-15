@@ -533,7 +533,7 @@ packages:
   repo: https://github.com/kahypar/mt-kahypar
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~167,957 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 1.7.1 (MIT): genuine gap. Upstream ships compiled cp39-cp315/cp314t/cp315t wheels (pybind11 module + bundled libhwloc, libtbb, libtbbmalloc via auditwheel) for manylinux x86_64/aarch64, macOS, Windows; no riscv64 wheel on PyPI or pypi.riseproject.dev (/simple/mtkahypar/ 404). Build is scikit-build-core + cibuildwheel from the PyPI sdist (CMake FetchContent of oneTBB v2023.1.0, pybind11, CLI11, parlaylib, WHFC; hwloc-devel from the OS); x86 SSE4.2/AVX are optional check_source_runs probes and aarch64 already builds, so no mandatory x86 path. Runtime Python deps: none. No PR, branch or workflow on origin/main. Stage: implementing build-mtkahypar.yml (source pypi-sdist via _build-cibuildwheel.yml) and docs/packages/mtkahypar.yaml; next: validate locally then open draft PR.'
 - pkg: h2o-wave
   version: 1.8.19
   home: https://wave.h2o.ai/
