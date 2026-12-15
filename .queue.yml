@@ -20565,3 +20565,192 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5109
   notes: 'Iteration 1 (2026-12-12): claimed and triaged. Live PyPI latest 3.24 (Apache-2.0, fox-it/dissect.util, tag 3.24). Genuine gap: 3.24 ships setuptools-rust/pyo3 cp310-abi3 and cp314t wheels (lz4, lzo, crc32c native accelerators) for manylinux_2_28 x86_64/aarch64/i686/ppc64le/s390x, manylinux_2_31 armv7l, musllinux x86_64/aarch64, macOS, Windows, pypy, plus a py3-none-any fallback; no riscv64; pypi.riseproject.dev/simple/dissect-util/ -> 404. Runtime deps: none; crates are pure Rust from the committed Cargo.lock. Draft PR #5109 opened (package/dissect-util; files build-dissect-util.yml, docs/packages/dissect-util.yaml). Central matrix: cp311-abi3 manylinux+musllinux (upstream cp310-abi3 clamped via --py-limited-api=cp311), cp314t manylinux+musllinux; rustup in before-all; tests = upstream tox native (pytest --force-native tests) with LFS tests/_data fetched from media.githubusercontent.com (verified byte-identical); post-build checks wheel tag, _native .so and LICENSE. Local validation: x86_64 python -m build with --build-rust --py-limited-api=cp311 gives dissect_util-3.24-cp311-abi3 with _native.abi3.so and licenses; pytest --force-native 167 passed 40 skipped. Emulated riscv64 rehearsal NOT run: shared qemu.lock was queued behind other iterations. Runner load at PR open 34 running/6 pending. Next: watch the first PR run (4 legs plus publish dry run); repair failures (watch musl rustc hangs, gotcha 636/639). Iteration 2 (2026-12-12): PR #5109 head ac41d74 run 48957492411: cp314t manylinux, cp314t musllinux and cp311-abi3 manylinux legs green (build and tests, 10-12 min each); cp311-abi3-musllinux leg wedged inside the musl-hosted rustc after compiling pyo3-macros (no output from 09:38Z) until the 90-min job timeout cancelled it, so publish dry run was skipped (gotcha 636 wedge shape; gotcha 639 if it recurs). Reran failed jobs once under the runner gate (load 18 running/22 pending): run attempt 2 queued. PR title conforms, PR is draft, no reviews or comments; check_commit_messages fails only on the integration PR-body footer (maintainer must delete before merge). Next: if the musl leg passes and dry run is green, mark ready; if it hangs again, treat per gotcha 639 (investigate, then drop musllinux with tracking issue). Iteration 3 (2026-12-12): PR #5109 head ac41d74 run 48957492411 fully green: setup, 4 build legs (cp311-abi3 and cp314t on manylinux and musllinux riscv64; wheel tag, _native .so and LICENSE checks, upstream pytest --force-native) and publish dry run. PR title conforms; no reviews or comments. Only failure is PR verification check_commit_messages, solely ''The PR description attributes work to an AI tool'' (integration footer; maintainer must delete the footer before merging). PR marked ready for review (draft false). Next: maintainer review and merge; then verify main push run, release and pypi.riseproject.dev artifact.'
+- pkg: shiboken6-generator
+  version: 6.12.1
+  home: https://pyside.org
+  repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry pyside6 (its note says the shiboken6-generator distribution is carved out of the shared pyside-setup build); it was not in the queue. Live check 2026-12-15: PyPI latest 6.12.1, 5 wheels (abi3 macOS universal2, manylinux_2_34 x86_64, manylinux_2_39 aarch64, win_amd64, win_arm64), no sdist, no riscv64 wheel; pypi.riseproject.dev/simple/shiboken6-generator/ returns 404. Real gap; source is pyside-setup at the matching tag (see published shiboken6 and pyside6-essentials entries: shiboken6-generator is already built, unpublished, as a build input there). LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only; bundles libclang. Stage: queued, not yet triaged.'
+- pkg: eth-event
+  version: 1.4.10
+  home: https://github.com/iamdefinitelyahuman/eth-event
+  repo: https://github.com/iamdefinitelyahuman/eth-event
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry eth-brownie (its note names eth-event==1.4.10 as a missing dependency); it was not in the queue. Live check 2026-12-15: PyPI latest 1.4.10, 37 wheels (cp310+ per-interpreter, manylinux x86_64/i686, musllinux, macOS) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/eth-event/ returns 404. Real gap (compiled). MIT. Requires-Python >=3.10,<4: build only cp311+. Stage: queued, not yet triaged.'
+- pkg: faster-hexbytes
+  version: 1.3.9
+  home: https://github.com/BobTheBuidler/faster-hexbytes
+  repo: https://github.com/BobTheBuidler/faster-hexbytes
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry eth-brownie (its note names faster-hexbytes as a missing mypyc-compiled dependency); it was not in the queue. Live check 2026-12-15: PyPI latest 1.3.9, 57 wheels (cp310+ per-interpreter, manylinux/musllinux x86_64/i686/aarch64, macOS) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/faster-hexbytes/ returns 404. Real gap (mypyc-compiled). MIT. Requires-Python >=3.10,<4: build only cp311+. Stage: queued, not yet triaged.'
+- pkg: meteorjson
+  version: 3.13.0
+  home: https://github.com/trailofbits/meteorjson
+  repo: https://github.com/trailofbits/meteorjson
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry hoglint (its note names meteorjson[orjson]>=3.13.0 as a compiled dependency without riscv64 wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 3.13.0, 65 wheels (x86_64/aarch64/i686/armv7 and macOS/Windows) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/meteorjson/ returns 404. Real gap (compiled). MPL-2.0 AND (Apache-2.0 OR MIT). Requires-Python >=3.10: build only cp311+. Stage: queued, not yet triaged.'
+- pkg: sqlbabel
+  version: 0.86.1
+  home: https://pypi.org/project/sqlbabel/
+  repo: https://pypi.org/project/sqlbabel/
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 from the coordinator''s missing-dependency list; no queue note names it, so which blocked entry needs it is unverified. It was not in the queue. Live check 2026-12-15: PyPI latest 0.86.1, 6 wheels (cp312-abi3 manylinux_2_28 x86_64/aarch64, macOS x86_64/arm64, others) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/sqlbabel/ returns 404. Real gap (abi3 compiled). Apache-2.0 AND MIT. Requires-Python >=3.12, so the port starts at cp312 (floor is 3.11, not lower). No upstream repo URL in PyPI metadata; locate source from the sdist. Stage: queued, not yet triaged.'
+- pkg: libcrocoddyl
+  version: 3.2.1.1
+  home: https://github.com/cmake-wheel/crocoddyl
+  repo: https://github.com/cmake-wheel/crocoddyl
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry crocoddyl (its note names the libcrocoddyl==3.2.1 C++ core wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 3.2.1.1, 5 py3-none platform wheels (macOS x86_64/arm64, manylinux_2_28 x86_64/aarch64, win) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/libcrocoddyl/ returns 404. Real gap (cmeel/cmake-wheel C++ core, same ecosystem as eigenpy). BSD-3-Clause. Note crocoddyl pins libcrocoddyl==3.2.1 while latest is 3.2.1.1; check the exact pin. Stage: queued, not yet triaged.'
+- pkg: lrcalc
+  version: 2.1
+  home: https://math.rutgers.edu/~asbuch/lrcalc
+  repo: https://github.com/sagemath/lrcalc
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 from the coordinator''s missing-dependency list; no queue note names it, so which blocked entry needs it is unverified. It was not in the queue. Live check 2026-12-15: PyPI latest 2.1, 71 wheels (cp310+ per-interpreter, manylinux x86_64/i686/aarch64, macOS) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/lrcalc/ returns 404. Real gap (compiled Cython bindings). GPL-3.0. Repo URL is an assumption (PyPI lists only the Rutgers homepage); verify from the sdist. Stage: queued, not yet triaged.'
+- pkg: xinterp
+  version: 0.2.1
+  home: https://github.com/xdas-dev/xinterp
+  repo: https://github.com/xdas-dev/xinterp
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry seisbench (its note names xinterp as an xdas dependency without riscv64 wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 0.2.1, 63 wheels (cp311+ for manylinux x86_64/aarch64/armv7l/ppc64le/s390x, macOS, Windows) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/xinterp/ returns 404. Real gap (Rust extension). License not stated in PyPI metadata; verify from the sdist. Requires-Python >=3.11. Stage: queued, not yet triaged.'
+- pkg: passagemath-gap
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-brial
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-eclib
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-flint
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-highs
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-lcalc
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-linbox
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-nauty
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-ntl
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-palp
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-pari
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-polyhedra
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-schemes
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-singular
+  version: 10.8.16
+  home: https://passagemath.org/docs/latest
+  repo: https://github.com/passagemath/passagemath
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-ppl
+  version: 0.8.10.3
+  home: https://github.com/passagemath/passagemath-ppl
+  repo: https://github.com/passagemath/passagemath-ppl
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 0.8.10.3, sdist plus 57 wheels (cp311+, manylinux x86_64/i686/aarch64, macOS); no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-3.0. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: passagemath-primesieve-primecount
+  version: 0.1.1.3
+  home: https://github.com/passagemath/passagemath-primesieve-primecount
+  repo: https://github.com/passagemath/passagemath-primesieve-primecount
+  status: queued
+  pr: null
+  notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 0.1.1.3, sdist plus 57 wheels (cp311+, manylinux x86_64/i686/aarch64, macOS); no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL (see sdist). Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+- pkg: odswriter
+  version: 0.5.0
+  home: https://github.com/mmulqueen/odswriter
+  repo: https://github.com/mmulqueen/odswriter
+  status: no-gap
+  pr: null
+  notes: 'No-gap, added 2026-12-15 from the coordinator''s missing-dependency list (xdas is named in the seisbench note; the others are not named in any queue note). Live check 2026-12-15: PyPI latest 0.5.0 ships odswriter-0.5.0-py3-none-any.whl (pure Python, installs on riscv64 unchanged) plus sdist; pypi.riseproject.dev/simple/odswriter/ returns 404. A riscv64 build would produce the same bytes. License: MIT. Reconsider only if upstream drops the universal wheel or adds compiled code.'
+- pkg: xdas
+  version: 0.2.10
+  home: https://github.com/xdas-dev/xdas
+  repo: https://github.com/xdas-dev/xdas
+  status: no-gap
+  pr: null
+  notes: 'No-gap, added 2026-12-15 from the coordinator''s missing-dependency list (xdas is named in the seisbench note; the others are not named in any queue note). Live check 2026-12-15: PyPI latest 0.2.10 ships xdas-0.2.10-py3-none-any.whl (pure Python, installs on riscv64 unchanged) plus sdist; pypi.riseproject.dev/simple/xdas/ returns 404. A riscv64 build would produce the same bytes. License: license not stated in PyPI metadata. Reconsider only if upstream drops the universal wheel or adds compiled code.'
+- pkg: hachiko
+  version: 0.6.1
+  home: https://github.com/biesnecker/hachiko
+  repo: https://github.com/biesnecker/hachiko
+  status: no-gap
+  pr: null
+  notes: 'No-gap, added 2026-12-15 from the coordinator''s missing-dependency list (xdas is named in the seisbench note; the others are not named in any queue note). Live check 2026-12-15: PyPI latest 0.6.1 ships hachiko-0.6.1-py3-none-any.whl (pure Python, installs on riscv64 unchanged) plus sdist; pypi.riseproject.dev/simple/hachiko/ returns 404. A riscv64 build would produce the same bytes. License: MIT. Reconsider only if upstream drops the universal wheel or adds compiled code.'
