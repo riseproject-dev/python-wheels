@@ -66,7 +66,7 @@ jobs:
       # Upstream's publish.yml builds without tests; run its pytest suite against the installed wheel.
       cibw-test-requires: "pytest hypothesis ruamel.yaml"
       cibw-test-sources: "tests pyproject.toml"
-      cibw-test-command: "pytest tests"
+      cibw-test-command: "pytest {project}/tests"
 
   publish:
     name: Publish postgast ${{ matrix.version }}
