@@ -244,32 +244,29 @@ versions:
     sha256: fedf83a2b967b657f5b90cf164cbc1505b54d095edeabdedd9c3d32c4408da18
     requires-python: '>=3.9'
 - version: 2.41.2
-  tag: pydantic-core-v2.41.2-20260902125649
   comment: Built without PGO
+  tag: pydantic-core-v2.41.2-20261215092118
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: pydantic_core-2.41.2-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ebb073f3567758f477aa55993e2b0ea83a74d9b147c20a64d2a3b50c25462923
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: pydantic_core-2.41.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f5b91bf37a567666b9ad5c91bc27418c054194cc745d06ceb6d5906e1ba51a65
+    sha256: 0c5fd0a8978d25e4432b5ea65776ed5cb70ba5ff6f291cc5997e41e207b0cead
     requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: pydantic_core-2.41.2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: aed5cbe8775cbcde818fbecf65bad78f6a5d36667d57238b14c2e594400456e9
+    sha256: fe076eaaeb0c4908d63e1910e63198925196e5ae14ce167b9088ecf21615017f
     requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: pydantic_core-2.41.2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d0d33398a05bf63174b249d64d6fedb60084c8d1823ee8bee49d9bb1ab49954f
+    sha256: d7cc9017b83f937dedbd4eb4de326aa11e3969aa6ce1332bca12ce88698d6b53
     requires-python: '>=3.9'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: pydantic_core-2.41.2-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e747c4d961815c18d6507eab46a49e430649a56a42d782c98809a14829d4becc
+    sha256: 2d1fed0c9beba356bb740b7bf640cda316d25da1b754414ae075f86a0c403037
     requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: pydantic_core-2.41.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c283689157bc2aef04933d1408b9522a23c6509c9215aad6e6c45f5b2b48c2a1
+    requires-python: '>=3.9'
 - version: 2.41.4
   comment: Built without PGO
   tag: pydantic-core-v2.41.4-20261215035934
