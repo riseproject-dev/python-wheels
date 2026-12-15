@@ -44,34 +44,43 @@ versions:
     requires-python: '>=3.7'
 - version: 2.0.53
   patched: true
-  tag: sqlalchemy-v2.0.53-20260919114806
+  tag: sqlalchemy-v2.0.53-20261215043023
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
+    filename: sqlalchemy-2.0.53-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0ae194fb9fb74c7bee5410662277e32cbcac2f617c725ec8207e173b8b526947
+    requires-python: '>=3.7'
   - python: 3.11:musllinux
+    filename: sqlalchemy-2.0.53-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 5ca1b544c9637248518308b68e8c61ab898eee322436b9a728789eff80a65800
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
     filename: sqlalchemy-2.0.53-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 6da6843fcbc03035165fafa0f24f23535545f962dd134ff48b181058d95b8433
+    sha256: 0a5f327e901f0b3b08a48dbb4b4f7316f06e618923b576889b9a30142206e1a3
     requires-python: '>=3.7'
   - python: 3.12:musllinux
+    filename: sqlalchemy-2.0.53-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 78bb24ef0b70d14edcc65de37b1dc20aa0e3d88ace3e93eba868b0b0304cb716
+    requires-python: '>=3.7'
   - python: 3.13:manylinux
     filename: sqlalchemy-2.0.53-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a6c1f7a22ffee5330180eac94022dfdb6d4acdc6cc723354892fff89db40284e
+    sha256: 8ce4beb73883d1442ae906d45f06938394f6f4a10f4623c07c4b631eafa83794
     requires-python: '>=3.7'
   - python: 3.13:musllinux
+    filename: sqlalchemy-2.0.53-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 4fb5decbe6d1f74523e61fed39786f6d11c333cd6dc50df072ee6fda6036880f
+    requires-python: '>=3.7'
   - python: 3.14:manylinux
     filename: sqlalchemy-2.0.53-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c3eaf7d4e5f2e5307af369be441691b59bbb483447cb3ed0b33bbec262b4e38d
+    sha256: 483b25bab880cc7df864ce175e92fabee48a36484f0b961b7223b06918342c49
     requires-python: '>=3.7'
   - python: 3.14:musllinux
+    filename: sqlalchemy-2.0.53-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 6173cddfcd4591e882f517a362188e0794c9c39eac212a9cadb5188e918e5b1f
+    requires-python: '>=3.7'
   - python: 3.14t:manylinux
     filename: sqlalchemy-2.0.53-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 89e397631bbb742da737308be6fd581e651f92cf67dead70f3ea40f2d4c84024
+    sha256: ee1ec43ead6b58874ea6b46df0838c07284bc2f35c0b58bd106bffd955180c1c
     requires-python: '>=3.7'
 - version: 2.0.54
   patched: true
