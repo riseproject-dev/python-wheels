@@ -1,0 +1,8 @@
+package-name: hier-config
+source-code: https://github.com/netdevops/hier_config
+license: MIT
+versions:
+- version: 4.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

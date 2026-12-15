@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+#   https://github.com/netdevops/hier_config/blob/v4.0.0/.github/workflows/deploy-pypi.yml
+#   https://github.com/netdevops/hier_config/blob/v4.0.0/.github/workflows/build-and-test.yml
+name: Build hier-config wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/hier-config.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hier-config.yml'
+      - 'docs/packages/hier-config.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hier-config.yml'
+      - 'docs/packages/hier-config.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: hier-config
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    name: Build hier-config ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: hier-config
+      version: ${{ matrix.version }}
+      repository: netdevops/hier_config
+      ref: v${{ matrix.version }}
+      artifact-tag: cp311-abi3-manylinux_riscv64
+      timeout-minutes: 240
+      # pyo3 carries abi3-py311, so the cp311 build is the one wheel for every interpreter.
+      cibw-build: "cp311-manylinux_riscv64"
+      # The crate declares rust-version 1.98.1, newer than the image's toolchain.
+      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.98.1"
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-test-requires: "pytest pyyaml typer"
+      cibw-test-sources: "tests pyproject.toml scripts testdata"
+      cibw-test-command: "python -c \"import hier_config._hier_config_rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__\" && python -m pytest tests"
+
+  build_wheels_musllinux:
+    name: Build hier-config ${{ matrix.version }} cp311-abi3-musllinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: hier-config
+      version: ${{ matrix.version }}
+      repository: netdevops/hier_config
+      ref: v${{ matrix.version }}
+      artifact-tag: cp311-abi3-musllinux_riscv64
+      timeout-minutes: 240
+      cibw-build: "cp311-musllinux_riscv64"
+      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.98.1"
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-test-requires: "pytest pyyaml typer"
+      cibw-test-sources: "tests pyproject.toml scripts testdata"
+      cibw-test-command: "python -c \"import hier_config._hier_config_rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__\" && python -m pytest tests"
+
+  publish:
+    name: Publish hier-config ${{ matrix.version }}
+    needs: [setup, build_wheels, build_wheels_musllinux]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: hier-config-${{ matrix.version }}-cp311-abi3-*_riscv64
