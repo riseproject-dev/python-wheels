@@ -9,33 +9,33 @@ warning: "We disable the following tests due to networking issues on the builder
   \    - test_getaddrinfo_{8,9}\n"
 versions:
 - version: 0.21.0
-  tag: uvloop-v0.21.0-20260902125649
   patched: true
+  tag: uvloop-v0.21.0-20261215110225
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: uvloop-0.21.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 3112d3a7be578c664ee141912a3b57af212257b2064dac76e7efcc0e19abbbf8
-    requires-python: '>=3.8.0'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: uvloop-0.21.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 5109e7ce22a3f1ee904b9f9f571ac3e54e73498294d3cc34db142ad1cb856cde
+    filename: uvloop-0.21.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f654b99a3f6d8d24678484ac2b5391a16c14eb68559b5f92cbf73020bbf5c7fa
     requires-python: '>=3.8.0'
   - python: 3.11:musllinux
+    filename: uvloop-0.21.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: c8a25969a178af74f25674d42cdb66b12fbabd94b895837115a0ab8bc3b76a39
+    requires-python: '>=3.8.0'
   - python: 3.12:manylinux
-    filename: uvloop-0.21.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: be490b87adeb52ccb49870086f4b4d9d5abf747c2654f07ae27e7c98ba6f9da4
+    filename: uvloop-0.21.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7144a96268e4bf02fc561ab201e09151a1e3406e78bc860dcec57c3e1ee6a407
     requires-python: '>=3.8.0'
   - python: 3.12:musllinux
+    filename: uvloop-0.21.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 8c1f0662e8de5cabdb911d7e94d6134458215bd6ad8eb20f278f110404f8a21a
+    requires-python: '>=3.8.0'
   - python: 3.13:manylinux
-    filename: uvloop-0.21.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 688fbafa58fbf349acfdcbab06fb14ad729f0c5a7cf0ce52b7c6a93ccaf9ed85
+    filename: uvloop-0.21.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7004cd3156891e5dae13c9e6df729e00517b6a5fa2575f5791c69358db83ad64
     requires-python: '>=3.8.0'
   - python: 3.13:musllinux
+    filename: uvloop-0.21.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: f17ac33b7cded8d3bd0a63bafdbfd1b8d13a0c241c898d27d1807200510a9f73
+    requires-python: '>=3.8.0'
 - version: 0.22.1
   patched: true
   tag: uvloop-v0.22.1-20261215110157
