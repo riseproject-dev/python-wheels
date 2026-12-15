@@ -225,7 +225,7 @@ packages:
   repo: https://github.com/NVIDIA-NeMo/Switchyard
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5189
-  notes: 'Draft PR 5189 open (iteration 2, 2026-12-15). Triage passed: live PyPI 0.4.0 ships cp310-abi3 wheels for x86_64/aarch64/macOS/Windows plus sdist, no riscv64 wheel; pypi.riseproject.dev /simple/nemo-switchyard/ returns 404. Rust/maturin, pyo3 abi3-py311 patch for the cp311-abi3 floor, Apache-2.0. First PR run 49521312422: wheel built and audited on cp311, then the test step failed with pytest exit 4 (file or directory not found: tests) because cibuildwheel stages test sources under nemo-switchyard/. Fix pushed as 90de6934 (pytest target nemo-switchyard/tests); validated the staged layout and command locally with upstream x86_64 abi3 wheel (93 passed); full riscv64 Rust build not reproducible under QEMU in a bounded time. Active run 49531810049. Next: watch it (about 1h build), then mark ready if all green and publish dry run passes.'
+  notes: 'Draft PR 5189 (iteration 3, 2026-12-15): run 49531810049 on 90de6934 is fully green (setup, cp311-abi3-manylinux_riscv64 build with upstream tests, publish dry run) and PR verification run 49531810074 is green (check_patches, check_packages_yaml, check_commit_messages); no review or comments; description and title conform; PR marked ready for review. The maintainer must delete the attribution footer from the PR description before merging. Live PyPI 0.4.0 still ships no riscv64 wheel and pypi.riseproject.dev /simple/nemo-switchyard/ returns 404. Next: maintainer merge, then verify the main publish run and registry artifact.'
 - pkg: plutoprint
   version: 0.24.0
   home: https://plutoprint.readthedocs.io
