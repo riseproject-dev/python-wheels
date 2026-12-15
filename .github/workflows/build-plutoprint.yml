@@ -120,7 +120,7 @@ jobs:
           cp CREDITS LICENSE "$stage/"
 
           echo '<p>Hello from plutobook</p>' > hello.html
-          FONTCONFIG_PATH="$stage/etc/fonts" "$stage"/bin/html2pdf hello.html hello.pdf
+          LD_LIBRARY_PATH="$stage/lib" FONTCONFIG_PATH="$stage/etc/fonts" "$stage"/bin/html2pdf hello.html hello.pdf
           test -s hello.pdf
           BUILD_SCRIPT
 
