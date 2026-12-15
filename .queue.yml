@@ -559,9 +559,9 @@ packages:
   version: 1.0.0b10
   home: https://github.com/pywinrt/python-winsdk
   repo: https://github.com/pywinrt/python-winsdk
-  status: queued
+  status: not-applicable
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~156,487 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Not applicable, triaged 2026-12-15 against live PyPI 1.0.0b10 (latest). The release ships only Windows wheels (win32, win_amd64, win_arm64 for cp38-cp312) plus the sdist; classifiers are Operating System :: Microsoft :: Windows :: Windows 10 and Environment :: Win32. The package is a set of C++/WinRT bindings to the Windows Runtime (Windows SDK) API: the sdist builds a _winrt extension via scikit-build/CMake from the bundled cppwinrt headers and targets MSVC or MinGW, and every namespace wraps Windows-only OS APIs that do not exist on Linux, so a Linux riscv64 wheel would be unusable. Upstream publishes no Linux wheel for any architecture. Also no cp313 or newer wheel, and the cp38-cp310 targets fall below the RISE 3.11 floor. No PR, workflow or branch exists on origin/main; RISE registry /simple/winsdk/ returns 404. Reconsider only if upstream adds Linux support or a non-Windows target.'
 - pkg: pybamm
   version: 26.12.0.0
   home: https://docs.pybamm.org
