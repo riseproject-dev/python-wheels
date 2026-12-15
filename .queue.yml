@@ -489,9 +489,9 @@ packages:
   version: 0.7.3
   home: https://unref.readthedocs.io/
   repo: https://github.com/Apakottur/unref
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-15 against live PyPI 0.7.3 (requires-python >=3.11, MIT). Genuine gap: upstream publishes platform py3-none wheels (maturin bindings=bin; Rust binary unref in .data/scripts) for manylinux x86_64/aarch64, musllinux, macOS, Windows, and no riscv64; RISE registry /simple/unref/ is 404. Pure Rust deps (clap, ruff crates pinned by git tag 0.17.6, mimalloc on non-aarch64-gnu, so C build only), no CUDA/x86 mandatory path. Upstream tag v0.7.3 has Cargo.toml 0.7.2 (release workflow runs scripts/set_version.py), so the port rewrites Cargo.toml/Cargo.lock version itself. Stage: implementing package/unref from origin/main (workflow build-unref.yml via _build-maturin.yml, docs/packages/unref.yaml, upstream pytest suite tests/ run against the installed wheel). No PR yet. Next: local validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5225
+  notes: 'Draft PR #5225 opened 2026-12-15 (package/unref, build-unref.yml via _build-maturin.yml, docs/packages/unref.yaml; branch scope check passed). Live PyPI 0.7.3; no riscv64 wheel upstream or on the RISE registry. Local validation: x86_64 upstream wheel plus upstream tests/ suite under pytest 336 passed, 6 skipped (validates test invocation); sed version stamp of Cargo.toml/Cargo.lock verified against tag v0.7.3 (tag carries 0.7.2); riscv64 image (ubuntu-24.04-riscv sha256:28dadb8521ba) under QEMU: cargo build --locked --profile local succeeded in 22m (ELF RISC-V, unref --version prints 0.7.3), proving ruff git crates and mimalloc build on riscv64. Full fat-LTO maturin wheel build is left to CI. Next: watch the PR run (build_wheel, 5 test_wheel rows, publish dry run); fix failures; mark ready when green. Awaiting first CI run.'
 - pkg: hier-config
   version: 4.0.0
   home: https://github.com/netdevops/hier_config
