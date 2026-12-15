@@ -178,38 +178,45 @@ versions:
     sha256: 2948ad3a851954131fbd9937213f8429ad5e64c9b2edb398aaffa2bbe600a181
     requires-python: '>=3.9'
 - version: 2.41.0
-  tag: pydantic-core-v2.41.0-20260902125649
   comment: Built without PGO
+  tag: pydantic-core-v2.41.0-20261215092211
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: pydantic_core-2.41.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 23d74cb567e49c151d34c0ff54c7425e2dac57f37ab69919a80e75dbe98c7099
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pydantic_core-2.41.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d58abd1fa4d7dee32e043d26cfcf722e692c632348981c0092d658e91ed02941
+    sha256: b0f9533d428b9ca101302472cc28030b2bf08271c38204ea420f6fabd9e35e13
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: pydantic_core-2.41.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: dd51f8fbab33e0a18d62260fafc8b4134694dffeb1fe1a72884bea7b47cff6d9
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: pydantic_core-2.41.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a93bf8d584f7057cc4860841f2fc49ae8e01a596b1d97985f4e55a78d8a30ab2
+    sha256: c7654b90a1f060acd4b0b9d2751992c758f2054052a66b7adb9548ae60194a0d
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: pydantic_core-2.41.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 0c8a8204a71aefc1595ea3021f4ba3f1389bf43e4cb534e455f01a44e1728c4e
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: pydantic_core-2.41.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c6ffd8643c433a0d0cf8616340d67789f2eaa97609035f7ea1383cf5ecc02feb
+    sha256: 6c563a707f800457ac280e4ac4bd5a6a7c6f906986737c68a8ed38f9e9677fc5
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
+    filename: pydantic_core-2.41.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: f43330d807e4bd684bfb8bde9ddbffc9924f8a6924f72cc27fff4abc31a1390a
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: pydantic_core-2.41.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 294e34341322083ef460712a2a7391a9e4b7c535e6f582bdcfb349b4b24ecc59
+    sha256: faaa8d0bf4ceb737436ef0b3879a35e8fa67b830afe27ce0ca42725f6dbd886e
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: pydantic_core-2.41.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 53ddbb2d0d39addf35c1b57bbf427f8ea67377632836a516de50594a5e9d40f7
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: pydantic_core-2.41.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 54d818546a9b6ccef7ea8d5a1aabe36e7448f9c133edc1451cf5445493e3236d
+    requires-python: '>=3.9'
 - version: 2.41.1
   comment: Built without PGO
   tag: pydantic-core-v2.41.1-20261215054414
