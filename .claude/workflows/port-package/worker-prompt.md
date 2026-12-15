@@ -151,7 +151,23 @@ reconsideration condition.
      `patches/<package>/<version>/`. Never add a helper script, Dockerfile,
      fixture or new top-level path. Write transient files from workflow
      heredocs.
-   - Use the central setup matrix, build from upstream source, wire real
+   - Derive interpreters and wheel tags from the setup matrix; never hard-code
+     them. Compare `python3 ci_scripts/pending_versions.py --python-matrix
+     <package>` (rows `version, python, python-version, wheel-tag, abi3-floor,
+     target, platform`) with the workflow before marking the PR ready. Build jobs
+     take `include: ${{ fromJSON(needs.setup.outputs.matrix) }}`;
+     `cibw-build` is `${{ matrix.python }}-${{ matrix.platform }}_riscv64`;
+     artifact tags, job and artifact names and wheel globs use
+     `${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64`; test interpreters
+     come from the rows. A fixed abi3 wheel yields one `cp311-abi3` row, built
+     and tested on that row's interpreter only: no hand-written cp311-cp314 loop
+     and no literal `cp311-abi3-manylinux_riscv64`. A version-only matrix
+     (`version: ${{ fromJSON(needs.setup.outputs.versions) }}`) is fine only for
+     a `py3-none` wheel with no per-interpreter variation. Compliant examples:
+     `.github/workflows/build-astral-yaml.yml`, `build-postgast.yml`,
+     `build-zbic.yml`; see also
+     `skills/python-project-porting/references/workflow-anatomy.md`.
+   - Build from upstream source, wire real
      upstream-equivalent wheel tests, audit resolver results, verify wheel tags
      and compiled payloads, and include required license material. Do not
      source-build a dependency when a compatible RISE wheel exists.
@@ -202,13 +218,22 @@ reconsideration condition.
      Set it when creating the PR. On every iteration that finds an open package
      PR, check the title and correct a non-conforming one with
      `gh api -X PATCH repos/riseproject-dev/python-wheels/pulls/<n> -f title=...`.
-   - New PRs start as drafts. When the result becomes `pr-ready` (every target
+   - New PRs start as drafts. A PR is ready only when every check run on its
+     current head commit has finished successfully, and draft state follows CI:
+     any later push (repair, rebase, review fix) means converting it back to
+     draft with
+     `gh api -X POST repos/riseproject-dev/python-wheels/pulls/<n>/ccr/convert_to_draft`
+     before or immediately after the push, waiting for all checks on the new
+     head, and only then marking it ready again. Never leave a PR ready while its
+     CI is running or red, and re-read the PR and its checks from GitHub rather
+     than trusting an earlier iteration's note. When the result becomes
+     `pr-ready` (every target
      and the publish dry run green, no unaddressed maintainer request, and no
      dependency hold recorded in the queue), mark the PR ready for review with
      `gh api -X POST repos/riseproject-dev/python-wheels/pulls/<n>/ccr/ready_for_review`
      (POST, not PUT) before returning, then re-read the PR and confirm
      `draft` is false. A later iteration that finds a `pr-ready` PR still in
-     draft does the same. This is the maintainer's explicit instruction for
+     draft does the same, but only if all checks on its current head have passed. This is the maintainer's explicit instruction for
      ports run by this workflow and overrides the skill's "never change a PR's
      draft status" rule; that rule still applies to any PR not opened by this
      workflow. Never merge the PR.
