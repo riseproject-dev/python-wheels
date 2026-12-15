@@ -678,9 +678,9 @@ packages:
   version: 0.2.1
   home: https://github.com/sidhq/sid-python
   repo: https://github.com/sidhq/sid-python
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-15 (iteration 1). Live PyPI latest 0.2.1 (cp312-abi3 wheels for macOS, manylinux_2_17 x86_64/aarch64, musllinux, win_amd64, plus sdist; no riscv64, no py3-none-any). Genuine gap: maturin/pyo3 0.29.2 abi3-py312 extension sid._snippet (Rust, deps alyze =0.1.5), Requires-Python >=3.12, no runtime deps, MIT. Upstream tag v0.2.1 in sidhq/sid-python; release.yml builds with PyO3/maturin-action v1.15.0 --release --locked --compatibility pypi, rust-toolchain.toml pins 1.88.0. No PR, branch, workflow or RISE registry entry exists (pypi.riseproject.dev /simple/sid-sdk/ not hosted). Triage passed; stage: implementation (workflow build-sid-sdk.yml + docs/packages/sid-sdk.yaml, single cp312-abi3 row). Next: local QEMU validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5237
+  notes: 'Draft PR opened 2026-12-15: https://github.com/riseproject-dev/python-wheels/pull/5237 (branch package/sid-sdk; build-sid-sdk.yml + docs/packages/sid-sdk.yaml, no patches). Matrix from pending_versions.py: cp312-abi3 manylinux and musllinux rows (upstream abi3-py312, genuine 3.12 limited API; no cp311 clamp needed). Local validation under QEMU in the manylinux_2_39_riscv64 image (rust stable 1.100.1, maturin via PEP 517 --locked): wheel sid_sdk-0.2.1-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl, ships sid/_snippet.abi3.so plus LICENSE and THIRD_PARTY_NOTICES.md, upstream pytest suite 133 passed. musllinux not exercised locally (CI will). RUSTUP_TOOLCHAIN=stable overrides the repo rust-toolchain.toml 1.88.0, which has no riscv64 musl host. Next: watch the PR run (build manylinux and musllinux, publish dry run); mark ready only when all checks on head are green.'
 - pkg: valgebra
   version: 0.0.40
   home: https://ppigazzini.github.io/valgebra/
