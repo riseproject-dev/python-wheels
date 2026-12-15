@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-wheels` job of
+# https://github.com/NVIDIA/NeMo-Fabric/blob/v0.7.1/.github/workflows/ci_python.yml
+name: Build nemo-fabric-runtime wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/nemo-fabric-runtime.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nemo-fabric-runtime.yml'
+      - 'docs/packages/nemo-fabric-runtime.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nemo-fabric-runtime.yml'
+      - 'docs/packages/nemo-fabric-runtime.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: nemo-fabric-runtime
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build nemo-fabric-runtime ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "nemo-fabric-runtime"
+      version: "${{ matrix.version }}"
+      repository: "NVIDIA/NeMo-Fabric"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      # The native extension lives in the Python project below sdk/python; its
+      # maturin manifest-path points at the shared Cargo workspace, so the
+      # whole checkout stays available in the build container.
+      cibw-package-dir: "sdk/python/nemo-fabric-runtime"
+      # pyo3 already builds against the CPython 3.11 limited API (abi3-py311),
+      # so the setup matrix yields one cp311-abi3 row, built and tested on cp311.
+      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream installs the stable toolchain through
+      # actions-rust-lang/setup-rust-toolchain; rustup does the same here.
+      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+      # Upstream builds with `maturin build --release --locked`.
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" MATURIN_PEP517_ARGS=--locked"
+      cibw-test-requires: "pytest pytest-asyncio requests jsonschema"
+      # The other suites need the adapter packages, the Hermes shim agent or
+      # network services rather than the wheel. The staged files keep their
+      # checkout layout: tests/conftest.py and tests/python/conftest.py supply
+      # the fixtures and schemas/ holds the JSON schemas the tests validate
+      # against, so only the installed wheel can provide nemo_fabric. cibuildwheel
+      # stages them below a nemo-fabric-runtime/ directory of the test cwd, so the
+      # test command changes into it before running pytest.
+      cibw-test-sources: "pyproject.toml schemas tests/conftest.py tests/python/conftest.py tests/python/test_checks.py tests/python/test_runtime.py tests/python/test_sdk_contract.py tests/python/test_session_resume.py tests/python/test_skill_config.py"
+      cibw-test-command: >
+        python -c "import nemo_fabric._native as m; assert m.__file__.endswith('.so'), m.__file__; print(m.version())"
+        && cd nemo-fabric-runtime && python -m pytest -v tests/python
+
+  publish:
+    name: Publish nemo-fabric-runtime ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: nemo-fabric-runtime-${{ matrix.version }}-*-manylinux_riscv64
