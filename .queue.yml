@@ -230,9 +230,9 @@ packages:
   version: 0.24.0
   home: https://plutoprint.readthedocs.io
   repo: https://github.com/plutoprint/plutoprint
-  status: queued
-  pr: null
-  notes: 'Claimed and triaged 2026-12-15 (run port-20261211T104252Z). Live PyPI latest 0.24.0: wheels for cp310-cp315 only for macOS arm64, manylinux_2_28 x86_64 and win_amd64, plus the sdist; no riscv64 wheel on PyPI or pypi.riseproject.dev (/simple/plutoprint/ returns 404). Genuine gap: _plutoprint is a compiled C extension (meson-python) linked against libplutobook (C++ HTML renderer), which upstream builds from source with static ICU/cairo/freetype/harfbuzz/fontconfig/curl+openssl and consumes as a prebuilt linux-x64 tarball in its wheel workflow. MIT, requires-python >=3.10, no runtime deps, upstream tests in tests/ (pytest). No PR, branch or workflow on origin/main. Stage: implementing; plan is a build-once plutobook v0.21.0 job in the manylinux_2_39_riscv64 image then per-interpreter cibuildwheel jobs. Next: local validation, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5190
+  notes: 'Draft PR opened 2026-12-15 (run port-20261211T104252Z): https://github.com/riseproject-dev/python-wheels/pull/5190, branch package/plutoprint. Genuine gap (no riscv64 wheel on PyPI or pypi.riseproject.dev; _plutoprint is a compiled meson-python extension linked to libplutobook). Workflow shape: build_plutobook job (once per version) builds plutobook v0.21.0 (the PLUTOBOOK_VERSION pinned in upstream main.yml) from source with static deps via meson in manylinux_2_39_riscv64, uploads a tarball; build_wheels (cp311-cp315 from the central matrix, cp310 dropped by the 3.11 floor) runs cibuildwheel with -Dplutobook-libdir/incdir, auditwheel repair and upstream''s import+pytest tests. Patch 0001 switches to an SPDX license plus license-files so plutobook''s licence texts ship in dist-info. Local validation under QEMU riscv64 in the manylinux image: plutobook meson configure with all force-fallback static subprojects succeeded (expat, icu, freetype, fontconfig, harfbuzz, cairo, pixman, libpng, libturbojpeg, libwebp, brotli, curl, openssl); the full compile was not run locally (ICU/OpenSSL/cairo from source is hours under emulation). Patch applied cleanly and pyproject-metadata resolved 20 licence files. Next: watch the PR run; first full compile happens in CI.'
 - pkg: pilk
   version: 0.2.4
   home: https://github.com/foyoux/pilk
