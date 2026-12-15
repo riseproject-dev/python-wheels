@@ -79,9 +79,10 @@ jobs:
         pytest>=8.3 brotli>=1.2.1 h2>=4.1 websockets>=15 unwrapt>=1.0.0a5 zstandard>=0.25.0
         ${{ contains(fromJSON('["cp312","cp313","cp314"]'), matrix.python) && matrix.platform == 'manylinux' && 'grpcio grpcio-reflection' || '' }}
       cibw-test-sources: tests pyproject.toml
+      # The staged sources land under muru/ (the checkout directory) in the test directory.
       cibw-test-command: >-
         python -c "import muru._native as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest -v tests/python
+        cd muru && python -m pytest -v tests/python
 
   publish:
     name: Publish muru ${{ matrix.version }}
