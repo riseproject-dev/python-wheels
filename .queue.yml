@@ -680,7 +680,7 @@ packages:
   repo: https://github.com/sidhq/sid-python
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~139,800 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-15 (iteration 1). Live PyPI latest 0.2.1 (cp312-abi3 wheels for macOS, manylinux_2_17 x86_64/aarch64, musllinux, win_amd64, plus sdist; no riscv64, no py3-none-any). Genuine gap: maturin/pyo3 0.29.2 abi3-py312 extension sid._snippet (Rust, deps alyze =0.1.5), Requires-Python >=3.12, no runtime deps, MIT. Upstream tag v0.2.1 in sidhq/sid-python; release.yml builds with PyO3/maturin-action v1.15.0 --release --locked --compatibility pypi, rust-toolchain.toml pins 1.88.0. No PR, branch, workflow or RISE registry entry exists (pypi.riseproject.dev /simple/sid-sdk/ not hosted). Triage passed; stage: implementation (workflow build-sid-sdk.yml + docs/packages/sid-sdk.yaml, single cp312-abi3 row). Next: local QEMU validation, then draft PR.'
 - pkg: valgebra
   version: 0.0.40
   home: https://ppigazzini.github.io/valgebra/
