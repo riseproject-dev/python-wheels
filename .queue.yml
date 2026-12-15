@@ -486,12 +486,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~174,849 downloads/month). Not triaged yet (stage: not started).'
 - pkg: unref
-  version: 0.7.1
+  version: 0.7.3
   home: https://unref.readthedocs.io/
   repo: https://github.com/Apakottur/unref
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~174,090 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 0.7.3 (requires-python >=3.11, MIT). Genuine gap: upstream publishes platform py3-none wheels (maturin bindings=bin; Rust binary unref in .data/scripts) for manylinux x86_64/aarch64, musllinux, macOS, Windows, and no riscv64; RISE registry /simple/unref/ is 404. Pure Rust deps (clap, ruff crates pinned by git tag 0.17.6, mimalloc on non-aarch64-gnu, so C build only), no CUDA/x86 mandatory path. Upstream tag v0.7.3 has Cargo.toml 0.7.2 (release workflow runs scripts/set_version.py), so the port rewrites Cargo.toml/Cargo.lock version itself. Stage: implementing package/unref from origin/main (workflow build-unref.yml via _build-maturin.yml, docs/packages/unref.yaml, upstream pytest suite tests/ run against the installed wheel). No PR yet. Next: local validation, then draft PR.'
 - pkg: hier-config
   version: 4.0.0
   home: https://github.com/netdevops/hier_config
