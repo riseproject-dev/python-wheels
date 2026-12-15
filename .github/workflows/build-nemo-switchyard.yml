@@ -48,25 +48,24 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
+    name: Build nemo-switchyard ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build nemo-switchyard ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "nemo-switchyard"
       version: "${{ matrix.version }}"
       repository: "NVIDIA-NeMo/Switchyard"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "cp311-abi3-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 360
       patches: true
-      # The patch raises pyo3's abi3-py310 feature to abi3-py311; the wheel is
-      # built on cp311, the oldest interpreter its tag claims, and re-tested on
-      # cp312/cp313/cp314 via find_compatible_wheel.
+      # The patch raises pyo3's abi3-py310 feature to abi3-py311; the setup
+      # matrix yields one cp311-abi3 row, built and tested on cp311.
       # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
-      cibw-build: "cp311-manylinux_riscv64 cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Upstream's own wheel job installs rustup in the manylinux container;
       # rust-toolchain.toml then selects the pinned toolchain.
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none"
