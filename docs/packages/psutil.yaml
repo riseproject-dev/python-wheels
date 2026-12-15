@@ -135,16 +135,18 @@ versions:
     sha256: 3aad7d446e4cc0eb8c5d85ada4d06486e1726c05cf67cbc77ae83fcc52b85fc4
     requires-python: '>=3.6'
 - version: 7.2.2
-  tag: psutil-v7.2.2-20260902125649
   patched: true
+  tag: psutil-v7.2.2-20261215093810
   files:
-  - python: 3.6-abi3:manylinux
-    filename: psutil-7.2.2-cp36-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9442bc05814d2c65472b204236fb78976fb4837703685bf8a1c6e7dc6decaa4b
+  - python: 3.11-abi3:manylinux
+    filename: psutil-7.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a8a1a5b95f5ad36de92114119e4b5afd8f2d69d34a8a3583104ace1405b8091b
     requires-python: '>=3.6'
-  - python: 3.6-abi3:musllinux
-  - python: 3.13t:manylinux
+  - python: 3.11-abi3:musllinux
+    filename: psutil-7.2.2-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: e446a1913c1d6a3a6ec8ddefc2846925840d1508b2f81d36177614ca1fcbfe3f
+    requires-python: '>=3.6'
   - python: 3.14t:manylinux
     filename: psutil-7.2.2-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 056b9d4c7dd834f848b9de051ac18e2a1cf9a65bcdffdbc915cd06f2ea136d62
+    sha256: 0620aab90df3f9da9731827c18eac1bba53be7e5f91ca52ee7c349f85f2a1916
     requires-python: '>=3.6'
