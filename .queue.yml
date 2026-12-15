@@ -264,10 +264,10 @@ packages:
 - pkg: local-wallet-standard
   version: 0.2.27
   home: https://pypi.org/project/local-wallet-standard/
-  repo: null
+  repo: https://github.com/open-wallet-standard/core
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~275,315 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 (stage: triage passed, implementation not started; next: create package/local-wallet-standard from origin/main, write build-local-wallet-standard.yml + docs/packages/local-wallet-standard.yaml, validate one cp311 wheel under QEMU, open draft PR). Live PyPI JSON: latest 0.2.27 (uploaded 2026-03-10, project frozen; upstream continues as open-wallet-standard 1.4.5 with the same bindings), Requires-Python >=3.8, MIT, no sdist, no project_urls. Wheels: cp39-cp313 (non-abi3) for macOS x86_64/arm64 and manylinux_2_17 x86_64/aarch64 only, so there is a genuine Linux riscv64 gap. Wheel contents: lws/__init__.py + lws/_native.cpython-3XX-*.so (Rust pyo3 extension) + CycloneDX sbom naming lws-python at /lws/bindings/python. Source: github.com/open-wallet-standard/core, tag v0.2.27 exists (bindings/python: maturin>=1.0,<2.0, module lws._native, pyo3/extension-module, Cargo.lock present, tests/ dir; tag pyproject.toml still says 0.2.26, upstream release.yml stamps the version, so the workflow must set 0.2.27 itself). Upstream release builds wheels with PyO3/maturin-action manylinux auto for x86_64/aarch64 linux and macOS. Dependencies: pure-Rust crates only (k256, ed25519-dalek, aes-gcm, scrypt, sha2/sha3, coins-bip32/39, pyo3, etc., 123 SBOM components); no C libraries, no CUDA/proprietary SDK; no Python runtime dependencies (Requires-Dist absent). Rust targets riscv64gc-unknown-linux-gnu is supported. Matrix: central setup matrix applies (CPython >=3.11 only; do not build cp39/cp310). No existing PR, branch or workflow for this package on origin/main (build-bittensor-wallet.yml is unrelated); RISE registry /simple/local-wallet-standard/ returns 404. Reconsider as parked only if the maintainers prefer porting open-wallet-standard instead.'
 - pkg: ptvsd
   version: 4.3.2
   home: https://aka.ms/ptvs
