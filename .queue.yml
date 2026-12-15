@@ -225,7 +225,7 @@ packages:
   repo: https://github.com/NVIDIA-NeMo/Switchyard
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~348,920 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-15 (run port-20261211T104252Z iteration 1). Triage passed: live PyPI 0.4.0 ships cp310-abi3 wheels for manylinux_2_17 x86_64/aarch64, macOS and Windows plus sdist, no riscv64 wheel on PyPI and pypi.riseproject.dev/simple/nemo-switchyard/ returns 404. Rust/maturin (pyo3 0.28 abi3-py310), no Python runtime dependencies, Apache-2.0, upstream tag v0.4.0. Native crates need no unavailable system library (rustls via aws-lc-sys, cmake in image). Needs a patch for abi3-py311 (RISE floor cp311-abi3). Stage: implementing build-nemo-switchyard.yml on branch package/nemo-switchyard, modeled on build-nemo-relay.yml. Next: local validation then draft PR.'
 - pkg: plutoprint
   version: 0.24.0
   home: https://plutoprint.readthedocs.io
