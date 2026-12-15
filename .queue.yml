@@ -248,12 +248,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~293,819 downloads/month). Not triaged yet (stage: not started).'
 - pkg: snowflake-code-unit-registry
-  version: 0.9.31
+  version: 0.9.34
   home: https://pypi.org/project/snowflake-code-unit-registry/
   repo: null
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~287,288 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 (iteration 1) against live PyPI 0.9.34 (queue said 0.9.31). Genuine gap: the release ships cp39-abi3 wheels for macOS, Windows and manylinux_2_28 x86_64/aarch64 only, built by maturin from a PyO3 0.29 Rust extension (_native); no riscv64 wheel on PyPI, and pypi.riseproject.dev returns 404 for the project. The sdist is the whole Cargo workspace (scai-state-core, scai-log, scai-error-derive, scai-state-python), and PyPI lists no project URLs (Cargo.toml names snowflake-eng/scai-state, not public/accessible), so the sdist is the upstream tree, gotcha 156/518 shape. Runtime dependency pydantic>=2 is pure Python and pydantic-core already has RISE riscv64 wheels for cp311 to cp314. Upstream abi3 floor cp39 is clamped to cp311-abi3 per the distribution floor. Licence: metadata says Apache-2.0 but the sdist ships no LICENSE file and Cargo.toml says SEE LICENSE IN LICENSE, so flag to the maintainer. Stage: triage passed, local implementation next. Next action: write build-snowflake-code-unit-registry.yml and docs yaml, validate under QEMU, open draft PR.'
 - pkg: postgast
   version: 0.2.0
   home: https://postgast.readthedocs.io
