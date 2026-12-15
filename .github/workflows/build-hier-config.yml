@@ -65,9 +65,10 @@ jobs:
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.98.1"
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest pyyaml typer"
-      # Sources are staged under the checkout directory, so the suite path is hier-config/tests.
+      # Sources are staged under the checkout directory; the suite reads fixtures relative to its cwd, so run it from there.
+      # test_load_platform_rules_fallback_to_disk reads crates/ from the source tree next to the package, which an installed wheel does not ship.
       cibw-test-sources: "tests pyproject.toml scripts testdata"
-      cibw-test-command: "python -c \"import hier_config._hier_config_rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__\" && python -m pytest hier-config/tests"
+      cibw-test-command: "python -c \"import hier_config._hier_config_rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__\" && cd hier-config && python -m pytest tests --deselect tests/native/test_platform_driver_dry.py::test_load_platform_rules_fallback_to_disk"
 
   build_wheels_musllinux:
     name: Build hier-config ${{ matrix.version }} cp311-abi3-musllinux_riscv64
@@ -86,13 +87,16 @@ jobs:
       artifact-tag: cp311-abi3-musllinux_riscv64
       timeout-minutes: 240
       cibw-build: "cp311-musllinux_riscv64"
+      # mimalloc's default initial-exec TLS cannot be dlopen'd on musl; the patch enables its local-dynamic TLS.
+      patches: true
       # The 1.98.1 channel manifest has no riscv64 musl host rustc; stable does and is newer than the crate's minimum.
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable"
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest pyyaml typer"
-      # Sources are staged under the checkout directory, so the suite path is hier-config/tests.
+      # Sources are staged under the checkout directory; the suite reads fixtures relative to its cwd, so run it from there.
+      # test_load_platform_rules_fallback_to_disk reads crates/ from the source tree next to the package, which an installed wheel does not ship.
       cibw-test-sources: "tests pyproject.toml scripts testdata"
-      cibw-test-command: "python -c \"import hier_config._hier_config_rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__\" && python -m pytest hier-config/tests"
+      cibw-test-command: "python -c \"import hier_config._hier_config_rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__\" && cd hier-config && python -m pytest tests --deselect tests/native/test_platform_driver_dry.py::test_load_platform_rules_fallback_to_disk"
 
   publish:
     name: Publish hier-config ${{ matrix.version }}
