@@ -13,30 +13,32 @@ warning: 'Deselect hanging test: tests/test_rust_notify.py::test_ignore_permissi
   '
 versions:
 - version: 1.0.5
-  tag: watchfiles-v1.0.5-20260902125649
+  tag: watchfiles-v1.0.5-20261215053759
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: watchfiles-1.0.5-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: c0009e133c155e1380fb11e8821b7c1a26fdb118161998a766e71ebf776bb291
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: watchfiles-1.0.5-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: c145b0e14411c228c19cc45089236d0d1e7433b94c1d69a2518f1028eab0ba2e
+    filename: watchfiles-1.0.5-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0d9b747514da2d2f9882b9514261360c186cf569d650b270b8e3942a4304e164
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: watchfiles-1.0.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 79b8cb54886f04661ec6f4e76bc1b049b4ba9564c9780dab92af544ad839ce49
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: watchfiles-1.0.5-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 59e97066a1cfcdadd8158de3e26570d871423d0500448af291ea712c0cf472fc
+    filename: watchfiles-1.0.5-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0313344e8594c27e48261662aca3a9872ff1748e38ed990ecdb5b5ab94004e25
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: watchfiles-1.0.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 189d3c1acc4d7dbd8ec33e496e15e889ba12d42c27705690e09a1cb64946e6de
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: watchfiles-1.0.5-cp313-cp313-manylinux_2_35_riscv64.whl
-    sha256: a68942cc5daf27232d403fc9270af5a1773ff0dfe21ccced047452a799e5aa2a
+    filename: watchfiles-1.0.5-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b519bce2b24420f901184371876d7e415305f0b3efe08b0fd8922e88cfd1cfed
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: watchfiles-1.0.5-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: d97696094c437d900ccf82944830e84ed555fc989976d5c058c25f570a00c11a
+    requires-python: '>=3.9'
 - version: 1.1.0
   tag: watchfiles-v1.1.0-20260902125649
   files:
