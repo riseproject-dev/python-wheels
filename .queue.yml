@@ -645,7 +645,7 @@ packages:
   repo: https://github.com/jessekrubin/ry
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~146,647 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: triaged, genuine gap, implementing (2026-12-15). Live PyPI 0.0.115 (requires-python >=3.11, MIT OR Apache-2.0, no Requires-Dist): maturin/pyo3 0.30 Rust extension, per-interpreter wheels cp311-cp315 plus cp314t/cp315t for manylinux x86_64/i686/aarch64/armv7l/s390x and musllinux x86_64/i686/aarch64/armv7l; no riscv64 wheel on PyPI, none on pypi.riseproject.dev (404), no PR, branch or workflow on origin/main. Upstream recipe: ci.yml PyO3/maturin-action v1.16.0, features mimalloc, tag v0.0.115. Native crates: aws-lc-sys, ring, libmimalloc-sys, zstd-sys (cmake/cc; riscv64 supported). Test deps resolve on riscv64 for cp311-cp315t on PyPI plus RISE registry (pydantic-core, coverage, websockets, hypothesis); orjson 3.13.0 is optional (tests skipif) and has no cp314t/cp315 wheel, so it is skipped there. Next: write build-ry.yml and docs/packages/ry.yaml, validate locally under QEMU, open draft PR package/ry.'
 - pkg: ihm
   version: '2.13'
   home: https://github.com/ihmwg/python-ihm
