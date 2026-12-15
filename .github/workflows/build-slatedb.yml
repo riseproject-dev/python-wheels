@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the Linux leg of upstream's own
+# `.github/workflows/python.yaml` (a `maturin build --release` of
+# bindings/python), pinned to the same release tag:
+#   https://github.com/slatedb/slatedb/blob/v0.18.1/.github/workflows/python.yaml
+name: Build slatedb wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/slatedb.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-slatedb.yml'
+      - 'docs/packages/slatedb.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-slatedb.yml'
+      - 'docs/packages/slatedb.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: slatedb
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build slatedb ${{ matrix.version }} py3-none-manylinux_riscv64
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "slatedb"
+      version: "${{ matrix.version }}"
+      repository: "slatedb/slatedb"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "py3-none-manylinux_riscv64"
+      timeout-minutes: 360
+      cibw-package-dir: bindings/python
+      # bindings = "uniffi" loads a plain cdylib through ctypes, so the wheel is
+      # py3-none and one build serves every interpreter.
+      cibw-build: "cp312-manylinux_riscv64"
+      # The checkout's rust-toolchain.toml pins the compiler upstream builds with.
+      cibw-before-all-linux: >-
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none &&
+        export PATH="$PATH:$HOME/.cargo/bin" &&
+        cd {project} &&
+        rustup toolchain install --profile minimal "$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" &&
+        cp LICENSE bindings/python/LICENSE
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
+      cibw-test-requires: "pytest>=8.3 pytest-asyncio>=0.25.0"
+      cibw-test-sources: "bindings/python/tests"
+      cibw-test-command: >-
+        python -c "import importlib.metadata as m, os, slatedb.uniffi._slatedb_uniffi as u;
+        so = os.path.join(os.path.dirname(u.__file__), 'libslatedb_uniffi.so');
+        assert os.path.isfile(so), so;
+        lic = {p.name for p in m.files('slatedb') if '.dist-info/' in str(p)} - {''};
+        assert 'LICENSE' in lic, lic" &&
+        cd slatedb && python -m pytest -v bindings/python/tests
+
+  publish:
+    name: Publish slatedb ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: slatedb-${{ matrix.version }}-*-manylinux_riscv64

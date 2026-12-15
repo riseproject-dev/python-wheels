@@ -1,0 +1,11 @@
+package-name: slatedb
+source-code: https://github.com/slatedb/slatedb
+license: Apache-2.0
+versions:
+- version: 0.18.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
