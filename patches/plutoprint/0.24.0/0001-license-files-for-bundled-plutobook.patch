@@ -1,0 +1,33 @@
+Upstream-Status: Inappropriate [declares the bundled libplutobook and its statically linked dependencies' license files, which only exist in our build layout]
+
+Switch the legacy license table to an SPDX expression and list the LICENSE, CREDITS and
+third-party license files shipped in the plutobook release tree that the riscv64 wheel
+bundles, so meson-python writes them into dist-info/licenses.
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 5db3337..670f83f 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -5,7 +5,13 @@ readme = 'README.rst'
+ requires-python = '>=3.10'
+ keywords = ['html', 'css', 'svg', 'pdf', 'png', 'html2pdf', 'html2png']
+ dynamic = ['version']
+-license = {file = 'LICENSE'}
++license = 'MIT'
++license-files = [
++    'LICENSE',
++    'plutobook-linux-riscv64/LICENSE',
++    'plutobook-linux-riscv64/CREDITS',
++    'plutobook-linux-riscv64/licenses/**',
++]
+ authors = [
+     {name = 'Samuel Ugochukwu', email = 'sammycageagle@gmail.com'},
+ ]
+@@ -13,7 +19,6 @@ authors = [
+ classifiers = [
+     'Development Status :: 4 - Beta',
+     'Intended Audience :: Developers',
+-    'License :: OSI Approved :: MIT License',
+     'Operating System :: OS Independent',
+     'Programming Language :: C',
+     'Programming Language :: Python',
