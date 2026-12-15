@@ -1,0 +1,236 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/plutoprint/plutoprint/blob/main/.github/workflows/main.yml
+# and the build-linux job of https://github.com/plutoprint/plutobook/blob/main/.github/workflows/main.yml,
+# which produces the libplutobook tarball upstream's wheels link against.
+name: Build plutoprint wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/plutoprint.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-plutoprint.yml'
+      - 'docs/packages/plutoprint.yaml'
+      - 'patches/plutoprint/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-plutoprint.yml'
+      - 'docs/packages/plutoprint.yaml'
+      - 'patches/plutoprint/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: plutoprint
+      version: ${{ inputs.version }}
+
+  build_plutobook:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build plutobook for plutoprint ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      PLUTOPRINT_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout plutoprint v${{ env.PLUTOPRINT_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: plutoprint/plutoprint
+          ref: v${{ env.PLUTOPRINT_VERSION }}
+          path: plutoprint
+          persist-credentials: false
+
+      - name: Resolve the plutobook version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^  PLUTOBOOK_VERSION: *//p' plutoprint/.github/workflows/main.yml)
+          test -n "$version"
+          echo "PLUTOBOOK_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Checkout plutobook v${{ env.PLUTOBOOK_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: plutoprint/plutobook
+          ref: v${{ env.PLUTOBOOK_VERSION }}
+          path: plutobook
+          persist-credentials: false
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euo pipefail
+
+          dnf install -y --setopt=install_weak_deps=False gperf perl dejavu-sans-fonts
+          PY=/opt/python/cp312-cp312/bin
+          "$PY"/python -m pip install -q meson ninja
+          export PATH="$PY:$PATH"
+
+          cd plutobook
+          meson wrap update-db
+          meson setup build \
+            --prefix=/workspace/plutobook-linux-riscv64 \
+            --libdir=lib \
+            --buildtype=release \
+            --prefer-static \
+            --force-fallback-for=expat,icu-uc,freetype2,fontconfig,harfbuzz,cairo,pixman-1,libpng,libturbojpeg,libwebp,libbrotlidec,libcurl,openssl \
+            -Dc_args=-fPIC
+          meson compile -C build
+          meson install -C build --strip
+
+          stage=/workspace/plutobook-linux-riscv64
+          for conf in "$stage"/etc/fonts/conf.d/*; do
+            [ -L "$conf" ] || continue
+            rm "$conf"
+            cp "$stage/share/fontconfig/conf.avail/$(basename "$conf")" "$conf"
+          done
+          mkdir -p "$stage/licenses"
+          cp -R licenses/* "$stage/licenses/"
+          cp CREDITS LICENSE "$stage/"
+
+          echo '<p>Hello from plutobook</p>' > hello.html
+          LD_LIBRARY_PATH="$stage/lib" FONTCONFIG_PATH="$stage/etc/fonts" "$stage"/bin/html2pdf hello.html hello.pdf
+          test -s hello.pdf
+          BUILD_SCRIPT
+
+      - name: Build plutobook
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - name: Package plutobook
+        run: tar -czf plutobook-linux-riscv64.tar.gz plutobook-linux-riscv64
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: plutoprint-${{ env.PLUTOPRINT_VERSION }}-plutobook
+          path: plutobook-linux-riscv64.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_plutobook]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build plutoprint ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PLUTOPRINT_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout plutoprint v${{ env.PLUTOPRINT_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: plutoprint/plutoprint
+          ref: v${{ env.PLUTOPRINT_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply python-wheels/patches/plutoprint/${{ env.PLUTOPRINT_VERSION }}/*.patch
+
+      - name: Download plutobook
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: plutoprint-${{ env.PLUTOPRINT_VERSION }}-plutobook
+          path: ${{ runner.temp }}/plutobook
+
+      - name: Extract plutobook
+        run: |
+          set -euo pipefail
+          tar -xzf "$RUNNER_TEMP/plutobook/plutobook-linux-riscv64.tar.gz" -C .
+          cp -r plutobook-linux-riscv64/etc/fonts/* fontconfig
+
+      - name: Build and test wheel
+        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
+        env:
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          CIBW_BEFORE_ALL_LINUX: >-
+            mkdir -p /plutobook &&
+            mv /project/plutobook-linux-riscv64 /plutobook/ &&
+            mkdir /project/plutobook-linux-riscv64 &&
+            cp -r /plutobook/plutobook-linux-riscv64/LICENSE
+            /plutobook/plutobook-linux-riscv64/CREDITS
+            /plutobook/plutobook-linux-riscv64/licenses
+            /project/plutobook-linux-riscv64/
+          CIBW_CONFIG_SETTINGS: |
+            setup-args="-Dplutobook-libdir=/plutobook/plutobook-linux-riscv64/lib"
+            setup-args="-Dplutobook-incdir=/plutobook/plutobook-linux-riscv64/include/plutobook"
+          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
+            LD_LIBRARY_PATH=/plutobook/plutobook-linux-riscv64/lib
+            auditwheel repair -w {dest_dir} {wheel}
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_SOURCES: tests
+          CIBW_TEST_COMMAND: >-
+            python -c "import plutoprint; print(plutoprint.__build_info__)" &&
+            python -m pytest -v tests
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: plutoprint-${{ env.PLUTOPRINT_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          path: ./wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish plutoprint ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: plutoprint-${{ matrix.version }}-*-manylinux_riscv64
