@@ -1,0 +1,16 @@
+package-name: lemmagen3
+source-code: https://github.com/vpodpecan/lemmagen3
+license: LGPL-2.1-or-later AND MIT AND CC-BY-SA-4.0
+versions:
+- version: 3.5.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
