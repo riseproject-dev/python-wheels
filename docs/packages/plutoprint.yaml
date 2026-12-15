@@ -4,11 +4,27 @@ license: MIT
 versions:
 - version: 0.24.0
   patched: true
-  comment: The wheel bundles libplutobook, built from source with its static dependencies; the
-    patch lists their licence files in the wheel metadata.
+  comment: The wheel bundles libplutobook, built from source with its static dependencies;
+    the patch lists their licence files in the wheel metadata.
+  tag: plutoprint-v0.24.0-20261215223821
   files:
   - python: 3.11:manylinux
+    filename: plutoprint-0.24.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: d824a841153669026aae1a5d4fcde62a959e9f7e3ba8f87b6c7481ea1cea246b
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: plutoprint-0.24.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 759c2f9bc83ddfe5d803149ad83b3984806bb6a8049aa65aa4ae2e9968539885
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: plutoprint-0.24.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: feb74e545d9aaa0719020f31d0068ab3dd2f2b221793dfcf5194c292795c499f
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: plutoprint-0.24.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: e861a39cc3167c2c1333af252f19121766d16b919edccf915ac35890bd41b537
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: plutoprint-0.24.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 98a6ee73f82c34210ab98e8ecc1826291a5297674c303b719894bed2d0a1e392
+    requires-python: '>=3.10'
