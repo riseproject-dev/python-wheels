@@ -3,5 +3,9 @@ source-code: https://github.com/MatthewMckee4/karva
 license: MIT
 versions:
 - version: 0.0.1a14
+  tag: karva-v0.0.1a14-20261215220903
   files:
   - python: 3.11-abi3:manylinux
+    filename: karva-0.0.1a14-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 29c094fbadc22cdf486e7e36659d5aa01879d42cbfd729421c2f06a0ded2acbf
+    requires-python: '>=3.11, <3.16'
