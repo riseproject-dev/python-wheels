@@ -4,7 +4,15 @@ license: MIT
 versions:
 - version: 4.0.0
   patched: true
-  comment: The musllinux wheel is built with mimalloc's local-dynamic TLS model so the extension can be loaded on musl.
+  comment: The musllinux wheel is built with mimalloc's local-dynamic TLS model so
+    the extension can be loaded on musl.
+  tag: hier-config-v4.0.0-20261215223120
   files:
   - python: 3.11-abi3:manylinux
+    filename: hier_config-4.0.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 47d1af8672faf38321574fe56d829abbaf1b00ea4ed7638c08f0a6fdafee4bee
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: hier_config-4.0.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: bc6fac766f2877b4f59dc66a1eb3395afbc8e6252df08b17d987ea8b2ae7908b
+    requires-python: '>=3.11'
