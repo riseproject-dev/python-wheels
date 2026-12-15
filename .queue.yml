@@ -587,9 +587,9 @@ packages:
   version: 1.3.2
   home: https://github.com/cmake-wheel/eiquadprog
   repo: https://github.com/cmake-wheel/eiquadprog
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-15 (stage: triage passed, implementation not started; next: create package/eiquadprog worktree and author build-eiquadprog.yml + docs/packages/eiquadprog.yaml mirroring build-libcoal.yml). Live PyPI 1.3.2 (LGPL-3.0-or-later, requires cmeel and cmeel-boost~=1.90.0): py3-none manylinux_2_28 aarch64 and x86_64 plus macOS wheels and sdist; no riscv64 wheel on PyPI and /simple/eiquadprog/ on pypi.riseproject.dev returns 404, so the gap is genuine. The wheel is a compiled C++ library (cmeel.prefix/lib/libeiquadprog.so plus headers and cmake config), has-sitelib = false so one py3-none wheel built on cp312 covers every interpreter (gotcha 487). Dependencies: cmeel is py3-none-any, cmeel-eigen and jrl-cmakemodules are py3-none-any, cmeel-boost 1.90.0 has riscv64 cp312/cp313/cp314 wheels on pypi.riseproject.dev (PR 1810 merged), so the build runs on cp312. Upstream tag v1.3.2.c0 on cmake-wheel/eiquadprog (release.yml: cibuildwheel, CIBW_REPAIR_WHEEL_COMMAND empty, cmeel-boost cmeel-eigen jrl-cmakemodules). No PR, branch or workflow for eiquadprog exists. Reconsider only if upstream ships riscv64 wheels.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5228
+  notes: 'Draft PR 5228 opened 2026-12-15 (stage: ci-running, first pull_request run registering build-eiquadprog.yml). Live PyPI 1.3.2; genuine gap (py3-none manylinux_2_28 only for x86_64/aarch64/macOS; RISE /simple/eiquadprog/ 404 before this PR). Workflow mirrors build-libcoal.yml: cibuildwheel from cmake-wheel/eiquadprog tag v1.3.2.c0 on cp312 (has-sitelib = false, one py3-none wheel for all interpreters), repair disabled, PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY so cmeel-boost 1.90.0 resolves to the RISE riscv64 wheel. Test job checks contents and licenses, loads libeiquadprog.so and compiles a C++ constrained QP against the installed headers. Docs yaml targets 3.11-3.15 only. Local QEMU validation in the pinned riscv64 porting image (sha256:28dadb85...): pip wheel from the v1.3.2.c0 checkout produced eiquadprog-1.3.2-0-py3-none-manylinux_2_39_riscv64.whl (libeiquadprog.so, COPYING, COPYING.LESSER) and the QP test returned cost 0.34 x=(0.8,0.2) after installing cmeel, cmeel-boost and cmeel-eigen from the registries. Next: watch the PR run build, verify and publish dry run; mark ready when green.'
 - pkg: muru
   version: 0.1.0a47
   home: https://docs.muruhq.dev/
