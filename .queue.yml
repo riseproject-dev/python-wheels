@@ -566,9 +566,9 @@ packages:
   version: 26.12.0.0
   home: https://docs.pybamm.org
   repo: https://github.com/pybamm-team/PyBaMM
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~156,211 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 26.12.0.0 (Requires-Python >=3.11,<3.16, BSD-3-Clause). Genuine gap: wheels are cp311-abi3 for macOS x86_64/arm64, manylinux_2_28 x86_64, manylinux_2_34 aarch64 and win_amd64, no riscv64 on PyPI or pypi.riseproject.dev (/simple/pybamm/ is 404); the wheel carries a compiled abi3 extension so it is not universal. No PR, branch or build-pybamm.yml exists on origin/main. Blocker: Requires-Dist pybammsolvers>=0.14.0,<0.15.0, but pypi.riseproject.dev has pybammsolvers only up to 0.11.1 (cp312/cp313/cp314 manylinux_2_39_riscv64), which does not satisfy the pin. Other runtime deps are available: casadi 3.8.x, numpy 2.5.x, scipy 1.18.1 on the RISE registry; anytree, pooch, posthog, platformdirs, packaging, pyyaml, sympy, black are pure Python or already covered. Unblock when: pybammsolvers 0.14.0 (requires casadi==3.8.1, which is published) is ported and published on pypi.riseproject.dev for the cp311-cp315 matrix; then re-triage and port pybamm as a cp311-abi3 build from the sdist/tag, verifying the emitted cp311-abi3 tag. No worktree or branch opened for the port.'
 - pkg: wuji-sdk
   version: 2026.12.7
   home: https://pypi.org/project/wuji-sdk/
