@@ -438,11 +438,11 @@ packages:
   notes: 'Claimed 2026-12-15 (run port-20261211T104252Z iter 1). Live PyPI 1.2.10 (cp310-cp315 wheels for manylinux x86_64/aarch64, macOS, win_amd64; no riscv64; sdist-only otherwise); RISE /simple/pygohcl/ 404; no PR, branch or workflow on origin/main. Genuine gap: setuptools-golang c-shared Go extension plus cffi, same shape as tfparse (gotcha 530). Upstream tag v1.2.10, Go 1.26.4 (go.dev ships linux-riscv64). Stage: implementing build-pygohcl.yml. Next: author workflow, validate, open draft PR.'
 - pkg: odclib
   version: 1.6.3.32
-  home: https://pypi.org/project/odclib/
-  repo: null
+  home: https://github.com/ecmwf/odc
+  repo: https://github.com/ecmwf/odc
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~184,843 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15, genuine gap, feasible; stage: implementing (local QEMU configure, then draft PR). Live PyPI 1.6.3.32 ships cp311-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels with compiled libodccore/libodctools/libodctest.so and the odc CLI (ECMWF python_wrapper wheel, upstream tag 1.6.3, no Python API, no sdist); no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/odclib/ returns 404. Dependency odclib requires eckitlib==2.5.0.32 exactly: public PyPI has no riscv64 eckitlib, but the RISE registry serves eckitlib-2.5.0.32-py3-none-manylinux_2_39_riscv64.whl, so the pin is satisfied. Upstream python_wrapper/buildconfig: CMAKE_PARAMS=-Deckit_ROOT=<eckitlib>, DEPENDENCIES=[eckitlib]. Content is Python-ABI independent, so plan is one py3-none wheel like eckitlib/fckitlib, with RPATH $ORIGIN/../lib64:$ORIGIN/../../eckitlib/lib64. No existing PR or branch for odclib.'
 - pkg: msvc-runtime
   version: 14.51.36231
   home: https://pypi.org/project/msvc-runtime/
