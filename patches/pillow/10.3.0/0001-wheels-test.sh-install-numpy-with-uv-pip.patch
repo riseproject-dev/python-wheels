@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 04:42:04 +0000
+Subject: [PATCH] wheels-test.sh: install numpy with 'uv pip'
+
+Our cibuildwheel runs use the build[uv] frontend, so the test virtual
+environment is created by uv and has no pip; 'python3 -m pip install
+numpy' fails with "No module named pip" before any test runs. Install
+numpy into the test interpreter with 'uv pip' instead, which picks up
+the riscv64 wheel index from CIBW_ENVIRONMENT. Pass --only-binary,
+since uv pip ignores UV_ONLY_BINARY and would otherwise build the newest
+numpy sdist from PyPI instead of using our riscv64 wheel. Upstream moved
+numpy to cibuildwheel's test-requires in 11.3.0.
+
+Upstream-Status: Inappropriate [different Python management tooling]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ .github/workflows/wheels-test.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.github/workflows/wheels-test.sh b/.github/workflows/wheels-test.sh
+index 3fbf3be695b557cb49424ff2eb4548c8348573bb..f8a543f29d71724b92cce9a817621cdc7319c5dc 100755
+--- a/.github/workflows/wheels-test.sh
++++ b/.github/workflows/wheels-test.sh
+@@ -13,7 +13,7 @@ else
+     yum install -y fribidi
+ fi
+ if [ "${AUDITWHEEL_POLICY::9}" != "musllinux" ]; then
+-    python3 -m pip install numpy
++    uv pip install --python python3 --only-binary :all: numpy
+ fi
+ 
+ if [ ! -d "test-images-main" ]; then
+-- 
+2.43.0
+
