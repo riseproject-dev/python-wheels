@@ -615,9 +615,9 @@ packages:
   version: 0.2.12.9
   home: https://github.com/s0d3s/PyAudioWPatch/
   repo: https://github.com/s0d3s/PyAudioWPatch
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~150,844 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked, triaged 2026-12-15 against live PyPI 0.2.12.9 (Apache-2.0; no Requires-Python; latest of 0.2.12.x). The release ships only Windows wheels (cp39-cp315 win32 and win_amd64) and no sdist, no Linux or macOS wheel on any arch, so no Linux user of any architecture has an install path to match. The project is the Windows-specific PyAudio fork that adds WASAPI loopback: README says it comes only with WMME, DirectX and WASAPI support, and setup.py only statically links a vcpkg PortAudio on win32 (the Linux branch merely dynamic-links the distro libportaudio, as plain PyAudio does, which is already no-gap here). A riscv64 wheel would carry no WASAPI capability and no equivalent of the Windows wheels. The README now points to the author''s successor library capture-system-or-process-audio (Windows, Linux, macOS). No PR, branch or workflow exists for pyaudiowpatch in this repo; not on pypi.riseproject.dev (simple index 404). Reconsider only if upstream publishes an sdist or Linux wheels with a working non-Windows backend.'
 - pkg: winloop
   version: 0.8.4
   home: https://pypi.org/project/winloop/
