@@ -61,6 +61,13 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 360
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The sdist's repair command leaves LD_LIBRARY_PATH empty, so auditwheel cannot find the
+      # libtbb.so.12 that CMake installs into the wheel's lib64/ with an emptied RUNPATH. Point
+      # it at an unpacked copy of the wheel so the library is grafted into mtkahypar.libs.
+      cibw-repair-wheel-command-linux: >-
+        d=$(mktemp -d) &&
+        python3 -m zipfile -e {wheel} "$d" &&
+        LD_LIBRARY_PATH="$d/lib64:$LD_LIBRARY_PATH" auditwheel repair -w {dest_dir} {wheel}
 
   publish:
     name: Publish mtkahypar ${{ matrix.version }}
