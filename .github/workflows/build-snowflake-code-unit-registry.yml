@@ -4,7 +4,8 @@
 # snowflake-code-unit-registry's source repository (snowflake-eng/scai-state) is not
 # public, so the PyPI sdist, which carries the whole Cargo workspace, is the upstream
 # tree. Otherwise this mirrors upstream's packaging: maturin over the PyO3 crate,
-# one abi3 wheel per platform.
+# one abi3 wheel per platform. The setup matrix yields one cp311-abi3 row, which is
+# built and tested on cp311.
 name: Build snowflake-code-unit-registry wheels (riscv64)
 
 on:
@@ -49,13 +50,13 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build snowflake-code-unit-registry ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    name: Build snowflake-code-unit-registry ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 180
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION: ${{ matrix.version }}
@@ -85,10 +86,10 @@ jobs:
         with:
           target: riscv64gc-unknown-linux-gnu
           working-directory: snowflake-code-unit-registry
-          args: --release --out dist -i python3.11
+          args: --release --out dist -i python${{ matrix.python-version }}
           manylinux: '2_39'
 
-      # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
+      # patches/ moves pyo3's abi3 floor to 3.11; the tag must match the setup matrix before anything is published.
       - name: Check wheel tag
         working-directory: snowflake-code-unit-registry
         run: |
@@ -96,14 +97,14 @@ jobs:
           import sys
           wheels = sys.argv[1:]
           assert len(wheels) == 1, wheels
-          assert "-cp311-abi3-" in wheels[0], wheels[0]
+          assert "-${{ matrix.wheel-tag }}-" in wheels[0], wheels[0]
           EOF2
 
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           enable-cache: false
 
-      # The abi3 wheel is built on its cp311 floor and tested on every interpreter it claims.
+      # The abi3 wheel is tested on the interpreter of its setup matrix row.
       # test_cloud_state.py needs the optional scai-cloud-state extra, which is on no public index.
       - name: Test wheel
         working-directory: snowflake-code-unit-registry
@@ -111,17 +112,15 @@ jobs:
           UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           UV_INDEX_STRATEGY: unsafe-best-match
         run: |
-          for py in 3.11 3.12 3.13 3.14; do
-            venv="$RUNNER_TEMP/venv-$py"
-            uv venv -p "$py" "$venv"
-            VIRTUAL_ENV="$venv" uv pip install --only-binary pydantic-core dist/*.whl pytest
-            "$venv/bin/python" -c 'import snowflake_code_unit_registry._native as m; assert m.__file__.endswith(".so"), m.__file__'
-            "$venv/bin/python" -m pytest -v crates/scai-state-python/tests --ignore crates/scai-state-python/tests/test_cloud_state.py
-          done
+          venv="$RUNNER_TEMP/venv"
+          uv venv -p "${{ matrix.python-version }}" "$venv"
+          VIRTUAL_ENV="$venv" uv pip install --only-binary pydantic-core dist/*.whl pytest
+          "$venv/bin/python" -c 'import snowflake_code_unit_registry._native as m; assert m.__file__.endswith(".so"), m.__file__'
+          "$venv/bin/python" -m pytest -v crates/scai-state-python/tests --ignore crates/scai-state-python/tests/test_cloud_state.py
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: snowflake-code-unit-registry-${{ env.SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION }}-cp311-abi3-manylinux_riscv64
+          name: snowflake-code-unit-registry-${{ env.SNOWFLAKE_CODE_UNIT_REGISTRY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: snowflake-code-unit-registry/dist/*.whl
           if-no-files-found: error
 
