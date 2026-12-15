@@ -3,18 +3,47 @@ source-code: https://github.com/kinnay/zbic
 license: GPL-2.0-only
 versions:
 - version: 1.0.1.post1
+  tag: zbic-v1.0.1.post1-20261215153000
   files:
   - python: 3.11:manylinux
+    filename: zbic-1.0.1.post1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 66f84bbfa86ed8189de928b759d163467e5c2ca51fa3b7d75a9df42a6e629674
   - python: 3.11:musllinux
+    filename: zbic-1.0.1.post1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 964071b9160185740c3f1d24a8e652b4627e6bd3a52f36a203efb8903b2b3500
   - python: 3.12:manylinux
+    filename: zbic-1.0.1.post1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 805ec638681a14fdfc470d3a4bc7d94985f9aa1df29ef7469097f73205f1123d
   - python: 3.12:musllinux
+    filename: zbic-1.0.1.post1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 653552a0d1a9539a9321661c9b890d4b5aaaf023e71641d5df54056da4b883f9
   - python: 3.13:manylinux
+    filename: zbic-1.0.1.post1-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d407d4f775a7bde1e5b75f37b8548055b51d7b1bdd6f2d3bb9f8fffe8d2e7186
   - python: 3.13:musllinux
+    filename: zbic-1.0.1.post1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: de22bf4abb80cca098380dd519cf24b05387c65b487855e1af77f3b528bf0050
   - python: 3.14:manylinux
+    filename: zbic-1.0.1.post1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 055f45fb253eb23473964328288838b698b1ffd07abf2b842abb79b56be89b4e
   - python: 3.14:musllinux
+    filename: zbic-1.0.1.post1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: a12b0a66a2a611b996a099b11c6f979623dc8f1ee065e758c9e421edf3a64f66
   - python: 3.14t:manylinux
+    filename: zbic-1.0.1.post1-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 389edb84b4b473226a450a84cf58fc32aea0ae9043a07901668bb6cb4617ff96
   - python: 3.14t:musllinux
+    filename: zbic-1.0.1.post1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: ada8fd843ef29e582ea9449f67b1bca36d43af48be85fe81108ff2e7142a5d41
   - python: 3.15:manylinux
+    filename: zbic-1.0.1.post1-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ab2aa732041eac3f8d446ec6349e736a74fe35464b2fb92c001af34e1906c0e2
   - python: 3.15:musllinux
+    filename: zbic-1.0.1.post1-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 24133d65ad78bda1040cd76d46dba08470c45b9278db58175549479930e99d82
   - python: 3.15t:manylinux
+    filename: zbic-1.0.1.post1-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 259baad0b89e911e1b312e29ff2e17de60a94825395dcac050f82313c98a48ff
   - python: 3.15t:musllinux
+    filename: zbic-1.0.1.post1-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 194e56fbf1f087735318f60784b2ebda8422afb1aee29290253b52d088695840
