@@ -682,12 +682,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~139,800 downloads/month). Not triaged yet (stage: not started).'
 - pkg: valgebra
-  version: 0.0.39
+  version: 0.0.40
   home: https://ppigazzini.github.io/valgebra/
   repo: https://github.com/ppigazzini/valgebra
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~139,677 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: triaged 2026-12-15, feasible; local implementation next. Live PyPI latest 0.0.40 (queue had 0.0.39), Requires-Python >=3.11, MIT OR Apache-2.0, no runtime deps. Release ships per-interpreter compiled wheels (cp311-cp315 and cp314t/cp315t free-threaded; manylinux2014/musllinux x86_64+aarch64, macOS, Windows, PyPy) built with maturin from a Rust/PyO3 0.29 workspace (abi3-incompatible per-version module), and no riscv64 wheel: a genuine gap. sdist (1.5 MB) is self-contained (Cargo.lock, crates/, python/). No PR, branch, workflow or docs yaml on origin/main; pypi.riseproject.dev /simple/valgebra/ returns 404. Dependencies: only maturin>=1.16,<2 and Rust>=1.88 at build time; test deps annotated-types, hypothesis, pytest, pyyaml, syrupy, typing-extensions (pure Python). Next: write workflow/docs yaml from the upstream release recipe, validate under QEMU, open draft PR.'
 - pkg: hyperlight-sandbox-python-guest
   version: 0.10.0
   home: https://pypi.org/project/hyperlight-sandbox-python-guest/
