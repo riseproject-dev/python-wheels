@@ -278,10 +278,10 @@ packages:
 - pkg: astral-yaml
   version: 0.0.9
   home: https://pypi.org/project/astral-yaml/
-  repo: null
+  repo: https://github.com/astral-sh/astral-yaml
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~268,626 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-15 (iteration 1, run port-20261211T104252Z). Live PyPI 0.0.9 (Requires-Python >=3.11, MIT OR Apache-2.0, no Requires-Dist): wheels are cp311-abi3 for macOS x86_64/arm64, manylinux_2_34 x86_64/aarch64 and win_amd64/arm64; no riscv64 wheel on PyPI and /simple/astral-yaml/ on pypi.riseproject.dev returns 404, so the gap is genuine. Compiled Rust cdylib (maturin, pyo3 0.30.1 abi3-py311) with no runtime dependencies. Upstream repo astral-sh/astral-yaml, tag v0.0.9, build recipe .github/workflows/build-python.yml (uv build with maturin, PGO). No existing PR, branch or workflow on origin/main. Stage: implementing build-astral-yaml.yml and docs/packages/astral-yaml.yaml (cp311-abi3 single target); local QEMU one-wheel validation in progress. Next: open draft PR.'
 - pkg: schema-salad
   version: 8.10.20261106141337
   home: https://schema-salad.readthedocs.io/
