@@ -62,7 +62,7 @@ jobs:
       cibw-package-dir: packages/muru
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # The Rust toolchain for the maturin backend, and a protoc for muru-proto, whose
-      # vendored protoc has no riscv64 binary (see the patch).
+      # vendored protoc and include dir have no riscv64 build (see the patch).
       cibw-before-all-linux: |
         set -ex
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
@@ -71,7 +71,7 @@ jobs:
         else
           dnf install -y protobuf-compiler
         fi
-      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin" PROTOC=/usr/bin/protoc
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin" PROTOC=/usr/bin/protoc PROTOC_INCLUDE=/usr/include
       cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
       # grpcio has no free-threaded wheel, and the registry has it for cp312-cp314 manylinux
       # only; test_grpc.py skips itself where it is absent.
