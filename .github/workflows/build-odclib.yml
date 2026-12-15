@@ -177,7 +177,9 @@ jobs:
                 -D CMAKE_PREFIX_PATH=/tmp/ecbuild \
                 -D eckit_ROOT=/tmp/deps/eckitlib \
                 -D CMAKE_INSTALL_PREFIX=/tmp/install/odclib \
-                -D CMAKE_INSTALL_LIBDIR=lib64
+                -D CMAKE_INSTALL_LIBDIR=lib64 \
+                -D CMAKE_POSITION_INDEPENDENT_CODE=ON \
+                -D CMAKE_EXE_LINKER_FLAGS=-pie
               cmake --build /tmp/build/odc-build -j "$(nproc)"
               # odc_test_codecs_write expects a signalling-NaN payload to survive a float to
               # double conversion; RISC-V canonicalises NaNs there, so that one test is
@@ -185,6 +187,9 @@ jobs:
               (cd /tmp/build/odc-build && ctest --output-on-failure -j "$(nproc)" --timeout 1200 -E "^odc_test_codecs_write$")
               cmake --install /tmp/build/odc-build
 
+              # The default non-PIE odc has fixed low load addresses, so patchelf has to put the
+              # longer RPATH in a segment below vm.mmap_min_addr; it runs under qemu-user but
+              # segfaults on a real kernel. A PIE executable relocates cleanly.
               # Upstream ships this RPATH as the literal absolute path of its own build
               # container (/tmp/odc/prereqs/eckitlib/lib64), which cannot resolve on an
               # end-user system; point it at a sibling eckitlib package instead.
@@ -209,6 +214,8 @@ jobs:
           for lib in ("libodccore.so", "libodctools.so", "libodctest.so"):
               assert any(n.endswith(f"lib64/{lib}") for n in names), (lib, names)
           assert any(n.endswith("bin/odc") for n in names), names
+          odc = zipfile.ZipFile(sys.argv[1]).read(next(n for n in names if n.endswith("bin/odc")))
+          assert odc[:4] == b"\x7fELF" and int.from_bytes(odc[16:18], "little") == 3, "odc is not a PIE (ET_DYN) executable"
           assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
           EOF
 
