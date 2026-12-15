@@ -81,7 +81,7 @@ jobs:
         assert os.path.isfile(so), so;
         lic = {p.name for p in m.files('slatedb') if '.dist-info/' in str(p)} - {''};
         assert 'LICENSE' in lic, lic" &&
-        python -m pytest -v bindings/python/tests
+        cd slatedb && python -m pytest -v bindings/python/tests
 
   publish:
     name: Publish slatedb ${{ matrix.version }}
