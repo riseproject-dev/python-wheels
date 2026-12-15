@@ -468,9 +468,9 @@ packages:
   version: 0.7.1
   home: https://docs.nvidia.com/nemo/fabric
   repo: https://github.com/NVIDIA/NeMo-Fabric
-  status: queued
-  pr: null
-  notes: 'Claimed and triaged 2026-12-15 against live PyPI 0.7.1 (stable; 0.8.0b1 and nightly 0.8.0aYYYYMMDD prereleases exist, not targeted). Genuine gap: 0.7.1 ships cp311-abi3 wheels for manylinux_2_17 x86_64/aarch64, macOS arm64 and win_amd64 only, containing the compiled Rust/pyo3 extension nemo_fabric._native (maturin, crates/fabric-python, pyo3 abi3-py311 already, so no ABI3 patch needed); no sdist, no riscv64 wheel on PyPI, RISE registry /simple/nemo-fabric-runtime/ returns 404. Runtime deps nemo-fabric-evidence==0.7.1 and httpx/pydantic/typing-extensions are universal or already covered (evidence 0.7.1 is py3-none-any on PyPI); optional collector is py3-none-any. License Apache-2.0, requires-python >=3.11. No PR, branch or workflow on origin/main. Upstream recipe: just wheels (maturin build --release --locked --compatibility manylinux_2_17 --zig). Stage: implementing workflow build-nemo-fabric-runtime.yml using _build-cibuildwheel.yml (rustup in before-all) modeled on build-nemo-switchyard.yml.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5217
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5217 opened 2026-12-15 (branch package/nemo-fabric-runtime): build-nemo-fabric-runtime.yml + docs/packages/nemo-fabric-runtime.yaml for 0.7.1 (cp311-abi3, manylinux riscv64; no patches, pyo3 already abi3-py311; 117 pure-Rust crates reachable, no aws-lc/ring/protoc). Local validation on x86_64: maturin source build of sdk/python/nemo-fabric-runtime at v0.7.1 with --locked produced nemo_fabric_runtime-0.7.1-cp311-abi3 with _native.abi3.so and LICENSE; the staged test set (tests/python checks, runtime, sdk_contract, session_resume, skill_config; 481 tests) passes against it. A full QEMU riscv64 compile of the extension was not run (117 crates emulated, impractical); riscv64 build and tests are exercised by the PR run. Stage: waiting for first PR run; next action: read run results, repair failures, mark ready when every target and the publish dry run are green. Prereleases 0.8.0b1 and nightlies are not targeted.'
 - pkg: probe-research-cli
   version: 0.892.0
   home: https://pypi.org/project/probe-research-cli/
