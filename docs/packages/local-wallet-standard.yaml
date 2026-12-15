@@ -3,7 +3,17 @@ source-code: https://github.com/open-wallet-standard/core
 license: MIT
 versions:
 - version: 0.2.27
+  tag: local-wallet-standard-v0.2.27-20261215122703
   files:
   - python: 3.11:manylinux
+    filename: local_wallet_standard-0.2.27-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 0ba62152d7027e4aab59faab333eed1ad0619a63864853bcc6df6d7007e62af9
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: local_wallet_standard-0.2.27-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: ea33996220ff13cd34dcc3697f6cd9f2bdded7801b4c69976a9f85b4d7dd84cb
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: local_wallet_standard-0.2.27-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 8c25da661f5cf357eaa72cab597f3685ab8bf71f6103390f761845128a7a8778
+    requires-python: '>=3.8'
