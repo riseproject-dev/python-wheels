@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheel` job of
+# https://github.com/NVIDIA-NeMo/Switchyard/blob/v0.4.0/.github/workflows/package-portability.yml
+name: Build nemo-switchyard wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/nemo-switchyard.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nemo-switchyard.yml'
+      - 'docs/packages/nemo-switchyard.yaml'
+      - 'patches/nemo-switchyard/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nemo-switchyard.yml'
+      - 'docs/packages/nemo-switchyard.yaml'
+      - 'patches/nemo-switchyard/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: nemo-switchyard
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build nemo-switchyard ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "nemo-switchyard"
+      version: "${{ matrix.version }}"
+      repository: "NVIDIA-NeMo/Switchyard"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "cp311-abi3-manylinux_riscv64"
+      timeout-minutes: 360
+      patches: true
+      # The patch raises pyo3's abi3-py310 feature to abi3-py311; the wheel is
+      # built on cp311, the oldest interpreter its tag claims, and re-tested on
+      # cp312/cp313/cp314 via find_compatible_wheel.
+      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+      cibw-build: "cp311-manylinux_riscv64 cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64"
+      # Upstream's own wheel job installs rustup in the manylinux container;
+      # rust-toolchain.toml then selects the pinned toolchain.
+      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none"
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" MATURIN_PEP517_ARGS=--locked"
+      cibw-test-requires: "pytest pytest-asyncio pytest-timeout"
+      # pyproject.toml carries the pytest ini (asyncio_mode, timeout). The
+      # other tests exercise repository tooling (docs, Go bindings, benchmark
+      # scripts) rather than the wheel.
+      cibw-test-sources: "pyproject.toml tests/__init__.py tests/test_libsy_minimal_bindings.py tests/test_libsy_cancellation.py tests/test_algorithm_factory.py tests/test_translation.py tests/test_translation_stream.py tests/test_translation_terminal.py"
+      cibw-test-command: >
+        python -c "import switchyard_rust._switchyard_rust as m; assert m.__file__.endswith('.so'), m.__file__"
+        && python -m pytest -v tests
+
+  publish:
+    name: Publish nemo-switchyard ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: nemo-switchyard-${{ matrix.version }}-*-manylinux_riscv64
