@@ -9155,10 +9155,10 @@
   {
    "downloads": 268626,
    "name": "astral-yaml",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 268057,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Tuesday, 15 December 2026, 11:13:10 UTC"
+ "last_update": "Tuesday, 15 December 2026, 11:53:56 UTC"
 }
