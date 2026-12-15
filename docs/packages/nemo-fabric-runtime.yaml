@@ -3,5 +3,9 @@ source-code: https://github.com/NVIDIA/NeMo-Fabric
 license: Apache-2.0
 versions:
 - version: 0.7.1
+  tag: nemo-fabric-runtime-v0.7.1-20261215174311
   files:
   - python: 3.11-abi3:manylinux
+    filename: nemo_fabric_runtime-0.7.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: a9bb65a8c35400d0169cfc63f3c98629c15076d2bc0b7d480ac336366120bad6
+    requires-python: '>=3.11'
