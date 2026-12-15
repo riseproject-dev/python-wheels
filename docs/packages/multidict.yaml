@@ -232,44 +232,32 @@ versions:
   - python: 3.13t:manylinux
   - python: 3.13t:musllinux
 - version: 6.6.4
-  tag: multidict-v6.6.4-20260902125649
+  tag: multidict-v6.6.4-20261215085448
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: multidict-6.6.4-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d03877c462b6610d93d5f332d3cf7c520ee38675564957ab82e9385b9f5c1eed
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
-    filename: multidict-6.6.4-cp310-cp310-musllinux_1_2_riscv64.whl
-    sha256: 5ea449661eed5287dd03f10679bced45910498710f673259b6565020054768dc
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: multidict-6.6.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 92ce1ea72caa7f58e5214713e638239620c4922b6047b303280dc2bf00026d02
+    sha256: e2bd17d96aaa41821c8edd8344e2f1ea85f82cd57b65691cb86067cb925bc724
     requires-python: '>=3.9'
   - python: 3.11:musllinux
     filename: multidict-6.6.4-cp311-cp311-musllinux_1_2_riscv64.whl
-    sha256: 15c911c309ace1f4d18b871aae4d2376242bf5155c6d0eabba3d658b40743861
+    sha256: 7762c4f06cb2eece34ba931e33c6f9763d7d74f0039af3b32df1d180099a8185
     requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: multidict-6.6.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4c619a8e129da3a322c19dfea5a057c8a13f2a9d50aab8d6820899a208d3c122
+    sha256: 193d8f8087adbae2595d70ce4f2c5e183b573118fcd83157e5fb598d61153747
     requires-python: '>=3.9'
   - python: 3.12:musllinux
     filename: multidict-6.6.4-cp312-cp312-musllinux_1_2_riscv64.whl
-    sha256: 4e3835e17880194145b9cd021c812cb1f78b1215b45b6a1f4220139b1b8c16b7
+    sha256: 3126eca637e4ee95347cf2708d670e50ba677b2a89cced9a6b57c5e616bdbead
     requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: multidict-6.6.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c6af2e999e80638f2ddab292c41b5bcbd986114a9bc94ba0ba4a0a1d435a5135
+    sha256: 7dd453e5f269f02f87b12251384105db84a5971241f5cd0b3263622e6a7f8b1f
     requires-python: '>=3.9'
   - python: 3.13:musllinux
     filename: multidict-6.6.4-cp313-cp313-musllinux_1_2_riscv64.whl
-    sha256: ca6f3d16111718daf92d1e963ee5319ff2e9f7074b10ffe4066943a7b67184d5
+    sha256: 12e3a8ad2df045ac0e99e031f329932c0b0f0fe6557e8dbfd6fa4dc408d74bae
     requires-python: '>=3.9'
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 6.7.0
   tag: multidict-v6.7.0-20261214223915
   files:
