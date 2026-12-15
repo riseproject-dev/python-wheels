@@ -191,7 +191,7 @@ jobs:
         env:
           CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
-          CIBW_CONFIG_SETTINGS_LINUX: |
+          CIBW_CONFIG_SETTINGS: |
             setup-args="-Dplutobook-libdir=/project/plutobook-linux-riscv64/lib"
             setup-args="-Dplutobook-incdir=/project/plutobook-linux-riscv64/include/plutobook"
           CIBW_REPAIR_WHEEL_COMMAND_LINUX: >-
