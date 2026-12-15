@@ -652,7 +652,7 @@ packages:
   repo: https://github.com/ihmwg/python-ihm
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5234
-  notes: 'Stage: draft PR #5234 open, repaired build matrix pushed (head bc6d6c7f, 2026-12-15); CI running: build run 49666969925 and PR verification run 49666969909. Live PyPI 2.13 unchanged; no riscv64 wheel upstream; pypi.riseproject.dev/simple/ihm 404; no maintainer comments or reviews. Repair: build_wheels now uses include: fromJSON(needs.setup.outputs.matrix) (two rows from pending_versions.py --python-matrix ihm: cp311-abi3 manylinux and musllinux), cibw-build and artifact-tag derived from matrix.python/wheel-tag/platform, replacing the hand-written cp311-cp314 list; build recipe (--py_limited_api, swig, test sources) unchanged and previously validated under QEMU (897 passed, 1 skipped) and CI green on 10d58e31. Next: when both runs are green and no maintainer request, mark PR ready (ready_for_review) and return pr-ready.'
+  notes: 'Stage: PR #5234 green and marked ready for review (2026-12-15). Head bc6d6c7f: PR verification checks and Build ihm wheels (riscv64) runs succeeded; cp311-abi3 manylinux and musllinux riscv64 builds+tests and the publish dry run are green; check_commit_messages, check_packages_yaml, check_patches pass. Title and description conform. Genuine gap: live PyPI 2.13 ships cp311-abi3 wheels for macOS, Windows, manylinux and musllinux x86_64/aarch64 but no riscv64; pypi.riseproject.dev has no ihm. Next: maintainer review and merge (delete the integration-appended description footer before merging), then verify the main publish run and RISE registry artifact.'
 - pkg: jscpd
   version: 5.4.3
   home: https://jscpd.dev
