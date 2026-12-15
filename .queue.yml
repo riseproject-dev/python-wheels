@@ -517,9 +517,9 @@ packages:
   version: 0.1.1
   home: https://github.com/google/tpu-raiden
   repo: https://github.com/google/tpu-raiden
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~170,391 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked-on-dependency, triaged 2026-12-15. Live PyPI 0.1.1 (Requires-Python >=3.12, Apache-2.0; also dated 0.1.2.devN pre-releases). Upstream ships only cp312/cp313/cp314 manylinux_2_31_x86_64 wheels (no aarch64, no sdist). The wheel bundles x86-64 ELF PJRT/XLA bindings tpu_sync/frameworks/jax/_tpu_raiden_jax_0_11_2.so and _0_12_0.so (~60 MB each, one per jaxlib version) plus a telemetry .so; the rest is pure Python and protobuf stubs. Genuine riscv64 gap, but the mandatory runtime dependency jax[tpu]>=0.11.2,<=0.12.0 pulls libtpu (jax 0.12.0 pins libtpu==0.0.50.*) and jaxlib; libtpu on PyPI is proprietary (Google Cloud Platform Terms of Service), published for x86_64 only (cp311-cp315 manylinux_2_31_x86_64), and has no riscv64 build and no source. jaxlib has x86_64/aarch64/macOS/Windows wheels only, and none of libtpu, jaxlib, jax or tpu-info exists on pypi.riseproject.dev (all 404). The extension also targets TPU hardware through libtpu''s PJRT C API and is built per jaxlib version with Bazel/XLA. No PR, branch or workflow exists for tpu-sync-jax. Unblock when a riscv64 libtpu (and a riscv64 jaxlib) is available, or upstream makes TPU support optional; then reconsider.'
 - pkg: river-client
   version: 0.25.0
   home: https://river.ai
