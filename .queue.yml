@@ -411,10 +411,10 @@ packages:
 - pkg: cadquery-ocp-stubs
   version: 8.0.1.1.0
   home: https://pypi.org/project/cadquery-ocp-stubs/
-  repo: null
+  repo: https://github.com/CadQuery/ocp-build-system
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~198,543 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 8.0.1.1.0 (latest; Requires-Python >=3.10,<3.15, Apache-2.0). Genuine gap: 5 platform wheels only (macosx_11_0 arm64/x86_64, manylinux_2_28 aarch64/x86_64, win_amd64), no py3-none-any wheel, no sdist, so pip cannot install on riscv64; no riscv64 on PyPI or pypi.riseproject.dev (/simple/cadquery-ocp-stubs/ 404). Payload is 340 identical .pyi stubs (Root-Is-Purelib, no compiled code, no runtime deps; manylinux wheels differ from each other only in the WHEEL tag/RECORD). Upstream recipe (CadQuery/ocp-build-system pypi-stubs/pyproject.toml + build-ocp-source action): download OCP_src_stubs_Linux.zip from CadQuery/OCP releases/<OCP version>, build a setuptools wheel and retag per platform with wheel tags --platform-tag. Feasible: one py3-none manylinux_2_39_riscv64 wheel per version, no interpreter matrix. Sibling cadquery-ocp-novtk is published; stubs have no dependency on it. No PR, branch or workflow on origin/main. Stage: triage passed; next, implement build-cadquery-ocp-stubs.yml + docs/packages/cadquery-ocp-stubs.yaml and validate locally.'
 - pkg: httpcloak
   version: 1.7.4
   home: https://github.com/sardanioss/httpcloak#readme
