@@ -1,0 +1,103 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own test workflow and build recipe:
+#   https://github.com/ihmwg/python-ihm/blob/2.13/.github/workflows/testpy.yml
+#   https://github.com/ihmwg/python-ihm/blob/2.13/setup.py
+name: Build ihm wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ihm.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ihm.yml'
+      - 'docs/packages/ihm.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ihm.yml'
+      - 'docs/packages/ihm.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ihm
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ihm ${{ matrix.version }} cp311-abi3-${{ matrix.libc }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        libc: [manylinux, musllinux]
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: ihm
+      version: ${{ matrix.version }}
+      repository: ihmwg/python-ihm
+      ref: ${{ matrix.version }}
+      artifact-tag: cp311-abi3-${{ matrix.libc }}_riscv64
+      cibw-build: >-
+        cp311-${{ matrix.libc }}_riscv64
+        cp312-${{ matrix.libc }}_riscv64
+        cp313-${{ matrix.libc }}_riscv64
+        cp314-${{ matrix.libc }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # The checkout has no pre-generated SWIG wrapper (only sdists do); swig must be
+      # on PATH, which build isolation hides.
+      cibw-build-frontend: "pip; args: --no-build-isolation"
+      cibw-before-build: pip install swig setuptools wheel
+      # --py_limited_api selects the genuine cp311 limited-API build (setup.py).
+      cibw-config-settings: --global-option=--py_limited_api
+      # The tests insert their parent directory on sys.path; staging them away from the
+      # checkout stops the uncompiled ihm/ source tree from shadowing the wheel.
+      cibw-test-sources: |
+        test
+        examples
+        ihm/test.py
+        ihm/util/make_mmcif.py
+      cibw-test-requires: pytest
+      cibw-test-command: >-
+        python -c "import ihm.format as f; assert f._format is not None" &&
+        pytest -v test
+      timeout-minutes: 90
+
+  publish:
+    name: Publish ihm ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: ihm-${{ matrix.version }}-*riscv64

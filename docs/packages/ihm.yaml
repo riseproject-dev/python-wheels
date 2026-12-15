@@ -1,0 +1,8 @@
+package-name: ihm
+source-code: https://github.com/ihmwg/python-ihm
+license: MIT
+versions:
+- version: '2.13'
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
