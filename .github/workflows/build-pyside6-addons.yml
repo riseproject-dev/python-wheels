@@ -1,0 +1,259 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on: https://code.qt.io/cgit/pyside/pyside-setup.git/tree/create_wheels.py?h=6.11.2
+name: Build pyside6-addons wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyside6-addons.yaml not released yet'
+        required: false
+        default: ''
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyside6-addons.yml'
+      - 'docs/packages/pyside6-addons.yaml'
+      - 'patches/pyside6-addons/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyside6-addons.yml'
+      - 'docs/packages/pyside6-addons.yaml'
+      - 'patches/pyside6-addons/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # Rocky 10's riscv64 repos ship no patchelf package (gotcha 95), and pip installing
+  # the `patchelf` PyPI package builds NixOS/patchelf from source, which runs its own
+  # `make check` and fails 8/48 tests on riscv64. pyside-setup's build_patchelf() just
+  # needs the binary on PATH, so fetch NixOS/patchelf's own riscv64 release instead.
+  PATCHELF_VERSION: '0.17.2'
+  PATCHELF_SHA256: '4b28f7bc890c42076b2955be2229ac1607aa9a6d4ee40e33d69517ef0c403a56'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyside6-addons
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build pyside6-addons ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+
+    env:
+      PYSIDE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout pyside-setup ${{ env.PYSIDE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: pyside/pyside-setup
+          ref: v${{ env.PYSIDE_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply python-wheels/patches/pyside6-addons/${{ env.PYSIDE_VERSION }}/*.patch
+
+      - name: Pull manylinux_riscv64 image
+        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
+
+      # PySide6_Addons is not a build target: create_wheels.py carves it out of the
+      # tree the whole --build-type=pyside6 build accumulates, so the generator,
+      # shiboken6 and every PySide6 module are built here and only Addons is kept.
+      - name: Write build and test scripts
+        run: |
+          cat > pw-build.sh <<'EOF'
+          set -euxo pipefail
+          dnf -y install clang-devel llvm-devel "qt6-qt*-devel" \
+            libxcb-devel libX11-devel libxkbcommon-devel fontconfig-devel gtk3-devel
+          curl -fsSL -o /tmp/patchelf.tar.gz \
+            "https://github.com/NixOS/patchelf/releases/download/${PATCHELF_VERSION}/patchelf-${PATCHELF_VERSION}-riscv64.tar.gz"
+          echo "${PATCHELF_SHA256}  /tmp/patchelf.tar.gz" | sha256sum -c -
+          tar xzf /tmp/patchelf.tar.gz -C /usr/local
+          rm -f /tmp/patchelf.tar.gz
+          pybin=/opt/python/cp312-cp312/bin
+          export PATH="$pybin:$PATH"
+          "$pybin/pip" install -q \
+            "setuptools==78.1.0" "packaging==24.2" "build==1.2.2.post1" \
+            "wheel==0.46.3" "distro==1.9.0" "ninja==1.13.2" "pyproject_hooks==1.2.0"
+          tar xJf /opt/_internal/static-libs-for-embedding-only.tar.xz -C /opt/_internal
+          "$pybin/python3" setup.py bdist_wheel \
+            --build-type=shiboken6-generator \
+            --qtpaths=/usr/bin/qtpaths6 \
+            --cmake=/usr/bin/cmake \
+            --parallel="$(nproc)" \
+            --skip-docs \
+            --limited-api=yes
+          "$pybin/pip" install -q --no-deps dist/shiboken6_generator-*.whl
+          "$pybin/python3" setup.py bdist_wheel \
+            --build-type=shiboken6 \
+            --qtpaths=/usr/bin/qtpaths6 \
+            --cmake=/usr/bin/cmake \
+            --parallel="$(nproc)" \
+            --skip-docs \
+            --limited-api=yes
+          "$pybin/pip" install -q dist/shiboken6-*.whl
+          # libclang's builtin headers live in /usr/lib/clang/<ver>/include on Rocky 10,
+          # but shiboken derives the path from `llvm-config --libdir`; point it at /usr.
+          # --no-qt-tools: --standalone otherwise tries to bundle assistant/designer/
+          # linguist, which the qt6-qt*-devel packages do not install.
+          LLVM_INSTALL_DIR=/usr \
+          "$pybin/python3" setup.py bdist_wheel \
+            --build-type=pyside6 \
+            --standalone \
+            --qtpaths=/usr/bin/qtpaths6 \
+            --cmake=/usr/bin/cmake \
+            --parallel="$(nproc)" \
+            --skip-docs \
+            --limited-api=yes \
+            --no-qt-tools
+          "$pybin/python3" create_wheels.py --no-examples
+          "$pybin/pip" install -q auditwheel
+          # auditwheel resolves NEEDED libraries from LD_LIBRARY_PATH and the system lib
+          # dirs only, never through an $ORIGIN rpath into another wheel, so it would
+          # graft private copies of libraries that the shiboken6 and PySide6_Essentials
+          # wheels already provide (duplicate libshiboken6 / libQt6Qml abort at import).
+          # Exclude every library either PySide6 wheel ships under PySide6/ or PySide6/Qt/lib,
+          # plus libshiboken6; Addons loads them from the installed Essentials and shiboken6.
+          "$pybin/python3" - > /tmp/excludes.txt <<'PY'
+          import glob, os, re, zipfile
+          names = set()
+          for whl in glob.glob("dist/pyside6_essentials-*.whl") + glob.glob("dist/pyside6_addons-*.whl"):
+              for n in zipfile.ZipFile(whl).namelist():
+                  m = re.fullmatch(r"PySide6/(?:Qt/lib/)?(lib[^/]+\.so[.0-9]*)", n)
+                  if m:
+                      names.add(m.group(1))
+          names.add("libshiboken6.abi3.so." + os.environ["PYSIDE_VERSION"].rsplit(".", 1)[0])
+          print("\n".join(sorted(names)))
+          PY
+          wc -l /tmp/excludes.txt
+          excludes=()
+          while read -r lib; do excludes+=(--exclude "$lib"); done < /tmp/excludes.txt
+          "$pybin/python3" -m auditwheel -v repair --plat manylinux_2_39_riscv64 \
+            "${excludes[@]}" -w audited dist/pyside6_addons-*.whl
+          rm -f dist/*.whl
+          mv audited/*.whl dist/
+          ls -l dist
+          EOF
+          cat > pw-test.sh <<'EOF'
+          set -euxo pipefail
+          wheel=$(ls dist/pyside6_addons-*-cp311-abi3-manylinux_2_39_riscv64.whl)
+          for py in cp311-cp311 cp312-cp312; do
+            /opt/python/$py/bin/python -m venv /tmp/venv-$py
+            /tmp/venv-$py/bin/pip install -q --prefer-binary "$wheel"
+            /tmp/venv-$py/bin/pip show pyside6-essentials shiboken6 | grep -x "Version: ${PYSIDE_VERSION}.*"
+            QT_QPA_PLATFORM=offscreen /tmp/venv-$py/bin/python /work/pw-smoke.py
+          done
+          EOF
+          cat > pw-smoke.py <<'EOF'
+          import importlib, pathlib, re, sys
+          import PySide6
+          from PySide6 import QtCore, QtGui, QtWidgets
+
+          # Qt modules that Rocky 10's Qt 6.10.1 (the build image) cannot provide.
+          omitted = {"QtCanvasPainter", "QtGraphs", "QtGraphsWidgets", "QtHttpServer", "QtWebView"}
+          upstream = {
+              "Qt3DAnimation", "Qt3DCore", "Qt3DExtras", "Qt3DInput", "Qt3DLogic", "Qt3DRender",
+              "QtBluetooth", "QtCharts", "QtDataVisualization", "QtLocation", "QtMultimedia",
+              "QtMultimediaWidgets", "QtNetworkAuth", "QtNfc", "QtPositioning", "QtQuick3D",
+              "QtRemoteObjects", "QtScxml", "QtSensors", "QtSerialBus", "QtSerialPort",
+              "QtSpatialAudio", "QtStateMachine", "QtTextToSpeech", "QtWebChannel", "QtWebSockets",
+          } | omitted
+          shipped = {p.name.split(".")[0] for p in pathlib.Path(PySide6.__path__[0]).glob("Qt*.abi3.so")}
+          assert upstream - omitted <= shipped, sorted(upstream - omitted - shipped)
+          assert not (omitted & shipped), sorted(omitted & shipped)
+          app = QtWidgets.QApplication([])
+          for name in sorted(upstream - omitted):
+              importlib.import_module("PySide6." + name)
+              print(name, "OK")
+          for name in sorted(omitted):
+              try:
+                  importlib.import_module("PySide6." + name)
+              except ImportError:
+                  print(name, "absent as documented")
+              else:
+                  raise SystemExit(name + " unexpectedly importable")
+          from PySide6 import QtCharts, QtNetwork, QtPositioning, QtSerialPort, QtStateMachine, QtWebSockets
+          series = QtCharts.QLineSeries()
+          series.append(1.0, 2.0)
+          series.append(2.0, 5.0)
+          chart = QtCharts.QChart()
+          chart.addSeries(series)
+          assert chart.series()[0].count() == 2
+          a = QtPositioning.QGeoCoordinate(48.8584, 2.2945)
+          b = QtPositioning.QGeoCoordinate(51.5007, -0.1246)
+          assert 330000 < a.distanceTo(b) < 350000
+          machine = QtStateMachine.QStateMachine()
+          s1 = QtStateMachine.QState(machine)
+          machine.addState(s1)
+          machine.setInitialState(s1)
+          assert machine.initialState() == s1
+          server = QtWebSockets.QWebSocketServer("t", QtWebSockets.QWebSocketServer.SslMode.NonSecureMode)
+          assert server.listen(QtNetwork.QHostAddress.SpecialAddress.LocalHost, 0)
+          assert isinstance(QtSerialPort.QSerialPortInfo.availablePorts(), list)
+          print("PySide6 Addons import OK", sys.version_info[:2])
+          EOF
+      - name: Build shiboken6-generator, shiboken6 and pyside6, then carve out the Addons wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
+            -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
+            -e PATCHELF_VERSION="${PATCHELF_VERSION}" \
+            -e PATCHELF_SHA256="${PATCHELF_SHA256}" \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/pw-build.sh
+
+      - name: Test the Addons wheel against the published Essentials and shiboken6 wheels
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
+            -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/pw-test.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyside6-addons-${{ env.PYSIDE_VERSION }}-cp311-abi3-manylinux_riscv64
+          path: dist/pyside6_addons-*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish pyside6-addons ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pyside6-addons-${{ matrix.version }}-*-manylinux_riscv64

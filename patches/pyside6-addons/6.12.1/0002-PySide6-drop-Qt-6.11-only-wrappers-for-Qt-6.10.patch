@@ -1,0 +1,141 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 8 Nov 2026 00:00:00 +0000
+Subject: [PATCH] PySide6: drop Qt 6.11/6.12-only wrappers when building
+ against older Qt
+
+Upstream-Status: Inappropriate [our image ships Qt 6.10.1, not the 6.11.x or 6.12.x pyside-setup expects]
+
+The typesystems mark QBasicReadWriteLock, QQuaternion::Axes,
+QCustomSeries, QWebView/QWebViewLoadingInfo/QWebViewSettings and
+QStyleOptionMenuItemV2 as since="6.11", and QSslKeyingMaterial and
+QLogValueAxis as since="6.12". QHttpHeaderRangeSet, which also first
+appears in Qt 6.12, carries no since attribute. Shiboken therefore skips them against
+Rocky 10's Qt 6.10.1. The module CMakeLists still list their
+*_wrapper.cpp unconditionally, and CMake's AUTOMOC then aborts on the
+first missing one:
+
+  AutoGen error
+  The source file "BIN:/PySide6/QtCore/PySide6/QtCore/
+  qbasicreadwritelock_wrapper.cpp" does not exist.
+
+QtWidgets isn't AUTOMOC'd, so there the same gap instead reaches ninja's
+Unity build, which fails to compile the #include of the missing file:
+
+  fatal error: .../PySide6/QtWidgets/qstyleoptionmenuitemv2_wrapper.cpp:
+  No such file or directory
+
+Remove those sources from the module lists when Qt is older than the
+version that introduced them.
+---
+diff --git a/sources/pyside6/PySide6/QtCore/CMakeLists.txt b/sources/pyside6/PySide6/QtCore/CMakeLists.txt
+index 496fc6a..249a157 100644
+--- a/sources/pyside6/PySide6/QtCore/CMakeLists.txt
++++ b/sources/pyside6/PySide6/QtCore/CMakeLists.txt
+@@ -205,6 +205,12 @@ ${SPECIFIC_OS_FILES}
+ ${QtCore_GEN_DIR}/qtcore_module_wrapper.cpp
+ )
+ 
++# Qt < 6.11 lacks these classes, so shiboken generates no wrapper for them.
++if(Qt${QT_MAJOR_VERSION}Core_VERSION VERSION_LESS 6.11)
++    list(REMOVE_ITEM QtCore_SRC
++         ${QtCore_GEN_DIR}/qbasicreadwritelock_wrapper.cpp)
++endif()
++
+ get_property(QtCore_disabled_features TARGET Qt${QT_MAJOR_VERSION}::Core
+              PROPERTY QT_DISABLED_PUBLIC_FEATURES)
+ 
+diff --git a/sources/pyside6/PySide6/QtGraphs/CMakeLists.txt b/sources/pyside6/PySide6/QtGraphs/CMakeLists.txt
+index b5139b7..18ff3ff 100644
+--- a/sources/pyside6/PySide6/QtGraphs/CMakeLists.txt
++++ b/sources/pyside6/PySide6/QtGraphs/CMakeLists.txt
+@@ -61,6 +61,18 @@ ${QtGraphs_GEN_DIR}/qxyseries_wrapper.cpp
+ ${QtGraphs_GEN_DIR}/qtgraphs_module_wrapper.cpp
+ )
+ 
++# Qt < 6.12 lacks these classes, so shiboken generates no wrapper for them.
++if(Qt${QT_MAJOR_VERSION}Core_VERSION VERSION_LESS 6.12)
++    list(REMOVE_ITEM QtGraphs_SRC
++         ${QtGraphs_GEN_DIR}/qlogvalueaxis_wrapper.cpp)
++endif()
++
++# Qt < 6.11 lacks these classes, so shiboken generates no wrapper for them.
++if(Qt${QT_MAJOR_VERSION}Core_VERSION VERSION_LESS 6.11)
++    list(REMOVE_ITEM QtGraphs_SRC
++         ${QtGraphs_GEN_DIR}/qcustomseries_wrapper.cpp)
++endif()
++
+ set(QtGraphs_include_dirs
+     ${QtCore_GEN_DIR}
+     ${QtNetwork_GEN_DIR}
+diff --git a/sources/pyside6/PySide6/QtGui/CMakeLists.txt b/sources/pyside6/PySide6/QtGui/CMakeLists.txt
+index 4b763d7..2901a36 100644
+--- a/sources/pyside6/PySide6/QtGui/CMakeLists.txt
++++ b/sources/pyside6/PySide6/QtGui/CMakeLists.txt
+@@ -289,6 +289,12 @@ ${QtGui_GEN_DIR}/qwindowstatechangeevent_wrapper.cpp
+ ${QtGui_GEN_DIR}/qtgui_module_wrapper.cpp
+ )
+ 
++# Qt < 6.11 lacks these classes, so shiboken generates no wrapper for them.
++if(Qt${QT_MAJOR_VERSION}Core_VERSION VERSION_LESS 6.11)
++    list(REMOVE_ITEM QtGui_SRC
++         ${QtGui_GEN_DIR}/qquaternion_axes_wrapper.cpp)
++endif()
++
+ get_property(QtGui_enabled_features TARGET Qt${QT_MAJOR_VERSION}::Gui
+              PROPERTY QT_ENABLED_PUBLIC_FEATURES)
+ 
+diff --git a/sources/pyside6/PySide6/QtNetwork/CMakeLists.txt b/sources/pyside6/PySide6/QtNetwork/CMakeLists.txt
+index dace2d7..3fb81c3 100644
+--- a/sources/pyside6/PySide6/QtNetwork/CMakeLists.txt
++++ b/sources/pyside6/PySide6/QtNetwork/CMakeLists.txt
+@@ -58,6 +58,13 @@ ${QtNetwork_GEN_DIR}/qudpsocket_wrapper.cpp
+ ${QtNetwork_GEN_DIR}/qtnetwork_module_wrapper.cpp
+ )
+ 
++# Qt < 6.12 lacks these classes, so shiboken generates no wrapper for them.
++if(Qt${QT_MAJOR_VERSION}Core_VERSION VERSION_LESS 6.12)
++    list(REMOVE_ITEM QtNetwork_SRC
++         ${QtNetwork_GEN_DIR}/qhttpheaderrangeset_wrapper.cpp
++         ${QtNetwork_GEN_DIR}/qsslkeyingmaterial_wrapper.cpp)
++endif()
++
+ get_property(QtNetwork_disabled_features TARGET Qt${QT_MAJOR_VERSION}::Network
+              PROPERTY QT_DISABLED_PUBLIC_FEATURES)
+ 
+diff --git a/sources/pyside6/PySide6/QtWebView/CMakeLists.txt b/sources/pyside6/PySide6/QtWebView/CMakeLists.txt
+index 6ab9b7b..a4b170e 100644
+--- a/sources/pyside6/PySide6/QtWebView/CMakeLists.txt
++++ b/sources/pyside6/PySide6/QtWebView/CMakeLists.txt
+@@ -10,6 +10,14 @@ ${QtWebView_GEN_DIR}/qwebviewsettings_wrapper.cpp
+ ${QtWebView_GEN_DIR}/qtwebview_module_wrapper.cpp
+ )
+ 
++# Qt < 6.11 lacks these classes, so shiboken generates no wrapper for them.
++if(Qt${QT_MAJOR_VERSION}Core_VERSION VERSION_LESS 6.11)
++    list(REMOVE_ITEM QtWebView_Src
++         ${QtWebView_GEN_DIR}/qwebview_wrapper.cpp
++         ${QtWebView_GEN_DIR}/qwebviewloadinginfo_wrapper.cpp
++         ${QtWebView_GEN_DIR}/qwebviewsettings_wrapper.cpp)
++endif()
++
+ set(QtWebView_include_dirs
+     ${QtGui_GEN_DIR}
+     ${QtCore_GEN_DIR}
+diff --git a/sources/pyside6/PySide6/QtWidgets/CMakeLists.txt b/sources/pyside6/PySide6/QtWidgets/CMakeLists.txt
+index c062c07..4a6d9f6 100644
+--- a/sources/pyside6/PySide6/QtWidgets/CMakeLists.txt
++++ b/sources/pyside6/PySide6/QtWidgets/CMakeLists.txt
+@@ -201,6 +201,12 @@ ${SPECIFIC_OS_FILES}
+ ${QtWidgets_GEN_DIR}/qtwidgets_module_wrapper.cpp
+ )
+ 
++# Qt < 6.11 lacks these classes, so shiboken generates no wrapper for them.
++if(Qt${QT_MAJOR_VERSION}Core_VERSION VERSION_LESS 6.11)
++    list(REMOVE_ITEM QtWidgets_SRC
++         ${QtWidgets_GEN_DIR}/qstyleoptionmenuitemv2_wrapper.cpp)
++endif()
++
+ set(QtWidgets_include_dirs
+     ${QtCore_GEN_DIR}
+     ${QtGui_GEN_DIR}
