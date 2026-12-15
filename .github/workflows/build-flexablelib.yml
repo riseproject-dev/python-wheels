@@ -78,4 +78,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: flexablelib-${{ matrix.version }}-*-riscv64
+      artifact-pattern: flexablelib-${{ matrix.version }}-*riscv64
