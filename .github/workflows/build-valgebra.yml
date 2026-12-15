@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/ppigazzini/valgebra/blob/v0.0.40/.github/workflows/release.yml
+name: Build valgebra wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/valgebra.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-valgebra.yml'
+      - 'docs/packages/valgebra.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-valgebra.yml'
+      - 'docs/packages/valgebra.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: valgebra
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build valgebra ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "valgebra"
+      version: "${{ matrix.version }}"
+      repository: "ppigazzini/valgebra"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-test-groups: "test"
+      cibw-test-environment: >
+        HYPOTHESIS_PROFILE=ci
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-sources: >
+        tests python docs scripts crates .github CHANGELOG.md pyproject.toml
+      cibw-test-command: >
+        python -W error -c "import sys, sysconfig, valgebra as v;
+        assert v._valgebra.__file__.endswith('.so'), v._valgebra.__file__;
+        assert v.Validator(int).is_valid(1);
+        assert not v.Validator(int).is_valid('x');
+        assert v.Validator(list[int]).is_valid([1, 2]);
+        assert v.Validator(int).is_valid_json('1');
+        assert not (sysconfig.get_config_var('Py_GIL_DISABLED') and sys._is_gil_enabled())" &&
+        python -m pytest -q -m "not repository" tests
+
+  publish:
+    name: Publish valgebra ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: valgebra-${{ matrix.version }}-*-manylinux_riscv64
