@@ -726,10 +726,10 @@ packages:
 - pkg: scikit-fmm
   version: 2025.6.23
   home: https://pypi.org/project/scikit-fmm/
-  repo: null
-  status: queued
+  repo: https://github.com/scikit-fmm/scikit-fmm
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~130,693 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap (gotcha 50/126 shape, same as fastdtw/kerberos/pylcs), triaged 2026-12-15 against live PyPI 2025.6.23 (latest, BSD-3-Clause, Requires-Python >=3.10). Release files: cp310-cp313 win_amd64 wheels plus the sdist; no Linux wheel for any architecture (x86_64 and aarch64 included) and no macOS wheel, and the same holds for 2025.1.29 and every earlier release (Windows wheels plus sdist only). pypi.riseproject.dev/simple/scikit-fmm/ -> 404; no .queue.yml duplicate, docs/packages yaml, workflow, branch or PR on origin/main or remote. The sdist is a meson-python build (build-requires meson-python, wheel, numpy; plain C++ sources skfmm/*.cpp, numpy headers only, no arch-specific code) that every Linux architecture installs by compiling it, so riscv64 is in the same position as x86_64 and aarch64. The sdist ships .github/workflows/wheels.yaml (cibuildwheel for Linux x86_64/aarch64, macOS and Windows) but its release step has never produced a published Linux wheel, so there is no upstream Linux release artifact to mirror; a riscv64-only manylinux wheel would diverge from upstream and close no riscv64-specific gap. numpy is a separate dependency with its own riscv64 coverage. Reconsider if upstream starts publishing manylinux wheels for x86_64/aarch64 (then riscv64 would be the lone missing Linux arch). No worktree, branch or PR created.'
 - pkg: typetreegeneratorapi
   version: 0.0.10
   home: https://pypi.org/project/typetreegeneratorapi/
