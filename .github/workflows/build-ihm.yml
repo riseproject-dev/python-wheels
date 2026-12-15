@@ -46,24 +46,19 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build ihm ${{ matrix.version }} cp311-abi3-${{ matrix.libc }}_riscv64
+    name: Build ihm ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        libc: [manylinux, musllinux]
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: ihm
       version: ${{ matrix.version }}
       repository: ihmwg/python-ihm
       ref: ${{ matrix.version }}
-      artifact-tag: cp311-abi3-${{ matrix.libc }}_riscv64
-      cibw-build: >-
-        cp311-${{ matrix.libc }}_riscv64
-        cp312-${{ matrix.libc }}_riscv64
-        cp313-${{ matrix.libc }}_riscv64
-        cp314-${{ matrix.libc }}_riscv64
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       # The checkout has no pre-generated SWIG wrapper (only sdists do); swig must be
       # on PATH, which build isolation hides.
