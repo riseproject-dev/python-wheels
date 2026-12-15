@@ -69,8 +69,8 @@ jobs:
       # scikit-learn 1.10 dropped MDS(dissimilarity=), which tests/test_wave6_manifold.py still passes.
       cibw-test-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-requires: "pytest numpy scipy pandas scikit-learn<1.10"
-      # test-sources keep their position relative to the workspace, where the checkout is `ochreml/`.
-      cibw-test-sources: "ochreml/tests"
+      cibw-test-sources: "tests"
+      # The reusable workflow stages test-sources at ochreml/tests under the test cwd.
       # polars has no riscv64 wheel, so the two test files that import it cannot be collected.
       cibw-test-command: >
         python -c "import ochreml._ochreml as native; assert native.__file__.endswith('.so'), native.__file__" &&
