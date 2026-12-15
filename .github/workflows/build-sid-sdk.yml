@@ -68,9 +68,11 @@ jobs:
         RUSTUP_TOOLCHAIN=stable
         MATURIN_PEP517_ARGS="--locked"
       cibw-test-requires: "pytest"
+      # cibuildwheel copies the test sources under the checkout directory name (sid-sdk/tests).
       cibw-test-sources: "tests"
       cibw-test-command: >
         python -c "import sid._snippet as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd sid-sdk &&
         python -m pytest -v -rxX --strict-markers tests
 
   publish:
