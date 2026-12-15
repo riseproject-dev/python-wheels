@@ -106,9 +106,12 @@ jobs:
           enable-cache: false
 
       - name: Install wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
         run: |
           uv pip install --reinstall --no-index --find-links wheelhouse unref
-          uv pip install pytest shpyx
+          uv pip install --only-binary psutil pytest shpyx
 
       # Upstream's tests run the installed `unref` command against tests/cases.
       - name: Test wheel
