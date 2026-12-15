@@ -685,9 +685,9 @@ packages:
   version: 0.0.40
   home: https://ppigazzini.github.io/valgebra/
   repo: https://github.com/ppigazzini/valgebra
-  status: queued
-  pr: null
-  notes: 'Stage: triaged 2026-12-15, feasible; local implementation next. Live PyPI latest 0.0.40 (queue had 0.0.39), Requires-Python >=3.11, MIT OR Apache-2.0, no runtime deps. Release ships per-interpreter compiled wheels (cp311-cp315 and cp314t/cp315t free-threaded; manylinux2014/musllinux x86_64+aarch64, macOS, Windows, PyPy) built with maturin from a Rust/PyO3 0.29 workspace (abi3-incompatible per-version module), and no riscv64 wheel: a genuine gap. sdist (1.5 MB) is self-contained (Cargo.lock, crates/, python/). No PR, branch, workflow or docs yaml on origin/main; pypi.riseproject.dev /simple/valgebra/ returns 404. Dependencies: only maturin>=1.16,<2 and Rust>=1.88 at build time; test deps annotated-types, hypothesis, pytest, pyyaml, syrupy, typing-extensions (pure Python). Next: write workflow/docs yaml from the upstream release recipe, validate under QEMU, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5238
+  notes: 'Stage: draft PR open 2026-12-15 (branch package/valgebra), first CI run triggered by the pull_request path trigger; 7 riscv64 targets (cp311-cp315, cp314t, cp315t, manylinux only). Built from upstream tag v0.0.40 with cibuildwheel and in-container rustup (maturin backend, PyO3 0.29, no PGO, musllinux dropped as no riscv64 musl rustup). Tests: upstream suite `-m "not repository"` at HYPOTHESIS_PROFILE=ci, test-sources tests python docs scripts crates .github CHANGELOG.md pyproject.toml (minimal set found by trial; suite passes on x86 cp312 against the PyPI 0.0.40 wheel). Local validation: matrix compared with pending_versions.py, resolver audit of maturin/pyyaml/hypothesis/syrupy on both indexes for all 7 interpreters OK (pyyaml riscv64 only on RISE, so test env sets PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY), scope and attribution checks pass. QEMU build not possible: qemu-repro.sh containers have no network/proxy CA, so rustup cannot be fetched. Next: watch the PR run, repair failures, mark ready only when all targets and the publish dry run are green.'
 - pkg: hyperlight-sandbox-python-guest
   version: 0.10.0
   home: https://pypi.org/project/hyperlight-sandbox-python-guest/
