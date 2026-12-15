@@ -4,5 +4,9 @@ license: Apache-2.0
 versions:
 - version: 0.4.0
   patched: true
+  tag: nemo-switchyard-v0.4.0-20261215135046
   files:
   - python: 3.11-abi3:manylinux
+    filename: nemo_switchyard-0.4.0-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a71dda811470195a52a5647c76a89666740aa77226b21732704c10d8114dcd0e
+    requires-python: '>=3.10'
