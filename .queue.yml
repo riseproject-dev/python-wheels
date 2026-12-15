@@ -659,7 +659,7 @@ packages:
   repo: https://github.com/kucherenko/jscpd
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~145,337 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage 2026-12-15 (stage: triage passed, implementing, no PR yet). Live PyPI 5.4.3 ships only platform py3-none wheels (manylinux_2_34 and musllinux_1_2 x86_64/aarch64, macOS, Windows) each carrying a 46 MB self-contained Rust binary installed as scripts jscpd and cpd, and no sdist and no riscv64 wheel: genuine gap. RISE registry /simple/jscpd/ is 404; no PR, branch or issue exists. Upstream builds the binary with cargo build --release --locked -p jscpd (toolchain 1.97.1, rust/) and repacks it with rust/scripts/build-pypi-wheels.py; plan: build natively on the riscv64 runner, repack with that script unmodified via a riscv64 platform entry. Dependencies: pure cargo crates (tree-sitter, candle), no Python dependencies. Reconsider if upstream publishes a riscv64 wheel.'
 - pkg: threaded
   version: 4.2.0
   home: https://github.com/python-useful-helpers/threaded
