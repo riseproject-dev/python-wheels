@@ -743,7 +743,7 @@ packages:
   repo: https://github.com/rjpower/shellsim
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~129,815 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 0.1.39 (stage: triage passed, implementation not started; no PR, branch, workflow or docs entry on origin/main, RISE registry /simple/shellsim/ is 404). Genuine gap: wheels are cp39-abi3 for macOS arm64, manylinux_2_28 aarch64 and x86_64 plus an sdist, no riscv64. maturin project (pyo3 0.28 abi3-py39, manifest python/native/Cargo.toml, Rust 1.97.1) embedding vendored wasmtime 49 with cranelift (riscv64 supported) and seccompiler 0.5 (riscv64 supported); pure-Python runtime dependency packaging>=24 is universal. Apache-2.0, license-files LICENSE. Port notes: the abi3 floor is below 3.11, so build and verify cp311-abi3 by changing the pyo3 feature to abi3-py311 in a patch (no wheel renaming); the sdist ships no tests directory, so wheel tests must be written in the workflow from a heredoc (import shellsim._native, run the shellsim CLI). Fat LTO plus wasmtime makes the QEMU compile slow, so validate with a targeted cargo check first. Next action: create package/shellsim from origin/main, write build-shellsim.yml, docs/packages/shellsim.yaml and the patch, validate in the riscv64 image, open a draft PR.'
 - pkg: pysilero-vad
   version: 3.4.1
   home: http://github.com/rhasspy/pysilero-vad
