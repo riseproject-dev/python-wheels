@@ -706,9 +706,9 @@ packages:
   version: 2.4.2
   home: https://github.com/zephyrproject-rtos/windows-curses
   repo: https://github.com/zephyrproject-rtos/windows-curses
-  status: queued
+  status: not-applicable
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~135,414 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Not-applicable, triaged 2026-12-15 against live PyPI JSON (latest 2.4.2). Every release file is a Windows wheel (cp36-cp314, win32 and win_amd64, 18 files); there is no sdist and no Linux, macOS or universal wheel. The project only supplies the stdlib curses module on Windows (bundled PDCurses and Win32 console code; classifiers Operating System :: Microsoft :: Windows, Environment :: Win32). Linux, riscv64 included, already has curses in the CPython standard library via system ncurses, so there is no riscv64 wheel gap and nothing upstream builds for Linux. No package PR, branch, workflow or patches exist on origin/main; RISE registry /simple/windows-curses/ returns 404. Reconsider only if upstream starts publishing an sdist or Linux wheels.'
 - pkg: spawnllm
   version: 0.18.1
   home: https://yasyf.github.io/spawnllm/
