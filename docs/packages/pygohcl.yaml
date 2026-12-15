@@ -3,9 +3,20 @@ source-code: https://github.com/Scalr/pygohcl
 license: MIT
 versions:
 - version: 1.2.10
+  tag: pygohcl-v1.2.10-20261215171854
   files:
   - python: 3.11:manylinux
+    filename: pygohcl-1.2.10-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fe5a4513b36d33c3d888743c63c5180d2ccc1a547960856ec8b108e265715b59
   - python: 3.12:manylinux
+    filename: pygohcl-1.2.10-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ce3b974f337b672f0648cb562633f41880a86112a5687212de62b0dbc22132fe
   - python: 3.13:manylinux
+    filename: pygohcl-1.2.10-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d14a9f6e9ff790d538cf20475ac6dc82259d7d848b6c035c2663822b7c12ec4a
   - python: 3.14:manylinux
+    filename: pygohcl-1.2.10-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2d98e3a62e6ca7a66a492b12f8580ebc4963a28503ba9865317826581e845ba5
   - python: 3.15:manylinux
+    filename: pygohcl-1.2.10-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ed81260a975c6f6e84ba1f1f4abb1ea5b97e175a1df769dc4e0493fe3733831c
