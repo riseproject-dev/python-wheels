@@ -636,9 +636,9 @@ packages:
   version: 0.0.1a14
   home: https://github.com/MatthewMckee4/karva
   repo: https://github.com/MatthewMckee4/karva
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-15 (run port-20261211T104252Z iter 1). Live PyPI 0.0.1a14 (requires-python >=3.11,<3.16, MIT): cp311-abi3 wheels for manylinux x86_64/aarch64/armv7l/i686, musllinux same, macOS, Windows, plus sdist; no riscv64 on PyPI or pypi.riseproject.dev (404). Genuine gap: maturin/pyo3 abi3-py311 Rust extension, tag 0.0.1-alpha.14. No PR, branch or workflow on origin/main. Stage: triage passed, implementing build-karva.yml.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5232
+  notes: 'Draft PR #5232 opened 2026-12-15 (branch package/karva, run port-20261211T104252Z iter 1). Live PyPI 0.0.1a14 (cp311-abi3, requires-python >=3.11,<3.16, MIT; no riscv64 on PyPI or pypi.riseproject.dev). Workflow follows nemo-fabric-runtime shape: cibuildwheel with maturin, rustup, ref 0.0.1-alpha.14 derived from version, one cp311-abi3 manylinux row (musllinux dropped, no riscv64 musl rustup toolchain). Local validation: wheel-smoke command verified on x86_64 with the published wheel (7 passed, 1 skipped); riscv64 image (digest sha256:28dadb85...) resolved rust 1.99.0, cargo fetch --locked and cargo metadata for riscv64gc OK; full Rust compile under QEMU not attempted. No -sys native deps in Cargo.lock beyond cc. Next: watch first PR run, confirm wheel tag cp311-abi3 and smoke test, then mark ready.'
 - pkg: ry
   version: 0.0.115
   home: https://ryo3.dev
