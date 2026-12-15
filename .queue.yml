@@ -395,12 +395,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~211,324 downloads/month). Not triaged yet (stage: not started).'
 - pkg: flexablelib
-  version: 3.7.19
+  version: 3.7.20
   home: https://github.com/Opus-Perpetuus/flexablelib
   repo: https://github.com/Opus-Perpetuus/flexablelib
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~204,778 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 3.7.20 (queue said 3.7.19): genuine riscv64 gap. Release ships cp38-cp314 platform wheels for manylinux x86_64/aarch64, musllinux, macOS and win_amd64 that carry the compiled flexablelib/_speedups.c extension (single C file, ~475 lines, setuptools Extension optional=True with pure-Python fallback, no third-party deps, MIT, Requires-Python >=3.8), plus an sdist; no riscv64 wheel and RISE /simple/flexablelib/ returns 404 (gotcha 20 shape: optional C extension that silently degrades to a pure-Python wheel when built without a compiler, so the wheel must be verified as compiled). Build is plain setup.py, no pyproject.toml, runtime install_requires empty; extras (speed -> flexablelib-speedups==3.7.20, tui, components) are separate distributions released in lockstep, queued separately (flexablelib-speedups). No package PR, branch or workflow exists on origin/main. Stage: triage passed; next: create package/flexablelib worktree, author build-flexablelib.yml over the central matrix (CPython >=3.11 only), docs/packages/flexablelib.yaml, wire upstream tests/ suite, validate in the riscv64 image, open draft PR.'
 - pkg: metatrader5
   version: 5.0.6231
   home: https://www.metatrader5.com
