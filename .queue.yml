@@ -360,12 +360,12 @@ packages:
   pr: null
   notes: 'Parked 2026-12-15 (iteration 1, triage). Live PyPI JSON for pyyaml-cp315: single release 6.0.3 (2026-10-28), a third-party interim rebuild of the yaml/pyyaml 6.0.3 source (project_urls Wheels Source Code https://github.com/Viicos/pyyaml/tree/cp315) published only to ship cp315 and cp315t wheels (macOS, manylinux x86_64/aarch64, musllinux x86_64/aarch64) before upstream supported CPython 3.15; it has no riscv64 wheel, but it is the same PyYAML code. Superseded: upstream pyyaml 6.0.5 (live latest) now ships cp315 and cp315t wheels itself, and the RISE registry already serves pyyaml 6.0.4 riscv64 wheels for cp311-cp315 plus cp314t and cp315t (manylinux_2_39 and musllinux_1_2) from build-pyyaml.yml on origin/main (docs/packages/pyyaml.yaml covers 6.0.1-6.0.4, all published; no open PR; PR 5114 closed). pypi.riseproject.dev /simple/pyyaml-cp315/ returns 404. A separate pyyaml-cp315 port would duplicate build-pyyaml.yml for an obsolete shim distribution of the same import name yaml, and users of cp315 on riscv64 get pyyaml directly. No branch, worktree, or workflow created. Reconsider only if pyyaml-cp315 gains a release newer than the upstream PyYAML cp315 support, or if the dashboard shows real demand not met by pyyaml. Separate follow-up (not this entry): RISE has not yet built pyyaml 6.0.5, which upstream shipped; the existing pyyaml upgrade rollout should cover it.'
 - pkg: pipecat-resampler
-  version: 0.2.0
+  version: 0.4.0
   home: https://pypi.org/project/pipecat-resampler/
   repo: https://github.com/pipecat-ai/pipecat-resampler
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~215,037 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-15 against live PyPI 0.4.0 (queue previously said 0.2.0). Genuine gap: release ships cp311-abi3 wheels for macOS, Windows, manylinux/musllinux x86_64 and aarch64, no riscv64; RISE registry /simple/pipecat-resampler/ returns 404. Rust/maturin (maturin>=1.9,<2, pyo3 0.30 abi3-py311, edition 2024, rust 1.85), requires-python >=3.11, BSD-2-Clause, no runtime deps, no vendored C. Upstream cibuildwheel config: build cp311-*, test pytest + numpy, before-all rustup. Tag v0.4.0 exists. numpy has RISE wheels. No existing PR, branch or workflow. Stage: implementation (workflow build-pipecat-resampler.yml, docs yaml); next: local QEMU validation, open draft PR.'
 - pkg: d2-bin
   version: 0.9.0.post1
   home: https://github.com/terrastruct/d2
