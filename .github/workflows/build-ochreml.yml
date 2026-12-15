@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on https://github.com/arufadesuwa/ochreml/blob/v1.0.0/.github/workflows/release.yml
+name: Build ochreml wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ochreml.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ochreml.yml'
+      - 'docs/packages/ochreml.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ochreml.yml'
+      - 'docs/packages/ochreml.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ochreml
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ochreml ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "ochreml"
+      version: "${{ matrix.version }}"
+      repository: "arufadesuwa/ochreml"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # ochreml ships no [tool.cibuildwheel], so the Rust toolchain its
+      # maturin backend needs is installed in-container.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # scikit-learn 1.10 dropped MDS(dissimilarity=), which tests/test_wave6_manifold.py still passes.
+      cibw-test-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-requires: "pytest numpy scipy pandas scikit-learn<1.10"
+      cibw-test-sources: "tests"
+      # The reusable workflow stages test-sources at ochreml/tests under the test cwd.
+      # polars has no riscv64 wheel, so the two test files that import it cannot be collected.
+      cibw-test-command: >
+        python -c "import ochreml._ochreml as native; assert native.__file__.endswith('.so'), native.__file__" &&
+        python -m pytest -v ochreml/tests --ignore=ochreml/tests/test_ochreml.py --ignore=ochreml/tests/test_milestone9_ecosystem.py
+
+  publish:
+    name: Publish ochreml ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: ochreml-${{ matrix.version }}-*-manylinux_riscv64
