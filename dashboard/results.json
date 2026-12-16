@@ -14123,10 +14123,10 @@
   {
    "downloads": 103133,
    "name": "flyshell",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 103080,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Wednesday, 16 December 2026, 20:48:19 UTC"
+ "last_update": "Wednesday, 16 December 2026, 20:54:19 UTC"
 }
