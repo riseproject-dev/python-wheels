@@ -7,6 +7,7 @@ Repository root: __ROOT__
 Worktree: __WORKTREE__
 Scratch root: __SCRATCH__
 Coordination root: __COORDINATION__
+Upgrade versions: __UPGRADE_VERSIONS__ (space-separated; empty means none)
 
 Read AGENTS.md, skills/python-project-porting/SKILL.md, and the relevant gotcha references before changing code. You must clean all iteration-owned disk resources before returning.
 
@@ -18,6 +19,17 @@ Read AGENTS.md, skills/python-project-porting/SKILL.md, and the relevant gotcha 
 4. Run `git fetch origin main` first: the local `origin/main` ref can be hours stale and make an already-published version look pending. Create the dedicated `__WORKTREE__` detached at that freshly fetched `origin/main`. Use fail-fast shell commands and drive every worktree operation with `git -C __WORKTREE__ ...`; never rely on a relative `cd`, especially under disk pressure (gotcha 695). Only when a repair is needed, recreate local branch `package/__PACKAGE__` there from `origin/main`; override stale remote contents only when pushing the reviewed fix. All edits happen in that worktree. All downloads, archives, build trees, wheel outputs, logs, and caches go below `__SCRATCH__`, never `/tmp` or the home directory.
 5. Every Docker resource must carry labels `pw.backfill.run=__RUN_ID__`, `pw.backfill.package=__PACKAGE__`, and `pw.backfill.iteration=__ITERATION__`. Use `--rm`, no anonymous volumes, and bounded CPU/memory/PIDs/time.
 6. Before returning for any reason, capture the peak bytes, set the manifest state to complete, failed, or cancelled, call `.claude/scripts/cleanup.sh iteration __RUN_ID__ __PACKAGE__ __ITERATION__`, and confirm the worktree and scratch directory are gone. Put the concise evidence needed by the next iteration in your JSON result and remote PR/run URLs, not in retained local files.
+
+## Upgrade versions
+
+Applies only when `Upgrade versions` above is non-empty. Otherwise skip this section. The maintainer's explicit decision: version declarations are pushed straight to main and never go through a pull request. This is the only case where you push to main.
+
+1. Run `git fetch origin main` and read `docs/packages/__PACKAGE__.yaml` from that fresh `origin/main`. If every listed version is already declared there, skip this section and continue with the iteration below. If the declaration commit is already on main (an earlier attempt pushed it), go directly to step 6.
+2. In the dedicated worktree, created from that fresh `origin/main`, add the versions to `docs/packages/__PACKAGE__.yaml` in exactly the format of the neighbouring entries and earlier `__PACKAGE__: add versions` commits. Targets follow the central matrix and the CPython 3.11 floor in `ci_scripts/pending_versions.py`: never add a target below cp311 and never an ABI3 tag below cp311-abi3. Add `patches/__PACKAGE__/<version>/` only by copying what a neighbouring version needed and only if upstream needs it. Touch no other package's files.
+3. Run `pending_versions.py __PACKAGE__` and confirm that exactly the listed versions become newly pending, nothing more and nothing less.
+4. Commit with `-s`. The subject is exactly `__PACKAGE__: add versions <ver> <ver>...` and the message mentions no tool, agent or model. Run `ci_scripts/check_no_ai_attribution.sh` on the message before committing.
+5. Push under the runner gate. Size the push with `queue-pending-versions.py --package __PACKAGE__ --dry-run` (the matrix cost of the newly pending versions). Do not push while the package's `build-__PACKAGE__.yml` has an active main run. Under `__COORDINATION__/dispatch.lock`, apply the runner-safety procedure below, reserve the push's job count (schema `{"package","runId","jobs"}`), push straight to main with a plain fast-forward (`git push origin HEAD:main`), and record the exact run ID of the resulting `push` run in the reservation before releasing the lock. If the matrix would exceed the 50-job ceiling, push the versions in separate commits, one chunk at a time, each with the same subject format, and wait for each chunk's run to finish before pushing the next. On a non-fast-forward rejection, `git fetch origin main`, rebase the single commit onto `origin/main` and retry. Never force-push and never rewrite history. If the push is refused for permissions or branch protection, return `blocked` with the exact error and try no other route (no PR, no other branch).
+6. Find the `push` run of `build-__PACKAGE__.yml` on main for the commit by correlating workflow, ref, event, `head_sha` and creation time. Watch it through all build and publish jobs and never cancel it. On green, run `git fetch origin main`, verify the versions are no longer pending (the bot's `docs: update __PACKAGE__` commit records tags and files), and continue as usual: `retry` if other versions remain pending, otherwise `complete`. A flaky failure follows the existing one-rerun rule. A deterministic failure continues with the existing repair steps below (repair on `package/__PACKAGE__`, draft PR `__PACKAGE__: fix build`, branch dispatches, `pr-ready`) exactly as for any other failing main build. Never open a version-declaration PR.
 
 ## Runner safety
 

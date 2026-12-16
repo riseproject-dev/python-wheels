@@ -11,7 +11,7 @@ export const meta = {
 
 const ARGS = typeof args === 'string' ? (() => { try { return JSON.parse(args) } catch { return args } })() : args
 if (!ARGS || typeof ARGS !== 'object' || !Array.isArray(ARGS.packages) || typeof ARGS.root !== 'string' || typeof ARGS.runId !== 'string') {
-  throw new Error('requires args {root: "/absolute/repo", runId: "safe-id", packages: ["slug"]}')
+  throw new Error('requires args {root: "/absolute/repo", runId: "safe-id", packages: ["slug"], versions?: ["x.y.z"]}')
 }
 if (!ARGS.root.startsWith('/') || !/^[A-Za-z0-9._-]+$/.test(ARGS.runId)) throw new Error('unsafe root or runId')
 // One workflow handles exactly one package. Launch one workflow per package.
@@ -22,6 +22,17 @@ const PACKAGE = ARGS.packages[0]
 if (typeof PACKAGE !== 'string' || !/^[a-z0-9][a-z0-9._-]*$/.test(PACKAGE) || PACKAGE.includes('..')) {
   throw new Error(`unsafe package slug ${JSON.stringify(PACKAGE)}`)
 }
+// Optional: exact upstream versions the package agent declares and pushes to
+// main before backfilling (a version upgrade). Absent or empty means a plain
+// backfill.
+const UPGRADE_VERSIONS = ARGS.versions === undefined ? [] : ARGS.versions
+if (!Array.isArray(UPGRADE_VERSIONS)) throw new Error('versions must be an array of version strings')
+for (const version of UPGRADE_VERSIONS) {
+  if (typeof version !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._+!-]*$/.test(version) || version.includes('..')) {
+    throw new Error(`unsafe version string ${JSON.stringify(version)}`)
+  }
+}
+if (new Set(UPGRADE_VERSIONS).size !== UPGRADE_VERSIONS.length) throw new Error('duplicate entries in versions')
 
 // A package that returns retry while one of its runs is still active waits for
 // that run here, in code, instead of starting a new iteration agent that would
@@ -157,6 +168,7 @@ __ROOT__=${ARGS.root}
 __WORKTREE__=${worktree}
 __SCRATCH__=${scratch}
 __COORDINATION__=${COORDINATION}
+__UPGRADE_VERSIONS__=${UPGRADE_VERSIONS.join(' ')}
 
 You are a fresh native Claude subagent for only this iteration. Do not spawn subagents. Disk cleanup and cleanupComplete=true are mandatory even on failure.`
 }
