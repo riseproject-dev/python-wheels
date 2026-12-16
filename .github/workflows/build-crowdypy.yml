@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel build configuration:
+#   https://github.com/CrowdedKingdoms/CrowdyPy/blob/prod/pyproject.toml ([tool.cibuildwheel])
+name: Build crowdypy wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/crowdypy.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-crowdypy.yml'
+      - 'docs/packages/crowdypy.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-crowdypy.yml'
+      - 'docs/packages/crowdypy.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: crowdypy
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build crowdypy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # The PyPI sdist is self-contained: it carries the vendored CrowdyCPP core, the CI scripts and the tests.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: crowdypy
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The self-hosted riscv64 runner has no host uv, which build[uv] needs when auditing wheels.
+      cibw-build-frontend: build
+      # The Rocky 10 based manylinux_2_39_riscv64 image lacks perl FindBin and lib, which OpenSSL's Configure loads.
+      cibw-before-all-linux: dnf install -y -q perl-FindBin perl-lib && bash {project}/scripts/ci/cibw_before_all_linux.sh
+      cibw-environment-linux: >
+        OPENSSL_ROOT_DIR=/opt/crowdypy-openssl
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        UV_INDEX_STRATEGY=unsafe-best-match
+      cibw-test-groups: test
+      # The test sources land in <test_cwd>/crowdypy: run pytest from there so pyproject.toml and the relative fixtures resolve.
+      cibw-test-sources: tests pyproject.toml schema.gql operations vendor/CrowdyCPP/tools
+      cibw-test-command: >
+        python -c "import crowdypy, glob, os; ext = glob.glob(os.path.join(os.path.dirname(crowdypy.__file__), '*.so')); print(ext); assert ext" &&
+        cd crowdypy && pytest -q tests/unit -p no:cacheprovider
+
+  publish:
+    name: Publish crowdypy ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: crowdypy-${{ matrix.version }}-*-manylinux_riscv64
