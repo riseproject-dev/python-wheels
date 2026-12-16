@@ -894,10 +894,10 @@ packages:
 - pkg: comma-deps-imgui
   version: 1.92.7.post116
   home: https://pypi.org/project/comma-deps-imgui/
-  repo: null
-  status: queued
+  repo: https://github.com/commaai/dependencies
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,392 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked (gotcha 646 shape, feasibility-and-triage.md), triaged 2026-12-16. Live PyPI JSON: latest 1.92.7.post116 (Requires-Python >=3.12, no license metadata, no project URLs, no sdist). Releases ship only py3-none manylinux_2_28 x86_64 and aarch64 plus macosx_11_0_arm64 wheels, so there is a genuine Linux riscv64 gap. The wheel is not a Python extension: it bundles static libimgui.a and libglfw3.a, headers, and GLVND libGL/libEGL/libGLX/libOpenGL/libGLdispatch copied from the build host, for linking C++ code. Source is the vendoring monorepo commaai/dependencies (imgui/build.sh pins ocornut/imgui, epezent/implot and glfw/glfw commits; setup.py builds a py3-none platform wheel, post number injected by the release pipeline). That repo carries no license grant: no LICENSE/COPYING file anywhere in the tree, no license key in imgui/pyproject.toml, and no license in the published METADATA, so default copyright applies and RISE cannot rebuild and rehost it, even though the vendored imgui, implot and glfw components are permissively licensed. No package PR, branch, workflow or patches on origin/main (earlier imgui and imgui-bundle PRs are different distributions); RISE registry /simple/comma-deps-imgui/ returns 404. Sibling comma-deps-* packages come from the same repo and likely share the blocker. Reconsider if commaai/dependencies adds a license or the maintainers grant redistribution; the build itself needs only cmake and the GLFW/GL dev packages on riscv64 (no patch expected), and the post-numbered version would need a pinned release tag.'
 - pkg: comma-deps-ncurses
   version: 6.5.post116
   home: https://pypi.org/project/comma-deps-ncurses/
