@@ -4,9 +4,30 @@ license: Apache-2.0
 versions:
 - version: 18.6.3
   patched: true
+  tag: embedded-postgres-v18.6.3-20261216115049
   files:
   - python: 3.11:manylinux
+    filename: embedded_postgres-18.6.3-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ab141a285e9524d27ac1acdac6f866e7adfe7cba4edfdbc736a8752eb9365a78
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: embedded_postgres-18.6.3-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ab141a285e9524d27ac1acdac6f866e7adfe7cba4edfdbc736a8752eb9365a78
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: embedded_postgres-18.6.3-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ab141a285e9524d27ac1acdac6f866e7adfe7cba4edfdbc736a8752eb9365a78
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: embedded_postgres-18.6.3-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ab141a285e9524d27ac1acdac6f866e7adfe7cba4edfdbc736a8752eb9365a78
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: embedded_postgres-18.6.3-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ab141a285e9524d27ac1acdac6f866e7adfe7cba4edfdbc736a8752eb9365a78
+    platform: manylinux
+    requires-python: '>=3.9'
