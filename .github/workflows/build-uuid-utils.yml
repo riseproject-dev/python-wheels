@@ -67,8 +67,9 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest pytest-codspeed"
+      # The staged tests keep their checkout-relative position, so they land in uuid-utils/tests.
       cibw-test-sources: "tests"
-      cibw-test-command: "python -m pytest -v tests"
+      cibw-test-command: "python -m pytest -v uuid-utils/tests"
 
   publish:
     name: Publish uuid-utils ${{ matrix.version }}
