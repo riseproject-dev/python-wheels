@@ -80,11 +80,12 @@ jobs:
         EOF2
       cibw-test-requires: pytest
       cibw-test-sources: tests/python_package
+      # Prepend mode: importlib mode stubs out the installed shellsim package named by the staged test path.
       # Skips the tests that download a CPython release or need upstream's ports/ tooling.
       cibw-test-command: >
         python -c "import shellsim, shellsim._native as n; assert n.__file__.endswith('.so'), n.__file__;
         r = shellsim.run('printf riscv64'); assert r.returncode == 0 and r.stdout == b'riscv64', r" &&
-        python -m pytest --import-mode=importlib -v
+        python -m pytest --import-mode=prepend -p no:cacheprovider -v
         shellsim/tests/python_package/test_api.py
         shellsim/tests/python_package/test_cli.py
         shellsim/tests/python_package/test_display_host.py
