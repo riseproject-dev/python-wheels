@@ -235,7 +235,7 @@ jobs:
           # workspace so that the test step reuses the build's bazel-bin.
           make -o bazel-install -o auditwheel-install \
             BAZEL="bazel --output_user_root=/work/bazel-root" \
-            BAZELOPT="--java_runtime_version=local_jdk --tool_java_runtime_version=local_jdk --curses=no --show_progress_rate_limit=60 --local_ram_resources=HOST_RAM*.5" \
+            BAZELOPT="--java_runtime_version=local_jdk --tool_java_runtime_version=local_jdk --curses=no --show_progress_rate_limit=60 --local_resources=memory=HOST_RAM*.5" \
             RELEASE_PYTHON="${PYTHON_VERSION}" \
             PYPI_WHEEL_PLAT=manylinux_2_39_riscv64 \
             pypi-wheel
