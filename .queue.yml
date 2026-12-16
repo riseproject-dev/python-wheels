@@ -1043,9 +1043,9 @@ packages:
   version: 1.16.0
   home: https://www.pollen-robotics.com
   repo: https://github.com/pollen-robotics/rustypot
-  status: queued
-  pr: null
-  notes: 'Branch package/rustypot (commit b6cec2c6b0c0, rebased on origin/main, commit message ''rustypot: add riscv64 build workflow'', files build-rustypot.yml and docs/packages/rustypot.yaml only) pushed 2026-12-16 WITHOUT a PR, because riscv64 runner load was over the gate (running 36-40, pending 47-96 for riseproject-dev over about 28 min of polling; a PR opens 6 jobs: cp311/cp312/cp313 x manylinux/musllinux). No workflow runs triggered (branch push alone does not trigger). Local validation: emulated riscv64 cp312 manylinux wheel built from v1.16.0 and passed the smoke test (see earlier note); stub_gen/.pyi not mirrored (libpython link fails in manylinux). Next action: when running < 40 and running+pending < 50, check out package/rustypot, rebase on origin/main if needed, open the draft PR titled ''rustypot: add riscv64 build workflow'' with the template body, set queue to ci-running with the PR URL, then watch the 6 jobs. Do not redo the local QEMU build (about 75 min).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5263
+  notes: 'Triaged 2026-12-16 against live PyPI 1.16.0: genuine riscv64 gap (cp310-cp315 wheels for x86_64, aarch64, armv7l, i686, macOS, Windows; no riscv64; RISE registry has no rustypot). Maturin/pyo3 0.29 Rust extension, no runtime deps, Apache-2.0, no patches. Draft PR 5263 (package/rustypot, files only build-rustypot.yml and docs/packages/rustypot.yaml) opened 2026-12-16 at head 96ccf228ccde; matrix from central policy (cp311-cp313 manylinux and musllinux). Workflow runs stub_gen before the build so the wheel ships __init__.pyi like upstream; validated locally under QEMU riscv64 (stub_gen generates 277326-byte stub identical in size to upstream wheel); full wheel build left to CI. Next action: watch the PR-triggered run, repair any failure, mark ready once all checks on the head are green.'
 - pkg: hol-guard
   version: 3.62.0
   home: https://github.com/hashgraph-online/hol-guard/tree/main/docs/guard
