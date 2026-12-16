@@ -918,7 +918,7 @@ packages:
   repo: https://github.com/pymupdf/pymupdf
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~117,850 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-16. Live PyPI JSON: latest 2.2 (Requires-Python >=3.11, no Requires-Dist, AGPL-3.0 or Artifex Commercial). Genuine gap: compiled MuPDF wheels (cp311-abi3 manylinux_2_28 x86_64/aarch64, musllinux x86_64, macOS, Windows, wasm; cp314t/cp315t manylinux x86_64) and a sdist, no riscv64 on PyPI; pypi.riseproject.dev /simple/pymupdf-lite/ returns 404. Upstream restructured at 2.0: setup.py with neither PYMUPDF_SETUP_PATH_4LLM nor PYMUPDF_SETUP_PATH_LAYOUT builds distribution pymupdf-lite, the exact artifact build-pymupdf.yml already produces (PR 3695 pymupdf 2.0 nightly upgrade was closed because publish failed: docs/packages/pymupdf-lite.yaml did not exist). No open PR or branch for pymupdf-lite. Plan: add build-pymupdf-lite.yml (mirrors build-pymupdf.yml and upstream scripts/gh_release.py, interpreter rows from the central setup matrix) plus docs/packages/pymupdf-lite.yaml for 2.2. Stage: implementing in worktree.'
 - pkg: kumoai
   version: 2.22.0
   home: https://kumo.ai/docs
