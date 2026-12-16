@@ -71,10 +71,11 @@ jobs:
         UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         UV_INDEX_STRATEGY=unsafe-best-match
       cibw-test-groups: test
+      # The test sources land in <test_cwd>/crowdypy: run pytest from there so pyproject.toml and the relative fixtures resolve.
       cibw-test-sources: tests pyproject.toml schema.gql operations vendor/CrowdyCPP/tools
       cibw-test-command: >
         python -c "import crowdypy, glob, os; ext = glob.glob(os.path.join(os.path.dirname(crowdypy.__file__), '*.so')); print(ext); assert ext" &&
-        pytest -q tests/unit -p no:cacheprovider
+        cd crowdypy && pytest -q tests/unit -p no:cacheprovider
 
   publish:
     name: Publish crowdypy ${{ matrix.version }}
