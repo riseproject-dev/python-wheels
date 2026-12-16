@@ -908,10 +908,10 @@ packages:
 - pkg: comma-deps-libusb
   version: 1.0.29.post116
   home: https://pypi.org/project/comma-deps-libusb/
-  repo: null
-  status: queued
+  repo: https://github.com/commaai/dependencies
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,197 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked (gotcha 646 shape, feasibility-and-triage.md; same blocker as comma-deps-ncurses, comma-deps-imgui, comma-deps-json11 and comma-deps-capnproto), triaged 2026-12-16. Live PyPI JSON: latest 1.0.29.post116 (Requires-Python >=3.12, no sdist, no Requires-Dist; METADATA has no license, home page or project URLs). Genuine gap: exactly three py3-none platform wheels (macosx_11_0_arm64, manylinux_2_28_aarch64, manylinux_2_28_x86_64) holding static libusb-1.0.a, libusb.h and a pkgconfig file; no riscv64 on PyPI; pypi.riseproject.dev /simple/comma-deps-libusb/ returns 404. Source is the monorepo github.com/commaai/dependencies, subdir libusb/ (no tags); libusb/build.sh downloads libusb-1.0.29.tar.bz2 from the libusb GitHub release and runs a plain configure/make --disable-shared build, trivially portable to riscv64. Blocker: commaai/dependencies has no LICENSE or COPYING file (raw LICENSE, LICENSE.md, COPYING, libusb/LICENSE and libusb/COPYING all return 404 on master 2026-12-16), and the published wheel ships no license file (not even the LGPL-2.1 notice for the vendored libusb, whose static archive is redistributed), so nothing grants the right to rebuild and rehost the packaging glue. No package PR, branch, workflow or patches on origin/main (build-libusb-package.yml is the unrelated libusb-package distribution); no worktree opened. Unblock/reconsider when upstream adds a license to commaai/dependencies (the build then needs one py3-none row, version from the commit count with DEPENDENCIES_POST_VERSION_N=116 on a full clone, libusb/build.sh on the riscv64 runner, and the LGPL-2.1 text shipped in the wheel) or upstream ships riscv64 wheels.'
 - pkg: pymupdf-lite
   version: '2.2'
   home: https://pymupdf.readthedocs.io/
