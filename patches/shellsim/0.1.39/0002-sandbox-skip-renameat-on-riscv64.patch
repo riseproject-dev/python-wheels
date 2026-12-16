@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 00:00:00 +0000
+Subject: [PATCH] sandbox: do not deny renameat on riscv64
+
+The read-only seccomp filter names libc::SYS_renameat, which riscv64 does
+not define because the architecture only has renameat2 (already denied), so
+the crate fails to compile there. Deny renameat everywhere it exists.
+
+Upstream-Status: Pending
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/src/sandbox.rs b/src/sandbox.rs
+--- a/src/sandbox.rs
++++ b/src/sandbox.rs
+@@ -143,7 +143,6 @@ mod imp {
+ 
+         let mut denied = vec![
+             libc::SYS_openat2,
+-            libc::SYS_renameat,
+             libc::SYS_renameat2,
+             libc::SYS_unlinkat,
+             libc::SYS_mkdirat,
+@@ -191,6 +190,9 @@ mod imp {
+         // `fchmodat2` has the same number on every architecture supported by seccompiler, but the
+         // libc bindings do not expose its symbolic constant on every one of them yet.
+         denied.push(452);
++        // riscv64 has no legacy `renameat` syscall (only `renameat2`), so libc does not define it.
++        #[cfg(not(target_arch = "riscv64"))]
++        denied.push(libc::SYS_renameat);
+         #[cfg(target_arch = "x86_64")]
+         denied.extend([
+             libc::SYS_creat,
+-- 
+2.43.0
