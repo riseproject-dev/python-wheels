@@ -3,9 +3,25 @@ source-code: https://github.com/blacklanternsecurity/radixtarget
 license: AGPL-3.0-or-later
 versions:
 - version: 4.3.1
+  tag: radixtarget-v4.3.1-20261216093113
   files:
   - python: 3.11:manylinux
+    filename: radixtarget-4.3.1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cf3048eba2707f99ead0c828749d86540ea693d48c49a1812740e068f94790e0
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: radixtarget-4.3.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b7ddd15b0b546f0ee0e0828ddd364695164059de8e4ccb07235db8d9e5140347
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: radixtarget-4.3.1-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 20e38b77193d085cf3207670233d53ca091fac7759f5febdc15f8e772350ea31
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: radixtarget-4.3.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1b6e9a3dbaf74dd93fab645f740f0e23ad066a85ba746092fe450db633467f1b
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: radixtarget-4.3.1-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2aff05f0313a6b98ff624a1d4343616d0d8b21c3d9139c80eb26b845389fa24d
+    requires-python: '>=3.11'
