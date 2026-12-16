@@ -86,7 +86,8 @@ jobs:
           go test ./...
 
           # Same build as upstream's scripts/build-pypi-wheels.sh, for linux/riscv64 only.
-          CGO_ENABLED=0 go build -trimpath \
+          # The checkout is owned by another user inside the container, so skip VCS stamping.
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false \
             -ldflags "-s -w -X github.com/witanlabs/witan-cli/cmd.Version=${WITAN_VERSION}" \
             -o python/witan/bin/witan .
           chmod 0755 python/witan/bin/witan
