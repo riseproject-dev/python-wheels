@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-pyrocko.yml'
       - 'docs/packages/pyrocko.yaml'
+      - 'patches/pyrocko/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-pyrocko.yml'
       - 'docs/packages/pyrocko.yaml'
+      - 'patches/pyrocko/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -56,6 +58,7 @@ jobs:
       package: pyrocko
       version: ${{ matrix.version }}
       source: pypi-sdist
+      patches: true
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 120
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
@@ -77,46 +80,12 @@ jobs:
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
         MPLBACKEND=agg
-        OMP_DISPLAY_ENV=true
       cibw-test-requires: pytest jinja2
       cibw-test-sources: test
       cibw-test-command: |
         set -e
         python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace"
         cd pyrocko
-        cat > omp_probe.c <<'CEOF'
-        #include <stdio.h>
-        #include <stdlib.h>
-        #ifndef SCHED
-        #define SCHED dynamic, 8
-        #endif
-        int main(void) {
-            long n = 100000;
-            double *a = calloc(n, sizeof(double));
-            for (int r = 0; r < 20000; r++) {
-                #pragma omp parallel num_threads(4)
-                {
-                    #pragma omp for schedule(SCHED) nowait
-                    for (long i = 0; i < n; i += 997)
-                        a[i] += 1.0;
-                }
-            }
-            printf("omp probe done %f\n", a[0]);
-            return 0;
-        }
-        CEOF
-        gcc -O2 -fopenmp -DSCHED="dynamic, 8" omp_probe.c -o probe_dynamic
-        gcc -O2 -fopenmp -DSCHED="static" omp_probe.c -o probe_static
-        gcc -O2 -fopenmp -DSCHED="guided" omp_probe.c -o probe_guided
-        for k in 1 2 3 4 5; do
-          for kind in dynamic static guided; do
-            "./probe_$kind" > /dev/null 2>&1 && r=ok || r="exit $?"
-            echo "libgomp probe $kind run $k: $r"
-          done
-          GOMP_SPINCOUNT=0 ./probe_dynamic > /dev/null 2>&1 && r=ok || r="exit $?"
-          echo "libgomp probe dynamic GOMP_SPINCOUNT=0 run $k: $r"
-        done
-        python -m pytest -v -x test/base/test_parstack.py
         python -m pytest -v test/base
 
   publish:
