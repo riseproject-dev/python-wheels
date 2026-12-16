@@ -1,0 +1,294 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+#
+# This workflow is based on: https://github.com/sail-sg/envpool/blob/v1.3.0/.github/workflows/release.yml
+---
+name: Build envpool wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/envpool.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-envpool.yml'
+      - 'docs/packages/envpool.yaml'
+      - 'patches/envpool/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-envpool.yml'
+      - 'docs/packages/envpool.yaml'
+      - 'patches/envpool/**'
+
+run-name: build-envpool ${{ inputs.version && format('- {0}', inputs.version) || '' }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # Upstream's .bazelversion. Bazel publishes no riscv64 binary, so bootstrap one from
+  # the dist archive; 8.2.0+ bootstraps on riscv64 unpatched (gotcha 47).
+  BAZEL_VERSION: '9.3.3'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: envpool
+
+  bazel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Bootstrap bazel (riscv64)
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+
+    steps:
+      - name: Restore bazel binary
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: bazel-bin
+          key: bazel-${{ env.BAZEL_VERSION }}-manylinux_riscv64
+
+      - name: Bootstrap bazel ${{ env.BAZEL_VERSION }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p bazel-bin
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e BAZEL_VERSION="${BAZEL_VERSION}" \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT'
+          set -eux
+
+          dnf install -y --setopt=install_weak_deps=False java-21-openjdk-devel zip unzip
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          export JAVA_HOME
+
+          mkdir -p /tmp/bazel-src
+          cd /tmp/bazel-src
+          curl -fsSLo dist.zip "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-dist.zip"
+          unzip -q dist.zip
+
+          EXTRA_BAZEL_ARGS="--tool_java_runtime_version=local_jdk" bash ./compile.sh
+          install -m 0755 output/bazel /work/bazel-bin/bazel
+          SCRIPT
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: bazel-${{ env.BAZEL_VERSION }}-riscv64
+          path: bazel-bin/bazel
+          if-no-files-found: error
+
+  qt:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build Qt 6 ${{ matrix.version }} (riscv64)
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+
+    steps:
+      - name: Checkout envpool v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: sail-sg/envpool
+          ref: v${{ matrix.version }}
+          path: envpool
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Build Qt 6 from source
+        run: |
+          mkdir -p qt-prefix
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}/envpool:/src:ro" \
+            -v "${GITHUB_WORKSPACE}/qt-prefix:/opt/envpool-qt6" \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT'
+          set -eux
+
+          dnf install -y --setopt=install_weak_deps=False perl
+          /opt/python/cp312-cp312/bin/python3 -m pip install -q cmake ninja
+          export PATH="/opt/python/cp312-cp312/bin:${PATH}"
+          CMAKE_BUILD_PARALLEL_LEVEL="$(nproc)" bash /src/third_party/qt/build_release.sh /opt/envpool-qt6
+          SCRIPT
+          tar -C qt-prefix -czf qt-prefix.tar.gz .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: envpool-qt6-${{ matrix.version }}-riscv64
+          path: qt-prefix.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    name: Build envpool ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    needs: [setup, bazel, qt]
+    if: needs.setup.outputs.versions != '[]'
+
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      ENVPOOL_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout envpool v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: sail-sg/envpool
+          ref: v${{ env.ENVPOOL_VERSION }}
+          path: envpool
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Apply patches
+        working-directory: envpool
+        run: |
+          shopt -s nullglob
+          for patch in ../python-wheels/patches/envpool/${{ env.ENVPOOL_VERSION }}/*.patch; do
+            git apply -v "${patch}"
+          done
+
+      - name: Download bazel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: bazel-${{ env.BAZEL_VERSION }}-riscv64
+          path: bazel-bin
+
+      - name: Download Qt 6
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: envpool-qt6-${{ env.ENVPOOL_VERSION }}-riscv64
+          path: qt
+
+      - name: Build and test wheel
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          mkdir -p wheelhouse
+          set -o pipefail
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work/envpool \
+            -e PYTHON_TAG \
+            -e PYTHON_VERSION \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple \
+            -e PIP_PREFER_BINARY=true \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT' 2>&1 | tee build.log
+          set -euxo pipefail
+
+          # Rocky 10 ships Mesa 26.1, past the llvmpipe lifetime fix (23.1.6) that makes
+          # upstream build Mesa from source on AlmaLinux 8.
+          dnf install -y --setopt=install_weak_deps=False java-21-openjdk-devel zip unzip git patch \
+            perl-IO-Compress mesa-libEGL-devel mesa-libGL-devel libglvnd-devel mesa-dri-drivers \
+            libX11-devel libXext-devel
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          export JAVA_HOME
+          install -m 0755 /work/bazel-bin/bazel /usr/local/bin/bazel
+
+          mkdir -p /opt/envpool-qt6
+          tar -C /opt/envpool-qt6 -xzf /work/qt/qt-prefix.tar.gz
+
+          python_dir="/opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin"
+          export PATH="${python_dir}:${PATH}"
+          python3 -m pip install -q -U pip setuptools wheel auditwheel cmake ninja
+
+          export CC=gcc CXX=g++
+          export BAZEL_RULES_QT_DIR=/opt/envpool-qt6
+          export WHEEL_LICENSE_DIR=/opt/envpool-qt6/licenses/qt6
+
+          # No remote JDK is published for riscv64; the output base lives in the
+          # workspace so that the test step reuses the build's bazel-bin.
+          make -o bazel-install -o auditwheel-install \
+            BAZEL="bazel --output_user_root=/work/bazel-root" \
+            BAZELOPT="--java_runtime_version=local_jdk --tool_java_runtime_version=local_jdk --curses=no --show_progress_rate_limit=60 --local_ram_resources=HOST_RAM*.5" \
+            RELEASE_PYTHON="${PYTHON_VERSION}" \
+            PYPI_WHEEL_PLAT=manylinux_2_39_riscv64 \
+            pypi-wheel
+          cp wheelhouse/*.whl /work/wheelhouse/
+          python3 -m pip install wheelhouse/*.whl --force-reinstall
+
+          # Test with only the Qt runtime bundled in the wheel.
+          mv "${BAZEL_RULES_QT_DIR}" "${BAZEL_RULES_QT_DIR}-sdk-unused"
+          export MUJOCO_GL=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
+          export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe
+          make PROCGEN_QT_RUNTIME=bundled release-test
+          SCRIPT
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: envpool-${{ env.ENVPOOL_VERSION }}-${{ matrix.python }}-build-log
+          path: envpool/build.log
+
+      - name: Check the wheel tag
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import sys
+          from pathlib import Path
+
+          tag = "${{ matrix.wheel-tag }}"
+          for whl in sys.argv[1:]:
+              name = Path(whl).name
+              assert f"-{tag}-{tag}-manylinux_" in name and name.endswith("riscv64.whl"), name
+              print(name, "ok")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: envpool-${{ env.ENVPOOL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish envpool ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: envpool-${{ matrix.version }}-*-manylinux_riscv64
