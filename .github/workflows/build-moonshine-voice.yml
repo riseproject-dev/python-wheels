@@ -96,11 +96,12 @@ jobs:
           set -euo pipefail
 
           PY=/opt/python/cp312-cp312/bin
+          # PyPI has no riscv64 cmake or ninja wheel (pip would build cmake from source); the RISE registry does.
+          export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+          export PIP_PREFER_BINARY=true
           "$PY"/pip install -q --upgrade pip "cmake<4" ninja setuptools wheel build auditwheel
 
           # The vendored ONNX Runtime has no riscv64 build; the RISE onnxruntime wheel carries the same shared library.
-          export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
-          export PIP_PREFER_BINARY=true
           "$PY"/pip download -q --no-deps --only-binary=:all: \
             -d /workspace/ort "onnxruntime==${ORT_VERSION}"
           unzip -q -o /workspace/ort/onnxruntime-*.whl 'onnxruntime/capi/libonnxruntime.so.*' -d /workspace/ort/unpacked
