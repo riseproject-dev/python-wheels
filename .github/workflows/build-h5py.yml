@@ -89,7 +89,11 @@ jobs:
       # h5py/hdf5-manylinux@5b15b5d).
       cibw-before-all-linux: |-
         set -ex
-        dnf -y install zlib-devel
+        if command -v apk >/dev/null; then
+          apk add --no-cache zlib-dev cmake curl
+        else
+          dnf -y install zlib-devel
+        fi
         mkdir -p /tmp/libaec /tmp/hdf5
         curl -fsSL "https://github.com/Deutsches-Klimarechenzentrum/libaec/releases/download/v$LIBAEC_VERSION/libaec-$LIBAEC_VERSION.tar.gz" | tar xz --strip-components=1 -C /tmp/libaec
         cmake -S /tmp/libaec -B /tmp/libaec/build \
@@ -100,7 +104,7 @@ jobs:
         -D BUILD_TESTING=OFF
         cmake --build /tmp/libaec/build -j "$(nproc)"
         cmake --install /tmp/libaec/build
-        ldconfig
+        if ! command -v apk >/dev/null; then ldconfig; fi
         curl -fsSL "https://github.com/HDFGroup/hdf5/archive/refs/tags/$HDF5_VERSION.tar.gz" | tar xz --strip-components=1 -C /tmp/hdf5
         cmake -S /tmp/hdf5 -B /tmp/hdf5/build \
         -D CMAKE_BUILD_TYPE=Release \
@@ -115,18 +119,18 @@ jobs:
         -D HDF5_ENABLE_SZIP_SUPPORT=ON
         cmake --build /tmp/hdf5/build -j "$(nproc)"
         cmake --install /tmp/hdf5/build
-        ldconfig
+        if ! command -v apk >/dev/null; then ldconfig; fi
       # HDF5_DIR/HDF5_VERSION are `ENV` in upstream's wheel image; CFLAGS=-g1
       # comes from h5py's own [tool.cibuildwheel.linux.environment], which
       # this variable replaces wholesale.
-      cibw-environment-linux: "HDF5_DIR=/usr/local HDF5_VERSION=2.0.0 LIBAEC_VERSION=1.1.4 CFLAGS=-g1"
+      cibw-environment-linux: "HDF5_DIR=/usr/local HDF5_VERSION=2.0.0 LIBAEC_VERSION=1.1.4 CFLAGS=-g1 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # Upstream tests wheels through tox envs that resolve NumPy from the
       # scientific-python nightly index and need tox-uv; neither works on
       # riscv64, so run the suite the tox `test` env runs, directly.
       cibw-test-groups: ''
       cibw-test-requires: "pytest pytest-mpi"
       cibw-test-sources: "pytest.ini"
-      cibw-test-environment: "H5PY_TEST_CHECK_FILTERS=1"
+      cibw-test-environment: "H5PY_TEST_CHECK_FILTERS=1 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-command: "python -c \"from h5py.version import info; print(info)\" && python -c \"from h5py import filters; print('Included filters:', filters.encode, filters.decode)\" && python -m pytest --pyargs h5py -rxXs"
 
   verify_wheels:
