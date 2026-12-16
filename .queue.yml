@@ -967,7 +967,7 @@ packages:
   repo: https://git.pyrocko.org/pyrocko/pyrocko
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~111,679 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Iteration 1 (2026-12-16, run port-20261211T104252Z): live PyPI 2026.11.20 (GPL-3.0-or-later, requires-python >=3.10). Genuine gap: Linux wheels exist only for x86_64 (cp310-cp315 manylinux), no riscv64 on PyPI or pypi.riseproject.dev (/simple/pyrocko/ 404); the package has 12 compiled C extensions (libmseed, evalresp, avl, eikonal, ...). No PR, branch or workflow on origin/main. Upstream is git.pyrocko.org (Gitea, not GitHub), tests only in git (sdist omits test/). Triage passed: runtime deps numpy, scipy, matplotlib, pyyaml, requests, tornado; RISE has numpy (cp311-cp315), scipy and matplotlib (cp312-cp314 current; cp311 only up to scipy 1.15.2 / matplotlib 3.10.9; no cp315), pyyaml, tornado (abi3 cp39). cp315 dropped from docs targets because RISE has no scipy or matplotlib cp315 riscv64 wheel; reconsider once they exist. Stage: implementing, workflow build-pyrocko.yml (cibuildwheel, pypi-sdist source, tests cloned from the release tag) and docs/packages/pyrocko.yaml drafted, local QEMU validation in progress. Next: validate, push package/pyrocko, open draft PR.'
 - pkg: local-operator
   version: 0.122.29
   home: https://github.com/damianvtran/local-operator
