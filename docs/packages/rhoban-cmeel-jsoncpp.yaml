@@ -3,10 +3,29 @@ source-code: https://github.com/rhobandeps/jsoncpp.git
 license: MIT
 versions:
 - version: 1.9.4.9
+  tag: rhoban-cmeel-jsoncpp-v1.9.4.9-20261216074611
   files:
   - python: 3.11:manylinux
+    filename: rhoban_cmeel_jsoncpp-1.9.4.9-0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 7a507ac5de100dcea9d42f1913f0a8e1b99d0f2954782b913f28434496eebd08
+    requires-python: '>= 3.8'
   - python: 3.11:musllinux
+    filename: rhoban_cmeel_jsoncpp-1.9.4.9-0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: fe8edd61e3c0c36e61482e663dc2b46b904766367c48ee4cc84ba0166a14684e
+    requires-python: '>= 3.8'
   - python: 3.12:manylinux
+    filename: rhoban_cmeel_jsoncpp-1.9.4.9-0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 0837083a6c0f06224c225ddf27bbb643f21ab68f62f905b070c4006ab9a93f28
+    requires-python: '>= 3.8'
   - python: 3.12:musllinux
+    filename: rhoban_cmeel_jsoncpp-1.9.4.9-0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 8ca3e13cc7d0970d931b7162c27a07af448338ec172833217fed606b43a63709
+    requires-python: '>= 3.8'
   - python: 3.13:manylinux
+    filename: rhoban_cmeel_jsoncpp-1.9.4.9-0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 5579125a7b3544964c6e66c7db4686c12f765211612b6cac5b98dc983376d4d4
+    requires-python: '>= 3.8'
   - python: 3.13:musllinux
+    filename: rhoban_cmeel_jsoncpp-1.9.4.9-0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 56101ed826bb0ac6d342a125803cafa8a410358371a03da41f679e4e4a9a17a4
+    requires-python: '>= 3.8'
