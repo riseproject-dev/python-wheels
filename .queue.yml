@@ -778,7 +778,7 @@ packages:
   repo: https://github.com/hiloopai/covalence
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5246
-  notes: 'Draft PR opened 2026-12-16 (stage: first CI run). Workflow build-covalence.yml builds the PyPI sdist 0.1.0.dev12 (upstream has no tag for it) with maturin 1.15.0 via cibuildwheel into one cp311-abi3 wheel, tests with pytest and mypy against crates/python/tests, and publishes through _publish-wheel. Local validation in the pinned riscv64 image (digest sha256:28dadb85...): rustup installs 1.98.1, cargo fetch passes, and cargo check --release of covalence-python (ring, libsqlite3-sys, zstd-sys, pyo3 abi3-py311) finished clean in 39 minutes under QEMU. Found that --locked fails on the sdist (stale covalence-cas-prolly Cargo.lock entry), so the workflow omits it. maturin 1.15.0 has a manylinux_2_31_riscv64 wheel on PyPI. Next: watch the PR run, repair any failure, mark ready once all targets and the publish dry run are green.'
+  notes: 'PR 5246 ready for review 2026-12-16 (stage: awaiting maintainer merge). Head c2d99ab5: every check run is green (setup, check_patches, check_packages_yaml, check_commit_messages, cp311-abi3-manylinux_riscv64 build with 167 passed, 2 skipped, and the publish dry run). Matrix is the single cp311-abi3 row from pending_versions.py. PR title and description conform; no maintainer comments or reviews. The attribution footer appended by the GitHub integration must be deleted by the maintainer before merging. RISE registry /simple/covalence/ is 404 until merge. Next: after merge set publishing, verify the main push run and release, then published.'
 - pkg: microsandbox
   version: 0.8.5
   home: https://docs.microsandbox.dev
