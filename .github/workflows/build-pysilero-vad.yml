@@ -64,6 +64,9 @@ jobs:
       # Upstream builds cp39-abi3; the patch raises the limited-API floor to the cp311 floor RISE distributes.
       patches: true
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # ggml defaults RVV/Zfh/Zvfh/Zicbop on for riscv64 with no runtime dispatch (and the image
+      # assembler rejects zvfh); turning them off keeps the wheel at the rv64gc baseline.
+      cibw-environment-linux: "CMAKE_ARGS=\"-DGGML_NATIVE=OFF -DGGML_RVV=OFF -DGGML_RV_ZFH=OFF -DGGML_RV_ZVFH=OFF -DGGML_RV_ZICBOP=OFF\""
       cibw-test-requires: "pytest"
       cibw-test-sources: "tests"
       cibw-test-command: >
