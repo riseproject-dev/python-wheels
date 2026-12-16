@@ -776,9 +776,9 @@ packages:
   version: 0.1.0.dev12
   home: https://github.com/hiloopai/covalence/blob/main/crates/python/README.md
   repo: https://github.com/hiloopai/covalence
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-16, feasible (stage: triage passed, implementing port). Live PyPI JSON: latest 0.1.0.dev12 (CC0-1.0 OR MIT OR Apache-2.0, Requires-Python >=3.11, no Requires-Dist). Files: cp311-abi3 wheels for macOS arm64 and manylinux_2_28 x86_64/aarch64 plus the sdist, no riscv64 wheel, so the gap is genuine. Rust/pyo3 abi3-py311 extension built with maturin==1.15.0 (covalence._native); C-sys deps are ring, libsqlite3-sys and zstd-sys, all riscv64-capable. No runtime Python deps. Upstream hiloopai/covalence has no tag for dev12 (only python-v0.1.0-dev.15), so the PyPI sdist is the source (it carries the workspace, Cargo.lock and THIRD-PARTY-LICENSES.md); upstream tests need only crates/python/tests plus requirements-test.txt. No PR, branch or workflow for covalence on origin/main; RISE registry has no covalence. Next: write build-covalence.yml (pypi-sdist, maturin, cp311-abi3) and docs/packages/covalence.yaml, validate in the riscv64 image, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5246
+  notes: 'Draft PR opened 2026-12-16 (stage: first CI run). Workflow build-covalence.yml builds the PyPI sdist 0.1.0.dev12 (upstream has no tag for it) with maturin 1.15.0 via cibuildwheel into one cp311-abi3 wheel, tests with pytest and mypy against crates/python/tests, and publishes through _publish-wheel. Local validation in the pinned riscv64 image (digest sha256:28dadb85...): rustup installs 1.98.1, cargo fetch passes, and cargo check --release of covalence-python (ring, libsqlite3-sys, zstd-sys, pyo3 abi3-py311) finished clean in 39 minutes under QEMU. Found that --locked fails on the sdist (stale covalence-cas-prolly Cargo.lock entry), so the workflow omits it. maturin 1.15.0 has a manylinux_2_31_riscv64 wheel on PyPI. Next: watch the PR run, repair any failure, mark ready once all targets and the publish dry run are green.'
 - pkg: microsandbox
   version: 0.8.5
   home: https://docs.microsandbox.dev
