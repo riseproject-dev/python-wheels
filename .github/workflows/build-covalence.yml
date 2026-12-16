@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/hiloopai/covalence/blob/main/.github/workflows/python-wheels.yml
+# The PyPI sdist is the source: upstream tags only some releases, and the sdist
+# carries the workspace, Cargo.lock and THIRD-PARTY-LICENSES.md.
+name: Build covalence wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/covalence.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-covalence.yml'
+      - 'docs/packages/covalence.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-covalence.yml'
+      - 'docs/packages/covalence.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: covalence
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build covalence ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: covalence
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      # musllinux is out of reach: rustup ships no riscv64 musl host toolchain.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The sdist has no rust-toolchain.toml; 1.98.1 is upstream's pinned channel.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal --default-toolchain 1.98.1
+      # No --locked: the sdist's trimmed workspace leaves a stale covalence-cas-prolly entry in Cargo.lock.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+      cibw-test-requires: "pytest mypy"
+      cibw-test-sources: "crates/python/tests crates/python/README.md"
+      cibw-test-command: >
+        python -c "import covalence._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -m pytest -v covalence/crates/python/tests
+
+  publish:
+    name: Publish covalence ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: covalence-${{ matrix.version }}-*-manylinux_riscv64
