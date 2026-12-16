@@ -67,8 +67,8 @@ jobs:
       # Network tests stay deselected (obspy-runtests' default).
       cibw-test-command: "obspy-runtests --no-report"
       cibw-test-extras: "tests"
-      # Optional deps outside the tests extra; without them 25 tests skip.
-      cibw-test-requires: "cartopy geographiclib pyshp jsonschema"
+      # Optional deps outside the tests extra; without them 25 tests skip. pyshp 3.2 breaks obspy's shapefile writer (IndexError in Writer.__init__).
+      cibw-test-requires: "cartopy geographiclib pyshp<3.2 jsonschema"
 
   verify_wheels:
     name: Test obspy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
