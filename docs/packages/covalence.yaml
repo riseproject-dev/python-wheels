@@ -3,5 +3,9 @@ source-code: https://github.com/hiloopai/covalence
 license: CC0-1.0 OR MIT OR Apache-2.0
 versions:
 - version: 0.1.0.dev12
+  tag: covalence-v0.1.0.dev12-20261216085626
   files:
   - python: 3.11-abi3:manylinux
+    filename: covalence-0.1.0.dev12-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: f63a1d48d24b701278ed7ae5bedcd57016c9a09349e6334b3fff752324e7b481
+    requires-python: '>=3.11'
