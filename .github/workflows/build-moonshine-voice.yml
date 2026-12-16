@@ -1,0 +1,183 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel build at this tag (scripts/build-pip.sh, run in a container by scripts/build-pip-docker.sh):
+#   https://github.com/moonshine-ai/moonshine/blob/v0.1.6/scripts/build-pip.sh
+# which builds libmoonshine.so with CMake against the vendored ONNX Runtime, bundles both into a py3-none setuptools wheel
+# and auditwheel-repairs it. Narrowed to Linux riscv64, with the ONNX Runtime library taken from the RISE onnxruntime wheel.
+name: Build moonshine-voice wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/moonshine-voice.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-moonshine-voice.yml'
+      - 'docs/packages/moonshine-voice.yaml'
+      - 'patches/moonshine-voice/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-moonshine-voice.yml'
+      - 'docs/packages/moonshine-voice.yaml'
+      - 'patches/moonshine-voice/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: moonshine-voice
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build moonshine-voice ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    env:
+      MOONSHINE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout moonshine-ai/moonshine v${{ env.MOONSHINE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: moonshine-ai/moonshine
+          ref: v${{ env.MOONSHINE_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      # The runner has no git-lfs client (gotcha 296); fetch the generated sources checked in as LFS pointers from the media CDN.
+      - name: Fetch Git LFS sources
+        run: |
+          set -euo pipefail
+          git ls-files -- core language-bindings | grep -v '^core/third-party/onnxruntime/lib/' | while read -r f; do
+            if [ "$(head -c 43 "$f")" = "version https://git-lfs.github.com/spec/v1" ]; then
+              curl -sSfL "https://media.githubusercontent.com/media/moonshine-ai/moonshine/v${MOONSHINE_VERSION}/$f" -o "$f"
+            fi
+          done
+
+      # find-ort-library-path.cmake falls back to the x86_64 library for any processor other than aarch64.
+      - name: Patch moonshine source
+        run: git apply python-wheels/patches/moonshine-voice/${{ env.MOONSHINE_VERSION }}/*.patch
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euo pipefail
+
+          PY=/opt/python/cp312-cp312/bin
+          "$PY"/pip install -q --upgrade pip "cmake<4" ninja setuptools wheel build auditwheel
+
+          # The vendored ONNX Runtime has no riscv64 build; the RISE onnxruntime wheel carries the same shared library.
+          export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+          export PIP_PREFER_BINARY=true
+          "$PY"/pip download -q --no-deps --only-binary=:all: \
+            -d /workspace/ort "onnxruntime==${ORT_VERSION}"
+          unzip -q -o /workspace/ort/onnxruntime-*.whl 'onnxruntime/capi/libonnxruntime.so.*' -d /workspace/ort/unpacked
+          ORT_LIB_DIR=/workspace/core/third-party/onnxruntime/lib/linux/riscv64
+          mkdir -p "$ORT_LIB_DIR"
+          cp /workspace/ort/unpacked/onnxruntime/capi/libonnxruntime.so.* "$ORT_LIB_DIR"/libonnxruntime.so.1
+
+          export PATH="$PY:$PATH"
+          cmake -S /workspace/core -B /workspace/core/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build /workspace/core/build --config Release
+
+          PKG=/workspace/language-bindings/python
+          cp /workspace/core/build/libmoonshine.so* "$PKG"/src/moonshine_voice/
+          cp "$ORT_LIB_DIR"/libonnxruntime.so.1 "$PKG"/src/moonshine_voice/
+
+          cd "$PKG"
+          "$PY"/python -m build --wheel --no-isolation --outdir dist
+          LD_LIBRARY_PATH="$ORT_LIB_DIR" "$PY"/python -m auditwheel repair dist/moonshine_voice-*.whl \
+            -w /workspace/wheelhouse --plat manylinux_2_39_riscv64
+          BUILD_SCRIPT
+
+      - name: Build libmoonshine and package the wheel
+        env:
+          ORT_VERSION: '1.31.0'
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            -e ORT_VERSION \
+            --workdir /workspace \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - name: Check the wheel
+        run: |
+          set -euo pipefail
+          ls wheelhouse
+          test "$(ls wheelhouse/*.whl | wc -l)" = 1
+          case "$(ls wheelhouse/*.whl)" in
+            wheelhouse/moonshine_voice-${MOONSHINE_VERSION}-py3-none-*manylinux_2_39_riscv64*.whl) ;;
+            *) echo "unexpected wheel tag"; exit 1 ;;
+          esac
+          unzip -l wheelhouse/*.whl | grep -E 'moonshine_voice/libmoonshine\.so$'
+          unzip -l wheelhouse/*.whl | grep -E 'moonshine_voice\.libs/libonnxruntime.*\.so'
+          unzip -l wheelhouse/*.whl | grep -E 'dist-info/licenses?/LICENSE|dist-info/LICENSE'
+
+      - name: Install the wheel and run the test suite
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -q --upgrade pip
+          PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true pip install -q \
+            wheelhouse/*.whl "pytest>=8.0"
+
+          # Mirrors upstream's scripts/test-python.sh; test_docs.py needs the notebook plugin and is run separately upstream.
+          python -m pytest -v --import-mode append language-bindings/python/tests --ignore=language-bindings/python/tests/test_docs.py
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: moonshine-voice-${{ env.MOONSHINE_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish moonshine-voice ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: moonshine-voice-${{ matrix.version }}-*-manylinux_riscv64
