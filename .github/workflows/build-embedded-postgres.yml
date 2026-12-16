@@ -68,6 +68,9 @@ jobs:
       # {project}-based test command must point at {package} (gotcha 5).
       cibw-before-all-linux: "bash {package}/pgbuild/prepare.sh && make -C {package}"
       cibw-test-command: "bash -x {package}/cibuildwheel_test.bash {package}"
+      # Upstream's tests use postgresql:// URIs with the psycopg2-binary test extra; SQLAlchemy 2.1 switched
+      # that URI to the psycopg (v3) driver, which is not installed, so keep SQLAlchemy on 2.0.
+      cibw-test-requires: "sqlalchemy>=2,<2.1"
       # initdb/postgres are non-PIE; keep their base above vm.mmap_min_addr once auditwheel's patchelf prepends a segment (gotcha 595).
       cibw-environment-linux: "LDFLAGS=\"-Wl,-Ttext-segment=0x200000\""
 
