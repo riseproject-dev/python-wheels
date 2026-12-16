@@ -50,8 +50,8 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build rjsonnet ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build rjsonnet ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 120
     container:
@@ -85,7 +85,7 @@ jobs:
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          echo "/opt/python/cp311-cp311/bin" >> "$GITHUB_PATH"
+          echo "/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin" >> "$GITHUB_PATH"
 
       - name: Build wheel
         run: |
@@ -99,7 +99,7 @@ jobs:
           import sys
           wheels = sys.argv[1:]
           assert len(wheels) == 1, wheels
-          assert "-cp311-abi3-" in wheels[0], wheels[0]
+          assert "-${{ matrix.wheel-tag }}-" in wheels[0], wheels[0]
           EOF
 
       - name: Check wheel license
@@ -112,7 +112,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: rjsonnet-${{ env.RJSONNET_VERSION }}-cp311-abi3-manylinux_riscv64
+          name: rjsonnet-${{ env.RJSONNET_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
