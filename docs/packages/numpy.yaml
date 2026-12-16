@@ -50,33 +50,29 @@ versions:
     sha256: 9cb2f20e6d0ca8496d6db70f8c4e804869a9e3ae657683c030e9d37bfff5ecfc
     requires-python: '>=3.9'
 - version: 2.0.1
-  tag: numpy-v2.0.1-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/numpy/-/jobs/7506852899/artifacts/file/openblas-libs/gpl-sources64.tar>`__
 
     to sources of bundled GPL libraries
 
     '
+  tag: numpy-v2.0.1-20261216013711
   files:
-  - python: 3.9:manylinux
-    filename: numpy-2.0.1-cp39-cp39-manylinux_2_35_riscv64.whl
-    sha256: e5f33dff3b365320b7993663f729236df246755c442063ba71e243726792973e
-    requires-python: '>=3.9'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: numpy-2.0.1-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: d5ffd817bed49a548b9a3efb8ef561ee63b0e0aba8cfde3c8459d91af2ffd0c6
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: numpy-2.0.1-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 6806a84d23ead3cac1b93e4dffe2942878debe8c7d2b51d9f472c235b18d6ded
+    filename: numpy-2.0.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b4fd16eb976f310e21bf232bfcb66b93230b262f0f8f472d42d1411e91ea2000
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: numpy-2.0.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e6fd388cd4e53584f76cce4d6852f19939e792a4ab828342412d0fb1030db2d5
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: numpy-2.0.1-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: b64f8f5083180f731670765a56d6193482c41e05d3f5f81c53d3189282d85233
+    filename: numpy-2.0.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 72626bd0e5d9a1e73bb238613f2b6c82fff13981f6ab68027758814cda6cc08d
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: numpy-2.0.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: ce0b3c923b63a3821b735d5f21ce55c1c2cfcb6d653c8325c3ed08e417c857d7
+    requires-python: '>=3.9'
 - version: 2.0.2
   tag: numpy-v2.0.2-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/numpy/-/jobs/9112964324/artifacts/file/openblas-libs/gpl-sources64.tar>`__
