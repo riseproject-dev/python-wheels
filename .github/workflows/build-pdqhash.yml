@@ -66,7 +66,7 @@ jobs:
       cibw-test-sources: tests ThreatExchange/pdq/data/reg-test-input/dih
       cibw-test-command: >-
         python -c "import importlib.metadata as m; l = [str(f) for f in m.files('pdqhash') if '.dist-info/licenses/' in str(f)]; assert any(f.endswith('ThreatExchange/LICENSE') for f in l), l" &&
-        pytest pdqhash/tests -s
+        cd pdqhash && pytest tests -s
       timeout-minutes: 60
 
   publish:
