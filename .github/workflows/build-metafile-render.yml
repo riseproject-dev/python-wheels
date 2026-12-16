@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's wheel builder:
+#   https://github.com/myhloli/metafile-render/blob/v0.4.2/.github/workflows/native-wheels.yml
+name: Build metafile-render wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/metafile-render.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-metafile-render.yml'
+      - 'docs/packages/metafile-render.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-metafile-render.yml'
+      - 'docs/packages/metafile-render.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: metafile-render
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build metafile-render ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    # musllinux is dropped like upstream: rustup.rs ships no riscv64 musl toolchain.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "metafile-render"
+      version: "${{ matrix.version }}"
+      repository: "myhloli/metafile-render"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 90
+      # The abi3 wheel is compiled on its floor interpreter (gotcha 96). pillow
+      # and pyclipper have no cp311 riscv64 wheel on PyPI or pypi.riseproject.dev
+      # (cp312+ only), so cibuildwheel reuses the same wheel on cp312 and only the
+      # cp311 install-and-test is skipped (gotcha 216).
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64"
+      cibw-test-skip: "${{ matrix.python }}-*"
+      cibw-before-all-linux: >
+        export CARGO_HOME=/opt/metafile-render-cargo RUSTUP_HOME=/opt/metafile-render-rustup;
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs
+        | sh -s -- -y --profile minimal --default-toolchain 1.98.1
+      cibw-environment-linux: "PATH=\"/opt/metafile-render-cargo/bin:$PATH\" CARGO_HOME=/opt/metafile-render-cargo RUSTUP_HOME=/opt/metafile-render-rustup"
+      cibw-test-environment: "PIP_PREFER_BINARY=1"
+      cibw-test-requires: "pytest>=8 pypptx-with-oxml>=1.0.3,<2"
+      # test_distributions.py checks upstream's five-platform release set, which has no riscv64 entry.
+      cibw-test-command: >
+        python -c "import metafile_render._metafile_points as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python {project}/tools/verify_installation.py --output {project}/wheel-smoke &&
+        python -m pytest -q {project}/tests --ignore={project}/tests/test_distributions.py
+
+  publish:
+    name: Publish metafile-render ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: metafile-render-${{ matrix.version }}-*-manylinux_riscv64
