@@ -1170,7 +1170,7 @@ packages:
   repo: https://github.com/promptromp/pytest-impacted
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~101,058 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Iteration 1 (stage: triage passed, local validation in progress), 2026-12-16. Live PyPI 0.47.3 (requires-python >=3.11, MIT) ships cp311-abi3 wheels for macOS, Windows, manylinux2014 and musllinux_1_2 on x86_64/aarch64 plus sdist, but no riscv64 wheel (genuine gap); pypi.riseproject.dev has no pytest-impacted-rs. Upstream builds it with maturin (pyo3 abi3-py311, ruff parser git dependency tag 0.16.0, rayon) from rust/ in promptromp/pytest-impacted tag 0.47.3; no native or system dependencies. Central matrix: one 3.11-abi3 row each for manylinux and musllinux. No PR, branch or workflow on origin/main. Next: validate one cp311 manylinux wheel build under QEMU, then open the draft PR package/pytest-impacted-rs.'
 - pkg: metatensor-core
   version: 0.2.7
   home: https://docs.metatensor.org/latest/
