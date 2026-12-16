@@ -955,12 +955,12 @@ packages:
   pr: null
   notes: 'Parked 2026-12-16 per gotcha 581 (feasibility-and-triage.md), same verdict as tensordict-nightly and torchft-nightly: a rolling nightly, not a release to pin; port the stable torchrl distribution instead, which is already published on pypi.riseproject.dev (torchrl 0.14.1 cp312-cp314 manylinux_2_39_riscv64) via build-torchrl.yml on main. Evidence from live PyPI JSON: latest 2026.12.15 has 15 wheels (cp311-cp315 x manylinux1_x86_64/macOS/win_amd64), no riscv64 and no sdist; 0 sdists across all 188 releases (oldest 2025.9.1, so old versions roll off), meaning no source archive records the commit built. git ls-remote https://github.com/pytorch/rl has stable tags only (latest v0.9.2 in the tail listing) and no per-date nightly tag, so matrix.version has no ref to derive; CalVer is not is_devrelease so check_versions.py would churn daily. Runtime deps: tensordict-nightly is a universal py3-none-any wheel (no gap) and torch>=2.11.0a0 is satisfied by the registry torch 2.13/2.14, so dependencies are not the blocker; the blocker is the unpinnable source. No worktree, branch or PR created. Reconsider if upstream starts publishing an sdist or per-date tags for torchrl-nightly.'
 - pkg: cudensitymat-cu13
-  version: 0.7.1
+  version: 0.8.0
   home: https://developer.nvidia.com/cuquantum-sdk
   repo: https://github.com/NVIDIA/cuQuantum
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~113,373 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked, triaged 2026-12-16 against live PyPI 0.8.0 (supersedes 0.7.1). Only two wheels exist, py3-none-manylinux_2_28_x86_64 and aarch64 (about 57 MB each, no sdist), each a prebuilt closed-source NVIDIA libcudensitymat binary; license is NVIDIA Proprietary Software and the cuQuantum repo hosts only the Python bindings and samples, not the library source, so there is nothing to build for riscv64. Runtime requires cutensor-cu13>=2.9,<3 and cutensornet-cu13>=2.16,<3, also proprietary binary-only wheels (cutensor-cu13 2.9.0 ships aarch64, x86_64 and win_amd64 only), plus the CUDA 13 runtime; NVIDIA publishes no CUDA toolkit or driver for riscv64 and the library needs NVIDIA GPUs. RISE registry /simple/ returns 404 for cudensitymat-cu13, cutensor-cu13 and cutensornet-cu13; no PR, branch or workflow on origin/main. Reconsider if NVIDIA ships riscv64 CUDA and these libraries, or open-sources cuDensityMat.'
 - pkg: pyrocko
   version: 2026.11.20
   home: https://pyrocko.org/docs
