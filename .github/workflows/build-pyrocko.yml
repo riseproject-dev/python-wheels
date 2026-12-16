@@ -77,7 +77,7 @@ jobs:
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
         MPLBACKEND=agg
-      cibw-test-requires: pytest
+      cibw-test-requires: pytest jinja2
       cibw-test-sources: test
       cibw-test-command: >
         python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace" &&
