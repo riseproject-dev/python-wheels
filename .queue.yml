@@ -1009,7 +1009,7 @@ packages:
   repo: https://github.com/witanlabs/witan-cli
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5258
-  notes: 'Draft PR #5258 opened 2026-12-16 (package/witan, title ''witan: add riscv64 build workflow''): build-witan.yml plus docs/packages/witan.yaml for 0.14.0, py3-none-manylinux_2_39_riscv64 wheel of the Go CLI built from v0.14.0 with CGO_ENABLED=0. Local QEMU validation passed (go vet, go test, wheel build, 40 upstream python tests). Gap: no riscv64 wheel on PyPI or pypi.riseproject.dev (404). Next: watch PR CI (build, test on 3.11-3.15, publish dry run), fix any failures, mark ready only when all green.'
+  notes: 'Draft PR #5258 (package/witan, title ''witan: add riscv64 build workflow''): build-witan.yml plus docs/packages/witan.yaml for 0.14.0, py3-none-manylinux_2_39_riscv64 wheel of the Go CLI built from v0.14.0 with CGO_ENABLED=0. Live PyPI latest is 0.14.0, still no riscv64 wheel, pypi.riseproject.dev /simple/witan/ 404. Run 49718624056 on 67283237 failed deterministically in the build job: go build inside the container aborted with error obtaining VCS status (exit 128) after go vet and go test passed. Repair pushed 2026-12-16 as 62be839f: add -buildvcs=false to go build (flag named by the error; not re-run under QEMU, the local run used a non-git tree). New run 49720271145 queued on 62be839f. Next: watch build, test on 3.11-3.15 and publish dry run; mark ready only when all checks on the head are green.'
 - pkg: modelica
   version: 0.1.79
   home: https://cardona-oss.gitlab.io/modelica/
