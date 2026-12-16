@@ -43,15 +43,26 @@ max_attempts=5
 attempt=1
 
 # Prints "<distinct pkg count> <duplicated pkg count>" for the .queue.yml on
-# stdin; exits non-zero with the reason on stdout if it is not a YAML list of
-# mappings.
+# stdin; exits non-zero with the reason on stdout if it does not have the
+# expected shape. The real file is a mapping with a single `packages:` key
+# holding the list of entries (a bare list is accepted too); every entry must
+# be a mapping with a `pkg`.
 queue_stats='
 import sys, collections, yaml
 try:
-    items = yaml.safe_load(sys.stdin)
-    if not isinstance(items, list):
-        raise ValueError("top level is not a list")
-    count = collections.Counter(i["pkg"] for i in items if isinstance(i, dict) and "pkg" in i)
+    data = yaml.safe_load(sys.stdin)
+    if isinstance(data, dict):
+        if not isinstance(data.get("packages"), list):
+            raise ValueError("top level mapping has no `packages` list")
+        items = data["packages"]
+    elif isinstance(data, list):
+        items = data
+    else:
+        raise ValueError("top level is neither a mapping with a `packages` list nor a list")
+    for n, i in enumerate(items):
+        if not isinstance(i, dict) or "pkg" not in i:
+            raise ValueError("entry %d is not a mapping with a `pkg`" % n)
+    count = collections.Counter(i["pkg"] for i in items)
 except Exception as e:
     print(str(e).replace(chr(10), " "))
     sys.exit(1)
@@ -76,7 +87,7 @@ while [ "$attempt" -le "$max_attempts" ]; do
     # entry may legitimately be merged into one, which lowers that count
     # without losing a package.
     if ! new_stats=$(python3 -I -c "$queue_stats" < .queue.yml); then
-        echo "REFUSING TO PUSH: .queue.yml does not parse as a YAML list of packages ($new_stats)." >&2
+        echo "REFUSING TO PUSH: .queue.yml does not have the expected shape, a 'packages:' list of entries with a 'pkg' ($new_stats)." >&2
         echo "Fix the YAML (nested quotes are the usual cause), then re-run this script." >&2
         exit 1
     fi
