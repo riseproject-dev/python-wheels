@@ -42,6 +42,22 @@ cd "$(git rev-parse --show-toplevel)"
 max_attempts=5
 attempt=1
 
+# Prints "<distinct pkg count> <duplicated pkg count>" for the .queue.yml on
+# stdin; exits non-zero with the reason on stdout if it is not a YAML list of
+# mappings.
+queue_stats='
+import sys, collections, yaml
+try:
+    items = yaml.safe_load(sys.stdin)
+    if not isinstance(items, list):
+        raise ValueError("top level is not a list")
+    count = collections.Counter(i["pkg"] for i in items if isinstance(i, dict) and "pkg" in i)
+except Exception as e:
+    print(str(e).replace(chr(10), " "))
+    sys.exit(1)
+print(len(count), sum(1 for n in count.values() if n > 1))
+'
+
 while [ "$attempt" -le "$max_attempts" ]; do
     git fetch origin main --quiet
 
@@ -53,15 +69,30 @@ while [ "$attempt" -le "$max_attempts" ]; do
         fi
     fi
 
-    # Belt-and-braces: after rebasing, HEAD must contain every line
-    # origin/main has for the files most commonly touched by concurrent
-    # agents. A shrinking package count or gotcha count is a strong signal
-    # something upstream got silently dropped rather than merged.
-    old_pkgs=$(git show origin/main:.queue.yml 2>/dev/null | grep -c '^- pkg: ' || true)
-    new_pkgs=$(grep -c '^- pkg: ' .queue.yml || true)
+    # Belt-and-braces: after rebasing, .queue.yml must still parse and must
+    # not have lost packages that origin/main has. A shrinking set of distinct
+    # packages is a strong signal something upstream got silently dropped
+    # rather than merged. The raw entry count is not used: a duplicated `pkg`
+    # entry may legitimately be merged into one, which lowers that count
+    # without losing a package.
+    if ! new_stats=$(python3 -I -c "$queue_stats" < .queue.yml); then
+        echo "REFUSING TO PUSH: .queue.yml does not parse as a YAML list of packages ($new_stats)." >&2
+        echo "Fix the YAML (nested quotes are the usual cause), then re-run this script." >&2
+        exit 1
+    fi
+    old_stats=$(git show origin/main:.queue.yml 2>/dev/null | python3 -I -c "$queue_stats" 2>/dev/null || echo "0 0")
+    old_pkgs=${old_stats% *}
+    old_dups=${old_stats#* }
+    new_pkgs=${new_stats% *}
+    new_dups=${new_stats#* }
     if [ "$new_pkgs" -lt "$old_pkgs" ]; then
-        echo "REFUSING TO PUSH: .queue.yml would drop from $old_pkgs to $new_pkgs packages." >&2
+        echo "REFUSING TO PUSH: .queue.yml would drop from $old_pkgs to $new_pkgs distinct packages." >&2
         echo "This looks like a stale-base revert, not an intentional edit. Fix your branch first." >&2
+        exit 1
+    fi
+    if [ "$new_dups" -gt "$old_dups" ]; then
+        echo "REFUSING TO PUSH: .queue.yml would raise duplicated pkg values from $old_dups to $new_dups." >&2
+        echo "Merge the new duplicate entries into the existing ones first." >&2
         exit 1
     fi
 
