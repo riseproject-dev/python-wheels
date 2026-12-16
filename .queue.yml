@@ -873,10 +873,10 @@ packages:
 - pkg: comma-deps-eigen
   version: 3.4.0.post116
   home: https://pypi.org/project/comma-deps-eigen/
-  repo: null
+  repo: https://github.com/commaai/dependencies
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~119,049 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-16 (run port-20261211T104252Z iter 1). Triage passed against live PyPI JSON: latest 3.4.0.post116 (Requires-Python >=3.12, no Requires-Dist), exactly three py3-none wheels (macosx_11_0_arm64, manylinux_2_28 aarch64 and x86_64), no sdist, no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/comma-deps-eigen/ returns 404. Genuine gap: the x86_64 and aarch64 wheels carry byte-identical Eigen 3.4.0 headers (only WHEEL and RECORD differ) but pip rejects them on riscv64 because of the platform tag. No compiled payload, no runtime or build dependencies beyond setuptools and git; source commaai/dependencies commit 21bc50c (git rev-list --count HEAD = 116, which matches .post116), eigen/build.sh fetches Eigen tag 3.4.0 from gitlab.com/libeigen/eigen. No existing PR, branch or workflow in origin/main. Licensing: upstream wheel ships no licence text although Eigen is MPL-2.0 with LGPL-2.1, BSD, Apache-2.0 and MINPACK parts; the port must add the COPYING files. Stage: triage complete, next: local implementation (docs yaml, build workflow in the manylinux_2_39_riscv64 image, licence patch), then draft PR.'
 - pkg: comma-deps-zstd
   version: 1.5.6.post116
   home: https://pypi.org/project/comma-deps-zstd/
