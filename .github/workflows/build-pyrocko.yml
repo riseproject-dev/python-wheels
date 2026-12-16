@@ -82,6 +82,7 @@ jobs:
       cibw-test-command: >
         python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace" &&
         cd pyrocko &&
+        python -m pytest -v -x test/base/test_parstack.py &&
         python -m pytest -v test/base
 
   publish:
