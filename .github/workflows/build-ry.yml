@@ -129,6 +129,11 @@ jobs:
       # requirements.dev.txt, then run its test suite. orjson is optional
       # (its test skips when absent) and the pinned release only has riscv64
       # wheels for cp312 to cp314.
+      # test_cancelled_collect_releases_lock is deselected: it cancels a
+      # collect() of a 16 MiB read_size=1 stream right after one event-loop
+      # yield and then expects take(1) to return an item. It is a timing race
+      # in the upstream test: it passes on some jobs and fails on others for
+      # the same sources, while the other 19.7k tests pass everywhere.
       # hypothesis is pinned upstream, but that release publishes no cp314t
       # riscv64 wheel, so the cp314t leg lets the resolver choose the newest
       # hypothesis that has one.
@@ -149,7 +154,7 @@ jobs:
             *) ;;
           esac
           uv pip install --only-binary :all: -r "$RUNNER_TEMP/requirements.txt"
-          pytest
+          pytest --deselect "tests/tokio/test_read_stream_async.py::TestAsyncFileReadStreamCoroutines::test_cancelled_collect_releases_lock"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
