@@ -1,0 +1,251 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors the build half of NGSolve/occt's own .github/workflows/wheels.yml (branch
+# pip_wheels_8.0.1): apply the Netgen patches, build the scikit-build-core project with
+# cibuildwheel's cp312 interpreter, then split the combined wheel with
+# .github/split_wheel.py into netgen_occt (runtime libraries, published here) and
+# netgen_occt_devel (headers and CMake files). The wheel is py3-none, so it is built once
+# per version on the manylinux image directly, as build-lc3py.yml does, instead of once per
+# interpreter through cibuildwheel.
+name: Build netgen-occt wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/netgen-occt.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-netgen-occt.yml'
+      - 'docs/packages/netgen-occt.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-netgen-occt.yml'
+      - 'docs/packages/netgen-occt.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # NGSolve/occt has no tag carrying pyproject.toml; the V8_0_1_2 tag holds the already
+  # patched tree without it. This is the pip_wheels_8.0.1 commit that tag was generated
+  # from ("Netgen patches 8.0.1.2 (generated from pip_wheels_8.0.1 @ 72076a2e13)").
+  NETGEN_OCCT_REF: 72076a2e13dd9f1ed248702e9fc2876dccf7f167
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: netgen-occt
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build netgen-occt ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440  # 24h: compiles the OCCT subset, as in build-cadquery-ocp-novtk.yml
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      NETGEN_OCCT_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout NGSolve/occt ${{ env.NETGEN_OCCT_REF }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: NGSolve/occt
+          ref: ${{ env.NETGEN_OCCT_REF }}
+          persist-credentials: false
+
+      - name: Check the checkout is the requested version
+        run: |
+          set -euo pipefail
+          test "$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)" = "$NETGEN_OCCT_VERSION"
+
+      # Same steps as upstream's "Apply patches" step. The patches only touch sources, so the
+      # host's python3 is enough to run the two generator scripts.
+      - name: Apply the Netgen patches
+        run: |
+          set -euo pipefail
+          for p in patches/*.patch; do git apply "$p"; done
+          python3 patches/deterministic_math/gen_mathlib.py .
+          python3 patches/deterministic_math/rewrite_calls.py .
+
+      # Same OOM guard build-cadquery-ocp-novtk.yml needs on these 4-core runners.
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euxo pipefail
+
+          dnf install -y --setopt=install_weak_deps=False ninja-build
+          PY=/opt/python/cp312-cp312/bin
+          "$PY"/pip install -q --upgrade pip scikit-build-core wheel
+
+          # The image's own cmake (4.x) rejects the cmake_minimum_required of OCCT 8.0.1
+          # without the policy floor.
+          export CMAKE_ARGS=-DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          export CMAKE_BUILD_PARALLEL_LEVEL="$(nproc)"
+          "$PY"/pip wheel . --no-deps --no-build-isolation -w dist
+          ls -l dist
+
+          # Upstream's split of the combined wheel into runtime and devel packages.
+          "$PY"/python .github/split_wheel.py dist
+          ls -l dist
+
+          # The wheel carries LICENSE_LGPL_21.txt only; the OCCT exception to it is part of the
+          # licence terms, so ship it beside it.
+          cd dist
+          "$PY"/python -m wheel unpack netgen_occt-*.whl -d unpacked
+          cp /workspace/OCCT_LGPL_EXCEPTION.txt unpacked/netgen_occt-*/netgen_occt-*.dist-info/licenses/
+          rm netgen_occt-*.whl
+          "$PY"/python -m wheel pack unpacked/netgen_occt-* --dest-dir .
+          rm -rf unpacked
+
+          # Like upstream's repair-wheel-command, which only renames the platform tag, do not
+          # graft anything: the libraries reference each other and libc/libm/libstdc++/libgcc_s.
+          "$PY"/python -m wheel tags --platform-tag manylinux_2_39_riscv64 --remove netgen_occt-*.whl
+          cd ..
+          mkdir -p wheelhouse
+          cp dist/netgen_occt-*.whl wheelhouse/
+          mkdir devel
+          cp dist/netgen_occt_devel-*.whl devel/
+          ls -l wheelhouse
+
+          # Compile and run a program against the devel files and the runtime libraries, the
+          # way netgen-mesher consumes them: a unit box through the modeling kernel.
+          "$PY"/python -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q wheelhouse/netgen_occt-*.whl devel/*.whl
+          cat > /tmp/box.cpp <<'EOF_CPP'
+          #include <BRepPrimAPI_MakeBox.hxx>
+          #include <BRepGProp.hxx>
+          #include <GProp_GProps.hxx>
+          #include <STEPControl_Writer.hxx>
+          #include <cmath>
+          #include <cstdio>
+          int main() {
+            BRepPrimAPI_MakeBox box(2.0, 3.0, 4.0);
+            GProp_GProps props;
+            BRepGProp::VolumeProperties(box.Shape(), props);
+            std::printf("volume=%.12g\n", props.Mass());
+            STEPControl_Writer writer;
+            if (writer.Transfer(box.Shape(), STEPControl_AsIs) != IFSelect_RetDone) return 2;
+            return std::fabs(props.Mass() - 24.0) < 1e-9 ? 0 : 1;
+          }
+          EOF_CPP
+          PREFIX=/tmp/venv
+          g++ -std=c++17 -I"$PREFIX/include/opencascade" /tmp/box.cpp -o /tmp/box \
+            -L"$PREFIX/lib" -Wl,-rpath,"$PREFIX/lib" \
+            -lTKPrim -lTKTopAlgo -lTKBRep -lTKGeomBase -lTKG3d -lTKG2d -lTKMath -lTKernel -lTKDESTEP -lTKXSBase
+          /tmp/box
+          rm -rf devel
+          BUILD_SCRIPT
+
+      - name: Build and package the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: netgen-occt-${{ env.NETGEN_OCCT_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/netgen_occt-*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources netgen-occt ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: netgen-occt
+      version: ${{ matrix.version }}
+
+  test_wheels:
+    name: Test netgen-occt ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: netgen-occt-${{ matrix.version }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      # Install on every interpreter the matrix declares and load every shipped library; the
+      # build job already compiled and ran a modeling program against the same wheel.
+      - name: Install the wheel and load the libraries
+        run: |
+          cat > test.sh <<'TEST_SCRIPT'
+          set -euxo pipefail
+          PY=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python
+          "$PY" -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q /work/wheelhouse/netgen_occt-*.whl
+          /tmp/venv/bin/python - <<'EOF_PY'
+          import ctypes, glob, sys
+          libs = sorted(glob.glob(sys.prefix + "/lib/libTK*.so.8.0.1"))
+          assert any(l.endswith("/libTKernel.so.8.0.1") for l in libs), libs
+          for lib in libs:
+              ctypes.CDLL(lib)
+          print("loaded", len(libs), "libraries")
+          EOF_PY
+          TEST_SCRIPT
+          docker run --rm \
+            -v "$(pwd)":/work \
+            --workdir /work \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash test.sh
+
+  publish:
+    name: Publish netgen-occt ${{ matrix.version }}
+    needs: [setup, build_wheels, test_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: netgen-occt-${{ matrix.version }}-*-manylinux_riscv64
+      gpl-sources-artifact: netgen-occt-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
