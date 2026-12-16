@@ -44,6 +44,13 @@
 # origin/main so concurrent writers cannot silently clobber it.
 
 packages:
+- pkg: ry
+  version: 0.0.116
+  home: https://ryo3.dev
+  repo: https://github.com/jessekrubin/ry
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5236
+  notes: 'Triaged and reconciled 2026-12-16 against live PyPI 0.0.116 (Requires-Python >=3.11): upstream ships manylinux/musllinux wheels for x86_64, i686, aarch64, armv7l and s390x but no riscv64 wheel for cp311-cp315, cp314t or cp315t, so the gap is genuine; RISE registry /simple/ry/ returns 404. PR 5236 (package/ry, head f4baa940f6fe, files only build-ry.yml and docs/packages/ry.yaml) was already open as a draft with the conforming title and description. Every check on that head is green: 14 build jobs (cp311, cp312, cp313, cp314, cp314t, cp315, cp315t on manylinux_2_39 and musllinux_1_2), publish dry run, setup, check_commit_messages, check_packages_yaml, check_patches. No reviews or comments. Matrix is taken from the setup job (fromJSON). Marked ready for review this iteration. Only check_commit_messages caveat: the maintainer must delete the integration-added attribution footer from the PR description before merging. Next action: maintainer merge, then verify the main publish run and registry artifact and set status to publishing/published.'
 - pkg: sounddevice
   version: 0.5.6
   home: https://python-sounddevice.readthedocs.io/
