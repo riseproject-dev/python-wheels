@@ -3,5 +3,9 @@ source-code: https://github.com/commaai/dependencies
 license: Zlib
 versions:
 - version: 6.0.0.1.post116
+  tag: comma-deps-raylib-v6.0.0.1.post116-20261216082622
   files:
   - python: 3.12-abi3:manylinux
+    filename: comma_deps_raylib-6.0.0.1.post116-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: d2cd42227001033efeb0f288fd2a15e4c719c3febf5be32489b4ccd89b1089e0
+    requires-python: '>=3.12'
