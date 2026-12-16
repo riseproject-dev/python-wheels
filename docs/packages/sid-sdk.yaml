@@ -3,6 +3,13 @@ source-code: https://github.com/sidhq/sid-python
 license: MIT
 versions:
 - version: 0.2.1
+  tag: sid-sdk-v0.2.1-20261216081954
   files:
   - python: 3.12-abi3:manylinux
+    filename: sid_sdk-0.2.1-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fd025c85ab95696a0b7fa4bf7af9d77c59c7b4dc16ac9166146580539c5d48e5
+    requires-python: '>=3.12'
   - python: 3.12-abi3:musllinux
+    filename: sid_sdk-0.2.1-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 4f58e5b9fe78335acaf53627a4c8f1a95f5cf7ae3cc8dcea1d2281ac7f843814
+    requires-python: '>=3.12'
