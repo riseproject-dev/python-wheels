@@ -94,6 +94,8 @@ jobs:
               dnf -y --disablerepo=extras install libcap-devel
               /opt/python/cp312-cp312/bin/python -m pip install -q meson ninja build wheel
               export PATH=/opt/python/cp312-cp312/bin:$PATH
+              # A non-PIE bwrap is relinked by auditwheel below the kernel mmap_min_addr and segfaults on real hardware.
+              export CFLAGS=-fPIE LDFLAGS=-pie
               ARCH=riscv64 bash scripts/build_bwrap.sh
               python -m build --wheel --outdir /tmp/pure
               python -m wheel tags --platform-tag linux_riscv64 --remove /tmp/pure/*.whl
