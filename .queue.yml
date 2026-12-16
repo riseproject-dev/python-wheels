@@ -901,10 +901,10 @@ packages:
 - pkg: comma-deps-ncurses
   version: 6.5.post116
   home: https://pypi.org/project/comma-deps-ncurses/
-  repo: null
-  status: queued
+  repo: https://github.com/commaai/dependencies
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~118,354 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked (gotcha 646 shape, feasibility-and-triage.md; same blocker as comma-deps-imgui, comma-deps-json11 and comma-deps-capnproto), triaged 2026-12-16. Live PyPI JSON: latest 6.5.post116 (Requires-Python >=3.12, no sdist, no Requires-Dist; METADATA has no license, home page or project URLs). Genuine gap: exactly three py3-none platform wheels (macosx_11_0_arm64, manylinux_2_28_aarch64, manylinux_2_28_x86_64) holding static libncurses.a plus headers; no riscv64 on PyPI; pypi.riseproject.dev /simple/comma-deps-ncurses/ returns 404. Source is the monorepo github.com/commaai/dependencies, subdir ncurses/ (no tags); ncurses/build.sh downloads ncurses-6.5.tar.gz from ftp.gnu.org and runs a plain configure/make static build, trivially portable to riscv64. Blocker: commaai/dependencies has no LICENSE or COPYING file (raw LICENSE, LICENSE.md, COPYING and ncurses/LICENSE all return 404 on master 2026-12-16), and the published wheel ships no license file (not even the vendored ncurses X11-style notice), so nothing grants the right to rebuild and rehost the packaging glue; absence of a license is not a permissive license. No package PR, branch, workflow or patches on origin/main; no worktree opened. Unblock/reconsider when upstream adds a license to commaai/dependencies (the build then needs one py3-none row, version from the commit count with DEPENDENCIES_POST_VERSION_N=116 on a full clone, ncurses/build.sh on the riscv64 runner) or upstream ships riscv64 wheels.'
 - pkg: comma-deps-libusb
   version: 1.0.29.post116
   home: https://pypi.org/project/comma-deps-libusb/
