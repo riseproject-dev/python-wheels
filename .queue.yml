@@ -1107,7 +1107,7 @@ packages:
   repo: https://github.com/rhobandeps/jsoncpp.git
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,950 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-16 (run port-20261211T104252Z iteration 1). Live PyPI latest 1.9.4.9 (MIT, Requires-Python >=3.8, Requires-Dist cmeel). Genuine gap: wheels cp38-cp313 for manylinux_2_28 x86_64/aarch64, manylinux_2_17 i686, musllinux, macOS, plus sdist; no riscv64 on PyPI and /simple/rhoban-cmeel-jsoncpp/ returns 404 on pypi.riseproject.dev. The x86_64 wheel carries compiled libjsoncpp.so plus headers and cmake config under cmeel.prefix, tagged per interpreter (cpXY-cpXY). Only runtime dependency is cmeel (pure Python); build uses cmeel backend with CMake. No PR, branch, workflow or docs entry exists on origin/main. Upstream tag v1.9.4.9 exists on rhobandeps/jsoncpp. Stage: implementing workflow and docs on package/rhoban-cmeel-jsoncpp; placo is blocked on this port.'
 - pkg: gudhi
   version: 3.13.0
   home: https://gudhi.inria.fr/python/latest/
