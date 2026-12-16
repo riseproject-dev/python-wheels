@@ -3,32 +3,48 @@ source-code: http://github.com/fonttools/fonttools
 license: MIT
 versions:
 - version: 4.63.0
-  tag: fonttools-v4.63.0-20260902125649
+  tag: fonttools-v4.63.0-20261216142741
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
+    filename: fonttools-4.63.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0315945d550d8c08a9565ad1c63cc3e2adc183c2af910d0327ecf0fe7a67550a
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: fonttools-4.63.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 3a21ec5c8877a01854724bb0c8083359e7597668d4cd8c6d67e40a052bb2a766
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: fonttools-4.63.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0a58ba367aab51d9af9680de2b20563da71e3f174fc6e15e947451dd00966fa2
+    sha256: bfbdc5662b8de189c6c750bfd47ba6b48d32ecd2aa56b6788eef751fc119c88d
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: fonttools-4.63.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 9935609c2a73656fe0e90f64a3c5f8781b4823452de0c67cb7ae8ede73eadb1e
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: fonttools-4.63.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e8604ef9b0e68b0df9b4cce4be57542fa2a06f8a8f4f565278e57b5f2403cdf8
+    sha256: 6597b4ea00a88feae93de476e97fcdd3edea73a6825dfd041252d5a24bd1d20c
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: fonttools-4.63.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a99c0834c4605a393853d112344ea697bdd89878dfad68829566ef2bfca8fcd2
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: fonttools-4.63.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a94f92f5375021578a0648ce8b249263108d944c3c900e64eb5a7b373cbb99e0
+    sha256: 92178d31e05de323ab36cd9e093c6956f2d10f8ff66bc7f0818bddf5e33af585
     requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: fonttools-4.63.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: aad899dec4f04e72550be6801170a22486c01e5f656dfac55e90397de08a9600
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: fonttools-4.63.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 5253ce379ebbb63bc99d40849417faac8fb90b966249e9e7e113d3c8fea9f5b3
+    sha256: 5317571076ae30604e2677730e0424a7866ed92fa82aeed2e631972411d8f4ce
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: fonttools-4.63.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: eac8e41dee4a1a7941894a0f24c68a85829f01fa7fe71d1dfd2d755db995defd
+    requires-python: '>=3.10'
 - version: 4.64.0
   tag: fonttools-v4.64.0-20260918092648
   files:
