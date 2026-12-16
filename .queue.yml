@@ -1073,7 +1073,7 @@ packages:
   repo: https://github.com/openucx/ucx
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,026 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 1.22.0 (Requires-Python >=3.9, BSD-3-Clause): only manylinux_2_28 x86_64/aarch64 py3-none wheels, no sdist, no riscv64; RISE registry /simple/libucx-cu13/ 404; no PR or branch. Genuine gap with a compiled UCX payload (libucs/libuct/libucp/libucm plus bin/ tools). Same shape as published sibling libucx-cu12 (PR 2954): built by rapidsai/ucx-wheels at libucx/GIT_COMMIT 8a65956348e6 (Publish v1.22.0), CUDA confined to dlopen plugins, so a CPU-only build is viable. Stage: implementing package/libucx-cu13 (workflow, docs yaml, one Inappropriate patch for --without-cuda and name libucx-cu13), local validation next. Next action: open draft PR.'
 - pkg: dss-python-backend
   version: 0.14.5
   home: https://github.com/dss-extensions/dss_python_backend/
