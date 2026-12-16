@@ -762,9 +762,9 @@ packages:
   version: 0.5.6
   home: https://github.com/messense/rjsonnet-py
   repo: https://github.com/messense/rjsonnet-py.git
-  status: queued
-  pr: null
-  notes: 'Claimed and triaged 2026-12-16 against live PyPI 0.5.6 (messense/rjsonnet-py, MIT, PyO3 0.23 abi3-py38 maturin crate wrapping jrsonnet, no runtime deps). Release ships cp38-abi3 wheels for manylinux x86_64/aarch64/armv7l/ppc64le/s390x/i686 plus musllinux, macOS, Windows, and an sdist; no riscv64 wheel on PyPI and /simple/rjsonnet/ on pypi.riseproject.dev is 404. Genuine gap, no PR, branch, workflow or run exists on origin/main. Build/test deps: Rust toolchain, maturin, pytest only (none unavailable). RISE floor 3.11: upstream cp38-abi3 must be clamped to cp311-abi3 via a Cargo.toml patch (abi3-py38 to abi3-py311); matrix row is 3.11-abi3:manylinux. Stage: implementing workflow, docs yaml and patch on package/rjsonnet; next: local validation then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5242
+  notes: '2026-12-16: draft PR #5242 opened (package/rjsonnet, workflow build-rjsonnet.yml, docs/packages/rjsonnet.yaml, patches 0001 abi3-py38 to abi3-py311 and 0002 license-file). Genuine gap: live PyPI 0.5.6 has no riscv64 wheel, RISE registry 404. Local validation: QEMU riscv64 container has no outbound network so a full riscv64 build could not run; instead a native x86_64 maturin build of the patched source produced rjsonnet-0.5.6-cp311-abi3 with dist-info/licenses/LICENSE and 5 upstream tests passed; both patches apply with git apply; cargo check --locked ok. Matrix row 3.11-abi3:manylinux only (musllinux dropped, rustup has no riscv64 musl). Next: watch first PR run (build_wheel, test_wheel, publish dry run), repair failures, mark ready only when all green.'
 - pkg: crackle-codec
   version: 0.55.3
   home: https://github.com/seung-lab/crackle
