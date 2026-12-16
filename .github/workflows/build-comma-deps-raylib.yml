@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/commaai/dependencies/blob/21bc50c5ff17373934ae9458612e5148edb78d31/build.sh
+name: Build comma-deps-raylib wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/comma-deps-raylib.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-comma-deps-raylib.yml'
+      - 'docs/packages/comma-deps-raylib.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-comma-deps-raylib.yml'
+      - 'docs/packages/comma-deps-raylib.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: comma-deps-raylib
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build comma-deps-raylib ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: comma-deps-raylib
+      version: ${{ matrix.version }}
+      repository: commaai/dependencies
+      # Upstream publishes no tags; the commit count at this commit is the .post116 suffix.
+      ref: 21bc50c5ff17373934ae9458612e5148edb78d31
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      pre-build: |-
+        grep -qx 'version = "6.0.0.1"' raylib/pyproject.toml
+        python3 build_versions.py apply "$(echo '${{ matrix.version }}' | sed 's/.*\.post//')" raylib/pyproject.toml
+        grep -qx 'version = "${{ matrix.version }}"' raylib/pyproject.toml
+        curl -fsSL -o raylib/LICENSE.raylib-python-cffi https://raw.githubusercontent.com/commaai/raylib-python-cffi/a32e910/LICENSE
+        echo '0becf16567beb77fa252b7664631dd177c8f9a1889e48995b45379c7130e5303  raylib/LICENSE.raylib-python-cffi' | sha256sum -c -
+      cibw-package-dir: raylib
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # build.sh hardcodes ccache, which Rocky 10 riscv64 does not package; a pass-through shim keeps it unchanged.
+      cibw-before-all-linux: |-
+        dnf install -y git gcc-c++ libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel libXi-devel mesa-libGL-devel mesa-libEGL-devel libdrm-devel
+        printf '#!/bin/sh\nexec "$@"\n' > /usr/local/bin/ccache
+        chmod +x /usr/local/bin/ccache
+      cibw-build-frontend: 'pip; args: --no-build-isolation'
+      # The build runs upstream's unittests with a replaced PYTHONPATH, which hides pip's isolated build environment.
+      cibw-before-build: pip install 'setuptools>=70.1' wheel 'cffi>=1.17.1' nanobind==3.1.0 numpy
+      # Upstream ships the unrepaired wheel; auditwheel rejects its extension modules under .data/purelib.
+      cibw-repair-wheel-command-linux: 'cp {wheel} {dest_dir}'
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-command: >
+        python -c "import raylib; raylib.smoketest()"
