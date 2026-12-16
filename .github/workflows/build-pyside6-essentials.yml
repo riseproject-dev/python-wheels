@@ -53,13 +53,15 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build pyside6-essentials ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build pyside6-essentials ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440
 
     env:
       PYSIDE_VERSION: ${{ matrix.version }}
+      PW_PYTAG: ${{ matrix.python }}-${{ matrix.python }}
+      PW_WHEEL_TAG: ${{ matrix.wheel-tag }}
 
     steps:
       - name: Checkout pyside-setup ${{ env.PYSIDE_VERSION }}
@@ -92,6 +94,8 @@ jobs:
           docker run --rm -v "$(pwd):/work" -w /work \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
             -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
+            -e PW_PYTAG="${PW_PYTAG}" \
+            -e PW_WHEEL_TAG="${PW_WHEEL_TAG}" \
             -e PATCHELF_VERSION="${PATCHELF_VERSION}" \
             -e PATCHELF_SHA256="${PATCHELF_SHA256}" \
             "${MANYLINUX_RISCV64_IMAGE}" bash -c '
@@ -103,7 +107,7 @@ jobs:
             echo "${PATCHELF_SHA256}  /tmp/patchelf.tar.gz" | sha256sum -c -
             tar xzf /tmp/patchelf.tar.gz -C /usr/local
             rm -f /tmp/patchelf.tar.gz
-            pybin=/opt/python/cp312-cp312/bin
+            pybin=/opt/python/${PW_PYTAG}/bin
             export PATH="$pybin:$PATH"
             "$pybin/pip" install -q \
               "setuptools==78.1.0" "packaging==24.2" "build==1.2.2.post1" \
@@ -271,6 +275,7 @@ jobs:
               -w audited dist/pyside6_essentials-*.whl
             rm -f dist/*.whl
             mv audited/*.whl dist/
+            ls dist/pyside6_essentials-*-${PW_WHEEL_TAG}-manylinux_2_39_riscv64.whl
             # Diagnostic only, not a fix: dump the actual RPATH of the repaired wheel
             # so we can see in the real log whether auditwheel kept or dropped the original
             # $ORIGIN/../shiboken6/ entry above (it only preserves rpath entries that
@@ -329,7 +334,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: pyside6-essentials-${{ env.PYSIDE_VERSION }}-cp311-abi3-manylinux_riscv64
+          name: pyside6-essentials-${{ env.PYSIDE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist/pyside6_essentials-*.whl
           if-no-files-found: error
 
