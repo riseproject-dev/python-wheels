@@ -44,23 +44,23 @@ jobs:
       version: ${{ inputs.version }}
 
   build_wheel:
-    name: Build cc-transcript ${{ matrix.version }} cp313-abi3-manylinux_riscv64
+    name: Build cc-transcript ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-maturin.yml
     with:
       package: cc-transcript
       version: ${{ matrix.version }}
       repository: yasyf/cc-transcript
       ref: v${{ matrix.version }}
-      artifact-tag: cp313-abi3-manylinux_riscv64
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 360
       # pyo3 carries abi3-py313 in Cargo.toml; upstream releases stamp the version from the tag.
-      maturin-args: -i python3.13 --release
+      maturin-args: -i python${{ matrix.python-version }} --release
       maturin-before-script-linux: |
         set -euo pipefail
         git config --global --add safe.directory "*"
@@ -70,7 +70,7 @@ jobs:
         install -m 755 target/release/cc-transcript-owner cc_transcript._native.data/scripts/cc-transcript-owner
 
   test_wheel:
-    name: Test cc-transcript ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    name: Test cc-transcript ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheel]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -96,7 +96,7 @@ jobs:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: cc-transcript-${{ env.CC_TRANSCRIPT_VERSION }}-cp313-abi3-${{ matrix.platform }}_riscv64
+          name: cc-transcript-${{ env.CC_TRANSCRIPT_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist
 
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euxo pipefail
           ls dist
-          ls dist/*-cp313-abi3-manylinux_*_riscv64.whl
+          ls dist/*-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl
           uv pip install --only-binary :all: pytest dist/*.whl
 
       - name: Smoke test wheel
