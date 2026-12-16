@@ -70,7 +70,7 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs
         | sh -s -- -y --profile minimal --default-toolchain 1.98.1
       cibw-environment-linux: "PATH=\"/opt/metafile-render-cargo/bin:$PATH\" CARGO_HOME=/opt/metafile-render-cargo RUSTUP_HOME=/opt/metafile-render-rustup"
-      cibw-test-environment: "PIP_PREFER_BINARY=1"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1"
       cibw-test-requires: "pytest>=8 pypptx-with-oxml>=1.0.3,<2"
       # test_distributions.py checks upstream's five-platform release set, which has no riscv64 entry.
       cibw-test-command: >
