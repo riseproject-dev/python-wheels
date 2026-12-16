@@ -51,7 +51,8 @@ def main():
                 entries = json.load(f)
             kept = []
             for entry in entries:
-                run_id = str(entry.get("runId", ""))
+                run_id = str(entry.get("runId") or entry.get("run_id")
+                             or entry.get("databaseId") or "")
                 if run_id and (f"/actions/runs/{run_id}/" in urls or run_completed(run_id)):
                     continue
                 kept.append(entry)
