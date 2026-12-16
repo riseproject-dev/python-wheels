@@ -82,33 +82,33 @@ versions:
     sha256: 3f975dd6c77c813f30d6f8dc04ae547c5a18db548d84804ae64fc6381090ef98
     requires-python: '>=3.9'
 - version: 11.1.0
-  tag: pillow-v11.1.0-20260902125649
   patched: true
+  tag: pillow-v11.1.0-20261216104948
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: pillow-11.1.0-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: f1b8f6a20ffb9d84240004994defba47028a1b512a5f3d2745f6347adcfa43ec
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: pillow-11.1.0-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: bae24f2bcde348c3b721fc375e30b5ffa241e2d56e26f8d1d672a56e5804cce7
+    filename: pillow-11.1.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ad3febdc3c191ce765cbbd7d7ece011b55e7bb585a89b4a8144207caa14edd8e
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: pillow-11.1.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e9c88ac1b5471d12275e37982376290c88095d0ac917920ca6a48ca11cf1a417
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: pillow-11.1.0-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 2e71a1a411848a5ec003fde6b80bfb21ac6632261d76d0335d66e6c5c6d10e63
+    filename: pillow-11.1.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9c5626bdf7c7ad057916122af86f747de1a244ec0719f2046b51ca7a60e11141
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: pillow-11.1.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: b0e78f802daead896f2161d6f4c7fdd6ec2580d4e47ceae1a49c04ece0c0faef
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: pillow-11.1.0-cp313-cp313-manylinux_2_35_riscv64.whl
-    sha256: 115f263b4a47c5aac1cbfb8fdf23be05dfa355145831fb621ecb6e791687d9a6
+    filename: pillow-11.1.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 24465f7a8b3f32dbb7eac2f16a16aa4923ac2b99015cf217d72410e878f8ddb5
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: pillow-11.1.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 80f38e062c8d65473f6ef1c9d17e874b7c3c3aa96abc665c3449aed28a9995ce
+    requires-python: '>=3.9'
 - version: 11.3.0
   tag: pillow-v11.3.0-20260902125649
   comment: test_pyroma is incompatible with the latest version of pyroma and is skipped.
