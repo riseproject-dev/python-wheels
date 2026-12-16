@@ -1,0 +1,148 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `test`, `linux` and `musllinux` jobs of
+# https://github.com/maebli/m-bus-parser/blob/python-v0.9.0/.github/workflows/python.yml
+name: Build pymbusparser wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pymbusparser.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pymbusparser.yml'
+      - 'docs/packages/pymbusparser.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pymbusparser.yml'
+      - 'docs/packages/pymbusparser.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pymbusparser
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pymbusparser ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PYMBUSPARSER_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      # Without this uv would reuse the runner image's system CPython for
+      # some interpreters and download a standalone build for the others.
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout m-bus-parser python-v${{ env.PYMBUSPARSER_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: maebli/m-bus-parser
+          ref: python-v${{ env.PYMBUSPARSER_VERSION }}
+          persist-credentials: false
+
+      - name: Determine target interpreter
+        id: interp
+        run: |
+          v="${{ matrix.python }}"
+          v="${v#cp}"
+          echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+          echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --release --out dist --interpreter ${{ steps.interp.outputs.value }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+          working-directory: ./python
+
+      - name: Check wheel
+        run: |
+          ls -l python/dist
+          wheel="$(ls python/dist/*.whl)"
+          case "$wheel" in
+            *-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'pymbusparser/pymbusparser.*\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+
+      - name: Test wheel
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD/python/dist:/dist:ro" -v "$PWD/python/tests:/tests:ro" -w / "$IMAGE" sh -ec "
+            ${{ steps.interp.outputs.prefix }}/bin/python -m venv /venv
+            /venv/bin/python -m pip install --no-index --no-deps --find-links /dist pymbusparser
+            /venv/bin/python -m unittest discover -s /tests -v"
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Mirrors upstream's `Install test wheel` and `Run Python API tests` steps.
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        working-directory: python
+        run: |
+          uv pip install pymbusparser --no-index --no-deps --find-links dist --force-reinstall
+          python -m unittest discover -s tests -v
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pymbusparser-${{ env.PYMBUSPARSER_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: python/dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish pymbusparser ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pymbusparser-${{ matrix.version }}-*_riscv64
