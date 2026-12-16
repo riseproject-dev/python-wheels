@@ -948,12 +948,12 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/5254
   notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5254 opened 2026-12-16 from package/radixtarget (workflow build-radixtarget.yml + docs/packages/radixtarget.yaml, 5 manylinux targets cp311-cp315; maturin build of upstream v4.3.1 with rust-toolchain.toml compiler, tests via packaged radixtarget.test). Local QEMU build not run: only ~28 GiB free (under the 100 GiB guard) and a full emulated pyo3 compile was not worth the risk; workflow mirrors the compliant astral-yaml/slatedb Rust patterns and matrix was checked against pending_versions.py. Next: watch the PR run, repair on failure, mark ready when all green.'
 - pkg: torchrl-nightly
-  version: 2026.12.13
+  version: 2026.12.15
   home: https://pytorch.org/rl
   repo: https://github.com/pytorch/rl
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~114,925 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked 2026-12-16 per gotcha 581 (feasibility-and-triage.md), same verdict as tensordict-nightly and torchft-nightly: a rolling nightly, not a release to pin; port the stable torchrl distribution instead, which is already published on pypi.riseproject.dev (torchrl 0.14.1 cp312-cp314 manylinux_2_39_riscv64) via build-torchrl.yml on main. Evidence from live PyPI JSON: latest 2026.12.15 has 15 wheels (cp311-cp315 x manylinux1_x86_64/macOS/win_amd64), no riscv64 and no sdist; 0 sdists across all 188 releases (oldest 2025.9.1, so old versions roll off), meaning no source archive records the commit built. git ls-remote https://github.com/pytorch/rl has stable tags only (latest v0.9.2 in the tail listing) and no per-date nightly tag, so matrix.version has no ref to derive; CalVer is not is_devrelease so check_versions.py would churn daily. Runtime deps: tensordict-nightly is a universal py3-none-any wheel (no gap) and torch>=2.11.0a0 is satisfied by the registry torch 2.13/2.14, so dependencies are not the blocker; the blocker is the unpinnable source. No worktree, branch or PR created. Reconsider if upstream starts publishing an sdist or per-date tags for torchrl-nightly.'
 - pkg: cudensitymat-cu13
   version: 0.7.1
   home: https://developer.nvidia.com/cuquantum-sdk
