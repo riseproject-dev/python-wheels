@@ -59,12 +59,9 @@ jobs:
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
-      # The abi3 wheel is compiled on its floor interpreter (gotcha 96). pillow
-      # and pyclipper have no cp311 riscv64 wheel on PyPI or pypi.riseproject.dev
-      # (cp312+ only), so cibuildwheel reuses the same wheel on cp312 and only the
-      # cp311 install-and-test is skipped (gotcha 216).
-      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64"
-      cibw-test-skip: "${{ matrix.python }}-*"
+      # The abi3 wheel is built and tested on the matrix interpreter. pyclipper has no
+      # cp311 riscv64 wheel, so pip builds it from its sdist in the test environment.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-before-all-linux: >
         export CARGO_HOME=/opt/metafile-render-cargo RUSTUP_HOME=/opt/metafile-render-rustup;
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs
