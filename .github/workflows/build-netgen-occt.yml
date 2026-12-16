@@ -155,10 +155,17 @@ jobs:
             return std::fabs(props.Mass() - 24.0) < 1e-9 ? 0 : 1;
           }
           EOF_CPP
+          # A wheel cannot hold symlinks, so only the versioned libraries exist (libTKx.so.8.0.1),
+          # as the installed CMake targets expect; link them by file name, and use DT_RPATH
+          # because the libraries have no run path of their own for the transitive ones.
           PREFIX=/tmp/venv
-          g++ -std=c++17 -I"$PREFIX/include/opencascade" /tmp/box.cpp -o /tmp/box \
-            -L"$PREFIX/lib" -Wl,-rpath,"$PREFIX/lib" \
-            -lTKPrim -lTKTopAlgo -lTKBRep -lTKGeomBase -lTKG3d -lTKG2d -lTKMath -lTKernel -lTKDESTEP -lTKXSBase
+          LIBS=""
+          for n in TKPrim TKTopAlgo TKBRep TKGeomBase TKG3d TKG2d TKMath TKernel TKDESTEP TKXSBase; do
+            lib="$(ls "$PREFIX"/lib/lib"$n".so.[0-9]* | head -n 1)"
+            LIBS="$LIBS $lib"
+          done
+          g++ -std=c++17 -I"$PREFIX/include/opencascade" /tmp/box.cpp -o /tmp/box $LIBS \
+            -Wl,-rpath,"$PREFIX/lib" -Wl,--disable-new-dtags
           /tmp/box
           rm -rf devel
           BUILD_SCRIPT
@@ -215,6 +222,8 @@ jobs:
           PY=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python
           "$PY" -m venv /tmp/venv
           /tmp/venv/bin/pip install -q /work/wheelhouse/netgen_occt-*.whl
+          # The libraries have no run path of their own, so name the directory they share.
+          export LD_LIBRARY_PATH=/tmp/venv/lib
           /tmp/venv/bin/python - <<'EOF_PY'
           import ctypes, glob, sys
           libs = sorted(glob.glob(sys.prefix + "/lib/libTK*.so.8.0.1"))
