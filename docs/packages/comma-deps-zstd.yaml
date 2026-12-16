@@ -1,0 +1,11 @@
+package-name: comma-deps-zstd
+source-code: https://github.com/commaai/dependencies
+license: BSD-3-Clause OR GPL-2.0-only
+versions:
+- version: 1.5.6.post116
+  patched: true
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
