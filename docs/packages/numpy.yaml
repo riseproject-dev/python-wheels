@@ -74,31 +74,30 @@ versions:
     sha256: ce0b3c923b63a3821b735d5f21ce55c1c2cfcb6d653c8325c3ed08e417c857d7
     requires-python: '>=3.9'
 - version: 2.0.2
-  tag: numpy-v2.0.2-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/numpy/-/jobs/9112964324/artifacts/file/openblas-libs/gpl-sources64.tar>`__
 
     to sources of bundled GPL libraries
 
     '
   patched: true
+  tag: numpy-v2.0.2-20261216023637
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: numpy-2.0.2-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 83220fb6f5b68374d79750d3e01cda09390741d4730299ead602546bea5cc6af
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: numpy-2.0.2-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: f54709963411e04a8e903525d6e5da49961f1d7b008abfc31909b1807449dba8
+    filename: numpy-2.0.2-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 561c042d692ded9a69284307e441f4023557efaec2622363a2d3d02bf8cd2f2a
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: numpy-2.0.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 83bda19a6fe578675cdee21988cef5af226a8ad20f65dac32377ce02c3296900
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: numpy-2.0.2-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: f51a68e298c9481aa4afc565ad1a0da1f1e56211cb6fceb835291c17a4751891
+    filename: numpy-2.0.2-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 788fb943afb1fc90fba91b0f85aa57d44c8fafcf2513e4e47dd2a3e89c42fcc2
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: numpy-2.0.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: c3a6c65de46ee41dc728bb23e1992888ba0fe8e6647e7c4c061c16212e384678
+    requires-python: '>=3.9'
 - version: 2.1.3
   tag: numpy-v2.1.3-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/numpy/-/jobs/8339576134/artifacts/file/openblas-libs/gpl-sources64.tar>`__
