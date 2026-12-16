@@ -64,6 +64,10 @@ jobs:
       timeout-minutes: 180
       patches: true
       cibw-build: "cp312-manylinux_riscv64"
+      # The action runs from the checkout parent, so upstream's relative before-all and
+      # {project}-based test command must point at {package} (gotcha 5).
+      cibw-before-all-linux: "bash {package}/pgbuild/prepare.sh && make -C {package}"
+      cibw-test-command: "bash -x {package}/cibuildwheel_test.bash {package}"
       # initdb/postgres are non-PIE; keep their base above vm.mmap_min_addr once auditwheel's patchelf prepends a segment (gotcha 595).
       cibw-environment-linux: "LDFLAGS=\"-Wl,-Ttext-segment=0x200000\""
 
