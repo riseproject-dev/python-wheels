@@ -3,9 +3,30 @@ source-code: https://github.com/kucherenko/jscpd
 license: MIT
 versions:
 - version: 5.4.3
+  tag: jscpd-v5.4.3-20261216091810
   files:
   - python: 3.11:manylinux
+    filename: jscpd-5.4.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8a22b3d740ee260ff9e3baf55f3296915f6210e6c8d1f4772989b85f6d198539
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: jscpd-5.4.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8a22b3d740ee260ff9e3baf55f3296915f6210e6c8d1f4772989b85f6d198539
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: jscpd-5.4.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8a22b3d740ee260ff9e3baf55f3296915f6210e6c8d1f4772989b85f6d198539
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: jscpd-5.4.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8a22b3d740ee260ff9e3baf55f3296915f6210e6c8d1f4772989b85f6d198539
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: jscpd-5.4.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8a22b3d740ee260ff9e3baf55f3296915f6210e6c8d1f4772989b85f6d198539
+    platform: manylinux
+    requires-python: '>=3.8'
