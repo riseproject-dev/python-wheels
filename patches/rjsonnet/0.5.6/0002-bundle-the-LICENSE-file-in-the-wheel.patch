@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 00:00:00 +0000
+Subject: [PATCH] bundle the LICENSE file in the wheel
+
+Upstream-Status: Inappropriate [maturin only bundles a licence file when Cargo.toml names one, and upstream wheels would otherwise ship none]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 5056cb0..5056cb1 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -6,6 +6,7 @@ edition = "2021"
+ description = "Python bindings to Rust jrsonnet crate"
+ homepage = "https://github.com/messense/rjsonnet-py"
+ license = "MIT"
++license-file = "LICENSE"
+ repository = "https://github.com/messense/rjsonnet-py.git"
+ readme = "README.md"
+ 
+-- 
+2.43.0
+

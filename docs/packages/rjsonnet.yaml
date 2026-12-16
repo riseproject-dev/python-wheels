@@ -1,0 +1,8 @@
+package-name: rjsonnet
+source-code: https://github.com/messense/rjsonnet-py
+license: MIT
+versions:
+- version: 0.5.6
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux

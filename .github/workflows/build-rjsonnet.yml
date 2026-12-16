@@ -1,0 +1,173 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/messense/rjsonnet-py/blob/v0.5.6/.github/workflows/CI.yml
+name: Build rjsonnet wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/rjsonnet.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rjsonnet.yml'
+      - 'docs/packages/rjsonnet.yaml'
+      - 'patches/rjsonnet/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rjsonnet.yml'
+      - 'docs/packages/rjsonnet.yaml'
+      - 'patches/rjsonnet/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: rjsonnet
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build rjsonnet ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    defaults:
+      run:
+        shell: bash
+    env:
+      RJSONNET_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout rjsonnet-py v${{ env.RJSONNET_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: messense/rjsonnet-py
+          ref: v${{ env.RJSONNET_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/rjsonnet
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/rjsonnet/${{ env.RJSONNET_VERSION }}/*.patch
+
+      # Upstream builds with nightly Rust and `--features nightly`; that feature is optional, so stable is used.
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          echo "/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin" >> "$GITHUB_PATH"
+
+      - name: Build wheel
+        run: |
+          python -m pip install maturin
+          maturin build --release --locked --out dist
+
+      # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
+      - name: Check wheel tag
+        run: |
+          python - dist/*.whl <<'EOF'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          assert "-${{ matrix.wheel-tag }}-" in wheels[0], wheels[0]
+          EOF
+
+      - name: Check wheel license
+        run: |
+          python - dist/*.whl <<'EOF'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: rjsonnet-${{ env.RJSONNET_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Test rjsonnet ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      RJSONNET_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout rjsonnet-py v${{ env.RJSONNET_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: messense/rjsonnet-py
+          ref: v${{ env.RJSONNET_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: rjsonnet-${{ env.RJSONNET_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        run: |
+          uv pip install pytest dist/*.whl
+          python -c "import rjsonnet.rjsonnet as ext; assert ext.__file__.endswith('.abi3.so'), ext.__file__"
+          cd tests && python -m pytest -v
+
+  publish:
+    name: Publish rjsonnet ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: rjsonnet-${{ matrix.version }}-*-manylinux_riscv64
