@@ -628,24 +628,33 @@ versions:
     sha256: 662328e082e8cdd71fab7d4d3f1bac7d44b43c91a5eb0d231e2e6e9f7f1ef9b1
     requires-python: '>=3.11'
 - version: 6.170.5
-  tag: hypothesis-v6.170.5-20261021211215
+  tag: hypothesis-v6.170.5-20261216145209
   files:
   - python: 3.11-abi3:manylinux
+    filename: hypothesis-6.170.5-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 763bf9fbf0c317430f23d45e6cc7b02711903fa42679b9441fdcbb2e263da08c
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: hypothesis-6.170.5-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: d5e0e0969f3f33f2eda8e3b5b5ef0d85b78f349d6ff7de8d626fa006ec1eda6d
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: hypothesis-6.170.5-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ec2f4b587f94c379c3ae19768bebbde8886815cdaf6848b7f5d55d4ecb8e0c07
+    sha256: ed7993d7eb9da5fb5b257e9d2663c51d1317e5877381f882561ea38df7e0ff73
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: hypothesis-6.170.5-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 5bdea4bf10abf3f7688b1a0c0afa29adfa2e0906b8009b427f21c294e2722de4
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: hypothesis-6.170.5-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 5b43bbee8b21dfa6af410a274905b3c5bc01af695194d51fd875d51286fad04e
+    sha256: dc234eabf3f55b9b571ac4c1ac4c9c141d7f78c824ee111ae83fb50fc614265e
     requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: hypothesis-6.170.5-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b4bd98b38c3d819237ec49f45c842148e808d758d2b4f6b491f5f49f62069a3c
+    sha256: c0863d13eb113cebc183e90fc7379262b784f51fd779b4912cbd7a2d07431052
     requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: hypothesis-6.170.5-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ce1652e82bf25c5fdbff221f0a9f1e830ef59d903603b194048aa8778a6fd587
+    sha256: 3089caa2b534affdd7aa33ad1aace78c1bbae9cc403b3ea6bad8af8bbba849b1
     requires-python: '>=3.11'
