@@ -645,7 +645,7 @@ packages:
   repo: https://github.com/jessekrubin/ry
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5236
-  notes: 'Stage: draft PR 5236 open, CI attempt 3 running (2026-12-16). Live PyPI latest 0.0.116, no riscv64 wheel, RISE /simple/ry/ 404. Run 49676879095 attempt 2: cp311-manylinux Test wheel failed deterministically because orjson 3.13.0 (pinned in requirements.dev.txt) has riscv64 wheels only for cp312 to cp314 on the RISE registry; the other 13 jobs were cancelled by fail-fast. Repair commit 8ad05502 installs orjson only on cp312/cp313/cp314 (cp311 now skips it too). Run 49687443113 on 8ad05502 queued. Next: watch it; when every target and the publish dry run are green mark PR ready for review. PR body carries the integration attribution footer; maintainer must delete it before merge.'
+  notes: 'Stage: draft PR 5236 open, repair iteration 3 (2026-12-16). Live PyPI latest 0.0.116, no riscv64 wheel, RISE /simple/ry/ 404. Run 49687443113 on 8ad05502: all manylinux/musllinux build legs reached Build wheel; cp315-musllinux Test wheel failed with ImportError ''initial-exec TLS resolves to dynamic definition'' (musl cannot dlopen a cdylib using initial-exec TLS, from the mimalloc feature); the other 13 jobs were cancelled by fail-fast. Upstream ci.yml musllinux job builds without --features mimalloc, so repair drops the feature for musllinux only (manylinux keeps it, as upstream linux job). Pushing repair to package/ry and watching the new run. Next: when every target and the publish dry run are green mark PR ready for review. PR body carries the integration attribution footer; maintainer must delete it before merge.'
 - pkg: ihm
   version: '2.13'
   home: https://github.com/ihmwg/python-ihm
