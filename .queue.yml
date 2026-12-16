@@ -1137,12 +1137,12 @@ packages:
   pr: null
   notes: 'Triaged 2026-12-16. Genuine gap: live PyPI 1.7.0 ships cp39-abi3 wheels for manylinux_2_28 x86_64/aarch64, macOS and Windows plus an sdist, and no riscv64 wheel on PyPI or pypi.riseproject.dev (404 simple index). Build is maturin + PyO3 0.29 (pyo3/Cargo.toml, abi3-py39, tls-rustls with aws-lc-rs, pure Rust, no system libs); the port would need a patch to abi3-py311 so the wheel is a genuine cp311-abi3. Blocker: the only runtime dependency, pyarrow (>=14.0.1,<27 on Python >=3.10, imported by the pyo3 tests), has no cp311 riscv64 wheel on pypi.riseproject.dev (only cp312, cp313, cp314, cp314t manylinux_2_39 for 25.0.1/26.0.0; 26.0.1 absent; none on public PyPI), while the central matrix runs the cp311-abi3 row on the 3.11 interpreter. package/pyarrow branch exists upstream of this repo but has not published cp311. No package PR, branch or worktree exists for this package. Unblock when pyarrow cp311-cp311 riscv64 (26.x) appears on pypi.riseproject.dev; then create docs/packages/databricks-sql-kernel.yaml, build-databricks-sql-kernel.yml and a patch pyo3/Cargo.toml abi3-py39 -> abi3-py311, verifying the cp311-abi3 tag.'
 - pkg: flyshell
-  version: 1.8.4
+  version: 1.8.5
   home: https://pypi.org/project/flyshell/
-  repo: null
-  status: queued
-  pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,133 downloads/month). Not triaged yet (stage: not started).'
+  repo: https://github.com/kianodev/flyshell
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5277
+  notes: 'Triaged 2026-12-16: genuine gap. Live PyPI latest 1.8.5 ships compiled cp311-cp314 wheels for manylinux x86_64/aarch64 and win_amd64 only (C extension flyshell.bin._native_diskops, MIT, zero runtime deps, requires-python >=3.11); no riscv64 wheel, not on pypi.riseproject.dev (404). Upstream skips musllinux, so the matrix is 4 manylinux targets. Draft PR 5277 opened with build-flyshell.yml (cibuildwheel, ref v1.8.5, upstream pytest suite) and docs/packages/flyshell.yaml. Local QEMU riscv64 validation: wheel build on cp312 produced _native_diskops riscv64 .so with LICENSE, 627 tests passed. Next: watch the first PR run (4 build jobs and publish dry run), mark ready when green.'
 - pkg: sqlglot-mypy
   version: 2.3.0.post2
   home: https://mypy.readthedocs.io/en/stable/index.html
