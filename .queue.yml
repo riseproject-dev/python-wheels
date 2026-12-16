@@ -748,9 +748,9 @@ packages:
   version: 3.4.1
   home: http://github.com/rhasspy/pysilero-vad
   repo: http://github.com/rhasspy/pysilero-vad
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-16 against live PyPI 3.4.1 (latest, MIT, Requires-Python >=3.9). Genuine gap: wheels are cp39-abi3 for macOS arm64, manylinux x86_64/i686/aarch64, musllinux, win; no riscv64 wheel; pypi.riseproject.dev/simple/pysilero-vad/ -> 404; no PR, branch, workflow or docs on origin/main. Sdist is scikit-build-core + CMake building vendored GGML (C/C++20, CPU backend only; no CUDA) and a stable-ABI extension; runtime has no dependencies. Upstream tag v3.4.1 exists. Must be a genuine cp311-abi3 build: patch pyproject wheel.py-api cp39 -> cp311 and CMake USE_SABI 3.9 -> 3.11 under patches/pysilero-vad/3.4.1/ and assert the wheel tag. Stage: implementing (workflow, docs, patch), then local validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5241
+  notes: 'Triaged 2026-12-16 against live PyPI 3.4.1 (latest, MIT, Requires-Python >=3.9). Genuine gap: wheels are cp39-abi3 for macOS arm64, manylinux x86_64/i686/aarch64, musllinux, win; no riscv64 wheel; pypi.riseproject.dev/simple/pysilero-vad/ -> 404. Sdist is scikit-build-core + CMake building vendored GGML (CPU backend only) plus a stable-ABI extension; no runtime dependencies. Update 2026-12-16: implemented and PR opened. Draft PR #5241 (branch package/pysilero-vad): build-pysilero-vad.yml via _build-cibuildwheel.yml from rhasspy/pysilero-vad tag v3.4.1, patches/pysilero-vad/3.4.1/0001-abi3-floor-cpython-3.11.patch raises wheel.py-api and CMake USE_SABI to 3.11; docs/packages/pysilero-vad.yaml; setup matrix yields cp311-abi3 rows for manylinux and musllinux. Local validation on x86_64 host: patch applies to the tag, pip wheel emits pysilero_vad-3.4.1-cp311-abi3 wheel with LICENSE.md, upstream pytest suite passes (4 passed). riscv64 compile not run under QEMU (full GGML build impractical). Stage: ci-running, first PR run in progress. Next: watch build, test and publish dry run; mark ready when green; check musllinux riscv64 row.'
 - pkg: flyteplugins-union
   version: 0.26.3
   home: https://docs.union.ai/
