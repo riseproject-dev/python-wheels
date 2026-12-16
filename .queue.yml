@@ -1064,9 +1064,9 @@ packages:
   version: 0.14.0
   home: https://docs.nvidia.com/cuda/cuequivariance/
   repo: null
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,064 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked, triaged 2026-12-16 read-only against live PyPI 0.14.0 (Requires-Python >=3.10, author NVIDIA, no license_expression). Genuine gap (only cp310-cp314 manylinux x86_64/aarch64 bdist wheels, no sdist, no riscv64; RISE registry /simple/ returns 404) but not portable: (1) no source exists to rebuild from, and no upstream repo is declared (repo: null); (2) the license is NVIDIA''s ''LICENSE AGREEMENT FOR NVIDIA MATH LIBRARIES SOFTWARE DEVELOPMENT KITS'', which restricts use to systems with NVIDIA GPUs and bars redistribution or derivative works; (3) it hard-pins Requires-Dist cuequivariance-ops-cu13==0.14.0, itself a closed binary-only package (x86_64/aarch64 wheels only, no sdist, absent from the RISE registry) that would also be CUDA-bound. Same double-lock shape as the parked cu12 sibling. No worktree, branch or PR for the port. Reconsider only if NVIDIA publishes source under a redistributable license or a riscv64 build of cuequivariance-ops-cu13.'
 - pkg: libucx-cu13
   version: 1.22.0
   home: https://github.com/openucx/ucx
