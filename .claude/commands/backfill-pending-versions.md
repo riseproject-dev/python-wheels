@@ -1,6 +1,6 @@
 ---
 description: Run the native-subagent pending-version backfill with runner and disk controls
-argument-hint: [package ...]
+argument-hint: [package ...] [versions=<ver>,...]
 ---
 
 Run the pending-version backfill as a resumable scripted Workflow using fresh native Claude subagents. Never run Claude itself in Docker.
@@ -32,6 +32,11 @@ Workflow({
 })
 ```
 
+A version upgrade adds the optional `versions` arg to the singleton workflow
+(`versions: ["<exact-version>", ...]`, one package only). The package agent
+declares those versions and pushes the declaration straight to main, then
+monitors and repairs through the usual flow. Without `versions` nothing changes.
+
 For `/backfill-pending-versions pkg1 pkg2 pkg3`, launch three workflow calls,
 one per package. Run at most 12 package workflows concurrently. If more
 packages are pending, launch later waves as slots finish. Each workflow has one
@@ -62,4 +67,4 @@ Report terminal groups separately:
 - `blocked`: include the exact blocker;
 - `failed`: include the last run and PR URLs.
 
-Never merge PRs, push directly to main, bypass runner reservations, delete resources not owned by this run, or dispatch when scheduler data cannot be read.
+Never merge PRs, push directly to main (except the package agent's version-upgrade push), bypass runner reservations, delete resources not owned by this run, or dispatch when scheduler data cannot be read.

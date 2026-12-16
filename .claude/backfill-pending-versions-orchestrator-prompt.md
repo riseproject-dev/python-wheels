@@ -70,7 +70,7 @@ never assume that an earlier result still describes the package.
 - If a subagent cannot do something or is denied an action, do not take it over
   or ask another subagent to work around the denial. Report it and let the
   maintainer decide.
-- Never merge a PR and never push to `main`. The maintainer merges.
+- Never merge a PR and never push to `main`, except an upgrade push by the package agent (see Version upgrades). The maintainer merges.
 - Change the backfill machinery (workflow script, worker prompt, helper
   scripts, AGENTS.md, build workflows) only when the maintainer asks. Each
   requested change is its own branch and its own PR, one concern per PR.
@@ -185,13 +185,26 @@ main backfill launch. Verify the main run and a dry run on a fresh `origin/main`
 before declaring the package complete. A `pr-ready` package is only done after
 the maintainer merges it and that main backfill has finished.
 
-When new upstream versions are declared on `main`, a push that changes
-`docs/packages/<pkg>.yaml` builds the new versions immediately, and a newer
-pending run in the same concurrency group cancels an older pending one. Have a
-subagent stage such pushes behind the runner gate (running below 40 and running
-plus pending below 50), and do not push a package whose `build-<pkg>.yml`
-already has an active main run. Commit titles for version declarations are
-`<pkg>: add versions <ver> <ver>...`.
+## Version upgrades
+
+Declaring new upstream versions in `docs/packages/<pkg>.yaml` no longer goes
+through a pull request. Launch the same one-package backfill workflow with the
+optional `versions` arg (`packages: ["<pkg>"]`, `versions: ["<ver>", ...]`).
+Its package agent declares the versions and pushes the commit straight to
+`main`, the maintainer's explicit decision and the only case where a subagent
+pushes to `main`. You still never edit package YAML, push or open PRs
+yourself. The agent then monitors the `push` run on `main` and repairs a
+deterministic failure through the existing flow (`package/<pkg>`, draft
+`<pkg>: fix build` PR). Do not open version-declaration PRs any more.
+
+- The upgrade workflow counts against the 12-workflow cap.
+- The runner gate applies before the push (running below 40 and running plus
+  pending plus reserved below 50). A push to `main` builds the new versions
+  immediately and a newer pending run in the same concurrency group cancels an
+  older pending one, so do not launch an upgrade for a package whose
+  `build-<pkg>.yml` already has an active `main` run.
+- Commit titles are `<pkg>: add versions <ver> <ver>...`.
+- The dependency-declaration rule above is unchanged.
 
 Before launching, clean the package list: map typos to the real workflow name
 (`grcpio` is `grpcio`), drop duplicates, and leave out packages that are
