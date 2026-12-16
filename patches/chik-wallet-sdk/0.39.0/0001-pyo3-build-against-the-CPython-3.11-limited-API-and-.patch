@@ -1,0 +1,47 @@
+From c04af72c57610e73a344b9c0d79395744ea36553 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 04:00:26 +0000
+Subject: [PATCH] pyo3: build against the CPython 3.11 limited API and vendor
+ OpenSSL on riscv64 musl
+
+Upstream-Status: Inappropriate [RISE publishes no wheel below CPython 3.11 and builds riscv64 musllinux]
+
+RISE's distribution floor is CPython 3.11, so the riscv64 wheel must not
+claim cp38-abi3. Compile against the 3.11 limited API (pyo3 abi3-py311)
+so the wheel is genuinely cp311-abi3 rather than renamed; the other
+platforms' wheels are unaffected.
+
+Vendor OpenSSL for riscv64gc-unknown-linux-musl exactly as upstream
+already does for the x86_64 and aarch64 musl targets.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyo3/Cargo.toml | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/pyo3/Cargo.toml b/pyo3/Cargo.toml
+index 11e0399..fb547c4 100644
+--- a/pyo3/Cargo.toml
++++ b/pyo3/Cargo.toml
+@@ -11,7 +11,7 @@ doc = false
+ test = false
+ 
+ [dependencies]
+-pyo3 = { workspace = true, features = ["num-bigint", "multiple-pymethods", "abi3-py38", "experimental-async"] }
++pyo3 = { workspace = true, features = ["num-bigint", "multiple-pymethods", "abi3-py311", "experimental-async"] }
+ pyo3-async-runtimes = { workspace = true, features = ["tokio-runtime"] }
+ chik-sdk-bindings = { workspace = true, features = ["pyo3"] }
+ binky = { workspace = true, features = ["pyo3"] }
+@@ -26,5 +26,9 @@ openssl-sys = { version = "0.9.108", features = ["vendored"] }
+ openssl = { version = "0.10.73", features = ["vendored"] }
+ openssl-sys = { version = "0.9.108", features = ["vendored"] }
+ 
++[target.riscv64gc-unknown-linux-musl.dependencies]
++openssl = { version = "0.10.73", features = ["vendored"] }
++openssl-sys = { version = "0.9.108", features = ["vendored"] }
++
+ [package.metadata.cargo-machete]
+ ignored = ["pyo3-async-runtimes"]
+-- 
+2.43.0
+
