@@ -78,8 +78,8 @@ jobs:
       post-build: |
         tag='${{ matrix.wheel-tag }}'
         case "$tag" in *abi3) want="$tag" ;; *) want="${tag%t}-$tag" ;; esac
-        wheels=(wheelhouse/pycryptodome-${{ matrix.version }}-"$want"-*riscv64.whl)
-        test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}" || { ls wheelhouse; exit 1; }
+        wheels=("$GITHUB_WORKSPACE"/wheelhouse/pycryptodome-${{ matrix.version }}-"$want"-*riscv64.whl)
+        test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}" || { ls "$GITHUB_WORKSPACE"/wheelhouse; exit 1; }
 
   publish:
     name: Publish pycryptodome ${{ matrix.version }}
