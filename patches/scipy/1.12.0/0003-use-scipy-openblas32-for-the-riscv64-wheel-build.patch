@@ -1,0 +1,44 @@
+From 3297712226aa888481efae16c0d90324e926dda6 Mon Sep 17 00:00:00 2001
+From: Julien Stephan <jstephan@baylibre.com>
+Date: Wed, 16 Dec 2026 23:00:23 +0000
+Subject: [PATCH 3/4] use scipy-openblas32 for the riscv64 wheel build
+
+tools/openblas_support.py asserts that the platform is one of the
+platforms upstream publishes OpenBLAS archives for, which does not
+include linux-riscv64. Install the OpenBLAS shipped in the
+scipy-openblas32 wheel and expose it through scipy-openblas.pc, as
+SciPy 1.14 does; scipy/meson.build already looks for scipy-openblas first.
+
+Upstream-Status: Inappropriate [riscv64 specific build configuration; later SciPy releases ship this change]
+
+Signed-off-by: Julien Stephan <jstephan@baylibre.com>
+---
+ tools/wheels/cibw_before_build_linux.sh | 11 +++++------
+ 1 file changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/tools/wheels/cibw_before_build_linux.sh b/tools/wheels/cibw_before_build_linux.sh
+index 2bae0f5..ed5662d 100755
+--- a/tools/wheels/cibw_before_build_linux.sh
++++ b/tools/wheels/cibw_before_build_linux.sh
+@@ -13,13 +13,12 @@ else
+     exit 1
+ fi
+ 
+-PLATFORM=$(PYTHONPATH=tools python -c "import openblas_support; print(openblas_support.get_plat())")
+-
+ printenv
+ # Update license
+ cat $PROJECT_DIR/tools/wheels/LICENSE_linux.txt >> $PROJECT_DIR/LICENSE.txt
+ 
+-# Install Openblas
+-basedir=$(python tools/openblas_support.py $NIGHTLY_FLAG)
+-cp -r $basedir/lib/* /usr/local/lib
+-cp $basedir/include/* /usr/local/include
++# Install OpenBLAS from the scipy-openblas32 wheel. tools/openblas_support.py
++# only knows the platforms upstream ships OpenBLAS tarballs for, which do not
++# include riscv64.
++python -m pip install scipy-openblas32==0.3.27.63.1
++python -c "import scipy_openblas32; print(scipy_openblas32.get_pkg_config())" > $PROJECT_DIR/scipy-openblas.pc
+-- 
+2.43.0
+

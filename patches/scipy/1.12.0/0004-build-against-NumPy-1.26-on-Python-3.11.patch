@@ -1,0 +1,33 @@
+From 632f077c20689567cbd6dc4b8ecc2a8fec294d7e Mon Sep 17 00:00:00 2001
+From: Julien Stephan <jstephan@baylibre.com>
+Date: Wed, 16 Dec 2026 23:00:23 +0000
+Subject: [PATCH 4/4] build against NumPy 1.26 on Python 3.11
+
+NumPy 1.23.2 has no riscv64 wheel and building it from source for every
+build is impractical. NumPy 1.25 and newer export an older C API by default,
+so a wheel built against 1.26 still runs with the NumPy versions SciPy 1.12
+supports.
+
+Upstream-Status: Inappropriate [riscv64 specific build configuration]
+
+Signed-off-by: Julien Stephan <jstephan@baylibre.com>
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 3d334c1..b03104a 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -22,7 +22,7 @@ requires = [
+ 
+     # default numpy requirements
+     "numpy==1.22.4; python_version<='3.10' and platform_python_implementation != 'PyPy'",
+-    "numpy==1.23.2; python_version=='3.11' and platform_python_implementation != 'PyPy'",
++    "numpy>=1.26.0,<1.27; python_version=='3.11' and platform_python_implementation != 'PyPy'",
+     "numpy>=1.26.0,<1.27; python_version=='3.12'",
+ 
+     # PyPy requirements; 1.25.0 was the first version to have pypy-3.9 wheels,
+-- 
+2.43.0
+

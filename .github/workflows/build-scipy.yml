@@ -67,10 +67,11 @@ jobs:
       patches: true
       pre-build: |-
         # Upstream moved this from /project/ to /project/.openblas during 1.18; read whichever
-        # the checked-out tag declares so any version builds.
+        # the checked-out tag declares so any version builds. 1.12 declares none (its
+        # before-build script is patched to write scipy-openblas.pc into /project/).
         pkgconf="$(sed -n '/\[tool.cibuildwheel.linux.environment\]/,/^\[/p' pyproject.toml \
-                   | grep -oE 'PKG_CONFIG_PATH = "[^"]*"' | head -1 | cut -d'"' -f2)"
-        test -n "$pkgconf"
+                   | grep -oE 'PKG_CONFIG_PATH = "[^"]*"' | head -1 | cut -d'"' -f2 || true)"
+        pkgconf="${pkgconf:-/project/}"
         echo "SCIPY_PKG_CONFIG_PATH=$pkgconf" >> "$GITHUB_ENV"
 
         while IFS='=' read -r pw_key pw_value; do
