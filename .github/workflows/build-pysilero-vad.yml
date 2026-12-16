@@ -71,7 +71,7 @@ jobs:
       cibw-test-sources: "tests"
       cibw-test-command: >
         python -c "import pysilero_vad.silero_vad as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
-        python -m pytest -vv tests
+        python -m pytest -vv pysilero-vad/tests
 
   publish:
     name: Publish pysilero-vad ${{ matrix.version }}
