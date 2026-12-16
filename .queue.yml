@@ -1028,10 +1028,10 @@ packages:
 - pkg: ngsolve
   version: 6.2.2608
   home: https://pypi.org/project/ngsolve/
-  repo: null
-  status: queued
+  repo: https://github.com/NGSolve/ngsolve
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,558 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 6.2.2608 (Requires-Python >=3.10). Genuine gap: 15 wheels only, cp310-cp314 for manylinux_2_28_x86_64, macosx_10_15_universal2 and win_amd64; no aarch64, no riscv64, no sdist; pypi.riseproject.dev /simple/ngsolve/ 404; no PR, branch, workflow or docs entry for ngsolve on origin/main. Upstream repo github.com/NGSolve/ngsolve (not readable from this session, so build recipe not yet read). Runtime deps: netgen-mesher==6.2.2608 (published on pypi.riseproject.dev as manylinux_2_39_riscv64 cp310-cp312 at least; its own netgen-occt==7.8.1 requirement was dropped by the in-repo patch) and numpy (available on RISE registry); plus ngsolve-openblas==0.3.33 for non-Darwin platforms. BLOCKER: ngsolve-openblas is absent from pypi.riseproject.dev (/simple/ngsolve-openblas/ 404); upstream ships it only as py3-none manylinux_2_17_x86_64 and win_amd64 wheels bundling a prebuilt OpenBLAS (releases 0.3.33, 0.3.33.post1 etc.), so there is no riscv64 provider and ngsolve cannot be installed from the RISE registry without it. Its own queue entry (ngsolve-openblas) is queued, untriaged. Unblock when: ngsolve-openblas 0.3.33 is published on pypi.riseproject.dev (port it first, or decide ngsolve may drop the pin by patch, as done for netgen-occt), then re-triage ngsolve: read NGSolve/ngsolve pyproject/CMake pip-wheel recipe (large C++ build, MPI/MKL/CUDA optional), check cp311-cp314 matrix from ci_scripts/pending_versions.py, and licensing (LGPL-2.1 expected, verify). No worktree/branch opened for the port.'
 - pkg: rustypot
   version: 1.16.0
   home: https://www.pollen-robotics.com
