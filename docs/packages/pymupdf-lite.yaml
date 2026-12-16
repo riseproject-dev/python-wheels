@@ -1,0 +1,10 @@
+package-name: pymupdf-lite
+source-code: https://github.com/pymupdf/pymupdf
+license: Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License
+versions:
+- version: '2.2'
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
