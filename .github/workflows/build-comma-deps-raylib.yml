@@ -82,3 +82,21 @@ jobs:
         PIP_PREFER_BINARY=true
       cibw-test-command: >
         python -c "import raylib; raylib.smoketest()"
+
+  publish:
+    name: Publish comma-deps-raylib ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: comma-deps-raylib-${{ matrix.version }}-*-manylinux_riscv64
