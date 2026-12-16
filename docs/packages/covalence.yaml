@@ -1,0 +1,7 @@
+package-name: covalence
+source-code: https://github.com/hiloopai/covalence
+license: CC0-1.0 OR MIT OR Apache-2.0
+versions:
+- version: 0.1.0.dev12
+  files:
+  - python: 3.11-abi3:manylinux
