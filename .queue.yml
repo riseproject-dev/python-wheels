@@ -1177,7 +1177,7 @@ packages:
   repo: https://github.com/metatensor/metatensor
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~100,655 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-16 (stage: triaged, implementation not started). Live PyPI 0.2.7 (Requires-Python >=3.11, BSD-3-Clause): py3-none wheels for macosx arm64/x86_64, manylinux_2_28 x86_64/aarch64 and win_amd64 plus sdist; no riscv64 wheel on PyPI and /simple/metatensor-core/ is 404 on pypi.riseproject.dev, so the gap is genuine. The wheel bundles a native libmetatensor built from Rust (rust-version 1.88) via cmake in python/metatensor_core/setup.py, loaded through ctypes, hence the py3-none tag. Upstream recipe: tag metatensor-core-v0.2.7, cibuildwheel python/metatensor_core with CIBW_BUILD cp311-*, METATENSOR_NO_LOCAL_DEPS=1, METATENSOR_BUILD_TYPE=release, on a rustc-enabled manylinux_2_28 image; tests are the tox core-tests env (pytest in python/metatensor_core/tests). Dependencies: numpy is on the RISE registry; ctypes-dlpack 0.1.2 is a py3-none-any wheel on PyPI (universal, no riscv64 wheel needed). No existing PR, branch or workflow on origin/main (earlier vesin PRs 1778 and 3096 are unrelated). Next action: implement build-metatensor-core.yml and docs/packages/metatensor-core.yaml on package/metatensor-core as one py3-none build per version, install a Rust 1.88+ toolchain in the build container, validate in the riscv64 image under QEMU, then open a draft PR.'
 - pkg: libroadrunner
   version: 2.12.0
   home: http://libroadrunner.org
