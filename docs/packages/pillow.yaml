@@ -53,34 +53,34 @@ versions:
     sha256: be74091ebb2af36f98d7b87c80f149476c5c831af2af4b76b333dd2343417c1b
     requires-python: '>=3.8'
 - version: 11.0.0
-  tag: pillow-v11.0.0-20260902125649
   patched: true
   license: HPND License
+  tag: pillow-v11.0.0-20261216063208
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: pillow-11.0.0-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: f21f5b07645594acca305d8f04dd679b0af8e330aa066c9f85bdd8a26e26e6ed
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: pillow-11.0.0-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 8e7e442e270ffd0921cc6fcf0c924c1d324660e25a342ea1ce8390aefe273e29
+    filename: pillow-11.0.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4cf4e6a49940fb2a87de6dd4dfee4a5e624b9ab199f93acb1720e884a5e2698f
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: pillow-11.0.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 016c32475c3d60fdd26f99e4bceb3cdafcb817f50e519086a79471c603a6df42
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: pillow-11.0.0-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 1e6727754ddd4531cc03fdcac972101cd07c7b55c881805a42ea417b7b211281
+    filename: pillow-11.0.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 82771d9f6fe07826bd776d66f99b2b2c3b95e67e3d3a1d6395a259ac45343725
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: pillow-11.0.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: ea00216a634b9836d2273999f91053ea9747042b0272dc18c0770ad2a7c8a75a
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: pillow-11.0.0-cp313-cp313-manylinux_2_35_riscv64.whl
-    sha256: be694a10e51ed0512f1e31c5b962756df2f19bcf74a20c4bcad20584588d21b5
+    filename: pillow-11.0.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7945966fde95bffc10b15f2a121ed5dae6d162c78f73c5daaf29c9a18de6d7f4
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: pillow-11.0.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 3f975dd6c77c813f30d6f8dc04ae547c5a18db548d84804ae64fc6381090ef98
+    requires-python: '>=3.9'
 - version: 11.1.0
   tag: pillow-v11.1.0-20260902125649
   patched: true
