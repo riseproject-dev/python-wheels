@@ -3,9 +3,30 @@ source-code: https://github.com/witanlabs/witan-cli
 license: Apache-2.0
 versions:
 - version: 0.14.0
+  tag: witan-v0.14.0-20261216070909
   files:
   - python: 3.11:manylinux
+    filename: witan-0.14.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0fecbba24c5d9454cf86d99afe869b9ea0832723591c43556e7f9f7cda54955c
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: witan-0.14.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0fecbba24c5d9454cf86d99afe869b9ea0832723591c43556e7f9f7cda54955c
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: witan-0.14.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0fecbba24c5d9454cf86d99afe869b9ea0832723591c43556e7f9f7cda54955c
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: witan-0.14.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0fecbba24c5d9454cf86d99afe869b9ea0832723591c43556e7f9f7cda54955c
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: witan-0.14.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 0fecbba24c5d9454cf86d99afe869b9ea0832723591c43556e7f9f7cda54955c
+    platform: manylinux
+    requires-python: '>=3.10'
