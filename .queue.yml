@@ -1168,9 +1168,9 @@ packages:
   version: 0.47.3
   home: https://github.com/promptromp/pytest-impacted
   repo: https://github.com/promptromp/pytest-impacted
-  status: queued
-  pr: null
-  notes: 'Iteration 1 (stage: implemented and locally validated; draft PR not yet opened because riscv64 runner load was 51 pending+running, above the 50 limit), 2026-12-16. Live PyPI 0.47.3 (requires-python >=3.11, MIT) ships cp311-abi3 wheels for macOS, Windows, manylinux2014 and musllinux_1_2 on x86_64/aarch64 plus sdist, but no riscv64 wheel (genuine gap); pypi.riseproject.dev has none. Branch package/pytest-impacted-rs is pushed (commit 102f49bff590: build-pytest-impacted-rs.yml and docs/packages/pytest-impacted-rs.yaml; maturin 1.16.0 from rust/ of promptromp/pytest-impacted tag 0.47.3, one 3.11-abi3 row each for manylinux_2_39 and musllinux_1_2; no PR exists). Local QEMU validation on quay.io/pypa/manylinux_2_39_riscv64 (cp311): maturin release build succeeded in about 1h45m producing pytest_impacted_rs-0.47.3-cp311-abi3-manylinux_riscv64.whl with pytest_impacted_rs.abi3.so and dist-info/licenses/LICENSE; upstream smoke_rust_wheel.py passed; 649 tests passed, 3 skipped (test_backends, test_parsing, test_type_only, test_dynamic_imports, test_extension_integration) against that wheel. musllinux leg and the full suite are untested locally. Next: when runner load allows, open the draft PR titled ''pytest-impacted-rs: add riscv64 build workflow'' from package/pytest-impacted-rs and set status ci-running.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5282
+  notes: 'Triaged 2026-12-16 against live PyPI 0.47.3: cp311-abi3 wheels for macOS, manylinux/musllinux x86_64 and aarch64, Windows; no riscv64 on PyPI or pypi.riseproject.dev (404). Genuine gap (PyO3/maturin Rust extension). Port branch package/pytest-impacted-rs (build-pytest-impacted-rs.yml, docs/packages/pytest-impacted-rs.yaml; matrix = cp311-abi3 manylinux + musllinux). Draft PR 5282 opened 2026-12-16; first CI run pending. Next: watch build/test/publish dry run, mark ready when green.'
 - pkg: metatensor-core
   version: 0.2.7
   home: https://docs.metatensor.org/latest/
