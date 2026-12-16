@@ -937,9 +937,9 @@ packages:
   version: 0.12.0
   home: https://placo.readthedocs.io/en/latest/
   repo: https://github.com/rhoban/placo.git
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~116,851 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 0.12.0 (Requires-Python >=3.10, MIT). Genuine gap: wheels cp310-cp314 for macOS and manylinux_2_28 x86_64/aarch64 plus sdist, no riscv64 wheel on PyPI; /simple/placo/ returns 404 on pypi.riseproject.dev. No PR, branch, workflow or docs entry exists (origin/main and all PR states checked). Native C++ build via cmeel backend (CMake, find_package coal, eigenpy, jsoncpp, tinyxml2, Eigen3, Boost.Python); build requires eigenpy[build]==3.13.0, libcoal[build]==3.0.3, rhoban-cmeel-jsoncpp, doxystub>=0.1.7, cmeel-tinyxml2==11.0.0, cmake<4. Dependency audit: eigenpy 3.13.0 (cp310-cp314 manylinux_2_39_riscv64), libcoal 3.0.3, cmeel-tinyxml2 11.0.0 and cmake (3.31.6/4.0.x riscv64) are on pypi.riseproject.dev; viser, pycollada, ischedule, cmeel, doxystub are pure Python (py3-none-any or sdist) and numpy has riscv64 wheels. BLOCKER: rhoban-cmeel-jsoncpp 1.9.4.9 (both a build requirement and a runtime dependency, provides find_package(jsoncpp)) has no riscv64 wheel on PyPI (only x86_64/aarch64/i686/macOS wheels and an sdist) and is absent from pypi.riseproject.dev; it is queued here but untriaged and unported. Unblock when: rhoban-cmeel-jsoncpp 1.9.4.9 is published on pypi.riseproject.dev (port it first), then re-triage and port placo from the sdist-equivalent upstream checkout, tagging per cmeel conventions. Next stage: port rhoban-cmeel-jsoncpp, then resume placo.'
 - pkg: radixtarget
   version: 4.3.1
   home: https://github.com/blacklanternsecurity/radixtarget
