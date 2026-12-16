@@ -37,6 +37,7 @@ permissions:
 
 env:
   MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:
   setup:
@@ -48,14 +49,13 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build pandas ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build pandas ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 720
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python: ["cp311", "cp312", "cp313", "cp314"]
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       PANDAS_VERSION: ${{ matrix.version }}
@@ -88,9 +88,10 @@ jobs:
       - name: Build wheels
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
         with:
-          only: ${{ matrix.python }}-manylinux_riscv64
+          only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
           # CIBW_ENVIRONMENT replaces pandas's [tool.cibuildwheel] environment
           # table wholesale, so its own LDFLAGS has to be restated here.
           # pandas 3.1's scalar fallback (any CPU other than x86_64/aarch64)
@@ -120,7 +121,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: pandas-${{ env.PANDAS_VERSION }}-${{ matrix.python }}-manylinux_riscv64
+          name: pandas-${{ env.PANDAS_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: ./wheelhouse/*.whl
           if-no-files-found: error
 
