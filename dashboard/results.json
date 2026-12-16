@@ -13643,10 +13643,10 @@
   {
    "downloads": 110413,
    "name": "chik-wallet-sdk",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 110160,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Wednesday, 16 December 2026, 16:22:59 UTC"
+ "last_update": "Wednesday, 16 December 2026, 17:09:58 UTC"
 }
