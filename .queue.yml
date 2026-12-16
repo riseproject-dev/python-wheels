@@ -993,9 +993,9 @@ packages:
   version: 18.6.3
   home: https://pypi.org/project/embedded-postgres/
   repo: https://github.com/kainpl/embedded-postgres
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-16 against live PyPI 18.6.3 (no PR, branch or workflow existed; registry /simple/embedded-postgres/ 404). Genuine gap: six py3-none platform wheels (macOS arm64/x86_64, manylinux_2_28 x86_64/aarch64, manylinux_2_31 armv7l, win_amd64) bundling compiled PostgreSQL 18.6 + pgvector 0.8.6 binaries, no riscv64 wheel and no sdist. Builds from upstream source (kainpl/embedded-postgres tag v18.6.3, Apache-2.0, cibuildwheel build=cp312, make builds postgres tarball + pgvector). Dependencies: psutil (RISE cp311-abi3 riscv64 wheels), fasteners and platformdirs (pure Python), test extra psycopg2-binary 2.9.13 (PyPI manylinux_2_38 riscv64 wheels cp311-cp315), sqlalchemy (RISE). Stage: implementing. Plan: build-embedded-postgres.yml (py3-none, one cibuildwheel job cp312, version-only matrix like cmeel-urdfdom) + docs yaml + pgvector -march=native patch (pgserver precedent). No blocker.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5257
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5257 opened 2026-12-16 (branch package/embedded-postgres): build-embedded-postgres.yml (cibuildwheel cp312 py3-none, version-only matrix, upstream tag v18.6.3, LDFLAGS -Ttext-segment gotcha 595, upstream pyproject runs before-all/prepare.sh + pytest suite), docs/packages/embedded-postgres.yaml (targets 3.11-3.15), patch 0001 (pgvector OPTFLAGS= to avoid -march=native, Upstream-Status Inappropriate). Local validation: patch applies with git apply --check on v18.6.3; check_patch, port scope and attribution checks pass; workflow YAML parses; setup matrix verified. Full PostgreSQL build under QEMU not run (hours; container dnf blocked by sandbox proxy CA) but confirmed in the riscv64 manylinux_2_39 image that gcc -march=native fails with the ISA error and bison/perl exist (flex installed by prepare.sh via dnf, precedent build-beancount). Stage: first PR CI run in progress. Next: watch build, verify and publish dry-run jobs; fix any failure; mark ready only when all green.'
 - pkg: custatevec-cu13
   version: 1.16.0
   home: https://developer.nvidia.com/cuquantum-sdk
