@@ -1078,9 +1078,9 @@ packages:
   version: 0.14.5
   home: https://github.com/dss-extensions/dss_python_backend/
   repo: https://github.com/dss-extensions/dss_python_backend
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~105,328 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (technical, non-dependency), triaged 2026-12-16 against live PyPI 0.14.5 (cffi-only Requires-Dist, BSD): upstream ships cp37-abi3 wheels for manylinux_2_17 aarch64/i686/x86_64, manylinux_2_28 x86_64, macOS and Windows, no riscv64 and no universal wheel; RISE registry /simple/dss-python-backend/ returns 404; no PR, branch or workflow on origin/main. Genuine gap with a compiled payload: setup.py does not compile anything, it packages libdss_capi built beforehand from dss_capi (DSS_CAPI_PATH) with the Free Pascal Compiler; upstream builds.yml uses pmeira/manylinux_wheel_fpc322_x86_64/i686 images and FPC 3.2.2 for macOS/Windows. The dss_capi README lists only Intel x86, x86-64, ARM32 and ARM64 as supported architectures. FPC 3.2.2 has no riscv64 target and the Rocky 10 riscv64 AppStream Packages/f listing has no fpc, pascal or lazarus package (checked 2026-12-16), so a riscv64 build would need a from-source FPC trunk riscv64 bootstrap plus a first-ever riscv64 port of dss_capi, a novel toolchain bring-up, not a narrowing of upstream CI. Consistent with the opendssdirect-py triage. Any port must also build an abi3 wheel tagged cp311-abi3 (upstream cp37-abi3 floor clamped to 3.11). No worktree, branch or PR created. Unblock/reconsider when: dss_capi upstream supports riscv64 or a riscv64 FPC (3.3.x trunk or a distro package) is available and proven to compile dss_capi.'
 - pkg: litellm-core
   version: 1.113.4
   home: https://docs.litellm.ai
