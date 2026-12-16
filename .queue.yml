@@ -1105,9 +1105,9 @@ packages:
   version: 1.9.4.9
   home: https://github.com/rhobandeps/jsoncpp
   repo: https://github.com/rhobandeps/jsoncpp.git
-  status: queued
-  pr: null
-  notes: 'Claimed and triaged 2026-12-16 (run port-20261211T104252Z iteration 1). Live PyPI latest 1.9.4.9 (MIT, Requires-Python >=3.8, Requires-Dist cmeel). Genuine gap: wheels cp38-cp313 for manylinux_2_28 x86_64/aarch64, manylinux_2_17 i686, musllinux, macOS, plus sdist; no riscv64 on PyPI and /simple/rhoban-cmeel-jsoncpp/ returns 404 on pypi.riseproject.dev. The x86_64 wheel carries compiled libjsoncpp.so plus headers and cmake config under cmeel.prefix, tagged per interpreter (cpXY-cpXY). Only runtime dependency is cmeel (pure Python); build uses cmeel backend with CMake. No PR, branch, workflow or docs entry exists on origin/main. Upstream tag v1.9.4.9 exists on rhobandeps/jsoncpp. Stage: implementing workflow and docs on package/rhoban-cmeel-jsoncpp; placo is blocked on this port.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5255
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5255 opened 2026-12-16 (run port-20261211T104252Z iteration 1) from package/rhoban-cmeel-jsoncpp; the pull_request path trigger starts the first run and registers the workflow. Port adds build-rhoban-cmeel-jsoncpp.yml and docs/packages/rhoban-cmeel-jsoncpp.yaml only: builds upstream tag v1.9.4.9 of rhobandeps/jsoncpp with the cmeel backend, empty repair command (as upstream), interpreters from the setup matrix (6 rows: cp311/cp312/cp313 x manylinux/musllinux), per-row cpXY wheel tag. Test command loads libjsoncpp.so and checks header, cmake config and pkgconfig file (upstream runs no tests). Local validation under QEMU riscv64 (porting-agent image sha256:28dadb85...4e58): cp312 wheel rhoban_cmeel_jsoncpp-1.9.4.9-0-cp312-cp312-manylinux_2_39_riscv64.whl built, installed and passed the same checks; musllinux not exercised locally. Next: watch PR CI; when every row and the publish dry run are green, mark ready; after merge verify publish on pypi.riseproject.dev, then unblock placo.'
 - pkg: gudhi
   version: 3.13.0
   home: https://gudhi.inria.fr/python/latest/
