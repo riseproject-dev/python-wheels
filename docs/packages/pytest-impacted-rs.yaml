@@ -1,0 +1,8 @@
+package-name: pytest-impacted-rs
+source-code: https://github.com/promptromp/pytest-impacted
+license: MIT
+versions:
+- version: 0.47.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

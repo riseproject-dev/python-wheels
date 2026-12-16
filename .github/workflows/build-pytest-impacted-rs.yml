@@ -1,0 +1,158 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-wheels` job of
+# https://github.com/promptromp/pytest-impacted/blob/0.47.3/.github/workflows/publish-rust-wheels.yml
+name: Build pytest-impacted-rs wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pytest-impacted-rs.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pytest-impacted-rs.yml'
+      - 'docs/packages/pytest-impacted-rs.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pytest-impacted-rs.yml'
+      - 'docs/packages/pytest-impacted-rs.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pytest-impacted-rs
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pytest-impacted-rs ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PYTEST_IMPACTED_RS_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout pytest-impacted ${{ env.PYTEST_IMPACTED_RS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: promptromp/pytest-impacted
+          ref: ${{ env.PYTEST_IMPACTED_RS_VERSION }}
+          persist-credentials: false
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      # Upstream stamps the version from the git tag the same way. The wheel
+      # carries no licence text otherwise: maturin only globs rust/.
+      - name: Prepare the crate
+        run: |
+          sed -i "s/^version = \".*\"/version = \"${PYTEST_IMPACTED_RS_VERSION}\"/" rust/Cargo.toml
+          cp LICENSE rust/LICENSE
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --release --out dist --interpreter python${{ matrix.python-version }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+          working-directory: rust
+
+      - name: Check wheel
+        run: |
+          ls -l rust/dist
+          wheel="$(ls rust/dist/*.whl)"
+          case "$wheel" in
+            *-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'pytest_impacted_rs.*\.abi3\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+
+      # Upstream's smoke script is the gate before its own publish, and musl
+      # has no uv-managed interpreter, so the container's cp311 runs it.
+      - name: Test wheel
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD/rust/dist:/dist:ro" -v "$PWD/.github/scripts:/scripts:ro" -w / "$IMAGE" sh -ec "
+            /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python -m venv /venv
+            /venv/bin/python -m pip install --no-index --no-deps --find-links /dist pytest-impacted-rs
+            /venv/bin/python /scripts/smoke_rust_wheel.py"
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Mirrors upstream's `fast` test leg (ci.yml): the plugin installed next
+      # to the Rust backend, then its whole suite.
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+          SETUPTOOLS_SCM_PRETEND_VERSION: ${{ matrix.version }}
+        run: |
+          uv pip install pytest-impacted-rs --no-index --no-deps --find-links rust/dist
+          python .github/scripts/smoke_rust_wheel.py
+          uv pip install --only-binary :all: . coverage pytest-cov pytest-xdist
+          python -c "import glob, os, pytest_impacted_rs as m; assert glob.glob(os.path.dirname(m.__file__) + '/*.abi3.so'), m.__file__"
+          pytest -n auto
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pytest-impacted-rs-${{ env.PYTEST_IMPACTED_RS_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: rust/dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish pytest-impacted-rs ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pytest-impacted-rs-${{ matrix.version }}-*_riscv64
