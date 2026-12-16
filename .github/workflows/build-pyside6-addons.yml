@@ -53,13 +53,15 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build pyside6-addons ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build pyside6-addons ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440
 
     env:
       PYSIDE_VERSION: ${{ matrix.version }}
+      PW_PYTAG: ${{ matrix.python }}-${{ matrix.python }}
+      PW_WHEEL_TAG: ${{ matrix.wheel-tag }}
 
     steps:
       - name: Checkout pyside-setup ${{ env.PYSIDE_VERSION }}
@@ -94,7 +96,7 @@ jobs:
           echo "${PATCHELF_SHA256}  /tmp/patchelf.tar.gz" | sha256sum -c -
           tar xzf /tmp/patchelf.tar.gz -C /usr/local
           rm -f /tmp/patchelf.tar.gz
-          pybin=/opt/python/cp312-cp312/bin
+          pybin=/opt/python/${PW_PYTAG}/bin
           export PATH="$pybin:$PATH"
           "$pybin/pip" install -q \
             "setuptools==78.1.0" "packaging==24.2" "build==1.2.2.post1" \
@@ -160,13 +162,11 @@ jobs:
           EOF
           cat > pw-test.sh <<'EOF'
           set -euxo pipefail
-          wheel=$(ls dist/pyside6_addons-*-cp311-abi3-manylinux_2_39_riscv64.whl)
-          for py in cp311-cp311 cp312-cp312; do
-            /opt/python/$py/bin/python -m venv /tmp/venv-$py
-            /tmp/venv-$py/bin/pip install -q --prefer-binary "$wheel"
-            /tmp/venv-$py/bin/pip show pyside6-essentials shiboken6 | grep -x "Version: ${PYSIDE_VERSION}.*"
-            QT_QPA_PLATFORM=offscreen /tmp/venv-$py/bin/python /work/pw-smoke.py
-          done
+          wheel=$(ls dist/pyside6_addons-*-${PW_WHEEL_TAG}-manylinux_2_39_riscv64.whl)
+          /opt/python/${PW_PYTAG}/bin/python -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q --prefer-binary "$wheel"
+          /tmp/venv/bin/pip show pyside6-essentials shiboken6 | grep -x "Version: ${PYSIDE_VERSION}.*"
+          QT_QPA_PLATFORM=offscreen /tmp/venv/bin/python /work/pw-smoke.py
           EOF
           cat > pw-smoke.py <<'EOF'
           import importlib, pathlib, re, sys
@@ -222,6 +222,8 @@ jobs:
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
             -e PIP_PREFER_BINARY=true \
             -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
+            -e PW_PYTAG="${PW_PYTAG}" \
+            -e PW_WHEEL_TAG="${PW_WHEEL_TAG}" \
             -e PATCHELF_VERSION="${PATCHELF_VERSION}" \
             -e PATCHELF_SHA256="${PATCHELF_SHA256}" \
             "${MANYLINUX_RISCV64_IMAGE}" bash /work/pw-build.sh
@@ -232,11 +234,13 @@ jobs:
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
             -e PIP_PREFER_BINARY=true \
             -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
+            -e PW_PYTAG="${PW_PYTAG}" \
+            -e PW_WHEEL_TAG="${PW_WHEEL_TAG}" \
             "${MANYLINUX_RISCV64_IMAGE}" bash /work/pw-test.sh
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: pyside6-addons-${{ env.PYSIDE_VERSION }}-cp311-abi3-manylinux_riscv64
+          name: pyside6-addons-${{ env.PYSIDE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist/pyside6_addons-*.whl
           if-no-files-found: error
 
