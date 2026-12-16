@@ -3,5 +3,9 @@ source-code: https://github.com/myhloli/metafile-render
 license: MIT
 versions:
 - version: 0.4.2
+  tag: metafile-render-v0.4.2-20261216125850
   files:
   - python: 3.11-abi3:manylinux
+    filename: metafile_render-0.4.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ce73f632ce3745151f47de380a17a02134c2ce52519139fe5e8d3bb8ca455c17
+    requires-python: <3.15,>=3.11
