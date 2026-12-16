@@ -1,0 +1,103 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels-linux` job of https://github.com/muruhq/muru/blob/v0.1.0-alpha.47/.github/workflows/release.yml
+name: Build muru wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/muru.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-muru.yml'
+      - 'docs/packages/muru.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-muru.yml'
+      - 'docs/packages/muru.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: muru
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build muru ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: muru
+      version: ${{ matrix.version }}
+      repository: muruhq/muru
+      # Upstream tags 0.1.0a47 as v0.1.0-alpha.47; the expression language has no replace().
+      ref: ${{ fromJSON('{"0.1.0a47":"v0.1.0-alpha.47"}')[matrix.version] }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 360
+      patches: true
+      cibw-package-dir: packages/muru
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The Rust toolchain for the maturin backend, and a protoc for muru-proto, whose
+      # vendored protoc and include dir have no riscv64 build (see the patch).
+      cibw-before-all-linux: |
+        set -ex
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+        if command -v apk >/dev/null; then
+          apk add protoc
+        else
+          dnf install -y protobuf-compiler
+        fi
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin" PROTOC=/usr/bin/protoc PROTOC_INCLUDE=/usr/include
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      # grpcio has no free-threaded wheel, and the registry has it for cp312-cp314 manylinux
+      # only; test_grpc.py skips itself where it is absent.
+      cibw-test-requires: >-
+        pytest>=8.3 brotli>=1.2.1 h2>=4.1 websockets>=15 unwrapt>=1.0.0a5 zstandard>=0.25.0
+        ${{ contains(fromJSON('["cp312","cp313","cp314"]'), matrix.python) && matrix.platform == 'manylinux' && 'grpcio grpcio-reflection' || '' }}
+      cibw-test-sources: tests pyproject.toml
+      # The staged sources land under muru/ (the checkout directory) in the test directory.
+      cibw-test-command: >-
+        python -c "import muru._native as m; assert m.__file__.endswith('.so'), m.__file__" &&
+        cd muru && python -m pytest -v tests/python
+
+  publish:
+    name: Publish muru ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: muru-${{ matrix.version }}-*riscv64
