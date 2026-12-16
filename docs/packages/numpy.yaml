@@ -195,31 +195,38 @@ versions:
     sha256: e2f3187ff02e4e76f30fe2e155fd4f8d51726dc4e17e569f433952183f85e261
     requires-python: '>=3.10'
 - version: 2.3.1
-  tag: numpy-v2.3.1-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/openblas-libs/-/jobs/10629688141/artifacts/file/gpl-sources64.tar>`__
 
     to sources of bundled GPL libraries
 
     '
   patched: true
+  tag: numpy-v2.3.1-20261216152904
   files:
   - python: 3.11:manylinux
     filename: numpy-2.3.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 26f38295a596f0c97a2baaadab2578c789524b240e9a0f4eeb51ace5c81a8c13
+    sha256: f74e85555ecf077a36310f46fd22b090a8a8a338b9f2bd4b214eca01baddc0c2
     requires-python: '>=3.11'
   - python: 3.11:musllinux
+    filename: numpy-2.3.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 1f5b06f03c2be706f9146c0baa53e9b6c87cac99252401ac73520150a14f30db
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: numpy-2.3.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e4b5ea9cf48bb8608d33cd5409da732d8757b88b3296d1184ef23569fb0e7180
+    sha256: 3f047ec444b577bd983eabda13ff6b48f88bd7b728a6a83f10a624afc57607a9
     requires-python: '>=3.11'
   - python: 3.12:musllinux
+    filename: numpy-2.3.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: f0bbeb46277ca7f07e2c9baf6fa9c188c38767cd5894f92cba533df7f5712ab1
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: numpy-2.3.1-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 71ea36f993421889480843fc54fc658297b9239c61c12f94c1de4efd608495e1
+    sha256: 5b7676a6fb3298a99a1021d4f588bef17224ac1f54828f90308ce6931ecf0dcc
     requires-python: '>=3.11'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: numpy-2.3.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 7559f90684ce6106ed5893c29bd041ae3ecf228638fde4fec5b4d42a6e5ee39c
+    requires-python: '>=3.11'
 - version: 2.3.3
   comment: '`Link <https://gitlab.com/riseproject/python/openblas-libs/-/jobs/11575231058/artifacts/file/gpl-sources64.tar>`__
 
