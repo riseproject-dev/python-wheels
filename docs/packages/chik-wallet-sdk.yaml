@@ -3,6 +3,13 @@ source-code: https://github.com/Chik-Network/chik-wallet-sdk
 license: Apache-2.0
 versions:
 - version: 0.39.0
+  tag: chik-wallet-sdk-v0.39.0-20261216221721
   files:
   - python: 3.11-abi3:manylinux
+    filename: chik_wallet_sdk-0.39.0-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fade747c89c33a875552e6d905d3c865624e3f8a9ad7939368e4e42b7ab42940
+    requires-python: '>=3.8'
   - python: 3.11-abi3:musllinux
+    filename: chik_wallet_sdk-0.39.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: af47b300fcaf865dd0447b9cd49d07aa8f9a24bc3856bbc3f5fd406293f485d3
+    requires-python: '>=3.8'
