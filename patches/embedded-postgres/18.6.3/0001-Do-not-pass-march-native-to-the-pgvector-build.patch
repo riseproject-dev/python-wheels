@@ -1,0 +1,41 @@
+From 99142ec6401dd3845b8edf7296890bd5c118aec3 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 04:00:46 +0000
+Subject: [PATCH] Do not pass -march=native to the pgvector build
+
+pgvector's Makefile sets `OPTFLAGS = -march=native` unconditionally,
+with hand-written exceptions only for Mac ARM and ppc64. On the
+manylinux_2_39_riscv64 image, GCC's -march=native self-detection
+yields an invalid ISA string and the build fails outright:
+
+    gcc: error: '-march=native': ISA string must begin with rv32 or rv64
+
+pgvector is downloaded by pgbuild/Makefile at build time, so override
+OPTFLAGS to empty on both pgvector make invocations, as pgvector's own
+Makefile already does for architectures that reject -march=native.
+pgvector keeps its auto-vectorization flags at the baseline ISA.
+
+Upstream-Status: Inappropriate [riscv64-specific override of a downloaded dependency's build flags; pgvector's -march=native default is correct for its other targets]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pgbuild/Makefile | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/pgbuild/Makefile b/pgbuild/Makefile
+index 31b7154..da79466 100644
+--- a/pgbuild/Makefile
++++ b/pgbuild/Makefile
+@@ -72,8 +72,8 @@ $(PGVECTOR_DIR)/Makefile: $(PGVECTOR_DIR).tar.gz
+ $(INSTALL_PREFIX)/lib/vector.so: $(PGVECTOR_DIR)/Makefile $(INSTALL_PREFIX)/bin/postgres
+ 	unset MAKELEVEL && unset MAKEFLAGS && unset MFLAGS \
+ 		&& export PG_CONFIG=$(INSTALL_PREFIX)/bin/pg_config \
+-		&& $(MAKE) -C $(PGVECTOR_DIR) -j$(JOBS) \
+-		&& $(MAKE) -C $(PGVECTOR_DIR) install
++		&& $(MAKE) -C $(PGVECTOR_DIR) -j$(JOBS) OPTFLAGS= \
++		&& $(MAKE) -C $(PGVECTOR_DIR) install OPTFLAGS=
+ 
+ .PHONY: pgvector
+ pgvector: postgres $(INSTALL_PREFIX)/lib/vector.so
+-- 
+2.43.0
+
