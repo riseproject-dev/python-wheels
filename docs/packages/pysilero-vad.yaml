@@ -1,0 +1,8 @@
+package-name: pysilero-vad
+source-code: https://github.com/rhasspy/pysilero-vad
+license: MIT
+versions:
+- version: 3.4.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

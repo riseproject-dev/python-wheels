@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Build the stable-ABI extension against the CPython 3.11 limited API
+
+RISE distributes CPython 3.11 and newer only. Upstream builds one cp39-abi3 wheel;
+an abi3 tag is an installation promise, so the extension has to genuinely compile
+against Py_LIMITED_API 3.11 and the wheel has to carry the cp311-abi3 tag, instead of
+a renamed cp39-abi3 wheel.
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the abi3 floor is raised from 3.9]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b2b95c9..5c2e687 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -53,9 +53,9 @@ else()
+ endif()
+ 
+ # Create the Python extension module using the Stable ABI (limited API).
+-# USE_SABI 3.9 makes CMake target Py_LIMITED_API=0x03090000 and produce an
++# USE_SABI 3.11 makes CMake target Py_LIMITED_API=0x03090000 and produce an
+ # `.abi3.so` suffix, so a single wheel is importable on all CPython 3.9+.
+-Python_add_library(silero_vad MODULE WITH_SOABI USE_SABI 3.9
++Python_add_library(silero_vad MODULE WITH_SOABI USE_SABI 3.11
+     src/py_silero_vad.cpp
+ )
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index 4cfd171..e8830d2 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -47,7 +47,7 @@ cmake.source-dir = "."
+ 
+ # Build a single abi3 (stable ABI) wheel that works on CPython 3.9+.
+ # Requires the extension to be built with Py_LIMITED_API / USE_SABI (see CMakeLists.txt).
+-wheel.py-api = "cp39"
++wheel.py-api = "cp311"
+ 
+ # GGML's CMake install rules also dump headers, a cmake package config, and a
+ # duplicate set of shared libs into the wheel/site-packages root. The extension
