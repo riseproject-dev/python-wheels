@@ -1009,7 +1009,7 @@ packages:
   repo: https://github.com/witanlabs/witan-cli
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~109,504 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 0.14.0: genuine gap. Wheels are py3-none platform wheels (macosx, win, manylinux_2_17 and musllinux_1_2 x86_64/aarch64) bundling a Go CLI binary; no riscv64 wheel or sdist, pypi.riseproject.dev /simple/witan/ returns 404. Source is public Apache-2.0 Go (CGO_ENABLED=0, go.mod 1.25.3; go.dev ships linux-riscv64), runtime dep only typing_extensions. Stage: implemented and validated locally under QEMU riscv64 in manylinux_2_39_riscv64 (go vet, go test, wheel build py3-none-manylinux_2_39_riscv64, 40 upstream python tests pass); branch package/witan about to be pushed and draft PR opened. Next: watch PR CI.'
 - pkg: modelica
   version: 0.1.79
   home: https://cardona-oss.gitlab.io/modelica/
