@@ -3,6 +3,13 @@ source-code: https://github.com/CrowdedKingdoms/CrowdyPy
 license: MIT AND Apache-2.0
 versions:
 - version: 0.45.0
+  tag: crowdypy-v0.45.0-20261216080801
   files:
   - python: 3.12-abi3:manylinux
+    filename: crowdypy-0.45.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: b9b25065cb790249b4b0916dbfe415f8dc9547d6b1095eff178694140e23c29a
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
+    filename: crowdypy-0.45.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 18630356cc8e4e6297977ca95c4cc798de990899613da02aaf17e6a96f01500c
+    requires-python: '>=3.12'
