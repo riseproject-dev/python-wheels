@@ -88,7 +88,12 @@ jobs:
       # Upstream's test deps (scripts/gh_release.py:test_packages), minus the
       # linters - see the ignores below.
       cibw-test-requires: pytest fontTools pymupdf-fonts pillow psutil
-      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      # tests/conftest.py pip-installs extra packages for the layout and 4llm
+      # distributions (opencv-python, llama_index, rapidocr-onnxruntime, whose
+      # shapely dependency has no riscv64 wheel and needs system GEOS) unless
+      # both PYMUPDF_TEST_USE_LAYOUT and PYMUPDF_TEST_USE_4LLM are 0, which is
+      # upstream's own switch for pymupdf-lite.
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PYMUPDF_TEST_USE_LAYOUT=0 PYMUPDF_TEST_USE_4LLM=0
       # Upstream harness, restricted to `-i r` (the default implementation):
       # `rR` reruns the whole suite a second time with PYMUPDF_USE_EXTRA=0,
       # which doubles an already long run on this runner.
