@@ -750,7 +750,7 @@ packages:
   repo: http://github.com/rhasspy/pysilero-vad
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~128,718 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 3.4.1 (latest, MIT, Requires-Python >=3.9). Genuine gap: wheels are cp39-abi3 for macOS arm64, manylinux x86_64/i686/aarch64, musllinux, win; no riscv64 wheel; pypi.riseproject.dev/simple/pysilero-vad/ -> 404; no PR, branch, workflow or docs on origin/main. Sdist is scikit-build-core + CMake building vendored GGML (C/C++20, CPU backend only; no CUDA) and a stable-ABI extension; runtime has no dependencies. Upstream tag v3.4.1 exists. Must be a genuine cp311-abi3 build: patch pyproject wheel.py-api cp39 -> cp311 and CMake USE_SABI 3.9 -> 3.11 under patches/pysilero-vad/3.4.1/ and assert the wheel tag. Stage: implementing (workflow, docs, patch), then local validation, then draft PR.'
 - pkg: flyteplugins-union
   version: 0.26.3
   home: https://docs.union.ai/
