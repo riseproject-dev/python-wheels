@@ -4,8 +4,25 @@ license: BSD-3-Clause OR GPL-2.0-only
 versions:
 - version: 1.5.6.post116
   patched: true
+  tag: comma-deps-zstd-v1.5.6.post116-20261216070439
   files:
   - python: 3.12:manylinux
+    filename: comma_deps_zstd-1.5.6.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9869ac42093e4c85273f28d3138eb6796eaf4e222b4bbfabc23df1c2c0fbe667
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: comma_deps_zstd-1.5.6.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9869ac42093e4c85273f28d3138eb6796eaf4e222b4bbfabc23df1c2c0fbe667
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: comma_deps_zstd-1.5.6.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9869ac42093e4c85273f28d3138eb6796eaf4e222b4bbfabc23df1c2c0fbe667
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: comma_deps_zstd-1.5.6.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9869ac42093e4c85273f28d3138eb6796eaf4e222b4bbfabc23df1c2c0fbe667
+    platform: manylinux
+    requires-python: '>=3.12'
