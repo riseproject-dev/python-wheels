@@ -1,0 +1,14 @@
+package-name: sqlglot-mypy
+source-code: https://github.com/vaggelisd/sqlglot-mypy
+license: MIT
+versions:
+- version: 2.3.0.post2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
