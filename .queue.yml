@@ -1142,7 +1142,7 @@ packages:
   repo: https://github.com/kianodev/flyshell
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5277
-  notes: 'Triaged 2026-12-16: genuine gap. Live PyPI latest 1.8.5 ships compiled cp311-cp314 wheels for manylinux x86_64/aarch64 and win_amd64 only (C extension flyshell.bin._native_diskops, MIT, zero runtime deps, requires-python >=3.11); no riscv64 wheel, not on pypi.riseproject.dev (404). Upstream skips musllinux, so the matrix is 4 manylinux targets. Draft PR 5277 opened with build-flyshell.yml (cibuildwheel, ref v1.8.5, upstream pytest suite) and docs/packages/flyshell.yaml. Local QEMU riscv64 validation: wheel build on cp312 produced _native_diskops riscv64 .so with LICENSE, 627 tests passed. Next: watch the first PR run (4 build jobs and publish dry run), mark ready when green.'
+  notes: 'Triaged and ported 2026-12-16 (live PyPI 1.8.5). Genuine gap: upstream ships cp311-cp314 wheels for manylinux x86_64/aarch64 and win_amd64 only, no riscv64 on PyPI; RISE registry /simple/flyshell/ 404. Zero runtime dependencies; C extension _native_diskops; MIT. PR 5277 (package/flyshell, build-flyshell.yml and docs/packages/flyshell.yaml) head 4222fbde: all 9 checks green (4 build jobs cp311-cp314 manylinux, publish dry run, setup, check_packages_yaml, check_patches, check_commit_messages); marked ready for review 2026-12-16. Next: maintainer merge, then verify main publish run and the riscv64 wheels on pypi.riseproject.dev.'
 - pkg: sqlglot-mypy
   version: 2.3.0.post2
   home: https://mypy.readthedocs.io/en/stable/index.html
