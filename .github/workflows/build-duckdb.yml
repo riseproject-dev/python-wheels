@@ -77,8 +77,9 @@ jobs:
       cibw-test-sources: "tests"
       # Upstream's test group minus deps with no riscv64 wheel; their tests are importorskip-guarded.
       cibw-test-requires: "pytest pytest-reraise pytest-timeout pytest-timestamper packaging psutil pytz requests typing-extensions urllib3 fsspec numpy pandas==3.0.3"
-      # Upstream's `testsuite: fast` invocation (tests/slow needs network fixtures).
-      cibw-test-command: "python -c \"import _duckdb; assert _duckdb.__file__.endswith('.so'), _duckdb.__file__\" && python -m pytest --confcutdir=. --rootdir . -c {project}/pyproject.toml ./tests/fast"
+      # Upstream's `testsuite: fast` invocation (tests/slow needs network fixtures). The shared workflow stages test sources at
+      # <package>/tests under the test cwd, hence ./duckdb/tests/fast.
+      cibw-test-command: "python -c \"import _duckdb; assert _duckdb.__file__.endswith('.so'), _duckdb.__file__\" && python -m pytest --confcutdir=. --rootdir . -c {project}/pyproject.toml ./duckdb/tests/fast"
 
   verify_wheels:
     name: Test duckdb ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
