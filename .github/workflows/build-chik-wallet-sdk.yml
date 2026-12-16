@@ -80,7 +80,7 @@ jobs:
       cibw-test-requires: pytest
       cibw-test-sources: pyo3/tests
       cibw-test-command: >-
-        python -c "import chik_wallet_sdk as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -c "import glob, os, chik_wallet_sdk as m; assert glob.glob(os.path.join(os.path.dirname(m.__file__), '**', '*.abi3.so'), recursive=True), m.__file__" &&
         cd chik-wallet-sdk/pyo3/tests && python -m pytest -v
 
   publish:
