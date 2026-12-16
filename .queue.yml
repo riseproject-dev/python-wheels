@@ -1119,9 +1119,9 @@ packages:
   version: 0.3.3
   home: https://dagz.run/docs
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~103,518 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked, triaged 2026-12-16 (feasibility: source unavailable and proprietary license). Live PyPI JSON: latest 0.3.3, a single wheel dagz-0.3.3-cp310-abi3-manylinux_2_17_x86_64 (compiled Rust extension, Programming Language :: Rust classifier), no sdist for any release. License is LicenseRef-DAGZ-EULA (proprietary EULA); project_urls list only the homepage dagz.run and docs, no source repository, so there is nothing to build from and a riscv64 wheel could not be built or redistributed under a permissive license. Earlier releases carried aarch64 wheels, but 0.3.x ships x86_64 only. The package also needs a dagz local or team server. Requires-Python >=3.10,<3.15 (would be cp311-abi3 under the RISE floor). RISE registry /simple/dagz/ returns 404; no PR, branch or workflow exists on origin/main. Reconsider if upstream publishes source (sdist or public repo) under a redistributable license or ships riscv64 wheels itself.'
 - pkg: ovphysx
   version: 0.8.1.45833638316
   home: https://nvidia-omniverse.github.io/PhysX/ovphysx/latest/index.html
