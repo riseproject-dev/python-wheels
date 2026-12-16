@@ -85,12 +85,15 @@ jobs:
       - name: Record git sha
         run: git rev-parse HEAD > python/ry/.git-sha
 
+      # Upstream's musllinux job builds without the mimalloc feature: its
+      # initial-exec TLS cannot be dlopen'ed by musl ("initial-exec TLS
+      # resolves to dynamic definition"), so only the linux job enables it.
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           maturin-version: v1.16.0
           target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
-          args: --out dist --compression-level 9 --interpreter ${{ steps.interp.outputs.value }} --profile release --features mimalloc
+          args: --out dist --compression-level 9 --interpreter ${{ steps.interp.outputs.value }} --profile release ${{ matrix.platform == 'manylinux' && '--features mimalloc' || '' }}
           manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
           # The action maps no musllinux image for a riscv64 host.
           container: ${{ env.IMAGE }}
