@@ -1,0 +1,204 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Upstream publishes no source: its py3-none-<platform> wheels hold a small launcher
+# package plus an unmodified Node.js executable. This assembles the same wheel around
+# the upstream x86_64 launcher files and the unofficial linux-riscv64 Node.js build.
+name: Build comfy-agent-node wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/comfy-agent-node.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-comfy-agent-node.yml'
+      - 'docs/packages/comfy-agent-node.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-comfy-agent-node.yml'
+      - 'docs/packages/comfy-agent-node.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  LAUNCHER_WHEEL_URL: https://files.pythonhosted.org/packages/38/39/ca6eb02f016d5b685e097e3bf52c33641d5131a149829805a4b441d59c21/comfy_agent_node-22.23.2.post2-py3-none-manylinux2014_x86_64.whl
+  LAUNCHER_WHEEL_SHA256: b3ee1f270346cd201184018712d2207d3c5eda284cfd1e62c89a49482276e447
+  NODE_BASE_URL: https://unofficial-builds.nodejs.org/download/release
+  NODE_RISCV64_SHA256: d41ba9978e1d267ef7e90c9100f8e390b64fba8b91afb7b4f3bdb32264e00a35
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: comfy-agent-node
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build comfy-agent-node ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      COMFY_AGENT_NODE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Download the upstream launcher wheel and the riscv64 Node.js build
+        run: |
+          set -euxo pipefail
+          node_version="${COMFY_AGENT_NODE_VERSION%.post*}"
+          mkdir -p downloads dist
+          curl -fsSL -o downloads/launcher.whl "$LAUNCHER_WHEEL_URL"
+          echo "$LAUNCHER_WHEEL_SHA256  downloads/launcher.whl" | sha256sum -c -
+          curl -fsSL -o downloads/node.tar.xz "$NODE_BASE_URL/v${node_version}/node-v${node_version}-linux-riscv64.tar.xz"
+          echo "$NODE_RISCV64_SHA256  downloads/node.tar.xz" | sha256sum -c -
+
+      - name: Assemble the wheel
+        run: |
+          python3 - <<'EOF'
+          import base64, hashlib, os, tarfile, zipfile
+
+          version = os.environ["COMFY_AGENT_NODE_VERSION"]
+          node_version = version.split(".post")[0]
+          tag = "py3-none-manylinux_2_38_riscv64"
+          dist_info = f"comfy_agent_node-{version}.dist-info"
+          files = {}
+
+          with zipfile.ZipFile("downloads/launcher.whl") as zf:
+              for name in zf.namelist():
+                  if name in ("comfy_agent_node/_bin/node", "comfy_agent_node/_buildinfo.py"):
+                      continue
+                  if name.startswith(dist_info + "/") and name.rsplit("/", 1)[1] in ("WHEEL", "RECORD"):
+                      continue
+                  files[name] = (zf.read(name), 0o644)
+          assert f"{dist_info}/METADATA" in files, sorted(files)
+          assert f"{dist_info}/licenses/LICENSE" in files, sorted(files)
+
+          prefix = f"node-v{node_version}-linux-riscv64/"
+          with tarfile.open("downloads/node.tar.xz") as tf:
+              node = tf.extractfile(prefix + "bin/node").read()
+              node_license = tf.extractfile(prefix + "LICENSE").read()
+          assert node[:4] == b"\x7fELF" and node[18] == 0xF3, node[:20]  # EM_RISCV
+          assert files["comfy_agent_node/_bin/LICENSE"][0] == node_license
+          files["comfy_agent_node/_bin/node"] = (node, 0o755)
+          files["comfy_agent_node/_buildinfo.py"] = (
+              b'# SPDX-License-Identifier: MIT\nGOOS = "linux"\nGOARCH = "riscv64"\n', 0o644)
+          files[f"{dist_info}/WHEEL"] = (
+              f"Wheel-Version: 1.0\nGenerator: python-wheels\nRoot-Is-Purelib: true\nTag: {tag}\n".encode(), 0o644)
+
+          def record_line(name, data):
+              digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+              return f"{name},sha256={digest},{len(data)}"
+
+          record = "\n".join(record_line(n, d) for n, (d, _) in files.items())
+          record += f"\n{dist_info}/RECORD,,\n"
+          files[f"{dist_info}/RECORD"] = (record.encode(), 0o644)
+
+          out = f"dist/comfy_agent_node-{version}-{tag}.whl"
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
+              for name, (data, mode) in files.items():
+                  info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+                  info.external_attr = (0o100000 | mode) << 16
+                  info.compress_type = zipfile.ZIP_DEFLATED
+                  zf.writestr(info, data)
+          EOF
+          ls -l dist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: comfy-agent-node-${{ matrix.version }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test comfy-agent-node ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      COMFY_AGENT_NODE_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: comfy-agent-node-${{ matrix.version }}-py3-none-manylinux_riscv64
+          path: dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install Package
+        run: uv pip install --no-index --find-links dist comfy-agent-node==${COMFY_AGENT_NODE_VERSION}
+
+      - name: Test Package
+        run: |
+          python -W error - <<'EOF'
+          import os, subprocess
+          import comfy_agent_node as m
+
+          assert (m.GOOS, m.GOARCH) == ("linux", "riscv64"), (m.GOOS, m.GOARCH)
+          assert m.__version__ == os.environ["COMFY_AGENT_NODE_VERSION"], m.__version__
+          node = m.node_path()
+          assert node is not None and os.access(node, os.X_OK), node
+          expected = "v" + m.__version__.split(".post")[0]
+          assert subprocess.check_output([node, "--version"], text=True).strip() == expected
+          script = (
+              "const z=require('zlib'),c=require('crypto'),os=require('os');"
+              "if(process.arch!=='riscv64')throw new Error(process.arch);"
+              "const d=Buffer.from('comfy'.repeat(1000));"
+              "if(!z.gunzipSync(z.gzipSync(d)).equals(d))throw new Error('zlib');"
+              "if(c.createHash('sha256').update('abc').digest('hex')!=="
+              "'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')throw new Error('sha256');"
+              "fetch('data:text/plain,ok').then(r=>r.text()).then(t=>{if(t!=='ok')throw new Error(t)});"
+              "console.log('node ok',process.version,os.arch())"
+          )
+          print(subprocess.check_output([node, "-e", script], text=True))
+          EOF
+
+  publish:
+    name: Publish comfy-agent-node ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: comfy-agent-node-${{ matrix.version }}-py3-none-manylinux_riscv64
