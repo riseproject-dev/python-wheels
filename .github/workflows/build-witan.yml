@@ -1,0 +1,213 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+#   https://github.com/witanlabs/witan-cli/blob/v0.14.0/.github/workflows/witan-cli-release.yml
+#   https://github.com/witanlabs/witan-cli/blob/v0.14.0/.github/workflows/golang.yml
+#   https://github.com/witanlabs/witan-cli/blob/v0.14.0/scripts/build-pypi-wheels.sh
+name: Build witan wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/witan.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-witan.yml'
+      - 'docs/packages/witan.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-witan.yml'
+      - 'docs/packages/witan.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: witan
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build witan ${{ matrix.version }} py3-none-manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      WITAN_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout witanlabs/witan-cli v${{ env.WITAN_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: witanlabs/witan-cli
+          ref: v${{ env.WITAN_VERSION }}
+          persist-credentials: false
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euo pipefail
+
+          GO_VERSION="$(sed -n 's/^go //p' go.mod)"
+          curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-riscv64.tar.gz" -o /tmp/go.tar.gz
+          tar -C /usr/local -xzf /tmp/go.tar.gz
+          export PATH="/usr/local/go/bin:${PATH}"
+          export GOCACHE=/workspace/.gocache
+          export GOPATH=/workspace/.gopath
+          go version
+
+          go vet ./...
+          go test ./...
+
+          # Same build as upstream's scripts/build-pypi-wheels.sh, for linux/riscv64 only.
+          # The checkout is owned by another user inside the container, so skip VCS stamping.
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false \
+            -ldflags "-s -w -X github.com/witanlabs/witan-cli/cmd.Version=${WITAN_VERSION}" \
+            -o python/witan/bin/witan .
+          chmod 0755 python/witan/bin/witan
+
+          PY=/opt/python/cp312-cp312/bin
+          "$PY"/pip install -q -r requirements-release.txt
+          WITAN_PY_VERSION="${WITAN_VERSION}" \
+            WITAN_WHEEL_PLAT_NAME=manylinux_2_39_riscv64 \
+            "$PY"/python -m build --wheel --no-isolation --outdir /workspace/wheelhouse .
+          BUILD_SCRIPT
+
+      - name: Build the binary and package the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            -e WITAN_VERSION="${{ env.WITAN_VERSION }}" \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - name: Check the wheel
+        run: |
+          set -euxo pipefail
+          ls wheelhouse
+          ls wheelhouse/witan-${{ env.WITAN_VERSION }}-py3-none-manylinux_2_39_riscv64.whl
+          python3 -I - wheelhouse/*.whl <<'PY'
+          import struct, sys, zipfile
+
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              head = z.read(f"witan-{__import__('os').environ['WITAN_VERSION']}.data/purelib/witan/bin/witan")[:20]
+          assert head[:4] == b"\x7fELF" and struct.unpack("<H", head[18:20])[0] == 243, head
+          PY
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: witan-${{ env.WITAN_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test witan ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      WITAN_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+
+    steps:
+      - name: Checkout witanlabs/witan-cli v${{ env.WITAN_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: witanlabs/witan-cli
+          ref: v${{ env.WITAN_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: witan-${{ env.WITAN_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: |
+          set -euxo pipefail
+          ls dist
+          uv pip install --only-binary :all: pytest dist/*.whl
+
+      - name: Smoke test wheel
+        run: |
+          set -euxo pipefail
+          witan --version | grep -F "${WITAN_VERSION}"
+          python -I -m witan --version | grep -F "${WITAN_VERSION}"
+          python -I - <<'PY'
+          import witan
+          from pathlib import Path
+          from witan import AsyncWorkbook, Workbook
+          from witan._binary import get_binary_path
+
+          binary = Path(get_binary_path())
+          assert binary.parent == Path(witan.__file__).resolve().parent / "bin", binary
+          assert (binary.parent.parent / "py.typed").exists()
+          PY
+
+      - name: Test installed wheel
+        run: |
+          set -euxo pipefail
+          probe_root="$RUNNER_TEMP/witan-installed"
+          mkdir -p "$probe_root"
+          cp -r python/tests "$probe_root/tests"
+          cd "$probe_root"
+          python -I -B -m pytest -c /dev/null tests -x --tb=long
+
+  publish:
+    name: Publish witan ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: witan-${{ matrix.version }}-*-manylinux_riscv64
