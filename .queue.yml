@@ -1952,10 +1952,10 @@ packages:
 - pkg: ngsolve-openblas
   version: 0.3.33.post1
   home: https://pypi.org/project/ngsolve-openblas/
-  repo: null
-  status: queued
+  repo: https://github.com/NGSolve/ngsolve_openblas
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,058 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 0.3.33.post1 (Requires-Python >=3.9, BSD-3-Clause). Genuine gap: 2 wheels only, py3-none manylinux_2_17_x86_64 and win_amd64 (no sdist, no aarch64, no riscv64); pypi.riseproject.dev /simple/ngsolve-openblas/ 404; no PR, branch, workflow or docs entry on origin/main. The Linux wheel is a platform payload: ngsolve_openblas/__init__.py plus a 41 MB prebuilt libopenblasp-r0.3.33.so (plain unsuffixed LP64 OpenBLAS, pthread build), no license file in the wheel. BLOCKER: the source of that artifact is not public. github.com/NGSolve/ngsolve_openblas (main dc0ed8a..2a12469, tags v0.0.1-v0.0.4 only) builds a different wheel: it vendors scipy-openblas64 (libscipy_openblas64_*, 0.3.31.188.0 pins, installed under netgen_mesher.libs), which matches the older 0.3.31.188.0.post2/post3 releases but not 0.3.33 or 0.3.33.post1. NGSolve/ngsolve (tests/.gitlab-ci.yml OPENBLAS_VERSION_PIP=0.3.33.post1, cmake/SuperBuild.cmake imports ngsolve_openblas.get_libraries() into LAPACK_LIBRARIES) and NGSolve/ngsolve_dependencies contain no recipe for it. Porting would mean inventing a recipe (OpenBLAS v0.3.33 tag exists upstream; scipy-openblas64 0.3.33.112.0 riscv64 wheels are on the RISE registry but are ILP64 with scipy_ symbol prefix and 64_ suffix, so not interchangeable with the unsuffixed LP64 library NGSolve links) and publishing it under upstream name and version, which breaks the mirror-upstream-CI rule. Blocks ngsolve (its entry is blocked-on-dependency on this package). Unblock when: upstream publishes the source or tag that produces 0.3.33.post1 (or later) wheels, or a maintainer explicitly approves a RISE-defined OpenBLAS v0.3.33 build packaged in the same layout, or ngsolve is allowed to drop the pin by patch as done for netgen-occt. Reconsider on any new ngsolve-openblas release. No worktree or branch opened for the port.'
 - pkg: ai-edge-model-explorer-adapter
   version: 0.2.2
   home: https://github.com/google-ai-edge/model-explorer
