@@ -3,17 +3,23 @@ source-code: https://github.com/pyca/cryptography
 license: BSD-3-Clause or Apache 2.0
 versions:
 - version: 39.0.2
-  tag: cryptography-v39.0.2-20260902125649
   comment: The cp311-abi3 wheels are built with a patch setting setup.cfg's bdist_wheel
     py_limited_api to cp311 (upstream passes --py-limited-api=cp36 from its CI), and
-    a patch making the cffi OPENSSL_NO_ENGINE fallbacks static so they do not
-    interpose the bundled libssl's ENGINE calls.
+    a patch making the cffi OPENSSL_NO_ENGINE fallbacks static so they do not interpose
+    the bundled libssl's ENGINE calls.
+  tag: cryptography-v39.0.2-20261216153555
   files:
-  - python: 3.6-abi3:manylinux
-  - python: 3.6-abi3:musllinux
-  - python: 3.9-abi3:manylinux
-    filename: cryptography-39.0.2-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: af78dad9383fc362c6d6e923387bf373af8d235ae2f03be31ad9528eb3f366e9
+  - python: 3.11-abi3:manylinux
+    filename: cryptography-39.0.2-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e6c0a90c9ce44ab3f60cde1e548cdcfc87f2cb5fdf6418a07955ce6b547b3e50
+    requires-python: '>=3.6'
+  - python: 3.11-abi3:musllinux
+    filename: cryptography-39.0.2-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 506757d3bc54d27b9b0317225535674f00e6e7af3df649d626e732118081f6a3
+    requires-python: '>=3.6'
+  - python: 3.11-abi3:manylinux
+    filename: cryptography-39.0.2-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e6c0a90c9ce44ab3f60cde1e548cdcfc87f2cb5fdf6418a07955ce6b547b3e50
     requires-python: '>=3.6'
 - version: 43.0.1
   tag: cryptography-v43.0.1-20260902125649
