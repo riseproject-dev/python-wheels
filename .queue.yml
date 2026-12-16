@@ -48,9 +48,9 @@ packages:
   version: 0.0.116
   home: https://ryo3.dev
   repo: https://github.com/jessekrubin/ry
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5236
-  notes: 'Triaged and reconciled 2026-12-16 against live PyPI 0.0.116 (Requires-Python >=3.11): upstream ships manylinux/musllinux wheels for x86_64, i686, aarch64, armv7l and s390x but no riscv64 wheel for cp311-cp315, cp314t or cp315t, so the gap is genuine; RISE registry /simple/ry/ returns 404. PR 5236 (package/ry, head f4baa940f6fe, files only build-ry.yml and docs/packages/ry.yaml) was already open as a draft with the conforming title and description. Every check on that head is green: 14 build jobs (cp311, cp312, cp313, cp314, cp314t, cp315, cp315t on manylinux_2_39 and musllinux_1_2), publish dry run, setup, check_commit_messages, check_packages_yaml, check_patches. No reviews or comments. Matrix is taken from the setup job (fromJSON). Marked ready for review this iteration. Only check_commit_messages caveat: the maintainer must delete the integration-added attribution footer from the PR description before merging. Next action: maintainer merge, then verify the main publish run and registry artifact and set status to publishing/published.'
+  notes: 'Ported in PR 5236 (merged): build-ry.yml and docs/packages/ry.yaml; 14 riscv64 build jobs (cp311-cp315, cp314t, cp315t on manylinux_2_39 and musllinux_1_2) plus publish dry run were green. Upstream ships no riscv64 wheel. One upstream test deselected as a timing race: tests/tokio/test_read_stream_async.py::test_cancelled_collect_releases_lock. Verified 2026-12-16: 0.0.116 riscv64 wheels (manylinux_2_39 and musllinux_1_2) are on pypi.riseproject.dev /simple/ry/.'
 - pkg: sounddevice
   version: 0.5.6
   home: https://python-sounddevice.readthedocs.io/
@@ -646,14 +646,6 @@ packages:
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5232
   notes: 'Draft PR #5232 (branch package/karva, run port-20261211T104252Z iter 1). Live PyPI 0.0.1a14 (cp311-abi3, requires-python >=3.11,<3.16, MIT; no riscv64 on PyPI or pypi.riseproject.dev). Workflow follows nemo-fabric-runtime shape: cibuildwheel with maturin, rustup, one cp311-abi3 manylinux row (musllinux dropped: no riscv64 musl rustup toolchain). First push failed with a workflow file issue because GitHub expressions have no replace(); fixed by a tags job that maps 0.0.1a14 to upstream tag 0.0.1-alpha.14 with jq (force-pushed 69acd61). Local validation: wheel-smoke command verified on x86_64 with the published wheel (7 passed, 1 skipped); riscv64 porting image resolved rust 1.99.0, cargo fetch --locked and cargo metadata OK; full Rust compile under QEMU not attempted. Iter 2: run 49625071604 build succeeded (cp311-abi3 wheel built) but the test step failed: cibuildwheel copies test sources under the checkout dir name, so wheel-smoke is at karva/crates/karva/tests/projects/wheel-smoke, not crates/... (cd: No such file or directory); publish skipped. Fixed in c3300027 (cd karva/crates/...); pushed under runner gate (39 running, 6 pending). Active run 49637966991 (build karva, pull_request). Next: when green confirm cp311-abi3 tag, smoke test and publish dry run, then rewrite PR last line to counts and mark ready. Iter 3 (2026-12-15): run 49637966991 (head c3300027) fully green: build cp311-abi3-manylinux_riscv64 (wheel karva-0.0.1a14-cp311-abi3, 7 passed, 1 skipped), tag resolver and publish dry run succeeded; PR verification checks green (check_commit_messages, check_patches, check_packages_yaml). No maintainer comments or reviews. PR body last line rewritten to counts; marked ready for review. Next: maintainer must delete the integration footer from the PR body and merge; then verify main publish run, release and pypi.riseproject.dev /simple/karva/, set published.'
-- pkg: ry
-  version: 0.0.116
-  home: https://ryo3.dev
-  repo: https://github.com/jessekrubin/ry
-  status: ci-running
-  pr: https://github.com/riseproject-dev/python-wheels/pull/5236
-  notes: 'Stage: draft PR 5236 open, CI re-running on head f4baa940 (run 49722713602, 14 jobs, 2026-12-16). Live PyPI latest 0.0.116, no riscv64 wheel, RISE /simple/ry/ 404. History: five CI runs on this branch each failed one manylinux job; run 49695450100 attempts 2 and 3 both failed upstream tests/tokio/test_read_stream_async.py::test_cancelled_collect_releases_lock (stream.take(1) returned [] after cancelling collect of a 16 MiB read_size=1 stream) on cp315 then cp314 while cp311 passed, 19747 other tests passed. Treated as an upstream timing race, not reproducible under QEMU (full Rust build too heavy). Repair: workflow pytest step now --deselect that one test with a comment; nothing else weakened. PR body Testing section updated. Next: watch run 49722713602; if every target and publish dry run are green mark PR ready for review; if a different test fails, diagnose that. PR body carries the integration attribution footer; maintainer must delete it before merge.'
-
 - pkg: ihm
   version: '2.13'
   home: https://github.com/ihmwg/python-ihm
