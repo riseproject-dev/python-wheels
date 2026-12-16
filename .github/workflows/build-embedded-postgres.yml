@@ -101,7 +101,7 @@ jobs:
           assert "-py3-none-manylinux" in name and name.endswith("_riscv64.whl"), name
           names = zipfile.ZipFile(name).namelist()
           assert any(n.endswith("embedded_postgres/pginstall/bin/postgres") for n in names), names
-          assert any(n.endswith("embedded_postgres/pginstall/lib/postgresql/vector.so") for n in names), names
+          assert any(n.endswith("embedded_postgres/pginstall/lib/vector.so") for n in names), names
 
           lic = {n.split("/")[-1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/")}
           assert {"LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"} <= lic, lic
