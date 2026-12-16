@@ -1,0 +1,132 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build_wheels` job of
+# https://github.com/kainpl/embedded-postgres/blob/v18.6.3/.github/workflows/build-and-test.yml
+name: Build embedded-postgres wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/embedded-postgres.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-embedded-postgres.yml'
+      - 'docs/packages/embedded-postgres.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-embedded-postgres.yml'
+      - 'docs/packages/embedded-postgres.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: embedded-postgres
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build embedded-postgres ${{ matrix.version }} py3-none-manylinux_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        # The wheel is py3-none-<platform> (setup.py forces the tag): it holds the PostgreSQL
+        # binaries and no CPython extension, so one cp312 job covers every interpreter.
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "embedded-postgres"
+      version: "${{ matrix.version }}"
+      repository: "kainpl/embedded-postgres"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "py3-none-manylinux_riscv64"
+      timeout-minutes: 180
+      patches: true
+      cibw-build: "cp312-manylinux_riscv64"
+      # The action runs from the checkout parent, so upstream's relative before-all and
+      # {project}-based test command must point at {package} (gotcha 5).
+      cibw-before-all-linux: "bash {package}/pgbuild/prepare.sh && make -C {package}"
+      cibw-test-command: "bash -x {package}/cibuildwheel_test.bash {package}"
+      # Upstream's tests use postgresql:// URIs with the psycopg2-binary test extra; SQLAlchemy 2.1 switched
+      # that URI to the psycopg (v3) driver, which is not installed, so keep SQLAlchemy on 2.0.
+      cibw-test-requires: "sqlalchemy>=2,<2.1"
+      # initdb/postgres are non-PIE; keep their base above vm.mmap_min_addr once auditwheel's patchelf prepends a segment (gotcha 595).
+      cibw-environment-linux: "LDFLAGS=\"-Wl,-Ttext-segment=0x200000\""
+
+  verify_wheels:
+    name: Test embedded-postgres ${{ matrix.version }} py3-none-manylinux_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      EMBEDDED_POSTGRES_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: embedded-postgres-${{ env.EMBEDDED_POSTGRES_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Verify the wheel ships the compiled postgres server, pgvector and their licences
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import sys, zipfile
+          name = sys.argv[1]
+          assert "-py3-none-manylinux" in name and name.endswith("_riscv64.whl"), name
+          names = zipfile.ZipFile(name).namelist()
+          assert any(n.endswith("embedded_postgres/pginstall/bin/postgres") for n in names), names
+          assert any(n.endswith("embedded_postgres/pginstall/lib/vector.so") for n in names), names
+
+          lic = {n.split("/")[-1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/")}
+          assert {"LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md"} <= lic, lic
+          EOF
+          mkdir wheel-check
+          python3 -m zipfile -e wheelhouse/*.whl wheel-check
+          for exe in initdb postgres pg_ctl; do
+            chmod +x "wheel-check/embedded_postgres/pginstall/bin/$exe"
+            "wheel-check/embedded_postgres/pginstall/bin/$exe" --version
+          done
+
+  publish:
+    name: Publish embedded-postgres ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: embedded-postgres-${{ matrix.version }}-*-manylinux_riscv64
