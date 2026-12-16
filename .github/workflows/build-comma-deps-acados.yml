@@ -1,0 +1,273 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/commaai/dependencies/blob/82b884e/.github/workflows/ci.yml
+# and https://github.com/commaai/dependencies/blob/82b884e/test_wheels_in_image.sh
+name: Build comma-deps-acados wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/comma-deps-acados.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-comma-deps-acados.yml'
+      - 'docs/packages/comma-deps-acados.yaml'
+      - 'patches/comma-deps-acados/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-comma-deps-acados.yml'
+      - 'docs/packages/comma-deps-acados.yaml'
+      - 'patches/comma-deps-acados/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+  UV_INDEX_STRATEGY: unsafe-best-match
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: comma-deps-acados
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build comma-deps-acados ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+
+    env:
+      COMMA_DEPS_ACADOS_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout commaai/dependencies
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: commaai/dependencies
+          ref: master
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The monorepo has no tags: its build.sh versions every wheel as .post<git rev-list --count HEAD>,
+      # so the .postN of the version is the position of the commit that published it.
+      - name: Select the commit that published ${{ matrix.version }}
+        run: |
+          n="${COMMA_DEPS_ACADOS_VERSION##*.post}"
+          commit="$(git rev-list --reverse --first-parent HEAD | sed -n "${n}p")"
+          test "$(git rev-list --count "$commit")" = "$n"
+          git checkout --detach "$commit"
+          git log -1 --format='%H %cs %s'
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/comma-deps-acados/${{ env.COMMA_DEPS_ACADOS_VERSION }}/*.patch
+
+      - name: Build comma-deps-acados
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            -e COMMA_DEPS_ACADOS_VERSION \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple \
+            -e PIP_PREFER_BINARY=true \
+            -e AUDITWHEEL_PLAT=manylinux_2_39_riscv64 \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash -c '
+              set -euxo pipefail
+              export PATH=/opt/python/cp312-cp312/bin:$PATH
+              git config --global --add safe.directory "*"
+              python3 -m pip install -q setuptools wheel
+              python3 build_versions.py apply "${COMMA_DEPS_ACADOS_VERSION##*.post}" acados/pyproject.toml
+              cd acados
+              python3 -m pip wheel --no-deps --no-build-isolation -w ../dist .
+            '
+
+      - name: Verify the wheel
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import os, sys, zipfile
+          path = sys.argv[1]
+          expected = f"comma_deps_acados-{os.environ['COMMA_DEPS_ACADOS_VERSION']}-py3-none-manylinux_2_39_riscv64.whl"
+          assert os.path.basename(path) == expected, os.path.basename(path)
+          with zipfile.ZipFile(path) as zf:
+              names = zf.namelist()
+              for name in names:
+                  if name.endswith((".so", ".so.3.1", ".so.3.8", "/t_renderer")):
+                      header = zf.read(name)[:20]
+                      assert header[:4] == b"\x7fELF" and header[18] == 0xF3, (name, header)
+              assert any(n.endswith("/install/bin/t_renderer") for n in names), "t_renderer"
+              assert any(n.endswith("/casadi/_casadi.abi3.so") for n in names), "_casadi.abi3.so"
+              for lib in ("libacados", "libblasfeo", "libhpipm", "libqpOASES_e", "libcasadi"):
+                  assert any(f"/{lib}.so" in n for n in names), lib
+              licenses = sorted(n.rsplit("/", 1)[-1] for n in names if "/share/licenses/" in n)
+              print(licenses)
+              assert len(licenses) == 5, licenses
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: comma-deps-acados-${{ env.COMMA_DEPS_ACADOS_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test comma-deps-acados ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      COMMA_DEPS_ACADOS_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: comma-deps-acados-${{ env.COMMA_DEPS_ACADOS_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install the wheel
+        run: uv pip install wheelhouse/*.whl
+
+      - name: Run upstream's smoketest
+        run: python -c "import acados; acados.smoketest()"
+
+      # The libraries carry no RPATH, so consumers put acados.LIB_DIR on LD_LIBRARY_PATH.
+      # Upstream's smoketest only checks that the files are present; this generates, builds and
+      # solves an OCP, which runs t_renderer, the compiler against the shipped headers, and the
+      # acados, BLASFEO, HPIPM and casadi libraries.
+      - name: Generate, build and solve an OCP
+        run: |
+          cat > test_acados.py <<'EOF'
+          import os
+          import tempfile
+
+          import acados
+          import numpy as np
+          from casadi import SX, vertcat
+
+          # acados_template looks for its layout files under $ACADOS_SOURCE_DIR/interfaces/acados_template,
+          # which the wheel's flat install/ tree does not have.
+          tmp = tempfile.mkdtemp()
+          source = os.path.join(tmp, "acados")
+          os.makedirs(os.path.join(source, "interfaces", "acados_template"))
+          for name in ("bin", "include", "lib"):
+              os.symlink(os.path.join(acados.DIR, name), os.path.join(source, name))
+          os.symlink(acados.TEMPLATE_DIR, os.path.join(source, "interfaces", "acados_template", "acados_template"))
+          os.environ["ACADOS_SOURCE_DIR"] = source
+          os.chdir(tmp)
+
+          from acados.acados_template import AcadosModel, AcadosOcp, AcadosOcpSolver
+
+          x = SX.sym("x", 2)
+          u = SX.sym("u", 1)
+          xdot = SX.sym("xdot", 2)
+          model = AcadosModel()
+          model.name = "double_integrator"
+          model.x, model.u, model.xdot = x, u, xdot
+          model.f_expl_expr = vertcat(x[1], u[0])
+          model.f_impl_expr = xdot - model.f_expl_expr
+
+          N = 20
+          ocp = AcadosOcp()
+          ocp.model = model
+          ocp.dims.N = N
+          ocp.cost.cost_type = "EXTERNAL"
+          ocp.cost.cost_type_e = "EXTERNAL"
+          ocp.model.cost_expr_ext_cost = x.T @ x + 0.1 * u.T @ u
+          ocp.model.cost_expr_ext_cost_e = 10 * x.T @ x
+          ocp.constraints.lbu = np.array([-1.0])
+          ocp.constraints.ubu = np.array([1.0])
+          ocp.constraints.idxbu = np.array([0])
+          ocp.constraints.x0 = np.array([1.0, 0.0])
+          ocp.solver_options.qp_solver = "PARTIAL_CONDENSING_HPIPM"
+          ocp.solver_options.hessian_approx = "GAUSS_NEWTON"
+          ocp.solver_options.integrator_type = "ERK"
+          ocp.solver_options.nlp_solver_type = "SQP"
+          ocp.solver_options.tf = 4.0
+
+          solver = AcadosOcpSolver(ocp, json_file="acados_ocp.json")
+          status = solver.solve()
+          assert status == 0, status
+          u0 = solver.get(0, "u")
+          xN = solver.get(N, "x")
+          print("u0", u0, "xN", xN)
+          assert -1.0 - 1e-6 <= u0[0] < 0.0, u0
+          assert np.linalg.norm(xN) < 1.0, xN
+          EOF
+          LD_LIBRARY_PATH="$(python -c 'import acados; print(acados.LIB_DIR)')" python test_acados.py
+
+  gpl_sources:
+    name: Collect GPL sources for comma-deps-acados ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: comma-deps-acados
+      version: ${{ matrix.version }}
+      packages: gcc
+
+  publish:
+    name: Publish comma-deps-acados ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: comma-deps-acados-${{ matrix.version }}-py3-none-manylinux_riscv64
+      gpl-sources-artifact: comma-deps-acados-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
