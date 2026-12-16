@@ -4,8 +4,28 @@ license: BSD-2-Clause AND LGPL-2.1-or-later AND LGPL-3.0-or-later AND MIT AND Ap
 versions:
 - version: 0.2.2.post112
   patched: true
+  tag: comma-deps-acados-v0.2.2.post112-20261216065632
   files:
   - python: 3.12:manylinux
+    filename: comma_deps_acados-0.2.2.post112-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8b46eb264c5f89b94f72f4fe1af5ffcb9d19fb51820d4652c546123283d0cd9b
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: comma_deps_acados-0.2.2.post112-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8b46eb264c5f89b94f72f4fe1af5ffcb9d19fb51820d4652c546123283d0cd9b
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: comma_deps_acados-0.2.2.post112-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8b46eb264c5f89b94f72f4fe1af5ffcb9d19fb51820d4652c546123283d0cd9b
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: comma_deps_acados-0.2.2.post112-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 8b46eb264c5f89b94f72f4fe1af5ffcb9d19fb51820d4652c546123283d0cd9b
+    platform: manylinux
+    requires-python: '>=3.12'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
