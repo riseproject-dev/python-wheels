@@ -1018,12 +1018,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~109,377 downloads/month). Not triaged yet (stage: not started).'
 - pkg: flexablelib-speedups
-  version: 3.7.19
+  version: 3.7.22
   home: https://github.com/Opus-Perpetuus/flexablelib
   repo: https://github.com/Opus-Perpetuus/flexablelib
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~108,349 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-16 against live PyPI 3.7.22 (queue said 3.7.19): genuine riscv64 gap. Release ships cp38-cp314 wheels for manylinux x86_64/aarch64, musllinux x86_64/aarch64, macOS and win_amd64 carrying two compiled optional extensions (flexablelib_speedups/_frames.c and _images.c, setuptools Extension optional=True), plus an sdist; no riscv64 wheel and RISE /simple/flexablelib-speedups/ returns 404. Source: upstream monorepo tag v3.7.22 subdirectory packages/speedups (setup.py, MIT, Requires-Python >=3.8, no runtime deps). Companion core flexablelib already merged (PR 5198, published 3.7.20). Upstream wheel test is tools/wheel_check.py speedups after installing the core from the checkout. No PR or branch exists. Stage: implementing build-flexablelib-speedups.yml (cibuildwheel, package-dir packages/speedups). Next: local QEMU build of one wheel, then open draft PR.'
 - pkg: ngsolve
   version: 6.2.2608
   home: https://pypi.org/project/ngsolve/
