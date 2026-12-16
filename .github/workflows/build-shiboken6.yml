@@ -58,13 +58,15 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build shiboken6 ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build shiboken6 ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 360
 
     env:
       SHIBOKEN_VERSION: ${{ matrix.version }}
+      PW_PYTAG: ${{ matrix.python }}-${{ matrix.python }}
+      PW_WHEEL_TAG: ${{ matrix.wheel-tag }}
 
     steps:
       - name: Checkout pyside-setup ${{ env.SHIBOKEN_VERSION }}
@@ -96,6 +98,8 @@ jobs:
         run: |
           docker run --rm -v "$(pwd):/work" -w /work \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PW_PYTAG="${PW_PYTAG}" \
+            -e PW_WHEEL_TAG="${PW_WHEEL_TAG}" \
             -e PATCHELF_VERSION="${PATCHELF_VERSION}" \
             -e PATCHELF_SHA256="${PATCHELF_SHA256}" \
             "${MANYLINUX_RISCV64_IMAGE}" bash -c '
@@ -106,7 +110,7 @@ jobs:
             echo "${PATCHELF_SHA256}  /tmp/patchelf.tar.gz" | sha256sum -c -
             tar xzf /tmp/patchelf.tar.gz -C /usr/local
             rm -f /tmp/patchelf.tar.gz
-            pybin=/opt/python/cp312-cp312/bin
+            pybin=/opt/python/${PW_PYTAG}/bin
             export PATH="$pybin:$PATH"
             # pyside-setup defaults to -G Ninja on Linux; PATH needs $pybin so the
             # cmake subprocess can find the pip-installed ninja binary.
@@ -142,14 +146,14 @@ jobs:
               -w audited dist/shiboken6-*.whl
             rm -f dist/shiboken6-*.whl
             mv audited/*.whl dist/
-            ls dist/shiboken6-*-cp311-abi3-manylinux_2_39_riscv64.whl
+            ls dist/shiboken6-*-${PW_WHEEL_TAG}-manylinux_2_39_riscv64.whl
             "$pybin/pip" install -q dist/shiboken6-*.whl
             "$pybin/python3" -c "import shiboken6; print(\"shiboken6 import OK\")"
           '
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: shiboken6-${{ env.SHIBOKEN_VERSION }}-cp311-abi3-manylinux_riscv64
+          name: shiboken6-${{ env.SHIBOKEN_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist/shiboken6-*.whl
           if-no-files-found: error
 
