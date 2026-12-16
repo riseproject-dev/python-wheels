@@ -151,7 +151,7 @@ jobs:
       - name: Test wheel
         run: |
           uv pip install pytest dist/*.whl
-          python -c "import rjsonnet; assert rjsonnet.__file__.endswith('.abi3.so'), rjsonnet.__file__"
+          python -c "import rjsonnet.rjsonnet as ext; assert ext.__file__.endswith('.abi3.so'), ext.__file__"
           cd tests && python -m pytest -v
 
   publish:
