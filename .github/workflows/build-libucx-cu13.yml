@@ -1,0 +1,167 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel build:
+#   https://github.com/rapidsai/ucx-wheels/blob/8a65956348e627ebadd3169bcf25f0df58253922/.github/workflows/build_and_test.yaml
+#   https://github.com/rapidsai/ucx-wheels/blob/8a65956348e627ebadd3169bcf25f0df58253922/ci/build_wheel.sh
+#   https://github.com/rapidsai/ucx-wheels/blob/8a65956348e627ebadd3169bcf25f0df58253922/ci/test_wheel.sh
+name: Build libucx-cu13 wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/libucx-cu13.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libucx-cu13.yml'
+      - 'docs/packages/libucx-cu13.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libucx-cu13.yml'
+      - 'docs/packages/libucx-cu13.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # rapidsai/ucx-wheels pushes no tags; this is "Publish v1.22.0 (#52)", the
+  # libucx/GIT_COMMIT recorded in the 1.22.0 PyPI wheels. Update alongside LIBUCX_CU13_VERSION.
+  LIBUCX_CU13_REF: 8a65956348e627ebadd3169bcf25f0df58253922
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: libucx-cu13
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build libucx-cu13 ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      LIBUCX_CU13_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout rapidsai/ucx-wheels ${{ env.LIBUCX_CU13_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: rapidsai/ucx-wheels
+          ref: ${{ env.LIBUCX_CU13_REF }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch ucx-wheels source
+        run: |
+          git apply python-wheels/patches/libucx-cu13/${{ env.LIBUCX_CU13_VERSION }}/*.patch
+
+      # The wheel ships UCX's libraries but upstream only includes the packaging repo's LICENSE.
+      - name: Stage UCX licence
+        run: |
+          curl -fsSL --retry 5 "https://raw.githubusercontent.com/openucx/ucx/v${LIBUCX_CU13_VERSION}/LICENSE" -o python/libucx/LICENSE.ucx
+
+      - name: Pull manylinux_riscv64 image
+        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
+
+      - name: Build and repair the wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ "${MANYLINUX_RISCV64_IMAGE}" bash -c '
+            set -euxo pipefail
+            dnf install -y --enablerepo=crb autoconf automake libtool
+            git config --global --add safe.directory /work
+            export PATH=/opt/python/cp314-cp314/bin:$PATH
+
+            python -m pip wheel python/libucx/ -w python/libucx/dist -v --no-deps --disable-pip-version-check
+
+            auditwheel repair             \
+                -w wheelhouse             \
+                --exclude "libucm.so.0"   \
+                --exclude "libuct.so.0"   \
+                --exclude "libucs.so.0"   \
+                --exclude "libucp.so.0"   \
+                python/libucx/dist/*
+          '
+
+      - name: Test the wheel
+        env:
+          TARGETS: ${{ needs.setup.outputs.matrix }}
+        run: |
+          docker run --rm -e TARGETS -e VERSION="${LIBUCX_CU13_VERSION}" -v "$(pwd):/work" -w /tmp "${MANYLINUX_RISCV64_IMAGE}" bash -c '
+            set -euxo pipefail
+            pythons=$(/opt/python/cp314-cp314/bin/python -c "import json, os; print(*sorted({r[\"python\"] for r in json.loads(os.environ[\"TARGETS\"]) if r[\"version\"] == os.environ[\"VERSION\"]}))")
+            for py in $pythons; do
+              pybin=/opt/python/$py-$py/bin
+              "$pybin/pip" install -q /work/wheelhouse/*.whl
+              "$pybin/python" -c "import libucx; assert all(libucx.load_library()); print(\"Loaded libucx libraries successfully!\")"
+            done
+            ucx_bin=$("$pybin/python" -c "import libucx, os; print(os.path.join(os.path.dirname(libucx.__file__), \"bin\"))")
+            "$ucx_bin/ucx_info" -v
+            "$ucx_bin/ucx_info" -d
+          '
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: libucx-cu13-${{ env.LIBUCX_CU13_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for libucx-cu13 ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: libucx-cu13
+      version: ${{ matrix.version }}
+      packages: gcc
+
+  publish:
+    name: Publish libucx-cu13 ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: libucx-cu13-${{ matrix.version }}-*-manylinux_riscv64
+      gpl-sources-artifact: libucx-cu13-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
