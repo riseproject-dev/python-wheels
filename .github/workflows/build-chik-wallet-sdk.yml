@@ -66,9 +66,9 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # The maturin project lives in pyo3/ (the workspace Cargo.lock stays one level up in the copied checkout).
       cibw-package-dir: pyo3
-      # native-tls links OpenSSL: system headers on manylinux, a vendored build (needs perl) on musllinux.
+      # native-tls links OpenSSL: system headers on manylinux, a vendored build (needs perl) on musllinux. The proc-macro (host) copy of openssl-sys is resolved separately from the vendored target copy, so musllinux also needs openssl-dev for its build script.
       cibw-before-all-linux: >-
-        if command -v dnf > /dev/null; then dnf -y install perl-core openssl openssl-devel pkgconfig libatomic; else apk add --no-cache perl make linux-headers; fi &&
+        if command -v dnf > /dev/null; then dnf -y install perl-core openssl openssl-devel pkgconfig libatomic; else apk add --no-cache perl make linux-headers openssl-dev; fi &&
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
       # Upstream's rust-toolchain.toml pins 1.95.0, which publishes no riscv64gc-unknown-linux-musl host toolchain; stable does, and the rustup default install is stable.
       # musl's <sys/syscall.h> lacks __NR_riscv_hwprobe, which OpenSSL's crypto/riscvcap.c needs; supply the generic riscv syscall number.
