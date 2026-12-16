@@ -1035,10 +1035,10 @@ packages:
 - pkg: rustypot
   version: 1.16.0
   home: https://www.pollen-robotics.com
-  repo: null
+  repo: https://github.com/pollen-robotics/rustypot
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,321 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 1.16.0: genuine riscv64 gap. Release ships cp310-cp315 wheels for manylinux/musllinux x86_64, aarch64, armv7l, i686 plus macOS and Windows, no riscv64. Maturin/pyo3 0.29 Rust extension (no abi3), no runtime deps (pytest is an optional extra), serialport default-features off so no libudev, Apache-2.0 (LICENSE in wheel), upstream pollen-robotics/rustypot tag v1.16.0, maintained (Changelog current). Upstream CI is maturin-action with a stub_gen step (cargo run --bin stub_gen --features python) producing the packaged rustypot/__init__.pyi, and has no Python tests. No PR/branch/workflow on origin/main; RISE registry has no rustypot. Stage: implementing package/rustypot workflow (build-rustypot.yml, docs/packages/rustypot.yaml); next: local QEMU validation then draft PR. Matrix is the central cp311+ policy.'
 - pkg: hol-guard
   version: 3.62.0
   home: https://github.com/hashgraph-online/hol-guard/tree/main/docs/guard
