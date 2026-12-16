@@ -85,10 +85,10 @@ jobs:
         python -c "import shellsim, shellsim._native as n; assert n.__file__.endswith('.so'), n.__file__;
         r = shellsim.run('printf riscv64'); assert r.returncode == 0 and r.stdout == b'riscv64', r" &&
         python -m pytest --import-mode=importlib -v
-        tests/python_package/test_api.py
-        tests/python_package/test_cli.py
-        tests/python_package/test_display_host.py
-        tests/python_package/test_native_packages.py
+        shellsim/tests/python_package/test_api.py
+        shellsim/tests/python_package/test_cli.py
+        shellsim/tests/python_package/test_display_host.py
+        shellsim/tests/python_package/test_native_packages.py
 
   publish:
     name: Publish shellsim ${{ matrix.version }}

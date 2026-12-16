@@ -7,7 +7,7 @@ The read-only seccomp filter names libc::SYS_renameat, which riscv64 does
 not define because the architecture only has renameat2 (already denied), so
 the crate fails to compile there. Deny renameat everywhere it exists.
 
-Upstream-Status: Pending
+Upstream-Status: To upstream [libc has no riscv64 SYS_renameat; submit once upstream CI covers riscv64]
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
