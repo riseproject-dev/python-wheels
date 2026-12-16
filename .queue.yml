@@ -827,7 +827,7 @@ packages:
   repo: https://github.com/CrowdedKingdoms/CrowdyPy
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~121,097 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16, feasible, stage: triage complete, implementation not started. Live PyPI latest 0.45.0 (Requires-Python >=3.12, MIT AND Apache-2.0). Genuine gap: compiled nanobind/scikit-build-core wheels cp312-abi3 and cp314-cp314t for macOS, Windows, manylinux x86_64/aarch64 and musllinux, no riscv64 and no universal wheel; pypi.riseproject.dev /simple/crowdypy/ returns 404. Source is the sdist (CMake plus vendored CrowdyCPP, wheel.py-api cp312, statically links OpenSSL libcrypto, upstream scripts/ci/build_openssl.sh, system OpenSSL fallback). Dependencies: httpx (pure) and websockets (pure fallback; RISE has wheels) and msgspec (RISE has cp311-cp314 and cp314t riscv64 wheels); numpy optional (RISE has wheels). Build deps: cmake>=4.0 (RISE has cmake 4.0.x riscv64 py3-none wheels), nanobind and scikit-build-core pure or py3-none from public PyPI. No package PR, branch, workflow or docs yaml exists on origin/main; no worktree opened. Next: create package/crowdypy with build-crowdypy.yml, docs/packages/crowdypy.yaml (0.45.0, cp312-abi3 row; cp314t only if the central matrix declares a free-threaded target), validate in the riscv64 image (OpenSSL static link, one abi3 wheel, tests), open draft PR.'
 - pkg: comma-deps-acados
   version: 0.2.2.post112
   home: https://pypi.org/project/comma-deps-acados/
