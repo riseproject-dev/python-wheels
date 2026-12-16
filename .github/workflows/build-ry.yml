@@ -124,7 +124,8 @@ jobs:
 
       # Mirrors upstream's own `pytest` step (ci.yml): install the wheel and
       # requirements.dev.txt, then run its test suite. orjson is optional
-      # (its test skips when absent) and has no wheel for cp314t/cp315/cp315t.
+      # (its test skips when absent) and the pinned release only has riscv64
+      # wheels for cp312 to cp314.
       # hypothesis is pinned upstream, but that release publishes no cp314t
       # riscv64 wheel, so the cp314t leg lets the resolver choose the newest
       # hypothesis that has one.
@@ -139,8 +140,10 @@ jobs:
           grep -v -E '^(maturin|ruff|orjson)==' requirements.dev.txt > "$RUNNER_TEMP/requirements.txt"
           case "${{ matrix.python }}" in
             cp314t) sed -i 's/^hypothesis==.*/hypothesis/' "$RUNNER_TEMP/requirements.txt" ;;
-            cp315|cp315t) ;;
-            *) grep -E '^orjson==' requirements.dev.txt >> "$RUNNER_TEMP/requirements.txt" ;;
+          esac
+          case "${{ matrix.python }}" in
+            cp312|cp313|cp314) grep -E '^orjson==' requirements.dev.txt >> "$RUNNER_TEMP/requirements.txt" ;;
+            *) ;;
           esac
           uv pip install --only-binary :all: -r "$RUNNER_TEMP/requirements.txt"
           pytest
