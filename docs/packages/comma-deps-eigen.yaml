@@ -3,8 +3,25 @@ source-code: https://github.com/commaai/dependencies
 license: MPL-2.0
 versions:
 - version: 3.4.0.post116
+  tag: comma-deps-eigen-v3.4.0.post116-20261216071305
   files:
   - python: 3.12:manylinux
+    filename: comma_deps_eigen-3.4.0.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: af4c8a5bd4f891d85b4c5c62fa805863bd3a84b3d8b5ddf9e42d2be62250ea01
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: comma_deps_eigen-3.4.0.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: af4c8a5bd4f891d85b4c5c62fa805863bd3a84b3d8b5ddf9e42d2be62250ea01
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: comma_deps_eigen-3.4.0.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: af4c8a5bd4f891d85b4c5c62fa805863bd3a84b3d8b5ddf9e42d2be62250ea01
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: comma_deps_eigen-3.4.0.post116-py3-none-manylinux_2_39_riscv64.whl
+    sha256: af4c8a5bd4f891d85b4c5c62fa805863bd3a84b3d8b5ddf9e42d2be62250ea01
+    platform: manylinux
+    requires-python: '>=3.12'
