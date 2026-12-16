@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/rjpower/shellsim/blob/v0.1.39/.github/workflows/publish-python.yml
+name: Build shellsim wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/shellsim.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-shellsim.yml'
+      - 'docs/packages/shellsim.yaml'
+      - 'patches/shellsim/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-shellsim.yml'
+      - 'docs/packages/shellsim.yaml'
+      - 'patches/shellsim/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: shellsim
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build shellsim ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: shellsim
+      version: ${{ matrix.version }}
+      repository: rjpower/shellsim
+      ref: v${{ matrix.version }}
+      patches: true
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      pre-build: |-
+        grep -qx 'version = "${{ matrix.version }}"' python/native/Cargo.toml
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream's maturin-action pins this toolchain; the manylinux image has no Rust.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+        --profile minimal --default-toolchain 1.97.1
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        RUSTUP_TOOLCHAIN=1.97.1
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-${{ matrix.wheel-tag }}-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
+      cibw-test-requires: pytest
+      cibw-test-sources: tests/python_package
+      # Prepend mode: importlib mode stubs out the installed shellsim package named by the staged test path.
+      # Skips the tests that download a CPython release or need upstream's ports/ tooling.
+      cibw-test-command: >
+        python -c "import shellsim, shellsim._native as n; assert n.__file__.endswith('.so'), n.__file__;
+        r = shellsim.run('printf riscv64'); assert r.returncode == 0 and r.stdout == b'riscv64', r" &&
+        python -m pytest --import-mode=prepend -p no:cacheprovider -v
+        shellsim/tests/python_package/test_api.py
+        shellsim/tests/python_package/test_cli.py
+        shellsim/tests/python_package/test_display_host.py
+        shellsim/tests/python_package/test_native_packages.py
+
+  publish:
+    name: Publish shellsim ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: shellsim-${{ matrix.version }}-*riscv64
