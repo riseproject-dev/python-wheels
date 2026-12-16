@@ -797,9 +797,9 @@ packages:
   version: 2.9.0
   home: https://developer.nvidia.com/cutensor
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~122,525 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked, triaged 2026-12-16 against live PyPI 2.9.0 (latest, unchanged). Releases ship only cutensor_cu13-2.9.0-py3-none-{manylinux2014_x86_64,manylinux2014_aarch64,win_amd64}.whl and no sdist; License is NVIDIA Proprietary Software, Requires-Python unset, only optional extra mp needs nvidia-nccl-cu13. The payload is the prebuilt closed-source NVIDIA libcutensor binary, with no public source repository (queue repo is null; home is the NVIDIA download page), so nothing can be built from source for riscv64. NVIDIA publishes no riscv64 CUDA 13 toolchain or driver, and proprietary redistribution terms do not allow a rebuilt payload. RISE registry /simple/cutensor-cu13/ returns 404. No PR, branch, workflow or docs/packages entry on origin/main. Same disposition as cutensornet-cu13, which depends on this package. Reconsider only if NVIDIA ships riscv64 cuTensor binaries or opens the source.'
 - pkg: bubblewrap-bin
   version: 0.11.0
   home: https://github.com/anomalyco/HALO
