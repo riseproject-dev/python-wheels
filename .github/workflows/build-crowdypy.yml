@@ -62,7 +62,7 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # The self-hosted riscv64 runner has no host uv, which build[uv] needs when auditing wheels.
       cibw-build-frontend: build
-      cibw-before-all-linux: bash scripts/ci/cibw_before_all_linux.sh
+      cibw-before-all-linux: bash {project}/scripts/ci/cibw_before_all_linux.sh
       cibw-environment-linux: >
         OPENSSL_ROOT_DIR=/opt/crowdypy-openssl
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
