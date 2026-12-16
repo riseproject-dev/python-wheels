@@ -1022,9 +1022,9 @@ packages:
   version: 3.7.22
   home: https://github.com/Opus-Perpetuus/flexablelib
   repo: https://github.com/Opus-Perpetuus/flexablelib
-  status: queued
-  pr: null
-  notes: 'Claimed and triaged 2026-12-16 against live PyPI 3.7.22 (queue said 3.7.19): genuine riscv64 gap. Release ships cp38-cp314 wheels for manylinux x86_64/aarch64, musllinux x86_64/aarch64, macOS and win_amd64 carrying two compiled optional extensions (flexablelib_speedups/_frames.c and _images.c, setuptools Extension optional=True), plus an sdist; no riscv64 wheel and RISE /simple/flexablelib-speedups/ returns 404. Source: upstream monorepo tag v3.7.22 subdirectory packages/speedups (setup.py, MIT, Requires-Python >=3.8, no runtime deps). Companion core flexablelib already merged (PR 5198, published 3.7.20). Upstream wheel test is tools/wheel_check.py speedups after installing the core from the checkout. No PR or branch exists. Stage: implementing build-flexablelib-speedups.yml (cibuildwheel, package-dir packages/speedups). Next: local QEMU build of one wheel, then open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5260
+  notes: 'Triaged 2026-12-16 against live PyPI 3.7.22 (queue said 3.7.19): genuine riscv64 gap. Release ships cp38-cp314 wheels for manylinux and musllinux x86_64/aarch64, macOS and win_amd64 carrying two compiled optional extensions (flexablelib_speedups/_frames.c and _images.c, setuptools Extension optional=True), plus an sdist; no riscv64 wheel and RISE /simple/flexablelib-speedups/ returns 404. MIT, Requires-Python >=3.8, no runtime deps; source is monorepo tag v3.7.22 subdirectory packages/speedups. Core flexablelib already merged (PR 5198). Stage 2026-12-16: draft PR 5260 opened (branch package/flexablelib-speedups, build-flexablelib-speedups.yml via _build-cibuildwheel.yml with cibw-package-dir packages/speedups, docs/packages/flexablelib-speedups.yaml with cp311-cp314 manylinux+musllinux targets), tested with upstream tools/wheel_check.py speedups after installing the core from the checkout (asserts both C modules loaded). Local validation in manylinux_2_39_riscv64 under QEMU: cp312 wheel built with compiled _frames and _images .so, auditwheel repaired to manylinux_2_39_riscv64, LICENSE in dist-info, wheel_check speedups passed. Next: watch PR CI (8 targets + publish dry run), mark ready when all green; musllinux rows are the risk.'
 - pkg: ngsolve
   version: 6.2.2608
   home: https://pypi.org/project/ngsolve/
