@@ -3,5 +3,9 @@ source-code: https://github.com/rjpower/shellsim
 license: Apache-2.0
 versions:
 - version: 0.1.39
+  tag: shellsim-v0.1.39-20261216151004
   files:
-  - python: 3.9-abi3:manylinux
+  - python: 3.11-abi3:manylinux
+    filename: shellsim-0.1.39-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 88b3a184f930c3bcae250fee636582c7c276da3309a8df0b5dfceddda54e2d41
+    requires-python: '>=3.9'
