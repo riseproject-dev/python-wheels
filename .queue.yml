@@ -839,9 +839,9 @@ packages:
   version: 1.2.0
   home: https://pypi.org/project/gazetteer-matcher/
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~120,499 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI JSON (latest 1.2.0, uploaded 2026-09-11, Requires-Python >=3.11, Apache-2.0, Requires-Dist PyYAML>=6.0, unicode-rbnf>=2.4.0, home-assistant-intents>=2026.8.24). Genuine gap: wheels are cp311-abi3 for manylinux_2_28 x86_64/aarch64, macOS and Windows, each bundling a compiled portable C++17 limited-API extension gazetteer_matcher/_fuzzy_native.abi3.so (setup.py: Py_LIMITED_API 0x030B0000, py_limited_api cp311; fits the cp311-abi3 floor); there is no riscv64 wheel on PyPI and pypi.riseproject.dev/simple/gazetteer-matcher/ returns 404 (the sdist installs on riscv64 only as the slower pure-Python fallback because the extension is optional outside cibuildwheel). Dependencies are not a blocker: unicode-rbnf and home-assistant-intents ship py3-none-any wheels, and PyYAML has RISE riscv64 wheels. Blocker: no upstream source repository can be identified. PyPI project_urls, home_page, author and maintainer are all empty, the sdist and README only link the unrelated OHF-Voice/intents project, and guesses at OHF-Voice/ and home-assistant/ gazetteer-matcher URLs did not resolve. The playbook requires building the sdist from an upstream checkout at a release tag and never from the PyPI sdist, so no valid port can be written. No PR, branch, workflow or patches exist for this package (no PR matched on riseproject-dev/python-wheels, no gazetteer branch, nothing on origin/main). Unblock when: the upstream source repository and a tag for 1.2.0 (or newer) are identified or published on the PyPI project page; then re-triage and port as a single cp311-abi3 matrix row.'
 - pkg: comma-deps-gcc-arm-none-eabi
   version: 13.2.1.post116
   home: https://pypi.org/project/comma-deps-gcc-arm-none-eabi/
