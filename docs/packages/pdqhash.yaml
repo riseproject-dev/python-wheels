@@ -3,8 +3,21 @@ source-code: https://github.com/faustomorales/pdqhash-python
 license: MIT
 versions:
 - version: 0.2.10
+  tag: pdqhash-v0.2.10-20261216154144
   files:
   - python: 3.11:manylinux
+    filename: pdqhash-0.2.10-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cf5e687fdc2c6d91e54f9db6ab7d9519c4ea799e53e9b487d169807f95ab20b6
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: pdqhash-0.2.10-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9f889ebacb3f71adacaf1afaffad8ee880f5ec33c54c668e12411b3c99a126bf
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: pdqhash-0.2.10-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3ffabb8c9e70456a2fcb3200a0b2a5a08ea18e6fd5a17a9139c8200a36ef8b6d
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: pdqhash-0.2.10-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 788a210193bc1506aa4bdfa87b8af7cd9d473737cc2891104cdd3b79cb3623ec
+    requires-python: '>=3.9'
