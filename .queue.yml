@@ -1126,9 +1126,9 @@ packages:
   version: 0.8.1.45833638316
   home: https://nvidia-omniverse.github.io/PhysX/ovphysx/latest/index.html
   repo: https://github.com/NVIDIA-Omniverse/PhysX
-  status: blocked-on-dependency
+  status: blocked
   pr: null
-  notes: 'Blocked on dependency, triaged 2026-12-16. Live PyPI JSON: latest 0.8.1.45833638316; wheels are py3-none manylinux_2_35 aarch64/x86_64 and win_amd64 only, no riscv64. Wheels bundle prebuilt NVIDIA binaries (ovphysx/lib/libovphysx.so, plugins/libPhysXGpu_64.so, a 347 MB CUDA GPU library) under LicenseRef-NVIDIA-Omniverse (NVIDIA Software License Agreement plus Omniverse product terms); only included source files are Apache-2.0. Requires-Dist: ovstage==0.4.0.1794520352 (exact pin), warp-lang<2,>=1.16, packaging<24,>=20. ovstage ships only prebuilt NVIDIA binary wheels (manylinux_2_35 aarch64/x86_64, win_amd64), has no riscv64 wheel on PyPI and /simple/ovstage/ on pypi.riseproject.dev returns 404, so the mandatory runtime dependency cannot be installed on riscv64 and ovphysx could not be tested. warp-lang has a riscv64 wheel on RISE (1.16.0). No PR, branch or workflow exists. Source repo github.com/NVIDIA-Omniverse/PhysX was not inspected (no access from this session). Unblock: a riscv64 ovstage 0.4.0.1794520352 wheel on pypi.riseproject.dev (port ovstage first, if its source is buildable and licensing permits), then re-triage ovphysx source availability and licensing for a source build.'
+  notes: 'Blocked, triaged 2026-12-16 against live PyPI 0.8.1.45833638316. Proprietary binary-only: py3-none wheels (manylinux_2_35 x86_64/aarch64, win_amd64), no sdist, no riscv64 build, license LicenseRef-NVIDIA-Omniverse. Hard pin Requires-Dist ovstage==0.4.0.1794520352, which is also proprietary binary-only (see ovstage entry), so there is nothing to build from source here. Same disposition as cudensitymat-cu13. Reconsider only if NVIDIA publishes source or riscv64 wheels.'
 - pkg: databricks-sql-kernel
   version: 1.7.0
   home: https://pypi.org/project/databricks-sql-kernel/
@@ -12859,9 +12859,9 @@ Iteration 1 (2026-12-12): draft PR #5104 opened from package/cbcbox (files: buil
   version: 0.1.1.355824
   home: https://github.com/NVIDIA-Omniverse/ovstage
   repo: https://github.com/NVIDIA-Omniverse/ovstage
-  status: parked
+  status: blocked
   pr: null
-  notes: 'Not feasible: closed-source NVIDIA binary with no source anywhere. PyPI ships exactly 3 wheels -- manylinux_2_35_aarch64, manylinux_2_35_x86_64 (59-64MB each) and win_amd64 -- no sdist at all; license_expression is LicenseRef-NvidiaProprietary ("NVIDIA Proprietary Software", governed by the NVIDIA Software License Agreement and Product Specific Terms for NVIDIA AI Products, confirmed from the real PyPI JSON). The GitHub repo (NVIDIA-Omniverse/ovstage) confirms there is no library source to build from: it ships only public C headers (include/ovstage/ovstage.h), Python bindings/examples/tests and docs, and its own README says the C examples fetch a prebuilt C SDK .zip from the GitHub Releases page via cmake -- the actual implementation is never in the repo -- and states plainly "At this time this project is not open to external contributions." No hard CUDA requirement blocks it by itself (per the README, a GPU is only needed for GPU-resident/zero-copy data paths; CPU payload paths work without one), but that is moot given there is no source and no riscv64 binary on any release channel (PyPI or the GitHub C-SDK releases). Matches the closed-source-vendored-runtime pattern (gotcha 157): a closed vendor binary whose published platform table (aarch64/x86_64 manylinux + win_amd64) has no riscv64 entry and no source to fall back on. Parked; no worktree/branch/PR opened.'
+  notes: 'Blocked, reclassified 2026-12-16 from parked, same disposition as cudensitymat-cu13. Proprietary binary-only: py3-none wheels (manylinux_2_35 x86_64/aarch64, win_amd64), no sdist, no riscv64 build, license LicenseRef-NvidiaProprietary; the GitHub repo holds only headers, bindings and docs, no library source. pypi.riseproject.dev/simple/ovstage/ returns 404. ovphysx hard-pins ovstage==0.4.0.1794520352 and is blocked on it. Reconsider only if NVIDIA publishes source or riscv64 wheels.'
 - pkg: flydsl
   version: 0.3.2
   home: https://github.com/ROCm/FlyDSL
