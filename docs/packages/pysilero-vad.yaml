@@ -3,6 +3,13 @@ source-code: https://github.com/rhasspy/pysilero-vad
 license: MIT
 versions:
 - version: 3.4.1
+  tag: pysilero-vad-v3.4.1-20261216082023
   files:
   - python: 3.11-abi3:manylinux
+    filename: pysilero_vad-3.4.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: e57191f9a225834fddaa4c83145aaf2ebadb5d12be56b3a9d4129d95e8bf4572
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: pysilero_vad-3.4.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 5e4c8c4cd052546d8ef5119722ea6d9f11b7cc8102d22d5655f35819e2f9947a
+    requires-python: '>=3.9'
