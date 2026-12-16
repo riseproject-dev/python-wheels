@@ -979,9 +979,9 @@ packages:
   version: 1.10.0
   home: https://rainbow-api.readthedocs.io
   repo: https://github.com/evanyeyeye/rainbow
-  status: queued
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~110,442 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap (optional-accelerator shape, feasibility-and-triage.md), triaged 2026-12-16. Live PyPI JSON: latest 1.10.0 (Requires-Python >=3.11, LGPL-3.0-or-later, deps numpy and lxml>=4.9). Release files: cp311-cp313 wheels for manylinux x86_64, macOS arm64 and win_amd64 plus the sdist; no Linux aarch64, musllinux or cp314 wheel, so Linux users on every architecture other than x86_64 already install from the sdist. The only compiled content of the x86_64 wheel is three Cython modules (rainbow/agilent/_uvdelta, _chdelta, _msprofile .so); upstream setup.py documents them as optional compiled accelerators for Agilent decoding: each Extension is optional=True, Cython absence yields a pure-Python install, and the package falls back to pure Python when the modules are missing. Cython is a plain build-system requirement and the sdist builds with gcc like on aarch64, so riscv64 already has a working install path with identical behaviour and a RISE wheel would add only a speed-up. No package PR, branch, workflow or docs/packages entry exists on origin/main; RISE registry /simple/rainbow-api/ returns 404. Reconsider if upstream makes a compiled extension mandatory (drops the pure-Python fallback) or if the sdist build stops working on riscv64.'
 - pkg: chik-wallet-sdk
   version: 0.39.0
   home: https://pypi.org/project/chik-wallet-sdk/
