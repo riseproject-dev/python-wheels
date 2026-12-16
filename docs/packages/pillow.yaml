@@ -221,38 +221,49 @@ versions:
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
 - version: 12.1.1
-  tag: pillow-v12.1.1-20260902125649
   patched: true
+  tag: pillow-v12.1.1-20261216133519
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pillow-12.1.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 904d7291578960fba4961148e9534b98e83beffd2072d4a618b565f7dc60f6f2
+    sha256: e3330c8a3a1a9bd6c449400ba0401d42c33802f14f1832f9f21e9ac5cf39dae3
     requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: pillow-12.1.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: bf0eab65f08a50b52d0ff62fab934de093500cc0aa457ad68fca89417b3ca8d2
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: pillow-12.1.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9eb45061d643cc871e602d3a982057818d1474313634ad3bbebfac29e6d32a75
+    sha256: 39eaebca024615a015c48946cbb4ef97301912332aabd64adea6603fdd51dc00
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: pillow-12.1.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 303b522c78b051d53cb7a4a27e43a5b1d2dd2363378401039a0d1d02e8b12f38
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: pillow-12.1.1-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9bc29da71046687fbebc5ed8b19274d062dcd105aa52ce2d8ab5471352ec5db3
+    sha256: 885e532f4a27813e4a6f082330ce2f2d764626b44e78e616da8201c7aacc444c
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: pillow-12.1.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: b3b40f5faed8d5124c1c9b6b80903697556315df50a786340a3d5661dbd3096b
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: pillow-12.1.1-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 953e1b31beaf84aa34d3cc2ca46b5c4bb0811febb87fa754b067827f1697774a
+    sha256: bdd6c4447314ba7eec48140298394c660944751718704bad889fe3ebc78a4988
     requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: pillow-12.1.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 9b3a9c5ab193990a6b299d49ce6f531707ac5d645f063f3d2958e0700b0470bb
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: pillow-12.1.1-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 61eec56f7cb9add9ed1cf4453241d98a448e572dc2cdd60cbdf6f23afa4669a0
+    sha256: 227658b1c095ed5a63e5040276b50eccc4bbf6e6e51840d89f3e039d3e7eb5d4
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: pillow-12.1.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 82c59037ad5f5964e3db3bad3e8c3d1b7d242522b9828558518af5b12a9b1b55
+    requires-python: '>=3.10'
 - version: 12.2.0
   comment: '- Disable SIMD for libjpeg_turbo which does not provide SIMD riscv support
     for version < 3.2, and current version embedded in Pillow is JPEGTURBO_VERSION=3.1.4.1
