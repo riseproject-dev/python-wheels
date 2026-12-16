@@ -1,0 +1,11 @@
+package-name: jscpd
+source-code: https://github.com/kucherenko/jscpd
+license: MIT
+versions:
+- version: 5.4.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

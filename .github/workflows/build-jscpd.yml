@@ -1,0 +1,209 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the Rust build and PyPI repack of
+# https://github.com/kucherenko/jscpd/blob/v5.4.3/.github/workflows/npm-rust-publish.yml
+# and rust/scripts/build-pypi-wheels.py, which upstream does not run for riscv64.
+name: Build jscpd wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/jscpd.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-jscpd.yml'
+      - 'docs/packages/jscpd.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-jscpd.yml'
+      - 'docs/packages/jscpd.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: jscpd
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build jscpd ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+
+    env:
+      JSCPD_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      UV_INDEX_STRATEGY: unsafe-best-match
+
+    steps:
+      - name: Checkout jscpd v${{ env.JSCPD_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: kucherenko/jscpd
+          ref: v${{ env.JSCPD_VERSION }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772  # master
+        with:
+          toolchain: '1.97.1'
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install cargo-nextest
+        run: uv pip install astral-dev-toolchain-cargo-nextest
+
+      - name: Test
+        working-directory: rust
+        run: cargo nextest run --workspace --locked --profile ci
+
+      - name: Build
+        working-directory: rust
+        run: cargo build --release --locked -p jscpd
+
+      - name: Smoke test
+        working-directory: rust
+        run: |
+          set -euo pipefail
+          built=$(target/release/jscpd --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+          [ "$built" = "$JSCPD_VERSION" ]
+
+      # The tarball layout is the one upstream's npm publish job emits, which
+      # build-pypi-wheels.py repacks into the wheel.
+      - name: Build wheel
+        run: |
+          set -euo pipefail
+          key=linux-riscv64-gnu
+          mkdir -p assets stage dist
+          cp rust/target/release/jscpd LICENSE stage/
+          tar -czf "assets/jscpd-${key}.tar.gz" -C stage jscpd LICENSE
+          python3 - "$key" <<'EOF'
+          import importlib.util, os, sys
+          from pathlib import Path
+          spec = importlib.util.spec_from_file_location("build_pypi_wheels", "rust/scripts/build-pypi-wheels.py")
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          key = sys.argv[1]
+          mod.PLATFORMS[key] = {"arch": "riscv64"}
+          print(mod.build_wheel(key, Path("assets") / f"jscpd-{key}.tar.gz", mod.pep440(os.environ["JSCPD_VERSION"]), Path("dist")))
+          EOF
+
+      - name: Check the wheel ships the riscv64 jscpd binary and license
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import os, re, sys, zipfile
+          version = os.environ["JSCPD_VERSION"]
+          assert re.fullmatch(rf"jscpd-{re.escape(version)}-py3-none-manylinux_2_\d+_riscv64\.whl", os.path.basename(sys.argv[1])), sys.argv[1]
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              names = zf.namelist()
+              assert f"jscpd-{version}.dist-info/LICENSE" in names, names
+              for script in ("jscpd", "cpd"):
+                  name = f"jscpd-{version}.data/scripts/{script}"
+                  assert name in names, names
+                  header = zf.read(name)[:20]
+                  assert header[:4] == b"\x7fELF", header
+                  assert header[18] == 0xF3, header  # e_machine EM_RISCV
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: jscpd-${{ env.JSCPD_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test jscpd ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 15
+    env:
+      JSCPD_VERSION: ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout jscpd v${{ env.JSCPD_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: kucherenko/jscpd
+          ref: v${{ env.JSCPD_VERSION }}
+          path: jscpd
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: jscpd-${{ env.JSCPD_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links wheelhouse "jscpd==${JSCPD_VERSION}"
+
+      # Mirrors the smoke test of upstream's release.yml PyPI job.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          for cmd in jscpd cpd; do
+            installed=$("$cmd" --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+            [ "$installed" = "$JSCPD_VERSION" ]
+          done
+          jscpd jscpd/fixtures --silent --reporters console
+          out=$(mktemp -d)
+          jscpd jscpd/fixtures --silent --reporters json --output "$out"
+          python3 -c 'import json, sys; stats = json.load(open(sys.argv[1] + "/jscpd-report.json"))["statistics"]; assert stats["total"]["clones"] > 0, stats' "$out"
+
+  publish:
+    name: Publish jscpd ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: jscpd-${{ matrix.version }}-py3-none-manylinux_riscv64
