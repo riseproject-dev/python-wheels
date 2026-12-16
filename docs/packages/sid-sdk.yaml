@@ -1,0 +1,8 @@
+package-name: sid-sdk
+source-code: https://github.com/sidhq/sid-python
+license: MIT
+versions:
+- version: 0.2.1
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
