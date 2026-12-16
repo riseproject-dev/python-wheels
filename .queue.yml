@@ -845,10 +845,10 @@ packages:
 - pkg: comma-deps-gcc-arm-none-eabi
   version: 13.2.1.post116
   home: https://pypi.org/project/comma-deps-gcc-arm-none-eabi/
-  repo: null
-  status: queued
+  repo: https://github.com/commaai/dependencies
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~120,210 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (gotcha 646 shape plus unavailable prebuilt host toolchain), triaged 2026-12-16. Live PyPI JSON: latest 13.2.1.post116 (Requires-Python >=3.12, no sdist, no Requires-Dist, no license metadata or project URLs); exactly three py3-none platform wheels (macosx_11_0_arm64, manylinux_2_28_aarch64, manylinux_2_28_x86_64), no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/comma-deps-gcc-arm-none-eabi/ returns 404; no PR, branch, workflow or patches on origin/main. Genuine gap: the wheels bundle a slimmed host-native Arm GNU toolchain (arm-none-eabi gcc/objcopy/size, cc1, collect2, as, ld, newlib headers, one thumb/v7e-m+dp/hard libgcc multilib). Source is the monorepo github.com/commaai/dependencies, subdir gcc-arm-none-eabi/ (no tags). Its build.sh does not compile anything: it downloads Arm''s prebuilt arm-gnu-toolchain-13.2.rel1-<host>-arm-none-eabi.tar.xz and supports only Linux x86_64, Linux aarch64 and Darwin arm64 (exits Unsupported platform otherwise). Verified 2026-12-16: developer.arm.com serves the x86_64 and aarch64 tarballs (HTTP 302) and returns 404 for a riscv64 host tarball, so there is no upstream riscv64 host binary to repackage. Blocker 1: a valid port would require building a GCC 13.2 plus binutils plus newlib arm-none-eabi cross toolchain with multilib for a riscv64 host from source, which is a different recipe from upstream''s and not a repackaging task. Blocker 2: the commaai/dependencies repository has no LICENSE or COPYING file (checked at HEAD, and per the comma-deps-json11 triage at any point in its history), the wheel declares no license, so nothing grants the right to rebuild and rehost the packaging glue; absence of a license is not a permissive license. Unblock/reconsider when upstream adds a license to commaai/dependencies and either Arm publishes a linux-riscv64 host build of the toolchain or upstream documents a source-build recipe for it, or upstream ships riscv64 wheels.'
 - pkg: comma-deps-capnproto
   version: 1.0.1.post116
   home: https://pypi.org/project/comma-deps-capnproto/
