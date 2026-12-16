@@ -3,8 +3,17 @@ source-code: https://github.com/robotpy/mostrobotpy
 license: BSD-3-Clause
 versions:
 - version: 2026.2.2
+  tag: robotpy-wpimath-v2026.2.2-20261216093310
   files:
   - python: 3.11:manylinux
+    filename: robotpy_wpimath-2026.2.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 34f6164b944945e20563402534b2f1c7bfb53ce8df779f30e514dc2c1db9c91c
   - python: 3.12:manylinux
+    filename: robotpy_wpimath-2026.2.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 57cb70b6583bf32008eefa937ac99fb7e60429b88231b1c8648fb1148b026f67
   - python: 3.13:manylinux
+    filename: robotpy_wpimath-2026.2.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: ee0b6ff3100486a14019360e24960ce9927e0fced2d8f1cc16e7f490b0a50b18
   - python: 3.14:manylinux
+    filename: robotpy_wpimath-2026.2.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: b11bf1c8376b6ebddf60826bed50d86dfb2af004d099ad801e836977c3f82769
