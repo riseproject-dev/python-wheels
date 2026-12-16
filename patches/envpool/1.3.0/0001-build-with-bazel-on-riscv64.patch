@@ -1,0 +1,106 @@
+Upstream-Status: Inappropriate [riscv64 enablement of the Bazel module graph]
+
+Bazel resolution fails on riscv64 in two places. rules_python's default pip
+platform list has no linux_riscv64, so every pip hub is generated empty. And
+rules_foreign_cc does not know the riscv64 CPU, so the sdl3, freetype and opencv
+CMake targets fail analysis. Register a linux_riscv64 pip platform and patch
+rules_foreign_cc (via single_version_override) to accept riscv64.
+---
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 6531616..7f5fbf8 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -42,6 +42,11 @@ single_version_override(
+     ],
+ )
+ 
++single_version_override(
++    module_name = "rules_foreign_cc",
++    patches = ["//third_party/rules_foreign_cc:riscv64.patch"],
++)
++
+ python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+ python.defaults(python_version = "3.12")
+ python.toolchain(
+@@ -64,6 +69,25 @@ use_repo(python, "python_3_12", "python_3_13", "python_3_14", "python_3_15", "py
+ 
+ # Short internal hub names keep Windows DLL runfile paths below MAX_PATH.
+ pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
++pip.default(
++    arch_name = "riscv64",
++    config_settings = [
++        "@platforms//cpu:riscv64",
++        "@platforms//os:linux",
++        "@rules_python//python/config_settings:is_py_non_freethreaded",
++    ],
++    env = {"platform_version": "0"},
++    os_name = "linux",
++    platform = "linux_riscv64",
++    whl_abi_tags = [
++        "abi3",
++        "cp{major}{minor}",
++    ],
++    whl_platform_tags = [
++        "linux_riscv64",
++        "manylinux_*_riscv64",
++    ],
++)
+ pip.parse(
+     hub_name = "dml",
+     python_version = "3.12",
+diff --git a/third_party/rules_foreign_cc/BUILD b/third_party/rules_foreign_cc/BUILD
+new file mode 100644
+index 0000000..a63c7c7
+--- /dev/null
++++ b/third_party/rules_foreign_cc/BUILD
+@@ -0,0 +1,15 @@
++# Copyright 2026 Garena Online Private Limited
++#
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++exports_files(["riscv64.patch"])
+diff --git a/third_party/rules_foreign_cc/riscv64.patch b/third_party/rules_foreign_cc/riscv64.patch
+new file mode 100644
+index 0000000..2940e5c
+--- /dev/null
++++ b/third_party/rules_foreign_cc/riscv64.patch
+@@ -0,0 +1,29 @@
++--- foreign_cc/private/framework/platform.bzl
+++++ foreign_cc/private/framework/platform.bzl
++@@ -4,6 +4,7 @@
++     "aarch64",
++     "armv7",
++     "ppc64le",
+++    "riscv64",
++     "s390x",
++     "wasm32",
++     "wasm64",
++@@ -194,6 +195,8 @@
++             return "armv7l-unknown-linux-gnueabihf"
++         elif arch == "ppc64le":
++             return "powerpc64le-unknown-linux-gnu"
+++        elif arch == "riscv64":
+++            return "riscv64-unknown-linux-gnu"
++         elif arch == "s390x":
++             return "s390x-ibm-linux-gnu"
++         elif arch == "x86_32":
++--- foreign_cc/private/cmake_script.bzl
+++++ foreign_cc/private/cmake_script.bzl
++@@ -34,6 +34,7 @@
++ _CMAKE_SYSTEM_PROCESSOR = {
++     "aarch64": "aarch64",
++     "ppc64le": "ppc64le",
+++    "riscv64": "riscv64",
++     "s390x": "s390x",
++     # Emscripten configures CMAKE_SYSTEM_PROCESSOR as follows for compatibility with libraries such as OpenCV
++     # https://github.com/emscripten-core/emscripten/blob/79ee3d1/cmake/Modules/Platform/Emscripten.cmake#L23-L30

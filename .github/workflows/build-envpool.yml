@@ -118,7 +118,15 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Restore Qt 6
+        id: qt-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: qt-prefix.tar.gz
+          key: envpool-qt6-${{ matrix.version }}-manylinux_riscv64
+
       - name: Build Qt 6 from source
+        if: steps.qt-cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p qt-prefix
           docker run --rm -i --network=host \
