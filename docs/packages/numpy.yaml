@@ -131,35 +131,37 @@ versions:
     sha256: e2b5c3c5323f6882b3ae6b12513bba48139436b126407f946971e15b510b4298
     requires-python: '>=3.10'
 - version: 2.2.0
-  tag: numpy-v2.2.0-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/numpy/-/jobs/8999062316/artifacts/file/openblas-libs/gpl-sources64.tar>`__
 
     to sources of bundled GPL libraries
 
     '
+  tag: numpy-v2.2.0-20261216152730
   files:
-  - python: 3.10:manylinux
-    filename: numpy-2.2.0-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 1981b30e811706ee3c8eb01448dc91b07db247514d9335eee02cbd70a2542556
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: numpy-2.2.0-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: c703bc7bd02acaa5f1b3ffdcfc37177e7a674d07a928ac876c22b62438379475
+    filename: numpy-2.2.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6a42d35d7463bdd7ee44c058facd990b3a98827ecfe6c786d9da6ef3f6d43c33
     requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: numpy-2.2.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 225f167d772d80fcefe582da9c2fe20292547701fc5e9f6fa17d909e0ba2341e
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
-    filename: numpy-2.2.0-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 022f8779e980771b3ce419b2f0785746d51183dab60264daea9edb9869db9f13
+    filename: numpy-2.2.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3000a28a7eb6743299fc3b27378a06d6f082573e8f15b893298ff5a5a73bc45e
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: numpy-2.2.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: d8fda0c3b0ac5ee94cb0a105849a9bf58adba54426f137ff50ad3bdf0418000d
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
-    filename: numpy-2.2.0-cp313-cp313-manylinux_2_35_riscv64.whl
-    sha256: 77d3534d90b2abbfff1624ef915eb618a75717c3ade58ff0634b2e113a67f373
+    filename: numpy-2.2.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a3916119138d912112a2fe71a56dd7c7f813e696dd406865ad2e6ad200ac63f1
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: numpy-2.2.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 46ce3b429107a4b4cd5b81d9988f42ee73c1255f7bff278510e901266624cf10
+    requires-python: '>=3.10'
 - version: 2.2.2
   tag: numpy-v2.2.2-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/numpy/-/jobs/9001310054/artifacts/file/openblas-libs/gpl-sources64.tar>`__
