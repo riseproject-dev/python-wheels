@@ -787,12 +787,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~125,430 downloads/month). Not triaged yet (stage: not started).'
 - pkg: cutensornet-cu13
-  version: 2.15.0
+  version: 2.16.0
   home: https://developer.nvidia.com/cuquantum-sdk
   repo: https://github.com/NVIDIA/cuQuantum
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~122,564 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked, triaged 2026-12-16 against live PyPI 2.16.0 (queue said 2.15.0). Releases ship only cutensornet_cu13-2.16.0-py3-none-manylinux_2_28_{x86_64,aarch64}.whl plus no sdist. Wheel contents: prebuilt closed-source NVIDIA binary cuquantum/lib/libcutensornet.so.2, headers, license and third-party notices; License is NVIDIA Proprietary Software; Requires-Dist cutensor-cu13<3,>=2.9 (also proprietary prebuilt binary, py3-none manylinux2014 x86_64/aarch64/win_amd64 only, latest 2.9.0). The github.com/NVIDIA/cuQuantum repo holds samples and Python bindings, not the library source, so there is nothing to build from source for riscv64, NVIDIA publishes no riscv64 CUDA 13 toolchain or driver, and proprietary redistribution terms do not allow a rebuilt payload. RISE registry /simple/cutensornet-cu13/ and /simple/cutensor-cu13/ return 404. No PR, branch or workflow on origin/main. Reconsider only if NVIDIA ships riscv64 cuTensorNet/cuTensor binaries or opens the source.'
 - pkg: cutensor-cu13
   version: 2.9.0
   home: https://developer.nvidia.com/cutensor
