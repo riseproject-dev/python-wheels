@@ -769,9 +769,9 @@ packages:
   version: 0.55.3
   home: https://github.com/seung-lab/crackle
   repo: https://github.com/seung-lab/crackle
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~126,892 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked on dependency, triaged 2026-12-16. Live PyPI JSON: latest 0.55.3 (BSD-3-Clause, pybind11 C++20 extension fastcrackle built via setuptools/pbr, no cibuildwheel config upstream); upstream ships cp39-cp315 and cp314t wheels for macOS, Windows and Linux x86_64/aarch64 (manylinux and musllinux) but no riscv64 wheel, so the gap is genuine. RISE registry /simple/crackle-codec/ has nothing. No PR, branch or workflow for it on origin/main. Runtime Requires-Dist fastremap>=1.21.0, google_crc32c, numpy, pybind11: numpy and google-crc32c have RISE riscv64 wheels, but the RISE registry holds only fastremap 1.20.0 (cp312-cp314t); 1.21.0 (public PyPI since 2026-10-16) is pending in docs/packages/fastremap.yaml with no tag or wheels, and the last build-fastremap push run (48755080039) skipped build and publish. Test file automated_test.py also imports compresso, which has no riscv64 wheel on either index. Unblock when fastremap 1.21.0 riscv64 wheels are published to pypi.riseproject.dev (and compresso is resolvable for tests), then start the port from the sdist.'
 - pkg: covalence
   version: 0.1.0.dev12
   home: https://github.com/hiloopai/covalence/blob/main/crates/python/README.md
