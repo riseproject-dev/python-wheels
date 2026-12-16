@@ -1181,10 +1181,10 @@ packages:
 - pkg: libroadrunner
   version: 2.12.0
   home: http://libroadrunner.org
-  repo: null
+  repo: https://github.com/sys-bio/roadrunner
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~100,523 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-16 against live PyPI 2.12.0 (no PR, branch or workflow on origin/main; no RISE registry page, /simple/libroadrunner/ is 404). Genuine gap: PyPI has no sdist and only 4 wheels (cp310-abi3 macosx_15_0 arm64 and x86_64, manylinux_2_28_x86_64, win_amd64); no riscv64 and no non-x86 Linux wheel. Upstream sys-bio/roadrunner tag v2.12.0 (Apache-2.0, active, last push 2026-12-10) builds one Py_LIMITED_API wheel with CMake and SWIG, baseline 3.10, so the RISE target must be clamped to cp311-abi3 with a genuine 3.11 limited-API configuration (CMake/SWIG options to be confirmed). Build prerequisites in upstream CI (.github/workflows/main.yml, scripts/versions.env) are prebuilt x86_64-only zips: libroadrunner-deps v2.4.3 (sys-bio/libroadrunner-deps, 14 submodules, CMake source build possible) and llvm-23.1.4-r2 (sys-bio/llvm-build). Neither has a riscv64 binary, so the workflow must build both from source on riscv64 as build-once jobs (LLVM is the long pole); no mandatory CUDA/x86-only/proprietary path found. Tooling: swig 4.5.1 (upstream needs >=4.5.1) has riscv64 wheels on public PyPI, cmake and ninja and numpy have riscv64 wheels on pypi.riseproject.dev. Triage passed, no terminal disposition. Next: implement (stage: triage complete, implementation not started): create package/libroadrunner worktree, build-libroadrunner.yml with build-once deps and LLVM jobs, docs/packages/libroadrunner.yaml, validate deps and LLVM configure in the riscv64 image under QEMU, open draft PR titled ''libroadrunner: add riscv64 build workflow''.'
 - pkg: pymbusparser
   version: 0.9.0
   home: https://maebli.github.io/
