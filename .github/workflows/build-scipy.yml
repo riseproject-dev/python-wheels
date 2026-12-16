@@ -83,6 +83,15 @@ jobs:
         printf '%s\n' "PKG_CONFIG_PATH=${SCIPY_PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
 
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # scipy's pyproject.toml hooks use `{project}`, which cibuildwheel resolves to the
+      # workspace root here (scipy sits in a subdirectory), so restate them; the reusable
+      # workflow rewrites `{project}` to `{project}/scipy`. 1.18 renamed the before-build
+      # script from cibw_before_build_linux.sh to cibw_before_build.sh.
+      cibw-before-build-linux: >-
+        bash -c 'f={project}/tools/wheels/cibw_before_build.sh;
+        [ -e "$f" ] || f={project}/tools/wheels/cibw_before_build_linux.sh;
+        bash "$f" {project}'
+      cibw-test-command: "bash {project}/tools/wheels/cibw_test_command.sh {project}"
       cibw-build-frontend: "build"
       # CIBW_ENVIRONMENT replaces scipy's [tool.cibuildwheel.linux.environment] table
       # wholesale, so RUNNER_OS and PKG_CONFIG_PATH have to be restated here.
