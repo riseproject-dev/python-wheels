@@ -1,0 +1,10 @@
+package-name: comma-deps-eigen
+source-code: https://github.com/commaai/dependencies
+license: MPL-2.0
+versions:
+- version: 3.4.0.post116
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
