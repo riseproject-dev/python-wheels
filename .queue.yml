@@ -645,7 +645,7 @@ packages:
   repo: https://github.com/jessekrubin/ry
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5236
-  notes: 'Stage: draft PR 5236 open, CI attempt 2 running (2026-12-15). Live PyPI latest 0.0.116, no riscv64 wheel, RISE /simple/ry/ 404. Run 49676879095 (head 53b9986c, cp314t hypothesis unpin applied): 13 of 14 jobs were cancelled and cp315t-musllinux Build wheel failed with runner infrastructure error (Cannot connect to the Docker daemon), not a code defect. Reran failed jobs once under the runner gate (attempt 2, 13 jobs reserved). If the same job fails the same way again treat it as deterministic and repair once. Next: watch attempt 2; when every target and publish dry run are green mark PR ready for review. PR body carries the integration attribution footer; maintainer must delete it before merge.'
+  notes: 'Stage: draft PR 5236 open, CI attempt 3 running (2026-12-16). Live PyPI latest 0.0.116, no riscv64 wheel, RISE /simple/ry/ 404. Run 49676879095 attempt 2: cp311-manylinux Test wheel failed deterministically because orjson 3.13.0 (pinned in requirements.dev.txt) has riscv64 wheels only for cp312 to cp314 on the RISE registry; the other 13 jobs were cancelled by fail-fast. Repair commit 8ad05502 installs orjson only on cp312/cp313/cp314 (cp311 now skips it too). Run 49687443113 on 8ad05502 queued. Next: watch it; when every target and the publish dry run are green mark PR ready for review. PR body carries the integration attribution footer; maintainer must delete it before merge.'
 - pkg: ihm
   version: '2.13'
   home: https://github.com/ihmwg/python-ihm
