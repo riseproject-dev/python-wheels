@@ -21,11 +21,13 @@ on:
     paths:
       - '.github/workflows/build-uuid-utils.yml'
       - 'docs/packages/uuid-utils.yaml'
+      - 'patches/uuid-utils/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-uuid-utils.yml'
       - 'docs/packages/uuid-utils.yaml'
+      - 'patches/uuid-utils/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -57,6 +59,11 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "aminalaee/uuid-utils"
       ref: "${{ matrix.version }}"
+      # patches/ moves pyo3's abi3 floor from 3.10 to 3.11, so the central
+      # matrix's cp311-abi3 row builds a genuine cp311-abi3 wheel (0.19.0 and
+      # newer); versions without a patch directory build unpatched.
+      patches: true
+      patches-required: false
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
       # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
