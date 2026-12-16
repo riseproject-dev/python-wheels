@@ -3,9 +3,33 @@ source-code: https://github.com/anomalyco/HALO/tree/main/bubblewrap-bin
 license: LGPL-2.0-or-later
 versions:
 - version: 0.11.0
+  tag: bubblewrap-bin-v0.11.0-20261216070602
   files:
   - python: 3.11:manylinux
+    filename: bubblewrap_bin-0.11.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 83a1a110e03c3134a77349941dfcc8762666558ec9cf34e5a678920070dad6d5
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: bubblewrap_bin-0.11.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 83a1a110e03c3134a77349941dfcc8762666558ec9cf34e5a678920070dad6d5
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: bubblewrap_bin-0.11.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 83a1a110e03c3134a77349941dfcc8762666558ec9cf34e5a678920070dad6d5
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: bubblewrap_bin-0.11.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 83a1a110e03c3134a77349941dfcc8762666558ec9cf34e5a678920070dad6d5
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: bubblewrap_bin-0.11.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 83a1a110e03c3134a77349941dfcc8762666558ec9cf34e5a678920070dad6d5
+    platform: manylinux
+    requires-python: '>=3.9'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc, libcap
