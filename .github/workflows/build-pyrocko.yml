@@ -77,12 +77,37 @@ jobs:
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
         MPLBACKEND=agg
+        OMP_DISPLAY_ENV=true
       cibw-test-requires: pytest jinja2
       cibw-test-sources: test
-      cibw-test-command: >
-        python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace" &&
-        cd pyrocko &&
-        python -m pytest -v -x test/base/test_parstack.py &&
+      cibw-test-command: |
+        set -e
+        python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace"
+        cd pyrocko
+        python - <<'PYEOF'
+        import sys
+        import faulthandler
+        import numpy as n
+        from pyrocko import parstack as P
+        faulthandler.enable()
+        print('cpu_count/nparallel', P.nparallel, flush=True)
+        rng = n.random.default_rng(1)
+        for npar in (1, 2, 4, P.nparallel):
+            for m in (0, 1):
+                for dt in (n.float64, n.float32):
+                    for r in range(300):
+                        na = int(rng.integers(1, 8))
+                        ns = int(rng.integers(1, 200))
+                        arrs = [rng.random(int(rng.integers(50, 2000))).astype(dt)
+                                for _ in range(na)]
+                        off = rng.integers(-20, 20, na).astype(n.int32)
+                        sh = rng.integers(-30, 30, (ns, na)).astype(n.int32)
+                        w = rng.random((ns, na)).astype(dt)
+                        P.parstack(arrs, off, sh, w, m, nparallel=npar, dtype=dt)
+                    print('ok', npar, m, dt.__name__, flush=True)
+        print('stress done', flush=True)
+        PYEOF
+        python -m pytest -v -x test/base/test_parstack.py
         python -m pytest -v test/base
 
   publish:
