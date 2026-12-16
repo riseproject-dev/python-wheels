@@ -817,10 +817,10 @@ packages:
 - pkg: comma-deps-json11
   version: 20170411.0.post116
   home: https://pypi.org/project/comma-deps-json11/
-  repo: null
-  status: queued
+  repo: https://github.com/commaai/dependencies
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~121,527 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked (gotcha 646 shape, feasibility-and-triage.md), triaged 2026-12-16. Live PyPI JSON: latest 20170411.0.post116 (Requires-Python >=3.12, no sdist, no Requires-Dist; METADATA has no license, home page or project URLs). Genuine gap: three py3-none platform wheels only (macosx_11_0_arm64, manylinux_2_28_aarch64, manylinux_2_28_x86_64), each shipping json11/install/lib/libjson11.a plus json11.hpp, no riscv64 on PyPI; pypi.riseproject.dev /simple/comma-deps-json11/ returns 404. Source is the monorepo github.com/commaai/dependencies (json11/ subdirectory; setup.py runs json11/build.sh, which compiles dropbox/json11 at pinned commit db00e936 with c++ and ar, trivially portable; post116 equals git rev-list --count at master 21bc50c; no tags or releases for this package; upstream targets only Linux x86_64/aarch64 and Darwin arm64). Blocker: the commaai/dependencies repository has no LICENSE or COPYING file at any point in its history, the README grants none, and the wheel carries no license file, so nothing grants the right to rebuild and rehost the packaging glue (the vendored json11 payload is MIT, Copyright 2013 Dropbox, but the published wheel omits even that notice). Absence of a license is not a permissive license. No package PR, branch, workflow or patches exist on origin/main; no worktree opened. Unblock/reconsider when upstream adds a license to commaai/dependencies (the build itself needs nothing special: one py3-none row, version from the commit count, build.sh on the riscv64 runner), or upstream ships riscv64 wheels. The same licensing check applies to every other comma-deps-* package from this monorepo.'
 - pkg: crowdypy
   version: 0.45.0
   home: https://github.com/CrowdedKingdoms/CrowdyPy#readme
