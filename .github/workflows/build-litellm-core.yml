@@ -71,7 +71,7 @@ jobs:
         PY
         grep -nE 'abi3' litellm/rust/crates/python-bridge/Cargo.toml
       artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
-      timeout-minutes: 240
+      timeout-minutes: 480
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # rustup.rs has no riscv64 musl host toolchain, so the manylinux row is the only one built.
       cibw-before-all-linux: >
