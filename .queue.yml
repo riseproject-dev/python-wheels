@@ -1331,7 +1331,7 @@ packages:
   repo: https://github.com/tulip-control/dd
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~91,925 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-17 (genuine gap, stage: implementing). Live PyPI: latest 0.6.0 (requires-python >=3.11, BSD); wheels are cp311/cp312/cp313 manylinux_2_17_x86_64 only, each bundling compiled CUDD Cython extensions (dd.cudd, dd.cudd_zdd) plus CUDD, glibc and Python licence files; sdist is pure Python without CUDD, so riscv64 users get no BDD C backend. Upstream builds wheels with make wheel (DD_CUDD=1 DD_CUDD_ZDD=1, DD_FETCH=1 fetches CUDD 3.0.0 from sourceforge) then auditwheel. No package PR, branch or workflow on origin/main; RISE registry has no dd. Plan: build-dd.yml from tag v0.6.0 with cibuildwheel, local QEMU validation, draft PR.'
 - pkg: cudaq-logical
   version: 0.2.0
   home: https://nvidia.github.io/cuda-quantum
