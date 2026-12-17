@@ -6,6 +6,7 @@ import html
 import os
 from pathlib import Path
 import re
+from datetime import datetime, timezone
 from urllib.parse import quote
 
 import packaging.version as packaging_version
@@ -18,6 +19,7 @@ PYPI_INDEX_URL = f"{PYPI_SITE_URL}/simple/"
 # Match RST inline external refs: `Label <url>`_ or `Label <url>`__
 RST_LINK_RE = re.compile(r"`([^`<]+?)\s*<([^>]+)>`_+")
 PACKAGE_NORMALIZE_RE = re.compile(r"[-_.]+")
+RELEASE_TIMESTAMP_RE = re.compile(r"-(\d{14})$")
 
 CI_SCRIPTS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY_DIR = (CI_SCRIPTS_DIR / ".." / "docs" / "packages").resolve()
@@ -26,6 +28,15 @@ REGISTRY_DIR = (CI_SCRIPTS_DIR / ".." / "docs" / "packages").resolve()
 def normalize_package_name(package_name):
     """Return the normalized project name required by the Simple API."""
     return PACKAGE_NORMALIZE_RE.sub("-", package_name).lower()
+
+
+def release_upload_time(tag):
+    """Return the UTC upload time encoded in a release tag's timestamp suffix."""
+    match = RELEASE_TIMESTAMP_RE.search(tag)
+    if not match:
+        return None
+    uploaded = datetime.strptime(match.group(1), "%Y%m%d%H%M%S")
+    return uploaded.replace(tzinfo=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def released_versions(package_data):
@@ -87,6 +98,7 @@ def generate_simple_page(yaml_file, output_html):
     for version in versions:
         tag = version["tag"]
         yanked = version.get("yanked")
+        upload_time = release_upload_time(tag)
         for file_data in version["files"]:
             filename = file_data.get("filename")
             if not filename:
@@ -103,6 +115,8 @@ def generate_simple_page(yaml_file, output_html):
                     'data-requires-python="'
                     f'{html.escape(str(requires_python), quote=True)}"'
                 )
+            if upload_time:
+                rendered_attrs.append(f'data-upload-time="{upload_time}"')
             if yanked:
                 rendered_attrs.append('data-yanked=""')
             lines.append(
