@@ -3,9 +3,30 @@ source-code: https://github.com/metatensor/metatensor
 license: BSD-3-Clause
 versions:
 - version: 0.2.7
+  tag: metatensor-core-v0.2.7-20261217175552
   files:
   - python: 3.11:manylinux
+    filename: metatensor_core-0.2.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 841f23350d61d861139782fd55fc1933b2ec572f836e8e092a26041f4e354744
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: metatensor_core-0.2.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 841f23350d61d861139782fd55fc1933b2ec572f836e8e092a26041f4e354744
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: metatensor_core-0.2.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 841f23350d61d861139782fd55fc1933b2ec572f836e8e092a26041f4e354744
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: metatensor_core-0.2.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 841f23350d61d861139782fd55fc1933b2ec572f836e8e092a26041f4e354744
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: metatensor_core-0.2.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 841f23350d61d861139782fd55fc1933b2ec572f836e8e092a26041f4e354744
+    platform: manylinux
+    requires-python: '>=3.11'
