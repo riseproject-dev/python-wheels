@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on build-litellm.yml; litellm-core is the same PyO3/maturin bridge
+# without the proxy extras.
+name: Build litellm-core wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/litellm-core.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-litellm-core.yml'
+      - 'docs/packages/litellm-core.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-litellm-core.yml'
+      - 'docs/packages/litellm-core.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: litellm-core
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build litellm-core ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: litellm-core
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      # Upstream's default `abi3` crate feature is pyo3/abi3-py310; RISE's floor is CPython 3.11,
+      # so compile against the 3.11 limited API.
+      pre-build: |-
+        set -euo pipefail
+        python3 - <<'PY'
+        import pathlib, sys
+
+        p = pathlib.Path("litellm/rust/crates/python-bridge/Cargo.toml")
+        s = p.read_text()
+        out = s.replace("abi3-py310", "abi3-py311")
+        if out == s or "abi3-py311" not in out:
+            sys.exit("::error::could not set the abi3-py311 floor (manifest shape changed?)")
+        p.write_text(out)
+        PY
+        grep -nE 'abi3' litellm/rust/crates/python-bridge/Cargo.toml
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 480
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # rustup.rs has no riscv64 musl host toolchain, so the manylinux row is the only one built.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        PIP_PREFER_BINARY=true
+      cibw-test-environment: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # litellm-core 1.114 names the extension litellm.rust_bridge._rust. Assert the compiled
+      # module is really loaded and that the wheel carries the cp311-abi3 tag.
+      cibw-test-command: >
+        python -c "import litellm, importlib.metadata as md;
+        from litellm.rust_bridge import _rust;
+        from litellm.rust_bridge._native import HuggingFaceEncoding;
+        assert _rust.__file__.endswith('.abi3.so'), _rust.__file__;
+        tags = [l for l in md.distribution('litellm-core').read_text('WHEEL').splitlines() if l.startswith('Tag:')];
+        assert tags and all('cp311-abi3' in t for t in tags), tags;
+        s = _rust.gil_stats();
+        assert isinstance(s, dict) and 'releases' in s, s;
+        print('litellm-core _rust OK', tags, s)"
+
+  publish:
+    name: Publish litellm-core ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: litellm-core-${{ matrix.version }}-*-manylinux_riscv64
