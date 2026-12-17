@@ -255,6 +255,11 @@ jobs:
 
       - name: Python integration tests (hf_xet)
         run: |
+          # upstream only ships hf_xet/tests starting with v1.5; earlier tags have none
+          if [ ! -d hf_xet/tests ]; then
+            echo "hf-xet v${HFXET_VERSION} has no Python integration tests upstream"
+            exit 0
+          fi
           uv pip install pytest
           pytest hf_xet/tests/ -v
 
