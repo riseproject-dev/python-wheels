@@ -1,0 +1,151 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+#   https://github.com/zecolabs/wallet/blob/0.1.0/.github/workflows/build.yml
+name: Build zecowallet wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/zecowallet.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-zecowallet.yml'
+      - 'docs/packages/zecowallet.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-zecowallet.yml'
+      - 'docs/packages/zecowallet.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: zecowallet
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build zecowallet ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: zecowallet
+      version: ${{ matrix.version }}
+      repository: zecolabs/wallet
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      maturin-working-directory: python3_cli
+      maturin-args: -i python${{ matrix.python-version }} --release
+      # Upstream's pyo3 abi3-py38 promises CPython 3.8; RISE's floor is 3.11.
+      maturin-before-script-linux: |
+        set -euo pipefail
+        git config --global --add safe.directory "*"
+        root=$(git rev-parse --show-toplevel)
+        floor=$(echo '${{ matrix.abi3-floor }}' | tr -d .)
+        sed -i "s/\"abi3-py38\"/\"abi3-py${floor}\"/" "$root/python3_cli/Cargo.toml"
+        grep -n "abi3-py${floor}" "$root/python3_cli/Cargo.toml"
+
+  test_wheel:
+    name: Test zecowallet ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      ZECOWALLET_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: zecowallet-${{ env.ZECOWALLET_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: |
+          set -euxo pipefail
+          ls dist
+          ls dist/*-${{ matrix.wheel-tag }}-*_riscv64.whl
+          uv pip install --only-binary :all: dist/*.whl
+
+      # Upstream ships no tests; exercise the compiled core with published test vectors.
+      - name: Smoke test wheel
+        run: |
+          set -euxo pipefail
+          python -I - <<'PY'
+          import zecowallet.main
+          from zecowallet import _libcrypto as c
+          assert c.__file__.endswith('.abi3.so'), c.__file__
+          assert c.keccak256(b'').hex() == 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470'
+          seed = bytes.fromhex('9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60')
+          pub = c.ed25519_public_key(seed)
+          assert pub.hex() == 'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a'
+          sig = c.ed25519_sign(seed, b'hello')
+          assert c.ed25519_verify(pub, b'hello', sig)
+          assert not c.ed25519_verify(pub, b'hullo', sig)
+          ks = c.keystore_encrypt(b'secret', 'pw', '0x00')
+          assert c.keystore_decrypt(ks, 'pw') == b'secret'
+          try:
+              c.keystore_decrypt(ks, 'wrong')
+          except c.DecryptError:
+              pass
+          else:
+              raise AssertionError('wrong password accepted')
+          PY
+          ! zecowallet < /dev/null 2> err.txt
+          grep -q 'interactive terminal' err.txt
+
+  publish:
+    name: Publish zecowallet ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: zecowallet-${{ matrix.version }}-*-manylinux_riscv64
