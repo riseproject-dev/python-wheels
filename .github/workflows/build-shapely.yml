@@ -36,8 +36,6 @@ permissions:
 
 env:
   GEOS_VERSION: '3.13.1'
-  BASEIMAGE: manylinux_2_39_riscv64
-  BASETAG: '2026.08.24-1'
 
 jobs:
   setup:
@@ -59,6 +57,8 @@ jobs:
 
     env:
       SHAPELY_VERSION: ${{ matrix.version }}
+      BASEIMAGE: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2_riscv64' || 'manylinux_2_39_riscv64' }}
+      BASETAG: ${{ matrix.platform == 'musllinux' && '2026.12.11-1' || '2026.08.24-1' }}
 
     steps:
       - name: Checkout shapely ${{ env.SHAPELY_VERSION }}
@@ -97,9 +97,12 @@ jobs:
       - name: Add GEOS LICENSE
         run: cp ci/wheelbuilder/LICENSE_GEOS .
 
-      # cibuildwheel 4 dropped the `cpython-freethreading` enable group shapely's
-      # pyproject.toml still asks for, and CIBW_ENABLE appends to that list rather
-      # than replacing it, so stay on 3.x as upstream does.
+      - name: Drop the cpython-freethreading enable group
+        # cibuildwheel 4 removed the group (free-threaded builds are on by default) but shapely 2.1.x's pyproject.toml still lists it; skip-worktree keeps versioneer from reporting a dirty tree
+        run: |
+          sed -i '/^enable = \["cpython-freethreading"\]$/d' pyproject.toml
+          git update-index --skip-worktree pyproject.toml
+
       - name: Build wheels
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
         with:
@@ -107,6 +110,7 @@ jobs:
           only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.BASEIMAGE }}_geos:${{ env.GEOS_VERSION }}
+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.BASEIMAGE }}_geos:${{ env.GEOS_VERSION }}
           CIBW_BUILD_FRONTEND: "pip; args: --no-build-isolation"
           # 2.2.0 switched the build backend from setuptools to meson-python (mesonpy);
           # preinstalling the old setuptools/wheel pair leaves mesonpy missing and the
