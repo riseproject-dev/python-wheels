@@ -1245,9 +1245,9 @@ packages:
   version: 1.19.0
   home: https://pypi.org/project/test-xhd-wallet-api/
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~96,908 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-17. Live PyPI JSON: latest 1.19.0 (22 releases), wheels only, no sdist: py3-none wheels for macOS x86_64/arm64, manylinux2014 and musllinux_1_2 x86_64/aarch64 and win_amd64, so the Linux riscv64 gap is real. Each wheel bundles a Rust cdylib (xhd_wallet_api_py/libed25519_bip32.so, built from cryptoxide and tiny-bip39) loaded through cffi. Blocker: no buildable source or license for this distribution. PyPI metadata has no home page, project URLs or license (summary "Add your description here", author Joe Polny); no sdist; no repo linked. The apparent upstream, algorandfoundation/xHD-Wallet-API-py (distribution xhd-wallet-api, latest tag v1.0.0, Rust core in a submodule), has no LICENSE file and does not match 1.19.0, so a build cannot be shown to reproduce this release and redistribution terms are unknown. RISE registry /simple/test-xhd-wallet-api/ returns 404. No PR, branch or worktree exists. Reconsider if the author publishes an sdist or source repo tagged 1.19.0 with an OSI license, or if the package is shown to be built from a licensed upstream.'
 - pkg: zecowallet
   version: 0.1.0
   home: https://github.com/zecolabs/wallet
