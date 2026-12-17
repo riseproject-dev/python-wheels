@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 17 Dec 2026 14:30:00 +0000
+Subject: [PATCH] build_environment: pass an explicit --host to x264 on riscv64
+
+x264's configure ignores --build and runs its bundled config.guess (dated 2012),
+which does not know riscv64: "unable to guess system type", then
+"Unknown system, edit the configure". Passing --host=riscv64-unknown-linux-gnu
+skips config.guess; the bundled config.sub accepts the full triplet and the
+configure falls back to the generic C code path (asm: no).
+
+Upstream-Status: Inappropriate [riscv64 is not a Blender-supported platform for the deps build]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/build_files/build_environment/cmake/x264.cmake b/build_files/build_environment/cmake/x264.cmake
+index 1111111..2222222 100644
+--- a/build_files/build_environment/cmake/x264.cmake
++++ b/build_files/build_environment/cmake/x264.cmake
+@@ -23,6 +23,12 @@
+   set(X264_CONFIGURE_ENV ${CONFIGURE_ENV})
+ endif()
+ 
++if(BLENDER_PLATFORM_RISCV64)
++  # x264's bundled config.guess (2012) does not know riscv64 and its configure
++  # ignores --build, so name the host explicitly.
++  list(APPEND X264_EXTRA_ARGS --host=riscv64-unknown-linux-gnu)
++endif()
++
+ ExternalProject_Add(external_x264
+   URL file://${PACKAGE_DIR}/${X264_FILE}
+   DOWNLOAD_DIR ${DOWNLOAD_DIR}
