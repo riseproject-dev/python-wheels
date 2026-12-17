@@ -58,14 +58,23 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       checkout-fetch-depth: 0
+      patches: true
+      patches-required: false
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # The image ships no Rust toolchain and the native parser is a PyO3 crate.
       cibw-before-all-linux: >-
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       # Repeats upstream's pyproject environment because CIBW_ENVIRONMENT
-      # replaces it: cargo on PATH, and the local version scheme off so the
-      # wheel carries the declared version rather than a setuptools_scm dev one.
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" LIBCST_NO_LOCAL_SCHEME=1"
+      # replaces it: cargo on PATH, and the local version scheme off. The
+      # version is pinned because applying patches dirties the checkout, which
+      # makes setuptools_scm report a guessed next dev version (1.8.7.dev0)
+      # instead of the tag.
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" LIBCST_NO_LOCAL_SCHEME=1 SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}"
+      # The project is checked out at /project/libcst, so upstream's {project}/libcst/_nodes is {package}/libcst/_nodes.
+      cibw-test-command: >-
+        python --version &&
+        python -m libcst.tool list &&
+        python -X gil=1 -m libcst.tool codemod remove_unused_imports.RemoveUnusedImportsCommand {package}/libcst/_nodes
       timeout-minutes: 90
 
   publish:
