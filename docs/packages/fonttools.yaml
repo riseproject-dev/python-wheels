@@ -282,34 +282,64 @@ versions:
     sha256: 9f5428f5eefcab72955047a12e11f7bafda51295a1e7288bc67c13e7f216a39a
     requires-python: '>=3.11'
 - version: 4.67.0
-  tag: fonttools-v4.67.0-20261016185350
+  tag: fonttools-v4.67.0-20261217072107
   files:
   - python: 3.11:manylinux
+    filename: fonttools-4.67.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3ab2427c6e105bbdbe93b2d9f3685d5e38b87727ff9b4a36c3c1b7ceb99969aa
+    requires-python: '>=3.11'
   - python: 3.11:musllinux
+    filename: fonttools-4.67.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 23e8460fc362325046703cca830439fa0c7d0e1e6bf29d8fd4ce663618fdbeb3
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: fonttools-4.67.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0210f2ee17ea6af0702088b11cc2f607dc4a11f2654592b9850e7e0eb48416e0
+    sha256: 7db4156ceba2b7dc5ce0315eb8f237f81646149d708ace3f507a735464d9b232
     requires-python: '>=3.11'
   - python: 3.12:musllinux
+    filename: fonttools-4.67.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 04f775eda3903f780785df5687144ec23e947fa93590adcb5d65146b4c4f4d85
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: fonttools-4.67.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 756f5edef5787477f4e1a78ec33202381406c42d20c4e285d0fef28b7453e3ef
+    sha256: a85082aad020d75d263da2ce142b16fdf2755730931d6515911ae3234e9b2d8a
     requires-python: '>=3.11'
   - python: 3.13:musllinux
+    filename: fonttools-4.67.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a627571fe2df4ccc19fe1c54865d9d35a38b45186052848db64293f2d7a24688
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: fonttools-4.67.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4af76e8762b9c4e3b6a51f7fc759b5e799f0c482c4bc72e0019e6aa8fd292505
+    sha256: 67f387452d97b7f6ac34681bd2ebf658171d8e8e3af5f14a1882c81597dae539
     requires-python: '>=3.11'
   - python: 3.14:musllinux
+    filename: fonttools-4.67.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 0188fa5d8b34a985abd14430bb038c6de4d00579ee505b8e957d99de9f1abbdd
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: fonttools-4.67.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 79e61232208ff3571565b85e80201ab9e153b75af977f762b813ed07ecac9683
+    sha256: ea6dd1c76bab519480aece47aec93a1e62b5f972cc89ddd04898395ca0255663
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: fonttools-4.67.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 1c6ed7c80590391cfabd8e68ae3646f0b08d116cd0028044721a5d0f65b91e34
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: fonttools-4.67.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d659c58dfc300da8488bc361ded023471082bb0e6e9a14fd27788bb7d4167a11
+    requires-python: '>=3.11'
   - python: 3.15:musllinux
+    filename: fonttools-4.67.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 52df39e5473117216f7bb79740a0f1f499bcb2805c25a53caf6afe5c9d3e53d3
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: fonttools-4.67.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 06732f7307f953e81075eb942eb9008e621d1eee7c313b4b1557c0985e0a63ac
+    requires-python: '>=3.11'
   - python: 3.15t:musllinux
+    filename: fonttools-4.67.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: cc12127e0864422ddf12f3b48b9ec897f64f877059172688874a1f2716673321
+    requires-python: '>=3.11'
 - version: 4.68.0
   tag: fonttools-v4.68.0-20261217072042
   files:
