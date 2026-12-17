@@ -7,16 +7,19 @@ The RISC-V backend emits an R_RISCV_RELAX relocation next to every call and
 PC-relative pair while linker relaxation is on. The CPU JIT links objects in
 memory with RuntimeDyld, which has no handler for it, so qd.init(arch=qd.cpu)
 aborts with "Unimplemented reloc type: 51". Turn the "relax" subtarget feature
-off for the JIT target machine; nothing relaxes JIT output anyway.
+off for the JIT target machine and rewrite "+relax" to "-relax" in the
+"target-features" attribute of every function in the runtime bitcode, which is
+built by clang and otherwise overrides the target machine features. Nothing
+relaxes JIT output anyway.
 
 Upstream-Status: To upstream [blocked on no upstream riscv64 CI to test against]
 Signed-off-by: RISE Project CI <ci@riseproject.dev>
 ---
- quadrants/runtime/cpu/jit_cpu.cpp | 5 +++++
- 1 file changed, 5 insertions(+)
+ quadrants/runtime/cpu/jit_cpu.cpp | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
 
 diff --git a/quadrants/runtime/cpu/jit_cpu.cpp b/quadrants/runtime/cpu/jit_cpu.cpp
-index 4531f50..d32fe95 100644
+index 4531f50..ae74411 100644
 --- a/quadrants/runtime/cpu/jit_cpu.cpp
 +++ b/quadrants/runtime/cpu/jit_cpu.cpp
 @@ -73,6 +73,11 @@ std::pair<JITTargetMachineBuilder, llvm::DataLayout> get_host_target_info() {
@@ -31,3 +34,28 @@ index 4531f50..d32fe95 100644
    auto expected_data_layout = jtmb.getDefaultDataLayoutForTarget();
    if (!expected_data_layout) {
      QD_ERROR("LLVM TargetMachineBuilder has failed when getting data layout.");
+@@ -223,6 +228,24 @@ class JITSessionCPU : public JITSession {
+   JITModule *add_module(std::unique_ptr<llvm::Module> M, int max_reg, bool /*cache*/ = false) override {
+     QD_ASSERT(max_reg == 0);  // No need to specify max_reg on CPUs
+     QD_ASSERT(M);
++#if defined(__riscv)
++    // The runtime bitcode is built by clang on riscv64, so every function carries its own "target-features"
++    // attribute with "+relax", which overrides the target machine features. Rewrite it so the backend does
++    // not emit R_RISCV_RELAX relocations that RuntimeDyld cannot handle.
++    for (auto &F : *M) {
++      if (!F.hasFnAttribute("target-features"))
++        continue;
++      std::string features = F.getFnAttribute("target-features").getValueAsString().str();
++      size_t pos = 0;
++      bool changed = false;
++      while ((pos = features.find("+relax", pos)) != std::string::npos) {
++        features[pos] = '-';
++        changed = true;
++      }
++      if (changed)
++        F.addFnAttr("target-features", features);
++    }
++#endif
+     std::lock_guard<std::mutex> _(mut_);
+     auto dylib_expect = execution_session_.createJITDylib(fmt::format("{}", module_counter_));
+     QD_ASSERT(dylib_expect);
