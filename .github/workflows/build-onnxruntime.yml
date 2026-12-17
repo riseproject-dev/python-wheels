@@ -102,6 +102,12 @@ jobs:
           # Retried: a mirrorlist hiccup here otherwise throws away a multi-hour runner slot.
           for i in 1 2 3; do dnf install -y cmake && break || sleep 30; done
 
+          # ml_dtypes 0.7.0 (onnxscript's unpinned dependency) makes np.clip(..., out=<uint4 array>)
+          # raise UFuncOutputCastingError, failing quantization/test_quant_util.py
+          # test_quantize_data_4bit on every version; 0.6.x passes it unmodified.
+          echo 'ml_dtypes<0.7' > /tmp/pip-constraints.txt
+          export PIP_CONSTRAINT=/tmp/pip-constraints.txt
+
           export ONNX_ML=1
           export CMAKE_ARGS="-DONNX_GEN_PB_TYPE_STUBS=ON -DONNX_WERROR=OFF"
           "${python_exe}" -m pip install -r /onnxruntime_src/tools/ci_build/github/linux/python/requirements.txt
