@@ -79,7 +79,7 @@ jobs:
           export "$pw_key"
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      cibw-before-all: "bash ./ci/proj-compile-wheels.sh"
+      cibw-before-all: "cd {project} && bash ./ci/proj-compile-wheels.sh"
       cibw-environment-linux: "PROJ_WHEEL=true PROJ_NETWORK=ON PROJ_VERSION=9.5.1 PROJ_DIR=/project/pyproj/proj_dir"
       cibw-test-requires: "cython pytest numpy"
       cibw-before-test: "python -m pip install shapely pandas xarray || echo \"Optional requirements install failed\""
