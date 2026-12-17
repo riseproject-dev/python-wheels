@@ -129,7 +129,7 @@ jobs:
         run: |
           uv pip install pytest-impacted-rs --no-index --no-deps --find-links rust/dist
           python .github/scripts/smoke_rust_wheel.py
-          uv pip install --only-binary :all: . coverage pytest-cov pytest-xdist
+          uv pip install --only-binary :all: --no-binary pytest-impacted . coverage pytest-cov pytest-xdist
           python -c "import glob, os, pytest_impacted_rs as m; assert glob.glob(os.path.dirname(m.__file__) + '/*.abi3.so'), m.__file__"
           pytest -n auto
 
