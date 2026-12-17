@@ -1,0 +1,70 @@
+Upstream-Status: Inappropriate [works around libgomp dynamic-schedule segfaults seen on riscv64 hardware; upstream is unaffected on x86_64]
+
+parstack: use static loop schedules instead of dynamic ones.
+
+On real riscv64 hardware a plain C program with
+"#pragma omp for schedule(dynamic, 8) nowait" run on four threads segfaults
+inside the libgomp shipped with the manylinux_2_39 riscv64 toolchain, while the
+same program with schedule(static) runs cleanly. pyrocko.parstack uses
+schedule(dynamic, ...) in every OpenMP loop and crashes the same way. The work
+per iteration is uniform, so the static schedule gives the same results and
+comparable performance.
+
+diff --git a/src/ext/parstack_ext.c b/src/ext/parstack_ext.c
+index 10fe078..bd016bc 100644
+--- a/src/ext/parstack_ext.c
++++ b/src/ext/parstack_ext.c
+@@ -151,7 +151,7 @@ int parstackf(
+         {
+ 
+ 	#if defined(_OPENMP)
+-        #pragma omp for schedule(dynamic, 1) nowait
++        #pragma omp for schedule(static, 1) nowait
+ 	#endif
+         for (ishift=0; ishift<(int32_t)nshifts; ishift++) {
+             for (iarray=0; iarray<narrays; iarray++) {
+@@ -177,7 +177,7 @@ int parstackf(
+         {
+         temp = (float*)calloc(nsamp, sizeof(float));
+ 	#if defined(_OPENMP)
+-        #pragma omp for schedule(dynamic, 1) nowait
++        #pragma omp for schedule(static, 1) nowait
+ 	#endif
+         for (ishift=0; ishift<(int32_t)nshifts; ishift++) {
+             for (i=0; i<nsamp; i++) {
+@@ -250,7 +250,7 @@ int parstack(
+         {
+ 
+ 	#if defined(_OPENMP)
+-        #pragma omp for schedule(dynamic, chunk) nowait
++        #pragma omp for schedule(static, chunk) nowait
+ 	#endif
+         for (ishift=0; ishift<(int32_t)nshifts; ishift++) {
+             for (iarray=0; iarray<narrays; iarray++) {
+@@ -276,7 +276,7 @@ int parstack(
+         {
+         temp = (double*)calloc(nsamp, sizeof(double));
+ 	#if defined(_OPENMP)
+-        #pragma omp for schedule(dynamic,chunk) nowait
++        #pragma omp for schedule(static, chunk) nowait
+ 	#endif
+         for (ishift=0; ishift<(int32_t)nshifts; ishift++) {
+             for (i=0; i<nsamp; i++) {
+@@ -320,7 +320,7 @@ int argmax(double *arrayin, uint32_t *arrayout, size_t nx, size_t ny, int nparal
+         {
+ 
+     #if defined(_OPENMP)
+-        #pragma omp for schedule(dynamic, 1) nowait
++        #pragma omp for schedule(static, 1) nowait
+     #endif
+     for (ix=0; ix<nx; ix+=NBLOCK){
+         for (ix_offset=0; ix_offset<smin(NBLOCK, nx-ix); ix_offset++) {
+@@ -357,7 +357,7 @@ int fargmax(float *arrayin, uint32_t *arrayout, size_t nx, size_t ny, int nparal
+         {
+ 
+     #if defined(_OPENMP)
+-        #pragma omp for schedule(dynamic, 1) nowait
++        #pragma omp for schedule(static, 1) nowait
+     #endif
+     for (ix=0; ix<nx; ix+=NBLOCK){
+         for (ix_offset=0; ix_offset<smin(NBLOCK, nx-ix); ix_offset++) {
