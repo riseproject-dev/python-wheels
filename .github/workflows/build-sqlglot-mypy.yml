@@ -70,7 +70,10 @@ jobs:
         MYPY_USE_MYPYC=1
         MYPYC_OPT_LEVEL=3
         MYPYC_DEBUG_LEVEL=0
-      cibw-before-test: pip install -r {project}/test-requirements.txt
+      # ast-serialize 0.6.0 (pinned by test-requirements.txt) has no musllinux riscv64 wheel and its sdist cannot build there; 0.7.0 does, and satisfies the runtime range >=0.6.0,<1.0.0.
+      cibw-before-test: >-
+        if [ -e /etc/alpine-release ]; then sed -i 's/^ast-serialize==0\.6\.0/ast-serialize==0.7.0/' '{project}/test-requirements.txt'; fi
+        && pip install -r {project}/test-requirements.txt
       # Upstream's wheel test: run mypy.test + mypyc.test against the installed compiled wheel from a temp cwd, with mypy's pytest config copied beside the install and the test-data prefix pointed back at the checkout.
       cibw-test-command: >-
         DIR=$(python -c 'import mypy, os; dn = os.path.dirname; print(dn(dn(mypy.__path__[0])))')
