@@ -40,6 +40,7 @@ const loadSchema = {
     running: { type: 'number' },
     pending: { type: 'number' },
     reserved: { type: 'number' },
+    bypass: { type: 'boolean' },
     error: { type: 'string' },
   },
 }
@@ -47,7 +48,7 @@ const loadSchema = {
 function loadPrompt() {
   return `Run exactly this command and return its output: python3 -I ${SCRIPTS}/runner-load.py ${COORDINATION}
 
-It prints one JSON object with running, pending and reserved. Return those three numbers and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
+It prints one JSON object with running, pending and reserved, and sometimes bypass: true. Return those three numbers, bypass true only if it printed bypass true (otherwise false), and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
 }
 
 const settledSchema = {
@@ -84,6 +85,10 @@ async function waitForCapacity() {
     })
     if (load && !load.error) {
       const active = load.running + load.pending + load.reserved
+      if (load.bypass === true) {
+        log(`Runner gate bypassed by maintainer window: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved`)
+        return { ...load, active }
+      }
       if (load.running < MAX_RUNNING && active < MAX_ACTIVE) return { ...load, active }
       log(`Runner gate closed: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved; checking again in ${GATE_POLL_MINUTES} min`)
     } else {

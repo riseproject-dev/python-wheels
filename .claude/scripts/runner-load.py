@@ -3,7 +3,9 @@
 
 Usage: runner-load.py <coordination-dir>
 
-Prints one JSON object {"running", "pending", "reserved"} on stdout. Counts
+Prints one JSON object {"running", "pending", "reserved"} on stdout, plus
+"bypass": true while a maintainer-set window is open (see bypass_active).
+Counts
 the riseproject-dev jobs in the scheduler's usage.json, prunes this run's
 reservations (a reservation is dropped once its GitHub run completed or its
 run ID appears in a scheduler job URL, because visible jobs are already
@@ -15,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime, timezone
 
 USAGE_URL = "https://riseriscvrunnerappqdvknz9s-scheduler.functions.fnc.fr-par.scw.cloud/usage.json"
 ENTITY = "riseproject-dev"
@@ -27,6 +30,21 @@ def run_completed(run_id):
         capture_output=True, text=True,
     )
     return out.returncode == 0 and out.stdout.strip() == "completed"
+
+
+def bypass_active(coordination):
+    """True only when <coordination>/load-bypass-until holds an ISO-8601 UTC
+    timestamp that is still in the future. Missing, unreadable, unparsable,
+    naive or past values mean no bypass (fail closed)."""
+    try:
+        with open(os.path.join(coordination, "load-bypass-until")) as f:
+            text = f.read().strip()
+        until = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if until.tzinfo is None:
+            return False
+        return datetime.now(timezone.utc) < until
+    except (OSError, ValueError):
+        return False
 
 
 def main():
@@ -62,7 +80,10 @@ def main():
                 with open(tmp, "w") as f:
                     json.dump(kept, f)
                 os.replace(tmp, path)
-    print(json.dumps({"running": running, "pending": pending, "reserved": reserved}))
+    result = {"running": running, "pending": pending, "reserved": reserved}
+    if bypass_active(coordination):
+        result["bypass"] = True
+    print(json.dumps(result))
 
 
 if __name__ == "__main__":

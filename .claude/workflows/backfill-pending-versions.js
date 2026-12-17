@@ -61,6 +61,7 @@ const loadSchema = {
     running: { type: 'number' },
     pending: { type: 'number' },
     reserved: { type: 'number' },
+    bypass: { type: 'boolean' },
     error: { type: 'string' },
   },
 }
@@ -68,7 +69,7 @@ const loadSchema = {
 function loadPrompt() {
   return `Run exactly this command and return its output: python3 -I ${SCRIPTS}/runner-load.py ${COORDINATION}
 
-It prints one JSON object with running, pending and reserved. Return those three numbers and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
+It prints one JSON object with running, pending and reserved, and sometimes bypass: true. Return those three numbers, bypass true only if it printed bypass true (otherwise false), and an empty error string. If the command fails or prints anything else, return zeros and put the error text in error. Do nothing else and return no prose.`
 }
 
 const sleep = minutes => new Promise(resolve => setTimeout(resolve, minutes * 60 * 1000))
@@ -87,6 +88,10 @@ async function waitForCapacity(round) {
     })
     if (load && !load.error) {
       const effectiveActive = load.running + load.pending + load.reserved
+      if (load.bypass === true) {
+        log(`Runner gate bypassed by maintainer window: ${load.running} running, ${load.pending} pending, ${load.reserved} reserved`)
+        return { ...load, effectiveActive }
+      }
       if (load.running < MAX_RUNNING && effectiveActive < MAX_ACTIVE) {
         return { ...load, effectiveActive }
       }
