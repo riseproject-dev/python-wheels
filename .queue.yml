@@ -1226,7 +1226,7 @@ packages:
   repo: https://github.com/pnnbao97/sea-g2p
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~97,485 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-17 from live PyPI JSON: latest 0.11.0 (Apache-2.0, requires-python >=3.10, no runtime dependencies). Releases ship cp310-abi3 wheels for macOS x86_64/arm64, manylinux2014 x86_64/aarch64 and Windows win32/amd64, plus the sdist; no riscv64 wheel, and pypi.riseproject.dev /simple/sea-g2p/ returns 404, so the gap is genuine (compiled Rust/PyO3 extension built with maturin, same as upstream''s x86_64/aarch64 Linux wheels). Upstream tag v0.11.0 verified; git checkout contains python/sea_g2p/sea_g2p.bin and tests/python. Build deps: maturin (>=1.0,<2.0) and a Rust toolchain; crates pyo3 0.23, regex, fancy-regex, rayon, memmap2 are all pure Rust. Upstream ABI3 floor is abi3-py310, below RISE floor, so a patch must move Cargo.toml pyo3 feature to abi3-py311 and emit cp311-abi3. No package PR, branch or workflow exists on origin/main. Stage: implementing (patch plus build-sea-g2p.yml plus docs/packages/sea-g2p.yaml), then local QEMU validation, then draft PR.'
 - pkg: momwire
   version: 0.104.0
   home: https://github.com/stevenmburns/momwire
