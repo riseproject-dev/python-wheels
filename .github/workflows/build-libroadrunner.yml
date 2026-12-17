@@ -1,0 +1,277 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors upstream's wheel pipeline:
+#   https://github.com/sys-bio/roadrunner/blob/v2.12.0/.github/workflows/main.yml
+# Upstream downloads prebuilt x86_64/aarch64 libroadrunner-deps and LLVM archives; none exist
+# for riscv64, so this workflow builds both from source with upstream's own recipes
+# (sys-bio/libroadrunner-deps v2.4.3 and sys-bio/llvm-build llvm-23.1.4-r2).
+name: Build libroadrunner wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/libroadrunner.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libroadrunner.yml'
+      - 'docs/packages/libroadrunner.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libroadrunner.yml'
+      - 'docs/packages/libroadrunner.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: libroadrunner
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build libroadrunner ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440  # LLVM and the dependency stack are compiled from source
+
+    env:
+      LIBROADRUNNER_VERSION: ${{ matrix.version }}
+      PYTHON_TAG: ${{ matrix.python }}
+      ABI3_FLOOR: ${{ matrix.abi3-floor }}
+      WHEEL_TAG: ${{ matrix.wheel-tag }}
+
+    steps:
+      - name: Checkout roadrunner v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: sys-bio/roadrunner
+          ref: v${{ matrix.version }}
+          path: roadrunner
+          persist-credentials: false
+
+      # scripts/versions.env pins the dependency and LLVM releases upstream builds against.
+      - name: Read upstream's dependency pins
+        run: |
+          set -euo pipefail
+          . roadrunner/scripts/versions.env
+          test "${DEPS_RELEASE}" = v2.4.3
+          test "${LLVM_RELEASE}" = llvm-23.1.4-r2
+          test "${LLVM_NAME}" = llvm-23.1.4
+
+      - name: Checkout libroadrunner-deps v2.4.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: sys-bio/libroadrunner-deps
+          ref: v2.4.3
+          path: deps
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Checkout llvm-build llvm-23.1.4-r2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: sys-bio/llvm-build
+          ref: llvm-23.1.4-r2
+          path: llvm-build
+          persist-credentials: false
+
+      - name: Pull manylinux_riscv64 image
+        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'SCRIPT'
+          set -euxo pipefail
+          cd /work
+          PYBIN="/opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin"
+          PY="${PYBIN}/python"
+          export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+          "${PYBIN}/pip" install -q -U pip
+          "${PYBIN}/pip" install -q --only-binary=:all: cmake ninja "swig>=4.5.1" numpy "setuptools>=64" wheel build
+          export PATH="${PYBIN}:${PATH}"
+          cmake --version
+          swig -version
+          g++ --version
+          JOBS="$(nproc)"
+
+          # 1. LLVM, built the way upstream's llvm-build does but for the riscv64 JIT target
+          LLVM_VERSION=23.1.4
+          mkdir -p /work/_build/llvm-src
+          curl -fsSL -o /work/_build/llvm-project.src.tar.xz \
+            "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/llvm-project-${LLVM_VERSION}.src.tar.xz"
+          p="llvm-project-${LLVM_VERSION}.src"
+          tar -xf /work/_build/llvm-project.src.tar.xz -C /work/_build/llvm-src --strip-components=1 \
+            --exclude=${p}/llvm/utils/mlgo-utils/combine_training_corpus.py \
+            --exclude=${p}/llvm/utils/mlgo-utils/extract_ir.py \
+            --exclude=${p}/llvm/utils/mlgo-utils/make_corpus.py \
+            ${p}/llvm ${p}/cmake ${p}/third-party ${p}/runtimes ${p}/libc
+          rm /work/_build/llvm-project.src.tar.xz
+          cd /work/_build/llvm-src/llvm/tools
+          for d in */; do
+            n="${d%/}"
+            [ "$n" = "llvm-config" ] && continue
+            echo "set(LLVM_TOOL_$(echo "$n" | tr 'a-z-' 'A-Z_')_BUILD OFF CACHE BOOL \"\")"
+          done > /work/_build/tools-off.cmake
+          cd /work
+          sed 's/"X86;AArch64"/"RISCV"/' llvm-build/config/llvm-flags.cmake > _build/llvm-flags.cmake
+          grep -q 'LLVM_TARGETS_TO_BUILD "RISCV"' _build/llvm-flags.cmake
+          cmake -S _build/llvm-src/llvm -B _build/build-llvm -G Ninja \
+            -C _build/llvm-flags.cmake -C _build/tools-off.cmake \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DLLVM_PARALLEL_LINK_JOBS=2 \
+            -DCMAKE_INSTALL_PREFIX=/work/_build/install-llvm
+          cmake --build _build/build-llvm --parallel "${JOBS}"
+          cmake --install _build/build-llvm
+          chmod a+x _build/install-llvm/bin/llvm-config*
+          rm -rf _build/build-llvm _build/llvm-src
+          df -h /work
+
+          # 2. libroadrunner-deps (libsbml, sundials, SuiteSparse, OpenBLAS, poco, ...)
+          cmake -S deps -B _build/build-deps -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_STANDARD=26 \
+            -DCMAKE_INSTALL_PREFIX=/work/_build/install-deps
+          cmake --build _build/build-deps --target install --parallel "${JOBS}"
+          rm -rf _build/build-deps
+          df -h /work
+
+          # 3. roadrunner. The extension must target the limited API of the matrix floor, not
+          # upstream's 3.10, or the cp311-abi3 tag would promise more than it delivers.
+          floor_hex="$("${PY}" -c "import sys; a,b = '${ABI3_FLOOR}'.split('.'); print('0x%02x%02x0000' % (int(a), int(b)))")"
+          test "${floor_hex}" = 0x030b0000
+          sed -i "s/Py_LIMITED_API=0x030A0000/Py_LIMITED_API=${floor_hex}/" \
+            roadrunner/wrappers/Python/roadrunner/CMakeLists.txt
+          grep -q "Py_LIMITED_API=${floor_hex}" roadrunner/wrappers/Python/roadrunner/CMakeLists.txt
+          sed -i "s/'py_limited_api': 'cp310'/'py_limited_api': 'cp${ABI3_FLOOR/./}'/; s/python_requires='>=3.10'/python_requires='>=${ABI3_FLOOR}'/" \
+            roadrunner/wrappers/Python/setup.py
+          grep -q "py_limited_api': 'cp311'" roadrunner/wrappers/Python/setup.py
+          grep -q "python_requires='>=3.11'" roadrunner/wrappers/Python/setup.py
+          # manylinux interpreters are static and ship no libpython; the module links none on Linux
+          sed -i 's/COMPONENTS Interpreter Development NumPy/COMPONENTS Interpreter Development.Module NumPy/' roadrunner/CMakeLists.txt
+          sed -i 's/COMPONENTS Interpreter Development REQUIRED/COMPONENTS Interpreter Development.Module REQUIRED/' roadrunner/test/CMakeLists.txt
+          grep -q 'COMPONENTS Interpreter Development.Module NumPy' roadrunner/CMakeLists.txt
+          grep -q 'COMPONENTS Interpreter Development.Module REQUIRED' roadrunner/test/CMakeLists.txt
+          # The JIT target machine comes from detectHost(); on riscv64 it can report no F/D features
+          # (hardware probing unavailable inside the container), and LLVM then lowers every double
+          # operation to soft-float libcalls (__divdf3, ...) that the process cannot resolve. RISE
+          # targets RVA20 (rv64gc), so state those features and the matching hard-float ABI.
+          "${PY}" - <<'PYEOF'
+          p = "roadrunner/source/llvm/LLJit.cpp"
+          s = open(p).read()
+          old = "        JTMB.setOptions(targetOptions);\n"
+          new = (
+              "        if (hostTriple.isRISCV64()) {\n"
+              "            JTMB.addFeatures({\"+m\", \"+a\", \"+f\", \"+d\", \"+c\", \"+zicsr\", \"+zifencei\"});\n"
+              "            targetOptions.MCOptions.ABIName = \"lp64d\";\n"
+              "        }\n"
+          ) + old
+          assert s.count(old) == 1
+          open(p, "w").write(s.replace(old, new))
+          PYEOF
+          grep -q 'targetOptions.MCOptions.ABIName = "lp64d"' roadrunner/source/llvm/LLJit.cpp
+          # libsbml's exported config calls find_dependency(BZ2), served by libsbml's FindBZ2, which
+          # only searches /usr/lib; the image has no bzip2-devel, so point it at the deps' own libbz2.
+          test -f /work/_build/install-deps/lib64/libbz2.a
+          test -f /work/_build/install-deps/include/bzlib.h
+          cmake -S roadrunner -B _build/build-rr -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/work/_build/install-rr \
+            -DRR_DEPENDENCIES_INSTALL_PREFIX=/work/_build/install-deps \
+            -DLLVM_INSTALL_PREFIX=/work/_build/install-llvm \
+            -DBUILD_TESTS=ON \
+            -DBUILD_RR_PLUGINS=ON \
+            -DBUILD_PYTHON=ON \
+            -DBUILD_EXAMPLES=OFF \
+            -DBUILD_JULIA=OFF \
+            -DLIBBZ_LIBRARY=/work/_build/install-deps/lib64/libbz2.a \
+            -DLIBBZ_INCLUDE_DIR=/work/_build/install-deps/include \
+            -DPython_ROOT_DIR="${PYBIN%/bin}" \
+            -DSWIG_EXECUTABLE="${PYBIN}/swig"
+          cmake --build _build/build-rr --target install --parallel "${JOBS}"
+
+          # 4. wheel, assembled from the install tree exactly as upstream does
+          cd /work/_build/install-rr
+          test "$(cat VERSION.txt)" = "${LIBROADRUNNER_VERSION}"
+          "${PY}" -m build --wheel --no-isolation
+          mkdir -p /work/_build/repaired /work/dist
+          auditwheel show dist/libroadrunner-*.whl
+          auditwheel repair --plat manylinux_2_39_riscv64 -w /work/_build/repaired dist/libroadrunner-*.whl
+          cp /work/_build/repaired/libroadrunner-*.whl /work/dist/
+          cd /work
+          ls -l dist
+          wheels=(dist/libroadrunner-"${LIBROADRUNNER_VERSION}"-"${WHEEL_TAG}"-manylinux*_riscv64*.whl)
+          test "${#wheels[@]}" -eq 1
+          test -f "${wheels[0]}"
+          unzip -l "${wheels[0]}" | grep -E 'dist-info/licenses/(LICENSE|NOTICE)\.txt'
+
+          # 5. Upstream's wheel tests (main.yml): the unittest runner and pytest, from the
+          # wheel's own tests directory, in a clean environment.
+          "${PYBIN}/pip" install -q --only-binary=:all: pytest pandas py-cpuinfo
+          "${PYBIN}/pip" install -q --force-reinstall --no-deps "${wheels[0]}"
+          cd "$(mktemp -d)"
+          "${PY}" -c "import sys, roadrunner; print(sys.version); print(roadrunner.__file__)"
+          tests_dir="$("${PY}" -c "import os, roadrunner.tests as t; print(os.path.dirname(t.__file__))")"
+          cd "${tests_dir}"
+          "${PY}" "${tests_dir}"
+          status=0
+          for test_file in test_namedArray.py test_python_api.py; do
+            "${PY}" -X faulthandler -m pytest -rPs --capture=tee-sys "${test_file}" || status=1
+          done
+          exit "${status}"
+          SCRIPT
+
+      - name: Build LLVM, the dependencies, and the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd):/work" -w /work \
+            -e PYTHON_TAG -e ABI3_FLOOR -e WHEEL_TAG -e LIBROADRUNNER_VERSION \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/build.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: libroadrunner-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish libroadrunner ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: libroadrunner-${{ matrix.version }}-*riscv64
