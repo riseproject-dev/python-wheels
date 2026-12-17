@@ -12,17 +12,23 @@ off for the JIT target machine and rewrite "+relax" to "-relax" in the
 built by clang and otherwise overrides the target machine features. Nothing
 relaxes JIT output anyway.
 
+LLVM host detection also reports no extensions on riscv64, so JIT-compiled
+kernels were built for bare rv64i with the soft-float ABI: they referenced
+__muldi3, __divdi3, __addsf3 and similar helpers that the JIT cannot resolve,
+and calls into the lp64d runtime bitcode crashed. Pin the JIT target machine
+to the riscv64 Linux baseline, RV64GC with the lp64d ABI.
+
 Upstream-Status: To upstream [blocked on no upstream riscv64 CI to test against]
 Signed-off-by: RISE Project CI <ci@riseproject.dev>
 ---
- quadrants/runtime/cpu/jit_cpu.cpp | 23 +++++++++++++++++++++++
- 1 file changed, 23 insertions(+)
+ quadrants/runtime/cpu/jit_cpu.cpp | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
 
 diff --git a/quadrants/runtime/cpu/jit_cpu.cpp b/quadrants/runtime/cpu/jit_cpu.cpp
 index 4531f50..ae74411 100644
 --- a/quadrants/runtime/cpu/jit_cpu.cpp
 +++ b/quadrants/runtime/cpu/jit_cpu.cpp
-@@ -73,6 +73,11 @@ std::pair<JITTargetMachineBuilder, llvm::DataLayout> get_host_target_info() {
+@@ -73,6 +73,17 @@ std::pair<JITTargetMachineBuilder, llvm::DataLayout> get_host_target_info() {
    if (!expected_jtmb)
      QD_ERROR("LLVM TargetMachineBuilder has failed.");
    auto jtmb = *expected_jtmb;
@@ -30,11 +36,17 @@ index 4531f50..ae74411 100644
 +  // RuntimeDyld has no handler for R_RISCV_RELAX (reloc type 51), which the backend attaches to every
 +  // call and PC-relative pair when linker relaxation is on. The JIT links in memory and never relaxes.
 +  jtmb.getFeatures().AddFeature("-relax");
++  // Host feature detection reports no extensions on riscv64, so kernels would be compiled for bare rv64i
++  // and call libgcc helpers (__muldi3, __divdi3, __addsf3) the JIT cannot resolve, with the soft-float ABI
++  // the clang-built runtime bitcode does not use. Target the riscv64 Linux baseline (RV64GC, lp64d) instead.
++  for (const char *ext : {"+m", "+a", "+f", "+d", "+c"})
++    jtmb.getFeatures().AddFeature(ext);
++  jtmb.getOptions().MCOptions.ABIName = "lp64d";
 +#endif
    auto expected_data_layout = jtmb.getDefaultDataLayoutForTarget();
    if (!expected_data_layout) {
      QD_ERROR("LLVM TargetMachineBuilder has failed when getting data layout.");
-@@ -223,6 +228,24 @@ class JITSessionCPU : public JITSession {
+@@ -223,6 +234,24 @@ class JITSessionCPU : public JITSession {
    JITModule *add_module(std::unique_ptr<llvm::Module> M, int max_reg, bool /*cache*/ = false) override {
      QD_ASSERT(max_reg == 0);  // No need to specify max_reg on CPUs
      QD_ASSERT(M);
