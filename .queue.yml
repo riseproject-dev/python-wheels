@@ -1254,7 +1254,7 @@ packages:
   repo: https://github.com/zecolabs/wallet
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~96,412 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-17, triage complete. Live PyPI: latest 0.1.0 (only release): cp38-abi3 wheels for macOS arm64, manylinux2014 and musllinux_1_2 x86_64/aarch64, win_amd64, plus sdist; no riscv64, so the gap is real. Rust cdylib (pyo3 0.22, abi3-py38) built with maturin from upstream tag 0.1.0 (zecolabs/wallet, subdir python3_cli; identical to sdist). Runtime deps requests and mnemonic are pure Python. MIT OR Apache-2.0. No PR, branch or registry entry exists. Stage: implementing workflow; abi3 floor must be raised to cp311-abi3 (pyo3 abi3-py311). Next: open draft PR build-zecowallet.yml.'
 - pkg: cuda-quantum-cu13
   version: 0.17.0
   home: https://nvidia.github.io/cuda-quantum
