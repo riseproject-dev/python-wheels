@@ -1310,7 +1310,7 @@ packages:
   repo: https://github.com/ikegami-yukino/neologdn.git
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~92,520 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-17 against live PyPI 0.5.6 (Apache-2.0, no runtime deps, Requires-Python unset, C++ extension neologdn.cpp checked in at tag v0.5.6, setuptools build). Genuine gap: upstream ships manylinux and musllinux wheels for x86_64, aarch64, ppc64le and s390x (cp38-cp314, cp314t) but none for riscv64; pypi.riseproject.dev /simple/neologdn/ returns 404; no PR, branch or workflow existed on origin/main. Stage: implemented and validated locally. Branch package/neologdn adds build-neologdn.yml (cibuildwheel via _build-cibuildwheel.yml, matrix from pending_versions.py: cp311-cp314 and cp314t on manylinux and musllinux, 10 jobs) and docs/packages/neologdn.yaml, mirroring upstream release.yml (CIBW_TEST_REQUIRES pytest, pytest test_neologdn.py). Local validation in the pinned riscv64 porting image under QEMU (digest sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702): extension compiled to neologdn.cpython-312-riscv64-linux-gnu.so and the 5 upstream tests passed. Next: push package/neologdn, open draft PR, watch CI.'
 - pkg: numeric-al
   version: 2026.12.6
   home: https://reche23.github.io/NumericAL/
