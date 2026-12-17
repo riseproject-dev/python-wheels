@@ -1193,12 +1193,12 @@ packages:
   pr: null
   notes: '2026-12-16 port-20261211T104252Z iteration 1. Live PyPI 0.9.0 (no riscv64 wheel; RISE registry 404; no PR/branch/workflow on origin). Triage passed (maturin + pyo3 0.30.1 cdylib, MIT, tag python-v0.9.0, upstream python.yml builds linux+musllinux via maturin-action and runs unittest in python/tests). Implemented locally on local-only branch package/pymbusparser (one commit ''pymbusparser: add riscv64 build workflow'': build-pymbusparser.yml mirroring build-ry.yml with maturin-action v1.51.0 in the manylinux_2_39 and musllinux_1_2 riscv64 containers, 14 rows from the setup matrix cp311-cp315 plus cp314t/cp315t, docs/packages/pymbusparser.yaml); scope and attribution checks pass. Local QEMU validation in the porting-agent riscv64 image (digest sha256:b33f2c5ff1ab...): cargo build --release --locked of python/ succeeded (all deps compile on riscv64, ~70 min emulated); upstream unittest suite 7 of 8 pass, the 8th only needs installed dist metadata (importlib.metadata.version) which a wheel install provides. NOT pushed: scheduler usage.json check timed out and running+pending was 51-54 (limit 50), so no PR was opened. Next: re-run runner-load gate, recreate worktree from local branch package/pymbusparser (rebase on origin/main; the branch lives in the main repo .git), push, open draft PR titled ''pymbusparser: add riscv64 build workflow'' with the template body, set ci-running.'
 - pkg: django-rusty-templates-agentic
-  version: 2026.12.1
-  home: https://pypi.org/project/django-rusty-templates-agentic/
+  version: 2026.12.2
+  home: https://github.com/jefftriplett/django-rusty-templates-agentic
   repo: https://github.com/jefftriplett/django-rusty-templates-agentic
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~99,884 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage 2026-12-17 (stage: triage passed, implementing; no PR yet). Live PyPI latest 2026.12.2 (requires-python >=3.11, BSD-3-Clause, Requires-Dist django>=5.2,<7). Release files are maturin pyo3 per-interpreter wheels (cp311-cp315, cp314t, cp315t, pp311/pp312) for x86_64/i686/aarch64/armv7l/ppc64le/s390x on manylinux and musllinux plus macOS and Windows; sdist present; no riscv64 wheel on PyPI, pypi.riseproject.dev /simple/ returns 404; no PR or branch in this repo. Genuine compiled Rust gap. Upstream CI .github/workflows/build.yml uses PyO3/maturin-action; rust-toolchain.toml pins 1.99.0, rust-version 1.98; runtime deps only Django (pure). Plan: build-django-rusty-templates-agentic.yml modelled on build-ry.yml, tests mirror upstream python.yml (pytest). Next: implement and validate locally, then open draft PR.'
 - pkg: skylos
   version: 5.12.0
   home: https://docs.skylos.dev
