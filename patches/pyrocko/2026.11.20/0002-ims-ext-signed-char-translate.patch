@@ -1,0 +1,32 @@
+Upstream-Status: To upstream [reported nowhere yet, upstream issues are filed on the project's Gitea instance which is not reachable from the build environment]
+
+ims_ext: use signed char for the CM6 translate table.
+
+The table stores -1 for invalid characters and the code compares entries with
+-1. On targets where plain char is unsigned (riscv64, aarch64, ppc64le) -1 reads
+as 255, so every entry looks valid. encode_cm6 then writes rtranslate[255] into
+a 64 byte stack array, corrupting the stack, which hangs test_ims.py::test_cm6
+on CPython 3.14. Declaring the table and the lookup result as signed char
+restores the x86_64 behaviour.
+
+diff --git a/src/io/ext/ims_ext.c b/src/io/ext/ims_ext.c
+--- a/src/io/ext/ims_ext.c
++++ b/src/io/ext/ims_ext.c
+@@ -9,7 +9,7 @@
+ 
+ #define GETSTATE(m) ((struct module_state*)PyModule_GetState(m))
+ 
+-static char translate[128] = {
++static signed char translate[128] = {
+     -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+     -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
+     -1,-1,-1,-1,-1,-1,-1,-1,-1,-1, 0,-1, 1,-1,-1, 2,
+@@ -114,7 +114,7 @@
+     int *out_data = NULL;
+     int *out_data_new = NULL;
+     char *pos;
+-    char v;
++    signed char v;
+     int sample, ibyte, sign;
+     int previous1, previous2;
+     Py_ssize_t sbufsize;

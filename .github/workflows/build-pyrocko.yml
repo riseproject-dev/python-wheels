@@ -86,7 +86,7 @@ jobs:
         set -e
         python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace"
         cd pyrocko
-        timeout -s ABRT 2400 python -X faulthandler -m pytest -v -o log_cli=true -o log_cli_level=WARNING --timeout=240 --timeout-method=signal test/base
+        timeout -s ABRT 2400 python -X faulthandler -m pytest -v -o log_cli=true -o log_cli_level=WARNING --timeout=240 --timeout-method=thread test/base
 
   publish:
     name: Publish pyrocko ${{ matrix.version }}
