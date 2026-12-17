@@ -1264,11 +1264,11 @@ packages:
   notes: 'Triaged 2026-12-17 against live PyPI 0.17.0 (only wheels: cp311-cp314 manylinux_2_28 x86_64/aarch64 and macOS arm64; no riscv64 on PyPI or pypi.riseproject.dev, which returns 404), so the gap is genuine. Apache-2.0 facade requiring cudaq-core==0.17.0 (compiled LLVM-based wheel, same platforms, no riscv64) plus mandatory non-darwin proprietary NVIDIA runtime dependencies: custatevec-cu13, custabilizer-cu13, cutensornet-cu13, cudensitymat-cu13 (py3-none manylinux_2_28 x86_64/aarch64 only), nvidia-cublas, nvidia-curand, nvidia-cusparse, nvidia-cusolver, nvidia-cuda-runtime, nvidia-cuda-nvrtc (x86_64/aarch64/Windows only) and cupy-cuda13x (x86_64/aarch64/Windows only). None has a riscv64 wheel on PyPI or the RISE registry and none can be built from source (closed NVIDIA binaries). No PR, branch or workflow exists. Unblock when NVIDIA publishes linux riscv64 builds of the cuQuantum and CUDA 13 runtime wheels (or the CUDA dependencies become optional) and cudaq-core has a riscv64 port. No worktree opened for the port.'
 - pkg: xhd-wallet-api
   version: 1.0.0
-  home: https://pypi.org/project/xhd-wallet-api/
-  repo: null
-  status: queued
+  home: https://github.com/algorandfoundation/xHD-Wallet-API-py
+  repo: https://github.com/algorandfoundation/xHD-Wallet-API-py
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~95,719 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-17 against live PyPI 1.0.0 (only release; 7 py3-none wheels for macOS x86_64/arm64, manylinux2014 and musllinux_1_2 x86_64/aarch64, win_amd64; no sdist, no riscv64), so the Linux riscv64 gap is genuine. Each wheel bundles a Rust cdylib (xhd_wallet_api_py/libed25519_bip32.so) loaded through cffi; Requires-Python >=3.10, deps cffi and types-cffi. Source is available and matches the release: algorandfoundation/xHD-Wallet-API-py tag v1.0.0 (hatchling build hook runs cargo build --release --features external-api in the rust-ed25519-bip32 submodule, algorandfoundation/xHD-Wallet-API-rs, Cargo license MIT OR Apache-2.0 with LICENSE-MIT and LICENSE-APACHE). Blocker is licensing (gotcha 646): the Python repo has no LICENSE file, pyproject.toml and PyPI metadata carry no license field or classifier, the README names no license, and the published wheel ships no license file, so the Python wrapper code (src/xhd_wallet_api_py, 320 lines) has no redistribution grant even though the Rust core is permissive. RISE registry /simple/xhd-wallet-api/ returns 404. No PR, branch or worktree exists on origin/main. Reconsider if upstream adds a license (LICENSE file or license metadata) to the Python package, at which point the port is a straightforward hatchling build with cargo (Rust available for riscv64) plus the tests/test_ed25519_bip32.py suite on the cp-independent py3-none manylinux row.'
 - pkg: diffsol-jax
   version: 0.1.0
   home: https://github.com/jackbmontgomery/diffsol-jax
