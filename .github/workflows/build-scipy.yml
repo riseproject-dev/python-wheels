@@ -86,10 +86,12 @@ jobs:
       # scipy's pyproject.toml hooks use `{project}`, which cibuildwheel resolves to the
       # workspace root here (scipy sits in a subdirectory), so restate them; the reusable
       # workflow rewrites `{project}` to `{project}/scipy`. 1.18 renamed the before-build
-      # script from cibw_before_build_linux.sh to cibw_before_build.sh.
+      # script from cibw_before_build_linux.sh to cibw_before_build.sh. It installs
+      # requirements/openblas.txt relative to the working directory, which is not the
+      # scipy checkout here, hence the cd.
       cibw-before-build-linux: >-
-        bash -c 'f={project}/tools/wheels/cibw_before_build.sh;
-        [ -e "$f" ] || f={project}/tools/wheels/cibw_before_build_linux.sh;
+        bash -c 'cd {project}; f=tools/wheels/cibw_before_build.sh;
+        [ -e "$f" ] || f=tools/wheels/cibw_before_build_linux.sh;
         bash "$f" {project}'
       cibw-test-command: "bash {project}/tools/wheels/cibw_test_command.sh {project}"
       cibw-build-frontend: "build"
