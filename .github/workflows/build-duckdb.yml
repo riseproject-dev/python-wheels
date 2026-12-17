@@ -70,7 +70,8 @@ jobs:
       cibw-environment-linux: "CC=clang CXX=clang++ OVERRIDE_GIT_DESCRIBE=v${{ matrix.version }}"
       # Upstream's [tool.cibuildwheel.linux] repair-wheel-command, passed as an input because the shared workflow only
       # rewrites {project} to the checkout subdirectory (/project/duckdb) in CIBW_* values, not in pyproject.toml ones.
-      cibw-repair-wheel-command-linux: "python {project}/scripts/check_compile_commands.py {project}/build/shared/compile_commands.json --lto thin --compiler clang && auditwheel repair -w {dest_dir} {wheel}"
+      # scripts/check_compile_commands.py only exists since 2.0.0; 1.x uses cibuildwheel's default auditwheel repair.
+      cibw-repair-wheel-command-linux: ${{ startsWith(matrix.version, '1.') && 'auditwheel repair -w {dest_dir} {wheel}' || 'python {project}/scripts/check_compile_commands.py {project}/build/shared/compile_commands.json --lto thin --compiler clang && auditwheel repair -w {dest_dir} {wheel}' }}
       # Test phase only, so it can't starve the build backend (gotcha 12).
       # The test requirements (psutil, numpy, pandas) have no riscv64 wheels on PyPI; resolve them from the RISE index.
       cibw-test-environment: "PIP_ONLY_BINARY=:all: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple"
