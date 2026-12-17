@@ -1,0 +1,152 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel build at this tag (the build-wheels job of
+# .github/workflows/build-wheels.yml, which runs cibuildwheel on python/metatensor_core in a
+# manylinux image with Rust added) and the core-tests environment of tox.ini:
+#   https://github.com/metatensor/metatensor/blob/metatensor-core-v0.2.7/.github/workflows/build-wheels.yml
+# This narrows that to Linux riscv64: the manylinux_2_39_riscv64 image gets Rust from rustup
+# instead of upstream's prebuilt rustc image, and since the wheel is py3-none (a Rust cdylib
+# loaded through ctypes) the image is driven directly instead of through cibuildwheel.
+name: Build metatensor-core wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/metatensor-core.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-metatensor-core.yml'
+      - 'docs/packages/metatensor-core.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-metatensor-core.yml'
+      - 'docs/packages/metatensor-core.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: metatensor-core
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build metatensor-core ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+
+    env:
+      METATENSOR_CORE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout metatensor/metatensor metatensor-core-v${{ env.METATENSOR_CORE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: metatensor/metatensor
+          ref: metatensor-core-v${{ env.METATENSOR_CORE_VERSION }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euo pipefail
+
+          git config --global --add safe.directory /workspace
+
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          export PATH="$HOME/.cargo/bin:$PATH"
+
+          PY=/opt/python/cp312-cp312/bin
+          "$PY"/pip install -q --upgrade pip auditwheel "setuptools>=77" "packaging>=23" cmake wheel
+
+          METATENSOR_NO_LOCAL_DEPS=1 METATENSOR_BUILD_TYPE=release \
+            "$PY"/pip wheel python/metatensor_core --no-deps --no-build-isolation -w dist
+          "$PY"/python -m auditwheel repair dist/*.whl -w /workspace/wheelhouse --plat manylinux_2_39_riscv64
+          BUILD_SCRIPT
+
+      - name: Build the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - name: Verify the wheel tag and payload
+        run: |
+          set -euo pipefail
+          ls wheelhouse
+          python3 - <<'PY'
+          import glob, zipfile
+          (wheel,) = glob.glob("wheelhouse/*.whl")
+          assert "-py3-none-manylinux_" in wheel and wheel.endswith("riscv64.whl"), wheel
+          names = zipfile.ZipFile(wheel).namelist()
+          assert any(n.startswith("metatensor/lib/libmetatensor") and ".so" in n for n in names), names
+          PY
+
+      - name: Install the wheel and run the test suite
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -q --upgrade pip
+          # torch (imported by upstream's tests) and vesin only have riscv64 wheels on our registry
+          PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true pip install -q \
+            wheelhouse/*.whl numpy pytest pytest-custom_exit_code toml vesin torch
+
+          python -c "import metatensor; print(metatensor.__version__)"
+          # Mirrors upstream's core-tests tox environment: --import-mode=append keeps the
+          # installed wheel authoritative over the checkout.
+          cd python/metatensor_core
+          pytest --import-mode=append
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: metatensor-core-${{ env.METATENSOR_CORE_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish metatensor-core ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: metatensor-core-${{ matrix.version }}-*-manylinux_riscv64
