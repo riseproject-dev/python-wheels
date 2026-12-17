@@ -61,7 +61,8 @@ jobs:
       repository: "cython/cython"
       ref: "${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 600
+      # runtests.py (c and cpp backends) takes ~9h on manylinux and over 10h on musllinux.
+      timeout-minutes: 1440
 
       # Without a riscv64 override the build inherits upstream's x86 `-march=core2` CFLAGS.
       patches: true
