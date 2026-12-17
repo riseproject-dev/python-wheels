@@ -4,32 +4,32 @@ source-code: https://github.com/mrabarnett/mrab-regex/tree/hg
 license: Apache 2.0
 versions:
 - version: 2024.11.6
-  tag: regex-v2024.11.6-20260902125649
+  tag: regex-v2024.11.6-20261217034134
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: regex-2024.11.6-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 3fadc15a623f168fb049e2afa69cfedafe04220a5e20ac4b19ac5204246326e2
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: regex-2024.11.6-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 0788725a180840d373cf80beca6533f1e99fdec9a57c8cb6606694246023d311
+    filename: regex-2024.11.6-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a5e0b5e1c9c55ceb38ea7e3fa58316583ef0be7972d7c394245dfb339f9dc056
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: regex-2024.11.6-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 9f769e2bba011692a59100d548dd4881997e5a1830205571b89109a24cf1c71f
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: regex-2024.11.6-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 016f09722db8e1ac09a5108b6e5b3944951845e8b62f828906f731c167b0be32
+    filename: regex-2024.11.6-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 74e9ea603ed4048f17481e23216c8d477f152d8fc1082186b544dc76bcea9ed8
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: regex-2024.11.6-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: de5833ef301c7492a7240d15ba579c6236ed35e34cd3816150bf9b2f59010bb8
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
-    filename: regex-2024.11.6-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: fc24dceef759e7978373bfd277d42c1b00c704259cba60f923d704ab54a26145
+    filename: regex-2024.11.6-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9eac1d47bc70a34dfca995fca18d3f2b17193a7ab91cc1afec48671639d9c8a8
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: regex-2024.11.6-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: bf902d520592c0dbd1f2c72d7d60eb1b6e697498541a0d19f585da68c974bedf
+    requires-python: '>=3.8'
 - version: 2025.7.29
   tag: regex-v2025.7.29-20260902125649
   files:
