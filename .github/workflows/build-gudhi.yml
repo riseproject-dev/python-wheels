@@ -87,7 +87,7 @@ jobs:
       cibw-test-requires: pytest scipy matplotlib scikit-learn POT
       cibw-test-sources: src/python/test data/points/human.off
       cibw-test-command: >-
-        cp data/points/human.off . &&
+        cd gudhi && cp data/points/human.off . &&
         python -m pytest src/python/test/test_alpha_complex.py src/python/test/test_betti_curve_representations.py src/python/test/test_bottleneck_distance.py src/python/test/test_collapse_edges.py src/python/test/test_cover_complex.py src/python/test/test_cubical_complex.py src/python/test/test_cubical_persistence_low_dim.py src/python/test/test_datasets_generators.py src/python/test/test_delaunay_complex.py src/python/test/test_dtm_rips_complex.py src/python/test/test_euclidean_witness_complex.py src/python/test/test_off.py src/python/test/test_persistence_graphical_tools.py src/python/test/test_reader_utils.py src/python/test/test_remote_datasets.py src/python/test/test_representations_interface.py src/python/test/test_representations_preprocessing.py src/python/test/test_representations.py src/python/test/test_rips_complex.py src/python/test/test_simplex_generators.py src/python/test/test_simplex_tree.py src/python/test/test_simplex_tree_serialization.py src/python/test/test_sklearn_cubical_persistence.py src/python/test/test_sklearn_rips_persistence.py src/python/test/test_subsampling.py src/python/test/test_tangential_complex.py src/python/test/test_time_delay.py src/python/test/test_tomato.py src/python/test/test_wasserstein_barycenter.py src/python/test/test_weighted_rips_complex.py src/python/test/test_witness_complex.py
 
   gpl_sources:
