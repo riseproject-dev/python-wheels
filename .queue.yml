@@ -1177,7 +1177,8 @@ packages:
   repo: https://github.com/metatensor/metatensor
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5294
-  notes: '2026-12-17 port-20261211T104252Z iteration 3. Live PyPI 0.2.7 unchanged, no riscv64 wheel, RISE registry 404. Pushed package/metatensor-core (rebased on origin/main, one signed-off commit; scope check passes) and opened draft PR 5294 titled ''metatensor-core: add riscv64 build workflow'' with the template body. First PR runs: build 50074575584 (1 py3-none riscv64 job plus publish dry run) and PR verification checks 50074575441, queued. Local QEMU validation from iteration 1: wheel built, tag py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64, 223 tests passed on cp312. Next: watch the runs; on green mark ready_for_review (pr-ready); on failure repair in one iteration; after merge verify publish on pypi.riseproject.dev.'
+  notes: '2026-12-17 port-20261211T104252Z iteration 4. Live PyPI 0.2.7 (py3-none manylinux_2_28 x86_64/aarch64, macOS, Windows; no riscv64); RISE registry 404 before publish. Draft PR 5294 (metatensor-core: add riscv64 build workflow) head a6f6b7e3 opened by an earlier iteration: PR verification checks run 50074575441 and Build metatensor-core wheels run 50074575584 (setup, py3-none build and test, publish dry run) all green; check_commit_messages green; no review comments or maintainer requests. PR body matches the template and was marked ready for review this iteration. Local QEMU validation earlier: 223 tests passed on cp312. Next: maintainer merges PR 5294; then verify the main publish run and that metatensor_core 0.2.7 py3-none manylinux_riscv64 is on pypi.riseproject.dev, set publishing then published.'
+
 - pkg: libroadrunner
   version: 2.12.0
   home: http://libroadrunner.org
