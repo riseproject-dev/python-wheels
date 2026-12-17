@@ -1301,9 +1301,9 @@ packages:
   version: 3.6.7
   home: https://rpy2.github.io/doc.html
   repo: https://github.com/rpy2/rpy2
-  status: queued
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~92,622 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap (gotcha 50 shape, feasibility-and-triage.md; same disposition as tree-sitter-cmake), triaged 2026-12-17. Live PyPI JSON: latest 3.6.7 (GPL-2.0-or-later, Requires-Python >=3.9, dependency cffi>=1.15.1); the release publishes only macOS universal2 and win_amd64 wheels (cp39-cp314) plus the sdist, and no Linux wheel on any architecture, so Linux users on x86_64 and aarch64 already install by compiling the sdist (setuptools + cffi in rpy2-rinterface/setup.py, ABI or API mode chosen by situation.get_cffi_mode()) against a system R installation (needs R on PATH or R_HOME, libR.so and headers from the host distro). It is a system-library wrapper whose wheel could not bundle R, so riscv64 users are in the same position as every other Linux architecture and a RISE wheel would close no gap upstream chooses not to close; no precedent for publishing a wheel upstream ships on no Linux architecture. No PR, branch or workflow for rpy2-rinterface exists on origin/main or in GitHub PR search; pypi.riseproject.dev /simple/rpy2-rinterface/ returns 404. Reconsider if upstream starts publishing manylinux wheels (bundling or locating R) for other Linux architectures.'
 - pkg: neologdn
   version: 0.5.6
   home: https://github.com/ikegami-yukino/neologdn
