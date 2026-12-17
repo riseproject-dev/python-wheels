@@ -1294,9 +1294,9 @@ packages:
   version: 0.1.8
   home: https://pypi.org/project/google-tunix/
   repo: https://github.com/google/tunix
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~93,395 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-17 (live PyPI JSON: latest 0.1.8, Requires-Python >=3.12, Apache-2.0). Genuine gap: the only wheel is cp312-abi3-manylinux_2_27/2_28_x86_64 and bundles compiled C++ abi3 extensions (tunix/rl/_packing_ext, tunix/utils/_trajectory_logger_ext, tunix/dist_rl/worker/_compression_ext) from sdist google_tunix-0.1.8.tar.gz; no riscv64 wheel on PyPI and /simple/google-tunix/ on pypi.riseproject.dev is 404. No PR, branch or worktree exists. Blocked on mandatory runtime dependencies with no riscv64 wheel: jax requires jaxlib (jaxlib 0.12.1 ships only x86_64/aarch64/macOS/Windows wheels; queue entry jaxlib is parked, PR 526, XLA embed_bitcode lacks RISC-V arm) and numba requires llvmlite (parked: needs conda-distributed LLVM builds). RISE registry also returns 404 for jax, jaxlib, flax, orbax-checkpoint, numba, llvmlite, google-metrax, qwix, tensorflow-datasets, perfetto, transformers and datasets (pure-Python ones can come from PyPI, but jaxlib and llvmlite cannot). Unblock condition: a riscv64 jaxlib wheel and a riscv64 llvmlite/numba wheel are published to pypi.riseproject.dev (or upstream), then re-triage and port with a cp312-abi3 matrix row from ci_scripts/pending_versions.py.'
 - pkg: rpy2-rinterface
   version: 3.6.7
   home: https://rpy2.github.io/doc.html
