@@ -1287,9 +1287,9 @@ packages:
   version: 2025.12.13
   home: https://www.snowflake.com/
   repo: https://github.com/keller00/snowflake-connector-python-nightlies/
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~94,267 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked, triaged 2026-12-17 against live PyPI JSON. Latest release 2025.12.13 (version unchanged); it is the last upload of this snowflake-connector-python-nightly repackage (first 2024.5.10, 190 releases), so nightlies stopped 2025-12-13 while the real project kept releasing (snowflake-connector-python 5.4.0 on PyPI). Upstream wheels cover only cp39-cp313 on manylinux_2_17 x86_64/aarch64, macOS and win_amd64 (no cp314, no riscv64, no musllinux), plus sdist; home/repo is keller00/snowflake-connector-python-nightlies, a nightly mirror of snowflakedb/snowflake-connector-python. Superseded: snowflake-connector-python is already ported (build-snowflake-connector-python.yml on origin/main, riscv64 wheels cp312-cp314 on pypi.riseproject.dev), which covers the same code for riscv64 users. RISE registry /simple/snowflake-connector-python-nightly/ returns 404; no PR, branch, workflow, docs or patches exist for this package. Building a frozen year-old nightly would add a stale duplicate. Reconsider if the nightly feed resumes publishing (a release newer than 2025.12.13) with real download demand.'
 - pkg: google-tunix
   version: 0.1.8
   home: https://pypi.org/project/google-tunix/
