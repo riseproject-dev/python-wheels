@@ -1,0 +1,25 @@
+From f6aed89b9c358afb3b4b8e71e0d8683364dc2aaf Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 17 Dec 2026 09:13:49 +0000
+Subject: [PATCH] use an OpenBLAS wheel that exists for every riscv64 target
+
+requirements/openblas.txt pins scipy-openblas32 0.3.27.63.1, which has
+no musllinux riscv64 wheel. 0.3.27.44.6 is the same OpenBLAS 0.3.27
+series and is published for both manylinux and musllinux riscv64.
+
+Upstream-Status: Inappropriate [riscv64 specific build configuration]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ requirements/openblas.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/requirements/openblas.txt b/requirements/openblas.txt
+index db99a76..e8a99c1 100644
+--- a/requirements/openblas.txt
++++ b/requirements/openblas.txt
+@@ -1 +1 @@
+-scipy-openblas32==0.3.27.63.1
++scipy-openblas32==0.3.27.44.6
+-- 
+2.43.0
+
