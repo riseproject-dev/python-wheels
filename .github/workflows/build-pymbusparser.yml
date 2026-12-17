@@ -77,6 +77,12 @@ jobs:
           echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
           echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
 
+      # The project metadata is `license = { text = "MIT" }` and python/ holds no
+      # license file, so maturin would ship none. Place the repository's MIT
+      # LICENSE next to pyproject.toml so it lands in dist-info/licenses/.
+      - name: Stage license file
+        run: cp LICENSE python/LICENSE
+
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
