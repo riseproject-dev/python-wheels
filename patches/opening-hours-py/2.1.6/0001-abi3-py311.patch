@@ -1,0 +1,18 @@
+Upstream-Status: Inappropriate [RISE distributes no CPython below 3.11, so the ABI3 floor is raised to the 3.11 limited API]
+
+Build the extension against the CPython 3.11 limited API instead of 3.10 so the wheel is a genuine
+cp311-abi3 build.
+---
+diff --git a/opening-hours-py/Cargo.toml b/opening-hours-py/Cargo.toml
+index 52955da..83eb168 100644
+--- a/opening-hours-py/Cargo.toml
++++ b/opening-hours-py/Cargo.toml
+@@ -38,7 +38,7 @@ features = [
+     # This ensures that the package is only built with Python >=3.10, which is
+     # the first version supported by pyo3-stub-gen:
+     # https://github.com/Jij-Inc/pyo3-stub-gen/pull/297
+-    "abi3", "abi3-py310",
++    "abi3", "abi3-py311",
+ ]
+ 
+ [lints.clippy]
