@@ -5118,7 +5118,7 @@
   },"731": {
     "doc": "tomli",
     "title": "tomli",
-    "content": "Source code: https://github.com/hukkin/tomli . Select version: 2.5.0 (latest) 2.4.1 2.3.2 pip install tomli --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tomli-v2.5.0-20261008145108 . pip install tomli==2.4.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tomli-v2.4.1-20260902125649 . pip install tomli==2.3.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tomli-v2.3.2-20261217235035 . ",
+    "content": "Source code: https://github.com/hukkin/tomli . Select version: 2.5.0 (latest) 2.4.1 2.3.2 pip install tomli --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tomli-v2.5.0-20261217235116 . pip install tomli==2.4.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tomli-v2.4.1-20261217235144 . pip install tomli==2.3.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: tomli-v2.3.2-20261217235035 . ",
     "url": "/project/tomli/#tomli",
     
     "relUrl": "/project/tomli/#tomli"
