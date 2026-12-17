@@ -80,13 +80,13 @@ jobs:
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
         MPLBACKEND=agg
-      cibw-test-requires: pytest jinja2
+      cibw-test-requires: pytest jinja2 pytest-timeout
       cibw-test-sources: test
       cibw-test-command: |
         set -e
         python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace"
         cd pyrocko
-        timeout -s ABRT 2400 python -X faulthandler -m pytest -v -o faulthandler_timeout=300 test/base
+        timeout -s ABRT 2400 python -X faulthandler -m pytest -v -o log_cli=true -o log_cli_level=WARNING --timeout=240 --timeout-method=signal test/base
 
   publish:
     name: Publish pyrocko ${{ matrix.version }}
