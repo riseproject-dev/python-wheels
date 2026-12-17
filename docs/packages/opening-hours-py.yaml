@@ -3,8 +3,21 @@ source-code: https://github.com/remi-dupre/opening-hours-rs
 license: MIT OR Apache-2.0
 versions:
 - version: 2.1.6
+  tag: opening-hours-py-v2.1.6-20261217062739
   files:
   - python: 3.11-abi3:manylinux
+    filename: opening_hours_py-2.1.6-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 689fca2158b5588b93d61052c836496522389a408533a2013410a26add0ea3bd
+    requires-python: '>=3.10.0, <4'
   - python: 3.11-abi3:musllinux
+    filename: opening_hours_py-2.1.6-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: bbac1707e79f62cdc3af47fdf96a55dc46f0ca5c7d74dfbecbcb3db23d4bbe8c
+    requires-python: '>=3.10.0, <4'
   - python: 3.14t:manylinux
+    filename: opening_hours_py-2.1.6-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: c3f6f3dffa554217a4bfd8f73d8955d369ba90277c9f96aaf67384ca8bedfc7d
+    requires-python: '>=3.10.0, <4'
   - python: 3.14t:musllinux
+    filename: opening_hours_py-2.1.6-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 0f797202bd248a23b7afe45bfc104463363b6419cc5f6bb338fcb2cd559a8c22
+    requires-python: '>=3.10.0, <4'
