@@ -1252,9 +1252,9 @@ packages:
   version: 0.1.0
   home: https://github.com/zecolabs/wallet
   repo: https://github.com/zecolabs/wallet
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-17, triage complete. Live PyPI: latest 0.1.0 (only release): cp38-abi3 wheels for macOS arm64, manylinux2014 and musllinux_1_2 x86_64/aarch64, win_amd64, plus sdist; no riscv64, so the gap is real. Rust cdylib (pyo3 0.22, abi3-py38) built with maturin from upstream tag 0.1.0 (zecolabs/wallet, subdir python3_cli; identical to sdist). Runtime deps requests and mnemonic are pure Python. MIT OR Apache-2.0. No PR, branch or registry entry exists. Stage: implementing workflow; abi3 floor must be raised to cp311-abi3 (pyo3 abi3-py311). Next: open draft PR build-zecowallet.yml.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5299
+  notes: 'Triaged 2026-12-17: real riscv64 gap (PyPI 0.1.0 has cp38-abi3 wheels for macOS arm64, manylinux2014/musllinux_1_2 x86_64+aarch64, win_amd64; no riscv64). Draft PR 5299 opened: build-zecowallet.yml (maturin from zecolabs/wallet tag 0.1.0, subdir python3_cli) plus docs/packages/zecowallet.yaml. Matrix: one cp311-abi3 manylinux row; pyo3 abi3-py38 rewritten to abi3-py311 in the build script so the tag is genuine (floor derived from matrix abi3-floor). musllinux dropped (rustup ships no riscv64 musl toolchain; reconsider if needed). Upstream has no tests; test job uses keccak/ed25519 vectors, keystore round trip and CLI check. Local QEMU build not run (host has ~20 GiB free, Rust LTO build under emulation impractical); validated YAML, matrix, scope and attribution checks only. Next: watch the PR run, confirm wheel tag cp311-abi3 and license files in wheel.'
 - pkg: cuda-quantum-cu13
   version: 0.17.0
   home: https://nvidia.github.io/cuda-quantum
