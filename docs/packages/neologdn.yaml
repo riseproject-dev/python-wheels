@@ -3,14 +3,35 @@ source-code: https://github.com/ikegami-yukino/neologdn
 license: Apache-2.0
 versions:
 - version: 0.5.6
+  tag: neologdn-v0.5.6-20261218090649
   files:
   - python: 3.11:manylinux
+    filename: neologdn-0.5.6-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bf815c119adae17212f47611ba17705f04bc1ddf624a2c3f9a35142326633928
   - python: 3.11:musllinux
+    filename: neologdn-0.5.6-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 2b36692dcd8316c940816234bc3f5a323e6722d02ac6ee14c0ae87507222d51a
   - python: 3.12:manylinux
+    filename: neologdn-0.5.6-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a9bdc6445e867833a882b49fb1e410013f434b3c25cab8e4303d857907978290
   - python: 3.12:musllinux
+    filename: neologdn-0.5.6-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 95b6958059e88fffefc6c82e11af7c5b22b12f519d0b75531770cba9e25a5337
   - python: 3.13:manylinux
+    filename: neologdn-0.5.6-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b53388d56f68ca8d4fc904fa790f4ce6c20d59d30911df64d4730eff23cd859
   - python: 3.13:musllinux
+    filename: neologdn-0.5.6-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 5d516623331c0d8d7f476d5ca57a71fad8d396fad2e0f70ce029ff1dd02268db
   - python: 3.14:manylinux
+    filename: neologdn-0.5.6-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e7d75984e1cf00df71bee8680ae4b9f5e6d1c605eada5b7c8c6085eb7437417f
   - python: 3.14:musllinux
+    filename: neologdn-0.5.6-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: b35b9f77f58c4880f58e34730e55b02243437773e2dc754b7e5c36fc93df53f6
   - python: 3.14t:manylinux
+    filename: neologdn-0.5.6-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d55a15d8b19c211a65eaefacd198d185354389fce4d193546c489716931dc799
   - python: 3.14t:musllinux
+    filename: neologdn-0.5.6-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 64d1abbcaa4127b56d2b03553521718f0ee76548aef8d3836873633db0e19019
