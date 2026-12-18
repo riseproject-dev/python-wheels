@@ -1525,9 +1525,9 @@ packages:
   version: 0.8.2
   home: https://github.com/funstory-ai/BabelDOC
   repo: https://github.com/funstory-ai/BabelDOC
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~83,907 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-18 against live PyPI 0.8.2 (Requires-Python >=3.11,<3.15; AGPL-3.0; maturin==1.15.0 build with a Rust py_bridge extension babeldoc._rust_il). Genuine gap: wheels upstream are cp311-abi3 for macOS x86_64/arm64, manylinux_2_28 x86_64/aarch64 and win_amd64 only; no riscv64 on PyPI or pypi.riseproject.dev (/simple/babeldoc/ 404); no PR, branch or workflow exists on origin/main. Blocker: hyperscan>=0.7.13 is an unconditional runtime dependency (imported at module level in babeldoc/glossary.py). hyperscan has no RISE wheel (/simple/hyperscan/ 404), no riscv64 wheel on PyPI, and is parked in this queue: python-hyperscan builds VectorCamp/vectorscan, which has no riscv64 arch branch or SIMD backend. Other runtime deps checked on pypi.riseproject.dev: onnx, onnxruntime, pymupdf, scipy, scikit-learn, scikit-image, tiktoken, cryptography, orjson, numpy, msgpack, pydantic-core, psutil, charset-normalizer, pillow, opencv-python-headless (5.0.0.93 cp37-abi3 manylinux_2_39) and freetype-py are present; xsdata, peewee, httpx are pure Python. Unblock when hyperscan (vectorscan riscv64 support) is published on pypi.riseproject.dev, or when a maintainer decides to ship babeldoc with a patch making the hyperscan glossary matcher optional. Not started: no worktree or branch opened for the port.'
 - pkg: djc-core
   version: 1.4.0
   home: https://github.com/django-components/djc-core/
