@@ -68,14 +68,20 @@ jobs:
       cibw-environment-linux: CXXFLAGS=-ffp-contract=off
       # pyaudio, a hard dependency, needs a system PortAudio to build and is only imported by Synth.start()
       cibw-test-environment: PIP_NO_DEPS=1
+      # scipy only supplies scipy.io.wavfile for test_wav; it has no musllinux riscv64 wheel (pip would fall back to the
+      # glibc numpy 1.26.4 / scipy 1.12.0 linux_riscv64 wheels, which cannot import on musl), so Alpine installs numpy only
       cibw-before-test-linux: >-
         PIP_NO_DEPS=0 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
-        pip install pytest numpy scipy
+        pip install pytest numpy $([ -e /etc/alpine-release ] || echo scipy)
       # the reusable workflow copies the sources to tinysoundfont/test below the test directory, and the tests load
       # their SoundFonts from test/ relative to the working directory, so they run from inside tinysoundfont
       cibw-test-sources: test
       # test_synth.py::test_0 and test_tinysoundfont.py::test_start play through PyAudio and need a sound device
-      cibw-test-command: cd tinysoundfont && pytest test --deselect test/test_synth.py::test_0 --deselect test/test_tinysoundfont.py::test_start
+      # test_tinysoundfont.py imports scipy at module level, so on musllinux only test_synth.py runs
+      cibw-test-command: >-
+        cd tinysoundfont && if [ -e /etc/alpine-release ]; then
+        pytest test/test_synth.py --deselect test/test_synth.py::test_0;
+        else pytest test --deselect test/test_synth.py::test_0 --deselect test/test_tinysoundfont.py::test_start; fi
 
   publish:
     name: Publish tinysoundfont ${{ matrix.version }}
