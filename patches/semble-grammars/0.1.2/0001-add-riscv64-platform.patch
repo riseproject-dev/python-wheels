@@ -1,0 +1,44 @@
+Upstream-Status: To upstream [not yet submitted]
+
+The bundled grammar libraries are selected by a linux-<arch> platform key that only knows x86_64 and arm64.
+Recognise riscv64 in the loader and in build_grammars.py, and map the linux-riscv64 bundle to the
+manylinux_2_39_riscv64 wheel tag in setup.py.
+
+diff --git a/scripts/build_grammars.py b/scripts/build_grammars.py
+index f8cc71d..8066adb 100644
+--- a/scripts/build_grammars.py
++++ b/scripts/build_grammars.py
+@@ -227,7 +227,7 @@ def build_native() -> None:
+     system = platform.system().lower()
+     machine = platform.machine().lower()
+     os_name = {"darwin": "macos", "linux": "linux", "windows": "windows"}[system]
+-    arch = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x86_64", "amd64": "x86_64"}[machine]
++    arch = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x86_64", "amd64": "x86_64", "riscv64": "riscv64"}[machine]
+     extension = {"darwin": ".dylib", "linux": ".so", "windows": ".dll"}[system]
+     build_bundle(f"{os_name}-{arch}", extension, _native_compiler(system, arch))
+ 
+diff --git a/setup.py b/setup.py
+index 604b099..2ba9bbf 100644
+--- a/setup.py
++++ b/setup.py
+@@ -9,6 +9,7 @@ PLATFORM_WHEEL_TAGS = {
+     "macos-x86_64": "macosx_10_13_x86_64",
+     "linux-x86_64": "manylinux2014_x86_64",
+     "linux-arm64": "manylinux2014_aarch64",
++    "linux-riscv64": "manylinux_2_39_riscv64",
+     "windows-x86_64": "win_amd64",
+     "windows-arm64": "win_arm64",
+ }
+diff --git a/src/semble_grammars/loader.py b/src/semble_grammars/loader.py
+index c3e6456..9233f7b 100644
+--- a/src/semble_grammars/loader.py
++++ b/src/semble_grammars/loader.py
+@@ -24,7 +24,7 @@ _ALIASES = {
+ }
+ 
+ _OS_NAMES = {"darwin": "macos", "linux": "linux", "windows": "windows"}
+-_ARCH_NAMES = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x86_64", "amd64": "x86_64"}
++_ARCH_NAMES = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "x86_64", "amd64": "x86_64", "riscv64": "riscv64"}
+ 
+ 
+ def _platform_tag() -> str:

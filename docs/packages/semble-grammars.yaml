@@ -1,0 +1,11 @@
+package-name: semble-grammars
+source-code: https://github.com/MinishLab/semble-grammars
+license: MIT
+versions:
+- version: 0.1.2
+  files:
+  # no 3.15 target: upstream stops at 3.14 and tree-sitter<0.27 has no cp315 riscv64 wheel
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
