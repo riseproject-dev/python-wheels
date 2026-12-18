@@ -1,0 +1,40 @@
+Upstream-Status: To upstream [upstream's sdist layout is untested by upstream wheels, which are built from the repository]
+
+crates/tensorfs-py/build.rs stages the `tfs` binary's libvarena.so and the C header
+below crates/tensorfs-py/wheel-data, but the PyPI sdist keeps pyproject.toml and
+`data = "wheel-data"` at the sdist root. A wheel built from the sdist therefore has no
+.data/data/lib/varena-v1/libvarena.so, so auditwheel cannot resolve the `tfs`
+binary's libvarena.so dependency and the repair fails. Stage into the wheel-data
+directory beside pyproject.toml when that file is two levels above the crate.
+
+--- a/crates/tensorfs-py/build.rs
++++ b/crates/tensorfs-py/build.rs
+@@ -30,8 +30,15 @@
+     let native = out.join(".native");
+     fs::create_dir_all(&native).unwrap();
+     let package = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
++    // maturin packages `data = "wheel-data"` relative to pyproject.toml. An sdist keeps pyproject.toml
++    // two levels above this crate, so stage the data files there; otherwise keep the crate-local directory.
++    let wheel_data = if package.join("../../pyproject.toml").is_file() {
++        package.join("../../wheel-data")
++    } else {
++        package.join("wheel-data")
++    };
+     println!("cargo:rerun-if-changed=../varena/include/varena.h");
+-    let include = package.join("wheel-data/data/include/varena/v1");
++    let include = wheel_data.join("data/include/varena/v1");
+     fs::create_dir_all(&include).unwrap();
+     fs::copy(
+         package.join("../varena/include/varena.h"),
+@@ -39,9 +46,9 @@
+     )
+     .unwrap();
+     let cli_native = if os == "windows" {
+-        package.join("wheel-data/scripts")
++        wheel_data.join("scripts")
+     } else {
+-        package.join("wheel-data/data/lib/varena-v1")
++        wheel_data.join("data/lib/varena-v1")
+     };
+     fs::create_dir_all(&cli_native).unwrap();
+     let name = match os.as_str() {
