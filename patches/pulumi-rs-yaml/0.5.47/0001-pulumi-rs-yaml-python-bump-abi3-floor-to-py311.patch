@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 18 Dec 2026 12:30:00 +0000
+Subject: [PATCH] pulumi-rs-yaml-python: bump abi3 floor to py311
+
+Upstream-Status: Inappropriate [RISE publishes no wheel below CPython 3.11]
+
+RISE's distribution floor is CPython 3.11, so the riscv64 wheel must not
+claim cp39-abi3. Compile against the 3.11 limited API (pyo3 abi3-py311) so
+the wheel is genuinely cp311-abi3 rather than renamed; every other
+platform's wheel is unaffected.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ crates/pulumi-rs-yaml-python/Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/crates/pulumi-rs-yaml-python/Cargo.toml b/crates/pulumi-rs-yaml-python/Cargo.toml
+--- a/crates/pulumi-rs-yaml-python/Cargo.toml
++++ b/crates/pulumi-rs-yaml-python/Cargo.toml
+@@ -22,4 +22,4 @@ pyo3 = { workspace = true }
+ [features]
+ default = ["abi3", "sql-lineage"]
+ sql-lineage = ["pulumi-rs-yaml-core/sql-lineage"]
+-abi3 = ["pyo3/abi3-py39"]
++abi3 = ["pyo3/abi3-py311"]
+-- 
+2.43.0
