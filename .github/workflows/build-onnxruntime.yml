@@ -64,6 +64,11 @@ jobs:
           # built/tested clean on cp314t riscv64, and cp314 (same tree, GIL held) builds and
           # tests clean on all three versions, so this is free-threading-specific and persists
           # across version bumps; re-check on the next one.
+          # 1.27.0 cp314t died twice (two attempts, 12h and 3h in) with "Fatal glibc error:
+          # pthread_mutex_lock.c:130 assertion failed: mutex->__data.__owner == 0" during the
+          # build, the same free-threading-specific memory corruption class; cp312-cp314 are green.
+          - version: "1.27.0"
+            python: cp314t
           - version: "1.30.0"
             python: cp314t
           - version: "1.31.0"
