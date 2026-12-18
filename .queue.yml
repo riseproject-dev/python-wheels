@@ -1541,7 +1541,7 @@ packages:
   repo: https://github.com/vlaci/pyperscan
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~83,275 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-18 by port run. Live PyPI 0.4.0 (MIT OR Apache-2.0, Requires-Python >=3.11): cp311-abi3 and cp314t wheels for manylinux2014/musllinux x86_64+aarch64, no riscv64; RISE /simple/pyperscan/ 404; no PR/branch/issue exists. Stage: triage (checking build deps hyperscan/vectorscan). Next: confirm feasibility, implement.'
 - pkg: rustmy
   version: 1.6.4
   home: https://m4rc0sx.github.io/rustmy/
