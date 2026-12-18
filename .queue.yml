@@ -1436,7 +1436,7 @@ packages:
   repo: https://github.com/tschoonj/xraylib
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,517 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-18 against live PyPI 4.3.0 (Requires-Python >=3.10, BSD, meson-python + SWIG/Cython C library bindings, depends on numpy). Genuine gap: upstream ships cp310-cp315 and cp314t/cp315t wheels for manylinux x86_64/aarch64, macOS and Windows, no riscv64 or musllinux; RISE registry /simple/xraylib/ returns 404. Build deps on RISE registry: numpy, cython, swig 4.3.1 (riscv64 manylinux wheels); meson-python is pure Python. No PR, branch, workflow or docs entry for xraylib on origin/main. Upstream builds with cibuildwheel (.github/workflows/build-publish-pypi.yml, tag xraylib-4.3.0, test: import xraylib and xraylib_np). Stage: implementing build-xraylib.yml and docs/packages/xraylib.yaml, local QEMU validation next. Runner-load waiver from maintainer active until 2026-12-18T23:59:59Z.'
 - pkg: astral-dev-toolchain-jaq
   version: 3.2.0
   home: https://pypi.org/project/astral-dev-toolchain-jaq/
