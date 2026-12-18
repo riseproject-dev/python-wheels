@@ -1,0 +1,120 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on `make dist-wheel` of
+# https://github.com/NVIDIA-Omniverse/ovstorage/tree/v0.5.0/ovstorage
+name: Build ovstorage wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ovstorage.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ovstorage.yml'
+      - 'docs/packages/ovstorage.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ovstorage.yml'
+      - 'docs/packages/ovstorage.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ovstorage
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ovstorage ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "ovstorage"
+      version: "${{ matrix.version }}"
+      repository: "NVIDIA-Omniverse/ovstorage"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      patches: true
+      # Upstream's `make dist-wheel` builds the plugin cdylibs with cargo, stages
+      # them into the Python package with tools/ovtasks/_dist.py, then runs
+      # maturin. The script below is the same sequence without the unrelated
+      # workspace members.
+      pre-build: |
+        cat > .rise-stage-plugins.py <<'PY'
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        root = Path("/project/ovstorage/ovstorage")
+        sys.path.insert(0, str(root / "tools" / "ovtasks"))
+        import _dist
+
+        args = ["cargo", "build", "--release"]
+        for package in _dist.PLUGINS:
+            args += ["-p", package]
+        subprocess.run(args, cwd=root, check=True)
+        manifest_dir = root / _dist.PYTHON_CRATE_DIR
+        _dist._stage_wheel_files(root, manifest_dir)
+        _dist._stage_wheel_plugins(root, manifest_dir, True, sys.argv[1])
+        PY
+      cibw-package-dir: "ovstorage/ovstorage-core/ovstorage-python"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # protoc-bin-vendored ships no riscv64 protoc; the patch makes the build
+      # scripts use this one.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal --default-toolchain 1.96.1 &&
+        dnf install -y protobuf-compiler protobuf-devel
+      cibw-before-build-linux: >
+        python /project/ovstorage/.rise-stage-plugins.py ${{ matrix.version }}
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        PROTOC=/usr/bin/protoc
+        PROTOC_INCLUDE=/usr/include
+        PIP_PREFER_BINARY=1
+      cibw-test-sources: "ovstorage/tools/ovtasks/smoke_bundled_plugins.py"
+      cibw-test-command: >
+        python -c "import ovstorage.ovstorage as m; assert m.__file__.endswith('.so'), m.__file__"
+        && python ovstorage/tools/ovtasks/smoke_bundled_plugins.py
+
+  publish:
+    name: Publish ovstorage ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: ovstorage-${{ matrix.version }}-*_riscv64

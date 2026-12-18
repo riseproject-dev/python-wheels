@@ -1,0 +1,32 @@
+Upstream-Status: Inappropriate [RISE publishes CPython 3.11 and newer only, so the abi3 floor is raised from 3.10]
+
+Compile the extension against the CPython 3.11 limited API (pyo3 abi3-py311)
+so the wheel genuinely carries the cp311-abi3 tag, and declare the matching
+Requires-Python.
+---
+diff --git a/ovstorage/ovstorage-core/ovstorage-python/Cargo.toml b/ovstorage/ovstorage-core/ovstorage-python/Cargo.toml
+index d8143d0..4335678 100644
+--- a/ovstorage/ovstorage-core/ovstorage-python/Cargo.toml
++++ b/ovstorage/ovstorage-core/ovstorage-python/Cargo.toml
+@@ -29,7 +29,7 @@ async-trait = "0.1.89"
+ async-channel = "2.5.0"
+ futures = "0.3.32"
+ pyo3 = { version = "0.21.2", features = [
+-    "abi3-py310",
++    "abi3-py311",
+     "extension-module",
+     "generate-import-lib",
+     "multiple-pymethods",
+diff --git a/ovstorage/ovstorage-core/ovstorage-python/pyproject.toml b/ovstorage/ovstorage-core/ovstorage-python/pyproject.toml
+index 2feadd9..ac39735 100644
+--- a/ovstorage/ovstorage-core/ovstorage-python/pyproject.toml
++++ b/ovstorage/ovstorage-core/ovstorage-python/pyproject.toml
+@@ -8,7 +8,7 @@ build-backend = "maturin"
+ [project]
+ name = "ovstorage"
+ version = "0.5.0"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ description = "One async Python API for local files, HTTP, S3, Azure Blob, Google Cloud Storage, the Hugging Face Hub (hf://) and NVIDIA Omniverse storage (omniverse://)"
+ readme = { file = "PYPI_README.md", content-type = "text/markdown" }
+ license = "Apache-2.0"
