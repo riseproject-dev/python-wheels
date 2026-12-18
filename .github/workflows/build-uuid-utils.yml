@@ -21,11 +21,13 @@ on:
     paths:
       - '.github/workflows/build-uuid-utils.yml'
       - 'docs/packages/uuid-utils.yaml'
+      - 'patches/uuid-utils/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-uuid-utils.yml'
       - 'docs/packages/uuid-utils.yaml'
+      - 'patches/uuid-utils/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -57,9 +59,13 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "aminalaee/uuid-utils"
       ref: "${{ matrix.version }}"
+      # patches/ moves pyo3's abi3 floor from 3.10 to 3.11, so the central
+      # matrix's cp311-abi3 row builds a genuine cp311-abi3 wheel (0.19.0, 1.2.0 and
+      # newer); versions without a patch directory build unpatched.
+      patches: true
+      patches-required: false
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # uuid-utils ships no [tool.cibuildwheel], so the Rust toolchain its
       # maturin backend needs is installed in-container here.
@@ -67,8 +73,9 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest pytest-codspeed"
+      # The staged tests keep their checkout-relative position, so they land in uuid-utils/tests.
       cibw-test-sources: "tests"
-      cibw-test-command: "python -m pytest -v tests"
+      cibw-test-command: "python -m pytest -v uuid-utils/tests"
 
   publish:
     name: Publish uuid-utils ${{ matrix.version }}
@@ -86,4 +93,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: uuid-utils-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: uuid-utils-${{ matrix.version }}-*-*linux_riscv64
