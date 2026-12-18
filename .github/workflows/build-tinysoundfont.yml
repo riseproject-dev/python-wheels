@@ -71,9 +71,10 @@ jobs:
       cibw-before-test-linux: >-
         PIP_NO_DEPS=0 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
         pip install pytest numpy scipy
+      # the reusable workflow copies the sources to tinysoundfont/test below the test directory
       cibw-test-sources: test
       # test_synth.py::test_0 and test_tinysoundfont.py::test_start play through PyAudio and need a sound device
-      cibw-test-command: pytest test --deselect test/test_synth.py::test_0 --deselect test/test_tinysoundfont.py::test_start
+      cibw-test-command: pytest tinysoundfont/test --deselect tinysoundfont/test/test_synth.py::test_0 --deselect tinysoundfont/test/test_tinysoundfont.py::test_start
 
   publish:
     name: Publish tinysoundfont ${{ matrix.version }}
