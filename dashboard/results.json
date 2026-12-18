@@ -14227,10 +14227,10 @@
   {
    "downloads": 101058,
    "name": "pytest-impacted-rs",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 101023,
@@ -14379,10 +14379,10 @@
   {
    "downloads": 98554,
    "name": "tensorfs",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 98427,
@@ -14411,10 +14411,10 @@
   {
    "downloads": 97485,
    "name": "sea-g2p",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 97397,
@@ -14443,10 +14443,10 @@
   {
    "downloads": 97111,
    "name": "momwire",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 97045,
@@ -14499,10 +14499,10 @@
   {
    "downloads": 96412,
    "name": "zecowallet",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 96388,
@@ -14747,10 +14747,10 @@
   {
    "downloads": 92520,
    "name": "neologdn",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 92409,
@@ -14763,10 +14763,10 @@
   {
    "downloads": 92408,
    "name": "numeric-al",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 92230,
@@ -14811,10 +14811,10 @@
   {
    "downloads": 91925,
    "name": "dd",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 91916,
@@ -14883,10 +14883,10 @@
   {
    "downloads": 90728,
    "name": "nostr-sdk",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 90703,
@@ -14915,10 +14915,10 @@
   {
    "downloads": 90600,
    "name": "pyevermizer",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 90577,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 18 December 2026, 07:34:07 UTC"
+ "last_update": "Friday, 18 December 2026, 07:39:33 UTC"
 }
