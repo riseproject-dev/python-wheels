@@ -90,7 +90,7 @@ jobs:
         assert "mineru_llama_cpp/_mineru_llama_cpp.abi3.so" in names, names
         variants = {n for n in names if n.startswith("mineru_llama_cpp/bin/libggml-cpu-riscv64")}
         assert len(variants) == 2, variants
-        licenses = {n.split(".dist-info/licenses/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+        licenses = {n.split(".dist-info/licenses/", 1)[1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/")}
         assert licenses == {
             "LICENSE",
             "third_party/llama.cpp/LICENSE",
