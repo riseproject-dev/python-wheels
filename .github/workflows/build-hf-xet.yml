@@ -20,11 +20,13 @@ on:
     paths:
       - '.github/workflows/build-hf-xet.yml'
       - 'docs/packages/hf-xet.yaml'
+      - 'patches/hf-xet/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-hf-xet.yml'
       - 'docs/packages/hf-xet.yaml'
+      - 'patches/hf-xet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -67,6 +69,16 @@ jobs:
           repository: huggingface/xet-core
           ref: v${{ env.HFXET_VERSION }}
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/hf-xet
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/hf-xet/${{ env.HFXET_VERSION }}/*.patch
 
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
@@ -125,6 +137,19 @@ jobs:
           wheel pack hf_xet-${WHEEL_VERSION}
           rm -rf hf_xet-${WHEEL_VERSION}
 
+      # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
+      - name: Check wheel tag
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          python - hf_xet/dist/*.whl <<'EOF'
+          import os, sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          tag = "-cp314-cp314t-" if os.environ["PYTHON_VERSION"] == "3.14t" else "-cp311-abi3-"
+          assert tag in wheels[0], wheels[0]
+          EOF
+
       - name: Copy unstripped wheels to upload directory
         if: env.IS_RELEASE != 'true'
         run: |
@@ -166,6 +191,16 @@ jobs:
           repository: huggingface/xet-core
           ref: v${{ env.HFXET_VERSION }}
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/hf-xet
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/hf-xet/${{ env.HFXET_VERSION }}/*.patch
 
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
@@ -220,6 +255,11 @@ jobs:
 
       - name: Python integration tests (hf_xet)
         run: |
+          # upstream only ships hf_xet/tests starting with v1.5; earlier tags have none
+          if [ ! -d hf_xet/tests ]; then
+            echo "hf-xet v${HFXET_VERSION} has no Python integration tests upstream"
+            exit 0
+          fi
           uv pip install pytest
           pytest hf_xet/tests/ -v
 

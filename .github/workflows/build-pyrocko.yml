@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://git.pyrocko.org/pyrocko/pyrocko/src/tag/v2026.11.20/.drone.yml
+name: Build pyrocko wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyrocko.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyrocko.yml'
+      - 'docs/packages/pyrocko.yaml'
+      - 'patches/pyrocko/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyrocko.yml'
+      - 'docs/packages/pyrocko.yaml'
+      - 'patches/pyrocko/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyrocko
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    name: Build pyrocko ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pyrocko
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The sdist omits test/; fetch it from the release tag, as upstream's own CI runs it.
+      pre-build: >
+        git clone --quiet --depth 1 --branch v${{ matrix.version }}
+        https://git.pyrocko.org/pyrocko/pyrocko.git "$RUNNER_TEMP/pyrocko-git" &&
+        cp -r "$RUNNER_TEMP/pyrocko-git/test" test
+      # setup.py needs numpy at build time, built against numpy<2 on 3.11 to match its runtime pin.
+      cibw-build-frontend: "pip; args: --no-build-isolation"
+      cibw-before-build-linux: >
+        pip install setuptools wheel
+        "numpy>=2.0,<3; python_version>'3.11'"
+        "numpy<2; python_version<='3.11'"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        MPLBACKEND=agg
+      cibw-test-requires: pytest jinja2 pytest-timeout
+      cibw-test-sources: test
+      cibw-test-command: |
+        set -e
+        python -c "import pyrocko.util, pyrocko.io.mseed, pyrocko.trace"
+        cd pyrocko
+        timeout -s ABRT 2400 python -X faulthandler -m pytest -v -o log_cli=true -o log_cli_level=WARNING --timeout=240 --timeout-method=thread test/base
+
+  publish:
+    name: Publish pyrocko ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pyrocko-${{ matrix.version }}-*-manylinux_riscv64

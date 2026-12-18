@@ -3,72 +3,163 @@ source-code: https://github.com/hukkin/tomli
 license: MIT
 versions:
 - version: 2.4.1
-  tag: tomli-v2.4.1-20260902125649
+  tag: tomli-v2.4.1-20261217235144
   files:
   - python: 3.11:manylinux
+    filename: tomli-2.4.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1c3d321d8f870e7771702fc67ad3effac91e14191c7177d940e207ff2140c695
+    requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: tomli-2.4.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 74ac2fb9ff358c960e382876410c82882b8f998f01257816cf002601b7e81373
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: tomli-2.4.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0676d1786e875b4d31ab8028579701bda3446516995e4991fa5819208a45d7dc
+    sha256: 198973bc8e99519c003b60c7f36923f7dcacbdeb7f96f48962fd54a299908eae
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: tomli-2.4.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 48d9eb84e95f87804f48b634e52aad9ff10d0c3572eda88542d7cc2af4e99ad1
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
     filename: tomli-2.4.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: aec2275a483b4ba8d76d2e0f1f77aadfa157a236f0cd6f2e14af8f71a5b1d02f
+    sha256: 79d4f54770170d343f9b642828400b24086be4c899c18fce99b2f8770d2671d3
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: tomli-2.4.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 5c4c9b59bd0f134f54e5df0a3d72d85c56a777a67fffea50cc11b319bc4d22da
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
     filename: tomli-2.4.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e89aeafb8a6711ed8bc01ff8d1d6552a303a98ce9c3df2013542c9adb3d2396d
+    sha256: a921b54cc16dc640f3be38bef1ae57766df77afe85c653ec11c003cec9a63044
     requires-python: '>=3.8'
   - python: 3.14:musllinux
+    filename: tomli-2.4.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 70bcf99eae8ace4bf8abe4c50907dbd2959cddd300d497475ac71da19c585931
+    requires-python: '>=3.8'
   - python: 3.14t:manylinux
     filename: tomli-2.4.1-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f2915c22b4905a00c77cfd6a926b709a5cf3be108c07fd81f37ce6b83cdcd597
+    sha256: fb59c68e7007c09fca5854f516b64ebdf752eccb2aed86fa41b9be0c7d9bc409
     requires-python: '>=3.8'
   - python: 3.14t:musllinux
+    filename: tomli-2.4.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: f2e84575430f3b92c498835a71735f8ea521da718c3edb3502e639c57312af62
+    requires-python: '>=3.8'
 - version: 2.5.0
-  tag: tomli-v2.5.0-20261008145108
+  tag: tomli-v2.5.0-20261217235116
   files:
   - python: 3.11:manylinux
+    filename: tomli-2.5.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 146bcf7eae54242b95c2a87f0b469523735aef98b719932f37cd7ac3edfdf938
+    requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: tomli-2.5.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 105be58d46a92eae68a9d7da890181aa30933c84f053d8b83ec99d9693fa4ebc
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: tomli-2.5.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c7c86fe3eeffa74d0eb9106a807bd771d03a6d41f01730c2e1a16f9ea423f9f8
+    sha256: c517cea0eb12f3859eede996236a22abab6191a9bbac672ba0ff9f06cbbad73a
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: tomli-2.5.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 79eb12045f8c3520110b4d0af71b6e6cbdc4fffa11c90fa85fb4fac369d5a57d
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
     filename: tomli-2.5.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e1d5e3d313ad849320bc5ee986b9ad1ef9b1732033acd874cc6de2b134be7c5b
+    sha256: e8d0d5bb5e4c0b6d9593746b54033d6cc15808813f9d1445ec18781bad27b1a3
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: tomli-2.5.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a1d3c314c2d8db03e0a22d04ac31b1190a7679760fff8bff0588b7642ceece8c
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
     filename: tomli-2.5.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 350474ac571215d5d5364b4600617cf3db4f0d96098f91f4b19573963af2fbdf
+    sha256: 71d034eb664d0c0bea08ab60c8964ea02f888f04bd1c97526daaec59eff69785
     requires-python: '>=3.8'
   - python: 3.14:musllinux
+    filename: tomli-2.5.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: a77998452225f5466aa65a5344875daef5ab20e2361ce69c57f30c0121cf5a84
+    requires-python: '>=3.8'
   - python: 3.14t:manylinux
     filename: tomli-2.5.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 5bfd883b4056b007ecb58e946894cff8303cf022d8e010a11b2ffe582f3bf956
+    sha256: 2c9ddc5304e4b636617bbbb4ca8163c93d329b8ec4c42a5bb7ee7ab9e72c7204
     requires-python: '>=3.8'
   - python: 3.14t:musllinux
+    filename: tomli-2.5.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 3ab38faa906155fa9da7ac560b1bdec43767c81d175fc6d2d7100c413622ec30
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: tomli-2.5.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7a5d840f8a6beb4f45ca106911db5bf0f0a197aaeb496b92e0c1a460397527cd
+    requires-python: '>=3.8'
   - python: 3.15:musllinux
+    filename: tomli-2.5.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: b91ae3aca756c387e66ec8343d87d42a6e5d316eedab53b8d1d033130e90fa9e
+    requires-python: '>=3.8'
   - python: 3.15t:manylinux
+    filename: tomli-2.5.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fa4f0494e147cbe6749ece9f3334a9c8d56b680e6cb7fcd26b34e22b965698f4
+    requires-python: '>=3.8'
   - python: 3.15t:musllinux
+    filename: tomli-2.5.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 33cf7422c1bc652ecaa5adbbe607ff6a28bfcb7667540a85a110da926ba54d6d
+    requires-python: '>=3.8'
 - version: 2.3.2
+  tag: tomli-v2.3.2-20261217235035
   files:
   - python: 3.11:manylinux
+    filename: tomli-2.3.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3085a2917e0623f678e3193c38b471738992adbb2592ff0c0396abed0a4a8ae7
+    requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: tomli-2.3.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 78f855c9d0ed7231eb5ceea1908bd5b16cb2057026c1323dc520f74fddeb61ce
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: tomli-2.3.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e8413e129a97e082d91fe6bd5a16c47c755852a101851b332b0ebe2d2465a8b3
+    requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: tomli-2.3.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 28e321d8162f369241a0472c5a1d0df95cb24a7fdbb957ea7c4e43fe7a3f83ee
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: tomli-2.3.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 810e0b22e75553dc97027d894afe4367a7fd6608cf51bb83df06f64cfb46442c
+    requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: tomli-2.3.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: ed083b5efd7a4d32e10c3c1e0c77b822ab808be0712fdf3bdb63ab3f8d370d93
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: tomli-2.3.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9ae80481d4369c9278a1f09a95d144c278f7d0947f7b42df42328e399a5d30c6
+    requires-python: '>=3.8'
   - python: 3.14:musllinux
+    filename: tomli-2.3.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 0d47e00ba4344a1171f4cef2cca485e7e8c18997e1456a5c6f1f119993963e77
+    requires-python: '>=3.8'
   - python: 3.14t:manylinux
+    filename: tomli-2.3.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e585ce7ad9827f90fba29f2db8984e667508ce40e92dde30a1dacc1a3cb52697
+    requires-python: '>=3.8'
   - python: 3.14t:musllinux
+    filename: tomli-2.3.2-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 59a5698180df8a42e565d3c41824c6acf3b924be433086932155841afca34b22
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: tomli-2.3.2-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 62526e3ac3f49bfd7ee1748c4573b4fac3cd339c3bbd459132dd8d99e612002c
+    requires-python: '>=3.8'
   - python: 3.15:musllinux
+    filename: tomli-2.3.2-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: ac9af92c5a7e09f1203c7774d55f09936c6df6cd3361cea22bbb803f7ba55ee6
+    requires-python: '>=3.8'
   - python: 3.15t:manylinux
+    filename: tomli-2.3.2-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a48637b87c86ebad52833cba39586b5ab1987bf0181dfc2a738f44a196ce67a0
+    requires-python: '>=3.8'
   - python: 3.15t:musllinux
+    filename: tomli-2.3.2-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 181aebc9ad353ccf06df3dca31f4ff86ee3e90e1c0598cbea4e14afba768768c
+    requires-python: '>=3.8'

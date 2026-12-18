@@ -1,0 +1,11 @@
+package-name: litellm-core
+source-code: https://github.com/BerriAI/litellm
+license: MIT
+versions:
+- version: 1.114.0
+  tag: litellm-core-v1.114.0-20261217220303
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: litellm_core-1.114.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 6512cc9de8f74eef21bd29c8ffdb0f8f67282d3935070537eabafb50ecc767c5
+    requires-python: '>=3.10, <3.16'
