@@ -1,0 +1,18 @@
+Upstream-Status: Inappropriate [riscv64 specific: tree-sitter generate is far slower on riscv64 hardware]
+
+Generating the sql grammar parser with tree-sitter generate takes more than three minutes on a riscv64 runner,
+which exceeds the 180 second limit and aborts the grammar bundle build. Raise the limit to 30 minutes.
+
+diff --git a/scripts/build_grammars.py b/scripts/build_grammars.py
+index f8cc71d..a229faa 100644
+--- a/scripts/build_grammars.py
++++ b/scripts/build_grammars.py
+@@ -59,7 +59,7 @@ def sha256(path: Path) -> str:
+ 
+ 
+ CLONE_TIMEOUT_SECONDS = 60
+-GENERATE_TIMEOUT_SECONDS = 180
++GENERATE_TIMEOUT_SECONDS = 1800
+ 
+ 
+ def clone_source(spec: GrammarSpec) -> Path:
