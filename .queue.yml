@@ -1413,9 +1413,9 @@ packages:
   version: 0.1.2
   home: https://github.com/MinishLab/semble-grammars
   repo: https://github.com/MinishLab/semble-grammars
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-18 (run port-20261211T104252Z iteration 1). Live PyPI 0.1.2 (MIT, py3-none platform wheels bundling prebuilt tree-sitter grammar shared libraries; upstream tag v0.1.2, repo MinishLab/semble-grammars). Genuine gap: upstream ships py3-none wheels for macOS x86_64/arm64, manylinux2014 x86_64/aarch64 and Windows x86_64/arm64 but no riscv64; no sdist; pypi.riseproject.dev/simple/semble-grammars/ returns 404; no PR, branch or workflow on origin/main. Dependency tree-sitter>=0.25,<0.26.99 has riscv64 wheels for 0.26.0 and 0.26.1 on public PyPI. Upstream loader maps only x86_64/arm64, so a riscv64 wheel needs a loader patch. Two grammars (sql, latex) need tree-sitter generate; the npm tree-sitter-cli has no riscv64 binary. Stage: triage passed, implementing.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5313
+  notes: 'Claimed 2026-12-18 (run port-20261211T104252Z iteration 1); triage passed. Live PyPI 0.1.2 (MIT, py3-none platform wheels bundling prebuilt tree-sitter grammar shared libraries; tag v0.1.2, no sdist). Genuine gap: upstream ships macOS, manylinux2014 x86_64/aarch64 and Windows wheels but no riscv64; pypi.riseproject.dev/simple/semble-grammars/ returned 404. Dependency tree-sitter>=0.25,<0.27 has riscv64 wheels for 0.26.0 and 0.26.1 on public PyPI. PR 5313 (draft) opened with build-semble-grammars.yml, docs/packages/semble-grammars.yaml and patches/semble-grammars/0.1.2/0001-add-riscv64-platform.patch (loader, build_grammars.py and setup.py know only x86_64/arm64; Upstream-Status To upstream). Build runs in manylinux_2_39_riscv64, tree-sitter-cli 0.26.11 is built with cargo for the sql and latex grammars because the npm package has no riscv64 binary. Local QEMU validation (manylinux_2_39_riscv64 image, 3-grammar subset): patch applies, clang build, build_wheels.py produced semble_grammars-0.1.2-py3-none-manylinux_2_39_riscv64.whl, install with tree-sitter 0.26.1 and tests/verify_installed_wheel.py passed, ELF e_machine checks passed; cargo install tree-sitter-cli 0.26.11 resolved and began compiling (full compile not run under QEMU). First PR run 50245309497 queued; PR verification checks green. Next: watch the run, repair failures, mark ready when every build, test and publish dry run is green.'
 - pkg: chalkcompute
   version: 2.15.3
   home: https://pypi.org/project/chalkcompute/
