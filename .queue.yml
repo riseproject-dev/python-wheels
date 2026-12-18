@@ -1354,12 +1354,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,680 downloads/month). Not triaged yet (stage: not started).'
 - pkg: py-lean-pq
-  version: 0.23.0
+  version: 0.25.0
   home: https://pypi.org/project/py-lean-pq/
   repo: https://github.com/leanEthereum/leanVM/tree/main/bindings/python
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,615 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: triage passed 2026-12-18, implementation not started (next: create package/py-lean-pq from origin/main with build-py-lean-pq.yml and docs/packages/py-lean-pq.yaml). Live PyPI JSON: latest 0.25.0 (queue said 0.23.0), Requires-Python >=3.11, MIT OR Apache-2.0. Release ships per-interpreter cp311-cp315 (+cp314t, cp315t) wheels for manylinux2014 and musllinux_1_2 on x86_64 and aarch64, plus macOS arm64, Windows and PyPy; no riscv64 wheel, so the gap is genuine. RISE registry /simple/py-lean-pq/ returns 404. No PR, branch or workflow on origin/main matches. sdist (maturin, manifest-path bindings/python/Cargo.toml, pyo3 0.29.3, rust-toolchain 1.97) builds from source: Cargo.lock has 135 crates, none from git, no C/system library dependency (tikv-jemalloc-sys builds jemalloc from vendored source). The proved leanSPHINCS/leanXMSS assembly in bindings/proved_sphincs build.rs only targets x86_64 and aarch64 linux and returns early for other arches, so riscv64 uses the pure Rust verifier. .cargo/config.toml pins target-cpu only for x86_64/aarch64 (riscv64 would inherit the root native flag unless RUSTFLAGS overrides it, so the port must set an explicit portable baseline). Tests: bindings/python/tests (test_lean_pq.py, test_known_answer.py, test_vrf.py). Unverified: Rust 1.97 availability on riscv64 runners and build time/memory of the workspace under QEMU. Unblock/next action: implement the port, validate one wheel in the riscv64 porting image, open draft PR titled py-lean-pq: add riscv64 build workflow.'
 - pkg: pyevermizer
   version: 0.50.1
   home: https://github.com/black-sliver/pyevermizer
