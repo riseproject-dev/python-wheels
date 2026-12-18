@@ -71,6 +71,7 @@ jobs:
         DD_CUDD=1
         DD_CUDD_ZDD=1
       cibw-before-build-linux: >
+        cd {project} &&
         pip install cython setuptools wheel ply astutils &&
         python -c "import download; download.download_licenses()" &&
         python -c "import download; download.fetch(download.CUDD_URL, download.CUDD_SHA256, download.CUDD_TARBALL); download.untar(download.CUDD_TARBALL)" &&
