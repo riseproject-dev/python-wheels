@@ -83,6 +83,13 @@ jobs:
       - name: Stage Python license notices
         run: cp LICENSE-APACHE LICENSE-MIT bindings/python/
 
+      # Upstream pins Rust 1.97 in rust-toolchain.toml, and rustup publishes no 1.97.1 host
+      # rustc for riscv64gc-unknown-linux-musl, so maturin-action cannot install it there.
+      # The musllinux build uses the stable toolchain instead; manylinux keeps the pin.
+      - name: Use stable Rust on musllinux
+        if: matrix.platform == 'musllinux'
+        run: rm bindings/python/rust-toolchain.toml
+
       # The root .cargo/config.toml builds with target-cpu=native, and upstream's portable
       # baselines in bindings/.cargo/config.toml cover only x86_64 and aarch64.
       - name: Build wheel
