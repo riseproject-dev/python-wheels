@@ -3,10 +3,29 @@ source-code: https://github.com/RECHE23/NumericAL
 license: MIT
 versions:
 - version: 2026.12.11
+  tag: numeric-al-v2026.12.11-20261218102005
   files:
   - python: 3.11-abi3:manylinux
+    filename: numeric_al-2026.12.11-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: df729de53538606795ad917de371b06c47137774486738038236becff522bd77
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: numeric_al-2026.12.11-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: d7094b043f9467b2168a1a9993469f0086a9322a6bb6f1a1f3723bd7eca55a8c
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: numeric_al-2026.12.11-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 39ac2d53b9e7d9808c6d957476c073e52241b3adc9a7903e688f2ed748b45bb7
+    requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: numeric_al-2026.12.11-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: a62938fe930c16e64eb450bc9d13b469769a819d3c751a562d209d37a43b2946
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: numeric_al-2026.12.11-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 77fc217188bc93e0d1fdc923a985f2ae040a5f9f0c37cb7c6d5039e4deae672f
+    requires-python: '>=3.11'
   - python: 3.15t:musllinux
+    filename: numeric_al-2026.12.11-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 5d7d31356a74e1836ba2b7554255f125a7a7ffb127ae128d906ced9f8d3d8e8d
+    requires-python: '>=3.11'
