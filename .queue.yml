@@ -1541,7 +1541,7 @@ packages:
   repo: https://github.com/vlaci/pyperscan
   status: queued
   pr: null
-  notes: 'Claimed 2026-12-18 by port run. Live PyPI 0.4.0 (MIT OR Apache-2.0, Requires-Python >=3.11): cp311-abi3 and cp314t wheels for manylinux2014/musllinux x86_64+aarch64, no riscv64; RISE /simple/pyperscan/ 404; no PR/branch/issue exists. Stage: triage (checking build deps hyperscan/vectorscan). Next: confirm feasibility, implement.'
+  notes: 'Triaged 2026-12-18 against live PyPI 0.4.0 (MIT OR Apache-2.0, maturin/pyo3 abi3-py311, requires-python >=3.11). Genuine gap: upstream ships cp311-abi3 and cp314-cp314t wheels for manylinux2014/musllinux x86_64+aarch64 and macOS only; RISE /simple/pyperscan/ is 404; no PR, branch or issue exists. Upstream wheels statically link the vectorscan submodule (hyperscan-sys/vectorscan @ acd7363, nested simde submodule; build with maturin -F vectorscan, needs ragel, boost headers, cmake). Vectorscan 5.4.13 has no riscv64 support (CMake raises Unsupported platform; upstream says RISC-V is not supported), but its BUILD_SIMDE_BACKEND generic backend exists. Local QEMU probe (porting-agent image digest sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702, binfmt POCF; build in manylinux_2_39_riscv64): colm+ragel build from source needs a shebang fix in sedsubst; vectorscan CMake configures with a small platform.cmake riscv64 patch, ARCH_64_BIT, and no -march=native; full SIMDe compile in progress. Stage: local validation of vectorscan riscv64 SIMDe build. Next: if it compiles and tests pass, add build-pyperscan.yml with patches/pyperscan/0.4.0/ for vectorscan; otherwise record blocked with the compile error.'
 - pkg: rustmy
   version: 1.6.4
   home: https://m4rc0sx.github.io/rustmy/
