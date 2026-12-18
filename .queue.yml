@@ -1469,9 +1469,9 @@ packages:
   version: 0.7.1
   home: https://github.com/wzjoriv/python-lcms2
   repo: https://github.com/wzjoriv/python-lcms2
-  status: queued
-  pr: null
-  notes: 'Stage: branch package/python-lcms2 (head 2a42a192bea5, one commit on 24c62e172d9c, rebases cleanly onto current main) holds build-python-lcms2.yml and docs/packages/python-lcms2.yaml for 0.7.1; no PR exists yet. Iteration 2 (2026-12-18): live PyPI still 0.7.1, RISE registry 404, still a genuine gap. Matrix from pending_versions.py is 14 rows (cp311-cp315 plus cp314t/cp315t, manylinux and musllinux), matching the docs file; YAML parses and check_port_pr_scope.sh --branch passes; QEMU rehearsal of the stubpy and cibuildwheel path not yet run. Runner load at 2026-12-18 11:5x UTC: 37 running, 13 pending, 183 reserved jobs, far over the 50 limit, so no PR was opened because opening it triggers the 14-job run. Next: when scheduler running is below 40 and running plus pending plus reservations is below 50, open draft PR titled python-lcms2: add riscv64 build workflow from package/python-lcms2 and set ci-running.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5323
+  notes: 'Draft PR 5323 opened 2026-12-18 (iteration 5): build-python-lcms2.yml + docs/packages/python-lcms2.yaml, v0.7.1, 14 rows (cp311-cp315 plus cp314t/cp315t, manylinux and musllinux) matching pending_versions.py --python-matrix; branch rebased on main a58510524918 (head a8e8309729fa). Live PyPI still 0.7.1 with no riscv64 wheel, RISE registry 404. Local: YAML parses, check_port_pr_scope.sh --branch and attribution checks pass, check_riscv64_deps resolves pytest+pillow on every interpreter; stubpy/cibuildwheel path not rehearsed under QEMU (porting image has no PyPI access), so CI is the first exercise. First run 50289809411 queued (15 jobs reserved, maintainer load waiver until 2026-12-18T23:59:59Z). Next: watch run 50289809411; on failure repair from the log (stubpy generate, submodule build, tests); on all green with publish dry run, mark PR ready.'
 - pkg: sqlload-cli
   version: 0.105.0
   home: https://github.com/sqlstack-io/sqlload
