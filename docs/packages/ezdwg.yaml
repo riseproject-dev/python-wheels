@@ -1,0 +1,7 @@
+package-name: ezdwg
+source-code: https://github.com/monozukuri-ai/ezdwg
+license: MIT
+versions:
+- version: 0.24.0
+  files:
+  - python: 3.11-abi3:manylinux
