@@ -3,7 +3,20 @@ source-code: https://github.com/openzim/python-libzim
 license: GPL-3.0-or-later
 versions:
 - version: 4.1.0
+  tag: libzim-v4.1.0-20261218100900
   files:
   - python: 3.11-abi3:manylinux
+    filename: libzim-4.1.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 374df46cc2f113bc7e47fe7f1178cdcf818f85fab8547ac38efb0e4890b4d688
+    requires-python: <3.16,>=3.11
   - python: 3.14t:manylinux
+    filename: libzim-4.1.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: f5802fa9ab48d1e75b246dec39474b9b84a444c5a8b0b784bfa4b57d00238884
+    requires-python: <3.16,>=3.11
   - python: 3.15t:manylinux
+    filename: libzim-4.1.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 944a8a6cb36763af63aae8791e5e4fdcd0122872334ac88bccb2883f3e36dc60
+    requires-python: <3.16,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: libzim, xapian-core, gcc
