@@ -94,7 +94,7 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           command: build
-          maturin-version: v1.12.0
+          maturin-version: v1.16.0
           target: riscv64gc-unknown-linux-gnu
           manylinux: '2_39'
           args: --release --locked --out dist --interpreter python${{ matrix.python-version }}
