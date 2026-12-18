@@ -1569,7 +1569,7 @@ packages:
   repo: https://github.com/equinor/dlisio
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~82,709 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-18 (port run, iteration 1) against live PyPI 1.0.5 (LGPL-3.0, Requires-Python >=3.11, numpy dependency). PyPI ships wheels only (no sdist) for cp311-cp315 and cp314t/cp315t on manylinux_2_27/2_28 x86_64, aarch64 and i686, musllinux_1_2 x86_64, macOS arm64 and Windows, and no riscv64; RISE /simple/dlisio/ returns 404; no PR, branch or workflow existed on origin/main. Genuine gap: compiled C++ (pybind11, scikit-build-core, CMake) extension. Build deps fmt 7.1.3, layered-file-protocols and mpark variant are built from source in upstream before-all; numpy has riscv64 wheels on the RISE registry (2.4.3 for cp311, 2.5.x for cp312+). Stage: local implementation done (build-dlisio.yml mirroring upstream wheels.yaml via cibuildwheel from the v1.0.5 tag, python/ package dir, before-build rewritten for the checkout subdirectory, LICENSE copied into python/ so the wheel carries it, upstream pytest suite as the test command); local QEMU validation pending behind the shared qemu lock. Next: push package/dlisio, open draft PR, watch CI.'
 - pkg: zoo-kcl
   version: 0.3.200
   home: https://pypi.org/project/zoo-kcl/
