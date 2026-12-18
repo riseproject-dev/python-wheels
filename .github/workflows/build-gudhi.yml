@@ -1,0 +1,146 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the Linux leg of upstream's wheel builder and tester:
+#   https://github.com/GUDHI/gudhi-devel/blob/tags/gudhi-release-3.13.0/.github/workflows/pip-packaging-linux.yml
+# with the build image from
+#   https://github.com/GUDHI/gudhi-deploy/blob/main/Dockerfile_for_pip
+name: Build gudhi wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/gudhi.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-gudhi.yml'
+      - 'docs/packages/gudhi.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-gudhi.yml'
+      - 'docs/packages/gudhi.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: gudhi
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build gudhi ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: gudhi
+      version: ${{ matrix.version }}
+      repository: GUDHI/gudhi-devel
+      ref: refs/tags/tags/gudhi-release-${{ matrix.version }}
+      checkout-submodules: 'true'
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 360
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |
+        dnf -y install boost-devel eigen3-devel gmp-devel mpfr-devel
+        cd /tmp
+        curl -fsSLO https://github.com/CGAL/cgal/releases/download/v6.1.1/CGAL-6.1.1.tar.xz
+        echo "52506935f70e247ed2777e3c65f20e86f79208c2a2d0e180ae7475daf11c96ef  CGAL-6.1.1.tar.xz" | sha256sum -c -
+        tar xf CGAL-6.1.1.tar.xz
+        cmake -S CGAL-6.1.1 -B cgal-build -DCMAKE_BUILD_TYPE=Release
+        cmake --install cgal-build
+        cp CGAL-6.1.1/LICENSE.GPL /project/LICENSE.cgal-gpl
+        cp CGAL-6.1.1/LICENSE.LGPL /project/LICENSE.cgal-lgpl
+        cp CGAL-6.1.1/LICENSE.BSL /project/LICENSE.cgal-bsl
+        cp /usr/share/licenses/gmp/COPYINGv3 /project/LICENSE.gmp-gpl
+        cp /usr/share/licenses/gmp/COPYING.LESSERv3 /project/LICENSE.gmp-lgpl
+        cp /usr/share/licenses/mpfr/COPYING.LESSER /project/LICENSE.mpfr
+        cp /usr/share/licenses/eigen3-devel/COPYING.MPL2 /project/LICENSE.eigen
+        cp /usr/share/licenses/boost-devel/LICENSE_1_0.txt /project/LICENSE.boost
+        cp /project/ext/hera/license.txt /project/LICENSE.hera
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-requires: pytest scipy matplotlib scikit-learn POT
+      cibw-test-sources: src/python/test src/python/example/diagram_vectorizations_distances_kernels.py data/points/human.off
+      cibw-test-command: >-
+        cd gudhi && cp data/points/human.off . &&
+        python -m pytest src/python/test/test_alpha_complex.py src/python/test/test_betti_curve_representations.py src/python/test/test_bottleneck_distance.py src/python/test/test_collapse_edges.py src/python/test/test_cover_complex.py src/python/test/test_cubical_complex.py src/python/test/test_cubical_persistence_low_dim.py src/python/test/test_datasets_generators.py src/python/test/test_delaunay_complex.py src/python/test/test_dtm_rips_complex.py src/python/test/test_euclidean_witness_complex.py src/python/test/test_off.py src/python/test/test_persistence_graphical_tools.py src/python/test/test_reader_utils.py src/python/test/test_remote_datasets.py src/python/test/test_representations_interface.py src/python/test/test_representations_preprocessing.py src/python/test/test_representations.py src/python/test/test_rips_complex.py src/python/test/test_simplex_generators.py src/python/test/test_simplex_tree.py src/python/test/test_simplex_tree_serialization.py src/python/test/test_sklearn_cubical_persistence.py src/python/test/test_sklearn_rips_persistence.py src/python/test/test_subsampling.py src/python/test/test_tangential_complex.py src/python/test/test_time_delay.py src/python/test/test_tomato.py src/python/test/test_wasserstein_barycenter.py src/python/test/test_weighted_rips_complex.py src/python/test/test_witness_complex.py
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for gudhi ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp mpfr
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          curl -fsSL --retry 5 https://github.com/CGAL/cgal/releases/download/v6.1.1/CGAL-6.1.1.tar.xz -o gpl-sources/CGAL-6.1.1.tar.xz
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: gudhi-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish gudhi ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: gudhi-${{ matrix.version }}-*-manylinux_riscv64
+      gpl-sources-artifact: gudhi-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gmp, mpfr, CGAL
