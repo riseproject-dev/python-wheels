@@ -1,0 +1,199 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors the build-linux-arm64 and test steps of
+# https://github.com/MinishLab/semble-grammars/blob/v0.1.2/.github/workflows/release.yaml
+name: Build semble-grammars wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/semble-grammars.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-semble-grammars.yml'
+      - 'docs/packages/semble-grammars.yaml'
+      - 'patches/semble-grammars/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-semble-grammars.yml'
+      - 'docs/packages/semble-grammars.yaml'
+      - 'patches/semble-grammars/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: semble-grammars
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build semble-grammars ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+
+    env:
+      SEMBLE_GRAMMARS_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout semble-grammars v${{ env.SEMBLE_GRAMMARS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: MinishLab/semble-grammars
+          ref: v${{ env.SEMBLE_GRAMMARS_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/semble-grammars
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          git apply -v python-wheels/patches/semble-grammars/${{ env.SEMBLE_GRAMMARS_VERSION }}/*.patch
+          rm -rf python-wheels
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euo pipefail
+
+          dnf install -y --setopt=install_weak_deps=False clang git nodejs cargo
+
+          # the npm tree-sitter-cli package ships no riscv64 binary
+          cargo install tree-sitter-cli --version 0.26.11 --locked --root /opt/tree-sitter
+          export PATH=/opt/tree-sitter/bin:$PATH
+
+          PY=/opt/python/cp312-cp312/bin
+          "$PY"/pip install -q uv
+          export PATH=$PY:$PATH
+
+          python scripts/build_grammars.py
+          python scripts/build_wheels.py
+          BUILD_SCRIPT
+
+      - name: Build the grammar bundle and the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - name: Verify the wheel
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import io, json, os, sys, tarfile, zipfile
+          version = os.environ["SEMBLE_GRAMMARS_VERSION"]
+          path = sys.argv[1]
+          assert os.path.basename(path) == f"semble_grammars-{version}-py3-none-manylinux_2_39_riscv64.whl", path
+          with zipfile.ZipFile(path) as zf:
+              names = zf.namelist()
+              root = f"semble_grammars-{version}.data/purelib/semble_grammars/grammars"
+              manifest = json.loads(zf.read(f"{root}/linux-riscv64/manifest.json"))
+              assert not [n for n in names if "/linux-x86_64/" in n or "/linux-arm64/" in n], names
+              assert any(n.endswith("dist-info/licenses/LICENSE") or n.endswith("dist-info/LICENSE") for n in names), names
+              assert f"{root}/THIRD_PARTY_NOTICES.md" in names
+              assert f"{root}/licenses/python-LICENSE.txt" in names
+              with tarfile.open(fileobj=io.BytesIO(zf.read(f"{root}/linux-riscv64/{manifest['archive']}"))) as tar:
+                  members = [m for m in tar.getmembers() if m.isfile()]
+                  assert len(members) == len(manifest["languages"]) > 50, (len(members), len(manifest["languages"]))
+                  for m in members:
+                      header = tar.extractfile(m).read(20)
+                      assert header[:4] == b"\x7fELF" and header[18] == 0xF3, m.name
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: semble-grammars-${{ env.SEMBLE_GRAMMARS_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test semble-grammars ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      SEMBLE_GRAMMARS_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Checkout semble-grammars v${{ env.SEMBLE_GRAMMARS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: MinishLab/semble-grammars
+          ref: v${{ env.SEMBLE_GRAMMARS_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: semble-grammars-${{ env.SEMBLE_GRAMMARS_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --find-links wheelhouse "semble-grammars==${SEMBLE_GRAMMARS_VERSION}" pytest pytest-cov
+
+      - name: Test wheel
+        run: |
+          set -euxo pipefail
+          python tests/verify_installed_wheel.py
+          python -m pytest -vv --import-mode append tests
+
+  publish:
+    name: Publish semble-grammars ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: semble-grammars-${{ matrix.version }}-py3-none-manylinux_riscv64
