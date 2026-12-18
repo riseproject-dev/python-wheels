@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/Skyvern-AI/rustwright/blob/v0.3.2/.github/workflows/release-pypi.yml
+# and on the `cargo and fast pytest` job of
+# https://github.com/Skyvern-AI/rustwright/blob/v0.3.2/.github/workflows/test.yml
+name: Build rustwright wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/rustwright.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rustwright.yml'
+      - 'docs/packages/rustwright.yaml'
+      - 'patches/rustwright/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rustwright.yml'
+      - 'docs/packages/rustwright.yaml'
+      - 'patches/rustwright/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: rustwright
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build rustwright ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      RUSTWRIGHT_VERSION: ${{ matrix.version }}
+      # Without this uv would reuse the runner image's system CPython.
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout rustwright v${{ env.RUSTWRIGHT_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Skyvern-AI/rustwright
+          ref: v${{ env.RUSTWRIGHT_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      # patches/ moves pyo3's hardcoded abi3-py38 to abi3-py311 (the RISE
+      # CPython floor) so the wheel is genuinely cp311-abi3.
+      - name: Apply patches
+        run: |
+          patches="$PWD/python-wheels/patches/rustwright/${RUSTWRIGHT_VERSION}"
+          if [ -d "$patches" ]; then
+            git apply -v "$patches"/*.patch
+          fi
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          command: build
+          maturin-version: v1.11.5
+          target: riscv64gc-unknown-linux-gnu
+          manylinux: '2_39'
+          args: --release --locked --out dist --interpreter python${{ matrix.python-version }}
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'rustwright/_rustwright\.abi3\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Upstream's own tests need a Chromium browser, which does not exist for
+      # riscv64, so test the installed wheel with the import check and the
+      # browser-free CLI routing tests.
+      - name: Test wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          uv pip install rustwright --no-index --no-deps --find-links dist --force-reinstall
+          uv pip install --only-binary :all: pytest
+          python -c "import rustwright, rustwright._rustwright as m; assert m.__file__.endswith('.abi3.so'), m.__file__"
+          pytest -p no:cacheprovider tests/test_cli_routing.py
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: rustwright-${{ env.RUSTWRIGHT_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish rustwright ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: rustwright-${{ matrix.version }}-*_riscv64

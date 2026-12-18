@@ -1,0 +1,8 @@
+package-name: rustwright
+source-code: https://github.com/Skyvern-AI/rustwright
+license: MIT
+versions:
+- version: 0.3.2
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux
