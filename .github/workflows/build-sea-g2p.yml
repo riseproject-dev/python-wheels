@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/pnnbao97/sea-g2p/blob/v0.11.0/.github/workflows/release.yml
+name: Build sea-g2p wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/sea-g2p.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sea-g2p.yml'
+      - 'docs/packages/sea-g2p.yaml'
+      - 'patches/sea-g2p/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sea-g2p.yml'
+      - 'docs/packages/sea-g2p.yaml'
+      - 'patches/sea-g2p/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: sea-g2p
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build sea-g2p ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "sea-g2p"
+      version: "${{ matrix.version }}"
+      repository: "pnnbao97/sea-g2p"
+      ref: "v${{ matrix.version }}"
+      patches: true
+      patches-required: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Assert the emitted tag: upstream selects abi3-py310, the patch moves it to cp311.
+      post-build: |-
+        python3 - "${{ matrix.wheel-tag }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        assert len(wheels) == 1, wheels
+        assert f"-{tag}-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
+      # sea-g2p ships no [tool.cibuildwheel], so the Rust toolchain its
+      # maturin backend needs is installed in-container.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-test-requires: "pytest pytest-asyncio"
+      cibw-test-sources: "tests/python"
+      cibw-test-command: >
+        python -c "import sea_g2p.sea_g2p_rs as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -m pytest -v tests/python
+
+  publish:
+    name: Publish sea-g2p ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: sea-g2p-${{ matrix.version }}-*-manylinux_riscv64
