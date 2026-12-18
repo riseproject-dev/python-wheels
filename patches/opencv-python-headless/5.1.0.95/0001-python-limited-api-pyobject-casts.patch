@@ -1,0 +1,59 @@
+Upstream-Status: To upstream [not yet submitted]
+
+With Py_LIMITED_API at 3.10 or newer, Py_INCREF, Py_DECREF and Py_TYPE are
+functions taking a PyObject*, not macros, so the cv2 bindings no longer compile
+when the limited-API level is raised from OpenCV's default of 3.6 to 3.11:
+cast the NumPy descriptor and array pointers passed to Py_INCREF, spell out
+PyArray_GETCONTIGUOUS, and use the macro argument in the PyType_CheckExact
+fallback, which referenced an undeclared `op`.
+diff --git a/modules/python/src2/cv2_convert.cpp b/modules/python/src2/cv2_convert.cpp
+index 503c19f..5b9ab2b 100644
+--- a/modules/python/src2/cv2_convert.cpp
++++ b/modules/python/src2/cv2_convert.cpp
+@@ -247,7 +247,10 @@ bool pyopencv_to(PyObject* o, Mat& m, const ArgInfo& info)
+             oarr = (PyArrayObject*) o;
+         }
+         else {
+-            oarr = PyArray_GETCONTIGUOUS(oarr);
++            if( PyArray_ISCONTIGUOUS(oarr) )
++                Py_INCREF((PyObject*)oarr);
++            else
++                oarr = (PyArrayObject*)PyArray_Copy(oarr);
+             o = (PyObject*) oarr;
+         }
+ 
+@@ -389,7 +392,7 @@ PyObject* pyopencv_from(const cv::Mat& m)
+     {
+         PyArray_Descr* descr = exotic;
+         if( descr )
+-            Py_INCREF(descr);
++            Py_INCREF((PyObject*)descr);
+         else
+             descr = PyArray_DescrFromType(cvDepthToNumpyType(m.depth()));
+         return pyopencv_from_new_array(m, descr);
+diff --git a/modules/python/src2/cv2_numpy.cpp b/modules/python/src2/cv2_numpy.cpp
+index 2895c17..f6d14d0 100644
+--- a/modules/python/src2/cv2_numpy.cpp
++++ b/modules/python/src2/cv2_numpy.cpp
+@@ -46,7 +46,7 @@ UMatData* NumpyAllocator::allocate(int dims0, const int* sizes, int type, void*
+     PyArray_Descr* exotic = nonConventionalDescrForCvDepth(depth);
+     if( exotic )
+     {
+-        Py_INCREF(exotic);  // PyArray_NewFromDescr steals the reference
++        Py_INCREF((PyObject*)exotic);  // PyArray_NewFromDescr steals the reference
+         PyObject* eo = PyArray_NewFromDescr(&PyArray_Type, exotic, dims, _sizes.data(),
+                                             nullptr, nullptr, 0, nullptr);
+         if(!eo)
+diff --git a/modules/python/src2/pycompat.hpp b/modules/python/src2/pycompat.hpp
+index c936f5e..5a641a1 100644
+--- a/modules/python/src2/pycompat.hpp
++++ b/modules/python/src2/pycompat.hpp
+@@ -64,7 +64,7 @@
+ #endif // PY_MAJOR >=3
+ 
+ #ifndef PyType_CheckExact
+-#define PyType_CheckExact(obj) (Py_TYPE(op) == &PyType_Type)
++#define PyType_CheckExact(obj) (Py_TYPE(obj) == &PyType_Type)
+ #endif // !PyType_CheckExact
+ 
+ static inline bool getUnicodeString(PyObject * obj, std::string &str)
