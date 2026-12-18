@@ -241,9 +241,12 @@ jobs:
 
           # No remote JDK is published for riscv64; the output base lives in the
           # workspace so that the test step reuses the build's bazel-bin.
+          # imageio-ffmpeg has no riscv64 wheel, so the sdist build ships no ffmpeg binary and
+          # `import mjlab` (build-time task export only, no video is encoded) would raise;
+          # point it at a placeholder executable for the Bazel actions.
           make -o bazel-install -o auditwheel-install \
             BAZEL="bazel --output_user_root=/work/bazel-root" \
-            BAZELOPT="--java_runtime_version=local_jdk --tool_java_runtime_version=local_jdk --curses=no --show_progress_rate_limit=60 --local_resources=memory=HOST_RAM*.5" \
+            BAZELOPT="--java_runtime_version=local_jdk --tool_java_runtime_version=local_jdk --curses=no --show_progress_rate_limit=60 --local_resources=memory=HOST_RAM*.5 --action_env=IMAGEIO_FFMPEG_EXE=/usr/bin/true" \
             RELEASE_PYTHON="${PYTHON_VERSION}" \
             PYPI_WHEEL_PLAT=manylinux_2_39_riscv64 \
             pypi-wheel
@@ -253,6 +256,7 @@ jobs:
           # Test with only the Qt runtime bundled in the wheel.
           mv "${BAZEL_RULES_QT_DIR}" "${BAZEL_RULES_QT_DIR}-sdk-unused"
           export MUJOCO_GL=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
+          export IMAGEIO_FFMPEG_EXE=/usr/bin/true
           export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe
           make PROCGEN_QT_RUNTIME=bundled release-test
           SCRIPT
