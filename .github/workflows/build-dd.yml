@@ -84,7 +84,7 @@ jobs:
       # tests/ read sample*.dddmp from the working directory, as upstream's `make test` does.
       cibw-test-command: >
         python -c "import dd.cudd, dd.cudd_zdd" &&
-        cd tests &&
+        cd dd/tests &&
         python -X dev -m pytest -v --ignore=sylvan_test.py .
 
   publish:
