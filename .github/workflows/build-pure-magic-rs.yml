@@ -79,7 +79,7 @@ jobs:
       cibw-test-sources: python/tests
       cibw-test-command: >
         python -c "import pure_magic_rs; assert pure_magic_rs.pure_magic_rs.__file__.endswith('.so'), pure_magic_rs.pure_magic_rs.__file__" &&
-        python -m pytest -v python/tests
+        python -m pytest -v pure-magic-rs/python/tests
 
   publish:
     name: Publish pure-magic-rs ${{ matrix.version }}
