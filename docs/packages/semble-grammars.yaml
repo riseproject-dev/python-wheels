@@ -3,9 +3,25 @@ source-code: https://github.com/MinishLab/semble-grammars
 license: MIT
 versions:
 - version: 0.1.2
+  tag: semble-grammars-v0.1.2-20261218130130
   files:
-  # no 3.15 target: upstream stops at 3.14 and tree-sitter<0.27 has no cp315 riscv64 wheel
   - python: 3.11:manylinux
+    filename: semble_grammars-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 334e15b7fe0c35fadb6c4c8035273c40a52fd64c99225d059090eabd5ea86a62
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: semble_grammars-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 334e15b7fe0c35fadb6c4c8035273c40a52fd64c99225d059090eabd5ea86a62
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: semble_grammars-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 334e15b7fe0c35fadb6c4c8035273c40a52fd64c99225d059090eabd5ea86a62
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: semble_grammars-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 334e15b7fe0c35fadb6c4c8035273c40a52fd64c99225d059090eabd5ea86a62
+    platform: manylinux
+    requires-python: '>=3.10'
