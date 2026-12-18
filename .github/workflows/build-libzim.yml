@@ -62,6 +62,7 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Upstream downloads a prebuilt libzim that has no riscv64 build, so libzim is built from source.
       cibw-before-all-linux: |
+        cd /project
         dnf install -y ninja-build xapian-core-devel libicu-devel libzstd-devel xz-devel
         /opt/python/cp312-cp312/bin/pip install meson
         ln -sf /opt/python/cp312-cp312/bin/meson /usr/local/bin/meson
