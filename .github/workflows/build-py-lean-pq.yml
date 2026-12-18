@@ -1,0 +1,159 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build` and `musllinux` jobs of
+# https://github.com/leanEthereum/leanVM/blob/bindings-v0.25.0/.github/workflows/bindings-release.yml
+name: Build py-lean-pq wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/py-lean-pq.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-py-lean-pq.yml'
+      - 'docs/packages/py-lean-pq.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-py-lean-pq.yml'
+      - 'docs/packages/py-lean-pq.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: py-lean-pq
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build py-lean-pq ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PY_LEAN_PQ_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout leanVM bindings-v${{ env.PY_LEAN_PQ_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: leanEthereum/leanVM
+          ref: bindings-v${{ env.PY_LEAN_PQ_VERSION }}
+          persist-credentials: false
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      - name: Determine target interpreter
+        id: interp
+        run: |
+          v="${{ matrix.python }}"
+          v="${v#cp}"
+          echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+          echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+
+      - name: Stage Python license notices
+        run: cp LICENSE-APACHE LICENSE-MIT bindings/python/
+
+      # The root .cargo/config.toml builds with target-cpu=native, and upstream's portable
+      # baselines in bindings/.cargo/config.toml cover only x86_64 and aarch64.
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        env:
+          RUSTFLAGS: -C target-cpu=generic-rv64
+        with:
+          maturin-version: v1.16.0
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          command: build
+          args: --release --out ../../dist --interpreter ${{ steps.interp.outputs.value }}
+          working-directory: bindings/python
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'py_lean_pq/py_lean_pq\..*\.so$'
+          python3 bindings/scripts/check-package-licenses.py dist/*.whl
+
+      - name: Test wheel
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD:/w:ro" -w / "$IMAGE" sh -ec "
+            ${{ steps.interp.outputs.prefix }}/bin/python -m venv /venv
+            /venv/bin/python -m pip install --only-binary :all: --no-index --find-links /w/dist py-lean-pq
+            /venv/bin/python -m pip install --only-binary :all: pytest
+            /venv/bin/python -m pytest /w/bindings/python/tests/test_lean_pq.py -v -p no:cacheprovider"
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        run: |
+          uv pip install py-lean-pq --no-index --no-deps --find-links dist --force-reinstall
+          uv pip install --only-binary :all: pytest
+          python -m pytest bindings/python/tests/test_lean_pq.py -v -p no:cacheprovider
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: py-lean-pq-${{ env.PY_LEAN_PQ_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish py-lean-pq ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: py-lean-pq-${{ matrix.version }}-*_riscv64
