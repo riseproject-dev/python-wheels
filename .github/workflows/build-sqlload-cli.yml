@@ -66,7 +66,40 @@ jobs:
       maturin-before-script-linux: |
         set -euo pipefail
         git config --global --add safe.directory "*"
-        dnf install -y perl-IPC-Cmd perl-Time-Piece
+        dnf install -y perl-IPC-Cmd perl-Time-Piece protobuf-compiler protobuf-devel
+        # databricks-zerobus-ingest-sdk's build.rs sets PROTOC from
+        # protoc_bin_vendored::protoc_bin_path().unwrap(), and protoc-bin-vendored ships
+        # no riscv64 binary, so the build script panics. Substitute a same-version
+        # crate (through a cargo config [patch], leaving the checkout untouched) whose
+        # protoc_bin_path() returns $PROTOC or the system protoc. PROTOC_INCLUDE is
+        # set because the distribution protoc resolves google/protobuf/*.proto from disk.
+        shim=/opt/protoc-bin-vendored-shim
+        mkdir -p "$shim/src"
+        cat > "$shim/Cargo.toml" <<'TOML'
+        [package]
+        name = "protoc-bin-vendored"
+        version = "3.3.0"
+        edition = "2021"
+        TOML
+        cat > "$shim/src/lib.rs" <<'RS'
+        use std::path::PathBuf;
+
+        pub fn protoc_bin_path() -> Result<PathBuf, String> {
+            if std::env::var_os("PROTOC_INCLUDE").is_none() && std::path::Path::new("/usr/include/google/protobuf").is_dir() {
+                std::env::set_var("PROTOC_INCLUDE", "/usr/include");
+            }
+            if let Some(p) = std::env::var_os("PROTOC") {
+                return Ok(PathBuf::from(p));
+            }
+            let path = std::env::var_os("PATH").unwrap_or_default();
+            std::env::split_paths(&path)
+                .map(|d| d.join("protoc"))
+                .find(|c| c.is_file())
+                .ok_or_else(|| "protoc not found on PATH".to_string())
+        }
+        RS
+        mkdir -p "${CARGO_HOME:-$HOME/.cargo}"
+        printf '[patch.crates-io]\nprotoc-bin-vendored = { path = "%s" }\n' "$shim" >> "${CARGO_HOME:-$HOME/.cargo}/config.toml"
         bash "$GITHUB_WORKSPACE/.github/scripts/build_unixodbc.sh" /usr /etc /usr/lib64 "/usr/lib/$(uname -m)-linux-gnu/odbc:/usr/lib/$(uname -m)-linux-gnu:/usr/lib64/odbc:/usr/lib64"
 
   test_wheel:
