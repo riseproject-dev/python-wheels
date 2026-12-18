@@ -89,6 +89,8 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False clang git nodejs cargo
 
           # the npm tree-sitter-cli package ships no riscv64 binary
+          # bindgen (rquickjs-sys) passes riscv64gc-unknown-linux-gnu, which clang rejects
+          export BINDGEN_EXTRA_CLANG_ARGS="--target=riscv64-unknown-linux-gnu"
           cargo install tree-sitter-cli --version 0.26.11 --locked --root /opt/tree-sitter
           export PATH=/opt/tree-sitter/bin:$PATH
 
