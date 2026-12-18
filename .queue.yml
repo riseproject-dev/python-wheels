@@ -1406,9 +1406,9 @@ packages:
   version: 0.6.2
   home: https://pypi.org/project/pure-magic-rs/
   repo: https://github.com/qjerome/magic-rs
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-18 (run port-20261211T104252Z iteration 1). Live PyPI 0.6.2 (maturin/pyo3 0.30 cdylib, upstream tag pure-magic-rs-v0.6.2, repo qjerome/magic-rs, python/ subdir, GPL-3.0 OR BSD-2-Clause). Genuine gap: upstream ships per-interpreter manylinux/musllinux wheels for x86_64, i686, aarch64, armv7l, ppc64le, s390x but no riscv64; pypi.riseproject.dev/simple/pure-magic-rs/ returns 404; no PR, branch or workflow on origin/main. No Python runtime dependencies. Stage: triage passed, implementing workflow and docs on branch package/pure-magic-rs. Next: local QEMU validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5314
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5314 opened 2026-12-18 (maintainer runner-load waiver in effect until 2026-12-18T23:59:59Z; 7 build jobs reserved). First run 50250808924 on 3db752cc (cp311, cp312, cp313, cp314, cp314t, cp315, cp315t, manylinux only; musllinux dropped because rustup ships no riscv64 musl toolchain). Workflow uses cibuildwheel with package-dir python/, rustup in before-all, upstream pytest suite. Local QEMU validation (porting-agent image sha256:b33f2c5ff1ab..., rustc 1.100.1, maturin 1.9.1): cp312 manylinux_2_34_riscv64 wheel built, LICENSE-BSD and LICENSE-GPL bundled, 11 tests passed. No patches. Next: watch run 50250808924; mark PR ready when every check on the head is green.'
 - pkg: semble-grammars
   version: 0.1.2
   home: https://github.com/MinishLab/semble-grammars
