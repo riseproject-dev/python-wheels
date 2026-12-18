@@ -3,5 +3,9 @@ source-code: https://github.com/pnnbao97/sea-g2p
 license: Apache-2.0
 versions:
 - version: 0.11.0
+  tag: sea-g2p-v0.11.0-20261218095932
   files:
   - python: 3.11-abi3:manylinux
+    filename: sea_g2p-0.11.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c6bb65b29af222da9f906bb9bcc52f4ccc88bdf5e09cff880b6ed1e56076cdcf
+    requires-python: '>=3.10'
