@@ -1315,9 +1315,9 @@ packages:
   version: 2026.12.11
   home: https://reche23.github.io/NumericAL/
   repo: https://github.com/RECHE23/NumericAL
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-17 against live PyPI 2026.12.11 (MIT, Requires-Python >=3.11, setuptools C++20 extension, build dep sciforge-build is a universal wheel). Genuine gap: upstream ships cp311-abi3 and cp314t/cp315t wheels for manylinux and musllinux x86_64 and aarch64 only; pypi.riseproject.dev /simple/numeric-al/ returns 404; no PR or branch exists. Stage: implementing build-numeric-al.yml (cibuildwheel, tag v2026.12.11).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5303
+  notes: 'Genuine gap (2026-12-17 triage): upstream 2026.12.11 ships cp311-abi3 and cp314t/cp315t wheels for manylinux and musllinux x86_64 and aarch64 only, none for riscv64; pypi.riseproject.dev /simple/numeric-al/ returns 404; MIT, build dep sciforge-build is a universal wheel, test dep numpy has RISE riscv64 wheels for every target. Draft PR 5303 (branch package/numeric-al) adds build-numeric-al.yml (cibuildwheel via _build-cibuildwheel.yml, tag v2026.12.11, 6 matrix rows from pending_versions.py: cp311-abi3, cp314t, cp315t on manylinux and musllinux; upstream unittest suite with numpy) and docs/packages/numeric-al.yaml. Local validation: YAML parses, port scope check passes, setup matrix compared with workflow; the one-wheel compile in the pinned riscv64 image under QEMU (digest sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702) hit the 55 minute limit while compiling the C++20 binding, so it was inconclusive and CI is the first full build. First run 50195866429 (6 riscv64 jobs) queued 2026-12-18. Next: watch CI, mark ready when every target and the publish dry run are green.'
 - pkg: python-msilib
   version: 0.7.4
   home: https://docs.python.org/3.12/library/msilib.html
