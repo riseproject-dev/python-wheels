@@ -1,0 +1,20 @@
+Upstream-Status: To upstream [not yet submitted]
+
+The wheel carries no license text: pyproject.toml declares the license as a text
+table, and setuptools' default license-files patterns do not match the
+licenses/ directory holding the LGPL, BSD and MIT texts that sep's C sources
+fall under. List them explicitly so they land in dist-info/licenses.
+diff --git a/pyproject.toml b/pyproject.toml
+index a7be0d9..5f6a9a8 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -64,6 +64,9 @@ docs = [
+ 
+ [tool.setuptools_scm]
+ 
++[tool.setuptools]
++license-files = ["licenses/*", "AUTHORS.md"]
++
+ [tool.black]
+ line-length = 88
+ target-version = ['py312']
