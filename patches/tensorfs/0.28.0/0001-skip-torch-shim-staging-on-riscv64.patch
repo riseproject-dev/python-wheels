@@ -1,0 +1,18 @@
+Upstream-Status: Inappropriate [riscv64 has no Torch or CUDA wheels, and the Torch allocator shims are optional CUDA extras]
+
+backend/stage_shim.py builds one CUDA Torch allocator shim per supported Torch
+release with uv on every native Linux build. PyTorch and the CUDA toolkit
+publish no riscv64 wheels, so the build cannot resolve them. Skip shim
+staging on riscv64 as it already is for cross builds and non-Linux hosts; the
+wheel then carries no _varena_torch-*.so and uses the default allocator path.
+--- a/backend/stage_shim.py
++++ b/backend/stage_shim.py
+@@ -15,7 +15,7 @@
+     target = environment.get("CARGO_BUILD_TARGET", "")
+     if "--target" in cargo_command:
+         target = cargo_command[cargo_command.index("--target") + 1]
+-    if platform.system() != "Linux" or target not in ("", f"{platform.machine()}-unknown-linux-gnu"):
++    if platform.system() != "Linux" or platform.machine() == "riscv64" or target not in ("", f"{platform.machine()}-unknown-linux-gnu"):
+         return  # Shims build natively on Linux; other wheels refuse varena's allocator.
+     uv = shutil.which("uv")
+     if uv is None:

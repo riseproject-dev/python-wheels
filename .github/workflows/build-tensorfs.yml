@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow builds the PyPI sdist with the same maturin recipe upstream uses:
+# https://github.com/cozy-creator/cozy-creator/tree/master/crates/tensorfs-py
+name: Build tensorfs wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/tensorfs.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tensorfs.yml'
+      - 'docs/packages/tensorfs.yaml'
+      - 'patches/tensorfs/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tensorfs.yml'
+      - 'docs/packages/tensorfs.yaml'
+      - 'patches/tensorfs/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: tensorfs
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build tensorfs ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "tensorfs"
+      version: "${{ matrix.version }}"
+      source: pypi-sdist
+      patches: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The sdist's Cargo.lock still lists workspace members the sdist omits, so Cargo must prune it once before the build's `--locked`.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+        "$HOME/.cargo/bin/cargo" fetch --manifest-path /project/Cargo.toml
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+      # auditwheel must not rename the process-wide allocator library, so upstream's own repair script replaces the default.
+      cibw-repair-wheel-command-linux: >
+        rm -rf /tmp/portable && mkdir /tmp/portable && cp {wheel} /tmp/portable &&
+        python /project/backend/portable_wheels.py /tmp/portable --platform manylinux_2_39_riscv64 &&
+        cp /tmp/portable/*.whl {dest_dir}
+      cibw-test-sources: "crates/tensorfs-py/tests"
+      cibw-test-command: >
+        python -c "import tensorfs._ext as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        tfs --help &&
+        cd tensorfs &&
+        python -m unittest discover -v -s crates/tensorfs-py/tests
+
+  publish:
+    name: Publish tensorfs ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: tensorfs-${{ matrix.version }}-*-manylinux_riscv64

@@ -1,0 +1,7 @@
+package-name: tensorfs
+source-code: https://github.com/cozy-creator/cozy-creator
+license: MIT
+versions:
+- version: 0.28.0
+  files:
+  - python: 3.11-abi3:manylinux
