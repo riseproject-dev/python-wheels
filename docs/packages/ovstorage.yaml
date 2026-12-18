@@ -1,0 +1,8 @@
+package-name: ovstorage
+source-code: https://github.com/NVIDIA-Omniverse/ovstorage
+license: Apache-2.0
+versions:
+- version: 0.5.0
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux

@@ -1,0 +1,82 @@
+Upstream-Status: To upstream [not yet submitted; upstream builds only on platforms covered by protoc-bin-vendored]
+
+protoc-bin-vendored ships no riscv64 protoc, so protoc_bin_path() fails in the
+hub-client, broker-protocol and services-protos build scripts. Keep the
+vendored binary as the default and honour a PROTOC already set in the
+environment, which lets riscv64 builds use the distribution's protobuf-compiler.
+---
+diff --git a/ovstorage/ovstorage-core/ovstorage-hub-client/build.rs b/ovstorage/ovstorage-core/ovstorage-hub-client/build.rs
+index b21153b..eed72b6 100644
+--- a/ovstorage/ovstorage-core/ovstorage-hub-client/build.rs
++++ b/ovstorage/ovstorage-core/ovstorage-hub-client/build.rs
+@@ -2,10 +2,13 @@
+ // SPDX-License-Identifier: Apache-2.0
+ 
+ fn main() {
+-    let protoc = protoc_bin_vendored::protoc_bin_path().expect("vendored protoc is available");
+-    // Single-threaded build script: safe to set process env.
+-    unsafe {
+-        std::env::set_var("PROTOC", protoc);
++    if std::env::var_os("PROTOC").is_none() {
++        let protoc =
++            protoc_bin_vendored::protoc_bin_path().expect("vendored protoc is available");
++        // Single-threaded build script: safe to set process env.
++        unsafe {
++            std::env::set_var("PROTOC", protoc);
++        }
+     }
+ 
+     // Plain prost_build: the hub speaks a hand-rolled length-prefixed
+diff --git a/ovstorage/ovstorage-remote/ovstorage-broker-protocol/build.rs b/ovstorage/ovstorage-remote/ovstorage-broker-protocol/build.rs
+index 0d4f3bd..c826497 100644
+--- a/ovstorage/ovstorage-remote/ovstorage-broker-protocol/build.rs
++++ b/ovstorage/ovstorage-remote/ovstorage-broker-protocol/build.rs
+@@ -2,10 +2,13 @@
+ // SPDX-License-Identifier: Apache-2.0
+ 
+ fn main() {
+-    let protoc = protoc_bin_vendored::protoc_bin_path().expect("vendored protoc is available");
+-    // Single-threaded build script: safe to set process env.
+-    unsafe {
+-        std::env::set_var("PROTOC", protoc);
++    if std::env::var_os("PROTOC").is_none() {
++        let protoc =
++            protoc_bin_vendored::protoc_bin_path().expect("vendored protoc is available");
++        // Single-threaded build script: safe to set process env.
++        unsafe {
++            std::env::set_var("PROTOC", protoc);
++        }
+     }
+ 
+     // The descriptor set feeds `tests/wire_shape.rs`, which pins the wire shape against a
+diff --git a/ovstorage/ovstorage-services-client/ovstorage-services-protos/build.rs b/ovstorage/ovstorage-services-client/ovstorage-services-protos/build.rs
+index c2df955..43d3044 100644
+--- a/ovstorage/ovstorage-services-client/ovstorage-services-protos/build.rs
++++ b/ovstorage/ovstorage-services-client/ovstorage-services-protos/build.rs
+@@ -45,15 +45,17 @@ const NOTIF_SERVICES: &[(&str, &[&str])] = &[(
+ fn main() -> Result<(), Box<dyn std::error::Error>> {
+     let out_dir = PathBuf::from(env::var("OUT_DIR")?);
+ 
+-    unsafe {
+-        env::set_var(
+-            "PROTOC",
+-            protoc_bin_vendored::protoc_bin_path().expect("protoc not found"),
+-        );
+-        env::set_var(
+-            "PROTOC_INCLUDE",
+-            protoc_bin_vendored::include_path().expect("protoc include path not found"),
+-        );
++    if env::var_os("PROTOC").is_none() {
++        unsafe {
++            env::set_var(
++                "PROTOC",
++                protoc_bin_vendored::protoc_bin_path().expect("protoc not found"),
++            );
++            env::set_var(
++                "PROTOC_INCLUDE",
++                protoc_bin_vendored::include_path().expect("protoc include path not found"),
++            );
++        }
+     }
+ 
+     compile_set(&out_dir, STORAGE_ROOT, STORAGE_SERVICES)?;
