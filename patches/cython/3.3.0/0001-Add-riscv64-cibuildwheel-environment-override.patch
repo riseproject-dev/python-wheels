@@ -1,5 +1,5 @@
 From 353d241c339f14e9bddf81d64a485859e57964b1 Mon Sep 17 00:00:00 2001
-From: RISE Project <noreply@anthropic.com>
+From: Ludovic Henry <git@ludovic.dev>
 Date: Mon, 24 Aug 2026 19:21:28 +0200
 Subject: [PATCH] Add riscv64 cibuildwheel environment override
 
@@ -17,7 +17,7 @@ toolchain: rv64imafdc + lp64d ABI).
 
 Upstream-Status: To upstream [riscv64 has no cibuildwheel override; x86 CFLAGS leak in]
 
-Signed-off-by: RISE Project <noreply@anthropic.com>
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
  pyproject.toml | 5 +++++
  1 file changed, 5 insertions(+)
