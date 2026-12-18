@@ -1,0 +1,22 @@
+Upstream-Status: To upstream [pyperscan statically links vectorscan and SIMDe but ships only its own licences in the wheel]
+
+The wheels statically link vectorscan (BSD) and SIMDe (MIT). Their licences
+require the copyright notices to travel with binary distributions, so list
+them in the wheel's licence files next to the project's own.
+diff --git a/pyproject.toml b/pyproject.toml
+index 7f724d3..05fd536 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -7,6 +7,12 @@ dynamic = [
+     'license',
+     'readme',
+ ]
++license-files = [
++    "LICENSE-MIT",
++    "LICENSE-APACHE",
++    "hyperscan-sys/vectorscan/LICENSE",
++    "hyperscan-sys/vectorscan/simde/COPYING",
++]
+ requires-python = ">=3.11"
+ 
+ dependencies = []
