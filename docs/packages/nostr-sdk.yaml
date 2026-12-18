@@ -3,5 +3,9 @@ source-code: https://github.com/nostrdevkit/nostr-sdk-ffi
 license: MIT
 versions:
 - version: 0.45.2
+  tag: nostr-sdk-v0.45.2-20261218095314
   files:
   - python: 3.11-abi3:manylinux
+    filename: nostr_sdk-0.45.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7f1b0840eaffd723e0b4c8bc37cfefa05e80e86121bde5a46167a31267704387
+    requires-python: '>=3.11'
