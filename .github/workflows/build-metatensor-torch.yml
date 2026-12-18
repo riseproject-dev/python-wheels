@@ -142,6 +142,9 @@ jobs:
             --workdir /workspace \
             "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
             bash build.sh
+          # The container runs as root and rewrites files in the checkout (the git
+          # index, build outputs); give them back so the test step can read them.
+          sudo chown -R "$(id -u):$(id -g)" .
 
       - name: Verify the wheel tag and payload
         run: |
