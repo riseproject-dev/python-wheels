@@ -80,37 +80,45 @@ versions:
     requires-python: '>=3.8'
   - python: 3.13:musllinux
 - version: 1.1.2
-  tag: msgpack-v1.1.2-20260902125649
+  tag: msgpack-v1.1.2-20261218182812
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: msgpack-1.1.2-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c9de11bdde591bfa1ada8a77faa2e661648a6c7545c71ddc152a84a7db12b953
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: msgpack-1.1.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 201c473796c4737f4d6fa7481c4f16e803421246bc0494105fb751441c813344
+    sha256: d3e5601483750072699ca2bc2263e8b7260ffb5c777fd663ec5e13058e5b204f
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: msgpack-1.1.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e5fc0faf229606fc82c75b50884210072788a25c4d43d5549375640b69d73f71
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: msgpack-1.1.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b587999949e1f28df9a2c1e377633d9d27c89fb5c2b73a9e587495d93188d8c3
+    sha256: 79f3ea5d55284f8847e1a507e3ad8f55db8dadc4eac67a7a693f1bb991142885
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: msgpack-1.1.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 419ccd10c25f1e5de51875586db1a9f9c2d2e035d98a9b5a0ed05ef499140a06
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: msgpack-1.1.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 42be9967ba18f0cbaed54c8d9e455984a0bdd88d2c9cc60cadbd65692b18df91
+    sha256: 806b493c32e5df0394c027ca6081f9b29443448424a5530fccac45f3700510d2
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: msgpack-1.1.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: af0ab292c3c56c99337c714a81a3b98a29422af83db4b34f703484fc1eb64fd9
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: msgpack-1.1.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 49bb68ec8e446e882f130329353d68702900fccfeafa35958745547c40df46c4
+    sha256: 1291b7bcdd563d3945d7e82a757fcf13777a9f6526ba63c1465ea73e8abef963
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: msgpack-1.1.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 188fd680796eda92bd1a0ec6c61f971d6f36276efb46a31dfcc85b0719685750
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: msgpack-1.1.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 8ced1c5c0443b0f28fcd1097a14aaf6bb0e748c0669df81d8d737169be8d80f8
+    sha256: 1c09fce0734fb706ba58c10d7ea3c6b05e2f159dc23eac858e2e311d4d537ffd
     requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: msgpack-1.1.2-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 528377319ca31fab264464f5c15f878a2a1c59a7ff94f49f2fde95fdbe98ae8d
+    requires-python: '>=3.9'
