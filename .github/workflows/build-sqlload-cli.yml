@@ -178,7 +178,10 @@ jobs:
           test "$status" -eq 1
           grep -q "Can't open lib '/nonexistent/libsmoke-odbcsysini.so'" plan.log
 
-          linked=$(ldd "$(command -v sqlload)")
+          # The console script is a launcher that execs the repaired binary in
+          # sqlload_cli.scripts, so inspect that executable and the bundled driver manager.
+          exe="$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')/sqlload_cli.scripts/sqlload"
+          linked=$(ldd "$exe")
           grep -q libodbc <<< "$linked"
 
   publish:
