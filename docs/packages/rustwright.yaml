@@ -4,5 +4,9 @@ license: MIT
 versions:
 - version: 0.3.2
   patched: true
+  tag: rustwright-v0.3.2-20261218224048
   files:
   - python: 3.11-abi3:manylinux
+    filename: rustwright-0.3.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 0fbdd69ace6943e662e2be5d8fa5405a6112de5a19a690b4e6a3b0c8a1033c77
+    requires-python: '>=3.9, <3.16'
