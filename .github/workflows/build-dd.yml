@@ -1,0 +1,106 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/tulip-control/dd/blob/v0.6.0/.github/workflows/main.yml
+# https://github.com/tulip-control/dd/blob/v0.6.0/Makefile (target `wheel`)
+name: Build dd wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/dd.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dd.yml'
+      - 'docs/packages/dd.yaml'
+      - 'patches/dd/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dd.yml'
+      - 'docs/packages/dd.yaml'
+      - 'patches/dd/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: dd
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build dd ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "dd"
+      version: "${{ matrix.version }}"
+      repository: "tulip-control/dd"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      patches: true
+      cibw-build-frontend: "pip; args: --no-build-isolation"
+      # Upstream fetches CUDD inside setup.py (DD_FETCH=1); its bundled config.guess predates
+      # riscv64, so CUDD is fetched, refreshed and compiled here instead.
+      cibw-environment-linux: >
+        DD_CUDD=1
+        DD_CUDD_ZDD=1
+      cibw-before-build-linux: >
+        cd {project} &&
+        pip install cython setuptools wheel ply astutils &&
+        python -c "import download; download.download_licenses()" &&
+        python -c "import download; download.fetch(download.CUDD_URL, download.CUDD_SHA256, download.CUDD_TARBALL); download.untar(download.CUDD_TARBALL)" &&
+        cp /usr/share/automake-*/config.guess /usr/share/automake-*/config.sub cudd-3.0.0/build-aux/ &&
+        python -c "import download; download.make_cudd()"
+      cibw-before-test-linux: dnf -y install graphviz
+      # networkx 3.5 and later reject the directed graphs that tests/bdd_test.py gives GraphMatcher.
+      cibw-test-requires: "pytest networkx==3.4.2"
+      cibw-test-sources: "tests"
+      # tests/ read sample*.dddmp from the working directory, as upstream's `make test` does.
+      cibw-test-command: >
+        python -c "import dd.cudd, dd.cudd_zdd" &&
+        cd dd/tests &&
+        python -X dev -m pytest -v --ignore=sylvan_test.py .
+
+  publish:
+    name: Publish dd ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: dd-${{ matrix.version }}-*-manylinux_riscv64

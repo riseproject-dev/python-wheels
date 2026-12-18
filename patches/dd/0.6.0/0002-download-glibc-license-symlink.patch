@@ -1,0 +1,19 @@
+Upstream-Status: To upstream [not yet submitted]
+
+download_licenses() fetches glibc's COPYING.LIB from the glibc master branch. That path
+is now a symlink, so the download yields the 16-byte text "COPYING.LESSERv2" and the wheel
+would ship GLIBC_COPYING.LIB without the licence. Fetch the target file, COPYING.LESSERv2,
+which is the same LGPL-2.1 text. Reproduces on any architecture.
+diff --git a/download.py b/download.py
+index 88f0987..f2d3c4f 100644
+--- a/download.py
++++ b/download.py
+@@ -410,7 +410,7 @@ def download_licenses(
+     glibc_license_file = join('GLIBC_COPYING.LIB')
+     glibc_license_url = '''
+         https://sourceware.org/git/
+-        ?p=glibc.git;a=blob_plain;f=COPYING.LIB;hb=HEAD
++        ?p=glibc.git;a=blob_plain;f=COPYING.LESSERv2;hb=HEAD
+         '''
+     _fetch_file(glibc_license_url, glibc_license_file)
+     glibc_licenses_file = join('GLIBC_LICENSES')
