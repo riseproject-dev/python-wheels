@@ -1,0 +1,12 @@
+package-name: numeric-al
+source-code: https://github.com/RECHE23/NumericAL
+license: MIT
+versions:
+- version: 2026.12.11
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
