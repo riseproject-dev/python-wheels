@@ -1,0 +1,31 @@
+From 65630b2e8c640b3bf01075688bfcae3a3205fa36 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 18 Dec 2026 04:01:30 +0000
+Subject: [PATCH] Ship the llama.cpp and vendored licenses in the wheel
+
+Upstream-Status: To upstream [not yet submitted; upstream publishes no riscv64 wheel and does not run license audits on its own wheels]
+
+The wheel statically embeds llama.cpp together with its vendored cpp-httplib
+and nlohmann/json, but only the project's own LICENSE is listed in
+wheel.license-files, so none of their MIT notices reach dist-info/licenses/.
+List the llama.cpp, nlohmann/json and cpp-httplib license files as well.
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 91c1be7..1da1222 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -23,7 +23,7 @@ cmake.build-type = "Release"
+ cmake.version = ">=3.26"
+ wheel.py-api = "cp311"
+ wheel.packages = ["src/mineru_llama_cpp"]
+-wheel.license-files = ["LICENSE"]
++wheel.license-files = ["LICENSE", "third_party/llama.cpp/LICENSE", "third_party/llama.cpp/licenses/LICENSE-jsonhpp", "third_party/llama.cpp/vendor/cpp-httplib/LICENSE"]
+ build-dir = "build"
+ # 仅编译 wheel 安装需要的入口；ggml 的依赖会同时构建动态 CPU/GPU 后端。
+ build.targets = ["_mineru_llama_cpp", "llama-server"]
+-- 
+2.43.0
+
