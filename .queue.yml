@@ -1567,9 +1567,9 @@ packages:
   version: 1.0.5
   home: https://github.com/equinor/dlisio
   repo: https://github.com/equinor/dlisio
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-18 (port run, iteration 1) against live PyPI 1.0.5 (LGPL-3.0, Requires-Python >=3.11, numpy dependency). PyPI ships wheels only (no sdist) for cp311-cp315 and cp314t/cp315t on manylinux_2_27/2_28 x86_64, aarch64 and i686, musllinux_1_2 x86_64, macOS arm64 and Windows, and no riscv64; RISE /simple/dlisio/ returns 404; no PR, branch or workflow existed on origin/main. Genuine gap: compiled C++ (pybind11, scikit-build-core, CMake) extension. Build deps fmt 7.1.3, layered-file-protocols and mpark variant are built from source in upstream before-all; numpy has riscv64 wheels on the RISE registry (2.4.3 for cp311, 2.5.x for cp312+). Stage: local implementation done (build-dlisio.yml mirroring upstream wheels.yaml via cibuildwheel from the v1.0.5 tag, python/ package dir, before-build rewritten for the checkout subdirectory, LICENSE copied into python/ so the wheel carries it, upstream pytest suite as the test command); local QEMU validation pending behind the shared qemu lock. Next: push package/dlisio, open draft PR, watch CI.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5331
+  notes: 'Port PR https://github.com/riseproject-dev/python-wheels/pull/5331 opened as draft 2026-12-18 (title ''dlisio: add riscv64 build workflow'', branch package/dlisio, files build-dlisio.yml and docs/packages/dlisio.yaml only). Live PyPI 1.0.5 (LGPL-3.0, no sdist, no riscv64 wheel; RISE /simple/dlisio/ 404). Workflow builds from the v1.0.5 tag with cibuildwheel, package dir python/, upstream''s before-all dependency builds, before-build rewritten for the checkout subdirectory, LICENSE copied into python/, wheel contents assertion, upstream pytest suite (numpy from the RISE registry via PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY). Matrix from setup: 14 rows cp311-cp315 plus cp314t and cp315t, manylinux and musllinux. Local validation: workflow lint, matrix check, cibuildwheel source review of container cwd and test-source layout; the QEMU repro was not run because the shared qemu lock was held for 15+ minutes by another package''s build. First PR run 50370081072 in progress (14 jobs reserved under the maintainer load override). Next: watch run, repair on failure, mark ready only when every check on the head is green.'
 - pkg: zoo-kcl
   version: 0.3.200
   home: https://pypi.org/project/zoo-kcl/
