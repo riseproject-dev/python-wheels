@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 ---
-# This workflow is based on: https://github.com/wzjoriv/python-lcms2/blob/0.7.1/.github/workflows/release.yml
+# This workflow is based on: https://github.com/wzjoriv/python-lcms2/blob/0.7.2/.github/workflows/release.yml
 name: Build python-lcms2 wheels (riscv64)
 
 on:
@@ -68,7 +68,7 @@ jobs:
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-sources: "tests"
       # Upstream's ci.yml runs `pytest -q`; test_package_boundaries.py lints the source tree, absent from the wheel test directory.
-      cibw-test-command: "pytest -q -p no:cacheprovider --ignore=tests/test_package_boundaries.py tests"
+      cibw-test-command: "pytest -q -p no:cacheprovider --ignore={project}/tests/test_package_boundaries.py {project}/tests"
 
   publish:
     name: Publish python-lcms2 ${{ matrix.version }}
