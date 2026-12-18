@@ -4,7 +4,17 @@ license: LGPL-3.0-or-later
 versions:
 - version: 1.4.1
   patched: true
+  tag: sep-v1.4.1-20261218233602
   files:
   - python: 3.11:manylinux
+    filename: sep-1.4.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 50500479b3d825c464cc9d785aaf6c6047744ad7288b7869c657ee23963e260b
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: sep-1.4.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8ec07840e7c7b2a486635f84d21b0fbe722095f8e31ff67e484137311e3ed63c
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: sep-1.4.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 572d3bc7670a0a82a072598101c283f4f6e23825ecd37345bc470cceab945d4a
+    requires-python: '>=3.9'
