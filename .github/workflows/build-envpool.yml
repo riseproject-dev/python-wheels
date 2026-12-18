@@ -157,7 +157,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
 
     strategy:
-      fail-fast: ${{ github.event_name == 'pull_request' }}
+      fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
