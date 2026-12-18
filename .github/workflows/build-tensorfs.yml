@@ -62,9 +62,9 @@ jobs:
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 240
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # The sdist's Cargo.lock still lists workspace members the sdist omits, so Cargo must prune it once before the build's `--locked`.
+      # The sdist's Cargo.lock still lists workspace members the sdist omits, so Cargo must prune it once before the build's `--locked`. Cargo 1.100 moves OUT_DIR, which breaks build.rs's libvarena.so staging, so stay on rust-version 1.99.
       cibw-before-all-linux: >
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.99.1 &&
         "$HOME/.cargo/bin/cargo" fetch --manifest-path /project/Cargo.toml
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
