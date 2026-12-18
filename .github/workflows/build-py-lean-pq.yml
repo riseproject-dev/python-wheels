@@ -90,6 +90,12 @@ jobs:
         if: matrix.platform == 'musllinux'
         run: rm bindings/python/rust-toolchain.toml
 
+      # The stable musl-hosted rustc segfaults (SIGSEGV) while compiling py-lean-pq with the release
+      # profile's thin LTO, on some interpreters only. Build musllinux wheels without LTO instead.
+      - name: Disable LTO on musllinux
+        if: matrix.platform == 'musllinux'
+        run: echo "CARGO_PROFILE_RELEASE_LTO=off" >> "$GITHUB_ENV"
+
       # The root .cargo/config.toml builds with target-cpu=native, and upstream's portable
       # baselines in bindings/.cargo/config.toml cover only x86_64 and aarch64.
       - name: Build wheel
