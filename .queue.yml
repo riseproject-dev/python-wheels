@@ -1392,9 +1392,9 @@ packages:
   version: 0.3.7
   home: https://nwhitehead.github.io/tinysoundfont-pybind/
   repo: https://github.com/nwhitehead/tinysoundfont-pybind
-  status: queued
-  pr: null
-  notes: 'Implemented and validated locally 2026-12-18 (stage: branch package/tinysoundfont pushed at 48022976 with no PR yet, waiting for riscv64 runner capacity: scheduler showed running 40, pending 27 plus reservations). Files: build-tinysoundfont.yml (cibuildwheel from tag v0.3.7-2, which is the real 0.3.7; tag v0.3.7 still declares 0.3.6), docs/packages/tinysoundfont.yaml (matrix cp311 and cp312, manylinux and musllinux, from upstream wheels clamped to the 3.11 floor), patches/tinysoundfont/0.3.7/0001 (upstream tsf.h overwrites the realloc result with the stale pointer in tsf_decode_sf3_samples, so SoundFont load then free crashes on riscv64; reproduced in QEMU, not on x86). Local QEMU (manylinux_2_39_riscv64 digest 4a685fd4f6fa, cp312): patched wheel passes 5 of 5 selected upstream tests including test_wav with CXXFLAGS=-ffp-contract=off (GCC FMA changes the golden CRC otherwise); test_0 and test_start deselected because they need PyAudio and a sound device. pyaudio runtime dep is installed with PIP_NO_DEPS (sdist-only, needs system PortAudio). Not run locally: musllinux, cp311. Next: open draft PR titled tinysoundfont: add riscv64 build workflow once load allows, then watch CI.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5312
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5312 opened 2026-12-18 from package/tinysoundfont at 48022976 (maintainer runner-load waiver in effect until 2026-12-18T23:59:59Z); path trigger starts the first run (cp311 and cp312, manylinux and musllinux). Files: build-tinysoundfont.yml (cibuildwheel from tag v0.3.7-2, which is the real 0.3.7), docs/packages/tinysoundfont.yaml, patches/tinysoundfont/0.3.7/0001 (tsf.h realloc result overwritten by stale pointer; riscv64-only crash, reproduced in QEMU). Local QEMU cp312 (manylinux_2_39_riscv64): 5 tests passed with CXXFLAGS=-ffp-contract=off; test_0 and test_start deselected (need a sound device). Not run locally: musllinux, cp311. Next: watch the first PR run, repair deterministic failures, mark ready when every check is green.'
 - pkg: libzim
   version: 4.1.0
   home: https://github.com/openzim/python-libzim
