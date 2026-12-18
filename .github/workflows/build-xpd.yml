@@ -70,6 +70,12 @@ jobs:
           target: riscv64gc-unknown-linux-gnu
           args: --locked --release -m xpd/Cargo.toml -o dist
           manylinux: '2_39'
+          # llama.cpp's ggml enables RVV/zfh/zvfh by default, which the
+          # manylinux assembler rejects (zvfh) and which would also make the
+          # wheel require vector hardware; build the portable rv64gc baseline.
+          docker-options: >-
+            -e GGML_RVV=OFF -e GGML_RV_ZFH=OFF -e GGML_RV_ZVFH=OFF
+            -e GGML_RV_ZICBOP=OFF -e GGML_RV_ZIHINTPAUSE=OFF
           before-script-linux: dnf install -y clang clang-libs cmake || apt install -y llvm-dev libclang-dev clang cmake
 
       - name: Verify the wheel ships the riscv64 xpd binary
