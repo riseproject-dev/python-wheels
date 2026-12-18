@@ -1443,7 +1443,7 @@ packages:
   repo: https://github.com/01mf02/jaq
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,228 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-18 (live PyPI JSON 3.2.0, MIT): Astral publishes py3-none wheels carrying the jaq binary (manylinux2014 x86_64/aarch64, macOS, Windows) and no riscv64 wheel; RISE registry /simple/ returns 404; no PR, branch or workflow exists on origin/main. Genuine gap, same shape as astral-dev-toolchain-cargo-deny. Upstream tag v3.2.0 (01mf02/jaq, MIT, rust-version 1.89), pure Rust, no CUDA/x86-only paths, no Python dependencies. Stage: implementing build-astral-dev-toolchain-jaq.yml (maturin bindings=bin, manifest-path jaq/Cargo.toml) and docs/packages/astral-dev-toolchain-jaq.yaml. Next: local validation, push package/astral-dev-toolchain-jaq, open draft PR.'
 - pkg: xpd
   version: 10.5.0
   home: https://xpd.dynd.ai/
