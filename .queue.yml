@@ -1471,7 +1471,7 @@ packages:
   repo: https://github.com/wzjoriv/python-lcms2
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~85,623 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: local implementation and validation (iteration 1, 2026-12-18). Live PyPI 0.7.1 (MIT, requires-python >=3.10): upstream ships cp310-cp315, cp314t, cp315t wheels for manylinux/musllinux x86_64 and aarch64 plus macOS/Windows/pyodide, no Linux riscv64 wheel, so a genuine gap. Compiled C extension lcms2._lcms2 built from vendored Little-CMS submodule (no system lib) with numpy>=2.0 as build/runtime dependency; numpy and pillow riscv64 wheels exist on pypi.riseproject.dev. No existing PR or branch for this package (searched PRs and branches). Plan: build-python-lcms2.yml via _build-cibuildwheel.yml from the 0.7.1 tag with recursive submodules, stubs generated with stubpy as upstream release.yml does, tests via pytest. Next: QEMU rehearsal, then open the draft PR package/python-lcms2.'
 - pkg: sqlload-cli
   version: 0.98.0
   home: https://github.com/sqlstack-io/sqlload
