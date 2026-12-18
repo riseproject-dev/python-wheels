@@ -1,0 +1,218 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel build at this tag (the build-torch-wheels and
+# merge-torch-wheels jobs of .github/workflows/build-wheels.yml, which build one wheel per
+# torch version with cibuildwheel and then merge them into a single wheel) and the
+# torch-tests environment of tox.ini:
+#   https://github.com/metatensor/metatensor/blob/metatensor-torch-v0.10.9/.github/workflows/build-wheels.yml
+# This narrows that to Linux riscv64: the manylinux_2_39_riscv64 image is driven directly
+# (the wheel is py3-none, so one interpreter serves every Python version), and only the
+# torch releases our registry carries (2.13 and 2.14, see TORCH_VERSIONS) are built.
+name: Build metatensor-torch wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/metatensor-torch.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-metatensor-torch.yml'
+      - 'docs/packages/metatensor-torch.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-metatensor-torch.yml'
+      - 'docs/packages/metatensor-torch.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # Upstream builds torch 2.3 to 2.15; our registry only carries these two releases.
+  TORCH_VERSIONS: '2.13 2.14'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: metatensor-torch
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build metatensor-torch ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+
+    env:
+      METATENSOR_TORCH_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout metatensor/metatensor metatensor-torch-v${{ env.METATENSOR_TORCH_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: metatensor/metatensor
+          ref: metatensor-torch-v${{ env.METATENSOR_TORCH_VERSION }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euo pipefail
+
+          git config --global --add safe.directory /workspace
+
+          PY=/opt/python/cp312-cp312/bin
+          # metatensor-core and torch only have riscv64 wheels on our registry; never
+          # fall back to building them from source.
+          export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
+          export PIP_ONLY_BINARY=torch,metatensor-core,numpy,cmake
+          # a tag build must depend on the released metatensor-core, like upstream
+          export METATENSOR_NO_LOCAL_DEPS=1
+          export METATENSOR_BUILD_TYPE=release
+
+          # One single-torch-version wheel per torch release, like upstream's
+          # build-torch-wheels job: the wheel keeps its C++ library in a torch-X.Y
+          # directory and metatensor_torch picks the right one at import time.
+          for torch_version in $TORCH_VERSIONS; do
+            "$PY"/python -m venv "/venv-$torch_version"
+            "/venv-$torch_version/bin/pip" install -q --upgrade pip
+            "/venv-$torch_version/bin/pip" install -q "setuptools>=77" "packaging>=23" cmake wheel auditwheel \
+              "torch==$torch_version.*" "metatensor-core>=0.2.7,<0.3"
+            "/venv-$torch_version/bin/pip" wheel python/metatensor_torch --no-deps --no-build-isolation \
+              -w "dist/$torch_version"
+            # libtorch and libmetatensor are provided at runtime by the torch and
+            # metatensor-core wheels (upstream excludes the same libraries).
+            "/venv-$torch_version/bin/python" -m auditwheel repair "dist/$torch_version"/*.whl \
+              -w "repaired/$torch_version" --plat manylinux_2_39_riscv64 \
+              --exclude libmetatensor.so \
+              --exclude libtorch.so \
+              --exclude libtorch_cpu.so \
+              --exclude libtorch_python.so \
+              --exclude libtorch_global_deps.so \
+              --exclude libc10.so \
+              --exclude libgomp.so.1
+          done
+
+          # Merge the single-version wheels into one, like upstream's merge-torch-wheels job.
+          "$PY"/pip install -q wheel
+          requires_torch=$(for w in repaired/*/*.whl; do
+            unzip -p "$w" "metatensor_torch-*.dist-info/METADATA" | grep "Requires-Dist: torch"
+          done)
+          merged_torch_require=$("$PY"/python scripts/create-torch-versions-range.py "$requires_torch")
+          echo "merged requirement: $merged_torch_require"
+
+          mkdir unpacked
+          for w in repaired/*/*.whl; do
+            "$PY"/python -m wheel unpack --dest unpacked/ "$w"
+          done
+          sed -i "s/Requires-Dist: torch.*/$merged_torch_require/" unpacked/metatensor_torch-*/metatensor_torch-*.dist-info/METADATA
+          grep "$merged_torch_require" unpacked/metatensor_torch-*/metatensor_torch-*.dist-info/METADATA
+
+          mkdir -p wheelhouse
+          "$PY"/python -m wheel pack --dest wheelhouse/ unpacked/*
+          BUILD_SCRIPT
+
+      - name: Build the wheel
+        run: |
+          docker run --rm \
+            -e TORCH_VERSIONS="${{ env.TORCH_VERSIONS }}" \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+          # The container runs as root and rewrites files in the checkout (the git
+          # index, build outputs); give them back so the test step can read them.
+          sudo chown -R "$(id -u):$(id -g)" .
+
+      - name: Verify the wheel tag and payload
+        run: |
+          set -euo pipefail
+          ls wheelhouse
+          python3 - <<'PY'
+          import glob, os, zipfile
+          (wheel,) = glob.glob("wheelhouse/*.whl")
+          assert "-py3-none-manylinux_" in wheel and wheel.endswith("riscv64.whl"), wheel
+          names = zipfile.ZipFile(wheel).namelist()
+          for torch_version in os.environ["TORCH_VERSIONS"].split():
+              lib = f"metatensor_torch/torch-{torch_version}/lib/libmetatensor_torch.so"
+              assert lib in names, (lib, names)
+          assert any(n.endswith(".dist-info/licenses/LICENSE") or n.endswith(".dist-info/LICENSE") for n in names), names
+          requires = [l for l in zipfile.ZipFile(wheel).read(
+              next(n for n in names if n.endswith(".dist-info/METADATA"))).decode().splitlines()
+              if l.startswith("Requires-Dist: torch")]
+          assert requires == ["Requires-Dist: torch >=2.13,<2.15"], requires
+          PY
+
+      - name: Install the wheel and run the test suite against every torch version
+        run: |
+          set -euo pipefail
+          for torch_version in $TORCH_VERSIONS; do
+            echo "::group::torch $torch_version"
+            python3 -m venv ".venv-$torch_version"
+            # shellcheck disable=SC1090
+            . ".venv-$torch_version/bin/activate"
+            pip install -q --upgrade pip
+            # torch and metatensor-core only have riscv64 wheels on our registry
+            PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true pip install -q \
+              wheelhouse/*.whl "torch==$torch_version.*" numpy pytest pytest-custom_exit_code toml
+            # Mirrors upstream's torch-tests tox environment, which installs
+            # metatensor-operations and metatensor-learn from the checkout next to
+            # metatensor-torch (both are pure Python).
+            PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true pip install -q \
+              --no-deps python/metatensor_operations python/metatensor_learn
+            python -c "import torch, metatensor.torch; print(torch.__version__, metatensor.torch.__version__)"
+            # Make torch.autograd.gradcheck work with pytest
+            python scripts/pytest-dont-rewrite-torch.py
+            # --import-mode=append keeps the installed wheel authoritative over the checkout.
+            (cd python/metatensor_torch && pytest --import-mode=append)
+            deactivate
+            echo "::endgroup::"
+          done
+        env:
+          METATENSOR_NO_LOCAL_DEPS: '1'
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: metatensor-torch-${{ env.METATENSOR_TORCH_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish metatensor-torch ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: metatensor-torch-${{ matrix.version }}-*-manylinux_riscv64
