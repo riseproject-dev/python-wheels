@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 18 Dec 2026 09:00:00 +0000
+Subject: [PATCH] ship the BSD license files in the wheel's dist-info
+
+pyproject.toml declares no license-files key, so the wheel built by
+meson-python carries none of the repository's BSD license texts
+(license_all.txt, license_teemu.txt, license_tom.txt). The BSD 3-clause
+terms require the copyright notice and conditions to be reproduced in
+binary redistributions, so list the files explicitly; meson-python
+copies them to dist-info/licenses/.
+
+Upstream-Status: To upstream [not yet submitted; every upstream wheel omits the license files]
+---
+ pyproject.toml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 944e614..cf0d413 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -6,6 +6,7 @@ authors = [
+ description = "pip-installable xraylib"
+ requires-python = ">=3.10"
+ readme = "README.md"
++license-files = ["license_all.txt", "license_teemu.txt", "license_tom.txt"]
+ classifiers = [
+     "Intended Audience :: Developers",
+     "License :: OSI Approved :: BSD License",
+-- 
+2.43.0
