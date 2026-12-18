@@ -79,6 +79,8 @@ jobs:
       # Upstream's release profile strips symbols and generates the bindings from a debug build;
       # the UniFFI metadata lives in the symbol table, so strip only the debug info and keep the
       # symbols the bindings generator reads.
+      # Upstream builds with opt-level 'z', where LLVM's machine outliner on riscv64 emits code
+      # that crashes uniffi-bindgen (SIGSEGV in an OUTLINED_FUNCTION), so disable the outliner.
       cibw-before-all-linux: >-
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none &&
         export PATH="$PATH:$HOME/.cargo/bin" &&
@@ -86,11 +88,9 @@ jobs:
         export RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" &&
         rustup toolchain install --profile minimal "$RUSTUP_TOOLCHAIN" &&
         export CARGO_PROFILE_RELEASE_STRIP=debuginfo &&
+        export RUSTFLAGS="$RUSTFLAGS -C llvm-args=-enable-machine-outliner=never" &&
         cargo build --release --locked --lib --bin uniffi-bindgen &&
-        { ulimit -s unlimited || true; } &&
-        export RUST_BACKTRACE=full &&
-        { target/release/uniffi-bindgen generate --library target/release/libnostr_sdk_ffi.so --language python --no-format -o target/uniffi ||
-        { yum install -y gdb && gdb -batch -ex run -ex bt -ex 'info registers pc sp' --args target/release/uniffi-bindgen generate --library target/release/libnostr_sdk_ffi.so --language python --no-format -o target/uniffi; false; }; } &&
+        target/release/uniffi-bindgen generate --library target/release/libnostr_sdk_ffi.so --language python --no-format -o target/uniffi &&
         cp target/uniffi/nostr_sdk.py target/release/libnostr_sdk_ffi.so python/src/nostr-sdk/
       cibw-test-command: >-
         python -c "import importlib.metadata as m, os, nostr_sdk;
