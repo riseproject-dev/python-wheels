@@ -80,10 +80,11 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest pytest-asyncio"
+      # cibuildwheel copies test sources under the checkout directory name.
       cibw-test-sources: "tests/python"
       cibw-test-command: >
         python -c "import sea_g2p.sea_g2p_rs as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
-        python -m pytest -v tests/python
+        python -m pytest -v sea-g2p/tests/python
 
   publish:
     name: Publish sea-g2p ${{ matrix.version }}
