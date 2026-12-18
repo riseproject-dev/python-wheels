@@ -3,5 +3,9 @@ source-code: https://github.com/zecolabs/wallet
 license: MIT OR Apache-2.0
 versions:
 - version: 0.1.0
+  tag: zecowallet-v0.1.0-20261218081204
   files:
   - python: 3.11-abi3:manylinux
+    filename: zecowallet-0.1.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 0803b25dcaad0a12cea28388d65933497e85f2872cc3a0e38038948ae3fc3b4e
+    requires-python: '>=3.8'
