@@ -1,0 +1,19 @@
+Upstream-Status: To upstream [not yet submitted]
+
+tsf_decode_sf3_samples() trims the decoded sample buffer with realloc() and then
+unconditionally overwrites the result with the pointer it just passed to realloc().
+When realloc() moves the block, which glibc does for a large mmapped chunk on
+riscv64, the loaded SoundFont keeps a dangling pointer to freed memory and
+tsf_close() frees it a second time, crashing the interpreter. Keep the pointer
+realloc() returned.
+diff --git a/src/_tinysoundfont/tsf/tsf.h b/src/_tinysoundfont/tsf/tsf.h
+--- a/src/_tinysoundfont/tsf/tsf.h
++++ b/src/_tinysoundfont/tsf/tsf.h
+@@ -963,7 +963,6 @@ static int tsf_decode_sf3_samples(const void* rawBuffer, float** pFloatBuffer, u
+ 
+ 	// Trim the sample buffer down then return success (unless out of memory)
+ 	if (!(*pFloatBuffer = (float*)TSF_REALLOC(res, resNum * sizeof(float)))) *pFloatBuffer = res;
+-	*pFloatBuffer = res;
+ 	*pSmplCount = resNum;
+ 	return (res ? 1 : 0);
+ }

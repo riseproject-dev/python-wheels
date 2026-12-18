@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/nwhitehead/tinysoundfont-pybind/blob/v0.3.7-2/.github/workflows/wheels.yml
+name: Build tinysoundfont wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/tinysoundfont.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tinysoundfont.yml'
+      - 'docs/packages/tinysoundfont.yaml'
+      - 'patches/tinysoundfont/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-tinysoundfont.yml'
+      - 'docs/packages/tinysoundfont.yaml'
+      - 'patches/tinysoundfont/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: tinysoundfont
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build tinysoundfont ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: tinysoundfont
+      version: ${{ matrix.version }}
+      repository: nwhitehead/tinysoundfont-pybind
+      # Upstream tags 0.3.7 as v0.3.7-2; v0.3.7 still declares 0.3.6
+      ref: v0.3.7-2
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      pre-build: |-
+        grep -qx 'version = "${{ matrix.version }}"' pyproject.toml
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # GCC fuses multiply-adds on riscv64, which changes the rendered samples that test_wav checks bit for bit
+      cibw-environment-linux: CXXFLAGS=-ffp-contract=off
+      # pyaudio, a hard dependency, needs a system PortAudio to build and is only imported by Synth.start()
+      cibw-test-environment: PIP_NO_DEPS=1
+      cibw-before-test-linux: >-
+        PIP_NO_DEPS=0 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+        pip install pytest numpy scipy
+      cibw-test-sources: test
+      # test_synth.py::test_0 and test_tinysoundfont.py::test_start play through PyAudio and need a sound device
+      cibw-test-command: pytest test --deselect test/test_synth.py::test_0 --deselect test/test_tinysoundfont.py::test_start
+
+  publish:
+    name: Publish tinysoundfont ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: tinysoundfont-${{ matrix.version }}-*riscv64
