@@ -74,7 +74,11 @@ jobs:
       # depfile asserts the depfile names Cython/Includes/libc/math.pxd, which only holds
       # when Cython sits one directory above the build dir rather than in a venv.
       cibw-test-requires: "setuptools"
-      cibw-test-command: "cp -r {package}/runtests.py {package}/tests {package}/Demos {package}/docs {package}/cython.py {package}/cythonize.py . && python runtests.py -vv --no-code-style --no-cleanup -x Debugger -x embedded -x embed_modules -x depfile --backends=c,cpp -j$(nproc) --work-dir=TEST_TMP"
+      # cpp_condition_variables waits on std::chrono::steady_clock::time_point::max() and
+      # never returns on musllinux riscv64: the shard running it stalled for 20 hours
+      # (until the job timeout) after every other test had passed, while manylinux ran it
+      # fine. Skip it on musllinux only.
+      cibw-test-command: "cp -r {package}/runtests.py {package}/tests {package}/Demos {package}/docs {package}/cython.py {package}/cythonize.py . && python runtests.py -vv --no-code-style --no-cleanup -x Debugger -x embedded -x embed_modules -x depfile ${{ matrix.platform == 'musllinux' && '-x cpp_condition_variables' || '' }} --backends=c,cpp -j$(nproc) --work-dir=TEST_TMP"
 
   publish:
     name: Publish cython ${{ matrix.version }}
