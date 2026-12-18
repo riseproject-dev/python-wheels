@@ -81,6 +81,9 @@ jobs:
           sed -i 's/^version = "0\.0\.0"$/version = "'"$RECLASS_VERSION"'"/' Cargo.toml
           grep -q '^version = "'"$RECLASS_VERSION"'"$' Cargo.toml
 
+      # The riscv64 musl rustc segfaults or hangs while compiling the final
+      # reclass-rs crate on some runs. Give its worker threads a large stack,
+      # as musl's default thread stack is far smaller than glibc's.
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
@@ -90,6 +93,7 @@ jobs:
           manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
           # The action maps no musllinux image for a riscv64 host.
           container: ${{ env.IMAGE }}
+          docker-options: -e RUST_MIN_STACK=134217728
 
       - name: Check wheel
         run: |
