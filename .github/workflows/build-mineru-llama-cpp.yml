@@ -74,6 +74,9 @@ jobs:
         PIP_PREFER_BINARY=true
       # Upstream's repair script only knows x86_64 and aarch64 and audits against manylinux_2_28.
       cibw-repair-wheel-command-linux: auditwheel repair -w {dest_dir} {wheel}
+      # Upstream's own test-command, restated because the shared workflow builds from a package subdirectory:
+      # the reusable workflow rewrites {project} to the package checkout, which a pyproject.toml value escapes.
+      cibw-test-command: "python {project}/tools/wheel_smoke.py --without-external-gpu-runtime && python -m pytest {project}/tests/test_output_utf8.py {project}/tests/test_backend_policy.py {project}/tests/test_binding_contract.py {project}/tests/test_optional_backend_load.py {project}/tests/test_cpu_topology.py {project}/tests/test_runtime_loading.py {project}/tests/test_queue_lifecycle.py {project}/tests/test_wheel_policy.py {project}/tests/test_engine_failure_contract.py -q"
       cibw-test-environment-linux: >-
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
