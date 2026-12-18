@@ -1401,7 +1401,7 @@ packages:
   repo: https://github.com/openzim/python-libzim
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5311
-  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5311 opened 2026-12-18 (maintainer runner-load waiver in effect until 2026-12-18T23:59:59Z). First run https://github.com/riseproject-dev/python-wheels/actions/runs/50233596124 (cp311-abi3, cp314t, cp315t manylinux builds, gpl_sources, publish dry run) queued. Workflow builds libzim 9.8.2 from source then the wrapper; musllinux omitted (no licence text for apk libraries). Local QEMU cp311 validation: wheel built and tagged cp311-abi3-manylinux_2_39_riscv64, 122 tests passed, 88 data-download errors from the sandbox proxy only. Next: watch the run; repair any cp314t/cp315t failure; mark ready when all checks are green.'
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5311 (maintainer runner-load waiver in effect until 2026-12-18T23:59:59Z). Run 50233596124 failed: cp314t before-all could not read setup.py (cwd is /project, package lives in /project/libzim), so libzim download 404; other jobs cancelled by fail-fast. Repair pushed 2026-12-18 as b95504590477 (cd /project at start of before-all, rewritten to the package dir by the reusable workflow). Workflow builds libzim 9.8.2 from source then the wrapper; musllinux omitted (no licence text for apk libraries). Earlier local QEMU cp311 validation: cp311-abi3-manylinux_2_39_riscv64 wheel, 122 tests passed. Next: watch the new run on b95504590477 (cp311-abi3, cp314t, cp315t); mark ready when all checks are green.'
 - pkg: pure-magic-rs
   version: 0.6.2
   home: https://pypi.org/project/pure-magic-rs/
