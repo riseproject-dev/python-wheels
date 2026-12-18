@@ -1462,9 +1462,9 @@ packages:
   version: 0.6.2
   home: https://github.com/awv-informatik/smlibpy
   repo: https://github.com/awv-informatik/smlibpy
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-18 (port run port-20261211T104252Z iteration 1). Live PyPI 0.6.2 (tag v0.6.2 a6320aa): cp310-cp315 manylinux x86_64/aarch64, macOS, win_amd64 wheels, no riscv64 and no musllinux; RISE registry /simple/smlibpy/ 404. Genuine gap: scikit-build-core + pybind11 C++ extension (NVIDIA usd-brep SMLib kernel as a submodule vendored in the sdist), only runtime dep numpy (on RISE). No PR, branch or workflow on origin/main. Stage: implementation (workflow + docs, upstream release.yml recipe: app built with npm on ubuntu-latest, sdist, cibuildwheel).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5320
+  notes: 'PR 5320 (draft) opened 2026-12-18: build-smlibpy.yml + docs/packages/smlibpy.yaml, v0.6.2, cp311-cp315 manylinux riscv64 (5 rows; upstream builds no musllinux). Shape: build_sdist on ubuntu-latest (npm app + python -m build --sdist, as upstream release.yml) then cibuildwheel from the artifact sdist, tests pytest tests with the test extra, post-build asserts _core .so, mcp app and LICENSE/NOTICE/OFL.txt in dist-info. Local QEMU (porting image riscv64 digest eb5e1f07...): SmVertex.cpp and SmEllipse.cpp of the kernel compile with the CMake flags (-ffp-contract=off); full cmake/pybind/pytest not exercisable there (container has no PyPI access). First run 50280131230 queued (5 riscv64 jobs, load waiver). Next: watch run; kernel compile per wheel may take hours (timeout 360 min); fix cmake/ninja/test failures if any; mark PR ready only when all green.'
 - pkg: python-lcms2
   version: 0.7.1
   home: https://github.com/wzjoriv/python-lcms2
