@@ -37,7 +37,7 @@ index 2bae0f5..ed5662d 100755
 +# Install OpenBLAS from the scipy-openblas32 wheel. tools/openblas_support.py
 +# only knows the platforms upstream ships OpenBLAS tarballs for, which do not
 +# include riscv64.
-+python -m pip install scipy-openblas32==0.3.27.44.6
++python -m pip install scipy-openblas32==0.3.34.481.6
 +python -c "import scipy_openblas32; print(scipy_openblas32.get_pkg_config())" > $PROJECT_DIR/scipy-openblas.pc
 -- 
 2.43.0
