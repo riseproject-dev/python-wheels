@@ -52,13 +52,16 @@ versions:
     sha256: eb6b467bcfe716bc5c668c2dbf3f0db3b9b1b1457173f27edcd6b7d527639beb
     requires-python: '>=3.8'
 - version: 1.2.0
-  tag: hf-xet-v1.2.0-20260902125649
+  tag: hf-xet-v1.2.0-20261218023956
   files:
-  - python: 3.7-abi3:manylinux
-    filename: hf_xet-1.2.0-cp37-abi3-manylinux_2_35_riscv64.whl
-    sha256: 858fa760eab4756a752d8be357f7a30eaa74a8fbbaefbbbe45ccf7721f759473
+  - python: 3.11-abi3:manylinux
+    filename: hf_xet-1.2.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: bd197146719bbbd3640ae1aaafaa1c3792f6ff2197cc8d185e8c326d4bdb817c
     requires-python: '>=3.8'
   - python: 3.14t:manylinux
+    filename: hf_xet-1.2.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 8a9eadef5708edd43fdb24292741428f47a9d2400d8b4adb67316dff2c39753d
+    requires-python: '>=3.8'
 - version: 1.5.1
   tag: hf-xet-v1.5.1-20260902125649
   files:
