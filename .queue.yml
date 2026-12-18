@@ -1520,7 +1520,7 @@ packages:
   repo: https://github.com/sep-developers/sep
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~84,146 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-18 (port iteration 1). Live PyPI: latest 1.4.1 (LGPLv3+, requires-python >=3.9); ships cp39-cp313 compiled wheels for macOS, Windows, manylinux x86_64/aarch64/i686 and no riscv64 wheel; RISE registry /simple/sep/ returns 404; origin/main has no sep workflow and no PR exists. Genuine gap: Cython+C extension. Build deps numpy (RISE riscv64 wheels for cp311-cp313), Cython, setuptools_scm; test dep astropy+pyerfa+pyyaml have RISE riscv64 wheels. Stage: implementing build-sep.yml plus a license-files patch (upstream wheel carries no LGPL/BSD/MIT texts), validating locally under QEMU before opening the draft PR.'
 - pkg: babeldoc
   version: 0.8.2
   home: https://github.com/funstory-ai/BabelDOC
