@@ -1,0 +1,9 @@
+package-name: dd
+source-code: https://github.com/tulip-control/dd
+license: BSD-3-Clause
+versions:
+- version: 0.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux

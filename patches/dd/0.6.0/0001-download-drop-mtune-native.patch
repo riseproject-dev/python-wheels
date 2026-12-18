@@ -1,0 +1,28 @@
+Upstream-Status: To upstream [not yet submitted]
+
+download.py passes -mtune=native to the CUDD configure step and to the C compiler for
+the dd.cudd and dd.cudd_zdd extensions. GCC on riscv64 rejects it ("unknown cpu 'native'
+for '-mtune'"), so the build fails. Wheels must not be tuned to the build host anyway.
+Drop the flag; it only affects scheduling, not correctness.
+diff --git a/download.py b/download.py
+index 88f0987..f433500 100644
+--- a/download.py
++++ b/download.py
+@@ -51,7 +51,7 @@ CUDD_CFLAGS = [
+     '-std=c99',
+     '-DBSD',
+     '-DHAVE_IEEE_754',
+-    '-mtune=native', '-pthread', '-fwrapv',
++    '-pthread', '-fwrapv',
+     '-fno-strict-aliasing',
+     '-Wall', '-W', '-O3']
+ sizeof_long = ctypes.sizeof(ctypes.c_long)
+@@ -61,7 +61,7 @@ CUDD_CFLAGS.extend([
+     f'-DSIZEOF_VOID_P={sizeof_void_p}'])
+ # add -fPIC
+ XCFLAGS = (
+-    'XCFLAGS=-fPIC -mtune=native -DHAVE_IEEE_754 -DBSD '
++    'XCFLAGS=-fPIC -DHAVE_IEEE_754 -DBSD '
+     f'-DSIZEOF_VOID_P={sizeof_void_p} '
+     f'-DSIZEOF_LONG={sizeof_long}')
+ # Sylvan
