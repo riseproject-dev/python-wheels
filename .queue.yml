@@ -1168,9 +1168,9 @@ packages:
   version: 0.47.3
   home: https://github.com/promptromp/pytest-impacted
   repo: https://github.com/promptromp/pytest-impacted
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5282
-  notes: '2026-12-17 port-20261211T104252Z iteration 2 (stage: PR ready for review, awaiting maintainer merge). Live PyPI still 0.47.3 (cp311-abi3 wheels, no riscv64), RISE registry has no pytest-impacted-rs. PR 5282 head 66ee3139: run 49945727799 attempt 2 (single rerun of the musllinux job, which hung compiling ruff_python_parser in attempt 1) concluded success: setup, manylinux and musllinux cp311-abi3 builds and tests, publish dry run all green; PR verification checks run 49945727933 green; no comments, reviews or maintainer requests; title and description conform (GitHub integration footer present, maintainer must delete it before merge). PR converted from draft to ready for review. Next: maintainer merges PR 5282; then set publishing, verify the main push run and the riscv64 artifacts on pypi.riseproject.dev, then published.'
+  notes: '2026-12-17 port-20261211T104252Z iteration 2 (stage: PR ready for review, awaiting maintainer merge). Live PyPI still 0.47.3 (cp311-abi3 wheels, no riscv64), RISE registry has no pytest-impacted-rs. PR 5282 head 66ee3139: run 49945727799 attempt 2 (single rerun of the musllinux job, which hung compiling ruff_python_parser in attempt 1) concluded success: setup, manylinux and musllinux cp311-abi3 builds and tests, publish dry run all green; PR verification checks run 49945727933 green; no comments, reviews or maintainer requests; title and description conform (GitHub integration footer present, maintainer must delete it before merge). PR converted from draft to ready for review. Next: maintainer merges PR 5282; then set publishing, verify the main push run and the riscv64 artifacts on pypi.riseproject.dev, then published. Verified 2026-12-18: 0.47.3 riscv64 wheels (cp311-abi3 manylinux_2_39 and musllinux_1_2) are on pypi.riseproject.dev /simple/pytest-impacted-rs/.'
 - pkg: metatensor-core
   version: 0.2.7
   home: https://docs.metatensor.org/latest/
@@ -1252,9 +1252,9 @@ packages:
   version: 0.1.0
   home: https://github.com/zecolabs/wallet
   repo: https://github.com/zecolabs/wallet
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5299
-  notes: 'Triaged 2026-12-17: real riscv64 gap (PyPI 0.1.0 has cp38-abi3 wheels for macOS arm64, manylinux2014/musllinux_1_2 x86_64+aarch64, win_amd64; no riscv64; RISE registry has no zecowallet). Draft PR 5299 (build-zecowallet.yml, maturin from zecolabs/wallet tag 0.1.0, subdir python3_cli, plus docs/packages/zecowallet.yaml). One cp311-abi3 manylinux row; pyo3 abi3-py38 rewritten to abi3-py311 so the tag is genuine. musllinux not built (no riscv64 musl rustup toolchain). Checked 2026-12-17 on head a749552: setup, build, test (keccak/ed25519 vectors, keystore round trip, CLI) and publish dry run all green, PR checks green, no reviews or comments; PR marked ready for review. Local QEMU build not run (about 20 GiB free host). The PR body carries the integration attribution footer, which the maintainer must delete before merging. Next: maintainer merge, then verify publish and RISE registry wheel.'
+  notes: 'Triaged 2026-12-17: real riscv64 gap (PyPI 0.1.0 has cp38-abi3 wheels for macOS arm64, manylinux2014/musllinux_1_2 x86_64+aarch64, win_amd64; no riscv64; RISE registry has no zecowallet). Draft PR 5299 (build-zecowallet.yml, maturin from zecolabs/wallet tag 0.1.0, subdir python3_cli, plus docs/packages/zecowallet.yaml). One cp311-abi3 manylinux row; pyo3 abi3-py38 rewritten to abi3-py311 so the tag is genuine. musllinux not built (no riscv64 musl rustup toolchain). Checked 2026-12-17 on head a749552: setup, build, test (keccak/ed25519 vectors, keystore round trip, CLI) and publish dry run all green, PR checks green, no reviews or comments; PR marked ready for review. Local QEMU build not run (about 20 GiB free host). The PR body carries the integration attribution footer, which the maintainer must delete before merging. Next: maintainer merge, then verify publish and RISE registry wheel. Verified 2026-12-18: 0.1.0 riscv64 wheel (cp311-abi3 manylinux_2_39) is on pypi.riseproject.dev /simple/zecowallet/.'
 - pkg: cuda-quantum-cu13
   version: 0.17.0
   home: https://nvidia.github.io/cuda-quantum
