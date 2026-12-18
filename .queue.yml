@@ -1399,9 +1399,9 @@ packages:
   version: 4.1.0
   home: https://github.com/openzim/python-libzim
   repo: https://github.com/openzim/python-libzim
-  status: queued
-  pr: null
-  notes: 'Local validation passed 2026-12-18 (stage: opening draft PR). Live PyPI 4.1.0 unchanged; no PR, branch or run existed. Workflow build-libzim.yml builds libzim 9.8.2 from source (meson; Rocky 10 riscv64 provides xapian-core-devel, libicu-devel, libzstd-devel, xz-devel) in CIBW_BEFORE_ALL, then the wrapper with DONT_DOWNLOAD_LIBZIM=1. QEMU riscv64 (manylinux_2_39_riscv64) cp311: wheel libzim-4.1.0-cp311-abi3-manylinux_2_39_riscv64 built, auditwheel grafted ICU/xapian/zstd/lzma/uuid, licences of every grafted RPM staged, upstream test suite 122 passed; 88 errors were only test-data downloads from github.com blocked (403) by the sandbox proxy, no test failed. musllinux rows omitted from docs/packages/libzim.yaml (no licence text for the apk-provided libraries). cp314t/cp315t not exercised locally. Next: push package/libzim, open draft PR, watch CI.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5311
+  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5311 opened 2026-12-18 (maintainer runner-load waiver in effect until 2026-12-18T23:59:59Z). First run https://github.com/riseproject-dev/python-wheels/actions/runs/50233596124 (cp311-abi3, cp314t, cp315t manylinux builds, gpl_sources, publish dry run) queued. Workflow builds libzim 9.8.2 from source then the wrapper; musllinux omitted (no licence text for apk libraries). Local QEMU cp311 validation: wheel built and tagged cp311-abi3-manylinux_2_39_riscv64, 122 tests passed, 88 data-download errors from the sandbox proxy only. Next: watch the run; repair any cp314t/cp315t failure; mark ready when all checks are green.'
 - pkg: pure-magic-rs
   version: 0.6.2
   home: https://pypi.org/project/pure-magic-rs/
