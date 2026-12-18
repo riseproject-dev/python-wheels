@@ -1471,7 +1471,7 @@ packages:
   repo: https://github.com/wzjoriv/python-lcms2
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5323
-  notes: 'Draft PR 5323 opened 2026-12-18 (iteration 5): build-python-lcms2.yml + docs/packages/python-lcms2.yaml, v0.7.1, 14 rows (cp311-cp315 plus cp314t/cp315t, manylinux and musllinux) matching pending_versions.py --python-matrix; branch rebased on main a58510524918 (head a8e8309729fa). Live PyPI still 0.7.1 with no riscv64 wheel, RISE registry 404. Local: YAML parses, check_port_pr_scope.sh --branch and attribution checks pass, check_riscv64_deps resolves pytest+pillow on every interpreter; stubpy/cibuildwheel path not rehearsed under QEMU (porting image has no PyPI access), so CI is the first exercise. First run 50289809411 queued (15 jobs reserved, maintainer load waiver until 2026-12-18T23:59:59Z). Next: watch run 50289809411; on failure repair from the log (stubpy generate, submodule build, tests); on all green with publish dry run, mark PR ready.'
+  notes: 'Draft PR 5323 (iteration 6, 2026-12-18): first run 50289809411 (head a8e8309729fa) failed: before_build stubpy generate lcms2 ran from the container root so lcms2 was not importable (cp314-manylinux failed, others cancelled by fail-fast). Fix 82acce67ba56: before-build now cd {project} first (verified on x86 host that stubpy generates stubs from the 0.7.1 checkout). New run 50291754082 (14 builds + publish dry run, load waiver until 2026-12-18T23:59:59Z, reservation recorded). Next: watch run 50291754082; on failure repair from the log (submodule build, pytest); on all green with publish dry run, mark PR ready.'
 - pkg: sqlload-cli
   version: 0.105.0
   home: https://github.com/sqlstack-io/sqlload
