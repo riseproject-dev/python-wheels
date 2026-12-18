@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-wheel` job of
+# https://github.com/lituus-io/pulumi-rs-yaml/blob/v0.5.47/.github/workflows/release.yml
+# and on the `python-test` job of https://github.com/lituus-io/pulumi-rs-yaml/blob/v0.5.47/.github/workflows/ci.yml
+name: Build pulumi-rs-yaml wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pulumi-rs-yaml.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pulumi-rs-yaml.yml'
+      - 'docs/packages/pulumi-rs-yaml.yaml'
+      - 'patches/pulumi-rs-yaml/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pulumi-rs-yaml.yml'
+      - 'docs/packages/pulumi-rs-yaml.yaml'
+      - 'patches/pulumi-rs-yaml/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pulumi-rs-yaml
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pulumi-rs-yaml ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pulumi-rs-yaml
+      version: ${{ matrix.version }}
+      repository: lituus-io/pulumi-rs-yaml
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
+      # patches/ moves pyo3's abi3-py39 to abi3-py311 (the RISE CPython floor).
+      patches: true
+      # The upstream wheel ships no LICENSE; maturin packages the one found in the crate directory.
+      pre-build: cp LICENSE crates/pulumi-rs-yaml-python/LICENSE
+      cibw-package-dir: crates/pulumi-rs-yaml-python
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # RUSTUP_TOOLCHAIN skips rust-toolchain.toml, which would also install eight foreign targets.
+      cibw-before-all-linux: >-
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.90
+      cibw-before-build-linux: bash {package}/build_binaries.sh
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        RUSTUP_TOOLCHAIN=1.90
+        MATURIN_PEP517_ARGS="--locked"
+      cibw-test-requires: pytest pulumi "pulumi-random>=4.0"
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # Upstream's ci.yml runs pytest tests/ --ignore=tests/test_cli_integration.py from the crate directory.
+      cibw-test-command: >-
+        python -c "import pathlib, importlib.metadata as m, pulumi_yaml_rs, pulumi_yaml_rs._native as n; assert n.__file__.endswith('.abi3.so'), n.__file__; b = pathlib.Path(pulumi_yaml_rs.__file__).parent / 'bin'; assert (b / 'pulumi-language-yaml').is_file() and (b / 'pulumi-converter-yaml').is_file(); l = {str(f).rsplit('/', 1)[-1] for f in m.files('pulumi-rs-yaml') if '.dist-info/licenses/' in str(f)}; assert 'LICENSE' in l, l" &&
+        python -m pytest -q {package}/tests --ignore={package}/tests/test_cli_integration.py
+
+  publish:
+    name: Publish pulumi-rs-yaml ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pulumi-rs-yaml-${{ matrix.version }}-*-manylinux_riscv64
