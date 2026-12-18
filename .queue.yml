@@ -1495,11 +1495,11 @@ packages:
   notes: 'Draft PR 5321 opened 2026-12-18 (iteration 2); first run 50282774672. Genuine gap (see triage: wheels-only on PyPI, cp310-abi3 x86_64/aarch64/win, no riscv64, RISE registry 404). Port: build-ovstorage.yml via _build-cibuildwheel (single cp311-abi3 manylinux row from the setup matrix), docs/packages/ovstorage.yaml, patches/ovstorage/0.5.0 (0001 honour PROTOC env because protoc-bin-vendored has no riscv64 binary in hub-client, broker-protocol and services-protos build.rs; 0002 pyo3 abi3-py310 to abi3-py311 plus requires-python >=3.11 so the tag is genuine). Build: rustup 1.96.1 and dnf protobuf-compiler in manylinux_2_39 image, pre-build heredoc stages 12 plugin cdylibs via upstream tools/ovtasks/_dist.py then maturin; test runs upstream smoke_bundled_plugins.py on the installed wheel. Local validation: patches git-apply cleanly to v0.5.0, workflow YAML and actionlint (only the repo-wide $/ reusable-workflow notice), check_patch, attribution and scope checks pass, staging helper imports and compiles on host, build.rs patches parse with rustfmt; full cargo/maturin build under QEMU not run (qemu.lock contended by other agents, and a 12-plugin Rust build is multi-hour emulated), so CI is the first full build. Risks: very long Rust build (timeout 360 min), auditwheel on ~250 MB plugin set, ring/aws-lc on riscv64. Next: inspect run 50282774672; on failure repair once from the log; when all green and checks pass mark PR ready.'
 - pkg: ezdwg
   version: 0.24.0
-  home: https://pypi.org/project/ezdwg/
-  repo: null
+  home: https://monozukuri-ai.github.io/ezdwg/
+  repo: https://github.com/monozukuri-ai/ezdwg
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~84,682 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-18 (iteration 1) against live PyPI 0.24.0. Genuine gap: wheels are cp310-abi3 for macOS universal2, manylinux2014 x86_64, manylinux2014 aarch64 and win_amd64 only; no riscv64 on PyPI, and RISE registry /simple/ezdwg/ returns 404. Rust (maturin, pyo3 0.22.4 abi3-py310) with a pure-Rust core (only encoding_rs plus pyo3 crates, no native libs, no CUDA/x86 paths); MIT, no mandatory Python runtime deps (ezdxf and matplotlib are extras). Upstream tag v0.24.0 exists at monozukuri-ai/ezdwg; no existing PR, branch or workflow in this repo. Plan: build-ezdwg.yml via _build-cibuildwheel, single cp311-abi3 row, patch pyo3 abi3-py310 to abi3-py311 so the tag is genuine, upstream pytest suite as wheel test. Stage: implementation. Next: write workflow, docs yaml and patch, validate locally, open draft PR.'
 - pkg: pulumi-rs-yaml
   version: 0.5.47
   home: https://pypi.org/project/pulumi-rs-yaml/
