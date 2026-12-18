@@ -1,9 +1,23 @@
 package-name: xpd
 source-code: https://git.cafe/dynd/xpd
-license: MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND NCSA AND MPL-2.0 AND ISC AND MIT-0 AND PSF-2.0
+license: MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND NCSA AND MPL-2.0
+  AND ISC AND MIT-0 AND PSF-2.0
 versions:
 - version: 12.2.0
+  tag: xpd-v12.2.0-20261218211837
   files:
   - python: 3.13:manylinux
+    filename: xpd-12.2.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 99dae413f6dc22e71366b78bdbb033acb90559d0e6c3cd960e48e9e93578d888
+    platform: manylinux
+    requires-python: '>=3.13'
   - python: 3.14:manylinux
+    filename: xpd-12.2.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 99dae413f6dc22e71366b78bdbb033acb90559d0e6c3cd960e48e9e93578d888
+    platform: manylinux
+    requires-python: '>=3.13'
   - python: 3.15:manylinux
+    filename: xpd-12.2.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 99dae413f6dc22e71366b78bdbb033acb90559d0e6c3cd960e48e9e93578d888
+    platform: manylinux
+    requires-python: '>=3.13'
