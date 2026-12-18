@@ -77,18 +77,17 @@ jobs:
       # The checkout's rust-toolchain.toml lists every upstream target and component;
       # RUSTUP_TOOLCHAIN keeps rustup from installing them.
       # Upstream's release profile strips symbols and generates the bindings from a debug build;
-      # the UniFFI metadata is stripped from the release library, so build it unstripped, generate
-      # the bindings from it, then strip it to match upstream's shipped library.
+      # the UniFFI metadata lives in the symbol table, so strip only the debug info and keep the
+      # symbols the bindings generator reads.
       cibw-before-all-linux: >-
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none &&
         export PATH="$PATH:$HOME/.cargo/bin" &&
         cd {project} &&
         export RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" &&
         rustup toolchain install --profile minimal "$RUSTUP_TOOLCHAIN" &&
-        export CARGO_PROFILE_RELEASE_STRIP=false &&
+        export CARGO_PROFILE_RELEASE_STRIP=debuginfo &&
         cargo build --release --locked --lib --bin uniffi-bindgen &&
         target/release/uniffi-bindgen generate --library target/release/libnostr_sdk_ffi.so --language python --no-format -o target/uniffi &&
-        strip --strip-all target/release/libnostr_sdk_ffi.so &&
         cp target/uniffi/nostr_sdk.py target/release/libnostr_sdk_ffi.so python/src/nostr-sdk/
       cibw-test-command: >-
         python -c "import importlib.metadata as m, os, nostr_sdk;
