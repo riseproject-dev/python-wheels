@@ -96,8 +96,8 @@ jobs:
         cd libzim &&
         python -m pytest -v tests
       post-build: |
-        ls -l wheelhouse
-        test -n "$(ls wheelhouse/libzim-${{ matrix.version }}-${{ matrix.wheel-tag }}-*.whl)"
+        ls -l "$GITHUB_WORKSPACE/wheelhouse"
+        test -n "$(ls "$GITHUB_WORKSPACE"/wheelhouse/libzim-${{ matrix.version }}-*${{ matrix.wheel-tag }}-*.whl)"
 
   gpl_sources:
     name: Collect GPL sources for libzim ${{ matrix.version }}
