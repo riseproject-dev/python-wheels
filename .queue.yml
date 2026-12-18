@@ -1471,7 +1471,7 @@ packages:
   repo: https://github.com/wzjoriv/python-lcms2
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5323
-  notes: 'Draft PR 5323 (iteration 8, 2026-12-18): run 50298677895 (head f8227cdf0c69) failed on cp315t-manylinux only after the build succeeded: pytest collected 57 errors (cannot import _lcms2) because tests/ is a package, so pytest put the source checkout /project/python-lcms2 (no compiled extension) ahead of the installed wheel on sys.path; other rows cancelled by fail-fast. Fix 76db2bcfba48: test command runs the copied tests from the test cwd (pytest ... --ignore=python-lcms2/tests/test_package_boundaries.py python-lcms2/tests); upstream tests already skip scripts-dependent checks for installed-package runs. New push-triggered run 50304161140 (14 builds + publish dry run, load waiver until 2026-12-18T23:59:59Z, reservation recorded). Next: watch run 50304161140; on failure repair from the log; on all green with publish dry run, mark PR ready.'
+  notes: 'Draft PR 5323 (iteration 9, 2026-12-18): run 50304161140 (head 76db2bcfba48) built and installed the cp313-manylinux wheel and passed 1598 tests, then failed only test_cmyk_tables_are_quick_to_build (a 2s process_time bound, 5s observed on the runner; upstream skips it when CI is set); other rows cancelled by fail-fast. Fix dab9425f69c5: cibw-test-environment adds CI=true as upstream CI does. New push-triggered run 50313293296 (14 builds + publish dry run, load waiver until 2026-12-18T23:59:59Z, reservation recorded). Next: watch run 50313293296; on failure repair from the log; on all green with publish dry run, mark PR ready.'
 - pkg: sqlload-cli
   version: 0.105.0
   home: https://github.com/sqlstack-io/sqlload
