@@ -50,35 +50,32 @@ versions:
     sha256: 5d7c82fbc6a645fac827ac7b395ba789fbe11447cbb9781eac7500f4d70031a9
     requires-python: '>=3.8'
 - version: 1.1.1
-  tag: msgpack-v1.1.1-20260902125649
+  tag: msgpack-v1.1.1-20261218182847
   files:
-  - python: 3.8:manylinux
-    filename: msgpack-1.1.1-cp38-cp38-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 46aea2c46ea4d52efa93613fd98817c2ac32c2ad89dc6e12b7e514b7521f7361
-    requires-python: '>=3.8'
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: msgpack-1.1.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b7d5c8fed657b343feec038eeda7c841320b66e924487009aabdb732c8ac39fa
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: msgpack-1.1.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 26a8f212081f30b25042e308fd3118f067bf2188c7d1e7050091f407cc99372d
+    sha256: e9557eb1403ef6990376db73d86b665435aeebc27ec847efbfb80a35efc38109
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: msgpack-1.1.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 2a13beee25ecfff4e0056e7020468960e9de11811d376dbbd2e503448d542d63
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: msgpack-1.1.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f644c918a121396aff0e5140d77aa1f068492c460b22bc1064fcb04d562df2b6
+    sha256: 0d5c8c8c1f56f84ab30731ac3efbb152f0d6362af9f6d9f811419538161cd0df
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: msgpack-1.1.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: c0c653d48e89744b4356e4cbd857f9cbe52f0f824f93223a8e8353f095fa631f
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
     filename: msgpack-1.1.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: bb8c341e603b3cf35ed3a6db47278191440a4721306ae832c385228a9d0aa9bf
+    sha256: 1720b797181cc5131b81303d47399ef6cfc5809a0f0a016f6c4bdb21fb058336
     requires-python: '>=3.8'
   - python: 3.13:musllinux
+    filename: msgpack-1.1.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 2bc909ec0f01bc6c43aefc8d011076baaae76cc925caa4d74c6cdce77d712c3f
+    requires-python: '>=3.8'
 - version: 1.1.2
   tag: msgpack-v1.1.2-20261218182812
   files:
