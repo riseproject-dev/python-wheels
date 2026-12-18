@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/wzjoriv/python-lcms2/blob/0.7.2/.github/workflows/release.yml
+name: Build python-lcms2 wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/python-lcms2.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-python-lcms2.yml'
+      - 'docs/packages/python-lcms2.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-python-lcms2.yml'
+      - 'docs/packages/python-lcms2.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: python-lcms2
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build python-lcms2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "python-lcms2"
+      version: "${{ matrix.version }}"
+      repository: "wzjoriv/python-lcms2"
+      ref: "${{ matrix.version }}"
+      checkout-submodules: "recursive"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 90
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-environment-linux: "PIP_PREFER_BINARY=true"
+      # Upstream generates the .pyi stubs before building (release.yml "Generate type stubs"). cibuildwheel runs before-build from the container root, so enter the project first.
+      cibw-before-build: "cd {project} && pip install 'stubpy>=1.1.1' && python -m stubpy generate lcms2"
+      # The test extra also pulls typer, which no test imports and whose pydantic-core dependency has no riscv64 wheel for 3.15.
+      cibw-test-requires: "pytest pillow"
+      # Upstream CI runs with CI=true, which its own tests use to skip the wall-clock bound in test_cmyk_tables_are_quick_to_build (the runner took 5s of CPU against a 2s bound).
+      cibw-test-environment: "CI=true PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-sources: "tests"
+      # Upstream's ci.yml runs `pytest -q`; test_package_boundaries.py lints the source tree, absent from the wheel test directory. Run the copied tests from the test working directory: tests/ is a package, so pytest would otherwise put the source checkout (which has no compiled _lcms2) ahead of the installed wheel on sys.path.
+      cibw-test-command: "pytest -q -p no:cacheprovider --ignore=python-lcms2/tests/test_package_boundaries.py python-lcms2/tests"
+
+  publish:
+    name: Publish python-lcms2 ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: python-lcms2-${{ matrix.version }}-*riscv64
