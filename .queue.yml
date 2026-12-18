@@ -1571,12 +1571,12 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/5331
   notes: 'Port PR https://github.com/riseproject-dev/python-wheels/pull/5331 opened as draft 2026-12-18 (title ''dlisio: add riscv64 build workflow'', branch package/dlisio, files build-dlisio.yml and docs/packages/dlisio.yaml only). Live PyPI 1.0.5 (LGPL-3.0, no sdist, no riscv64 wheel; RISE /simple/dlisio/ 404). Workflow builds from the v1.0.5 tag with cibuildwheel, package dir python/, upstream''s before-all dependency builds, before-build rewritten for the checkout subdirectory, LICENSE copied into python/, wheel contents assertion, upstream pytest suite (numpy from the RISE registry via PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY). Matrix from setup: 14 rows cp311-cp315 plus cp314t and cp315t, manylinux and musllinux. Local validation: workflow lint, matrix check, cibuildwheel source review of container cwd and test-source layout; the QEMU repro was not run because the shared qemu lock was held for 15+ minutes by another package''s build. First PR run 50370081072 in progress (14 jobs reserved under the maintainer load override). Next: watch run, repair on failure, mark ready only when every check on the head is green.'
 - pkg: zoo-kcl
-  version: 0.3.200
+  version: 0.3.202
   home: https://pypi.org/project/zoo-kcl/
-  repo: null
+  repo: https://github.com/KittyCAD/modeling-app
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~82,489 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-18 against live PyPI 0.3.202 (Requires-Python >=3.11, MIT per kcl-lib Cargo.toml). Genuine gap: release ships cp311-cp315 per-interpreter wheels for manylinux2014 x86_64/aarch64, macOS arm64 and win_amd64 (cp315 win only) plus an sdist; no riscv64 or musllinux wheel; RISE /simple/zoo-kcl/ 404. Wheels are Rust/maturin (pyo3 0.29, cdylib kcl, manifest kcl-python-bindings/Cargo.toml, maturin>=1.6,<2.0); no Python runtime dependencies (only optional pytest, pytest-asyncio test extra); no mandatory CUDA, x86 or proprietary payload found in the sdist manifests; cpu-renderer has a git dependency on KittyCAD/gltf-rs (needs network at build). No PR, branch or workflow for zoo-kcl on origin/main or in PR search. Upstream source repo KittyCAD/modeling-app is not readable from this session (GitHub access not enabled), so upstream release recipe and tests are still to be read; sdist contains no LICENSE file so license material must be sourced from upstream. Stage: triage passed, implementation not started. Next: read upstream release workflow, write build-zoo-kcl.yml (maturin, setup-matrix rows) and docs/packages/zoo-kcl.yaml, validate one wheel under QEMU, open draft PR.'
 - pkg: usd-optimize
   version: 1.4.0
   home: https://github.com/NVIDIA-Omniverse/usd-optimize
