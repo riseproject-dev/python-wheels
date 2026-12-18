@@ -3,9 +3,30 @@ source-code: https://github.com/metatensor/metatensor
 license: BSD-3-Clause
 versions:
 - version: 0.10.9
+  tag: metatensor-torch-v0.10.9-20261218123929
   files:
   - python: 3.11:manylinux
+    filename: metatensor_torch-0.10.9-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 84c9923459a3c851d8a7036b19a3da00892aeb8537e17589faee322496d6159e
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: metatensor_torch-0.10.9-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 84c9923459a3c851d8a7036b19a3da00892aeb8537e17589faee322496d6159e
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: metatensor_torch-0.10.9-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 84c9923459a3c851d8a7036b19a3da00892aeb8537e17589faee322496d6159e
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: metatensor_torch-0.10.9-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 84c9923459a3c851d8a7036b19a3da00892aeb8537e17589faee322496d6159e
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: metatensor_torch-0.10.9-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 84c9923459a3c851d8a7036b19a3da00892aeb8537e17589faee322496d6159e
+    platform: manylinux
+    requires-python: '>=3.11'
