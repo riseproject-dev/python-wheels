@@ -1390,11 +1390,11 @@ packages:
   notes: 'Parked, triaged 2026-12-18. Live PyPI JSON: only release 0.19.0 (uploaded 2026-10-29), 15 wheels (cp312-cp314 on macOS arm64, manylinux2014 x86_64 and aarch64, Windows amd64 and arm64), no sdist; metadata is a verbatim copy of upstream OpenTimelineIO (Requires-Python >3.9.0, Apache 2.0) under a third-party distribution name. Genuine riscv64 gap (no wheel on PyPI, /simple/dinkster-opentimelineio/ on pypi.riseproject.dev returns 404) but the source cannot be built reproducibly: upstream has no v0.19.0 tag (git ls-remote tags end at v0.18.1; main is untagged post-0.18.1 code), PyPI offers no sdist, and no source repository for this fork exists, so the exact commit behind the wheels is unidentifiable. The upstream opentimelineio 0.18.1 is already ported (build-opentimelineio.yml, docs/packages/opentimelineio.yaml) and serves riscv64 users of the same code. No package PR, branch or worktree exists. Reconsider if upstream tags v0.19.0 (or the dinkster publisher releases an sdist or names its source commit), then build from that tag.'
 - pkg: tinysoundfont
   version: 0.3.7
-  home: https://pypi.org/project/tinysoundfont/
-  repo: null
+  home: https://nwhitehead.github.io/tinysoundfont-pybind/
+  repo: https://github.com/nwhitehead/tinysoundfont-pybind
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~89,304 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-18 (stage: implementing). Live PyPI 0.3.7 (upstream tag v0.3.7-2; tag v0.3.7 still declares 0.3.6): pybind11 C++ extension built with scikit-build-core, wheels for cp37-cp312 on manylinux x86_64/i686, musllinux, macOS arm64, Windows; no aarch64 or riscv64 and no cp313+ wheels; sdist present. MIT. RISE registry /simple/tinysoundfont/ 404. Runtime dep pyaudio is sdist-only on PyPI for Linux (needs system PortAudio, same as every Linux arch), so not a riscv-specific blocker. No PR, branch or run exists. Next: write build-tinysoundfont.yml and docs/packages/tinysoundfont.yaml, validate in QEMU, open draft PR.'
 - pkg: libzim
   version: 4.1.0
   home: https://github.com/openzim/python-libzim
