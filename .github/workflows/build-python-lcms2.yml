@@ -61,8 +61,8 @@ jobs:
       timeout-minutes: 90
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-environment-linux: "PIP_PREFER_BINARY=true"
-      # Upstream generates the .pyi stubs before building (release.yml "Generate type stubs").
-      cibw-before-build: "pip install 'stubpy>=1.1.1' && python -m stubpy generate lcms2"
+      # Upstream generates the .pyi stubs before building (release.yml "Generate type stubs"). cibuildwheel runs before-build from the container root, so enter the project first.
+      cibw-before-build: "cd {project} && pip install 'stubpy>=1.1.1' && python -m stubpy generate lcms2"
       # The test extra also pulls typer, which no test imports and whose pydantic-core dependency has no riscv64 wheel for 3.15.
       cibw-test-requires: "pytest pillow"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
