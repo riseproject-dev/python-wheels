@@ -1457,7 +1457,7 @@ packages:
   repo: https://github.com/JSBSim-Team/jsbsim
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,117 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-18: genuine gap. PyPI 1.3.3 ships cp310-cp315/cp314t/cp315t wheels for macOS, Windows and manylinux_2_28 x86_64 only (plus PyPy); no riscv64 and no aarch64 Linux wheel; RISE registry 404; no package PR, branch or workflow. Requires-Python >=3.10 (RISE floor 3.11), runtime dep numpy (RISE has riscv64 wheels). LGPL-2.1-or-later, C++ via scikit-build-core+Cython+cmake, built from the PyPI sdist by upstream cibuildwheel (musllinux skipped upstream, so manylinux only). Stage: implementing build-jsbsim.yml and docs/packages/jsbsim.yaml; local riscv64 one-wheel build under QEMU in progress. Next: open draft PR.'
 - pkg: smlibpy
   version: 0.6.2
   home: https://github.com/awv-informatik/smlibpy
