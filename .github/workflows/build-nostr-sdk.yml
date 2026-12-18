@@ -1,0 +1,117 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the Linux leg of upstream's own
+# `.github/workflows/publish-python.yml` and `python/buildwheel.sh`
+# (cargo build of the UniFFI cdylib, uniffi-bindgen for nostr_sdk.py,
+# `setup.py bdist_wheel` with py-limited-api):
+#   https://github.com/nostrdevkit/nostr-sdk-ffi/blob/d64f66ecb8917702af1c8b01a2b8abd08e2fca45/.github/workflows/publish-python.yml
+name: Build nostr-sdk wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/nostr-sdk.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nostr-sdk.yml'
+      - 'docs/packages/nostr-sdk.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nostr-sdk.yml'
+      - 'docs/packages/nostr-sdk.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: nostr-sdk
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build nostr-sdk ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "nostr-sdk"
+      version: "${{ matrix.version }}"
+      repository: "nostrdevkit/nostr-sdk-ffi"
+      # Upstream tags only some releases; check out the commit that set this version in python/pyproject.toml.
+      ref: "master"
+      checkout-fetch-depth: 0
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      cibw-package-dir: python
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The cdylib is loaded through ctypes, so the abi3 tag is only a packaging label;
+      # RISE's CPython floor is 3.11, hence py-limited-api cp311 instead of upstream's cp39.
+      pre-build: >-
+        rev="$(git log --reverse --format=%H -S'version = "${{ matrix.version }}"' -- python/pyproject.toml | sed -n 1p)" &&
+        test -n "$rev" &&
+        git checkout --detach "$rev" &&
+        sed -i -e 's/^py-limited-api = "cp39".*/py-limited-api = "${{ matrix.python }}"/' -e 's/^requires-python = ">=3.9".*/requires-python = ">=${{ matrix.python-version }}"/' python/pyproject.toml &&
+        grep -q '^py-limited-api = "${{ matrix.python }}"' python/pyproject.toml
+      # The checkout's rust-toolchain.toml lists every upstream target and component;
+      # RUSTUP_TOOLCHAIN keeps rustup from installing them.
+      cibw-before-all-linux: >-
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none &&
+        export PATH="$PATH:$HOME/.cargo/bin" &&
+        cd {project} &&
+        export RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" &&
+        rustup toolchain install --profile minimal "$RUSTUP_TOOLCHAIN" &&
+        cargo build --release --locked --lib &&
+        cargo run --release --locked --bin uniffi-bindgen -- generate --library target/release/libnostr_sdk_ffi.so --language python --no-format -o target/uniffi &&
+        cp target/uniffi/nostr_sdk.py target/release/libnostr_sdk_ffi.so python/src/nostr-sdk/
+      cibw-test-command: >-
+        python -c "import importlib.metadata as m, os, nostr_sdk;
+        so = os.path.join(os.path.dirname(nostr_sdk.__file__), 'libnostr_sdk_ffi.so');
+        assert os.path.isfile(so), so;
+        lic = {p.name for p in m.files('nostr-sdk') if '.dist-info/' in str(p)};
+        assert 'LICENSE' in lic, lic;
+        a, b = nostr_sdk.Keys.generate(), nostr_sdk.Keys.generate();
+        ev = nostr_sdk.EventBuilder(nostr_sdk.Kind(1), 'hello nostr').finalize(a);
+        assert ev.verify() and ev.content() == 'hello nostr';
+        assert nostr_sdk.Event.from_json(ev.as_json()).id().to_hex() == ev.id().to_hex();
+        c = nostr_sdk.nip44_encrypt(a.secret_key(), b.public_key(), 'secret', nostr_sdk.Nip44Version.V2);
+        assert nostr_sdk.nip44_decrypt(b.secret_key(), a.public_key(), c) == 'secret'"
+
+  publish:
+    name: Publish nostr-sdk ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: nostr-sdk-${{ matrix.version }}-*-manylinux_riscv64
