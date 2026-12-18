@@ -3,5 +3,9 @@ source-code: https://github.com/lituus-io/pulumi-rs-yaml
 license: AGPL-3.0-or-later
 versions:
 - version: 0.5.47
+  tag: pulumi-rs-yaml-v0.5.47-20261218203847
   files:
   - python: 3.11-abi3:manylinux
+    filename: pulumi_rs_yaml-0.5.47-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 39db0cf6c995d1f206674b6a391869b37059502bfc9ab97184539e8fef4ceb43
+    requires-python: '>=3.9'
