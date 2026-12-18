@@ -1,0 +1,156 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the [tool.cibuildwheel] configuration of:
+# https://github.com/openzim/python-libzim/blob/v4.1.0/pyproject.toml
+name: Build libzim wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/libzim.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libzim.yml'
+      - 'docs/packages/libzim.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libzim.yml'
+      - 'docs/packages/libzim.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: libzim
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build libzim ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "libzim"
+      version: "${{ matrix.version }}"
+      repository: "openzim/python-libzim"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream downloads a prebuilt libzim that has no riscv64 build, so libzim is built from source.
+      cibw-before-all-linux: |
+        cd /project
+        dnf install -y ninja-build xapian-core-devel libicu-devel libzstd-devel xz-devel
+        /opt/python/cp312-cp312/bin/pip install meson
+        ln -sf /opt/python/cp312-cp312/bin/meson /usr/local/bin/meson
+        libzim_version=$(sed -n 's/.*LIBZIM_DL_VERSION", "\([0-9.]*\).*/\1/p' setup.py)
+        curl -fsSL "https://download.openzim.org/release/libzim/libzim-${libzim_version}.tar.xz" | tar xJ -C /tmp
+        meson setup /tmp/libzim-build "/tmp/libzim-${libzim_version}" --prefix=/tmp/libzim-prefix --libdir=lib --buildtype=release -Dtests=false -Dexamples=false
+        meson install -C /tmp/libzim-build
+        mkdir -p include
+        cp -r /tmp/libzim-prefix/include/zim include/zim
+        cp -L /tmp/libzim-prefix/lib/libzim.so.9 libzim/libzim.so.9
+        ln -s libzim.so.9 libzim/libzim.so
+        cp "/tmp/libzim-${libzim_version}/COPYING" COPYING.libzim
+        for lib in $(ldd /tmp/libzim-prefix/lib/libzim.so.9 | awk '$3 ~ /^\// {print $3}'); do
+          rpm -qf --qf '%{NAME}\n' "$lib"
+        done | sort -u | grep -vE '^(glibc|libgcc|libstdc\+\+|zlib-ng-compat)$' > /tmp/bundled-rpms
+        while read -r pkg; do
+          dnf reinstall -y --setopt=tsflags= "$pkg"
+          n=0
+          for f in $(rpm -q --licensefiles "$pkg"); do
+            cp "$f" "LICENSE.$pkg.$n"
+            n=$((n + 1))
+          done
+          test "$n" -gt 0
+        done < /tmp/bundled-rpms
+        ls LICENSE.* COPYING.*
+      cibw-environment-linux: "DONT_DOWNLOAD_LIBZIM=1"
+      cibw-test-requires: "pytest"
+      cibw-test-sources: "tests"
+      cibw-test-command: >
+        python -c "import sysconfig, libzim; ext = libzim.__file__; assert ext.endswith('.abi3.so') != bool(sysconfig.get_config_var('Py_GIL_DISABLED')), ext" &&
+        cd libzim &&
+        python -m pytest -v tests
+      post-build: |
+        ls -l "$GITHUB_WORKSPACE/wheelhouse"
+        test -n "$(ls "$GITHUB_WORKSPACE"/wheelhouse/libzim-${{ matrix.version }}-*${{ matrix.wheel-tag }}-*.whl)"
+
+  gpl_sources:
+    name: Collect GPL sources for libzim ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: quay.io/pypa/manylinux_2_39_riscv64
+          packages: gcc xapian-core
+          output: gpl-sources.tar
+
+      - name: Add the libzim source
+        env:
+          LIBZIM_VERSION: ${{ matrix.version }}
+        run: |
+          libzim_version=$(curl -fsSL "https://raw.githubusercontent.com/openzim/python-libzim/v${LIBZIM_VERSION}/setup.py" | sed -n 's/.*LIBZIM_DL_VERSION", "\([0-9.]*\).*/\1/p')
+          test -n "$libzim_version"
+          mkdir libzim-source
+          curl -fsSL -o "libzim-source/libzim-${libzim_version}.tar.xz" "https://download.openzim.org/release/libzim/libzim-${libzim_version}.tar.xz"
+          tar -rf gpl-sources.tar -C libzim-source .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: libzim-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish libzim ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: libzim-${{ matrix.version }}-*-manylinux_riscv64
+      gpl-sources-artifact: libzim-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: libzim, xapian-core, gcc
