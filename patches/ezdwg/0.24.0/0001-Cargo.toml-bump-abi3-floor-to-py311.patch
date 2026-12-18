@@ -1,0 +1,32 @@
+From 71da01e9803f8bd51e6eaf86d6641617bc87f1ad Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 18 Dec 2026 11:36:13 +0000
+Subject: [PATCH] Cargo.toml: bump abi3 floor to py311
+
+Upstream-Status: Inappropriate [RISE publishes no wheel below CPython 3.11]
+
+RISE's distribution floor is CPython 3.11, so the riscv64 wheel must not
+claim cp310-abi3. Compile against the 3.11 limited API (pyo3 abi3-py311)
+so the wheel is genuinely cp311-abi3 rather than renamed; every other
+platform's wheel is unaffected.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ crates/ezdwg-python/Cargo.toml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/crates/ezdwg-python/Cargo.toml b/crates/ezdwg-python/Cargo.toml
+index 3f13494..84c26df 100644
+--- a/crates/ezdwg-python/Cargo.toml
++++ b/crates/ezdwg-python/Cargo.toml
+@@ -12,5 +12,5 @@ crate-type = ["cdylib"]
+ [dependencies]
+ ezdwg-core = { path = "../ezdwg-core" }
+ # "extension-module" tells pyo3 we want to build an extension module (skips linking against libpython.so)
+-# "abi3-py310" tells pyo3 (and maturin) to build using the stable ABI with minimum Python version 3.10.
+-pyo3 = { version = "0.22.4", features = ["extension-module", "abi3-py310"] }
++# "abi3-py311" tells pyo3 (and maturin) to build using the stable ABI with minimum Python version 3.11.
++pyo3 = { version = "0.22.4", features = ["extension-module", "abi3-py311"] }
+-- 
+2.43.0
+
