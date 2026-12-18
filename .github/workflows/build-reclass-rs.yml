@@ -1,0 +1,167 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` and `musllinux` jobs of
+# https://github.com/projectsyn/reclass-rs/blob/v0.12.0/.github/workflows/python.yml
+name: Build reclass-rs wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/reclass-rs.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-reclass-rs.yml'
+      - 'docs/packages/reclass-rs.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-reclass-rs.yml'
+      - 'docs/packages/reclass-rs.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: reclass-rs
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build reclass-rs ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      RECLASS_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout reclass-rs v${{ env.RECLASS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: projectsyn/reclass-rs
+          ref: v${{ env.RECLASS_VERSION }}
+          persist-credentials: false
+
+      - name: Determine target interpreter
+        id: interp
+        run: |
+          v="${{ matrix.python }}"
+          v="${v#cp}"
+          echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+          echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+
+      # Upstream keeps Cargo.toml at 0.0.0 and runs `cargo set-version` from the git tag at release time.
+      - name: Set package version
+        run: |
+          sed -i 's/^version = "0\.0\.0"$/version = "'"$RECLASS_VERSION"'"/' Cargo.toml
+          grep -q '^version = "'"$RECLASS_VERSION"'"$' Cargo.toml
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --release --out dist --interpreter ${{ steps.interp.outputs.value }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *reclass_rs-${{ matrix.version }}-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'reclass_rs/reclass_rs.*\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+
+      # Mirrors upstream's musllinux `pytest` step.
+      - name: Test wheel
+        if: matrix.platform == 'musllinux'
+        env:
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+          PIP_PREFER_BINARY: 'true'
+        run: |
+          docker run --rm -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY \
+            -v "$PWD:/src:ro" -w /tmp "$IMAGE" sh -ec "
+            ${{ steps.interp.outputs.prefix }}/bin/python -m venv /venv
+            /venv/bin/python -m pip install --no-index --no-deps --find-links /src/dist reclass-rs
+            /venv/bin/python -m pip install pytest kapicorp-reclass
+            cp -r /src/tests /tmp/tests
+            cd /tmp
+            /venv/bin/python -m pytest -p no:cacheprovider"
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Mirrors upstream's `linux` pytest step (stubtest, mypy, pytest).
+      # test_buildinfo.py is deselected: it compares the host rustc with the
+      # rustc that built the wheel, which ran in the manylinux container.
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          uv pip install reclass-rs --no-index --no-deps --find-links dist --force-reinstall
+          uv pip install pytest mypy kapicorp-reclass
+          python -c "import reclass_rs; b = reclass_rs.buildinfo(); assert b['rustc_version'].startswith('rustc '), b"
+          stubtest reclass_rs
+          mypy --check-untyped-defs --ignore-missing-imports tests/
+          pytest --deselect tests/test_buildinfo.py::test_buildinfo
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: reclass-rs-${{ env.RECLASS_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish reclass-rs ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: reclass-rs-${{ matrix.version }}-*_riscv64
