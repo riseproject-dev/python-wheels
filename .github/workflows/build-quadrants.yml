@@ -56,8 +56,17 @@ jobs:
     timeout-minutes: 1440  # full LLVM and clang compile from source
 
     steps:
+      # the source build takes many hours, so keep the result for later runs of the same LLVM version
+      - name: Restore cached LLVM
+        id: llvm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: llvm-install.tar.gz
+          key: quadrants-llvm-${{ env.LLVM_VERSION }}-riscv64-1
+
       # upstream downloads a prebuilt LLVM from quadrants-sdk-builds, which has no riscv64 build
       - name: Build and install LLVM and clang
+        if: steps.llvm-cache.outputs.cache-hit != 'true'
         run: |
           docker run --rm -e LLVM_VERSION -v "$(pwd):/work" -w /work "${MANYLINUX_RISCV64_IMAGE}" bash -c '
             set -euxo pipefail
