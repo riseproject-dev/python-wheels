@@ -1,0 +1,9 @@
+package-name: xpd
+source-code: https://git.cafe/dynd/xpd
+license: MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND NCSA AND MPL-2.0 AND ISC AND MIT-0 AND PSF-2.0
+versions:
+- version: 12.2.0
+  files:
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
