@@ -99,7 +99,7 @@ jobs:
       cibw-test-sources: "ovstorage/tools/ovtasks/smoke_bundled_plugins.py"
       cibw-test-command: >
         python -c "import ovstorage.ovstorage as m; assert m.__file__.endswith('.so'), m.__file__"
-        && python ovstorage/tools/ovtasks/smoke_bundled_plugins.py
+        && python ovstorage/ovstorage/tools/ovtasks/smoke_bundled_plugins.py
 
   publish:
     name: Publish ovstorage ${{ matrix.version }}
