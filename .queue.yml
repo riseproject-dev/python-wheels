@@ -1429,7 +1429,7 @@ packages:
   repo: https://github.com/metatensor/metatensor
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~86,970 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-18 (run port-20261211T104252Z iteration 1), stage: triage passed, implementing port. Live PyPI latest 0.10.9 (requires-python >=3.11); releases ship py3-none wheels for macOS arm64, manylinux x86_64/aarch64 and win_amd64 (compiled libmetatensor_torch.so per torch version) but no riscv64 wheel; pypi.riseproject.dev /simple/metatensor-torch/ is 404. Genuine gap. Dependencies: metatensor-core 0.2.7 is on the RISE registry (py3-none manylinux_2_39_riscv64); torch is on the RISE registry only as 2.13 and 2.14 (cp312-cp314, cp314t), though upstream builds against torch 2.3-2.15, so the port builds torch-2.13 and torch-2.14 libraries and merges them. Test deps metatensor-operations, metatensor-learn (pure Python, on PyPI) and ase are installable. No PR or branch exists. Next: write build-metatensor-torch.yml and docs yaml, validate locally.'
 - pkg: xraylib
   version: 4.3.0
   home: https://github.com/tschoonj/xraylib
