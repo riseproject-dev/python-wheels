@@ -1518,9 +1518,9 @@ packages:
   version: 1.4.1
   home: http://sep-pjw.readthedocs.org
   repo: https://github.com/sep-developers/sep
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-18 (port iteration 1). Live PyPI: latest 1.4.1 (LGPLv3+, requires-python >=3.9); ships cp39-cp313 compiled wheels for macOS, Windows, manylinux x86_64/aarch64/i686 and no riscv64 wheel; RISE registry /simple/sep/ returns 404; origin/main has no sep workflow and no PR exists. Genuine gap: Cython+C extension. Build deps numpy (RISE riscv64 wheels for cp311-cp313), Cython, setuptools_scm; test dep astropy+pyerfa+pyyaml have RISE riscv64 wheels. Stage: implementing build-sep.yml plus a license-files patch (upstream wheel carries no LGPL/BSD/MIT texts), validating locally under QEMU before opening the draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5327
+  notes: 'Draft PR 5327 opened 2026-12-18 (package/sep, head 5c3ef8734396). Upstream 1.4.1 ships no riscv64 wheel (cp39-cp313 for macOS, Windows, manylinux x86_64/aarch64/i686); RISE registry 404. Workflow build-sep.yml: setup-matrix cp311/cp312/cp313 manylinux (upstream built no musllinux), numpy from RISE index, astropy test reader, test.py run from the project dir; patch 0001 adds LGPL/BSD/MIT license files to the wheel. Local QEMU validation (porting-agent image sha256:b33f2c5ff1ab, offline riscv64 wheels): cp312 wheel built, tag sep.cpython-312-riscv64-linux-gnu.so, license files in dist-info, test.py 26 passed. First CI run 50327234393 queued under maintainer load waiver. Next: watch build, test and publish dry run; mark PR ready only when all checks on head are green.'
 - pkg: babeldoc
   version: 0.8.2
   home: https://github.com/funstory-ai/BabelDOC
