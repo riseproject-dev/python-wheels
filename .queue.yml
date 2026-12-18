@@ -1415,7 +1415,7 @@ packages:
   repo: https://github.com/MinishLab/semble-grammars
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~88,384 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-18 (run port-20261211T104252Z iteration 1). Live PyPI 0.1.2 (MIT, py3-none platform wheels bundling prebuilt tree-sitter grammar shared libraries; upstream tag v0.1.2, repo MinishLab/semble-grammars). Genuine gap: upstream ships py3-none wheels for macOS x86_64/arm64, manylinux2014 x86_64/aarch64 and Windows x86_64/arm64 but no riscv64; no sdist; pypi.riseproject.dev/simple/semble-grammars/ returns 404; no PR, branch or workflow on origin/main. Dependency tree-sitter>=0.25,<0.26.99 has riscv64 wheels for 0.26.0 and 0.26.1 on public PyPI. Upstream loader maps only x86_64/arm64, so a riscv64 wheel needs a loader patch. Two grammars (sql, latex) need tree-sitter generate; the npm tree-sitter-cli has no riscv64 binary. Stage: triage passed, implementing.'
 - pkg: chalkcompute
   version: 2.15.3
   home: https://pypi.org/project/chalkcompute/
