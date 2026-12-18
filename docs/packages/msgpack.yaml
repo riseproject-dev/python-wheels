@@ -4,30 +4,24 @@ source-code: https://github.com/msgpack/msgpack-python
 license: Apache 2.0
 versions:
 - version: 1.0.8
-  tag: msgpack-v1.0.8-20260902125649
+  tag: msgpack-v1.0.8-20261218182704
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-    filename: msgpack-1.0.8-cp39-cp39-linux_riscv64.whl
-    sha256: e7219d6340691fdd68599df1967208b9a7f27d1925453cecbff8ff427847bf36
-    requires-python: '>=3.8'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: msgpack-1.0.8-cp310-cp310-linux_riscv64.whl
-    sha256: 53220a3b6f4dbdfc60903ba1e108878dc42105655ea9a34b7707f390b39dc62f
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: msgpack-1.0.8-cp311-cp311-linux_riscv64.whl
-    sha256: 8fc0b9630447ececab099664938873123d50bc40d7ab4ce091631d89547e448e
+    filename: msgpack-1.0.8-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b7c5e2bc1eb8b98f787ac06c0abd7b01ea5b0fcc7811cd2c60d7f8b7282274f
     requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: msgpack-1.0.8-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 75fb353a7028f287ae994e29c7fa518bcf91a364e9b24ad3247c39f2faa13567
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
-    filename: msgpack-1.0.8-cp312-cp312-linux_riscv64.whl
-    sha256: 5620e4f6b6c13ae8dd0e98dbc8c0f6b915071582796f712e1c865cc1382c6ecb
+    filename: msgpack-1.0.8-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 59a42579a95432092fb04adfdf1c2c2f81f4a41b892f514e816a57ec2851363f
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: msgpack-1.0.8-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: df9a3eb42454dc61f827c742e67a2ff0056bc3f7ed42ea0e935a9f3c90476956
+    requires-python: '>=3.8'
 - version: 1.1.0
   tag: msgpack-v1.1.0-20260902125649
   files:
