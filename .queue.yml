@@ -1448,9 +1448,9 @@ packages:
   version: 12.2.0
   home: https://xpd.dynd.ai/
   repo: https://git.cafe/dynd/xpd
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-18: genuine gap. Live PyPI latest 12.2.0 (requires-python >=3.13); wheels are py3-none platform wheels (maturin bindings=bin Rust CLI binary) for macOS arm64, manylinux2014 and musllinux_1_2 on x86_64/aarch64 only; no riscv64 wheel, RISE registry /simple/xpd/ 404. Source git.cafe/dynd/xpd tag v12.2.0 (matches sdist; rust-toolchain 1.100.1, which is current stable). Dependencies are crates only (llama-cpp-2 builds llama.cpp via cmake; no Python deps). License MIT AND Apache-2.0 AND several. Stage: implementing port workflow (build-xpd.yml, docs/packages/xpd.yaml), no PR yet. Next: write workflow, validate, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5318
+  notes: 'Triaged 2026-12-18: genuine gap (PyPI 12.2.0 ships py3-none platform wheels with the Rust binary for macOS arm64 and manylinux2014/musllinux_1_2 on x86_64/aarch64 only; RISE registry 404; requires-python >=3.13). Draft PR 5318 opened with build-xpd.yml (maturin build --locked --release, manylinux_2_39 riscv64gc, clang+cmake for llama.cpp/bindgen, built once from git.cafe tag v12.2.0, tag floor 3.13 via setup matrix 3.13-3.15) and docs/packages/xpd.yaml. Test mirrors upstream hk.pkl release_smoke (xpd check samples/good.py plus MCP discover/tools/fix_plan). Local validation: smoke script verified against the PyPI x86_64 12.2.0 wheel; full riscv64 QEMU compile not run (llama.cpp plus ~500 crates under emulation takes many hours). First CI run 50268056414 queued (pull_request). Next: watch run, repair if red, mark ready only when all green.'
 - pkg: jsbsim
   version: 1.3.3
   home: https://jsbsim-team.github.io/jsbsim/python/
