@@ -1401,7 +1401,7 @@ packages:
   repo: https://github.com/openzim/python-libzim
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~89,122 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-18 (stage: implementing). Live PyPI 4.1.0 (requires-python >=3.11,<3.16; GPL-3.0-or-later): Cython wrapper over the C++ libzim; wheels are cp311-abi3 (genuinely built with Py_LIMITED_API 0x030B0000) plus cp314t and cp315t free-threaded, for macOS, Windows, manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64 only; no riscv64 wheel on PyPI or the RISE registry (/simple/libzim/ 404). setup.py downloads a prebuilt libzim 9.8.2-1 binary from download.openzim.org, whose check_platform allows only x86_64/aarch64 (riscv64 archive 404), so the port must build libzim 9.8.2 (tag exists, meson, deps xapian-core, ICU, zstd, liblzma) from source in the workflow, install it under include/ and libzim/ as libzim.so.9 and build with DONT_DOWNLOAD_LIBZIM=1 (or USE_SYSTEM_LIBZIM). Build deps cython >=3.3,<3.4 setuptools wheel; tests are pytest tests/. RISE registry has icu4py, pyicu-wheels and zstd but no xapian/libzim C++ payload. No PR, branch or run exists for libzim. Next: write build-libzim.yml and docs/packages/libzim.yaml with a libzim C++ build-once step (GPL source collection needed), validate in QEMU, open draft PR.'
 - pkg: pure-magic-rs
   version: 0.6.2
   home: https://pypi.org/project/pure-magic-rs/
