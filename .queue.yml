@@ -1240,7 +1240,7 @@ packages:
   repo: https://github.com/projectsyn/reclass-rs
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~96,943 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-18 (iteration 1). Live PyPI 0.12.0 (latest): CPython wheels cp39-cp315 incl. cp314t/cp315t for manylinux2014 and musllinux_1_2 on x86_64/aarch64/armv7l/i686/ppc64le/s390x plus macOS and Windows, sdist; no riscv64 wheel on PyPI, and pypi.riseproject.dev /simple/reclass-rs/ has no entry. Genuine gap. Pure Rust PyO3 extension (maturin, pyo3 0.30.1 non-abi3, only crates.io deps, no native libs, BSD-3-Clause), runtime Requires-Dist none; tests need pytest and kapicorp-reclass (py3-none, deps pyparsing pyyaml six ddt). No PR, branch or workflow on origin/main. Stage: implementing build-reclass-rs.yml and docs/packages/reclass-rs.yaml (upstream python.yml mirror; Cargo.toml version is 0.0.0 upstream and set at release by cargo set-version, so the workflow must set the version from the matrix). Next: local QEMU validation, then push package/reclass-rs and open draft PR ''reclass-rs: add riscv64 build workflow''.'
 - pkg: test-xhd-wallet-api
   version: 1.19.0
   home: https://pypi.org/project/test-xhd-wallet-api/
