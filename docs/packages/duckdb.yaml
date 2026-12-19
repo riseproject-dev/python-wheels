@@ -41,6 +41,13 @@ versions:
   - python: 3.11:manylinux
   - python: 3.12-abi3:manylinux
 - version: 2.0.1
+  tag: duckdb-v2.0.1-20261219162312
   files:
   - python: 3.11:manylinux
+    filename: duckdb-2.0.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 18b0dccf6ae6227658b01ae3c06de26b9efe9ed10328c14d3bceb832a530e2ff
+    requires-python: '>=3.11.0'
   - python: 3.12-abi3:manylinux
+    filename: duckdb-2.0.1-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 902f0b23f860ecb7746a04e945f698a6e93f7fc124c12cbf30e61c5f9c0fa602
+    requires-python: '>=3.11.0'
