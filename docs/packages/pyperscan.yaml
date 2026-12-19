@@ -3,8 +3,21 @@ source-code: https://github.com/vlaci/pyperscan
 license: MIT OR Apache-2.0
 versions:
 - version: 0.4.0
+  tag: pyperscan-v0.4.0-20261219083611
   files:
   - python: 3.11-abi3:manylinux
+    filename: pyperscan-0.4.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: a2c70be9cee9ccb2744edbc4a613f54ff53781b771d3b6534928308d5df31f4e
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: pyperscan-0.4.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 1018ce4a503739197071ffa13c3a74a54290f804430fa55e65713a917c81859c
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: pyperscan-0.4.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 9cc0d5a5e5b737213f13d71434a5b2ad8b1e283de5de2ed0f85fbc68b20ef7ec
+    requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: pyperscan-0.4.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: c1782762148f3c4daa2dd4616f22da60e796a55a1140a6abdccb86f82efc9040
+    requires-python: '>=3.11'
