@@ -79,6 +79,14 @@ jobs:
         p.write_text(out)
         PY
         grep -nE 'abi3|^default' litellm-rust/crates/python-bridge/Cargo.toml
+        # PyPI has no musllinux riscv64 wheel for maturin 1.9.x (the pin of the 1.9x
+        # litellm releases), so pip builds maturin from source with the musl-hosted
+        # rustc, which hangs or segfaults (gotcha 639). maturin 1.15.0, the pin of
+        # current litellm releases, ships a musllinux_1_1 riscv64 wheel.
+        if [ "${{ matrix.platform }}" = musllinux ]; then
+          sed -i -E 's/"maturin==[0-9.]+"/"maturin==1.15.0"/' pyproject.toml
+          grep -n '"maturin==' pyproject.toml
+        fi
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 240
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
