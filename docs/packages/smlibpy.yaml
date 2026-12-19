@@ -1,0 +1,11 @@
+package-name: smlibpy
+source-code: https://github.com/awv-informatik/smlibpy
+license: MIT AND Apache-2.0 AND OFL-1.1
+versions:
+- version: 0.6.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
