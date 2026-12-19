@@ -86,8 +86,8 @@ jobs:
       cibw-test-requires: "pytest pytest-asyncio"
       # Upstream's tests/tests.py; the cases that need the Zoo engine skip without ZOO_API_TOKEN.
       cibw-test-command: >
-        python -c "import importlib.metadata as md, kcl;
-        assert kcl.__file__.endswith('.so'), kcl.__file__;
+        python -c "import importlib.metadata as md, kcl.kcl as ext;
+        assert ext.__file__.endswith('.so'), ext.__file__;
         assert any(str(p).endswith('licenses/LICENSE') for p in md.files('zoo-kcl'))" || exit 1;
         python -m pytest -v {project}/rust/kcl-python-bindings/tests/tests.py
 
