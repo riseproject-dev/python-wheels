@@ -54,13 +54,13 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build bpy ${{ matrix.version }} cp313-manylinux_riscv64
+    name: Build bpy ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 4320  # 72h: USD/OIIO/OpenVDB/OpenColorIO/Alembic/Draco/OpenSubdiv/FFmpeg and Blender itself from source
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       BPY_VERSION: ${{ matrix.version }}
 
@@ -189,7 +189,7 @@ jobs:
             wayland-devel wayland-protocols-devel libdecor-devel dbus-devel \
             libffi-devel libuuid-devel zlib-devel
 
-          pybin=/opt/python/cp313-cp313/bin
+          pybin=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin
           "$pybin/pip" install --quiet setuptools wheel numpy zstandard cython requests cattrs
 
           # Blender normally takes precompiled libraries from lib/<platform>; point it at
@@ -225,7 +225,7 @@ jobs:
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT'
           set -euxo pipefail
-          pybin=/opt/python/cp313-cp313/bin
+          pybin=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin
           "$pybin/python3" -m venv /tmp/venv
           /tmp/venv/bin/pip install --quiet /work/dist/bpy-*.whl
           cat > /tmp/smoke.py <<'PY'
@@ -248,7 +248,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: bpy-${{ env.BPY_VERSION }}-cp313-manylinux_riscv64
+          name: bpy-${{ env.BPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist/bpy-*.whl
           if-no-files-found: error
 
