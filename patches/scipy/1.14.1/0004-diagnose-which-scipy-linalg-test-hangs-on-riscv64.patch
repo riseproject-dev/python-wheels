@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 19 Dec 2026 10:00:00 +0000
+Subject: [PATCH] diagnose which scipy.linalg test hangs on riscv64
+
+Upstream-Status: Inappropriate [riscv64 specific build configuration]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ tools/wheels/cibw_test_command.sh | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/tools/wheels/cibw_test_command.sh b/tools/wheels/cibw_test_command.sh
+--- a/tools/wheels/cibw_test_command.sh
++++ b/tools/wheels/cibw_test_command.sh
+@@ -5,4 +5,6 @@
+ # some test randomly hang, so skip them
+ SKIP_TESTS="not ( test_nan_inputs[sph_harm] or test_quad_vec_pool or test_quad_vec_pool_args or test_19_parallelization or (TestDifferentialEvolutionSolver and test_parallel) )"
+ 
+-python -c "import sys; import scipy; sys.exit(not scipy.test(extra_argv=['-k' , '${SKIP_TESTS}']))"
++pip install pytest-timeout
++
++python -c "import sys; import scipy; sys.exit(not scipy.test(extra_argv=['-k' , '${SKIP_TESTS}', '-v', '--timeout=600', '--timeout-method=thread']))"
+-- 
+2.43.0
+

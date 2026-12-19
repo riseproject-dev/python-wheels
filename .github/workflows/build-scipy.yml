@@ -67,10 +67,14 @@ jobs:
       patches: true
       pre-build: |-
         # Upstream moved this from /project/ to /project/.openblas during 1.18; read whichever
-        # the checked-out tag declares so any version builds.
+        # the checked-out tag declares so any version builds. 1.12 declares none (its
+        # before-build script is patched to write scipy-openblas.pc into the checkout). Upstream
+        # assumes the checkout is /project, but it is /project/scipy here, where
+        # before-build writes scipy-openblas.pc.
         pkgconf="$(sed -n '/\[tool.cibuildwheel.linux.environment\]/,/^\[/p' pyproject.toml \
-                   | grep -oE 'PKG_CONFIG_PATH = "[^"]*"' | head -1 | cut -d'"' -f2)"
-        test -n "$pkgconf"
+                   | grep -oE 'PKG_CONFIG_PATH = "[^"]*"' | head -1 | cut -d'"' -f2 || true)"
+        pkgconf="${pkgconf:-/project/}"
+        pkgconf="/project/scipy${pkgconf#/project}"
         echo "SCIPY_PKG_CONFIG_PATH=$pkgconf" >> "$GITHUB_ENV"
 
         while IFS='=' read -r pw_key pw_value; do
@@ -82,10 +86,21 @@ jobs:
         printf '%s\n' "PKG_CONFIG_PATH=${SCIPY_PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
 
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # scipy's pyproject.toml hooks use `{project}`, which cibuildwheel resolves to the
+      # workspace root here (scipy sits in a subdirectory), so restate them; the reusable
+      # workflow rewrites `{project}` to `{project}/scipy`. 1.18 renamed the before-build
+      # script from cibw_before_build_linux.sh to cibw_before_build.sh. It installs
+      # requirements/openblas.txt relative to the working directory, which is not the
+      # scipy checkout here, hence the cd.
+      cibw-before-build-linux: >-
+        bash -c 'cd {project}; f=tools/wheels/cibw_before_build.sh;
+        [ -e "$f" ] || f=tools/wheels/cibw_before_build_linux.sh;
+        bash "$f" {project}'
+      cibw-test-command: "bash {project}/tools/wheels/cibw_test_command.sh {project}"
       cibw-build-frontend: "build"
       # CIBW_ENVIRONMENT replaces scipy's [tool.cibuildwheel.linux.environment] table
       # wholesale, so RUNNER_OS and PKG_CONFIG_PATH have to be restated here.
-      cibw-environment-linux: "RUNNER_OS=Linux PIP_ONLY_BINARY=numpy,scipy-openblas32,hypothesis"
+      cibw-environment-linux: "RUNNER_OS=Linux PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PIP_ONLY_BINARY=numpy,scipy-openblas32,hypothesis"
       cibw-environment-pass-linux: "PKG_CONFIG_PATH"
 
   publish:
