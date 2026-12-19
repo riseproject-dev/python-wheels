@@ -14162,7 +14162,7 @@
   },"2023": {
     "doc": "opencv-python-headless",
     "title": "opencv-python-headless",
-    "content": "Source code: https://github.com/opencv/opencv-python . Select version: 5.0.0.93 (latest) pip install opencv-python-headless --index-url https://pypi.riseproject.dev/simple/ . License: MIT, Third Party: Apache 2.0, GPL 2.1, GPL 3.0 . Download files: opencv-python-headless-v5.0.0.93-20260902125649 . ",
+    "content": "Source code: https://github.com/opencv/opencv-python . Select version: 5.1.0.95 (latest) 5.0.0.93 pip install opencv-python-headless --index-url https://pypi.riseproject.dev/simple/ . License: MIT, Third Party: Apache 2.0, GPL 2.1, GPL 3.0 . Download files: opencv-python-headless-v5.1.0.95-20261219204054 . pip install opencv-python-headless==5.0.0.93 --index-url https://pypi.riseproject.dev/simple/ . License: MIT, Third Party: Apache 2.0, GPL 2.1, GPL 3.0 . Download files: opencv-python-headless-v5.0.0.93-20260902125649 . ",
     "url": "/project/opencv-python-headless/#opencv-python-headless",
     
     "relUrl": "/project/opencv-python-headless/#opencv-python-headless"
