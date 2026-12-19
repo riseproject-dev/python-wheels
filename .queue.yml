@@ -1602,9 +1602,9 @@ packages:
   version: 0.82.2
   home: https://flet.dev/docs
   repo: https://github.com/flet-dev/flet
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~81,268 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-19 against live PyPI 0.82.2 (Apache-2.0, Requires-Python >=3.10, Requires-Dist flet==0.82.2). Genuine gap: 10 py3-none manylinux wheels (2_28/2_31/2_35/2_36/2_39, x86_64 and aarch64), no riscv64 on PyPI; pypi.riseproject.dev /simple/flet-desktop-light/ returns 404; no PR, branch or workflow on origin/main. The wheel is a Python shim (flet_desktop/__init__.py) plus one prebuilt payload flet_desktop/app/flet-linux-<arch>.tar.gz (about 24 MB), the compiled Flutter Linux desktop client; the sdist is a 1 KB stub with no sources. Upstream builds it in .github/workflows/ci.yml job build_linux with flutter build linux, matrix limited to x64 and arm64. Blocker: the mandatory payload needs a Flutter SDK and engine for linux-riscv64, which upstream Flutter does not provide (supported Linux targets are x64 and arm64), so no valid riscv64 build or genuine test exists; repackaging an aarch64 or x86_64 tarball would be invalid. Not verified by a live Flutter probe; based on upstream CI matrix and wheel contents. Unblock when: Flutter publishes a stable linux-riscv64 SDK/engine, or a RISE-hosted riscv64 Flutter toolchain is available to run flutter build linux for the flet client. Reconsider then; flet itself and the rest of the chain are pure Python.'
 - pkg: nominal-compute
   version: 0.1584.0
   home: https://nominal.io
