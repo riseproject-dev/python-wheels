@@ -1473,12 +1473,12 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/5323
   notes: 'PR 5323 marked ready for review (iteration 10, 2026-12-18). Run 50313293296 on head dab9425f69c5 (CI=true added to cibw-test-environment) finished green: all 14 riscv64 builds (cp311-cp315 plus cp314t and cp315t, manylinux and musllinux), publish dry run, check_commit_messages, check_patches and check_packages_yaml succeeded; no reviews or comments. Live PyPI 0.7.2, RISE registry has no python-lcms2 yet. Verified 2026-12-19: 0.7.2 riscv64 wheels (cp311-cp315 plus cp314t/cp315t manylinux_2_38/2_39 and musllinux_1_2) are on pypi.riseproject.dev /simple/python-lcms2/.'
 - pkg: sqlload-cli
-  version: 0.107.0
+  version: 0.108.1
   home: https://github.com/sqlstack-io/sqlload
   repo: https://github.com/sqlstack-io/sqlload
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5322
-  notes: 'Iteration 56 (2026-12-18T22:15Z): maintainer load waiver in force; reran failed jobs once (reservation 5 jobs): run 50376862717 attempt 2 success (PR verification checks green on head 005315c03392); run 50376799392 attempt 2 (build setup, earlier transient github.com connection error) queued. PR 5322 draft, title conform, no reviews or comments. Next: when run 50376799392 finishes with all 5 builds, tests and publish dry run green, mark PR ready; if setup fails the same way, treat as deterministic.'
+  notes: 'Iteration 57 (2026-12-19): live PyPI latest is now 0.108.1 (same five py3-none platform wheels plus sdist; no riscv64), RISE /simple/sqlload-cli/ 404; the PR builds 0.107.0 and newer versions follow the normal upgrade path after merge. PR 5322 head 005315c03392: run 50376799392 attempt 2 (setup, build, 5 tests on cp311-cp315, publish dry run) all success; pull_request run 50376862717 attempt 2 (check_commit_messages, check_patches, check_packages_yaml) success; the earlier failed run 50376799344 attempt 1 was a github.com connectivity flake already superseded. No reviews, inline or conversation comments. Title conform, description conform (only the integration footer). Marked ready for review (draft=false confirmed). Next: maintainer merge; then set publishing, verify main push run and release, then published once the RISE registry artifact is live. Prior history: first run 50286126472 failed on zerobus protoc-bin-vendored build.rs (fixed by shim); run 50321331982 build green, tests failed on ldd smoke check (repaired in 005315c03392).'
 - pkg: contrast-agent
   version: 12.2.0
   home: https://docs.contrastsecurity.com/en/python.html
