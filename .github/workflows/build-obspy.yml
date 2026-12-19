@@ -61,14 +61,14 @@ jobs:
       timeout-minutes: 180
       checkout-fetch-depth: 0
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # Only our registry has riscv64 wheels for these; keep a newer PyPI sdist from winning.
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,scipy,matplotlib,contourpy,kiwisolver,pillow,lxml,sqlalchemy,pyproj,shapely,cartopy,rpds-py"
+      # CIBW_ENVIRONMENT_LINUX replaces the shared index setting; repeat it. Only our registry has riscv64 wheels for these.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PIP_ONLY_BINARY=numpy,scipy,matplotlib,contourpy,kiwisolver,pillow,lxml,sqlalchemy,pyproj,shapely,cartopy,rpds-py"
       # --no-report: do not upload results to upstream's tests.obspy.org report server.
       # Network tests stay deselected (obspy-runtests' default).
       cibw-test-command: "obspy-runtests --no-report"
       cibw-test-extras: "tests"
-      # Optional deps outside the tests extra; without them 25 tests skip.
-      cibw-test-requires: "cartopy geographiclib pyshp jsonschema"
+      # Optional deps outside the tests extra; without them 25 tests skip. pyshp 3.2 breaks obspy's shapefile writer (IndexError in Writer.__init__).
+      cibw-test-requires: "cartopy geographiclib pyshp<3.2 jsonschema"
 
   verify_wheels:
     name: Test obspy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
