@@ -1632,7 +1632,7 @@ packages:
   repo: https://github.com/Boshen/cargo-shear
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,510 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-19 against live PyPI 1.14.1 (only release family on PyPI, py3-none wheels: manylinux_2_17 x86_64/aarch64, macosx x86_64/arm64, win_amd64/arm64; no sdist, no riscv64; pypi.riseproject.dev /simple/ 404). Genuine gap: each wheel is a maturin bindings=bin build (Generator maturin 1.16.0) holding one stripped .data/scripts/cargo-shear ELF built from Boshen/cargo-shear tag v1.14.1 (commit 66b62cb4, MIT, Rust 2024 edition, rust-version 1.95, pure Rust deps, no required C deps, optional mimalloc feature off by default). Same shape as published sibling astral-dev-toolchain-cargo-deny (PR 4522). No PR, branch or workflow for cargo-shear on origin/main. Stage: implementing build-astral-dev-toolchain-cargo-shear.yml + docs yaml; next: local validation then draft PR.'
 - pkg: dgl
   version: 2.2.1
   home: https://github.com/dmlc/dgl
