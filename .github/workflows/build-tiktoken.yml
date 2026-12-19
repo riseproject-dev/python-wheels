@@ -70,13 +70,15 @@ jobs:
       ref: "${{ matrix.version }}"
       artifact-tag: "cp${{ matrix.python-version }}-manylinux_riscv64"
       cibw-build: "cp${{ matrix.python-version}}-*"
-      # upstream's before-all installs rustup into the manylinux container, but
-      # its [tool.cibuildwheel] sets no PATH, so setuptools-rust cannot find
-      # cargo/rustc ("can't find Rust compiler").
+      # upstream's before-all installs rustup into the manylinux container, and
+      # the shared CIBW_ENVIRONMENT overrides upstream's linux.environment, so
+      # PATH must be set here or setuptools-rust cannot find cargo/rustc
+      # ("can't find Rust compiler").
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       # the test container has no checkout, so stage upstream's tests/ instead of {project}/tests.
+      # the reusable workflow copies them to <test_cwd>/tiktoken/tests.
       cibw-test-sources: tests
-      cibw-test-command: pytest tests --import-mode=append
+      cibw-test-command: pytest tiktoken/tests --import-mode=append
 
   publish:
     name: Publish tiktoken ${{ matrix.version }}
