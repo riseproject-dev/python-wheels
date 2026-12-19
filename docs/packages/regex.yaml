@@ -327,42 +327,48 @@ versions:
     sha256: 026dd2a5751ad24060bbb9ee1a626218bdd985910423a9d0ef1c8f070d4f104e
     requires-python: '>=3.9'
 - version: 2025.10.23
-  tag: regex-v2025.10.23-20260902125649
+  tag: regex-v2025.10.23-20261219075956
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: regex-2025.10.23-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a1ae7dedbbad7bf03d2070d12eefd02a7e59f94ae6dec942f0c9adbe79b6395c
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: regex-2025.10.23-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 867cb5596641a3f11e04397d0e065d007245a89e2afd75d48e23b7cfdbe80041
+    sha256: e3c497d74cf1c3a2cfec1558548899ee5e72f4d73ad05d739d9eb43a7ad723ca
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: regex-2025.10.23-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 7c7f464b3c70f33cb4666315f12a68015bd47403e9cf1c24239d48c7fda6039f
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: regex-2025.10.23-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 545c0628a52463bcc6228cfc8f1673a52314818d4be44ba4d7796753643367e9
+    sha256: d536258bac70af7373b6f19beb16bbc60cadc7ad0f6f5ab4483b7e404079412e
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: regex-2025.10.23-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 78770fa07f05abb96b19f2f2ca0e413baacb7b1803fdb4e1ebba578aea312b97
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: regex-2025.10.23-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: be19c5e32c6cdac89faf1f786113efd6e07e15f528c1b05a53d1db76223cbd93
+    sha256: dad2d5fef397bc0ab5515b6ec2ab0a6d6a5285a9044d25a05da164d0f72bc730
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: regex-2025.10.23-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: fc1a333cc59c3a9c1540eba0be4588195cb2edce171fa540f23654446f72bf32
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: regex-2025.10.23-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f8eceafef43aa32ec5dc98f02f550ba34fb6217746f32efa9f2db3caf000aff9
+    sha256: 86fbd61bb5ab7a1239f0600af3f2e9efdabd2a5a12ae095812c676ef779d0f5d
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: regex-2025.10.23-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 055a4f6e9dbc8b89767644866cdc662cf24d70ebfc33b595be2dd093bd7aafef
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: regex-2025.10.23-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: aab300ab0dbf2ca3f7a1e7a716e0965e2c4b4b08ec0d89d952f2cdcc6a508e6e
+    sha256: 17ee51c34c8ff56b8bfef32e3937db2791fa015c624c5d096266e024b00c5148
     requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: regex-2025.10.23-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 440dc0fdf932c347deae8e2849993441d14c1e0582c232f75fe8de453c0f89f4
+    requires-python: '>=3.9'
 - version: 2025.11.3
   tag: regex-v2025.11.3-20260902125649
   files:
