@@ -1618,7 +1618,7 @@ packages:
   repo: https://github.com/CodSpeedHQ/codspeed-rust
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,939 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-19: genuine gap. Live PyPI 6.1.0 ships only py3-none wheels (manylinux_2_17 x86_64/aarch64, macOS x86_64/arm64, win amd64/arm64), no sdist, no riscv64; RISE registry /simple/ 404; no PR or branch exists. Wheel is maturin bindings=bin (Generator maturin 1.16.0): one .data/scripts/cargo-codspeed ELF plus cyclonedx SBOM, built by Astral from CodSpeedHQ/codspeed-rust tag v6.1.0 (commit 6ab62f6d). Crate cargo-codspeed is pure Rust (no openssl or C deps; vendored-openssl feature is a no-op), MIT OR Apache-2.0, LICENSE-MIT/APACHE at repo root, MSRV 1.85. Same shape as sibling astral-dev-toolchain-jaq. Stage: implementing build-astral-dev-toolchain-cargo-codspeed.yml and docs yaml on package/astral-dev-toolchain-cargo-codspeed; next: local validation then draft PR.'
 - pkg: djust
   version: 1.3.6
   home: https://djust.org/quickstart/
