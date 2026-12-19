@@ -141,8 +141,9 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python-version: ["3.12", "3.13", "3.14", "3.14t"]
+        # One entry per version and interpreter of the central matrix, so the
+        # build covers every target that _publish-wheel.yml expects.
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       TORCH_VERSION: ${{ matrix.version }}
       BUILD_ENVIRONMENT: linux-riscv64-binary-manywheel
@@ -202,11 +203,17 @@ jobs:
         run: |
           # shellcheck disable=SC1091
           source "${BINARY_ENV_FILE}"
-          bash .ci/manywheel/build_all.sh
+          # pytorch 2.15 moved the manylinux wheel scripts from .ci/manywheel to
+          # .ci/wheel/linux and supports cpu-riscv64 there natively.
+          if [ -d .ci/wheel/linux ]; then
+            bash .ci/wheel/linux/build_all.sh
+          else
+            bash .ci/manywheel/build_all.sh
+          fi
 
       # The artifact name follows the python-wheels convention
       # (<package>-<version>-*) so _publish-wheel.yml's artifact-pattern can select
-      # it, while `dir` is where .ci/manywheel/build_all.sh actually writes the
+      # it, while `dir` is where build_all.sh actually writes the
       # wheel: ${PYTORCH_FINAL_PACKAGE_DIR}/${BUILD_NAME_PREFIX}<py>${BUILD_NAME_SUFFIX}.
       - name: Set manywheel artifact name
         id: artifact-name
