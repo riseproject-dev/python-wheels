@@ -141,8 +141,9 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python-version: ["3.12", "3.13", "3.14", "3.14t"]
+        # One entry per version and interpreter of the central matrix, so the
+        # build covers every target that _publish-wheel.yml expects.
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       TORCH_VERSION: ${{ matrix.version }}
       BUILD_ENVIRONMENT: linux-riscv64-binary-manywheel
