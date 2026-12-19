@@ -75,7 +75,7 @@ jobs:
         python --version &&
         python -m libcst.tool list &&
         python -X gil=1 -m libcst.tool codemod remove_unused_imports.RemoveUnusedImportsCommand {package}/libcst/_nodes
-      timeout-minutes: 90
+      timeout-minutes: 45
 
   publish:
     name: Publish libcst ${{ matrix.version }}
