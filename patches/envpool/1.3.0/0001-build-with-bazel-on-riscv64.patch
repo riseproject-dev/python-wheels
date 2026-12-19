@@ -1,0 +1,115 @@
+Upstream-Status: Inappropriate [riscv64 enablement of the Bazel module graph]
+
+Bazel resolution fails on riscv64 in two places. rules_python's default pip
+platform list has no linux_riscv64, so every pip hub is generated empty. And
+rules_foreign_cc does not know the riscv64 CPU, so the sdl3, freetype and opencv
+CMake targets fail analysis. Register a linux_riscv64 pip platform and patch
+rules_foreign_cc in place (single_version_override patch_cmds) to accept riscv64.
+Resolve every pip hub through the RISE registry as well as pypi.org (public PyPI
+has no riscv64 wheels, so the hubs fall back to sdists that cannot build inside
+the repository rule) and drop the download.pytorch.org torch override, which has
+no riscv64 wheels.
+---
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 6531616..ed69c3d 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -42,6 +42,17 @@ single_version_override(
+     ],
+ )
+ 
++single_version_override(
++    module_name = "rules_foreign_cc",
++    patch_cmds = [
++        r"sed -i 's/^    \x22s390x\x22,$/    \x22riscv64\x22,\n    \x22s390x\x22,/' foreign_cc/private/framework/platform.bzl",
++        r"sed -i 's/^\(\s*\)elif arch == \x22s390x\x22:$/\1elif arch == \x22riscv64\x22:\n\1    return \x22riscv64-unknown-linux-gnu\x22\n&/' foreign_cc/private/framework/platform.bzl",
++        r"sed -i 's/^    \x22s390x\x22: \x22s390x\x22,$/    \x22riscv64\x22: \x22riscv64\x22,\n&/' foreign_cc/private/cmake_script.bzl",
++        "grep -q riscv64-unknown-linux-gnu foreign_cc/private/framework/platform.bzl",
++        "grep -q '\"riscv64\": \"riscv64\"' foreign_cc/private/cmake_script.bzl",
++    ],
++)
++
+ python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+ python.defaults(python_version = "3.12")
+ python.toolchain(
+@@ -64,7 +75,27 @@ use_repo(python, "python_3_12", "python_3_13", "python_3_14", "python_3_15", "py
+ 
+ # Short internal hub names keep Windows DLL runfile paths below MAX_PATH.
+ pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
++pip.default(
++    arch_name = "riscv64",
++    config_settings = [
++        "@platforms//cpu:riscv64",
++        "@platforms//os:linux",
++        "@rules_python//python/config_settings:is_py_non_freethreaded",
++    ],
++    env = {"platform_version": "0"},
++    os_name = "linux",
++    platform = "linux_riscv64",
++    whl_abi_tags = [
++        "abi3",
++        "cp{major}{minor}",
++    ],
++    whl_platform_tags = [
++        "linux_riscv64",
++        "manylinux_*_riscv64",
++    ],
++)
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "dml",
+     python_version = "3.12",
+     requirements_lock = "//third_party/dmc_locomotion:asset_requirements.txt",
+@@ -72,7 +103,7 @@ pip.parse(
+ use_repo(pip, "dml")
+ 
+ pip.parse(
+-    experimental_index_url_overrides = {"torch": "https://download.pytorch.org/whl/cpu"},
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "mjl",
+     python_version = "3.12",
+     requirements_lock = "//third_party/mjlab:oracle_requirements.txt",
+@@ -85,36 +116,43 @@ pip.override(
+     patches = ["//third_party/jumanji:matplotlib_311_autoscale.patch"],
+ )
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "p",
+     python_version = "3.12",
+     requirements_lock = "//third_party/pip_requirements:requirements.txt",
+ )
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "p",
+     python_version = "3.13",
+     requirements_lock = "//third_party/pip_requirements:requirements.txt",
+ )
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "p",
+     python_version = "3.14",
+     requirements_lock = "//third_party/pip_requirements:requirements.txt",
+ )
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "p",
+     python_version = "3.15",
+     requirements_lock = "//third_party/pip_requirements:requirements.txt",
+ )
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "j",
+     python_version = "3.12",
+     requirements_lock = "//third_party/jumanji:oracle_requirements.txt",
+ )
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "m",
+     python_version = "3.12",
+     requirements_lock = "//third_party/myosuite:oracle_requirements.txt",
+ )
+ pip.parse(
++    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
+     hub_name = "c",
+     python_version = "3.12",
+     requirements_lock = "//third_party/craftax:oracle_requirements.txt",
