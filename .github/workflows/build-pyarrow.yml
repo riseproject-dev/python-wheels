@@ -78,15 +78,22 @@ jobs:
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
         python:
+          - cp311-cp311
           - cp312-cp312
           - cp313-cp313
           - cp314-cp314
           - cp314-cp314t
+          - cp315-cp315
+          - cp315-cp315t
         exclude:
           # 16.1.0 predates cp313 (released Oct 2024, ~5 months after this
           # release) and never shipped a wheel past cp312 upstream either.
           - version: "16.1.0"
             python: cp313-cp313
+          - version: "16.1.0"
+            python: cp315-cp315
+          - version: "16.1.0"
+            python: cp315-cp315t
           - version: "16.1.0"
             python: cp314-cp314
           - version: "16.1.0"
@@ -159,6 +166,17 @@ jobs:
 
           # ninja and OpenSSL headers aren't in the base image
           dnf install -y --setopt=install_weak_deps=False ninja-build openssl-devel
+
+          # Bundled Boost 1.92.0's libs/locale/CMakeLists.txt passes include/boost/locale.hpp
+          # to source_group(TREE .../include/boost/locale), which CMake 4.5 turns into a hard
+          # error (fixed on boostorg/locale develop). Shadow only the image's pipx cmake with
+          # 4.4.x (gotcha 358).
+          "/opt/python/cp312-cp312/bin/python" -m venv /opt/pw-cmake
+          /opt/pw-cmake/bin/pip install "cmake>=4.4,<4.5"
+          mkdir -p /opt/pw-cmake-bin
+          ln -sf /opt/pw-cmake/bin/cmake /opt/pw-cmake-bin/cmake
+          export PATH=/opt/pw-cmake-bin:$PATH
+          cmake --version
 
           mkdir -p "$BUILD"
           pushd "$BUILD"
