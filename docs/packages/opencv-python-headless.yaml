@@ -10,5 +10,9 @@ versions:
     sha256: f8a894eba5443a01e31d089b51a69dc5898f82d4810e1e99a5f80c81d43d4cea
     requires-python: '>=3.6'
 - version: 5.1.0.95
+  tag: opencv-python-headless-v5.1.0.95-20261219204054
   files:
   - python: 3.11-abi3:manylinux
+    filename: opencv_python_headless-5.1.0.95-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 60103702c7f580b906e8b5bf80e55067a98de8d7199011c53cde4acfa7808e86
+    requires-python: '>=3.6'
