@@ -1620,12 +1620,12 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/5336
   notes: 'Triaged 2026-12-19: genuine gap. Live PyPI 6.1.0 ships only py3-none wheels (manylinux_2_17 x86_64/aarch64, macOS x86_64/arm64, win amd64/arm64), no sdist, no riscv64; RISE registry /simple/ 404. Wheel is maturin bindings=bin built by Astral from CodSpeedHQ/codspeed-rust tag v6.1.0 (commit 6ab62f6d). cargo-codspeed is pure Rust (no openssl or C deps), MIT OR Apache-2.0, MSRV 1.85. Draft PR 5336 opened with build-astral-dev-toolchain-cargo-codspeed.yml (maturin bin, manifest-path crates/cargo-codspeed/Cargo.toml, manylinux_2_39, ELF EM_RISCV check) and docs/packages yaml (3.11-3.15 targets). Tests: wheel binary runs the upstream simple-bencher fixture (run without build fails, build 2 suites, run 2 suites); upstream --version exits 1 so output is checked. Local validation: maturin sdist resolves metadata and includes LICENSE-MIT/APACHE; x86 host build of the tag plus the exact test step script passed; riscv64 compile not run under QEMU (hours). Next: watch first pull_request run; mark ready when all green.'
 - pkg: djust
-  version: 1.3.6
+  version: 1.3.7
   home: https://djust.org/quickstart/
   repo: https://github.com/djust-org/djust
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,858 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-19 against live PyPI 1.3.7 (queue had 1.3.6): genuine gap. Upstream ships cp311-cp314 and cp314t wheels for manylinux_2_34 x86_64, macOS x86_64/arm64 and Windows amd64 plus an sdist; no aarch64 and no riscv64 wheel; RISE /simple/djust/ returns 404; no PR, branch or workflow exists. Compiled PyO3 0.29 extension (maturin bindings=pyo3, manifest crates/djust_live, module djust._rust, python-source python, pure Rust deps, MIT, requires-python >=3.11). Upstream builds with PyO3/maturin-action in publish.yml and tests in test.yml. Runtime deps Django, channels, msgpack, markdown, nh3, click, requests, packaging: nh3 and msgpack have RISE riscv64 wheels, the rest are pure Python. Next: implement build-djust.yml and docs/packages/djust.yaml from the build-ry.yml shape, then open draft PR.'
 - pkg: astral-dev-toolchain-cargo-shear
   version: 1.14.1
   home: https://pypi.org/project/astral-dev-toolchain-cargo-shear/
