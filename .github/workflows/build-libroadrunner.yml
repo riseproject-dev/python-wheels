@@ -229,6 +229,15 @@ jobs:
           test -f "${wheels[0]}"
           unzip -l "${wheels[0]}" | grep -E 'dist-info/licenses/(LICENSE|NOTICE)\.txt'
 
+          SCRIPT
+          cat > test.sh <<'SCRIPT'
+          set -euxo pipefail
+          cd /work
+          PYBIN="/opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin"
+          PY="${PYBIN}/python"
+          export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+          wheels=(dist/libroadrunner-"${LIBROADRUNNER_VERSION}"-"${WHEEL_TAG}"-manylinux*_riscv64*.whl)
+          test "${#wheels[@]}" -eq 1
           # 5. Upstream's wheel tests (main.yml): the unittest runner and pytest, from the
           # wheel's own tests directory, in a clean environment.
           "${PYBIN}/pip" install -q --only-binary=:all: pytest pandas py-cpuinfo
@@ -257,6 +266,13 @@ jobs:
           name: libroadrunner-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
+
+      - name: Test the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd):/work" -w /work \
+            -e PYTHON_TAG -e WHEEL_TAG -e LIBROADRUNNER_VERSION \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/test.sh
 
   publish:
     name: Publish libroadrunner ${{ matrix.version }}
