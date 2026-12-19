@@ -1644,9 +1644,9 @@ packages:
   version: 0.4.1
   home: https://github.com/Luthaf/wigners
   repo: https://github.com/Luthaf/wigners
-  status: queued
-  pr: null
-  notes: 'Triage passed 2026-12-19 (live PyPI 0.4.1, requires-python >=3.10, Apache-2.0 OR MIT, depends on numpy). Genuine gap: upstream ships py3-none wheels with a cargo cdylib (wigners/_wigners.so loaded by ctypes) for manylinux2014 x86_64 and aarch64, macOS and win_amd64, no riscv64; RISE registry /simple/wigners/ returns 404. No PR, branch, workflow or patches exist. Stage: implementing build-wigners.yml (rustup in before-all, cibuildwheel py3-none, upstream pytest suite from python/tests). Next: local validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5338
+  notes: 'Draft PR 5338 opened 2026-12-19 (package/wigners): build-wigners.yml and docs/packages/wigners.yaml. Gap: upstream ships py3-none wheels with a cargo cdylib for manylinux x86_64/aarch64, macOS, win_amd64, no riscv64; RISE registry had no wigners. Workflow uses _build-cibuildwheel.yml, rustup in before-all, one py3-none wheel built once and tested on cp311-cp315, upstream python/tests with pytest and sympy, version-only matrix. Local validation under QEMU riscv64 (porting-agent image sha256:b33f2c5f...): setup.py build produced wigners-0.4.1-py3-none-linux_riscv64.whl with the cdylib, 12 upstream tests passed on cp312 (numpy 1.26.4 from the RISE index). Next: watch the first PR run (build, verify, publish dry run); mark ready only when all green.'
 - pkg: ultrafast-pycocotools
   version: 0.1.20
   home: https://github.com/developer0hye/ultrafast-pycocotools
