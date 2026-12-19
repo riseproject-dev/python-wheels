@@ -1606,12 +1606,12 @@ packages:
   pr: null
   notes: 'Triaged 2026-12-19 against live PyPI 0.82.2 (Apache-2.0, Requires-Python >=3.10, Requires-Dist flet==0.82.2). Genuine gap: 10 py3-none manylinux wheels (2_28/2_31/2_35/2_36/2_39, x86_64 and aarch64), no riscv64 on PyPI; pypi.riseproject.dev /simple/flet-desktop-light/ returns 404; no PR, branch or workflow on origin/main. The wheel is a Python shim (flet_desktop/__init__.py) plus one prebuilt payload flet_desktop/app/flet-linux-<arch>.tar.gz (about 24 MB), the compiled Flutter Linux desktop client; the sdist is a 1 KB stub with no sources. Upstream builds it in .github/workflows/ci.yml job build_linux with flutter build linux, matrix limited to x64 and arm64. Blocker: the mandatory payload needs a Flutter SDK and engine for linux-riscv64, which upstream Flutter does not provide (supported Linux targets are x64 and arm64), so no valid riscv64 build or genuine test exists; repackaging an aarch64 or x86_64 tarball would be invalid. Not verified by a live Flutter probe; based on upstream CI matrix and wheel contents. Unblock when: Flutter publishes a stable linux-riscv64 SDK/engine, or a RISE-hosted riscv64 Flutter toolchain is available to run flutter build linux for the flet client. Reconsider then; flet itself and the rest of the chain are pure Python.'
 - pkg: nominal-compute
-  version: 0.1584.0
+  version: 0.1593.0
   home: https://nominal.io
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,990 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (source unavailable), triaged 2026-12-19. Live PyPI JSON: latest 0.1593.0, Apache-2.0, Requires-Python >=3.11. Genuine gap: only compiled Rust (PyO3) cp311-abi3 wheels exist for macosx arm64, win_amd64 and manylinux/musllinux x86_64, aarch64 and armv7l; no riscv64 wheel on PyPI and pypi.riseproject.dev /simple/nominal-compute/ returns 404. No sdist is published and the project metadata has no source URL (Homepage https://nominal.io only). The public nominal-io/nominal-client repo (python, rust, streaming, video) contains no nominal-compute source; it only pins nominal-compute==0.1565.0 as an optional dependency with a platform marker limited to win32 AMD64, darwin arm64 and linux x86_64/aarch64, so riscv64 users of nominal-client are not affected. Wheel holds only nominal/compute/{__init__.py,__init__.pyi,compiler.py,_compute.abi3.so}. No PR, branch or worktree exists. Reconsider if upstream publishes an sdist or a public source repository for nominal-compute, or adds riscv64 to its release matrix.'
 - pkg: astral-dev-toolchain-cargo-codspeed
   version: 6.1.0
   home: https://codspeed.io
