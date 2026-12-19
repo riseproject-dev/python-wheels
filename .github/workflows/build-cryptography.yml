@@ -144,7 +144,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build cryptography ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 90
+    timeout-minutes: 180
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -204,8 +204,26 @@ jobs:
               curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
               export PATH="$PATH:$HOME/.cargo/bin"
 
-              manylinux-entrypoint uv build --python="/opt/python/$PYTHON_VERSION/bin/python" \
-                --wheel dist/cryptography*.tar.gz -o tmpwheelhouse/
+              # The musl-hosted rustc still SIGSEGVs intermittently on the
+              # cryptography-rust cdylib even at opt-level=1 (about one leg
+              # in four, with nothing printed by rustc and the same
+              # tree building green on the next attempt) or hangs for
+              # hours. Retry the compile a bounded number of times on
+              # musllinux only, capping each attempt at 40 minutes (a
+              # healthy build takes about 20); a genuine build error
+              # fails every attempt and still fails the job.
+              attempts=1
+              limit=0
+              if command -v apk >/dev/null; then attempts=4; limit=2400; fi
+              for attempt in $(seq 1 "$attempts"); do
+                rm -rf tmpwheelhouse/* tmpwheelhouse/.tmp*
+                if timeout -k 60 "$limit" manylinux-entrypoint uv build --python="/opt/python/$PYTHON_VERSION/bin/python" \
+                  --wheel dist/cryptography*.tar.gz -o tmpwheelhouse/; then
+                  break
+                fi
+                if [ "$attempt" -eq "$attempts" ]; then exit 1; fi
+                echo "::warning::build attempt $attempt failed, retrying"
+              done
 
               auditwheel repair --plat "$PLATFORM_NAME" tmpwheelhouse/cryptography*.whl -w wheelhouse/
 
