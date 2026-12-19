@@ -1646,7 +1646,7 @@ packages:
   repo: https://github.com/Luthaf/wigners
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~80,250 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-19 (live PyPI 0.4.1, requires-python >=3.10, Apache-2.0 OR MIT, depends on numpy). Genuine gap: upstream ships py3-none wheels with a cargo cdylib (wigners/_wigners.so loaded by ctypes) for manylinux2014 x86_64 and aarch64, macOS and win_amd64, no riscv64; RISE registry /simple/wigners/ returns 404. No PR, branch, workflow or patches exist. Stage: implementing build-wigners.yml (rustup in before-all, cibuildwheel py3-none, upstream pytest suite from python/tests). Next: local validation, then draft PR.'
 - pkg: ultrafast-pycocotools
   version: 0.1.20
   home: https://github.com/developer0hye/ultrafast-pycocotools
