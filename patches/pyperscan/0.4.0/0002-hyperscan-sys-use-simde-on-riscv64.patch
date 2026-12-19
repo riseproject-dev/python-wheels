@@ -1,0 +1,25 @@
+Upstream-Status: Inappropriate [riscv64 only: select vectorscan's generic SIMDe backend, which pyperscan does not otherwise need]
+
+Vectorscan has no native RISC-V backend, so pass BUILD_SIMDE_BACKEND=ON to its
+CMake build when the target architecture is riscv64. Other architectures keep
+their native backends (BUILD_SIMDE_BACKEND=OFF is vectorscan's default).
+diff --git a/hyperscan-sys/build.rs b/hyperscan-sys/build.rs
+index 302bd0e..5a10bfc 100644
+--- a/hyperscan-sys/build.rs
++++ b/hyperscan-sys/build.rs
+@@ -86,11 +86,15 @@ fn main() {
+             env::var(dbg!("NUM_JOBS")).unwrap(),
+         );
+ 
++        // Vectorscan has no native RISC-V backend: use its generic SIMDe backend.
++        let simde = if arch == "riscv64" { "ON" } else { "OFF" };
++
+         let dst = cmake::Config::new(&src_dir)
+             .profile("release")
+             .define("CMAKE_INSTALL_INCLUDEDIR", &include_dir)
+             // CMake 4 rejects the vendored sources' cmake_minimum_required < 3.5
+             .define("CMAKE_POLICY_VERSION_MINIMUM", "3.5")
++            .define("BUILD_SIMDE_BACKEND", simde)
+             .define("FAT_RUNTIME", toggle)
+             .define("BUILD_AVX512", toggle)
+             // only the library is needed; unit tests also fail on macOS < 10.13 (aligned new)
