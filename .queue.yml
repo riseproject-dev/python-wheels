@@ -1630,9 +1630,9 @@ packages:
   version: 1.14.1
   home: https://pypi.org/project/astral-dev-toolchain-cargo-shear/
   repo: https://github.com/Boshen/cargo-shear
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-19 against live PyPI 1.14.1 (only release family on PyPI, py3-none wheels: manylinux_2_17 x86_64/aarch64, macosx x86_64/arm64, win_amd64/arm64; no sdist, no riscv64; pypi.riseproject.dev /simple/ 404). Genuine gap: each wheel is a maturin bindings=bin build (Generator maturin 1.16.0) holding one stripped .data/scripts/cargo-shear ELF built from Boshen/cargo-shear tag v1.14.1 (commit 66b62cb4, MIT, Rust 2024 edition, rust-version 1.95, pure Rust deps, no required C deps, optional mimalloc feature off by default). Same shape as published sibling astral-dev-toolchain-cargo-deny (PR 4522). No PR, branch or workflow for cargo-shear on origin/main. Stage: implementing build-astral-dev-toolchain-cargo-shear.yml + docs yaml; next: local validation then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5337
+  notes: 'Triaged 2026-12-19 against live PyPI 1.14.1 (releases 1.13.4, 1.13.5, 1.14.0, 1.14.1; py3-none wheels: manylinux_2_17 x86_64/aarch64, macosx x86_64/arm64, win_amd64/arm64; no sdist, no riscv64; pypi.riseproject.dev /simple/ 404). Genuine gap: each wheel is a maturin bindings=bin build holding one stripped cargo-shear ELF built from Boshen/cargo-shear tag v1.14.1 (MIT, Rust 2024, rust-version 1.95, pure Rust deps, optional mimalloc off by default). Same shape as published sibling astral-dev-toolchain-cargo-deny and astral-dev-toolchain-jaq. Implemented 2026-12-19: build-astral-dev-toolchain-cargo-shear.yml (maturin-action riscv64gc, manylinux 2_39, ELF e_machine check; test job runs cargo-shear --version, cargo-shear . self-scan and cargo test --locked on 3.11-3.15) and docs yaml; scope and attribution checks pass. Local QEMU build not run: fat-LTO release build under emulation is infeasible with about 14 GB free disk; workflow is a verbatim sibling shape. Draft PR 5337 opened; its pull_request CI run is the first validation. Next: watch CI, repair failures (unverified risks: cargo-shear --version output format, self-scan exit code, cargo test duration), mark ready when green.'
 - pkg: dgl
   version: 2.2.1
   home: https://github.com/dmlc/dgl
