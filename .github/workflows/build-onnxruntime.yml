@@ -49,32 +49,20 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build onnxruntime ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build onnxruntime ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440  # 24h
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # onnxruntime is not abi3: upstream publishes one wheel per interpreter.
-        python: ["cp312", "cp313", "cp314", "cp314t"]
-        exclude:
-          # 1.30.0, 1.31.0 and 1.31.1 abort riscv64 cp314t in onnxruntime_test_python.py with
-          # a heap-corruption SIGABRT ("malloc(): unaligned tcache chunk detected"); 1.29.0
-          # built/tested clean on cp314t riscv64, and cp314 (same tree, GIL held) builds and
-          # tests clean on all three versions, so this is free-threading-specific and persists
-          # across version bumps; re-check on the next one.
-          # 1.27.0 cp314t died twice (two attempts, 12h and 3h in) with "Fatal glibc error:
-          # pthread_mutex_lock.c:130 assertion failed: mutex->__data.__owner == 0" during the
-          # build, the same free-threading-specific memory corruption class; cp312-cp314 are green.
-          - version: "1.27.0"
-            python: cp314t
-          - version: "1.30.0"
-            python: cp314t
-          - version: "1.31.0"
-            python: cp314t
-          - version: "1.31.1"
-            python: cp314t
+        # cp314t is not declared for 1.27.0, 1.30.0, 1.31.0 and 1.31.1 in docs/packages/onnxruntime.yaml:
+        # 1.30.0, 1.31.0 and 1.31.1 abort in onnxruntime_test_python.py with a heap-corruption
+        # SIGABRT ("malloc(): unaligned tcache chunk detected") while 1.29.0 and cp314 (same tree,
+        # GIL held) are clean, and 1.27.0 died twice with "Fatal glibc error:
+        # pthread_mutex_lock.c:130 assertion failed: mutex->__data.__owner == 0" during the build.
+        # This is free-threading-specific; re-check on the next version.
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       ONNXRUNTIME_VERSION: ${{ matrix.version }}
@@ -190,7 +178,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: onnxruntime-${{ env.ONNXRUNTIME_VERSION }}-${{ matrix.python }}-manylinux_riscv64
+          name: onnxruntime-${{ env.ONNXRUNTIME_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: build/dist/*.whl
           if-no-files-found: error
 
