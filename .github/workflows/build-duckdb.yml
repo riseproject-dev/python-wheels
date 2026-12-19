@@ -68,13 +68,19 @@ jobs:
       cibw-before-build: "yum install -y clang lld"
       # Upstream's release job pins the version the same way (packaging.yml set-version).
       cibw-environment-linux: "CC=clang CXX=clang++ OVERRIDE_GIT_DESCRIBE=v${{ matrix.version }}"
+      # Upstream's [tool.cibuildwheel.linux] repair-wheel-command, passed as an input because the shared workflow only
+      # rewrites {project} to the checkout subdirectory (/project/duckdb) in CIBW_* values, not in pyproject.toml ones.
+      # scripts/check_compile_commands.py only exists since 2.0.0; 1.x uses cibuildwheel's default auditwheel repair.
+      cibw-repair-wheel-command-linux: ${{ startsWith(matrix.version, '1.') && 'auditwheel repair -w {dest_dir} {wheel}' || 'python {project}/scripts/check_compile_commands.py {project}/build/shared/compile_commands.json --lto thin --compiler clang && auditwheel repair -w {dest_dir} {wheel}' }}
       # Test phase only, so it can't starve the build backend (gotcha 12).
-      cibw-test-environment: "PIP_ONLY_BINARY=:all:"
+      # The test requirements (psutil, numpy, pandas) have no riscv64 wheels on PyPI; resolve them from the RISE index.
+      cibw-test-environment: "PIP_ONLY_BINARY=:all: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple"
       cibw-test-sources: "tests"
       # Upstream's test group minus deps with no riscv64 wheel; their tests are importorskip-guarded.
       cibw-test-requires: "pytest pytest-reraise pytest-timeout pytest-timestamper packaging psutil pytz requests typing-extensions urllib3 fsspec numpy pandas==3.0.3"
-      # Upstream's `testsuite: fast` invocation (tests/slow needs network fixtures).
-      cibw-test-command: "python -c \"import _duckdb; assert _duckdb.__file__.endswith('.so'), _duckdb.__file__\" && python -m pytest --confcutdir=. --rootdir . -c {project}/pyproject.toml ./tests/fast"
+      # Upstream's `testsuite: fast` invocation (tests/slow needs network fixtures). The shared workflow stages test sources at
+      # <package>/tests under the test cwd, hence ./duckdb/tests/fast.
+      cibw-test-command: "python -c \"import _duckdb; assert _duckdb.__file__.endswith('.so'), _duckdb.__file__\" && python -m pytest --confcutdir=. --rootdir . -c {project}/pyproject.toml ./duckdb/tests/fast"
 
   verify_wheels:
     name: Test duckdb ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
