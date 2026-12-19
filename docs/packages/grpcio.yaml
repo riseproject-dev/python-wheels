@@ -10,21 +10,24 @@ versions:
     pyproject.toml migration) fails to compile grpc_tools/_protoc_compiler.cpp against
     CPython 3.12's narrowed PyLongObject API; 0001 backports the cython==3.1.1 bump
     grpc itself later made.
-  tag: grpcio-v1.65.5-20261027001546
+  tag: grpcio-v1.65.5-20261219104650
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
+    filename: grpcio-1.65.5-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: da207c6fdd415d9b9866112620e0bb86b73282a9a389c41ba4eca397433d6b3d
+    requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: grpcio-1.65.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 17c1e9e04d12c640067adaf5f8cec747629c256b680d27d6893be93fb3c9e92c
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: grpcio-1.65.5-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 91cc383046bf2cf084299990755806a133c3e8946db5c7fafe4d7762c8ad978d
+    sha256: 0e18de7ad2c68b4dc43218bbeff4e1da2361bcdf84a3bc21100f9bcd5749c3bd
     requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: grpcio-1.65.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 29cfa99b125d33aa797d8249063540729ac6f9a19b707d2abc730e0a669311c7
+    requires-python: '>=3.8'
 - version: 1.72.0
   tag: grpcio-v1.72.0-20260902125649
   yanked: true
