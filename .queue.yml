@@ -1809,12 +1809,12 @@ packages:
   pr: null
   notes: 'Triage passed 2026-12-20 (stage: implementing, PR not yet opened). Live PyPI latest 0.8.0.16 (Requires-Python >=3.11): wheels for linux x86_64/aarch64 (manylinux_2_28, musllinux_1_2, cp311-cp315, cp314t, cp315t, pypy) plus py3-none dynamic-library wheels; no riscv64 wheel on PyPI, RISE registry /simple/btclib-secp256k1/ returns 404, no PR, branch or workflow on origin/main. Genuine gap: a compiled cffi extension plus vendored libsecp256k1 (git submodule, built with cmake by hatchling hook) per interpreter. Only runtime dependency is cffi, which has riscv64 coverage. Upstream builds with cibuildwheel (pyproject [tool.cibuildwheel], test-command pytest tests). MIT licensed. Plan: build-btclib-secp256k1.yml via _build-cibuildwheel.yml from tag v0.8.0.16 with recursive submodules.'
 - pkg: par-term-emu-core-rust
-  version: 0.99.0
+  version: 0.100.3
   home: https://github.com/paulrobello/par-term-emu-core-rust/blob/main/README.md
   repo: https://github.com/paulrobello/par-term-emu-core-rust
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,465 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-20 (stage: implementing, PR not yet opened). Live PyPI latest 0.100.3 (Requires-Python >=3.12, MIT): wheels for linux x86_64/aarch64 (manylinux2014), macOS, Windows, cp312-cp314; no riscv64 wheel, RISE registry /simple/par-term-emu-core-rust/ returns 404, no PR, branch or workflow on origin/main. Genuine gap: maturin/PyO3 Rust extension (par_term_emu_core_rust._native, features streaming) per interpreter; no runtime Python dependencies (pillow optional extra). Upstream builds Linux wheels with PyO3/maturin-action in deployment.yml (rust-toolchain 1.100.1, --release --locked, manylinux auto). Rust deps include rustls with aws-lc-sys and ring (C/asm, both support riscv64). Plan: build-par-term-emu-core-rust.yml with maturin-action from tag v0.100.3 on manylinux and musllinux riscv64 per setup matrix, tests from upstream pytest suite.'
 - pkg: pysui-fastcrypto
   version: 0.7.7
   home: https://github.com/FrankC01/pysui-fastcrypto
