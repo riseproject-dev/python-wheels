@@ -57,6 +57,10 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "cmake-wheel/cmeel-boost"
       ref: "v${{ matrix.version }}.c0"
+      # 1.83.0 only: boostorg.jfrog.io no longer serves the archive matching
+      # the SHA256 pinned in CMakeLists.txt (patches/cmeel-boost/1.83.0).
+      patches: true
+      patches-required: false
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 480
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"

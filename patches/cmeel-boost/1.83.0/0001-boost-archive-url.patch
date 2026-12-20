@@ -1,0 +1,28 @@
+From 6d266f3000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 05:00:00 +0000
+Subject: [PATCH] Download Boost 1.83.0 from archives.boost.io
+
+boostorg.jfrog.io now serves a different boost_1_83_0.tar.bz2 for this
+release (sha256 e24750d1...), so the pinned SHA256 never matches and the
+configure step fails after every retry. archives.boost.io serves the
+official archive, whose sha256 is the pinned 6478edfe....
+
+Upstream-Status: Inappropriate [only the 1.83.0 tag pins a hash that the jfrog mirror no longer serves]
+---
+ CMakeLists.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 41cd896..1d16b76 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -38,7 +38,7 @@ message(STATUS "BUILD_COMMAND: ${BUILD_COMMAND}")
+ include(ExternalProject)
+ ExternalProject_Add(
+   Boost
+-  URL "https://boostorg.jfrog.io/artifactory/main/release/${Boost_VERSION_STRING}/source/${Boost_ARCHIVE}"
++  URL "https://archives.boost.io/release/${Boost_VERSION_STRING}/source/${Boost_ARCHIVE}"
+   URL_HASH
+     "SHA256=6478edfe2f3305127cffe8caf73ea0176c53769f4bf1585be237eb30798c3b8e"
+   DOWNLOAD_EXTRACT_TIMESTAMP OFF
