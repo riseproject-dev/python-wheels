@@ -75,7 +75,7 @@ jobs:
           mkdir build
           cd build
           "$src"/configure --prefix=/opt/mpich --enable-shared --disable-static \
-            --disable-fortran --disable-cxx --disable-doc \
+            --disable-fortran --disable-cxx --disable-doc --enable-mpi-abi \
             --with-device=ch4:ofi --with-libfabric=embedded \
             LDFLAGS="-Wl,-rpath,/opt/mpich/lib:/opt/mpich/rpath-padding-for-patchelf-in-place-edit"
           make -j"$(nproc)"
@@ -172,6 +172,7 @@ jobs:
           mv /opt/mpich /opt/mpich.build
           "$data"/bin/mpichversion || { rc=$?; diagnose "$data"/bin/mpichversion; exit "$rc"; }
           "$data"/bin/mpicc /workspace/cpi.c -o /workspace/cpi.reloc
+          "$data"/bin/mpicc_abi /workspace/cpi.c -o /workspace/cpi_abi.reloc
           "$data"/bin/mpiexec -n 2 /workspace/cpi.reloc || { rc=$?; echo "relocated tree: mpiexec exited $rc"; diagnose "$data"/bin/mpiexec -n 2 /workspace/cpi.reloc || true; exit "$rc"; }
 
           cp "$src"/COPYRIGHT "$distinfo/licenses/LICENSE"
