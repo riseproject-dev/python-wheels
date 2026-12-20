@@ -50,7 +50,7 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build igraph ${{ matrix.version }} cp39-abi3-${{ matrix.libc }}_riscv64
+    name: Build igraph ${{ matrix.version }} cp311-abi3-${{ matrix.libc }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -63,7 +63,7 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "igraph/python-igraph"
       ref: "${{ matrix.version }}"
-      artifact-tag: "cp39-abi3-${{ matrix.libc }}_riscv64"
+      artifact-tag: "cp311-abi3-${{ matrix.libc }}_riscv64"
       timeout-minutes: 90
       checkout-submodules: "true"
       checkout-fetch-depth: 0
@@ -80,12 +80,14 @@ jobs:
           printf -v "$pw_key" '%s' "$pw_value"
           export "$pw_key"
         done < "$GITHUB_ENV"
-      # setup.py's bdist_wheel_abi3 always tags the wheel cp39-abi3 (gotcha 34),
-      # so build on that floor and let cibuildwheel reuse+retest the same wheel
-      # on cp312-cp314 (gotcha 96). No free-threaded wheel exists upstream either
+      # setup.py's bdist_wheel_abi3 always tags the wheel with a fixed abi3 floor
+      # (gotcha 34); patches/igraph/0.11.8 moves it from cp39 to cp311, the RISE
+      # distribution floor, and compiles against the 3.11 limited API. Build on
+      # that floor and let cibuildwheel reuse+retest the same wheel on
+      # cp312-cp314 (gotcha 96). No free-threaded wheel exists upstream either
       # (their own CIBW_SKIP: cp314t-*, since Py_LIMITED_API can't target it).
       cibw-environment-linux: "PYTEST_TIMEOUT=60"
-      cibw-build: "cp39-${{ matrix.libc }}_riscv64 cp312-${{ matrix.libc }}_riscv64 cp313-${{ matrix.libc }}_riscv64 cp314-${{ matrix.libc }}_riscv64"
+      cibw-build: "cp311-${{ matrix.libc }}_riscv64 cp312-${{ matrix.libc }}_riscv64 cp313-${{ matrix.libc }}_riscv64 cp314-${{ matrix.libc }}_riscv64"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
       cibw-before-build-linux: |-
         if command -v apk > /dev/null; then
@@ -97,8 +99,8 @@ jobs:
         python setup.py build_c_core
       # numpy/scipy/pandas/matplotlib/Pillow (upstream's `test` extra) have no
       # riscv64 wheel below cp312 on our registry; `test-musl` needs none of
-      # them, so only the manylinux cp39 leg loses test coverage.
-      cibw-test-skip: "cp39-manylinux_riscv64"
+      # them, so only the manylinux cp311 leg loses test coverage.
+      cibw-test-skip: "cp311-manylinux_riscv64"
       # test_labels renders vertex labels and diffs against a baseline PNG
       # (matplotlib image_comparison, tol=4.0); the riscv64 image's font stack
       # anti-aliases just enough differently to push RMS to 6.084 (gotcha 282).
@@ -110,7 +112,7 @@ jobs:
       cibw-test-command: "cd {project} && pip install --prefer-binary \".[${{ matrix.libc == 'musllinux' && 'test-musl' || 'test' }}]\" && python -m pytest -v tests --deselect tests/drawing/matplotlib/test_graph.py::GraphTestRunner::test_labels ${{ matrix.libc == 'musllinux' && '--deselect tests/test_atlas.py::GraphAtlasTests::testHubScore' || '' }}"
 
   verify_wheels:
-    name: Test igraph ${{ matrix.version }} cp39-abi3-${{ matrix.libc }}_riscv64
+    name: Test igraph ${{ matrix.version }} cp311-abi3-${{ matrix.libc }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -126,7 +128,7 @@ jobs:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: igraph-${{ env.IGRAPH_VERSION }}-cp39-abi3-${{ matrix.libc }}_riscv64
+          name: igraph-${{ env.IGRAPH_VERSION }}-cp311-abi3-${{ matrix.libc }}_riscv64
           path: wheelhouse
 
       - name: Check the wheel is abi3 and carries the compiled extension + LICENSE
@@ -134,7 +136,7 @@ jobs:
           python3 - wheelhouse/*.whl <<'EOF'
           import sys, zipfile
           for whl in sys.argv[1:]:
-              assert "-cp39-abi3-" in whl, whl
+              assert "-cp311-abi3-" in whl, whl
               names = zipfile.ZipFile(whl).namelist()
               assert any(n.endswith("_igraph.abi3.so") for n in names), names
               licenses = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}

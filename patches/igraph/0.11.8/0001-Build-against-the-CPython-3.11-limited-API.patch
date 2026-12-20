@@ -1,0 +1,134 @@
+From 1066309801c0276be89706e96bada1c786dc0b67 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 17:53:38 +0000
+Subject: [PATCH] Build against the CPython 3.11 limited API and hide internal
+ helpers
+
+Upstream-Status: Inappropriate [RISE distribution policy: python-wheels builds a cp311-abi3 wheel, upstream 0.11.x targets cp39-abi3]
+
+setup.py claims abi3 compatibility back to CPython 3.9 and compiles with
+Py_LIMITED_API=0x03090000. The RISE distribution floor is CPython 3.11,
+so compile against the 3.11 limited API, require a 3.11 or newer build
+interpreter and tag the wheel cp311-abi3.
+
+PyLong_AsInt_OutArg() and PyLong_to_integer_t() are only called from
+convert.c, so make them static. PyUnicode_CopyAsString() and
+PyUnicode_IsEqualToUTF8String() are called across translation units; give
+them hidden visibility so that only PyInit__igraph is exported and no
+symbol collides with a real CPython C-API name.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ setup.py                | 13 ++++++-------
+ src/_igraph/convert.c   |  4 ++--
+ src/_igraph/pyhelpers.c |  4 ++--
+ src/_igraph/pyhelpers.h |  4 ++--
+ 4 files changed, 12 insertions(+), 13 deletions(-)
+
+diff --git a/setup.py b/setup.py
+index 1610a5f..ce1b941 100644
+--- a/setup.py
++++ b/setup.py
+@@ -907,21 +907,20 @@ if bdist_wheel is not None:
+         def get_tag(self):
+             python, abi, plat = super().get_tag()
+             if python.startswith("cp"):
+-                # on CPython, our wheels are abi3 and compatible back to 3.9
+-                return "cp39", "abi3", plat
++                # on CPython, our wheels are abi3 and compatible back to 3.11
++                return "cp311", "abi3", plat
+ 
+             return python, abi, plat
+ 
+ else:
+     bdist_wheel_abi3 = None
+ 
+-# We are going to build an abi3 wheel if we are at least on CPython 3.9.
+-# This is because the C code contains conditionals for CPython 3.8 so we cannot
+-# use an abi3 wheel built with CPython 3.8 on CPython 3.9
++# We are going to build an abi3 wheel if we are at least on CPython 3.11,
++# the oldest interpreter whose limited API this wheel claims to support.
+ should_build_abi3_wheel = (
+     bdist_wheel_abi3
+     and platform.python_implementation() == "CPython"
+-    and sys.version_info >= (3, 9)
++    and sys.version_info >= (3, 11)
+ )
+ 
+ ###########################################################################
+@@ -941,7 +940,7 @@ sources = glob.glob(os.path.join("src", "_igraph", "*.c"))
+ sources.append(os.path.join("src", "_igraph", "force_cpp_linker.cpp"))
+ macros = []
+ if should_build_abi3_wheel:
+-    macros.append(("Py_LIMITED_API", "0x03090000"))
++    macros.append(("Py_LIMITED_API", "0x030B0000"))
+ igraph_extension = Extension(
+     "igraph._igraph",
+     sources=sources,
+diff --git a/src/_igraph/convert.c b/src/_igraph/convert.c
+index 1964d40..e07e8ce 100644
+--- a/src/_igraph/convert.c
++++ b/src/_igraph/convert.c
+@@ -52,7 +52,7 @@
+  *
+  * Returns -1 if there was an error, 0 otherwise.
+  */
+-int PyLong_AsInt_OutArg(PyObject* obj, int* result) {
++static int PyLong_AsInt_OutArg(PyObject* obj, int* result) {
+   long dummy = PyLong_AsLong(obj);
+   if (dummy < INT_MIN) {
+     PyErr_SetString(PyExc_OverflowError, "long integer too small for conversion to C int");
+@@ -945,7 +945,7 @@ int igraphmodule_PyObject_to_igraph_t(PyObject *o, igraph_t **result) {
+  * \param v the result is stored here
+  * \return 0 if everything was OK, 1 otherwise
+  */
+-int PyLong_to_integer_t(PyObject* obj, igraph_integer_t* v) {
++static int PyLong_to_integer_t(PyObject* obj, igraph_integer_t* v) {
+   if (IGRAPH_INTEGER_SIZE == 64) {
+     /* here the assumption is that sizeof(long long) == 64 bits; anyhow, this
+      * is the widest integer type that we can convert a PyLong to so we cannot
+diff --git a/src/_igraph/pyhelpers.c b/src/_igraph/pyhelpers.c
+index 6f0afaf..78d6f80 100644
+--- a/src/_igraph/pyhelpers.c
++++ b/src/_igraph/pyhelpers.c
+@@ -166,7 +166,7 @@ PyObject* igraphmodule_PyRange_create(Py_ssize_t start, Py_ssize_t stop, Py_ssiz
+   return result;
+ }
+ 
+-char* PyUnicode_CopyAsString(PyObject* string) {
++__attribute__((visibility("hidden"))) char* PyUnicode_CopyAsString(PyObject* string) {
+   PyObject* bytes;
+   char* result;
+ 
+@@ -196,7 +196,7 @@ char* PyUnicode_CopyAsString(PyObject* string) {
+   return result;
+ }
+ 
+-int PyUnicode_IsEqualToUTF8String(PyObject* py_string,
++__attribute__((visibility("hidden"))) int PyUnicode_IsEqualToUTF8String(PyObject* py_string,
+ 		const char* c_string) {
+ 	PyObject* c_string_conv;
+ 	int result;
+diff --git a/src/_igraph/pyhelpers.h b/src/_igraph/pyhelpers.h
+index 68d63d0..c791232 100644
+--- a/src/_igraph/pyhelpers.h
++++ b/src/_igraph/pyhelpers.h
+@@ -34,13 +34,13 @@ PyObject* igraphmodule_PyList_NewFill(Py_ssize_t len, PyObject* item);
+ PyObject* igraphmodule_PyList_Zeroes(Py_ssize_t len);
+ char* igraphmodule_PyObject_ConvertToCString(PyObject* string);
+ PyObject* igraphmodule_PyRange_create(Py_ssize_t start, Py_ssize_t stop, Py_ssize_t step);
+-int PyUnicode_IsEqualToUTF8String(PyObject* py_string, const char* c_string);
++__attribute__((visibility("hidden"))) int PyUnicode_IsEqualToUTF8String(PyObject* py_string, const char* c_string);
+ long igraphmodule_Py_HashPointer(void *p);
+ 
+ #define PyBaseString_Check(o) (PyUnicode_Check(o) || PyBytes_Check(o))
+ #define PyUnicode_IsEqualToASCIIString(uni, string) \
+         (PyUnicode_CompareWithASCIIString(uni, string) == 0)
+-char* PyUnicode_CopyAsString(PyObject* string);
++__attribute__((visibility("hidden"))) char* PyUnicode_CopyAsString(PyObject* string);
+ 
+ #define PY_IGRAPH_ASSERT_AT_BUILD_TIME(condition) \
+   ((void)sizeof(char[1 - 2*!(condition)]))
+-- 
+2.43.0
+
