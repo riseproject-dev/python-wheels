@@ -23,11 +23,13 @@ on:
     paths:
       - '.github/workflows/build-kernels.yml'
       - 'docs/packages/kernels.yaml'
+      - 'patches/kernels/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-kernels.yml'
       - 'docs/packages/kernels.yaml'
+      - 'patches/kernels/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -52,13 +54,17 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        tag: [cp38-abi3, cp314t]
+        tag: [cp311-abi3, cp314t]
         include:
-          # kernels/Cargo.toml declares pyo3 with abi3-py38 unconditionally, so one
-          # abi3 wheel (built on this repo's cp312 floor) is re-tested on each newer
-          # interpreter; free-threaded CPython gets its own wheel, as upstream's does.
-          - tag: cp38-abi3
-            build: cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64
+          # kernels/Cargo.toml declares pyo3's abi3 feature unconditionally, so one
+          # abi3 wheel (built on cp311, the oldest interpreter here) is re-tested on
+          # each newer interpreter; free-threaded CPython gets its own wheel, as
+          # upstream's does. patches/kernels/0.19.3 moves upstream's abi3-py310 to
+          # abi3-py311 so the wheel genuinely targets the CPython 3.11 limited API.
+          - tag: cp311-abi3
+            build: >-
+              cp311-manylinux_riscv64 cp312-manylinux_riscv64
+              cp313-manylinux_riscv64 cp314-manylinux_riscv64
           - tag: cp314t
             build: cp314t-manylinux_riscv64
             # kernels.variants drops every arch kernel on free-threaded Python <3.15,
@@ -93,28 +99,47 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "huggingface/kernels"
       ref: "v${{ matrix.version }}"
+      patches: true
+      patches-required: false
       artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
       timeout-minutes: 240
       pre-build: "cp LICENSE kernels/"
       cibw-package-dir: "kernels"
       # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
       cibw-build: "${{ matrix.build }}"
+      post-build: |-
+        python3 - "${{ matrix.tag }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        expected = {"cp311-abi3": "-cp311-abi3-", "cp314t": "-cp314-cp314t-"}[tag]
+        assert len(wheels) == 1, wheels
+        assert expected in os.path.basename(wheels[0]), wheels[0]
+        EOF2
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
-      # sigstore's Rust deps, and matplotlib's pillow dependency: without this
-      # pip picks a newer PyPI sdist over the registry's riscv64 wheel and
-      # builds it from source (pillow's needs libjpeg-devel, which this image
-      # doesn't have: RequiredDependencyException: jpeg).
+      # The registry supplies torch, which PyPI has no riscv64 wheel for. Binary
+      # preference, and PIP_ONLY_BINARY for sigstore's Rust deps and matplotlib's
+      # pillow, stop pip from picking a newer PyPI sdist over a registry wheel
+      # and building it from source (pillow's needs libjpeg-devel, which this
+      # image doesn't have: RequiredDependencyException: jpeg).
       cibw-test-environment: >
         HF_HUB_DOWNLOAD_TIMEOUT=60
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
         PIP_ONLY_BINARY=cryptography,rfc3161-client,pillow
       # upstream's uv.lock tests against huggingface-hub 1.x, whose httpx
       # dependency tests/test_cli_describe_api.py imports; 2.x moved to httpx2.
+      # sigstore is an optional extra since 0.19, but kernels._internals.verify,
+      # which tests/test_validate.py imports, requires it.
       cibw-test-requires: >
         pytest pytest-benchmark mktestdocs mypy setuptools torch
-        einops matplotlib numpy tabulate "huggingface-hub<2"
+        einops matplotlib numpy tabulate "huggingface-hub<2" "sigstore>=4,<5"
+      # torch has no cp311 wheel on either index (the registry starts at cp312), so
+      # the cp311 interpreter cannot install the test requirements; the cp311-abi3
+      # wheel is still tested on cp312 through cp314.
+      cibw-test-skip: "cp311-*"
       cibw-test-sources: "kernels/tests kernels/pytest.ini kernels/pyproject.toml"
       # test_tvm_ffi.py is ignored: kernels-test/relu-tvm-ffi has x86_64 builds
       # only, and apache-tvm-ffi has no riscv64 wheel for cp313/cp314. The
@@ -131,7 +156,7 @@ jobs:
         assert m.__file__.endswith('.so'), m.__file__;
         files = md.files('kernels');
         assert any(str(p).endswith('licenses/LICENSE') for p in files), files" &&
-        cd kernels &&
+        cd kernels/kernels &&
         python -m mypy.stubtest kernels._rust &&
         python -m pytest -v -rfEs tests --ignore tests/test_tvm_ffi.py
         --deselect tests/test_basic.py::test_local_overrides
