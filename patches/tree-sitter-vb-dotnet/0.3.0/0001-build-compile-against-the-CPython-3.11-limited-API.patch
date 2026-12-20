@@ -1,0 +1,55 @@
+From 0f959f1d593c6206b4292b8697cc0bc1cda3a0d9 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 19:26:17 +0000
+Subject: [PATCH] build: compile against the CPython 3.11 limited API
+
+setup.py defines Py_LIMITED_API as 0x030A0000 and forces the wheel tag
+to cp310-abi3. Raise both to CPython 3.11 so the extension is built
+against the 3.11 limited API and the wheel is tagged cp311-abi3, and
+require Python 3.11 in the project metadata to match the tag.
+
+Upstream-Status: To upstream [not yet submitted to repowise-dev/tree-sitter-vb-dotnet]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 2 +-
+ setup.py       | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index f29fca9..c613cd2 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -14,7 +14,7 @@ classifiers = [
+   "Typing :: Typed",
+ ]
+ authors = [{ name = "CodeAnt AI", email = "chinmay@codeant.ai" }]
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ license.text = "MIT"
+ readme = "README.md"
+ 
+diff --git a/setup.py b/setup.py
+index 4b1b343..673fbdf 100644
+--- a/setup.py
++++ b/setup.py
+@@ -19,7 +19,7 @@ macros: list[tuple[str, str | None]] = [
+     ("TREE_SITTER_HIDE_SYMBOLS", None),
+ ]
+ if limited_api := not get_config_var("Py_GIL_DISABLED"):
+-    macros.append(("Py_LIMITED_API", "0x030A0000"))
++    macros.append(("Py_LIMITED_API", "0x030B0000"))
+ 
+ if system() != "Windows":
+     cflags = ["-std=c11", "-fvisibility=hidden"]
+@@ -39,7 +39,7 @@ class BdistWheel(bdist_wheel):
+     def get_tag(self):
+         python, abi, platform = super().get_tag()
+         if python.startswith("cp"):
+-            python, abi = "cp310", "abi3"
++            python, abi = "cp311", "abi3"
+         return python, abi, platform
+ 
+ 
+-- 
+2.43.0
+
