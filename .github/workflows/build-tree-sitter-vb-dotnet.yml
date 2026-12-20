@@ -64,7 +64,7 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-test-extras: core
       cibw-test-sources: bindings/python/tests
-      cibw-test-command: python -m unittest discover -v -s bindings/python/tests
+      cibw-test-command: python -m unittest discover -v -s {project}/bindings/python/tests
 
   publish:
     name: Publish tree-sitter-vb-dotnet ${{ matrix.version }}
