@@ -75,7 +75,7 @@ jobs:
       cibw-test-sources: "python/tests"
       cibw-test-command: >
         python -c "import office_oxide._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
-        python -m pytest -v python/tests
+        python -m pytest -v office-oxide/python/tests
       post-build: |-
         python3 - "${{ matrix.wheel-tag }}" "${{ matrix.platform }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
         import os, sys, zipfile
