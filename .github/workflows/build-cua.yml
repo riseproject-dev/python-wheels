@@ -1,0 +1,294 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the Linux job of
+# https://github.com/trycua/cua/blob/main/.github/workflows/cd-cua-sdk.yml
+# and the wheel packaging of libs/cua/python/build_wheel.py
+name: Build cua wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cua.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cua.yml'
+      - 'docs/packages/cua.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cua.yml'
+      - 'docs/packages/cua.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  CARGO_NET_RETRY: "10"
+  CARGO_HTTP_MULTIPLEXING: "false"
+  CARGO_NET_TIMEOUT: "60"
+  # A large crate graph (the AWS SDK crates among them) links into one cdylib; a limited number of
+  # parallel rustc jobs and more codegen units keep it inside the 15 GiB, swapless riscv64 runners
+  # (gotchas 228, 421).
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_BUILD_JOBS: "2"
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cua
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build cua ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      CUA_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout trycua/cua cua-sdk-v${{ env.CUA_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: trycua/cua
+          ref: cua-sdk-v${{ env.CUA_VERSION }}
+          persist-credentials: false
+
+      # The package list of libs/cua-spacesd/packaging/release/debian-build-deps.sh, without nasm
+      # (x86 only) and musl-tools (the riscv64 wheel ships no static cua-spacesd).
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential pkg-config cmake clang \
+            libx11-dev libx11-xcb-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxrandr-dev libxi-dev libxtst-dev libxext-dev libxfixes-dev libxdamage-dev \
+            libwayland-dev libdbus-1-dev libudev-dev
+
+      - name: Install Rust toolchain
+        working-directory: libs/cua
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain none --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+
+      - name: Build the SDK library and the cua CLI
+        working-directory: libs/cua
+        run: cargo build --locked --release -p cua-sdk-native -p cua-cli
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      # build_wheel.py would also build a cua-cli wheel around the binary; the release publishes the
+      # thin py3-none-any cua-cli instead, which riscv64 shares, so only the cua wheel is built and it
+      # keeps its cua-cli pin. Upstream's static cua-spacesd exists for x86_64 and aarch64 only, and
+      # the SDK looks for the cua-spacesd-linux-<arch> of those two, so the wheel ships no cua/bin.
+      - name: Stage payload and build wheel
+        working-directory: libs/cua/python
+        env:
+          CUA_SDK_WHEEL_TAG: py3-none-manylinux_2_39_riscv64
+          CUA_SDK_WHEEL_REQUIRES_CLI: "1"
+        run: |
+          set -euo pipefail
+          install -m 0755 ../target/release/libcua_sdk.so src/cua/libcua_sdk.so
+          uv build --wheel --out-dir dist .
+
+      - name: Check the wheel
+        working-directory: libs/cua/python
+        run: |
+          python3 - dist/*.whl "$CUA_VERSION" <<'PY'
+          import os, sys, zipfile
+          path, version = sys.argv[1:3]
+          assert path.endswith("-py3-none-manylinux_2_39_riscv64.whl"), path
+          z = zipfile.ZipFile(path)
+          names = z.namelist()
+          for needed in ("cua/libcua_sdk.so", "cua/_native.py", "cua/__init__.py"):
+              assert needed in names, needed
+          assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), "LICENSE"
+          head = z.read("cua/libcua_sdk.so")[:20]
+          assert head[:4] == b"\x7fELF" and int.from_bytes(head[18:20], "little") == 243, "libcua_sdk.so"
+          meta = z.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
+          pins = [l for l in meta.splitlines() if l.startswith("Requires-Dist: cua-cli")]
+          assert pins == [f"Requires-Dist: cua-cli=={version}"], pins
+          assert os.path.getsize(path) < 95 * 1024 * 1024, "over PyPI's 100 MB file limit"
+          print(path, "ok")
+          PY
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: cua-${{ env.CUA_VERSION }}-manylinux_riscv64
+          path: libs/cua/python/dist/*.whl
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: cua-${{ env.CUA_VERSION }}-test-cli-riscv64
+          path: libs/cua/target/release/cua
+          if-no-files-found: error
+
+  # The upstream smoke tests drive a loopback fixture server, which lives in another workspace. Its
+  # crate graph compiles as slowly as the SDK's, so it builds in parallel with build_wheel.
+  build_fixtures:
+    name: Build cua ${{ matrix.version }} test fixtures
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      CUA_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout trycua/cua cua-sdk-v${{ env.CUA_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: trycua/cua
+          ref: cua-sdk-v${{ env.CUA_VERSION }}
+          persist-credentials: false
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential pkg-config cmake clang \
+            libx11-dev libx11-xcb-dev libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libxrandr-dev libxi-dev libxtst-dev libxext-dev libxfixes-dev libxdamage-dev \
+            libwayland-dev libdbus-1-dev libudev-dev
+
+      - name: Install Rust toolchain
+        working-directory: libs/cua
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --default-toolchain none --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+
+      - name: Build the test fixtures
+        working-directory: libs/cua
+        run: scripts/build-test-fixtures.sh --release
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: cua-${{ env.CUA_VERSION }}-test-fixtures-riscv64
+          path: libs/cua/target/release/cua-test-fixtures
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test cua ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel, build_fixtures]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      CUA_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout trycua/cua cua-sdk-v${{ env.CUA_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: trycua/cua
+          ref: cua-sdk-v${{ env.CUA_VERSION }}
+          sparse-checkout: libs/cua/python
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cua-${{ env.CUA_VERSION }}-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Download the cua CLI
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cua-${{ env.CUA_VERSION }}-test-cli-riscv64
+          path: testbin
+
+      - name: Download the test fixtures
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cua-${{ env.CUA_VERSION }}-test-fixtures-riscv64
+          path: testbin
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # The wheel and the test binaries link these dynamically; users install them from their distribution.
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libx11-6 libxkbcommon0 libxi6 libxtst6 libdbus-1-3 libudev1 libwayland-client0
+
+      # The wheel requires cua-cli==VERSION, the thin py3-none-any wheel resolved from PyPI.
+      - name: Install wheel
+        run: |
+          uv pip install --reinstall wheelhouse/cua-*.whl
+          uv pip install pytest
+
+      # The tests run from the source checkout against the installed wheel: src/ is not on sys.path.
+      - name: Test wheel
+        working-directory: libs/cua/python
+        env:
+          CUA_CLI_BINARY: ${{ github.workspace }}/testbin/cua
+          CUA_CLI: ${{ github.workspace }}/testbin/cua
+          CUA_TEST_FIXTURES: ${{ github.workspace }}/testbin/cua-test-fixtures
+        run: |
+          set -euo pipefail
+          chmod +x "$CUA_CLI" "$CUA_TEST_FIXTURES"
+          python -c "import cua; assert cua.__version__ == '$CUA_VERSION'; assert cua.cua_sdk_version() == '$CUA_VERSION'"
+          python -m pytest tests -q -p no:cacheprovider
+
+  publish:
+    name: Publish cua ${{ matrix.version }}
+    needs: [setup, build_wheel, build_fixtures, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: cua-${{ matrix.version }}-manylinux_riscv64
