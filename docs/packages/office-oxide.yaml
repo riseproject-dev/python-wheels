@@ -3,6 +3,13 @@ source-code: https://github.com/yfedoseev/office_oxide
 license: MIT OR Apache-2.0
 versions:
 - version: 0.1.17
+  tag: office-oxide-v0.1.17-20261220104837
   files:
   - python: 3.11-abi3:manylinux
+    filename: office_oxide-0.1.17-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 33c33e40e487efba0e0384305e722c0101eb9690b5bad5dd33287bc0cf0ddd83
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: office_oxide-0.1.17-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 998f54700e097b4ba5f50c60be0fefd815236e9393188f0f196fba9376e61b29
+    requires-python: '>=3.11'
