@@ -70,8 +70,10 @@ jobs:
         MATURIN_PEP517_ARGS="--locked"
       cibw-test-requires: pytest>=7
       # The suite lives in the binding crate; the sdist root has no tests directory.
+      # cibuildwheel stages the sources under test_cwd/uu-graph-r/, so the command cds there first.
       cibw-test-sources: graph-r/bindings/python/tests
       cibw-test-command: >
+        cd uu-graph-r &&
         python -c "import glob, os, graph_r; so = glob.glob(os.path.join(os.path.dirname(graph_r.__file__), '*.abi3.so')); assert so, graph_r.__file__" &&
         python -m pytest -v graph-r/bindings/python/tests
 
