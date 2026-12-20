@@ -76,35 +76,49 @@ jobs:
         NUMEXPR_NUM_THREADS=1
         WITH_GL_TEST=False
       cibw-test-command: |
+        cat > "${TMPDIR:-/tmp}/run_module.py" <<'PY'
+        import sys
+        import unittest
+
+        # Tests that cannot pass on this runner for reasons unrelated to the wheel.
+        DESELECTED = {
+            # Imports pyFAI.opencl.peak_finder, which needs pyopencl (OpenCL is off, no riscv64 wheel).
+            "pyFAI.test.test_bug_regression.TestBugRegression.test_import_all_modules",
+            # Upstream test bug: calibrant.CalibrantFactory no longer exists.
+            "pyFAI.test.test_pickle.TestPickle.test_Calibrant",
+            # Command-line GUI scripts need a Qt wrapper; PySide6 and PyQt have no riscv64 wheel.
+            "pyFAI.test.test_scripts.TestScriptsHelp.testCheckCalib",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testMxcalibrate",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPilx",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPyfaiCalib",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPyfaiDrawmask",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPyfaiRecalib",
+        }
+
+
+        def flatten(suite):
+            for item in suite:
+                if isinstance(item, unittest.TestSuite):
+                    yield from flatten(item)
+                else:
+                    yield item
+
+
+        selected = unittest.TestSuite()
+        for test in flatten(unittest.defaultTestLoader.loadTestsFromName(sys.argv[1])):
+            if test.id() in DESELECTED:
+                print("DESELECTED", test.id())
+            else:
+                selected.addTest(test)
+        result = unittest.TextTestRunner(verbosity=1).run(selected)
+        sys.exit(0 if result.wasSuccessful() else 1)
+        PY
         rc=0
         for m in $(python -c "import pkgutil, pyFAI.test as t; print(' '.join(sorted(m.name for m in pkgutil.iter_modules(t.__path__) if m.name.startswith('test_') and m.name != 'test_all')))"); do
           echo "::group::pyFAI.test.$m"
-          python -X faulthandler -m unittest pyFAI.test.$m || { echo "FAILED: pyFAI.test.$m"; rc=1; }
+          python -X faulthandler "${TMPDIR:-/tmp}/run_module.py" pyFAI.test.$m || { echo "FAILED: pyFAI.test.$m"; rc=1; }
           echo "::endgroup::"
         done
-        if [ $rc -ne 0 ]; then
-          echo "::group::bisect test_multi_geometry (compiled NumExpr calls serialized)"
-          cat > "${TMPDIR:-/tmp}/locked_numexpr_test.py" <<'PY'
-        import threading
-        import unittest
-        import numexpr
-        lock = threading.Lock()
-        original = numexpr.NumExpr
-        class Locked:
-            def __init__(self, *args, **kwargs):
-                self.compiled = original(*args, **kwargs)
-                self.input_names = self.compiled.input_names
-            def __call__(self, *cargs, **ckwargs):
-                with lock:
-                    return self.compiled(*cargs, **ckwargs)
-        numexpr.NumExpr = Locked
-        unittest.main(module="pyFAI.test.test_multi_geometry", argv=["locked"])
-        PY
-          for i in 1 2 3; do
-            python -X faulthandler "${TMPDIR:-/tmp}/locked_numexpr_test.py" && echo "BISECT locked run $i passed" || echo "BISECT locked run $i FAILED"
-          done
-          echo "::endgroup::"
-        fi
         exit $rc
 
   publish:
