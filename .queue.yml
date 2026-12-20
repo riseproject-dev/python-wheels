@@ -1700,9 +1700,9 @@ packages:
   version: 1.2.0
   home: https://pypi.org/project/dora-rs/
   repo: https://github.com/dora-rs/dora
-  status: queued
-  pr: null
-  notes: 'Triage passed 2026-12-20: live PyPI 1.2.0 ships cp311-abi3 wheels for x86_64/i686/aarch64/armv7 (manylinux_2_28, musllinux_1_2), macOS arm64 and Windows, no riscv64; RISE registry /simple/dora-rs/ is 404; no PR or branch exists. Maturin/PyO3 abi3-py311 crate at apis/python/node of dora-rs/dora v1.2.0 (Apache-2.0 in LICENSE/Cargo, pyproject says MIT). Runtime deps pyarrow, pyyaml and numpy have RISE riscv64 wheels. Stage: implementing workflow build-dora-rs.yml on package/dora-rs (cibuildwheel, rustup 1.97.1, perl-core for vendored OpenSSL in git2); next: open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5344
+  notes: 'Draft PR 5344 opened 2026-12-20 (title ''dora-rs: add riscv64 build workflow''): build-dora-rs.yml (cibuildwheel, cp311-abi3 manylinux_2_39 and musllinux_1_2 rows from the setup matrix, rustup 1.97.1, perl-core for vendored OpenSSL, LICENSE and NOTICE.md copied into the package dir, upstream apis/python/node/tests run on the wheel) and docs/packages/dora-rs.yaml. Local validation: actionlint clean apart from the repo''s $/ reusable-workflow placeholder, YAML parses, scope and attribution checks pass, matrix matches pending_versions; a full Rust build under QEMU was not run (hours), only the manylinux_2_39_riscv64 image was probed (cmake and gcc 14 present, perl lacks IPC::Cmd so perl-core is installed). Stage: first CI run on the PR in progress. Next: watch both build jobs and publish dry run; repair on failure; mark ready only when all green.'
 - pkg: baml-bridge
   version: 0.28.0
   home: https://pypi.org/project/baml-bridge/
