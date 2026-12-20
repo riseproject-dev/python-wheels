@@ -5,13 +5,14 @@ Select the OpenSSL linux64-riscv64 target and Boost.Context's riscv sysv ELF
 assembly for riscv64 hosts, mirroring the existing x86_64 and aarch64 cases.
 Build whisper.cpp's ggml for the generic rv64gc baseline on riscv64: its default
 -march adds V, Zfh and Zvfh, which the manylinux binutils cannot assemble and
-which a portable wheel must not assume.
+which a portable wheel must not assume. Configure OpenSSL with no-asm on
+riscv64: its AES assembly object is out of JAL range of the final link.
 
 Upstream-Status: To upstream [upstream publishes no riscv64 wheel and its cibuildwheel matrix lists only x86_64 and aarch64]
 ---
 --- a/scripts/bootstrap_wheel_deps.sh
 +++ b/scripts/bootstrap_wheel_deps.sh
-@@ -228,6 +228,14 @@
+@@ -228,6 +228,17 @@
                       cxxflags=-fPIC cflags=-fPIC)
      openssl_target=linux-aarch64
      ;;
@@ -22,11 +23,23 @@ Upstream-Status: To upstream [upstream publishes no riscv64 wheel and its cibuil
 +                     "define=${fiber_spinlock}"
 +                     cxxflags=-fPIC cflags=-fPIC)
 +    openssl_target=linux64-riscv64
++    # OpenSSL's riscv64 AES assembly is reached with a JAL that cannot span
++    # the final shared-object link; use the portable C implementation.
++    openssl_configure_extra=no-asm
 +    ;;
    *)
      echo "Unsupported wheel dependency target: ${host_os} ${arch}" >&2
      exit 2
-@@ -496,6 +504,14 @@
+@@ -283,7 +294,7 @@
+   openssl.tar.gz
+ (
+   cd "${work}/openssl-3.5.2"
+-  ./Configure "${openssl_target}" no-shared no-tests no-module \
++  ./Configure "${openssl_target}" ${openssl_configure_extra:-} no-shared no-tests no-module \
+     --prefix="${prefix}" --libdir=lib
+   make -j "${jobs}"
+   make install_sw
+@@ -496,6 +507,14 @@
      -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON
      -DGGML_METAL_NDEBUG=ON)
  fi
