@@ -1783,10 +1783,10 @@ packages:
 - pkg: uu-graph-r
   version: 0.6.2
   home: https://pypi.org/project/uu-graph-r/
-  repo: null
+  repo: https://github.com/lituus-io/graph-r
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~76,650 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-20 (stage: triage done, implementation not started). Live PyPI JSON: latest 0.6.2; wheels are cp312-abi3 for macOS x86_64/arm64, manylinux_2_28 x86_64/aarch64 and win_amd64, plus an sdist; no riscv64 wheel; RISE registry /simple/uu-graph-r/ returns 404; no PR, branch or workflow on origin/main. Genuine gap: Rust PyO3 0.29 extension built with maturin (abi3-py312, no runtime Python deps; test extra pytest>=7), Requires-Python >=3.12, so setup matrix starts at cp312-abi3 (above the 3.11 floor). The sdist is self-contained (graph-r, link-r, objstore-r path crates, Cargo.lock for the binding, graph-r/bindings/python/tests with 9 test files, per-crate LICENSE); binding uses link-r with default-features off (graph, hash, html, markdown) and tokio rt/net/time, rust-version 1.89, fat LTO, panic=abort. License AGPL-3.0-or-later OR LicenseRef-Proprietary (AGPL option is OSI-approved; confirm LICENSE handling at implementation). Upstream GitHub repo lituus-io/graph-r was not readable from this session (access not enabled), so tag name and CI recipe are unverified; the build can use the sdist. Not done: docs/packages/uu-graph-r.yaml does not exist yet, so pending_versions.py has no matrix. Next: implementation iteration (workflow build-uu-graph-r.yml via maturin/cibuildwheel from the sdist or tag, docs yaml, pytest run of graph-r/bindings/python/tests, cargo check under QEMU riscv64), then draft PR.'
 - pkg: fastsimdjson
   version: 2.2.0
   home: https://github.com/simdjson/fastpysimdjson
