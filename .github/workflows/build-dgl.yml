@@ -94,15 +94,18 @@ jobs:
       cibw-environment-linux: "CMAKE_POLICY_VERSION_MINIMUM=3.5 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # libtorch/libc10 come from the torch wheel; libdgl.so stays the single copy dgl loads by path, as a second grafted copy aborts at import.
       cibw-repair-wheel-command: "auditwheel repair -w {dest_dir} {wheel} --exclude libtorch*.so --exclude libc10*.so --exclude libgomp.so.1 --exclude libdgl.so"
-      cibw-test-requires: "torch==2.14.0 pytest expecttest"
+      # numpy 2.5 rejects int() of a one-element array, which test_heterograph's networkx edge ids rely on.
+      cibw-test-requires: "torch==2.14.0 numpy<2.5 pytest expecttest"
       # The reusable workflow stages test sources under the package directory in the test cwd.
       cibw-test-sources: "tests"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true DGLBACKEND=pytorch DGLTESTDEV=cpu PYTHONPATH=dgl/tests"
       # Upstream's tests/scripts/task_unit_test.sh runs these directories; the dataset tests that
-      # download from the network and the distributed, CUDA and cugraph tests are left out.
+      # download from the network and the distributed, CUDA and cugraph tests are left out, as is
+      # test_to_pyg_data, which needs the optional torch_geometric package (no riscv64 aiohttp wheel).
       cibw-test-command: >-
         python -m pytest -p no:cacheprovider dgl/tests/python/test_dgl_import.py
         && python -m pytest -p no:cacheprovider
+        --deselect dgl/tests/python/pytorch/graphbolt/test_minibatch.py::test_to_pyg_data
         dgl/tests/python/common/test_heterograph.py dgl/tests/python/common/test_batch-heterograph.py
         dgl/tests/python/common/test_convert.py dgl/tests/python/common/test_frame.py
         dgl/tests/python/common/test_generators.py dgl/tests/python/common/test_readout.py
