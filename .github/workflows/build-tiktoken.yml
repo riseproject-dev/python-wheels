@@ -46,20 +46,14 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build tiktoken ${{ matrix.version }}
+    name: Build tiktoken ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # cibuildwheel builds linux wheels inside a manylinux container
-        # it also takes care of procuring the correct python version for us
-        # remove other os, and keep only riscv64
-        # os: [ubuntu-latest, windows-latest, macos-latest]
-        os : [ubuntu-24.04-riscv]
-        # we try to reduce the number of builds so only buidl for 3.12+
-        # see our documentation https://pypi.riseproject.dev/python-wheels/development.html#target-python-versions
-        # python-version: [39, 310, 311, 312, 313, 314, 314t, 315, 315t]
-        python-version: [ 312, 313, 314, 314t]
+        # the central matrix (ci_scripts/pending_versions.py) decides which
+        # CPython targets and manylinux/musllinux rows are built; see
+        # https://pypi.riseproject.dev/python-wheels/development.html#target-python-versions
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     # we need to checkout upstream source
     uses: $/.github/workflows/_build-cibuildwheel.yml
@@ -68,8 +62,8 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "openai/tiktoken"
       ref: "${{ matrix.version }}"
-      artifact-tag: "cp${{ matrix.python-version }}-manylinux_riscv64"
-      cibw-build: "cp${{ matrix.python-version}}-*"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # upstream's before-all installs rustup into the manylinux container, and
       # the shared CIBW_ENVIRONMENT overrides upstream's linux.environment, so
       # PATH must be set here or setuptools-rust cannot find cargo/rustc
@@ -96,4 +90,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: tiktoken-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: tiktoken-${{ matrix.version }}-*riscv64
