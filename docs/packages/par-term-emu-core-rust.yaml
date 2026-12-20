@@ -1,0 +1,9 @@
+package-name: par-term-emu-core-rust
+source-code: https://github.com/paulrobello/par-term-emu-core-rust
+license: MIT
+versions:
+- version: 0.100.3
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
