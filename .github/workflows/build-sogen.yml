@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/momo5502/sogen/blob/main/.github/workflows/ci-reusable.yml
+# (the build-python-wheel and test-python-wheel jobs).
+# The PyPI sdist is the source: upstream publishes rolling 0.0.1.devN builds
+# without release tags, and the sdist vendors every submodule under deps/.
+name: Build sogen wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/sogen.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sogen.yml'
+      - 'docs/packages/sogen.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sogen.yml'
+      - 'docs/packages/sogen.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: sogen
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build sogen ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: sogen
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      # 0001 raises the stable ABI floor from cp310 to cp311 and ships LICENSE; 0002 adds
+      # the riscv64 spin-loop hint that cpu_relax() lacks.
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream installs the SDL3 desktop development packages on its Linux runner;
+      # with the X11 headers present SDL's configure fails on any missing X11 piece,
+      # so install the Rocky 10 equivalents. SDL loads them with dlopen at run time.
+      # libXScrnSaver-devel, sndio, jack and libGLES have no Rocky 10 package, so
+      # the screensaver extension is switched off and the others stay optional.
+      cibw-before-all-linux: >
+        dnf install -y alsa-lib-devel pulseaudio-libs-devel libX11-devel
+        libXext-devel libXrandr-devel libXcursor-devel libXfixes-devel libXi-devel
+        libXtst-devel libxkbcommon-devel libdrm-devel mesa-libgbm-devel
+        mesa-libGL-devel mesa-libEGL-devel dbus-devel systemd-devel wayland-devel
+        libdecor-devel liburing-devel
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so repeat the registry.
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        CMAKE_ARGS=-DSDL_X11_XSCRNSAVER=OFF
+      # The wheel must be a real limited-API build, and must carry the licence.
+      # Upstream's own wheel test needs a Windows emulation root and an x86-64
+      # guest binary, neither of which exists on this host. test_linux.py's first
+      # 571 lines drive the real emulator through sogen.linux.create_empty (memory,
+      # registers, snapshots, hooks, x86-64 code execution on the unicorn backend)
+      # with no guest binary; everything after that line launches /bin/true, which
+      # on riscv64 is a riscv64 ELF the x86-64 emulator cannot load.
+      cibw-test-sources: "src/python-bindings/test_linux.py"
+      cibw-test-command: >
+        python -c "import sogen, importlib.metadata as m;
+        assert sogen.__file__.endswith('.abi3.so'), sogen.__file__;
+        assert any(f.name == 'LICENSE' for f in m.files('sogen')), 'LICENSE missing'" &&
+        head -n 571 sogen/src/python-bindings/test_linux.py > test_linux_empty.py &&
+        python test_linux_empty.py
+
+  publish:
+    name: Publish sogen ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: sogen-${{ matrix.version }}-*-manylinux_riscv64

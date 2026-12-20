@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 00:00:00 +0000
+Subject: [PATCH] pyproject: build a cp311-abi3 wheel and ship the LICENSE
+
+Upstream-Status: Inappropriate [RISE only publishes CPython 3.11 and newer, so the stable ABI floor is raised from 3.10 to 3.11]
+
+pyproject.toml declares `wheel.py-api = "cp310"`. scikit-build-core forwards
+that value to nanobind as SKBUILD_SABI_VERSION, which compiles the split
+mode extension against the 3.10 limited API and tags the wheel cp310-abi3.
+Raising it to cp311 compiles against the 3.11 limited API, so the wheel is
+genuinely a cp311-abi3 build, and requires-python follows.
+
+The project declares `license = {text = ...}` and no license-files, so the
+wheel carries no copy of the GPL-2.0 text. `wheel.license-files` makes
+scikit-build-core store LICENSE under dist-info/licenses.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 0000000..0000000 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -14,12 +14,13 @@
+ license = {text = "GPL-2.0-only"}
+ name = "sogen"
+ readme = "docs/python/README.md"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ dependencies = ["nanobind-backend>=1.0"]
+ 
+ [tool.scikit-build]
+ build-dir = "build/{wheel_tag}"
+-wheel.py-api = "cp310"
++wheel.py-api = "cp311"
++wheel.license-files = ["LICENSE"]
+ metadata.version.provider = "scikit_build_core.metadata.setuptools_scm"
+ minimum-version = "0.10"
+ sdist.include = ["deps/**"]
