@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 00:00:00 +0000
+Subject: [PATCH] kernels: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a
+cp310-abi3 wheel. RISE supports CPython 3.11 and newer, so its abi3
+wheel must not promise installation on older CPython.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise older CPython compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/kernels/Cargo.toml b/kernels/Cargo.toml
+index 31ec9ea..531c6ea 100644
+--- a/kernels/Cargo.toml
++++ b/kernels/Cargo.toml
+@@ -14,7 +14,7 @@ crate-type = ["cdylib"]
+ 
+ [dependencies]
+ eyre = "0.6.12"
+-pyo3 = { version = "0.30", features = ["abi3", "abi3-py310", "abi3t", "abi3t-py315"] }
++pyo3 = { version = "0.30", features = ["abi3", "abi3-py311", "abi3t", "abi3t-py315"] }
+ serde_json = "1"
+ 
+ [dependencies.kernels-common]
+-- 
+2.43.0
+
