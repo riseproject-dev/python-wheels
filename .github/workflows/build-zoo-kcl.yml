@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/KittyCAD/modeling-app/blob/kcl-202/.github/workflows/kcl-python-bindings.yml
+name: Build zoo-kcl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/zoo-kcl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-zoo-kcl.yml'
+      - 'docs/packages/zoo-kcl.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-zoo-kcl.yml'
+      - 'docs/packages/zoo-kcl.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: zoo-kcl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build zoo-kcl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "zoo-kcl"
+      version: "${{ matrix.version }}"
+      repository: "KittyCAD/modeling-app"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      # Only the Rust workspace, the license and the sample the test suite reads are needed.
+      checkout-sparse-checkout: |-
+        rust
+        public/kcl-samples/axial-fan
+      # Upstream tags releases `kcl-<patch>`, so 0.3.202 is `kcl-202`; the maturin manifest
+      # carries the full version, which is asserted. The LICENSE sits at the repository root,
+      # which maturin does not search from the pyproject directory.
+      pre-build: |-
+        version="${{ matrix.version }}"
+        patch="${version##*.}"
+        git fetch --depth 1 origin "refs/tags/kcl-${patch}:refs/tags/kcl-${patch}"
+        git checkout --quiet "kcl-${patch}"
+        grep -qx "version = \"${version}\"" rust/kcl-python-bindings/Cargo.toml
+        cp LICENSE rust/kcl-python-bindings/LICENSE
+      cibw-package-dir: "rust/kcl-python-bindings"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The toolchain is the one rust/rust-toolchain.toml pins, found from the package directory.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs
+        | sh -s -- -y --profile minimal --default-toolchain none &&
+        cd {package} && $HOME/.cargo/bin/rustup toolchain install --profile minimal
+      # Upstream's own setting: the wheel ships no debug info.
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        CARGO_PROFILE_RELEASE_DEBUG=0
+      cibw-test-requires: "pytest pytest-asyncio"
+      # Upstream's tests/tests.py; the cases that need the Zoo engine skip without ZOO_API_TOKEN.
+      cibw-test-command: >
+        python -c "import importlib.metadata as md, kcl.kcl as ext;
+        assert ext.__file__.endswith('.so'), ext.__file__;
+        assert any(str(p).endswith('licenses/LICENSE') for p in md.files('zoo-kcl'))" || exit 1;
+        python -m pytest -v {project}/rust/kcl-python-bindings/tests/tests.py
+
+  publish:
+    name: Publish zoo-kcl ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: zoo-kcl-${{ matrix.version }}-*riscv64
