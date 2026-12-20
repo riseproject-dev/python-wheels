@@ -1,0 +1,158 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/pinocchio/blob/v4.1.0.c0/.github/workflows/release.yml
+name: Build pin wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pin.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pin.yml'
+      - 'docs/packages/pin.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pin.yml'
+      - 'docs/packages/pin.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pin
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pin ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "pin"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/pinocchio"
+      ref: "v${{ matrix.version }}.c0"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      checkout-submodules: "true"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's CIBW_ENVIRONMENT, so the registry
+      # index must be named here for the riscv64-only coal, cmeel-boost and scipy build requirements.
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_OPENMP_SUPPORT=ON\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true"
+      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
+      cibw-repair-wheel-command: ''
+
+  verify_wheels:
+    name: Test pin ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      PIN_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pin-${{ env.PIN_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          tag = os.environ["WHEEL_TAG"]
+          assert f"-{tag}-{tag}-" in sys.argv[1], sys.argv[1]
+          py = tag.replace("cp3", "python3.")
+          assert any(
+              n.startswith(f"cmeel.prefix/lib/{py}/site-packages/pinocchio/pinocchio_pywrap_default.")
+              and n.endswith("-riscv64-linux-gnu.so")
+              for n in names
+          ), names
+          EOF
+
+      # The wheel is per-interpreter, so the test needs the leg's own CPython; the stock
+      # Ubuntu python3 is 3.12 and rejects the cp313 and cp314 wheels.
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+          UV_NO_BUILD: "1"
+        run: |
+          uv pip install wheelhouse/*.whl example-robot-data
+          python3 - <<'EOF'
+          import numpy as np
+          import pinocchio as pin
+          from example_robot_data import load
+
+          robot = load("panda")
+          model, data = robot.model, robot.data
+          q = pin.neutral(model)
+          pin.forwardKinematics(model, data, q)
+          pin.updateFramePlacements(model, data)
+          assert model.nq == 9, model.nq
+          tau = pin.rnea(model, data, q, np.zeros(model.nv), np.zeros(model.nv))
+          assert tau.shape == (model.nv,) and np.all(np.isfinite(tau))
+          M = pin.crba(model, data, q)
+          assert M.shape == (model.nv, model.nv) and np.all(np.isfinite(M))
+          J = pin.computeJointJacobian(model, data, q, model.njoints - 1)
+          assert J.shape == (6, model.nv)
+          assert pin.SE3.Identity().isApprox(pin.SE3(np.eye(3), np.zeros(3)))
+          EOF
+
+  publish:
+    name: Publish pin ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pin-${{ matrix.version }}-*-manylinux_riscv64
