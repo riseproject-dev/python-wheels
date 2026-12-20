@@ -1765,7 +1765,7 @@ packages:
   repo: https://github.com/pjwerneck/fastfpe
   status: queued
   pr: null
-  notes: 'Triaged 2026-12-20 against live PyPI 0.2.1 (tag v0.2.1): genuine gap. Upstream ships cp38-abi3 wheels for macOS, Windows and manylinux x86_64/aarch64 plus PyPy aarch64, no riscv64 on PyPI or pypi.riseproject.dev (/simple/fastfpe/ 404). PyO3 0.22 + maturin, no runtime deps, MIT, no existing PR/branch/workflow. Stage: implementing; the abi3-py38 feature and requires-python must be clamped to cp311-abi3 by a patch (abi3-py311). Next: patch, build-fastfpe.yml, docs yaml, local QEMU validation, draft PR.'
+  notes: 'Triaged 2026-12-20 against live PyPI 0.2.1 (tag v0.2.1): genuine gap. Upstream ships cp38-abi3 wheels for macOS, Windows and manylinux x86_64/aarch64 plus PyPy aarch64, no riscv64 on PyPI or pypi.riseproject.dev (/simple/fastfpe/ 404). PyO3 0.22 + maturin, no runtime deps, MIT. Implemented on branch package/fastfpe (pushed, commit e2a64be): build-fastfpe.yml (cibuildwheel, setup matrix gives one cp311-abi3 manylinux row), docs/packages/fastfpe.yaml, patches/fastfpe/0.2.1/0001 (abi3-py38 -> abi3-py311, requires-python >=3.11). Local QEMU validation in the porting image (digest sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702): maturin build produced fastfpe-0.2.1-cp311-abi3 wheel with _rust_fastfpe.abi3.so and LICENSE, 32 upstream tests passed (ff1, ff3_1, hypothesis). Stage: waiting for runner capacity (pending+running was 61) before opening the draft PR. Next: open draft PR titled ''fastfpe: add riscv64 build workflow'' from package/fastfpe, watch CI.'
 - pkg: cyberwave-geometry
   version: 0.2.7
   home: https://pypi.org/project/cyberwave-geometry/
