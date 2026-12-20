@@ -14155,10 +14155,10 @@
   {
    "downloads": 102562,
    "name": "sqlglot-mypy",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 102389,
@@ -15379,10 +15379,10 @@
   {
    "downloads": 85925,
    "name": "smlibpy",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 85664,
@@ -15435,10 +15435,10 @@
   {
    "downloads": 85212,
    "name": "sqlload-cli",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 85160,
@@ -15491,10 +15491,10 @@
   {
    "downloads": 84466,
    "name": "sqlload",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 84341,
@@ -15587,10 +15587,10 @@
   {
    "downloads": 83089,
    "name": "rustmy",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 83037,
@@ -15643,10 +15643,10 @@
   {
    "downloads": 82709,
    "name": "dlisio",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 82566,
@@ -15659,10 +15659,10 @@
   {
    "downloads": 82489,
    "name": "zoo-kcl",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 82223,
@@ -15787,10 +15787,10 @@
   {
    "downloads": 80939,
    "name": "astral-dev-toolchain-cargo-codspeed",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 80931,
@@ -15819,10 +15819,10 @@
   {
    "downloads": 80858,
    "name": "djust",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 80781,
@@ -15851,10 +15851,10 @@
   {
    "downloads": 80510,
    "name": "astral-dev-toolchain-cargo-shear",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 80414,
@@ -15875,10 +15875,10 @@
   {
    "downloads": 80250,
    "name": "wigners",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 80092,
@@ -15891,10 +15891,10 @@
   {
    "downloads": 80076,
    "name": "ultrafast-pycocotools",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 79954,
@@ -16019,10 +16019,10 @@
   {
    "downloads": 77976,
    "name": "aicspylibczi",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 77877,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Sunday, 20 December 2026, 07:34:58 UTC"
+ "last_update": "Sunday, 20 December 2026, 07:39:32 UTC"
 }
