@@ -5961,7 +5961,7 @@ packages:
   repo: https://github.com/cmake-wheel/pinocchio
   status: queued
   pr: null
-  notes: 'Rechecked 2026-12-20: dependencies libpinocchio 4.1.0, coal 3.0.3, eigenpy 3.13.0, cmeel-boost 1.90.0 and cmeel-urdfdom 6.0.0 are on pypi.riseproject.dev (cp312-cp314); cp311 has no coal or cmeel-boost wheel, so target cp312-cp314 unless cp311 is backfilled.'
+  notes: 'Iteration 1 (2026-12-20): live PyPI latest pin 4.1.0 (cp310-cp314 macOS and manylinux_2_28 x86_64/aarch64, no riscv64; Requires-Python >=3.9). Genuine gap; no PR, branch or workflow existed on origin/main. Dependencies resolved for cp312-cp314 against pypi.riseproject.dev with riscv64 tags (libpinocchio 4.1.0, coal 3.0.3, eigenpy 3.13.0, cmeel-boost 1.90.0, cmeel-urdfdom 6.0.0, cmeel, scipy 1.18.1, example-robot-data pure wheel); cp311 has no coal or cmeel-boost wheel so targets are 3.12:manylinux, 3.13:manylinux, 3.14:manylinux. Local branch package/pin written from the cmake-wheel/coal workflow (upstream v4.1.0.c0 release.yml recipe, cmeel build, CMEEL_RUN_TESTS=false as upstream) with docs/packages/pin.yaml; scope check passes. Full pinocchio compile not run under QEMU (too large for the local disk budget). Next: push package/pin and open a draft PR once runner load allows (running 40, pending 10 at 2026-12-20 check).'
 - pkg: s5cmd
   version: 0.3.3
   home: https://github.com/jcfr/s5cmd-python-distributions
