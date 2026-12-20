@@ -1,0 +1,118 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on https://github.com/BoundaryML/baml/blob/baml-language-0.28.0/.github/workflows/build2-python-sdk.reusable.yaml
+name: Build baml-bridge wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/baml-bridge.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-baml-bridge.yml'
+      - 'docs/packages/baml-bridge.yaml'
+      - 'patches/baml-bridge/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-baml-bridge.yml'
+      - 'docs/packages/baml-bridge.yaml'
+      - 'patches/baml-bridge/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: baml-bridge
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build baml-bridge ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "baml-bridge"
+      version: "${{ matrix.version }}"
+      repository: "BoundaryML/baml"
+      ref: "baml-language-${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 1440
+      patches: true
+      # Upstream's export-build-fingerprint action: baml_artifact stamps the
+      # checked-out commit into the bridge build.
+      pre-build: >
+        echo "BAML_GIT_SHA=$(git -c safe.directory='*' rev-parse HEAD)" >> "$GITHUB_ENV"
+      cibw-package-dir: baml_language/sdks/python
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The workspace pins rust 1.98.0 in baml_language/rust-toolchain.toml; its
+      # manifest has no riscv64 musl host rustc or cargo, so musllinux uses the
+      # stable channel. The workspace release profile (fat LTO, one codegen
+      # unit) is more than the riscv64 runners can carry, so it is relaxed
+      # as in build-baml-py.yml. perl-core (apk perl on musllinux) is for the
+      # vendored OpenSSL and aws-lc builds.
+      cibw-before-all-linux: >
+        (command -v dnf >/dev/null && dnf -y install perl-core libatomic || apk add --no-cache perl linux-headers cmake) &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$(command -v dnf >/dev/null && echo 1.98.0 || echo stable)"
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        RUSTUP_TOOLCHAIN="$(command -v dnf >/dev/null && echo 1.98.0 || echo stable)"
+        CARGO_INCREMENTAL=0
+        CARGO_NET_RETRY=10
+        CARGO_PROFILE_RELEASE_LTO=thin
+        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+        CARGO_BUILD_JOBS=2
+      cibw-environment-pass-linux: BAML_GIT_SHA
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: "pytest>=7 pytest-asyncio>=0.21 pytest-xdist>=3"
+      cibw-test-sources: "baml_language/sdks/python/tests"
+      # Upstream's test.sh runs `pytest tests/` from baml_language/sdks/python
+      # against the installed extension; its pyproject.toml settings
+      # (asyncio_mode, -n auto) are passed on the command line because the
+      # test sources are copied without it.
+      cibw-test-command: >
+        python -c "import baml_bridge.baml_py as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd baml-bridge &&
+        python -m pytest -v -n auto -o asyncio_mode=auto baml_language/sdks/python/tests
+
+  publish:
+    name: Publish baml-bridge ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: baml-bridge
+      version: ${{ matrix.version }}
