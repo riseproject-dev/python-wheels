@@ -1805,9 +1805,9 @@ packages:
   version: 0.8.0.16
   home: https://btclib-secp256k1.readthedocs.io/
   repo: https://github.com/btclib-org/btclib-secp256k1
-  status: queued
-  pr: null
-  notes: 'Triage passed 2026-12-20 (stage: implementing, PR not yet opened). Live PyPI latest 0.8.0.16 (Requires-Python >=3.11): wheels for linux x86_64/aarch64 (manylinux_2_28, musllinux_1_2, cp311-cp315, cp314t, cp315t, pypy) plus py3-none dynamic-library wheels; no riscv64 wheel on PyPI, RISE registry /simple/btclib-secp256k1/ returns 404, no PR, branch or workflow on origin/main. Genuine gap: a compiled cffi extension plus vendored libsecp256k1 (git submodule, built with cmake by hatchling hook) per interpreter. Only runtime dependency is cffi, which has riscv64 coverage. Upstream builds with cibuildwheel (pyproject [tool.cibuildwheel], test-command pytest tests). MIT licensed. Plan: build-btclib-secp256k1.yml via _build-cibuildwheel.yml from tag v0.8.0.16 with recursive submodules.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5377
+  notes: 'Draft PR 5377 opened 2026-12-20 (stage: first CI run in progress, run 50678708905, 14 riscv64 jobs: cp311-cp315, cp314t, cp315t on manylinux and musllinux). Branch package/btclib-secp256k1 adds build-btclib-secp256k1.yml (_build-cibuildwheel.yml, tag v0.8.0.16, recursive submodules, upstream pyproject [tool.cibuildwheel] test command pytest tests, riscv64 deps from the RISE registry via UV_EXTRA_INDEX_URL) and docs/packages/btclib-secp256k1.yaml (MIT). Upstream py3-none dynamic wheel deliberately not built. Local validation in the pinned riscv64 porting image under QEMU (digest sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702), cp312: wheel btclib_secp256k1-0.8.0.16-cp312-cp312-linux_riscv64.whl built in 5m35s (1.6 MB .so, LICENSE, AUTHORS.md and secp256k1/COPYING in dist-info); upstream suite 3047 passed, 58 skipped, 5 failed (module_flags_test and symbols_test, which read the secp256k1-zkp submodule that the local checkout lacked; CI checks out submodules recursively). Next: watch run 50678708905, repair any failure, then mark ready when every check is green.'
 - pkg: par-term-emu-core-rust
   version: 0.100.3
   home: https://github.com/paulrobello/par-term-emu-core-rust/blob/main/README.md
