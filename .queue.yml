@@ -1779,7 +1779,7 @@ packages:
   repo: https://github.com/microsoft/amplifier-core
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~76,839 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 against live PyPI 2.0.2 (tag v2.0.2 of microsoft/amplifier-core, equals main HEAD 9614052): genuine gap. Upstream ships abi3 wheels (cp311-abi3) for manylinux_2_17 x86_64/aarch64, macOS and Windows only, no sdist; none on PyPI or pypi.riseproject.dev (/simple/amplifier-core/ 404). Rust PyO3 extension amplifier_core._engine built with maturin (bindings/python, pyo3 abi3-py311, so cp311-abi3 is genuine, no floor clamp needed); upstream recipe .github/workflows/rust-core-wheels.yml: maturin --locked --profile dist --interpreter python3.11, manylinux auto. build.rs uses committed protobuf stubs when protoc is absent. Default feature wasm pulls wasmtime 44 (Cranelift has a riscv64 backend; needs confirming in the build). Runtime deps click, pydantic, pyyaml, tomli, typing-extensions: pure Python or already on RISE (pydantic-core, pyyaml, tomli riscv64 wheels). MIT, Requires-Python >=3.11, maintained (Microsoft). No PR, branch or workflow on origin/main. Stage: triage passed, implementation not started (needs worktree, build-amplifier-core.yml and docs/packages/amplifier-core.yaml, source from git tag v2.0.2 since PyPI has no sdist). Next: local QEMU maturin validation of one wheel, then draft PR.'
 - pkg: uu-graph-r
   version: 0.6.2
   home: https://pypi.org/project/uu-graph-r/
