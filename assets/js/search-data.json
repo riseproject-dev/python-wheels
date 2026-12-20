@@ -3242,7 +3242,7 @@
   },"463": {
     "doc": "cmeel-assimp",
     "title": "cmeel-assimp",
-    "content": "Source code: https://github.com/cmake-wheel/cmeel-assimp.git . Select version: 6.0.5 (latest) pip install cmeel-assimp --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: cmeel-assimp-v6.0.5-20261016212848 . ",
+    "content": "Source code: https://github.com/cmake-wheel/cmeel-assimp.git . Select version: 6.0.5 (latest) 5.4.3.1 pip install cmeel-assimp --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: cmeel-assimp-v6.0.5-20261016212848 . pip install cmeel-assimp==5.4.3.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: cmeel-assimp-v5.4.3.1-20261220140317 . ",
     "url": "/project/cmeel-assimp/#cmeel-assimp",
     
     "relUrl": "/project/cmeel-assimp/#cmeel-assimp"
