@@ -1807,7 +1807,7 @@ packages:
   repo: https://github.com/btclib-org/btclib-secp256k1
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,649 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-20 (stage: implementing, PR not yet opened). Live PyPI latest 0.8.0.16 (Requires-Python >=3.11): wheels for linux x86_64/aarch64 (manylinux_2_28, musllinux_1_2, cp311-cp315, cp314t, cp315t, pypy) plus py3-none dynamic-library wheels; no riscv64 wheel on PyPI, RISE registry /simple/btclib-secp256k1/ returns 404, no PR, branch or workflow on origin/main. Genuine gap: a compiled cffi extension plus vendored libsecp256k1 (git submodule, built with cmake by hatchling hook) per interpreter. Only runtime dependency is cffi, which has riscv64 coverage. Upstream builds with cibuildwheel (pyproject [tool.cibuildwheel], test-command pytest tests). MIT licensed. Plan: build-btclib-secp256k1.yml via _build-cibuildwheel.yml from tag v0.8.0.16 with recursive submodules.'
 - pkg: par-term-emu-core-rust
   version: 0.99.0
   home: https://github.com/paulrobello/par-term-emu-core-rust/blob/main/README.md
