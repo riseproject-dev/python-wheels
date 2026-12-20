@@ -76,6 +76,8 @@ jobs:
         cp third_party/nanoflann/COPYING python/LICENSE.nanoflann
         cp third_party/taskflow/LICENSE python/LICENSE.taskflow
         cp third_party/liburing/LICENSE python/LICENSE.liburing
+        # GKlib and METIS (submodules, out of reach of the patch) pass -march=native, which riscv64 gcc rejects
+        sed -i 's/ -march=native//' third_party/GKlib/GKlibSystem.cmake third_party/METIS/conf/gkbuild.cmake
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-build-frontend: "pip; args: --no-build-isolation"
       # CPU build as in upstream's build_dgl.sh; the torch-facing libraries are built for the torch
