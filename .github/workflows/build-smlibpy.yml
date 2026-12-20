@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/awv-informatik/smlibpy/blob/v0.6.2/.github/workflows/release.yml
+name: Build smlibpy wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/smlibpy.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-smlibpy.yml'
+      - 'docs/packages/smlibpy.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-smlibpy.yml'
+      - 'docs/packages/smlibpy.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: smlibpy
+      version: ${{ inputs.version }}
+
+  build_sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build smlibpy ${{ matrix.version }} sdist
+    runs-on: ubuntu-latest
+    env:
+      SMLIBPY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout smlibpy v${{ env.SMLIBPY_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: awv-informatik/smlibpy
+          ref: v${{ env.SMLIBPY_VERSION }}
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
+        with:
+          node-version: 24
+
+      - name: Build the app
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Build the sdist
+        run: |
+          uv pip install build
+          python -m build --sdist
+
+      # The sdist leaves out usd-brep's test files, validator rules and schema, which upstream's test
+      # suite reads from the recursive checkout; add them to the sdist the wheels are built and tested from.
+      - name: Add the usd-brep test data to the sdist
+        run: |
+          gunzip dist/smlibpy-*.tar.gz
+          tar -rf dist/smlibpy-*.tar --transform "s,^,$(basename dist/smlibpy-*.tar .tar)/," \
+            third_party/usd-brep/TestFiles third_party/usd-brep/tools/brep_validator third_party/usd-brep/source/schema
+          gzip dist/smlibpy-*.tar
+          ls -l dist
+
+      - name: Upload sdist artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: smlibpy-${{ matrix.version }}-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_sdist]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build smlibpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: smlibpy
+      version: ${{ matrix.version }}
+      source: artifact-sdist
+      source-artifact: smlibpy-${{ matrix.version }}-sdist
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 360
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-before-all-linux: dnf install -y procps-ng
+      cibw-test-extras: test
+      cibw-test-sources: tests README.md docs examples src/smlibpy/skill
+      # Three wall-clock bounds (3 s, 3 s and 5 s) that the shared riscv64 runner misses (4.1 s, 4.4 s and 7.5 s observed),
+      # and a test that runs 24 kernel processes at once under a 300 s bound (timed out twice on cp313, passed on the other rows).
+      cibw-test-command: >-
+        pytest {project}/tests -q -k "not test_an_empty_intersection_of_plates_apart_is_quick
+        and not test_points_along_long_helices_take_time_in_proportion_to_their_turns
+        and not test_many_tools_in_one_boolean
+        and not test_extended_shells_of_filleted_boxes_keep_their_curves"
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        names = zipfile.ZipFile(sys.argv[1]).namelist()
+        assert any(n.startswith("smlibpy/_core.") and n.endswith(".so") for n in names), names
+        assert any(n.startswith("smlibpy/mcp/app/") and n.endswith("index.html") for n in names), names
+        licenses = [n for n in names if ".dist-info/licenses/" in n]
+        for needed in ("LICENSE", "NOTICE", "OFL.txt"):
+            assert any(n.endswith("/" + needed) for n in licenses), (needed, licenses)
+        print("ok")
+        EOF
+
+  publish:
+    name: Publish smlibpy ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: smlibpy-${{ matrix.version }}-*riscv64
