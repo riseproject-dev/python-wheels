@@ -1,0 +1,8 @@
+package-name: office-oxide
+source-code: https://github.com/yfedoseev/office_oxide
+license: MIT OR Apache-2.0
+versions:
+- version: 0.1.17
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

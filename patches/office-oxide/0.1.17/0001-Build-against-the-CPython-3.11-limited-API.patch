@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a
+cp310-abi3 wheel. RISE supports CPython 3.11 and newer, so its abi3
+wheel must not promise installation on older CPython.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise older CPython compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 992d8c1..977f91a 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -96,7 +96,7 @@ rayon = { version = "1.12", optional = true }
+ # on Windows so the wheel links without a matching local Python install.
+ pyo3 = { version = "0.30", features = [
+     "extension-module",
+-    "abi3-py310",
++    "abi3-py311",
+     "generate-import-lib",
+ ], optional = true }
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index 386c465..a72da13 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -6,7 +6,7 @@ build-backend = "maturin"
+ name = "office-oxide"
+ version = "0.1.17"
+ description = "The fastest Office document processing library for Python — DOCX, XLSX, PPTX, DOC, XLS, PPT"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ license = { text = "MIT OR Apache-2.0" }
+ authors = [{ name = "Yury Fedoseev" }]
+ keywords = [
+@@ -28,7 +28,6 @@ classifiers = [
+     "Programming Language :: Rust",
+     "Programming Language :: Python :: Implementation :: CPython",
+     "Programming Language :: Python :: 3",
+-    "Programming Language :: Python :: 3.10",
+     "Programming Language :: Python :: 3.11",
+     "Programming Language :: Python :: 3.12",
+     "Programming Language :: Python :: 3.13",
+-- 
+2.43.0
