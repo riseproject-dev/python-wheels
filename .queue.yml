@@ -1769,10 +1769,10 @@ packages:
 - pkg: cyberwave-geometry
   version: 0.2.7
   home: https://pypi.org/project/cyberwave-geometry/
-  repo: null
+  repo: https://github.com/cyberwave-os/cyberwave-geometry
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~76,910 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 against live PyPI 0.2.7 (tag v0.2.7 of cyberwave-os/cyberwave-geometry): genuine gap. Upstream ships only py3-none-manylinux_2_28 x86_64/aarch64, macOS and Windows wheels (no sdist, deliberately), each bundling libcyberwave_geometry_c.so compiled from the C++20 core with CMake and loaded through ctypes; no riscv64 wheel on PyPI or pypi.riseproject.dev (/simple/cyberwave-geometry/ 404). No runtime dependencies (torch and pytest are extras), Apache-2.0, Requires-Python >=3.10 (RISE floor 3.11 applies). Shape is the xgboost one (gotcha 81): one py3-none-manylinux wheel per version, version-only matrix. Upstream recipe: .github/scripts/build_manylinux_wheels.sh builds the core, then pip wheel with CYBERWAVE_GEOMETRY_PREBUILT_LIBRARY, then auditwheel repair. No PR, branch or workflow exists on origin/main. Stage: triage passed, implementation starting (branch package/cyberwave-geometry, build-cyberwave-geometry.yml, docs/packages/cyberwave-geometry.yaml). Next: local QEMU validation, then draft PR.'
 - pkg: amplifier-core
   version: 2.0.2
   home: https://github.com/microsoft/amplifier-core/tree/main/docs
