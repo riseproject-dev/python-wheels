@@ -30,9 +30,30 @@ versions:
     sha256: da945b5cd71b65115b37b2689c991c2229b7f6bd0064cb00b2a230d112cc1ccc
     requires-python: '>= 3.10'
 - version: 5.4.3.1
+  tag: cmeel-assimp-v5.4.3.1-20261220140317
   files:
   - python: 3.11:manylinux
+    filename: cmeel_assimp-5.4.3.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: c3b63a1855a023f17939ea9e4becb09c78929e2717ee19309228a0b8c4f37e8a
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.12:manylinux
+    filename: cmeel_assimp-5.4.3.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: c3b63a1855a023f17939ea9e4becb09c78929e2717ee19309228a0b8c4f37e8a
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.13:manylinux
+    filename: cmeel_assimp-5.4.3.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: c3b63a1855a023f17939ea9e4becb09c78929e2717ee19309228a0b8c4f37e8a
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.14:manylinux
+    filename: cmeel_assimp-5.4.3.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: c3b63a1855a023f17939ea9e4becb09c78929e2717ee19309228a0b8c4f37e8a
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.15:manylinux
+    filename: cmeel_assimp-5.4.3.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: c3b63a1855a023f17939ea9e4becb09c78929e2717ee19309228a0b8c4f37e8a
+    platform: manylinux
+    requires-python: '>= 3.8'
