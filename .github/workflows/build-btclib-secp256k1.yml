@@ -60,6 +60,7 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       checkout-submodules: recursive
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-test-command: pytest --no-cov {project}/btclib-secp256k1/tests/
       cibw-environment-linux: >-
         UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
         UV_INDEX_STRATEGY=unsafe-best-match
