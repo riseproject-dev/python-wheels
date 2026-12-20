@@ -32,29 +32,53 @@ versions:
   - python: 3.14t:musllinux
 - version: 3.8.0
   patched: true
-  tag: pyproj-v3.8.0-20260919012816
+  tag: pyproj-v3.8.0-20261220004217
   files:
   - python: 3.12:manylinux
     filename: pyproj-3.8.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 9a1eb3ba0d0c4a71c0e6c71cf7cc083825bf96663ee24e4764bfd65cc42de298
+    sha256: a787c2a8a183c469230c2e84fd9e34b4a945d33bf2cb875a55fd92e43095b2fa
     requires-python: '>=3.12'
   - python: 3.12:musllinux
+    filename: pyproj-3.8.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: b52d6d98ba98a9763cb1781206d028ae41fad01253aafa8af52037ad9bedc60f
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
     filename: pyproj-3.8.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: d0d0fd82bb92cfebc4360b368a5dec112f97172b3606eda57f540e0bd0a4fa77
+    sha256: 8b17a018140b1a4134fc0007b95073eb30cfbaf0dd9360e87afbb8264e50ed8f
     requires-python: '>=3.12'
   - python: 3.13:musllinux
+    filename: pyproj-3.8.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 5000754323a3e2065bf0e6a7a4251809c299a13f34d9460fd65bb9b8b902170e
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
     filename: pyproj-3.8.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: adc2b38f805566cc204e1a0aeddce3a11922a65c588ee65dfb1d5c7abb2c9286
+    sha256: 4d79cae0a7e3b84c661bef087f8a25fdd132828a4d21874a47e85dc362c2c0c5
     requires-python: '>=3.12'
   - python: 3.14:musllinux
+    filename: pyproj-3.8.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 76b74e1b15021949e2635481ca69b7584e31bde1dbb5eb1dcb1f1dc01ddd0042
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
     filename: pyproj-3.8.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 8821156ff5cb9823ee61d799c108f3a6926eaee0597a85c471699a73ab47f503
+    sha256: f086c2de5a409fcf91e5ad0641114709d9fad12efcc6f63720cf53538d7da3a3
     requires-python: '>=3.12'
   - python: 3.14t:musllinux
+    filename: pyproj-3.8.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: e86cf00b1afd33560a9f84c3170171844c9d9014b2dbc91dbacac294fd75dd03
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: pyproj-3.8.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: debd213866882e4bd03646fd50f6aa4f1699456f05e13c9ddf0bb964c9f468ff
+    requires-python: '>=3.12'
   - python: 3.15:musllinux
+    filename: pyproj-3.8.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: b2d494cdd195038577f39978c07495c562bec1a6d51b121fb753954e95a441d0
+    requires-python: '>=3.12'
   - python: 3.15t:manylinux
+    filename: pyproj-3.8.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 18297bdf0775222055e5c705b8c1193f23dbc1fd332fdd0144a0143f27e1f410
+    requires-python: '>=3.12'
   - python: 3.15t:musllinux
+    filename: pyproj-3.8.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: f4afe3ce4e32cf6ca6c6f9c73385bc745b95d1f29a816b1417ef87b55eeeb147
+    requires-python: '>=3.12'
