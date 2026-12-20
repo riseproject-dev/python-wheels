@@ -1821,7 +1821,7 @@ packages:
   repo: https://github.com/FrankC01/pysui-fastcrypto
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,274 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 against live PyPI 0.7.7 (stage: triage passed, implementation starting). Genuine gap: upstream ships cp310-abi3 wheels for macOS x86_64/arm64, manylinux_2_17 x86_64/aarch64 and win_amd64 plus the sdist; no riscv64 on PyPI or pypi.riseproject.dev. Pure Rust (maturin, pyo3 0.29 with unconditional abi3-py310, fastcrypto 0.1.11 from crates.io), no native system library, MIT/Apache-2.0, tag v0.7.7 exists, tests/ ships pytest suites. Upstream floor cp310-abi3 is below RISE floor, so the port patches the pyo3 feature to abi3-py311 to emit a genuine cp311-abi3 wheel. No existing PR, branch or workflow. Next: write build-pysui-fastcrypto.yml, docs yaml, patch; open draft PR.'
 - pkg: langgraph-api-core-bin
   version: 0.20.2
   home: https://pypi.org/project/langgraph-api-core-bin/
