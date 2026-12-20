@@ -1699,10 +1699,10 @@ packages:
 - pkg: dora-rs
   version: 1.2.0
   home: https://pypi.org/project/dora-rs/
-  repo: null
+  repo: https://github.com/dora-rs/dora
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,837 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage passed 2026-12-20: live PyPI 1.2.0 ships cp311-abi3 wheels for x86_64/i686/aarch64/armv7 (manylinux_2_28, musllinux_1_2), macOS arm64 and Windows, no riscv64; RISE registry /simple/dora-rs/ is 404; no PR or branch exists. Maturin/PyO3 abi3-py311 crate at apis/python/node of dora-rs/dora v1.2.0 (Apache-2.0 in LICENSE/Cargo, pyproject says MIT). Runtime deps pyarrow, pyyaml and numpy have RISE riscv64 wheels. Stage: implementing workflow build-dora-rs.yml on package/dora-rs (cibuildwheel, rustup 1.97.1, perl-core for vendored OpenSSL in git2); next: open draft PR.'
 - pkg: baml-bridge
   version: 0.28.0
   home: https://pypi.org/project/baml-bridge/
