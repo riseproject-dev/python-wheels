@@ -1744,7 +1744,7 @@ packages:
   repo: https://github.com/silx-kit/pyFAI
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,309 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 against live PyPI 2026.9.0 (tag v2026.09): genuine gap. Upstream ships cp310-cp314 wheels for macOS, Windows and manylinux x86_64 only (no aarch64, no riscv64, no musllinux); no riscv64 wheel on PyPI, RISE /simple/pyfai/ 404. Compiled Cython/C++ meson-python package (MIT, requires-python >=3.10, OpenMP on Linux). Runtime deps numpy, h5py, fabio, silx, numexpr, scipy, matplotlib are all on pypi.riseproject.dev for cp312-cp314; cp311 riscv64 wheels exist for numpy, h5py, scipy, matplotlib but not fabio, silx or numexpr, which will resolve from source on cp311. gui/opencl extras (PySide6, pyopencl) not needed. No PR, branch or workflow exists. Build backend requires oldest-supported-numpy (pins numpy 1.23.2 on cp311, 1.26.2 on cp312, no riscv64 wheels), so the port patches it to plain numpy. Stage: implementing build-pyfai.yml, docs/packages/pyfai.yaml and a patch. Next: local validation, open draft PR, set ci-running.'
 - pkg: sql-impressao
   version: 1.13.0
   home: https://pypi.org/project/sql-impressao/
