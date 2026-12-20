@@ -62,13 +62,14 @@ jobs:
       timeout-minutes: 120
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-before-all-linux: "dnf -y install zlib-devel libpng-devel openssl-devel"
+      # before-build's cwd is not the project root, hence {package}.
       # libCZI downloads libcurl at configure time and links it statically, and auditwheel
       # bundles the system OpenSSL; none of their licences are staged by setuptools.
       cibw-before-build-linux: >-
-        cp libCZI/COPYING LICENSE.libczi &&
-        cp libCZI/THIRD_PARTY_LICENSES.txt LICENSE.libczi-third-party &&
-        cp /usr/share/licenses/openssl-libs/LICENSE.txt LICENSE.openssl &&
-        curl -fsSL https://raw.githubusercontent.com/curl/curl/curl-8_9_1/COPYING -o LICENSE.curl
+        cp {package}/libCZI/COPYING {package}/LICENSE.libczi &&
+        cp {package}/libCZI/THIRD_PARTY_LICENSES.txt {package}/LICENSE.libczi-third-party &&
+        cp /usr/share/licenses/openssl-libs/LICENSE.txt {package}/LICENSE.openssl &&
+        curl -fsSL https://raw.githubusercontent.com/curl/curl/curl-8_9_1/COPYING -o {package}/LICENSE.curl
       cibw-test-extras: "test"
       cibw-test-sources: "aicspylibczi/tests"
       cibw-test-command: "pytest aicspylibczi/tests"
