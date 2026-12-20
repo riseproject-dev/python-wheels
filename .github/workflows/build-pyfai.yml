@@ -83,10 +83,25 @@ jobs:
           echo "::endgroup::"
         done
         if [ $rc -ne 0 ]; then
-          echo "::group::bisect test_multi_geometry (numexpr removed)"
-          pip uninstall -y numexpr
+          echo "::group::bisect test_multi_geometry (compiled NumExpr calls serialized)"
+          cat > "${TMPDIR:-/tmp}/locked_numexpr_test.py" <<'PY'
+        import threading
+        import unittest
+        import numexpr
+        lock = threading.Lock()
+        original = numexpr.NumExpr
+        def locked(*args, **kwargs):
+            compiled = original(*args, **kwargs)
+            def call(*cargs, **ckwargs):
+                with lock:
+                    return compiled(*cargs, **ckwargs)
+            call.input_names = compiled.input_names
+            return call
+        numexpr.NumExpr = locked
+        unittest.main(module="pyFAI.test.test_multi_geometry", argv=["locked"])
+        PY
           for i in 1 2 3; do
-            python -X faulthandler -m unittest pyFAI.test.test_multi_geometry && echo "BISECT no-numexpr run $i passed" || echo "BISECT no-numexpr run $i FAILED"
+            python -X faulthandler "${TMPDIR:-/tmp}/locked_numexpr_test.py" && echo "BISECT locked run $i passed" || echo "BISECT locked run $i FAILED"
           done
           echo "::endgroup::"
         fi
