@@ -1,0 +1,11 @@
+package-name: astral-dev-toolchain-cargo-shear
+source-code: https://github.com/Boshen/cargo-shear
+license: MIT
+versions:
+- version: 1.14.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
