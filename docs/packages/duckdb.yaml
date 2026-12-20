@@ -3,21 +3,23 @@ source-code: https://github.com/duckdb/duckdb-python
 license: MIT
 versions:
 - version: 1.5.5
-  tag: duckdb-v1.5.5-20260902125649
+  tag: duckdb-v1.5.5-20261220083220
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
+    filename: duckdb-1.5.5-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: b261946165487f5124fa7efca9d993cf3ada35f0190331d74623cb481d0d0972
+    requires-python: '>=3.10.0'
   - python: 3.12:manylinux
     filename: duckdb-1.5.5-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: e86d2799c3e1c67489cf635a0a836318a4804146e4a2f1809648c457820daabd
+    sha256: 1da9e934b212d4547604075f40274b2cea927b87d3dc2925649b84d5f6dd1d33
     requires-python: '>=3.10.0'
   - python: 3.13:manylinux
     filename: duckdb-1.5.5-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: bff475ca7a0600c6d35e02c0da6d927b14a256d2cc1dd67c2a896df31c07e650
+    sha256: 9407ea20b4176be1ded6cc917149931fa5750d723cce844bb648fcb2b92bc1a5
     requires-python: '>=3.10.0'
   - python: 3.14:manylinux
     filename: duckdb-1.5.5-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 304d7751cccf0132d23d4a0be45d791462da946a07f4c13b8e21b035699fdd8e
+    sha256: 0a3fcdc88496d57635c66dc3422cbd0d630b974e94f0ca42da2a11ffc4c3b0e6
     requires-python: '>=3.10.0'
 - version: 1.5.6
   tag: duckdb-v1.5.6-20260929161326
