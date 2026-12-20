@@ -63,7 +63,9 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's CIBW_ENVIRONMENT, so the registry
       # index must be named here for the riscv64-only coal, cmeel-boost and scipy build requirements.
-      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_OPENMP_SUPPORT=ON\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true"
+      # The riscv64 toolchain drops libgomp from the link, leaving omp_* undefined at import (the x86_64
+      # wheel records libgomp.so.1 as NEEDED), so the OpenMP runtime is linked explicitly; auditwheel bundles it.
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_OPENMP_SUPPORT=ON -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--push-state,--no-as-needed,-lgomp,--pop-state -DCMAKE_MODULE_LINKER_FLAGS=-Wl,--push-state,--no-as-needed,-lgomp,--pop-state\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true"
       # The cmeel prefix libraries come from the dependency wheels at runtime, so auditwheel must not look for them.
       cibw-repair-wheel-command-linux: "auditwheel repair --exclude \"libboost_*\" --exclude \"libcoal.so*\" --exclude \"libeigenpy.so*\" --exclude \"libpinocchio*.so*\" --exclude \"liburdfdom_*.so*\" --exclude \"libconsole_bridge.so*\" --exclude \"libtinyxml2.so*\" --exclude \"liboctomap.so*\" --exclude \"liboctomath.so*\" --exclude \"libassimp.so*\" --exclude \"libqhull_r.so*\" --wheel-dir {dest_dir} {wheel}"
 
