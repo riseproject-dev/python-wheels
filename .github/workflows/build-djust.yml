@@ -1,0 +1,151 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-linux` job of
+# https://github.com/djust-org/djust/blob/v1.3.7/.github/workflows/publish.yml
+# and the `python-tests` job of
+# https://github.com/djust-org/djust/blob/v1.3.7/.github/workflows/test.yml
+name: Build djust wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/djust.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-djust.yml'
+      - 'docs/packages/djust.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-djust.yml'
+      - 'docs/packages/djust.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: djust
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build djust ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      DJUST_VERSION: ${{ matrix.version }}
+      IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+
+    steps:
+      - name: Checkout djust v${{ env.DJUST_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: djust-org/djust
+          ref: v${{ env.DJUST_VERSION }}
+          persist-credentials: false
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      - name: Determine target interpreter
+        id: interp
+        run: |
+          v="${{ matrix.python }}"
+          v="${v#cp}"
+          echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          target: riscv64gc-unknown-linux-gnu
+          args: --release --strip --out dist --interpreter ${{ steps.interp.outputs.value }}
+          manylinux: '2_39'
+          container: ${{ env.IMAGE }}
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'djust/_rust\..*\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Mirrors upstream's `python-tests` job: install the checkout's test
+      # dependencies, lay the wheel's extension into the checkout with
+      # upstream's scripts/ci-install-prebuilt-djust.sh, and run pytest.
+      # The whole suite is 41k tests, so only the files that exercise the
+      # Rust template engine, VDOM and bridge run here, so upstream's
+      # DJUST_COLLECTED_FLOOR full-suite count guard is not enabled.
+      - name: Test wheel
+        run: |
+          uv pip install 'Django>=4.2.29,<6' 'channels[daphne]>=4,<5' 'msgpack>=1,<2' 'markdown>=3,<4' 'nh3>=0.2,<1' 'click>=8,<9' 'requests>=2.28,<3' packaging \
+            'pytest>=7,<10' 'pytest-django>=4.5,<6' 'pytest-asyncio>=0.21,<2' 'pytest-xdist>=3,<4' 'pytest-split>=0.10,<1' 'pytest-benchmark>=4,<6' \
+            'django-allauth>=65,<66' 'redis>=5,<9' 'fakeredis>=2.20,<3' 'zstandard>=0.22,<1' 'watchdog>=3,<8' 'requests-mock>=1.11,<2'
+          scripts/ci-install-prebuilt-djust.sh dist .venv/bin/python
+          PYTHONPATH=. python -m pytest \
+            python/tests/test_*{rust,vdom,template}*.py \
+            python/djust/tests/test_*{rust,vdom,template}*.py \
+            -n 4 --dist loadfile -m 'not nightly and not slow' -p no:cacheprovider -o faulthandler_timeout=1800
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: djust-${{ env.DJUST_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish djust ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: djust-${{ matrix.version }}-*_riscv64
