@@ -1574,9 +1574,9 @@ packages:
   version: 0.3.202
   home: https://pypi.org/project/zoo-kcl/
   repo: https://github.com/KittyCAD/modeling-app
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5335
-  notes: 'Port PR https://github.com/riseproject-dev/python-wheels/pull/5335 (title ''zoo-kcl: add riscv64 build workflow'', branch package/zoo-kcl, files build-zoo-kcl.yml and docs/packages/zoo-kcl.yaml only), now ready for review. Live PyPI 0.3.202 (MIT, no riscv64 wheel; RISE /simple/zoo-kcl/ 404 before merge). Run 50550497075 on head e38851e5 (repair asserting kcl.kcl.__file__ ends with .so) is green: cp311-cp314 manylinux_riscv64 builds with upstream tests/tests.py, publish dry run, check_commit_messages, check_patches, check_packages_yaml all success; no maintainer comments or reviews. Marked ready 2026-12-20. Next: maintainer review and merge (the PR body carries the integration-appended attribution footer, which the maintainer must delete before merging); after merge verify the main push run and the RISE registry wheel, then set publishing/published.'
+  notes: 'Verified 2026-12-20: 0.3.202 riscv64 wheels (cp311-cp314 manylinux_2_39 riscv64) are on pypi.riseproject.dev /simple/zoo-kcl/.'
 - pkg: usd-optimize
   version: 1.4.0
   home: https://github.com/NVIDIA-Omniverse/usd-optimize
