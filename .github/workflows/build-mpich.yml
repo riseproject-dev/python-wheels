@@ -92,6 +92,11 @@ jobs:
           # Run the installed tree before packaging, so a runtime failure is attributed to the build or to the repack.
           /opt/mpich/bin/mpichversion || { rc=$?; diagnose /opt/mpich/bin/mpichversion; exit "$rc"; }
 
+          # The wheel installs bin, include and lib into the environment prefix, so the
+          # tree must be relocatable. auditwheel repair would graft libraries under a
+          # site-packages directory and point an rpath at it relative to the wheel root,
+          # which does not match the data-scheme layout, so bundle the one external
+          # library by hand and set relative runpaths instead.
           stage=/workspace/stage
           data=$stage/mpich-${MPICH_VERSION}.data/data
           distinfo=$stage/mpich-${MPICH_VERSION}.dist-info
@@ -99,6 +104,59 @@ jobs:
           cp -a /opt/mpich/bin /opt/mpich/include /opt/mpich/lib "$data"/
           find "$data" -name '*.la' -delete
           rm -rf "$data"/lib/pkgconfig
+
+          # Keep each shared library once, under its soname, plus the link-time .so name.
+          cd "$data"/lib
+          declare -A renamed=()
+          for real in $(find . -maxdepth 1 -type f -name '*.so.*'); do
+            soname=$(readelf -d "$real" | sed -n 's/.*SONAME.*\[\(.*\)\]/\1/p')
+            if [ -n "$soname" ] && [ "$soname" != "$(basename "$real")" ]; then
+              mv -f "$real" "./$soname"
+              renamed[$(basename "$real")]=$soname
+            fi
+          done
+          for link in $(find . -maxdepth 1 -type l); do
+            name=$(basename "$link")
+            target=$(basename "$(readlink "$link")")
+            rm -f "$link"
+            case "$name" in
+              libmpl.so|libopa.so|libmpich.so|libmpichcxx.so|libmpichf90.so|libfmpich.so) ;;
+              *.so) [ -n "${renamed[$target]:-}" ] && cp "./${renamed[$target]}" "./$name" ;;
+            esac
+          done
+
+          # libmpi links libpciaccess through the embedded hwloc.
+          pciaccess=$(ldd ./libmpi.so.* | awk '$1 ~ /^libpciaccess\.so/ {print $3; exit}')
+          test -n "$pciaccess"
+          cp -L "$pciaccess" ./libpciaccess.so.0
+          readelf -d ./libpciaccess.so.0 | grep -E 'SONAME|NEEDED'
+          pciaccess_license=$(rpm -qL libpciaccess | head -1)
+          test -f "$pciaccess_license"
+          cp "$pciaccess_license" "$distinfo/licenses/LICENSE.libpciaccess"
+
+          for elf in "$data"/bin/* "$data"/lib/*.so*; do
+            [ -f "$elf" ] && [ ! -L "$elf" ] && head -c4 "$elf" | grep -q ELF || continue
+            case "$elf" in
+              */lib/*) patchelf --set-rpath '$ORIGIN' "$elf" ;;
+              *) patchelf --set-rpath '$ORIGIN/../lib' "$elf" ;;
+            esac
+          done
+
+          # The wrapper scripts record the build prefix; derive it from their own location instead.
+          for script in "$data"/bin/*; do
+            [ -f "$script" ] && head -c2 "$script" | grep -q '#!' || continue
+            sed -i -E \
+              -e 's#^prefix=/opt/mpich$#prefix="$(cd "$(dirname "$0")/.." \&\& pwd -P)"#' \
+              -e 's#^exec_prefix=/opt/mpich$#exec_prefix="$prefix"#' \
+              -e 's#^(sysconfdir|includedir|libdir)=/opt/mpich(.*)$#\1="$prefix\2"#' \
+              "$script"
+          done
+          grep -rIn /opt/mpich "$data"/bin "$data"/include || true
+          cd /workspace
+
+          # Run the relocated tree with the build prefix gone, as an installed wheel sees it.
+          mv /opt/mpich /opt/mpich.build
+          "$data"/bin/mpichversion || { rc=$?; diagnose "$data"/bin/mpichversion; exit "$rc"; }
 
           cp "$src"/COPYRIGHT "$distinfo/licenses/LICENSE"
           cp "$src"/modules/hwloc/COPYING "$distinfo/licenses/LICENSE.hwloc"
@@ -116,6 +174,7 @@ jobs:
           License-File: LICENSE.hwloc
           License-File: LICENSE.json-c
           License-File: LICENSE.ofi
+          License-File: LICENSE.libpciaccess
           Project-URL: Homepage, https://www.mpich.org
           Project-URL: Downloads, https://www.mpich.org/downloads/
           Project-URL: Documentation, https://www.mpich.org/documentation/guides/
@@ -126,13 +185,13 @@ jobs:
           \`MPICH <https://www.mpich.org>\`_ is a high-performance implementation of the
           Message Passing Interface (\`MPI <https://www.mpi-forum.org/>\`_) standard.
           METADATA
-          printf 'Wheel-Version: 1.0\nGenerator: bdist_wheel\nRoot-Is-Purelib: false\nTag: py3-none-linux_riscv64\n' > "$distinfo/WHEEL"
+          printf 'Wheel-Version: 1.0\nGenerator: bdist_wheel\nRoot-Is-Purelib: false\nTag: py3-none-manylinux_2_39_riscv64\n' > "$distinfo/WHEEL"
 
           PY=/opt/python/cp312-cp312/bin
           "$PY"/pip install -q --upgrade pip wheel auditwheel
           mkdir -p /workspace/dist /workspace/wheelhouse
-          "$PY"/python -m wheel pack "$stage" --dest-dir /workspace/dist
-          "$PY"/python -m auditwheel repair /workspace/dist/*.whl -w /workspace/wheelhouse --plat manylinux_2_39_riscv64
+          "$PY"/python -m wheel pack "$stage" --dest-dir /workspace/wheelhouse
+          "$PY"/python -m auditwheel show /workspace/wheelhouse/*.whl
           BUILD_SCRIPT
 
       - name: Build MPICH and package the wheel
