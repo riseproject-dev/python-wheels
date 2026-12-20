@@ -1723,7 +1723,7 @@ packages:
   repo: https://github.com/pmodels/mpich
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,682 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 (port run port-20261211T104252Z, iteration 1) against live PyPI 5.0.2 (LicenseRef-MPICH, bundles hwloc/json-c/libfabric/ucx licences): genuine gap. Releases ship only py3-none platform wheels (manylinux_2_28 x86_64/aarch64, macOS arm64/x86_64), no sdist, no riscv64; RISE /simple/mpich/ returns 404; no PR, branch or workflow on origin/main (mpi4py.yaml builds against distro openmpi, separate). Wheel content: compiled MPICH 5.0.2 (bin/mpiexec.hydra, hydra_*, mpicc wrappers, libmpi.so.12, libmpi_abi.so.1, headers, RUNPATH $ORIGIN:$ORIGIN/mpich, libfabric and UCX plugins). Upstream recipe repo (mpi4py wheel packaging) is not reachable from this sandbox, so the workflow builds from the official mpich-5.0.2.tar.gz release (www.mpich.org and github releases both 200), no runtime Python deps, no CUDA/x86-only mandatory paths. Plan: build-mpich.yml driving quay.io/pypa/manylinux_2_39_riscv64 directly (py3-none, like build-lc3py.yml), configure ch4:ofi with embedded libfabric, no Fortran/C++, pack the install tree into a py3-none wheel with licences, test by compiling and running an MPI program with mpiexec -n 2. Stage: implementing.'
 - pkg: kaldi-decoder
   version: 0.6.5
   home: https://github.com/k2-fsa/kaldi-decoder
