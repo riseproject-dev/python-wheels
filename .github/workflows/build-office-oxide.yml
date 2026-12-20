@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-python-wheels` and `build-python-wheels-linux-musl` jobs of
+# https://github.com/yfedoseev/office_oxide/blob/v0.1.17/.github/workflows/release.yml
+# and the `test` job of
+# https://github.com/yfedoseev/office_oxide/blob/v0.1.17/.github/workflows/python.yml
+name: Build office-oxide wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/office-oxide.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-office-oxide.yml'
+      - 'docs/packages/office-oxide.yaml'
+      - 'patches/office-oxide/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-office-oxide.yml'
+      - 'docs/packages/office-oxide.yaml'
+      - 'patches/office-oxide/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: office-oxide
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build office-oxide ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "office-oxide"
+      version: "${{ matrix.version }}"
+      repository: "yfedoseev/office_oxide"
+      ref: "v${{ matrix.version }}"
+      # Upstream selects pyo3's abi3-py310; the patch moves it to abi3-py311
+      # so the wheel genuinely targets the CPython 3.11 limited API.
+      patches: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-test-requires: "pytest"
+      cibw-test-sources: "python/tests"
+      cibw-test-command: >
+        python -c "import office_oxide._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -m pytest -v python/tests
+      post-build: |-
+        python3 - "${{ matrix.wheel-tag }}" "${{ matrix.platform }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys, zipfile
+        tag, platform, wheels = sys.argv[1], sys.argv[2], sys.argv[3:]
+        assert len(wheels) == 1, wheels
+        name = os.path.basename(wheels[0])
+        assert f"-{tag}-{platform}_" in name and name.endswith("_riscv64.whl"), name
+        names = zipfile.ZipFile(wheels[0]).namelist()
+        assert any(n.endswith(".abi3.so") for n in names), names
+        for lic in ("LICENSE-MIT", "LICENSE-APACHE"):
+            assert any(n.endswith(f".dist-info/licenses/{lic}") for n in names), names
+        EOF2
+
+  publish:
+    name: Publish office-oxide ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: office-oxide-${{ matrix.version }}-*_riscv64
