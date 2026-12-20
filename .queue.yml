@@ -1735,9 +1735,9 @@ packages:
   version: 0.1.17
   home: https://oxide.fyi
   repo: https://github.com/yfedoseev/office_oxide
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-20 (port run port-20261211T104252Z, iteration 1) against live PyPI 0.1.17: genuine gap. Release ships cp310-abi3 wheels for macOS x86_64/arm64, manylinux_2_28 aarch64, manylinux_2_34 x86_64, musllinux_1_2 aarch64/x86_64 and win_amd64, plus an sdist; no riscv64 wheel; RISE /simple/office-oxide/ is 404; no prior PR, branch or workflow. Rust (maturin + pyo3 0.30, features python, abi3-py310) with no runtime Python dependencies and no system libraries; all crates are pure Rust from crates.io. MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE and NOTICE in sdist), tag v0.1.17 exists at yfedoseev/office_oxide, requires-python >=3.10. CPython floor: upstream abi3-py310 must be clamped to cp311-abi3, so the port needs a patch under patches/office-oxide/0.1.17/ changing pyo3 feature abi3-py310 to abi3-py311 in Cargo.toml, and the wheel tag must be verified as cp311-abi3 (no renaming). Stage: triage done, implementation not started. Next: create package/office-oxide worktree, write build-office-oxide.yml (maturin, manylinux_2_39 and musllinux_1_2 per the setup matrix), docs/packages/office-oxide.yaml and the patch, validate locally under QEMU, open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5355
+  notes: 'Triaged 2026-12-20: genuine gap (no riscv64 wheel on PyPI, RISE /simple/office-oxide/ 404; upstream ships cp310-abi3 for macOS, Windows, manylinux and musllinux x86_64/aarch64). Rust maturin + pyo3 0.30 extension, no runtime Python deps, MIT OR Apache-2.0. Port: build-office-oxide.yml (cibuildwheel + rustup, setup-matrix rows cp311-abi3 manylinux and musllinux, tests python/tests), docs/packages/office-oxide.yaml, and patches/office-oxide/0.1.17/0001 moving pyo3 abi3-py310 to abi3-py311 (Upstream-Status: Inappropriate) so the wheel is genuinely cp311-abi3. Local validation on x86_64 (2026-12-20): patched tree passes cargo check --locked, maturin emits office_oxide-0.1.17-cp311-abi3, wheel ships LICENSE-MIT, LICENSE-APACHE and NOTICE, python/tests 39 passed; check_port_pr_scope passes. Full riscv64 QEMU compile not run (large crate); first CI run is the riscv64 test. Draft PR 5355 opened 2026-12-20. Stage: ci-running. Next: watch the first PR run (manylinux and musllinux rows plus publish dry run); repair on failure; mark ready when all are green.'
 - pkg: pyfai
   version: 2026.9.0
   home: http://www.silx.org/doc/pyFAI/latest/
