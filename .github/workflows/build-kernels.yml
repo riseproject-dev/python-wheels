@@ -134,6 +134,10 @@ jobs:
       cibw-test-requires: >
         pytest pytest-benchmark mktestdocs mypy setuptools torch
         einops matplotlib numpy tabulate "huggingface-hub<2"
+      # torch has no cp311 wheel on either index (the registry starts at cp312), so
+      # the cp311 interpreter cannot install the test requirements; the cp311-abi3
+      # wheel is still tested on cp312 through cp314.
+      cibw-test-skip: "cp311-*"
       cibw-test-sources: "kernels/tests kernels/pytest.ini kernels/pyproject.toml"
       # test_tvm_ffi.py is ignored: kernels-test/relu-tvm-ffi has x86_64 builds
       # only, and apache-tvm-ffi has no riscv64 wheel for cp313/cp314. The
@@ -150,7 +154,7 @@ jobs:
         assert m.__file__.endswith('.so'), m.__file__;
         files = md.files('kernels');
         assert any(str(p).endswith('licenses/LICENSE') for p in files), files" &&
-        cd kernels &&
+        cd kernels/kernels &&
         python -m mypy.stubtest kernels._rust &&
         python -m pytest -v -rfEs tests --ignore tests/test_tvm_ffi.py
         --deselect tests/test_basic.py::test_local_overrides
