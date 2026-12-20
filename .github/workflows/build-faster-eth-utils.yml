@@ -62,16 +62,15 @@ jobs:
       # test's hypothesis>=4.43.0 otherwise resolves to the newest PyPI release, not
       # the newest one with a wheel; that release builds from sdist via maturin and
       # fails (gotcha 210 -- riscv64 isn't a target rustup's own triple-probe knows).
-      cibw-test-environment: "PIP_ONLY_BINARY=hypothesis"
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1 PIP_ONLY_BINARY=pydantic-core
+      cibw-test-environment: "PIP_ONLY_BINARY=hypothesis,pydantic-core PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1"
       cibw-test-extras: "test"
       cibw-test-requires: "eth-hash[pycryptodome]"
       cibw-test-sources: "tests fixtures build pyproject.toml"
       # Upstream tests via tox (tox.ini core env), not in cibuildwheel; the import assert catches a pure-Python wheel.
-      # _build-cibuildwheel.yml stages test sources under the package directory name,
-      # so the suite lives at faster-eth-utils/tests in the test cwd.
       cibw-test-command: >
         python -c "import faster_eth_utils.abi as m; assert m.__file__.endswith('.so'), m.__file__"
-        && python -m pytest faster-eth-utils/tests/core
+        && cd faster-eth-utils && python -m pytest tests/core
 
   publish:
     name: Publish faster-eth-utils ${{ matrix.version }}
