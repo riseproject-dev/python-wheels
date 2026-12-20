@@ -20754,3 +20754,112 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
   status: no-gap
   pr: null
   notes: 'No-gap, added 2026-12-15 from the coordinator''s missing-dependency list (xdas is named in the seisbench note; the others are not named in any queue note). Live check 2026-12-15: PyPI latest 0.6.1 ships hachiko-0.6.1-py3-none-any.whl (pure Python, installs on riscv64 unchanged) plus sdist; pypi.riseproject.dev/simple/hachiko/ returns 404. A riscv64 build would produce the same bytes. License: MIT. Reconsider only if upstream drops the universal wheel or adds compiled code.'
+- pkg: hpgeom
+  version: 1.8.0
+  home: https://github.com/lsstdesc/hpgeom
+  repo: https://github.com/lsstdesc/hpgeom
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: tpk-ar
+  version: 0.2.4
+  home: https://github.com/K0lb3/tpk_ar
+  repo: https://github.com/K0lb3/tpk_ar
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: onnxruntime-genai-core
+  version: 0.15.2
+  home: https://pypi.org/project/onnxruntime-genai-core/
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: cudaq-core
+  version: 0.17.0
+  home: https://pypi.org/project/cudaq-core/
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: cudaq-edem
+  version: 0.1.0
+  home: https://pypi.org/project/cudaq-edem/
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: cuda-core
+  version: 1.3.1
+  home: https://github.com/NVIDIA/cuda-python
+  repo: https://github.com/NVIDIA/cuda-python
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: nvidia-nvimgcodec-cu12
+  version: 0.10.1.12
+  home: https://github.com/NVIDIA/nvImageCodec
+  repo: https://github.com/NVIDIA/nvImageCodec
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: nvidia-libnvcomp-cu12
+  version: 6.0.0.12
+  home: https://developer.nvidia.com/nvcomp
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: pydotplus
+  version: 2.0.2
+  home: http://pydotplus.readthedocs.org/
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: lazy-import
+  version: 0.2.2
+  home: https://github.com/mnmelo/lazy_import
+  repo: https://github.com/mnmelo/lazy_import
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: livepopulartimes
+  version: 1.3
+  home: https://github.com/GrocerCheck/LivePopularTimes
+  repo: https://github.com/GrocerCheck/LivePopularTimes
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: odfpy
+  version: 1.4.1
+  home: https://github.com/eea/odfpy
+  repo: https://github.com/eea/odfpy
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: tzwhere
+  version: 3.0.3
+  home: https://github.com/pegler/pytzwhere
+  repo: https://github.com/pegler/pytzwhere
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: googlemaps
+  version: 4.10.0
+  home: https://github.com/googlemaps/google-maps-services-python
+  repo: https://github.com/googlemaps/google-maps-services-python
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: pgpy
+  version: 0.6.0
+  home: https://github.com/SecurityInnovation/PGPy
+  repo: https://github.com/SecurityInnovation/PGPy
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: undetected-chromedriver
+  version: 3.5.5
+  home: https://github.com/ultrafunkamsterdam/undetected-chromedriver
+  repo: https://github.com/ultrafunkamsterdam/undetected-chromedriver
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: scanpy
+  version: 1.13.1
+  home: https://scanpy.org
+  repo: https://github.com/scverse/scanpy
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: sparse
+  version: 0.19.3
+  home: https://sparse.pydata.org/
+  repo: https://github.com/pydata/sparse.git
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: cuda-bindings
+  version: 13.5.1
+  home: https://nvidia.github.io/cuda-python/
+  repo: https://github.com/NVIDIA/cuda-python
+  status: queued
+  notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
