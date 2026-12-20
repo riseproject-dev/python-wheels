@@ -4,5 +4,9 @@ license: MIT
 versions:
 - version: 0.2.1
   patched: true
+  tag: fastfpe-v0.2.1-20261220203924
   files:
   - python: 3.11-abi3:manylinux
+    filename: fastfpe-0.2.1-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f4e114a6be34ee3992ae1ebd1038a322fb86e2aae512f298b8f0d81b9cce15ba
+    requires-python: '>=3.11'
