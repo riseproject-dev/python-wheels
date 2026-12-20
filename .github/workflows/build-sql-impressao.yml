@@ -63,7 +63,7 @@ jobs:
       # rust-toolchain.toml pins a channel that rustup 1.28+ no longer installs on demand.
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none --profile minimal &&
-        "$HOME/.cargo/bin/rustup" toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" --profile minimal
+        "$HOME/.cargo/bin/rustup" toolchain install "$(sed -n 's/^channel = "\(.*\)"$/\1/p' {project}/rust-toolchain.toml)" --profile minimal
       cibw-environment-linux: "PATH=\"$HOME/.cargo/bin:$PATH\""
       cibw-test-requires: "pytest"
       cibw-test-sources: "tests"
