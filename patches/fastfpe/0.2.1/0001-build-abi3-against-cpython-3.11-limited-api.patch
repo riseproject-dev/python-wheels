@@ -1,0 +1,45 @@
+From 9845ee222d0f6d787ce77df00ef4b536c1066916 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 10:08:08 +0000
+Subject: [PATCH] Build the abi3 wheel against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the limited API floor is raised from abi3-py38 to abi3-py311]
+
+Select pyo3's abi3-py311 feature and require Python 3.11 so the riscv64 wheel is genuinely built as cp311-abi3.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ Cargo.toml     | 4 ++--
+ pyproject.toml | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 6410c9e..87efb87 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -19,5 +19,5 @@ python = ["dep:pyo3"]
+ [dependencies]
+ hex = "0.4"
+ fpe = { path = "crates/rust-fpe" }
+-# PyO3 0.22+ supports Python 3.13 and abi3 builds from 3.8 upward
+-pyo3 = { version = "0.22", features = ["extension-module", "abi3-py38", "generate-import-lib"], optional = true }
+\ No newline at end of file
++# PyO3 0.22+ supports abi3 builds; RISE builds the limited API from 3.11
++pyo3 = { version = "0.22", features = ["extension-module", "abi3-py311", "generate-import-lib"], optional = true }
+\ No newline at end of file
+diff --git a/pyproject.toml b/pyproject.toml
+index 300c573..d162439 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -7,7 +7,7 @@ name = "fastfpe"
+ version = "0.2.1"
+ description = "Fast Format Preserving Encryption (FPE) implementation in Rust"
+ readme = "README.md"
+-requires-python = ">=3.8"
++requires-python = ">=3.11"
+ license = "MIT"
+ authors = [
+     {name = "Pedro Werneck", email = "pedro.werneck@gmail.com"}
+-- 
+2.43.0
+

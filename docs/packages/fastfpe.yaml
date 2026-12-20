@@ -1,0 +1,8 @@
+package-name: fastfpe
+source-code: https://github.com/pjwerneck/fastfpe
+license: MIT
+versions:
+- version: 0.2.1
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux
