@@ -103,6 +103,7 @@ jobs:
             print(whl, "ok", len(so_files), "extensions")
         EOF
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-before-all-linux: mkdir -p "$HOME/.sage" && dnf install -y gmp-devel mpfr-devel libmpc-devel
       cibw-test-command: >
