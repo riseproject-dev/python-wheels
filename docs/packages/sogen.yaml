@@ -4,5 +4,9 @@ license: GPL-2.0-only
 versions:
 - version: 0.0.1.dev7978
   patched: true
+  tag: sogen-v0.0.1.dev7978-20261220093124
   files:
   - python: 3.11-abi3:manylinux
+    filename: sogen-0.0.1.dev7978-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 9344ba7144a90d2c880ecf4e865b36c5a5bb5242df18782ae12350840b0f41a6
+    requires-python: '>=3.11'
