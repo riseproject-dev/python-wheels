@@ -3,9 +3,25 @@ source-code: https://github.com/Boshen/cargo-shear
 license: MIT
 versions:
 - version: 1.14.1
+  tag: astral-dev-toolchain-cargo-shear-v1.14.1-20261220092544
   files:
   - python: 3.11:manylinux
+    filename: astral_dev_toolchain_cargo_shear-1.14.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: cb34c96ca6d9848dc9175f0ae310fd60a11c691325ef515e258d2a2b50d2e19f
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: astral_dev_toolchain_cargo_shear-1.14.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: cb34c96ca6d9848dc9175f0ae310fd60a11c691325ef515e258d2a2b50d2e19f
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: astral_dev_toolchain_cargo_shear-1.14.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: cb34c96ca6d9848dc9175f0ae310fd60a11c691325ef515e258d2a2b50d2e19f
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: astral_dev_toolchain_cargo_shear-1.14.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: cb34c96ca6d9848dc9175f0ae310fd60a11c691325ef515e258d2a2b50d2e19f
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: astral_dev_toolchain_cargo_shear-1.14.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: cb34c96ca6d9848dc9175f0ae310fd60a11c691325ef515e258d2a2b50d2e19f
+    platform: manylinux
