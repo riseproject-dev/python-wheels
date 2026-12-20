@@ -131,9 +131,11 @@ jobs:
         PIP_ONLY_BINARY=cryptography,rfc3161-client,pillow
       # upstream's uv.lock tests against huggingface-hub 1.x, whose httpx
       # dependency tests/test_cli_describe_api.py imports; 2.x moved to httpx2.
+      # sigstore is an optional extra since 0.19, but kernels._internals.verify,
+      # which tests/test_validate.py imports, requires it.
       cibw-test-requires: >
         pytest pytest-benchmark mktestdocs mypy setuptools torch
-        einops matplotlib numpy tabulate "huggingface-hub<2"
+        einops matplotlib numpy tabulate "huggingface-hub<2" "sigstore>=4,<5"
       # torch has no cp311 wheel on either index (the registry starts at cp312), so
       # the cp311 interpreter cannot install the test requirements; the cp311-abi3
       # wheel is still tested on cp312 through cp314.
