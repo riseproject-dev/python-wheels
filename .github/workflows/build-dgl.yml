@@ -95,21 +95,22 @@ jobs:
       # libtorch/libc10 come from the torch wheel, and libdgl.so is loaded by dgl itself by path.
       cibw-repair-wheel-command: "auditwheel repair -w {dest_dir} {wheel} --exclude libtorch*.so --exclude libc10*.so --exclude libgomp.so.1"
       cibw-test-requires: "torch==2.14.0 pytest expecttest"
+      # The reusable workflow stages test sources under the package directory in the test cwd.
       cibw-test-sources: "tests"
-      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true DGLBACKEND=pytorch DGLTESTDEV=cpu PYTHONPATH=tests"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true DGLBACKEND=pytorch DGLTESTDEV=cpu PYTHONPATH=dgl/tests"
       # Upstream's tests/scripts/task_unit_test.sh runs these directories; the dataset tests that
       # download from the network and the distributed, CUDA and cugraph tests are left out.
       cibw-test-command: >-
-        python -m pytest -p no:cacheprovider tests/python/test_dgl_import.py
+        python -m pytest -p no:cacheprovider dgl/tests/python/test_dgl_import.py
         && python -m pytest -p no:cacheprovider
-        tests/python/common/test_heterograph.py tests/python/common/test_batch-heterograph.py
-        tests/python/common/test_convert.py tests/python/common/test_frame.py
-        tests/python/common/test_generators.py tests/python/common/test_readout.py
-        tests/python/common/ops tests/python/common/function
-        tests/python/pytorch/sparse
-        tests/python/pytorch/graphbolt/test_itemset.py tests/python/pytorch/graphbolt/test_minibatch.py
-        tests/python/pytorch/graphbolt/test_item_sampler.py tests/python/pytorch/graphbolt/test_subgraph_sampler.py
-        tests/python/pytorch/graphbolt/test_feature_fetcher.py tests/python/pytorch/graphbolt/test_dataloader.py
+        dgl/tests/python/common/test_heterograph.py dgl/tests/python/common/test_batch-heterograph.py
+        dgl/tests/python/common/test_convert.py dgl/tests/python/common/test_frame.py
+        dgl/tests/python/common/test_generators.py dgl/tests/python/common/test_readout.py
+        dgl/tests/python/common/ops dgl/tests/python/common/function
+        dgl/tests/python/pytorch/sparse
+        dgl/tests/python/pytorch/graphbolt/test_itemset.py dgl/tests/python/pytorch/graphbolt/test_minibatch.py
+        dgl/tests/python/pytorch/graphbolt/test_item_sampler.py dgl/tests/python/pytorch/graphbolt/test_subgraph_sampler.py
+        dgl/tests/python/pytorch/graphbolt/test_feature_fetcher.py dgl/tests/python/pytorch/graphbolt/test_dataloader.py
 
   verify_wheels:
     name: Test dgl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
