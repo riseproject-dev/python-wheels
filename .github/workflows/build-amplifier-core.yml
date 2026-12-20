@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/microsoft/amplifier-core/blob/v2.0.2/.github/workflows/rust-core-wheels.yml
+name: Build amplifier-core wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/amplifier-core.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-amplifier-core.yml'
+      - 'docs/packages/amplifier-core.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-amplifier-core.yml'
+      - 'docs/packages/amplifier-core.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: amplifier-core
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build amplifier-core ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # The PyPI release has no sdist, so the wheel is built from the git tag.
+    # Upstream's tests assert on repository files (proto, docs, workflows),
+    # so those are copied next to the tests. The three proto-compilation
+    # tests need grpcio-tools, which has no riscv64 wheel for cp311.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "amplifier-core"
+      version: "${{ matrix.version }}"
+      repository: "microsoft/amplifier-core"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      # musllinux is dropped: wasmtime has not been validated on musl riscv64.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's maturin-action call is `--locked --profile dist`; the
+      # Rust toolchain is installed in-container since the project ships
+      # no [tool.cibuildwheel].
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS="--locked --profile dist"
+      cibw-test-environment: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: "pytest pytest-asyncio protobuf grpcio"
+      cibw-test-sources: "tests bindings/python/tests proto python scripts .github pyproject.toml CONTRACTS.md"
+      # Test sources are staged under test_cwd/amplifier-core/, so the suite
+      # runs from there like it does from upstream's repository root.
+      cibw-test-command: >
+        cd amplifier-core &&
+        python -c "import amplifier_core._engine as e;
+        assert e.__file__.endswith('.so'), e.__file__" &&
+        python -m pytest -v tests bindings/python/tests
+        --deselect tests/test_proto_kernel_service.py::TestProtoStillCompiles::test_proto_compiles_with_exit_code_0
+        --deselect tests/test_proto_module_lifecycle.py::TestProtoStillCompiles::test_proto_compiles_with_exit_code_0
+        --deselect tests/test_proto_module_services.py::TestProtoCompiles::test_proto_compiles_with_exit_code_0
+
+  publish:
+    name: Publish amplifier-core ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: amplifier-core-${{ matrix.version }}-*-manylinux_riscv64
