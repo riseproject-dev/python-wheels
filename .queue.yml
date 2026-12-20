@@ -1567,9 +1567,9 @@ packages:
   version: 1.0.5
   home: https://github.com/equinor/dlisio
   repo: https://github.com/equinor/dlisio
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5331
-  notes: 'Port PR https://github.com/riseproject-dev/python-wheels/pull/5331 (title ''dlisio: add riscv64 build workflow'', branch package/dlisio, files build-dlisio.yml and docs/packages/dlisio.yaml only) is green and marked ready for review 2026-12-19: PR run 50370081072 and PR verification run 50370080542 succeeded on head b28d85c3 (14 build jobs cp311-cp315, cp314t, cp315t, manylinux and musllinux, publish dry run, setup, check_commit_messages, check_packages_yaml, check_patches). No comments or reviews. Live PyPI 1.0.5 (no riscv64 wheel; RISE /simple/dlisio/ 404). Next: maintainer review and merge; then verify publish run and RISE registry artifact. The maintainer must delete the integration-appended attribution footer from the PR description before merging.'
+  notes: 'Verified 2026-12-20: 1.0.5 riscv64 wheels (cp311-cp315, cp314t and cp315t, manylinux_2_39 and musllinux_1_2 riscv64) are on pypi.riseproject.dev /simple/dlisio/.'
 - pkg: zoo-kcl
   version: 0.3.202
   home: https://pypi.org/project/zoo-kcl/
