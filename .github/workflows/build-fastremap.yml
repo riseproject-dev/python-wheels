@@ -67,7 +67,10 @@ jobs:
         git -C "python-wheels" fetch -q --no-tags --depth=1 origin "${{ github.sha }}"
         git -C "python-wheels" checkout -q --detach FETCH_HEAD
 
-        git apply python-wheels/patches/fastremap/${{ matrix.version }}/*.patch
+        patches="$PWD/python-wheels/patches/fastremap/${{ matrix.version }}"
+        if [ -d "$patches" ]; then
+          git apply -v "$patches"/*.patch
+        fi
         while IFS='=' read -r pw_key pw_value; do
           [[ $pw_key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
           printf -v "$pw_key" '%s' "$pw_value"
@@ -78,13 +81,14 @@ jobs:
       # and an implicit runtime one (the compiled extension calls numpy's C API at
       # import time). Only our registry has it for riscv64; only-binary keeps a
       # newer PyPI release from winning the resolution and compiling from sdist.
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy"
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so the index is repeated.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PIP_ONLY_BINARY=numpy"
       cibw-test-requires: "pytest numpy"
       # automated_test.py sits next to the unbuilt fastremap/ source package;
       # staging only the test file keeps that directory out of test_cwd so
       # `import fastremap` resolves to the installed wheel (gotcha 25).
       cibw-test-sources: "automated_test.py"
-      cibw-test-command: "python -m pytest -v automated_test.py"
+      cibw-test-command: "python -m pytest -v fastremap/automated_test.py"
 
   verify_wheels:
     name: Test fastremap ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
@@ -132,4 +136,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: fastremap-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: fastremap-${{ matrix.version }}-*riscv64
