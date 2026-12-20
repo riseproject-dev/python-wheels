@@ -67,8 +67,10 @@ jobs:
       # upstream's before-all installs rustup into the manylinux container, and
       # the shared CIBW_ENVIRONMENT overrides upstream's linux.environment, so
       # PATH must be set here or setuptools-rust cannot find cargo/rustc
-      # ("can't find Rust compiler").
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # ("can't find Rust compiler"). The override also drops the shared
+      # PIP_EXTRA_INDEX_URL, so restate it with PIP_PREFER_BINARY: upstream's
+      # `pip install pytest hypothesis` otherwise builds hypothesis' Rust sdist.
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # the test container has no checkout, so stage upstream's tests/ instead of {project}/tests.
       # the reusable workflow copies them to <test_cwd>/tiktoken/tests.
       cibw-test-sources: tests
