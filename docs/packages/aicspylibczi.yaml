@@ -3,7 +3,14 @@ source-code: https://github.com/bioio-devs/aicspylibczi
 license: GPL-3.0-or-later
 versions:
 - version: 4.0.1
+  tag: aicspylibczi-v4.0.1-20261220090714
   files:
   - python: 3.11:manylinux
+    filename: aicspylibczi-4.0.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: a67dbea5dd6fcdacb082673914ac150c6f05c4c97b403c28bad3553315ef8ca4
   - python: 3.12:manylinux
+    filename: aicspylibczi-4.0.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 2aa78601c189c37ba56ee6bc365b4b72e5b91f3a981f15b2da7a18c51cc22f05
   - python: 3.13:manylinux
+    filename: aicspylibczi-4.0.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 98b6297bc5dad9e7c29e7956b686bcb02cc145ed7a78a8dcb0741a520404c4d4
