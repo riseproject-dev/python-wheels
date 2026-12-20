@@ -1,0 +1,176 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/dmlc/dgl/blob/v2.4.0/tests/scripts/build_dgl.sh
+name: Build dgl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/dgl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dgl.yml'
+      - 'docs/packages/dgl.yaml'
+      - 'patches/dgl/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dgl.yml'
+      - 'docs/packages/dgl.yaml'
+      - 'patches/dgl/**'
+
+run-name: build-dgl ${{ inputs.version && format('- {0}', inputs.version) || '' }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: dgl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build dgl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "dgl"
+      version: "${{ matrix.version }}"
+      repository: "dmlc/dgl"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      checkout-submodules: "recursive"
+      patches: true
+      pre-build: |-
+        cp LICENSE python/LICENSE
+        cp third_party/dmlc-core/LICENSE python/LICENSE.dmlc-core
+        cp third_party/dlpack/LICENSE python/LICENSE.dlpack
+        cp third_party/METIS/LICENSE python/LICENSE.METIS
+        cp third_party/GKlib/LICENSE.txt python/LICENSE.GKlib
+        cp third_party/tsl_robin_map/LICENSE python/LICENSE.tsl_robin_map
+        cp third_party/pcg/LICENSE-APACHE.txt python/LICENSE.pcg-APACHE
+        cp third_party/pcg/LICENSE-MIT.txt python/LICENSE.pcg-MIT
+        cp third_party/nanoflann/COPYING python/LICENSE.nanoflann
+        cp third_party/taskflow/LICENSE python/LICENSE.taskflow
+        cp third_party/liburing/LICENSE python/LICENSE.liburing
+        # GKlib and METIS (submodules, out of reach of the patch) pass -march=native, which riscv64 gcc rejects
+        sed -i 's/ -march=native//' third_party/GKlib/GKlibSystem.cmake third_party/METIS/conf/gkbuild.cmake
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-build-frontend: "pip; args: --no-build-isolation"
+      # CPU build as in upstream's build_dgl.sh; the torch-facing libraries are built for the torch
+      # of the build interpreter, and the sub-builds run serially to bound the compiler count.
+      cibw-before-build: >-
+        pip install --only-binary=:all: torch==2.14.0 setuptools wheel
+        && cd {package}
+        && cmake -S . -B build -DUSE_CUDA=OFF -DBUILD_TYPE=release -DTORCH_PYTHON_INTERPS=python
+        && cmake --build build --target tensoradapter_pytorch -j "$(nproc)"
+        && cmake --build build --target dgl -j "$(nproc)"
+        && cmake --build build --target graphbolt -j "$(nproc)"
+        && cmake --build build --target dgl_sparse -j "$(nproc)"
+      # The vendored dmlc-core, METIS and GKlib predate CMake 3.5.
+      cibw-environment-linux: "CMAKE_POLICY_VERSION_MINIMUM=3.5 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      # libtorch/libc10 come from the torch wheel; libdgl.so stays the single copy dgl loads by path, as a second grafted copy aborts at import.
+      cibw-repair-wheel-command: "auditwheel repair -w {dest_dir} {wheel} --exclude libtorch*.so --exclude libc10*.so --exclude libgomp.so.1 --exclude libdgl.so"
+      # numpy 2.4 rejects int() of a one-element array, which test_heterograph's networkx edge ids rely on.
+      cibw-test-requires: "torch==2.14.0 numpy<2.4 pytest expecttest"
+      # The reusable workflow stages test sources under the package directory in the test cwd.
+      cibw-test-sources: "tests"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true DGLBACKEND=pytorch DGLTESTDEV=cpu PYTHONPATH=dgl/tests"
+      # Upstream's tests/scripts/task_unit_test.sh runs these directories; the dataset tests that
+      # download from the network and the distributed, CUDA and cugraph tests are left out, as is
+      # test_to_pyg_data, which needs the optional torch_geometric package (no riscv64 aiohttp wheel).
+      cibw-test-command: >-
+        python -m pytest -p no:cacheprovider dgl/tests/python/test_dgl_import.py
+        && python -m pytest -p no:cacheprovider
+        --deselect dgl/tests/python/pytorch/graphbolt/test_minibatch.py::test_to_pyg_data
+        dgl/tests/python/common/test_heterograph.py dgl/tests/python/common/test_batch-heterograph.py
+        dgl/tests/python/common/test_convert.py dgl/tests/python/common/test_frame.py
+        dgl/tests/python/common/test_generators.py dgl/tests/python/common/test_readout.py
+        dgl/tests/python/common/ops dgl/tests/python/common/function
+        dgl/tests/python/pytorch/sparse
+        dgl/tests/python/pytorch/graphbolt/test_itemset.py dgl/tests/python/pytorch/graphbolt/test_minibatch.py
+        dgl/tests/python/pytorch/graphbolt/test_item_sampler.py dgl/tests/python/pytorch/graphbolt/test_subgraph_sampler.py
+        dgl/tests/python/pytorch/graphbolt/test_feature_fetcher.py dgl/tests/python/pytorch/graphbolt/test_dataloader.py
+
+  verify_wheels:
+    name: Test dgl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      DGL_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: dgl-${{ env.DGL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel tag, libraries and licences
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+
+          wheel = sys.argv[1]
+          tag = os.environ["WHEEL_TAG"]
+          if f"-{tag}-{tag}-" not in os.path.basename(wheel):
+              raise SystemExit(f"error: {wheel} is not a {tag} wheel")
+          names = zipfile.ZipFile(wheel).namelist()
+          for want in ("dgl/libdgl.so", "dgl/tensoradapter/pytorch/libtensoradapter_pytorch_2.14.0.so",
+                       "dgl/graphbolt/libgraphbolt_pytorch_2.14.0.so",
+                       "dgl/dgl_sparse/libdgl_sparse_pytorch_2.14.0.so",
+                       "LICENSE.dmlc-core", "LICENSE.METIS", "LICENSE.liburing"):
+              if not any(n.endswith(want) for n in names):
+                  raise SystemExit(f"error: {want} missing from {wheel}")
+          for unwanted in ("libtorch.so", "libtorch_cpu.so", "libc10.so"):
+              if any(unwanted in n for n in names):
+                  raise SystemExit(f"error: {unwanted} must not be bundled in {wheel}")
+          EOF
+
+  publish:
+    name: Publish dgl ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: dgl-${{ matrix.version }}-*-manylinux_riscv64
