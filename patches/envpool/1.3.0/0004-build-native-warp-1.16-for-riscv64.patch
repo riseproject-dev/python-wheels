@@ -1,0 +1,122 @@
+Upstream-Status: Inappropriate [riscv64 wheel availability of the pinned warp-lang]
+
+The mjlab exporter now runs RISE's warp-lang 1.16.0 (patches 0002 and 0003),
+whose generated kernels include deterministic.h, absent from the Warp 1.14.0
+snapshot used for the native runtime. Build the native Warp core from the
+v1.16.0 commit instead, add the three CPU sources 1.16.0 introduces, and
+update the version the runtime expects. The source is fetched with git so the
+pin needs no codeload tarball checksum.
+
+diff --git a/envpool/mujoco/mjlab/physics.cc b/envpool/mujoco/mjlab/physics.cc
+index e24d6a2..1fe9889 100644
+--- a/envpool/mujoco/mjlab/physics.cc
++++ b/envpool/mujoco/mjlab/physics.cc
+@@ -151,8 +151,8 @@ Physics::Physics(const std::string& asset_path)
+     : impl_(std::make_unique<Impl>()) {
+   static std::once_flag initialized;
+   std::call_once(initialized, [] {
+-    if (wp_init("1.14.0") != 0) {
+-      throw std::runtime_error("cannot initialize native Warp 1.14.0");
++    if (wp_init("1.16.0") != 0) {
++      throw std::runtime_error("cannot initialize native Warp 1.16.0");
+     }
+   });
+   impl_->metadata = ReadJson(asset_path + "/task.json");
+@@ -203,7 +203,7 @@ Physics::Physics(const std::string& asset_path)
+           Get<wp::vec3>("camera.lower"), Get<wp::vec3>("camera.upper"),
+           static_cast<int>(Number(value.at("count"))), 0,
+           Get<int>("camera.group"), 1);
+-      // APIC's public handle relocation does not expose a setter in 1.14. This
++      // APIC's public handle relocation does not expose a setter in 1.16. This
+       // narrowly scoped use of the pinned internal ABI relocates a scene BVH;
+       // no raw address from the exporting process is used at runtime.
+       graph->handle_ptr_remap[1] = impl_->bvh;
+diff --git a/third_party/mjlab/NOTICE b/third_party/mjlab/NOTICE
+index f5a2931..0763067 100644
+--- a/third_party/mjlab/NOTICE
++++ b/third_party/mjlab/NOTICE
+@@ -17,8 +17,8 @@ reward calculations, without a dependency on Torch at runtime.
+ Physics and observation-camera kernels are generated from MuJoCo-Warp 3.11.0;
+ see LICENSE.mujoco-warp and AUTHORS.mujoco-warp for its Apache-2.0 license and
+ attribution.
+-The CPU runtime and generated kernel support use NVIDIA Warp 1.14.0, commit
+-b943176fbe3ab70e90708e74d2c48e6f50557145. Warp is distributed under the Apache
++The CPU runtime and generated kernel support use NVIDIA Warp 1.16.0, commit
++86ec8b78cbef8bb570a9877e351ac0f365718e30. Warp is distributed under the Apache
+ License, Version 2.0 and incorporates third-party components with their own
+ notices. The Warp license and its supplied third-party notices are preserved
+ in the vendor license directory. EnvPool's changes to Warp are recorded in
+diff --git a/third_party/mjlab/generate_headers.py b/third_party/mjlab/generate_headers.py
+index e3752c9..ba185d0 100644
+--- a/third_party/mjlab/generate_headers.py
++++ b/third_party/mjlab/generate_headers.py
+@@ -21,4 +21,4 @@ from warp._src.context import export_builtins
+ exports, version = map(Path, sys.argv[1:])
+ with exports.open("w") as output:
+     export_builtins(output)
+-version.write_text('#pragma once\n#define WP_VERSION_STRING "1.14.0"\n')
++version.write_text('#pragma once\n#define WP_VERSION_STRING "1.16.0"\n')
+diff --git a/third_party/mjlab/repositories.bzl b/third_party/mjlab/repositories.bzl
+index 954509d..d0872c3 100644
+--- a/third_party/mjlab/repositories.bzl
++++ b/third_party/mjlab/repositories.bzl
+@@ -14,6 +14,7 @@
+ 
+ """Pinned MJLab oracle and native Warp core."""
+ 
++load("@bazel_tools//tools/build_defs/repo:git.bzl", "new_git_repository")
+ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+ load("@bazel_tools//tools/build_defs/repo:utils.bzl", "maybe")
+ 
+@@ -27,14 +28,6 @@ def mjlab_repositories():
+             "mjlab.BUILD",
+             [],
+         ),
+-        (
+-            "mjlab_warp",
+-            "NVIDIA/warp",
+-            "b943176fbe3ab70e90708e74d2c48e6f50557145",
+-            "2ae42982c08f32ea3a2797bd13fb192b87b3de4396754caafe3c28073f7f0e08",
+-            "warp.BUILD",
+-            ["//third_party/mjlab:warp_native.patch"],
+-        ),
+     ]:
+         maybe(
+             http_archive,
+@@ -47,3 +40,12 @@ def mjlab_repositories():
+             patches = patches,
+             patch_args = ["-p1"],
+         )
++    maybe(
++        new_git_repository,
++        name = "mjlab_warp",
++        remote = "https://github.com/NVIDIA/warp.git",
++        commit = "86ec8b78cbef8bb570a9877e351ac0f365718e30",
++        build_file = "//third_party/mjlab:warp.BUILD",
++        patches = ["//third_party/mjlab:warp_native.patch"],
++        patch_args = ["-p1"],
++    )
+diff --git a/third_party/mjlab/warp.BUILD b/third_party/mjlab/warp.BUILD
+index 4e0e641..e52c4c7 100644
+--- a/third_party/mjlab/warp.BUILD
++++ b/third_party/mjlab/warp.BUILD
+@@ -29,9 +29,11 @@ cc_library(
+         "alloc_tracker",
+         "apic",
+         "bvh",
++        "bvh_cubql",
+         "coloring",
+         "crt",
+         "cuda_util",
++        "deterministic",
+         "error",
+         "hashgrid",
+         "mathdx",
+@@ -43,6 +45,7 @@ cc_library(
+         "sparse",
+         "texture",
+         "volume",
++        "volume_builder",
+         "warp",
+     ]],
+     hdrs = glob([
