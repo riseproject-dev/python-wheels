@@ -67,9 +67,11 @@ jobs:
       cibw-test-requires: "eth-hash[pycryptodome]"
       cibw-test-sources: "tests fixtures build pyproject.toml"
       # Upstream tests via tox (tox.ini core env), not in cibuildwheel; the import assert catches a pure-Python wheel.
+      # _build-cibuildwheel.yml stages test sources under the package directory name,
+      # so the suite lives at faster-eth-utils/tests in the test cwd.
       cibw-test-command: >
         python -c "import faster_eth_utils.abi as m; assert m.__file__.endswith('.so'), m.__file__"
-        && python -m pytest tests/core
+        && python -m pytest faster-eth-utils/tests/core
 
   publish:
     name: Publish faster-eth-utils ${{ matrix.version }}
