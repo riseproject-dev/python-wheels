@@ -1812,9 +1812,9 @@ packages:
   version: 0.100.3
   home: https://github.com/paulrobello/par-term-emu-core-rust/blob/main/README.md
   repo: https://github.com/paulrobello/par-term-emu-core-rust
-  status: queued
-  pr: null
-  notes: 'Triage passed 2026-12-20 (stage: implementing, PR not yet opened). Live PyPI latest 0.100.3 (Requires-Python >=3.12, MIT): wheels for linux x86_64/aarch64 (manylinux2014), macOS, Windows, cp312-cp314; no riscv64 wheel, RISE registry /simple/par-term-emu-core-rust/ returns 404, no PR, branch or workflow on origin/main. Genuine gap: maturin/PyO3 Rust extension (par_term_emu_core_rust._native, features streaming) per interpreter; no runtime Python dependencies (pillow optional extra). Upstream builds Linux wheels with PyO3/maturin-action in deployment.yml (rust-toolchain 1.100.1, --release --locked, manylinux auto). Rust deps include rustls with aws-lc-sys and ring (C/asm, both support riscv64). Plan: build-par-term-emu-core-rust.yml with maturin-action from tag v0.100.3 on manylinux and musllinux riscv64 per setup matrix, tests from upstream pytest suite.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5376
+  notes: 'Draft PR 5376 opened 2026-12-20 (stage: ci-running). Branch package/par-term-emu-core-rust adds build-par-term-emu-core-rust.yml (maturin-action v1.51.0 pinned, maturin v1.16.0, rust 1.100.1 as upstream, manylinux_2_39_riscv64 container, matrix from setup: cp312, cp313, cp314 manylinux) and docs/packages/par-term-emu-core-rust.yaml (MIT). Local validation: actionlint clean apart from repo-wide custom runner label and reusable workflow convention; qemu-riscv64 binfmt flags POCF (F present); manylinux_2_39_riscv64 image has gcc 14, cmake and perl for aws-lc-sys; porting image digest sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702. No full Rust build under QEMU (free disk about 11 GB, unbounded cargo build). Next: watch build, test and publish dry-run; Rust compile of aws-lc-sys/ring on riscv64 and the pytest suite are the untested paths.'
 - pkg: pysui-fastcrypto
   version: 0.7.7
   home: https://github.com/FrankC01/pysui-fastcrypto
