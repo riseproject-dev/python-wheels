@@ -94,8 +94,8 @@ jobs:
       cibw-environment-linux: "CMAKE_POLICY_VERSION_MINIMUM=3.5 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # libtorch/libc10 come from the torch wheel; libdgl.so stays the single copy dgl loads by path, as a second grafted copy aborts at import.
       cibw-repair-wheel-command: "auditwheel repair -w {dest_dir} {wheel} --exclude libtorch*.so --exclude libc10*.so --exclude libgomp.so.1 --exclude libdgl.so"
-      # numpy 2.5 rejects int() of a one-element array, which test_heterograph's networkx edge ids rely on.
-      cibw-test-requires: "torch==2.14.0 numpy<2.5 pytest expecttest"
+      # numpy 2.4 rejects int() of a one-element array, which test_heterograph's networkx edge ids rely on.
+      cibw-test-requires: "torch==2.14.0 numpy<2.4 pytest expecttest"
       # The reusable workflow stages test sources under the package directory in the test cwd.
       cibw-test-sources: "tests"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true DGLBACKEND=pytorch DGLTESTDEV=cpu PYTHONPATH=dgl/tests"
