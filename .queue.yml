@@ -1737,7 +1737,7 @@ packages:
   repo: https://github.com/yfedoseev/office_oxide
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,383 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 (port run port-20261211T104252Z, iteration 1) against live PyPI 0.1.17: genuine gap. Release ships cp310-abi3 wheels for macOS x86_64/arm64, manylinux_2_28 aarch64, manylinux_2_34 x86_64, musllinux_1_2 aarch64/x86_64 and win_amd64, plus an sdist; no riscv64 wheel; RISE /simple/office-oxide/ is 404; no prior PR, branch or workflow. Rust (maturin + pyo3 0.30, features python, abi3-py310) with no runtime Python dependencies and no system libraries; all crates are pure Rust from crates.io. MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE and NOTICE in sdist), tag v0.1.17 exists at yfedoseev/office_oxide, requires-python >=3.10. CPython floor: upstream abi3-py310 must be clamped to cp311-abi3, so the port needs a patch under patches/office-oxide/0.1.17/ changing pyo3 feature abi3-py310 to abi3-py311 in Cargo.toml, and the wheel tag must be verified as cp311-abi3 (no renaming). Stage: triage done, implementation not started. Next: create package/office-oxide worktree, write build-office-oxide.yml (maturin, manylinux_2_39 and musllinux_1_2 per the setup matrix), docs/packages/office-oxide.yaml and the patch, validate locally under QEMU, open draft PR.'
 - pkg: pyfai
   version: 2026.9.0
   home: http://www.silx.org/doc/pyFAI/latest/
