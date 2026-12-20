@@ -2,6 +2,18 @@ package-name: faster-eth-abi
 source-code: https://github.com/BobTheBuidler/faster-eth-abi
 license: MIT
 versions:
+- version: 5.2.30
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 5.2.31
   tag: faster-eth-abi-v5.2.31-20261005124729
   files:
