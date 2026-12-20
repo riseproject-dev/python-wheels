@@ -89,12 +89,12 @@ jobs:
         && cmake --build build --target graphbolt -j "$(nproc)"
         && cmake --build build --target dgl_sparse -j "$(nproc)"
       # The vendored dmlc-core, METIS and GKlib predate CMake 3.5.
-      cibw-environment-linux: "CMAKE_POLICY_VERSION_MINIMUM=3.5 PIP_PREFER_BINARY=true"
+      cibw-environment-linux: "CMAKE_POLICY_VERSION_MINIMUM=3.5 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # libtorch/libc10 come from the torch wheel, and libdgl.so is loaded by dgl itself by path.
       cibw-repair-wheel-command: "auditwheel repair -w {dest_dir} {wheel} --exclude libtorch*.so --exclude libc10*.so --exclude libgomp.so.1"
       cibw-test-requires: "torch==2.14.0 pytest expecttest"
       cibw-test-sources: "tests"
-      cibw-test-environment: "DGLBACKEND=pytorch DGLTESTDEV=cpu PYTHONPATH=tests"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true DGLBACKEND=pytorch DGLTESTDEV=cpu PYTHONPATH=tests"
       # Upstream's tests/scripts/task_unit_test.sh runs these directories; the dataset tests that
       # download from the network and the distributed, CUDA and cugraph tests are left out.
       cibw-test-command: >-
