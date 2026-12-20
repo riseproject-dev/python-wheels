@@ -60,13 +60,15 @@ jobs:
       timeout-minutes: 360
       cibw-package-dir: apis/python/node
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # The toolchain matches upstream's release job. perl-core (apk perl on
-      # musllinux) is for the vendored OpenSSL that git2 builds, and the
-      # workspace LICENSE and NOTICE.md are copied next to pyproject.toml so
-      # maturin packages them in the wheel's dist-info.
+      # glibc images pin the toolchain of upstream's release job; the pinned
+      # 1.97.1 channel has no riscv64 musl host rustc or cargo, so musllinux
+      # uses the stable channel. perl-core (apk perl on musllinux) is for the
+      # vendored OpenSSL that git2 builds, and the workspace LICENSE and
+      # NOTICE.md are copied next to pyproject.toml so maturin packages them
+      # in the wheel's dist-info.
       cibw-before-all-linux: >
         (command -v dnf >/dev/null && dnf -y install perl-core || apk add --no-cache perl linux-headers) &&
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.97.1 &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$(command -v dnf >/dev/null && echo 1.97.1 || echo stable)" &&
         cp {project}/LICENSE {project}/NOTICE.md {project}/apis/python/node/
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
