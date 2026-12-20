@@ -69,7 +69,7 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-test-requires: "pytest numpy kaldifst>=1.9.0"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
-      cibw-test-command: "python -c \"import kaldi_decoder; print(kaldi_decoder.__file__, kaldi_decoder.__version__)\" && python -c \"import importlib.metadata as m; l = sorted(p.name for p in m.files('kaldi-decoder') if '.dist-info/licenses/' in str(p)); assert l == ['LICENSE', 'LICENSE.eigen', 'LICENSE.openfst', 'LICENSE.pybind11'], l\" && python {project}/scripts/smoke_test.py && python -m pytest {project}/kaldi-decoder/python/tests -v"
+      cibw-test-command: "python -c \"import kaldi_decoder; print(kaldi_decoder.__file__, kaldi_decoder.__version__)\" && python -c \"import importlib.metadata as m; l = sorted(p.name for p in m.files('kaldi-decoder') if '.dist-info/licenses/' in str(p)); assert l == ['LICENSE', 'LICENSE.eigen', 'LICENSE.openfst', 'LICENSE.pybind11'], l\" && python {project}/scripts/smoke_test.py && python -m pytest {project}/kaldi-decoder/kaldi-decoder/python/tests -v"
 
   publish:
     name: Publish kaldi-decoder ${{ matrix.version }}
