@@ -59,10 +59,14 @@ jobs:
       timeout-minutes: 240
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # No Rust in the manylinux image; install it and put cargo on PATH.
+      # link-r uses #![feature(impl_trait_in_assoc_type)], so upstream pins the
+      # nightly in its rust-toolchain.toml files; install the same date.
       cibw-before-all-linux: >
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal --default-toolchain nightly-2026-06-10
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
+        RUSTUP_TOOLCHAIN="nightly-2026-06-10"
         MATURIN_PEP517_ARGS="--locked"
       cibw-test-requires: pytest>=7
       # The suite lives in the binding crate; the sdist root has no tests directory.
