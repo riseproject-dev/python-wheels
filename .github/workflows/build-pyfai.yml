@@ -73,6 +73,7 @@ jobs:
         PYFAI_OPENCL=False
         PYFAI_LOW_MEM=True
         OMP_NUM_THREADS=1
+        NUMEXPR_NUM_THREADS=1
         WITH_GL_TEST=False
       cibw-test-command: python -X faulthandler -c "import pyFAI.test, sys; sys.exit(pyFAI.test.run_tests())"
 
