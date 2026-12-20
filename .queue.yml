@@ -1630,9 +1630,9 @@ packages:
   version: 1.14.1
   home: https://pypi.org/project/astral-dev-toolchain-cargo-shear/
   repo: https://github.com/Boshen/cargo-shear
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5337
-  notes: 'Triaged 2026-12-19 against live PyPI 1.14.1 (releases 1.13.4, 1.13.5, 1.14.0, 1.14.1; py3-none wheels: manylinux_2_17 x86_64/aarch64, macosx x86_64/arm64, win_amd64/arm64; no sdist, no riscv64; pypi.riseproject.dev /simple/ 404). Genuine gap: each wheel is a maturin bindings=bin build holding one stripped cargo-shear ELF built from Boshen/cargo-shear tag v1.14.1 (MIT, Rust 2024, rust-version 1.95, pure Rust deps, optional mimalloc off by default). Same shape as published sibling astral-dev-toolchain-cargo-deny and astral-dev-toolchain-jaq. Implemented 2026-12-19: build-astral-dev-toolchain-cargo-shear.yml (maturin-action riscv64gc, manylinux 2_39, ELF e_machine check; test job runs cargo-shear --version, cargo-shear . self-scan and cargo test --locked on 3.11-3.15) and docs yaml; scope and attribution checks pass. Local QEMU build not run: fat-LTO release build under emulation is infeasible with about 14 GB free disk; workflow is a verbatim sibling shape. Draft PR 5337 opened; its pull_request CI run is the first validation. Next: watch CI, repair failures (unverified risks: cargo-shear --version output format, self-scan exit code, cargo test duration), mark ready when green. Update 2026-12-20 (iteration 2): PR 5337 head 07d8bb33 CI fully green (run 50551103774: setup, manylinux_riscv64 build, tests on 3.11-3.15, publish dry run; PR verification checks green); no maintainer comments or reviews; title and description conform; PR marked ready for review. Next: maintainer merge (delete bot footer from description if present), then verify main publish run and RISE registry.'
+  notes: 'Verified 2026-12-20: 1.14.1 riscv64 wheels (py3-none-manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/astral-dev-toolchain-cargo-shear/.'
 - pkg: dgl
   version: 2.2.1
   home: https://github.com/dmlc/dgl
@@ -1714,9 +1714,9 @@ packages:
   version: 0.0.1.dev7978
   home: https://sogen.dev/
   repo: https://github.com/momo5502/sogen
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5354
-  notes: 'Draft PR 5354 (title ''sogen: add riscv64 build workflow'', branch package/sogen) opened 2026-12-20. Gap evidence: PyPI 0.0.1.dev7978 has cp310-abi3 wheels for macOS, manylinux_2_39_x86_64 and win_amd64 plus an sdist, no riscv64 or Linux aarch64 wheel; RISE registry 404. Files: build-sogen.yml (cibuildwheel via _build-cibuildwheel.yml, source pypi-sdist, one cp311-abi3 manylinux row from the setup matrix, dnf SDL3 desktop dev packages, CMAKE_ARGS -DSDL_X11_XSCRNSAVER=OFF, test runs first 571 lines of upstream src/python-bindings/test_linux.py plus abi3.so and LICENSE asserts), docs/packages/sogen.yaml, patches/sogen/0.0.1.dev7978/0001 (wheel.py-api cp310 to cp311, requires-python >=3.11, wheel.license-files) and 0002 (riscv __riscv spin-loop hint in common/utils/concurrency.hpp cpu_relax, which was an #error on riscv64). Local validation under QEMU in the manylinux_2_39_riscv64 image (sha256:4a685fd4f6fa): first attempt failed in SDL3 configure on missing X11 dev packages (fixed by dnf), second failed on the cpu_relax #error (fixed by patch 0002), third built sogen-0.0.1.dev7978-cp311-abi3-linux_riscv64.whl (~100 min CPU under emulation, configure ~10 min), installed it in a venv, asserted sogen.abi3.so and dist-info LICENSE, and the 571-line emulator test passed. Steam bridge is disabled at configure (libclang not installed, same as upstream wheel). Stage: first PR CI run pending; untested in CI: auditwheel manylinux_2_39 repair and runner memory. Next: watch the build and publish dry run; repair on failure; mark ready only when all green. Iteration 2 (2026-12-20): PR CI on head 1d176b4 all green (runs 50586831346 build and 50586831252 verification: setup, cp311-abi3 build and test, publish dry run, check_patches, check_packages_yaml, check_commit_messages). No reviews or comments. PR marked ready for review. Next: maintainer review and merge; then verify publish to the RISE registry.'
+  notes: 'Verified 2026-12-20: 0.0.1.dev7978 riscv64 wheels (cp311-abi3-manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/sogen/.'
 - pkg: mpich
   version: 5.0.2
   home: https://www.mpich.org
