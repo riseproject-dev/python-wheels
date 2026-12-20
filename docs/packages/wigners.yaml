@@ -3,9 +3,30 @@ source-code: https://github.com/Luthaf/wigners
 license: Apache-2.0 OR MIT
 versions:
 - version: 0.4.1
+  tag: wigners-v0.4.1-20261220092106
   files:
   - python: 3.11:manylinux
+    filename: wigners-0.4.1-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b14a73dede3b1e7e0bd037c1299a66567eae0484c268e1b7fc71b976d26b9ea6
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: wigners-0.4.1-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b14a73dede3b1e7e0bd037c1299a66567eae0484c268e1b7fc71b976d26b9ea6
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: wigners-0.4.1-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b14a73dede3b1e7e0bd037c1299a66567eae0484c268e1b7fc71b976d26b9ea6
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: wigners-0.4.1-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b14a73dede3b1e7e0bd037c1299a66567eae0484c268e1b7fc71b976d26b9ea6
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: wigners-0.4.1-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b14a73dede3b1e7e0bd037c1299a66567eae0484c268e1b7fc71b976d26b9ea6
+    platform: manylinux
+    requires-python: '>=3.10'
