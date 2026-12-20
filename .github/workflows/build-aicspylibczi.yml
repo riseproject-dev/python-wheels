@@ -75,7 +75,7 @@ jobs:
       cibw-test-command: "pytest aicspylibczi/aicspylibczi/tests"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       post-build: |
-        python3 - wheelhouse/*.whl <<'PY'
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'PY'
         import sys, zipfile
         for whl in sys.argv[1:]:
             names = zipfile.ZipFile(whl).namelist()
