@@ -1,0 +1,11 @@
+package-name: sqlload-cli
+source-code: https://github.com/sqlstack-io/sqlload
+license: Apache-2.0
+versions:
+- version: 0.107.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
