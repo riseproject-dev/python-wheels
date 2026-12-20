@@ -3,9 +3,25 @@ source-code: https://github.com/CodSpeedHQ/codspeed-rust
 license: MIT OR Apache-2.0
 versions:
 - version: 6.1.0
+  tag: astral-dev-toolchain-cargo-codspeed-v6.1.0-20261220085754
   files:
   - python: 3.11:manylinux
+    filename: astral_dev_toolchain_cargo_codspeed-6.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9923253cb20ebc2f81d88dbee55e809bf908ac57d313448d22c1b9fb5120959d
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: astral_dev_toolchain_cargo_codspeed-6.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9923253cb20ebc2f81d88dbee55e809bf908ac57d313448d22c1b9fb5120959d
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: astral_dev_toolchain_cargo_codspeed-6.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9923253cb20ebc2f81d88dbee55e809bf908ac57d313448d22c1b9fb5120959d
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: astral_dev_toolchain_cargo_codspeed-6.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9923253cb20ebc2f81d88dbee55e809bf908ac57d313448d22c1b9fb5120959d
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: astral_dev_toolchain_cargo_codspeed-6.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 9923253cb20ebc2f81d88dbee55e809bf908ac57d313448d22c1b9fb5120959d
+    platform: manylinux
