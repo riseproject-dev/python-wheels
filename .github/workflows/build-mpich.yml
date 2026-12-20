@@ -80,17 +80,23 @@ jobs:
           make install
 
           diagnose() {
-            echo "::group::mpichversion failure diagnostics"
+            echo "::group::failure diagnostics for $*"
             readelf -d "$1" | grep -E 'NEEDED|RPATH|RUNPATH' || true
             ldd "$1" || true
-            LD_DEBUG=libs "$1" 2>&1 | tail -40 || true
             (dnf install -y gdb >/dev/null 2>&1 || true)
-            if command -v gdb >/dev/null; then gdb -batch -ex run -ex bt -ex 'info sharedlibrary' --args "$1" 2>&1 | tail -60 || true; fi
+            if command -v gdb >/dev/null; then gdb -batch -ex run -ex bt -ex 'info sharedlibrary' --args "$@" 2>&1 | tail -80 || true; fi
             echo "::endgroup::"
           }
 
           # Run the installed tree before packaging, so a runtime failure is attributed to the build or to the repack.
           /opt/mpich/bin/mpichversion || { rc=$?; diagnose /opt/mpich/bin/mpichversion; exit "$rc"; }
+
+          # Attribute an mpiexec failure to the build or to the repack: run the program on the untouched install tree first.
+          cp "$src"/examples/cpi.c /workspace/cpi.c
+          /opt/mpich/bin/mpicc /workspace/cpi.c -o /workspace/cpi.build
+          for cmd in "/opt/mpich/bin/mpiexec -n 1 /bin/hostname" "/opt/mpich/bin/mpiexec -n 2 /workspace/cpi.build"; do
+            $cmd || { rc=$?; echo "build tree: $cmd exited $rc"; diagnose $cmd || true; }
+          done
 
           # The wheel installs bin, include and lib into the environment prefix, so the
           # tree must be relocatable. auditwheel repair would graft libraries under a
@@ -157,6 +163,8 @@ jobs:
           # Run the relocated tree with the build prefix gone, as an installed wheel sees it.
           mv /opt/mpich /opt/mpich.build
           "$data"/bin/mpichversion || { rc=$?; diagnose "$data"/bin/mpichversion; exit "$rc"; }
+          "$data"/bin/mpicc /workspace/cpi.c -o /workspace/cpi.reloc
+          "$data"/bin/mpiexec -n 2 /workspace/cpi.reloc || { rc=$?; echo "relocated tree: mpiexec exited $rc"; diagnose "$data"/bin/mpiexec -n 2 /workspace/cpi.reloc || true; }
 
           cp "$src"/COPYRIGHT "$distinfo/licenses/LICENSE"
           cp "$src"/modules/hwloc/COPYING "$distinfo/licenses/LICENSE.hwloc"
@@ -215,12 +223,11 @@ jobs:
           pip install -q /workspace/wheelhouse/*.whl
 
           diagnose() {
-            echo "::group::mpichversion failure diagnostics"
+            echo "::group::failure diagnostics for $*"
             readelf -d "$1" | grep -E 'NEEDED|RPATH|RUNPATH' || true
             ldd "$1" || true
-            LD_DEBUG=libs "$1" 2>&1 | tail -40 || true
             (dnf install -y gdb >/dev/null 2>&1 || true)
-            if command -v gdb >/dev/null; then gdb -batch -ex run -ex bt -ex 'info sharedlibrary' --args "$1" 2>&1 | tail -60 || true; fi
+            if command -v gdb >/dev/null; then gdb -batch -ex run -ex bt -ex 'info sharedlibrary' --args "$@" 2>&1 | tail -80 || true; fi
             echo "::endgroup::"
           }
 
@@ -228,7 +235,7 @@ jobs:
           mpichversion | grep -F "MPICH Version:" | grep -F "${MPICH_VERSION}"
           cp /workspace/mpich-${MPICH_VERSION}/examples/cpi.c /tmp/cpi.c
           mpicc /tmp/cpi.c -o /tmp/cpi
-          mpiexec -n 2 /tmp/cpi
+          mpiexec -n 2 /tmp/cpi || { rc=$?; diagnose "$(command -v mpiexec)" -n 2 /tmp/cpi; exit "$rc"; }
           mpicc_abi /tmp/cpi.c -o /tmp/cpi_abi
           mpiexec -n 2 /tmp/cpi_abi
           TEST_SCRIPT
