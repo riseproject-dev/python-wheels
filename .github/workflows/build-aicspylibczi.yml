@@ -72,7 +72,7 @@ jobs:
         curl -fsSL https://raw.githubusercontent.com/curl/curl/curl-8_9_1/COPYING -o {package}/LICENSE.curl
       cibw-test-extras: "test"
       cibw-test-sources: "aicspylibczi/tests"
-      cibw-test-command: "pytest aicspylibczi/tests"
+      cibw-test-command: "pytest aicspylibczi/aicspylibczi/tests"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       post-build: |
         python3 - wheelhouse/*.whl <<'PY'
