@@ -28,10 +28,10 @@ index 7e126e21aa81..640b92a955a6 100644
      Ok(())
  }
 diff --git a/baml_language/crates/bridge_ctypes/build.rs b/baml_language/crates/bridge_ctypes/build.rs
-index 83aef73cb243..3722a8fc501e 100644
+index 83aef73cb243..000000000000 100644
 --- a/baml_language/crates/bridge_ctypes/build.rs
 +++ b/baml_language/crates/bridge_ctypes/build.rs
-@@ -23,15 +23,19 @@ fn main() -> std::io::Result<()> {
+@@ -23,16 +23,24 @@ fn main() -> std::io::Result<()> {
          println!("cargo:rerun-if-changed={}", proto.display());
      }
  
@@ -39,9 +39,11 @@ index 83aef73cb243..3722a8fc501e 100644
 -        protoc_bin_vendored::protoc_bin_path().expect("failed to locate vendored protoc binary");
 +    // An explicit PROTOC (a distribution's protoc, for hosts the vendored
 +    // binary does not cover) wins over the vendored one.
-+    if std::env::var_os("PROTOC").is_none() {
-+        let protoc = protoc_bin_vendored::protoc_bin_path()
-+            .expect("failed to locate vendored protoc binary");
++    let protoc = match std::env::var_os("PROTOC") {
++        Some(explicit) => PathBuf::from(explicit),
++        None => {
++            let vendored = protoc_bin_vendored::protoc_bin_path()
++                .expect("failed to locate vendored protoc binary");
  
 -    #[allow(unsafe_code)]
 -    unsafe {
@@ -49,13 +51,17 @@ index 83aef73cb243..3722a8fc501e 100644
 -            "PROTOC",
 -            protoc.to_str().expect("protoc path contains invalid UTF-8"),
 -        );
-+        #[allow(unsafe_code)]
-+        unsafe {
-+            std::env::set_var(
-+                "PROTOC",
-+                protoc.to_str().expect("protoc path contains invalid UTF-8"),
-+            );
+-    }
++            #[allow(unsafe_code)]
++            unsafe {
++                std::env::set_var(
++                    "PROTOC",
++                    vendored.to_str().expect("protoc path contains invalid UTF-8"),
++                );
++            }
++            vendored
 +        }
-     }
++    };
  
      // Generate Rust (prost).
+     let proto_strs: Vec<&str> = protos
