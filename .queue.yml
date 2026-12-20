@@ -1686,9 +1686,9 @@ packages:
   version: 4.0.1
   home: https://github.com/bioio-devs/aicspylibczi
   repo: https://github.com/bioio-devs/aicspylibczi
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-20, genuine gap (stage: implementing, local validation). Live PyPI 4.0.1 (GPL-3.0-or-later) ships compiled CMake/pybind11 wheels cp39-cp313 for macOS, Windows and manylinux_2_28 x86_64 only; no aarch64 or riscv64 wheel, so a riscv64 user must source-build. Build deps: git submodules libCZI and pybind11, libcurl fetched by CMake at configure time, system openssl/zlib/libpng, numpy runtime (riscv64 wheels on RISE registry). Central matrix: cp311-cp313 manylinux. No PR, branch or workflow exists on origin/main. Next: local one-wheel QEMU build, then open draft PR package/aicspylibczi (build-aicspylibczi.yml via _build-cibuildwheel.yml, docs/packages/aicspylibczi.yaml).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5345
+  notes: 'Genuine gap: PyPI 4.0.1 ships compiled wheels for macOS, Windows and manylinux_2_28 x86_64 only. Draft PR 5345 (package/aicspylibczi) adds build-aicspylibczi.yml (reusable _build-cibuildwheel.yml, submodules, cp311-cp313 manylinux from the central matrix) and docs/packages/aicspylibczi.yaml (GPL-3.0-or-later). Local QEMU validation on manylinux_2_39_riscv64: cp312 wheel built (manylinux_2_39_riscv64, bundles OpenSSL), upstream tests 89 passed. First CI run started by the PR trigger; stage: ci-running. Next: confirm all 3 build jobs plus the publish dry run are green, then mark ready. Open risk: test_https_read needs network access on the runner.'
 - pkg: mattersim
   version: 1.2.5
   home: https://github.com/microsoft/mattersim
