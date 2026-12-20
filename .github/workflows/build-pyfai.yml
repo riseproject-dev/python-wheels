@@ -90,14 +90,14 @@ jobs:
         import numexpr
         lock = threading.Lock()
         original = numexpr.NumExpr
-        def locked(*args, **kwargs):
-            compiled = original(*args, **kwargs)
-            def call(*cargs, **ckwargs):
+        class Locked:
+            def __init__(self, *args, **kwargs):
+                self.compiled = original(*args, **kwargs)
+                self.input_names = self.compiled.input_names
+            def __call__(self, *cargs, **ckwargs):
                 with lock:
-                    return compiled(*cargs, **ckwargs)
-            call.input_names = compiled.input_names
-            return call
-        numexpr.NumExpr = locked
+                    return self.compiled(*cargs, **ckwargs)
+        numexpr.NumExpr = Locked
         unittest.main(module="pyFAI.test.test_multi_geometry", argv=["locked"])
         PY
           for i in 1 2 3; do
