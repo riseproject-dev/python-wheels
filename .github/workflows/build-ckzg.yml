@@ -62,9 +62,9 @@ jobs:
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-before-build-linux: |
         if command -v apk > /dev/null; then
-          apk add --update clang && make -C src blst
+          apk add --update clang && make -C {project}/src blst
         elif command -v yum > /dev/null; then
-          yum install -y clang && make -C src blst
+          yum install -y clang && make -C {project}/src blst
         fi
       cibw-test-requires: PyYAML
       cibw-test-command: >-
