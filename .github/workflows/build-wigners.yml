@@ -66,7 +66,7 @@ jobs:
       cibw-test-requires: "pytest sympy"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-sources: "python/tests"
-      cibw-test-command: "python -m pytest -v python/tests"
+      cibw-test-command: "python -m pytest -v wigners/python/tests"
 
   verify_wheels:
     name: Test wigners ${{ matrix.version }} py3-none-manylinux_riscv64
