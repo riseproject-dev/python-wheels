@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+# Based on the `build_wheels_linux` job of
+# https://github.com/k2-fsa/kaldi-decoder/blob/v0.6.5/.github/workflows/build-wheels-linux.yaml
+# and the smoke test of
+# https://github.com/k2-fsa/kaldi-decoder/blob/v0.6.5/scripts/smoke_test.py
+name: Build kaldi-decoder wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/kaldi-decoder.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-kaldi-decoder.yml'
+      - 'docs/packages/kaldi-decoder.yaml'
+      - 'patches/kaldi-decoder/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-kaldi-decoder.yml'
+      - 'docs/packages/kaldi-decoder.yaml'
+      - 'patches/kaldi-decoder/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: kaldi-decoder
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build kaldi-decoder ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "kaldi-decoder"
+      version: "${{ matrix.version }}"
+      repository: "k2-fsa/kaldi-decoder"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+
+      patches: true
+
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-test-requires: "pytest numpy kaldifst>=1.9.0"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-command: "python -c \"import kaldi_decoder; print(kaldi_decoder.__file__, kaldi_decoder.__version__)\" && python -c \"import importlib.metadata as m; l = sorted(p.name for p in m.files('kaldi-decoder') if '.dist-info/licenses/' in str(p)); assert l == ['LICENSE', 'LICENSE.eigen', 'LICENSE.openfst', 'LICENSE.pybind11'], l\" && python {project}/scripts/smoke_test.py && python -m pytest {project}/kaldi-decoder/kaldi-decoder/python/tests -v"
+
+  publish:
+    name: Publish kaldi-decoder ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: kaldi-decoder-${{ matrix.version }}-*-manylinux_riscv64
