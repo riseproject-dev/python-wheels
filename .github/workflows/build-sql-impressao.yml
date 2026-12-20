@@ -68,7 +68,7 @@ jobs:
       cibw-test-requires: "pytest"
       cibw-test-sources: "tests"
       cibw-test-command: >
-        python -W error::ResourceWarning -W error::DeprecationWarning -W error::PendingDeprecationWarning -m pytest -v tests
+        python -W error::ResourceWarning -W error::DeprecationWarning -W error::PendingDeprecationWarning -m pytest -v sql-impressao/tests
 
   publish:
     name: Publish sql-impressao ${{ matrix.version }}
