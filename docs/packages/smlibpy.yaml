@@ -3,9 +3,25 @@ source-code: https://github.com/awv-informatik/smlibpy
 license: MIT AND Apache-2.0 AND OFL-1.1
 versions:
 - version: 0.6.2
+  tag: smlibpy-v0.6.2-20261220132254
   files:
   - python: 3.11:manylinux
+    filename: smlibpy-0.6.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 1777c63bf5c81233edddd63abc9e684de121d55431c9b24b08923c90c40d4032
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: smlibpy-0.6.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 663815d3d1af31e4dfb87ea7e4ea2c744eab38bf9846abb2b5275e6f7fe942cf
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: smlibpy-0.6.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: cd784bf89351e26a9e788661e0dcac1ae2289dc7f6d238e4a25e6aedb38f65f8
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: smlibpy-0.6.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 725f8c4cfea887e1d982de51dd91d156f737bd55cc26fb2f1c34e3ba68199677
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: smlibpy-0.6.2-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 19df3a1d46d57a002c9c642ead25d2096d3d19d4b3360d620a0e68ef34f1e8b7
+    requires-python: '>=3.10'
