@@ -67,7 +67,7 @@ jobs:
       cibw-test-sources: tests
       cibw-test-command: >-
         python -c "import fastfpe._rust_fastfpe as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
-        python -m pytest -v tests/test_ff1.py tests/test_ff3_1.py tests/test_hypothesis_ff1.py tests/test_hypothesis_ff3_1.py
+        python -m pytest -v fastfpe/tests/test_ff1.py fastfpe/tests/test_ff3_1.py fastfpe/tests/test_hypothesis_ff1.py fastfpe/tests/test_hypothesis_ff3_1.py
 
   publish:
     name: Publish fastfpe ${{ matrix.version }}
