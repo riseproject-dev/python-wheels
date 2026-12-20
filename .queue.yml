@@ -1765,7 +1765,7 @@ packages:
   repo: https://github.com/pjwerneck/fastfpe
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,097 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 against live PyPI 0.2.1 (tag v0.2.1): genuine gap. Upstream ships cp38-abi3 wheels for macOS, Windows and manylinux x86_64/aarch64 plus PyPy aarch64, no riscv64 on PyPI or pypi.riseproject.dev (/simple/fastfpe/ 404). PyO3 0.22 + maturin, no runtime deps, MIT, no existing PR/branch/workflow. Stage: implementing; the abi3-py38 feature and requires-python must be clamped to cp311-abi3 by a patch (abi3-py311). Next: patch, build-fastfpe.yml, docs yaml, local QEMU validation, draft PR.'
 - pkg: cyberwave-geometry
   version: 0.2.7
   home: https://pypi.org/project/cyberwave-geometry/
