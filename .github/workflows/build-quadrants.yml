@@ -202,19 +202,21 @@ jobs:
           cat > smoke.py <<'PYEOF'
           import sys
           import quadrants as qd
+          kernel = len(sys.argv) > 1
           for i in range(12):
               qd.init(arch=qd.cpu)
               dtype = [qd.i32, qd.i64, qd.f32, qd.f64][i % 4]
               f = qd.field(dtype, (2, 5) if i % 2 else (5,))
               print("init", i, "field ok", flush=True)
+              if kernel:
 
-              @qd.kernel
-              def fill():
-                  for I in qd.grouped(f):
-                      f[I] = 1
+                  @qd.kernel
+                  def fill():
+                      for I in qd.grouped(f):
+                          f[I] = 1
 
-              fill()
-              print("init", i, "kernel ok", flush=True)
+                  fill()
+                  print("init", i, "kernel ok", flush=True)
           print("smoke ok")
           PYEOF
           docker run --rm -v "$(pwd):/work" -w /work/quadrants \
@@ -227,16 +229,16 @@ jobs:
               pip install Pillow pytest "pytest-rerunfailures<16.0" pytest-cov pytest-retry "pytest-xdist>=3.7.0" \
                 psutil autograd requests cffi scipy setproctitle nbmake marko PyYAML pyevtk
               python -c "import quadrants as qd; qd.init(arch=qd.cpu); print(qd.__version__)"
-              smoke_rc=0
-              python -X faulthandler /work/smoke.py || smoke_rc=$?
-              if [ "$smoke_rc" -ne 0 ]; then
-                dnf -y install gdb
-                gdb -batch -ex run -ex bt -ex "info registers pc ra sp" -ex "x/8i \$pc-16" \
-                  --args python /work/smoke.py || true
-              fi
+              dnf -y install gdb
+              diag_rc=0
+              python -X faulthandler /work/smoke.py kernel || diag_rc=$?
+              python -X faulthandler /work/smoke.py || diag_rc=$?
+              gdb -batch -ex run -ex bt -ex "thread apply all bt 20" -ex "info registers pc ra sp" \
+                --args python -X faulthandler -m pytest -p no:cacheprovider -p no:xdist -x -v \
+                tests/python/quadrants/lang/fast_caching/test_args_hasher.py -k test_args_hasher_field || diag_rc=$?
               test_rc=0
-              python tests/run_tests.py -v -r 1 -m "not needs_torch" -k "not test_pyi_stubs" || test_rc=$?
-              exit $(( smoke_rc != 0 || test_rc != 0 ))
+              PYTHONFAULTHANDLER=1 python tests/run_tests.py -v -r 1 -m "not needs_torch" -k "not test_pyi_stubs" || test_rc=$?
+              exit $(( diag_rc != 0 || test_rc != 0 ))
             '
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
