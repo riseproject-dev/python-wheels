@@ -58,6 +58,7 @@ jobs:
     # gmp/mpfr/mpc satisfy Sage's own spkg-configure.m4 minimum-version
     # checks, so the system -devel packages are enough; no from-source
     # build needed (unlike gmpy2, which vendors its own copies).
+    # passagemath-conf 10.8.16 opens its lock file in ~/.sage before creating it.
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: passagemath-objects
@@ -66,7 +67,7 @@ jobs:
       patches: true
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      cibw-before-all-linux: dnf install -y gmp-devel mpfr-devel libmpc-devel
+      cibw-before-all-linux: mkdir -p "$HOME/.sage" && dnf install -y gmp-devel mpfr-devel libmpc-devel
   publish:
     name: Publish passagemath-objects ${{ matrix.version }}
     needs: [setup, linux]
