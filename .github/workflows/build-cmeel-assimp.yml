@@ -64,8 +64,10 @@ jobs:
       # py3-none wheel covers every interpreter.
       cibw-build: "cp312-manylinux_riscv64"
       cibw-environment-linux: "CMEEL_LOG_LEVEL=DEBUG"
-      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
-      cibw-repair-wheel-command: ''
+      # libassimp sits in the cmeel prefix, not on the loader path, so auditwheel
+      # cannot locate it ("required library libassimp.so.5 could not be located");
+      # copy the wheel unchanged instead.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
 
   verify_wheels:
     name: Test cmeel-assimp ${{ matrix.version }} manylinux_riscv64
@@ -88,10 +90,11 @@ jobs:
 
       - name: Check wheel contents
         run: |
-          python3 - wheelhouse/*.whl <<'EOF'
+          python3 - wheelhouse/*.whl "$CMEEL_ASSIMP_VERSION" <<'EOF'
           import sys, zipfile
           names = zipfile.ZipFile(sys.argv[1]).namelist()
-          assert "cmeel.prefix/lib/libassimp.so.6.0.5" in names, names
+          lib = "libassimp.so." + ".".join(sys.argv[2].split(".")[:3])
+          assert "cmeel.prefix/lib/" + lib in names, names
           assert "cmeel.prefix/include/assimp/Importer.hpp" in names, names
           assert "cmeel.prefix/bin/assimp" in names, names
           EOF
