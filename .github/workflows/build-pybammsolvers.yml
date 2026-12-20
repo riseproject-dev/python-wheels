@@ -88,12 +88,15 @@ jobs:
         done < "$GITHUB_ENV"
       cibw-package-dir: "packages/pybammsolvers"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # before-all runs from the checkout root, not package-dir, hence the cd;
       # openblas-devel/lapack-devel satisfy SUNDIALS' ENABLE_LAPACK=ON.
-      cibw-before-all-linux: "dnf install -y --setopt=install_weak_deps=False openblas-devel lapack-devel && cd packages/pybammsolvers && python install_KLU_Sundials.py"
+      cibw-before-all-linux: "dnf install -y --setopt=install_weak_deps=False openblas-devel lapack-devel && cd {package} && python install_KLU_Sundials.py"
       # casadi==3.8.1 (a build-time and runtime dependency) and numpy have no riscv64
       # wheel on public PyPI; reaches both phases (gotcha 12).
       # libcasadi ships in the casadi wheel (RPATH $ORIGIN/../casadi); its soname stayed at 3.7 in 3.8.
+      # casadi's abi3 riscv64 wheel starts at cp312, so cp311 builds casadi from its sdist;
+      # its CMake only adds -fPIC on x86_64/aarch64 (gotcha 294). The platform-specific
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so repeat the index.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple CASADI_SETUP_CMAKE_ARGS=-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
       cibw-repair-wheel-command-linux: "auditwheel repair --exclude libcasadi.so.3.7 -w {dest_dir} {wheel}"
       cibw-test-extras: "dev"
       # {project} is the cibuildwheel invocation cwd (this job's checkout root,
