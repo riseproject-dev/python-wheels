@@ -8,7 +8,7 @@ the protoc-bin-vendored binary, which has no riscv64 build and fails there.
 Keep the vendored binary as the default and let an explicitly set PROTOC
 (the distribution's protoc on riscv64) take precedence.
 
-Upstream-Status: Pending [not yet submitted to BoundaryML/baml]
+Upstream-Status: To upstream [build scripts keep the vendored protoc as the default; the PROTOC override is for riscv64 hosts]
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
