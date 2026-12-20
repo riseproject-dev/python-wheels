@@ -79,7 +79,10 @@ jobs:
         PIP_PREFER_BINARY=true
       cibw-test-requires: "pytest pytest-asyncio protobuf grpcio"
       cibw-test-sources: "tests bindings/python/tests proto python scripts .github pyproject.toml CONTRACTS.md"
+      # Test sources are staged under test_cwd/amplifier-core/, so the suite
+      # runs from there like it does from upstream's repository root.
       cibw-test-command: >
+        cd amplifier-core &&
         python -c "import amplifier_core._engine as e;
         assert e.__file__.endswith('.so'), e.__file__" &&
         python -m pytest -v tests bindings/python/tests
