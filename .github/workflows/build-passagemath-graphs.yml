@@ -184,6 +184,7 @@ jobs:
       version: ${{ matrix.version }}
       source: artifact-sdist
       source-artifact: passagemath-graphs-${{ matrix.version }}-sdist
+      timeout-minutes: 180
       post-build: |-
         python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
         import sys, zipfile
