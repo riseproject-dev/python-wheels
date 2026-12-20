@@ -71,9 +71,10 @@ jobs:
       # stable channel. The workspace release profile (fat LTO, one codegen
       # unit) is more than the riscv64 runners can carry, so it is relaxed
       # as in build-baml-py.yml. perl-core (apk perl on musllinux) is for the
-      # vendored OpenSSL and aws-lc builds. The protobuf compiler is for btel-core's
-      # build script, whose vendored protoc has no riscv64 binary, so PROTOC points
-      # at the distribution's protoc.
+      # vendored OpenSSL and aws-lc builds. The protobuf compiler is for the build
+      # scripts of btel-core, bex_events and bridge_ctypes, whose vendored protoc
+      # has no riscv64 binary, so PROTOC points at the distribution's protoc
+      # (patch 0002 makes the two workspace scripts honour it).
       cibw-before-all-linux: >
         (command -v dnf >/dev/null && dnf -y install perl-core libatomic protobuf-compiler protobuf-devel || apk add --no-cache perl linux-headers cmake protoc protobuf-dev) &&
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$(command -v dnf >/dev/null && echo 1.98.0 || echo stable)"
