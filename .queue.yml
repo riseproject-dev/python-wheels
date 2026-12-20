@@ -1730,7 +1730,7 @@ packages:
   repo: https://github.com/k2-fsa/kaldi-decoder
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,609 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 (port run port-20261211T104252Z, iteration 1) against live PyPI 0.6.5: genuine gap. Release ships cp38-cp315 wheels for macOS, Windows, Android, manylinux aarch64/x86_64/armv7l, no riscv64; RISE /simple/kaldi-decoder/ 404; no prior PR, branch or workflow. Compiled pybind11 C++ extension (cmake via setup.py); no runtime Python dependencies (kaldifst, eigen and pybind11 are fetched by cmake and linked statically). The PyPI sdist is Python-only (no CMakeLists.txt or cmake/), so the build checks out k2-fsa/kaldi-decoder at v0.6.5 (tag exists, Apache-2.0, python_requires >=3.8, upstream CI uses cibuildwheel). Stage: implementing build-kaldi-decoder.yml and docs/packages/kaldi-decoder.yaml on package/kaldi-decoder; no PR yet. Next: local QEMU validation, open draft PR.'
 - pkg: office-oxide
   version: 0.1.17
   home: https://oxide.fyi
