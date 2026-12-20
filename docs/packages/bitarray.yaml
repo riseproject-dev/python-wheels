@@ -2,6 +2,18 @@ package-name: bitarray
 source-code: https://github.com/ilanschnell/bitarray
 license: PSF-2.0
 versions:
+- version: 3.8.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 3.10.1
   tag: bitarray-v3.10.1-20260902125649
   files:
