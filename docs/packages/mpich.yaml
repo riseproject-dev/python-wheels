@@ -3,9 +3,25 @@ source-code: https://github.com/pmodels/mpich
 license: LicenseRef-MPICH
 versions:
 - version: 5.0.3
+  tag: mpich-v5.0.3-20261220212853
   files:
   - python: 3.11:manylinux
+    filename: mpich-5.0.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f60fb0d358341580e5db74006f15e47757b3f706c429ea0a373c1ae1c1b2b8d5
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: mpich-5.0.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f60fb0d358341580e5db74006f15e47757b3f706c429ea0a373c1ae1c1b2b8d5
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: mpich-5.0.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f60fb0d358341580e5db74006f15e47757b3f706c429ea0a373c1ae1c1b2b8d5
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: mpich-5.0.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f60fb0d358341580e5db74006f15e47757b3f706c429ea0a373c1ae1c1b2b8d5
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: mpich-5.0.3-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f60fb0d358341580e5db74006f15e47757b3f706c429ea0a373c1ae1c1b2b8d5
+    platform: manylinux
