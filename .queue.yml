@@ -1669,12 +1669,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~79,633 downloads/month). Not triaged yet (stage: not started).'
 - pkg: lsst-sphgeom
-  version: 30.2026.4800
+  version: 30.2026.5100
   home: https://github.com/lsst/sphgeom
   repo: https://github.com/lsst/sphgeom
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~78,815 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20 against live PyPI 30.2026.5100 (Requires-Python >=3.11, BSD-3-Clause OR GPL-3.0-or-later, pybind11 C++ extension, setuptools backend). Genuine gap: upstream ships compiled cp311-cp315 and cp314t/cp315t wheels for manylinux_2_28 x86_64 and aarch64 plus macOS, and no riscv64 wheel on PyPI; pypi.riseproject.dev /simple/lsst-sphgeom/ returns 404. No PR, branch, workflow or docs entry exists on origin/main. Blocker: mandatory runtime dependency hpgeom>=1.8.0 (compiled; PyPI ships only x86_64/aarch64 manylinux wheels, 1.8.0 latest) has no riscv64 wheel on pypi.riseproject.dev (/simple/hpgeom/ returns 404) and no queue entry, PR, branch or workflow in this repo. numpy>=2 is available on the RISE registry. Unblock when: hpgeom is ported and published on pypi.riseproject.dev for the full cp311-cp315/cp314t/cp315t matrix (queue hpgeom first). Then port lsst-sphgeom from the upstream checkout. No worktree or port branch opened.'
 - pkg: blacksheep
   version: 2.6.4
   home: https://www.neoteroi.dev/blacksheep/
