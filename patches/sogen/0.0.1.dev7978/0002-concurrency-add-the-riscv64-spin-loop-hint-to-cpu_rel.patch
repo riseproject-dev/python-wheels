@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 00:00:00 +0000
+Subject: [PATCH] concurrency: add the riscv64 spin-loop hint to cpu_relax
+
+Upstream-Status: To upstream [not yet submitted, no upstream issue or PR exists for riscv64 hosts]
+
+utils::concurrency::cpu_relax() selects a spin-loop hint per architecture
+and ends in `#error` for any other one, so every translation unit that
+includes concurrency.hpp fails to compile on a riscv64 host. Use the
+Zihintpause `pause` instruction. It is encoded as the FENCE hint
+0x0100000f, which assembles without Zihintpause in the architecture
+string and executes as a no-op on cores that do not implement it.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ src/common/utils/concurrency.hpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/common/utils/concurrency.hpp b/src/common/utils/concurrency.hpp
+index 0000000..0000000 100644
+--- a/src/common/utils/concurrency.hpp
++++ b/src/common/utils/concurrency.hpp
+@@ -23,6 +23,10 @@
+             __builtin_ia32_pause();
+ #elif defined(__aarch64__) || defined(__arm__)
+             asm volatile("yield");
++#elif defined(__riscv)
++            // The Zihintpause `pause` hint, spelled as a raw FENCE encoding so it assembles without the
++            // extension in the architecture string and is a no-op on cores that lack it.
++            asm volatile(".word 0x0100000f");
+ #elif defined(__wasm__)
+             // WebAssembly has no spin-loop hint instruction, so a spin here only re-reads.
+ #else

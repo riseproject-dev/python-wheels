@@ -1,0 +1,8 @@
+package-name: sogen
+source-code: https://github.com/momo5502/sogen
+license: GPL-2.0-only
+versions:
+- version: 0.0.1.dev7978
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux
