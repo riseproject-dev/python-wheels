@@ -1,0 +1,22 @@
+Upstream-Status: Inappropriate [riscv64 wheel availability of the pinned warp-lang]
+
+The mjlab exporter refuses any Warp except the pinned 1.14.0, but RISE
+publishes riscv64 warp-lang wheels only for 1.16.0 and later, and the
+mjlab lock (patch 0002) pins 1.16.0. Accept 1.16.0, which still provides
+warp._src.apic.capture.APICapture used by the exporter.
+
+diff --git a/third_party/mjlab/capture.py b/third_party/mjlab/capture.py
+index 8cc71a6cb5c0..77d586579861 100644
+--- a/third_party/mjlab/capture.py
++++ b/third_party/mjlab/capture.py
+@@ -126,8 +126,8 @@ def export_physics(
+     sim: Any, output: Path, scene_bounds: Any = None
+ ) -> dict[str, Any]:
+     """Export one official model with native operations and resource metadata."""
+-    if wp.config.version != "1.14.0":
+-        raise ValueError("the exporter requires pinned Warp 1.14.0")
++    if wp.config.version != "1.16.0":
++        raise ValueError("the exporter requires pinned Warp 1.16.0")
+     if sim.num_envs != 1 or sim.wp_model.nflex:
+         raise ValueError("built-in native presets require one rigid-body world")
+     output.parent.mkdir(parents=True, exist_ok=True)
