@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-ultrafast-pycocotools.yml'
       - 'docs/packages/ultrafast-pycocotools.yaml'
+      - 'patches/ultrafast-pycocotools/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-ultrafast-pycocotools.yml'
       - 'docs/packages/ultrafast-pycocotools.yaml'
+      - 'patches/ultrafast-pycocotools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -68,6 +70,18 @@ jobs:
           repository: developer0hye/ultrafast-pycocotools
           ref: v${{ env.UFPYCOCOTOOLS_VERSION }}
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/ultrafast-pycocotools
+          persist-credentials: false
+
+      # Upstream fuses the polygon edge rounding only on aarch64, to match pycocotools; riscv64
+      # pycocotools is contracted the same way, so its parity tests fail without this.
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/ultrafast-pycocotools/${{ env.UFPYCOCOTOOLS_VERSION }}/*.patch
 
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0

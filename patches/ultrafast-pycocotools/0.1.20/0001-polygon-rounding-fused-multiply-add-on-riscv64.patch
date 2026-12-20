@@ -1,0 +1,29 @@
+Upstream-Status: To upstream [not yet submitted]
+
+polygon_mul_add() fuses the polygon edge rounding into one multiply-add only on
+aarch64 so that it matches pycocotools 2.0.11, whose C code the compiler
+contracts to a fused multiply-add there. GCC contracts the same expression on
+riscv64, which has fused multiply-add instructions, so the pycocotools wheels
+published for riscv64 round the same way and four of upstream's own parity
+tests (two COCO val2017 rounding-boundary triangles and two generated polygon
+cases) differ by one pixel without this change. Select the fused form on
+riscv64 Linux as well.
+diff --git a/rust/ufcoco-core/src/rle.rs b/rust/ufcoco-core/src/rle.rs
+index 1af9866..df9a6b6 100644
+--- a/rust/ufcoco-core/src/rle.rs
++++ b/rust/ufcoco-core/src/rle.rs
+@@ -48,12 +48,12 @@ fn c_i32(x: f64) -> i32 {
+     }
+ }
+ 
+-/// Match pycocotools 2.0.11 on macOS and Linux ARM64. The x86-64 wheels
++/// Match pycocotools 2.0.11 on macOS, Linux ARM64 and Linux riscv64. The x86-64 wheels
+ /// and the pycocotools 2.0.7 builds for Python 3.8 round separately.
+ #[inline]
+ fn polygon_mul_add(a: f64, b: f64, c: f64) -> f64 {
+     if cfg!(all(
+-        target_arch = "aarch64",
++        any(target_arch = "aarch64", target_arch = "riscv64"),
+         any(target_os = "macos", target_os = "linux"),
+         not(legacy_polygon_rounding)
+     )) {
