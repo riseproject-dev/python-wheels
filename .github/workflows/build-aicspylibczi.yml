@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build_wheels` job of
+# https://github.com/bioio-devs/aicspylibczi/blob/v4.0.1/.github/workflows/py-build-main.yml
+name: Build aicspylibczi wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/aicspylibczi.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-aicspylibczi.yml'
+      - 'docs/packages/aicspylibczi.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-aicspylibczi.yml'
+      - 'docs/packages/aicspylibczi.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: aicspylibczi
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build aicspylibczi ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "aicspylibczi"
+      version: "${{ matrix.version }}"
+      repository: "bioio-devs/aicspylibczi"
+      ref: "v${{ matrix.version }}"
+      checkout-submodules: "true"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: "dnf -y install zlib-devel libpng-devel openssl-devel"
+      # libCZI downloads libcurl at configure time and links it statically, and auditwheel
+      # bundles the system OpenSSL; none of their licences are staged by setuptools.
+      cibw-before-build-linux: >-
+        cp libCZI/COPYING LICENSE.libczi &&
+        cp libCZI/THIRD_PARTY_LICENSES.txt LICENSE.libczi-third-party &&
+        cp /usr/share/licenses/openssl-libs/LICENSE.txt LICENSE.openssl &&
+        curl -fsSL https://raw.githubusercontent.com/curl/curl/curl-8_9_1/COPYING -o LICENSE.curl
+      cibw-test-extras: "test"
+      cibw-test-sources: "aicspylibczi/tests"
+      cibw-test-command: "pytest aicspylibczi/tests"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      post-build: |
+        python3 - wheelhouse/*.whl <<'PY'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("_aicspylibczi") and n.endswith(".so") for n in names), names
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            expected = {"LICENSE", "LICENSE.libczi", "LICENSE.libczi-third-party", "LICENSE.openssl", "LICENSE.curl"}
+            assert expected <= licences, (whl, licences)
+            print(whl, "ok")
+        PY
+
+  publish:
+    name: Publish aicspylibczi ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: aicspylibczi-${{ matrix.version }}-*-manylinux_riscv64

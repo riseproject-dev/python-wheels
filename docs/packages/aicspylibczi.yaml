@@ -1,0 +1,9 @@
+package-name: aicspylibczi
+source-code: https://github.com/bioio-devs/aicspylibczi
+license: GPL-3.0-or-later
+versions:
+- version: 4.0.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
