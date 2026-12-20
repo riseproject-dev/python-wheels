@@ -3,12 +3,37 @@ source-code: https://github.com/vaggelisd/sqlglot-mypy
 license: MIT
 versions:
 - version: 2.3.0.post2
+  tag: sqlglot-mypy-v2.3.0.post2-20261220222649
   files:
   - python: 3.11:manylinux
+    filename: sqlglot_mypy-2.3.0.post2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 000d946c624296df9460f8344579717424bece5b6747c9f3585c377418a6ce4c
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: sqlglot_mypy-2.3.0.post2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 4826c332eaa7aff2c094393dba2e9b96e9c527707121ab27aa793aca39a893ac
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: sqlglot_mypy-2.3.0.post2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 76da7e6606633764ce272ecd1d08a50030af7963193dbcc61de28e5c9ec17e4e
+    requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: sqlglot_mypy-2.3.0.post2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: cf616700c32f4625aeedb7f6e40190eadaf98531340653519f3823b9c5f52378
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: sqlglot_mypy-2.3.0.post2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 03fcb1f0d66ea1a67e98f1ffb713c278895fe59fc8ceb1b28aa4bb53314b7a2f
+    requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: sqlglot_mypy-2.3.0.post2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 59997ca3b81f45afca8666c6df08f7f6093240b3f4dd334d397a7a0266ad88f4
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: sqlglot_mypy-2.3.0.post2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0f74c4b48a59a1662a9ea6e368bf6fd99333b9ee9ce21d19721f23d5ce5d2b87
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: sqlglot_mypy-2.3.0.post2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 62c654cc5378121c836c0732daa5f7bb85cc55c9eb52a15a1bc4f6ae4e7470de
+    requires-python: '>=3.10'
