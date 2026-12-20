@@ -1,0 +1,158 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's manylinux job, which builds the core once and installs the
+# finished wheel under every interpreter:
+#   https://github.com/cyberwave-os/cyberwave-geometry/blob/v0.2.7/.github/workflows/release-pypi.yml
+#   https://github.com/cyberwave-os/cyberwave-geometry/blob/v0.2.7/.github/scripts/build_manylinux_wheels.sh
+name: Build cyberwave-geometry wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cyberwave-geometry.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cyberwave-geometry.yml'
+      - 'docs/packages/cyberwave-geometry.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cyberwave-geometry.yml'
+      - 'docs/packages/cyberwave-geometry.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cyberwave-geometry
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build cyberwave-geometry ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+
+    env:
+      CYBERWAVE_GEOMETRY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout cyberwave-geometry v${{ env.CYBERWAVE_GEOMETRY_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: cyberwave-os/cyberwave-geometry
+          ref: v${{ env.CYBERWAVE_GEOMETRY_VERSION }}
+          persist-credentials: false
+
+      # Upstream's wheel carries no license text; setuptools collects a LICENSE
+      # found next to pyproject.toml.
+      - name: Ship the Apache-2.0 license in the wheel
+        run: cp LICENSE bindings/python/LICENSE
+
+      - name: Build and test
+        shell: bash
+        env:
+          SETUP_MATRIX: ${{ needs.setup.outputs.matrix }}
+        run: |
+          # Upstream's default test list reaches below the 3.11 floor.
+          TEST_PYTHONS=$(python3 - <<'EOF'
+          import json, os
+          rows = json.loads(os.environ["SETUP_MATRIX"])
+          tags = sorted({r["python"] for r in rows if r["version"] == os.environ["CYBERWAVE_GEOMETRY_VERSION"]})
+          print(" ".join(f"{t}-{t}" for t in tags))
+          EOF
+          )
+          mkdir -p wheelhouse
+          podman run -t \
+            --log-driver=none \
+            --network=host \
+            -v "$PWD":/io:ro \
+            -v "$PWD/wheelhouse":/out \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PYTHON=cp312-cp312 \
+            -e TEST_PYTHONS="${TEST_PYTHONS}" \
+            --pull=newer \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash /io/.github/scripts/build_manylinux_wheels.sh
+
+      - name: Run the upstream binding and golden tests against the wheel
+        shell: bash
+        env:
+          SETUP_MATRIX: ${{ needs.setup.outputs.matrix }}
+        run: |
+          TEST_PYTHONS=$(python3 - <<'EOF'
+          import json, os
+          rows = json.loads(os.environ["SETUP_MATRIX"])
+          tags = sorted({r["python"] for r in rows if r["version"] == os.environ["CYBERWAVE_GEOMETRY_VERSION"]})
+          print(" ".join(f"{t}-{t}" for t in tags))
+          EOF
+          )
+          podman run -t \
+            --log-driver=none \
+            --network=host \
+            -v "$PWD":/io:ro \
+            -v "$PWD/wheelhouse":/out:ro \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e TEST_PYTHONS="${TEST_PYTHONS}" \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash -euxo pipefail -c '
+              mkdir -p /tmp/t/bindings/python
+              cp -r /io/bindings/python/tests /tmp/t/bindings/python/tests
+              cp -r /io/golden /tmp/t/golden
+              cd /tmp/t
+              for py in $TEST_PYTHONS; do
+                /opt/python/$py/bin/python -m venv /tmp/venv-$py
+                /tmp/venv-$py/bin/pip install --no-index --find-links /out cyberwave-geometry
+                /tmp/venv-$py/bin/pip install pytest
+                /tmp/venv-$py/bin/python -m pytest -v bindings/python/tests/test_binding.py bindings/python/tests/test_geodetic.py bindings/python/tests/test_golden.py
+              done
+            '
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: cyberwave-geometry-${{ env.CYBERWAVE_GEOMETRY_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish cyberwave-geometry ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: cyberwave-geometry-${{ matrix.version }}-*-manylinux_riscv64
