@@ -1,0 +1,159 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 09:00:00 +0000
+Subject: [PATCH] build against libtorch 2.14: C++20 and torch==2.14.0
+
+Upstream-Status: Inappropriate [DGL 2.4.0 targets torch<=2.4.0; only needed to build it against the libtorch 2.14 available for riscv64]
+
+libtorch 2.14 refuses to compile as anything older than C++20 (ATen/ATen.h
+and torch/all.h #error out), while graphbolt, dgl_sparse and tensoradapter
+hardcode C++17. The core libdgl does not include libtorch headers and keeps
+its C++17. DGL loads the per-torch-version libraries by the exact version
+string (libgraphbolt_pytorch_<ver>.so), so the wheel can only work with the
+torch it was built against and must require exactly that version instead of
+torch<=2.4.0.
+
+The torch-facing build scripts run an unbounded `make -j`, which spawns a
+compiler per translation unit at once; bound it to the CPU count. A root
+setup.py forwards to python/setup.py so cibuildwheel can build the wheel from
+the source root, where the CMake build leaves build/libdgl.so.
+
+Reproduces on any architecture against libtorch 2.14.
+---
+  dgl_sparse/CMakeLists.txt            | 4 ++--
+  dgl_sparse/build.sh                  | 4 ++--
+  graphbolt/CMakeLists.txt             | 2 +-
+  graphbolt/build.sh                   | 4 ++--
+  python/setup.py                      | 2 +-
+  setup.py                             | 5 +++++
+  tensoradapter/pytorch/CMakeLists.txt | 2 +-
+  tensoradapter/pytorch/build.sh       | 4 ++--
+  8 files changed, 16 insertions(+), 11 deletions(-)
+
+diff --git a/dgl_sparse/CMakeLists.txt b/dgl_sparse/CMakeLists.txt
+index 7a4b2ce..1af220e 100644
+--- a/dgl_sparse/CMakeLists.txt
++++ b/dgl_sparse/CMakeLists.txt
+@@ -89,5 +89,5 @@ else (EXTERNAL_DMLC_LIB_PATH)
+ endif()
+ set(GOOGLE_TEST 0) # Turn off dmlc-core test
+ 
+-# Configure dgl_sparse library to use C++17 standard for compatibility with PyTorch
+-set_property(TARGET ${LIB_DGL_SPARSE_NAME} PROPERTY CXX_STANDARD 17)
++# Configure dgl_sparse library to use the C++20 standard that libtorch requires
++set_property(TARGET ${LIB_DGL_SPARSE_NAME} PROPERTY CXX_STANDARD 20)
+diff --git a/dgl_sparse/build.sh b/dgl_sparse/build.sh
+index f8b4670..93e6de2 100644
+--- a/dgl_sparse/build.sh
++++ b/dgl_sparse/build.sh
+@@ -19,7 +19,7 @@ echo $CMAKE_FLAGS
+ 
+ if [ $# -eq 0 ]; then
+ 	$CMAKE_COMMAND $CMAKE_FLAGS ..
+-	make -j
++	make -j"$(nproc)"
+ 	cp -v $CPSOURCE $BINDIR/dgl_sparse
+ else
+ 	for PYTHON_INTERP in $@; do
+@@ -27,7 +27,7 @@ else
+ 		mkdir -p $TORCH_VER
+ 		cd $TORCH_VER
+ 		$CMAKE_COMMAND $CMAKE_FLAGS -DPYTHON_INTERP=$PYTHON_INTERP ../..
+-		make -j
++		make -j"$(nproc)"
+ 		cp -v $CPSOURCE $BINDIR/dgl_sparse
+ 		cd ..
+ 	done
+diff --git a/graphbolt/CMakeLists.txt b/graphbolt/CMakeLists.txt
+index 8fdcbd5..bf0ed36 100644
+--- a/graphbolt/CMakeLists.txt
++++ b/graphbolt/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ cmake_minimum_required(VERSION 3.18)
+ project(graphbolt C CXX)
+-set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CXX_STANDARD 20)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ 
+ if(USE_CUDA)
+diff --git a/graphbolt/build.sh b/graphbolt/build.sh
+index 7c71f75..e4cb138 100755
+--- a/graphbolt/build.sh
++++ b/graphbolt/build.sh
+@@ -33,7 +33,7 @@ echo "graphbolt cmake flags: $CMAKE_FLAGS"
+ 
+ if [ $# -eq 0 ]; then
+   $CMAKE_COMMAND $CMAKE_FLAGS ..
+-  make -j
++  make -j"$(nproc)"
+   cp -v $CPSOURCE $BINDIR/graphbolt
+ else
+   for PYTHON_INTERP in $@; do
+@@ -41,7 +41,7 @@ else
+     mkdir -p $TORCH_VER
+     cd $TORCH_VER
+     $CMAKE_COMMAND $CMAKE_FLAGS -DPYTHON_INTERP=$PYTHON_INTERP ../..
+-    make -j
++    make -j"$(nproc)"
+     cp -v $CPSOURCE $BINDIR/graphbolt
+     cd ..
+   done
+diff --git a/python/setup.py b/python/setup.py
+index 28e35b3..47da407 100644
+--- a/python/setup.py
++++ b/python/setup.py
+@@ -230,7 +230,7 @@ install_requires = [
+     "requests>=2.19.0",
+     "scipy>=1.1.0",
+     "tqdm",
+-    "torch<=2.4.0",
++    "torch==2.14.0",
+ ]
+ 
+ setup(
+diff --git a/setup.py b/setup.py
+new file mode 100644
+index 0000000..dd0a987
+--- /dev/null
++++ b/setup.py
+@@ -0,0 +1,5 @@
++import os
++import runpy
++
++os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "python"))
++runpy.run_path("setup.py", run_name="__main__")
+diff --git a/tensoradapter/pytorch/CMakeLists.txt b/tensoradapter/pytorch/CMakeLists.txt
+index f4f5ab3..f1e614c 100644
+--- a/tensoradapter/pytorch/CMakeLists.txt
++++ b/tensoradapter/pytorch/CMakeLists.txt
+@@ -44,5 +44,5 @@ target_include_directories(
+ target_include_directories(
+   ${TORCH_TARGET_NAME} PRIVATE "${TORCH_INCLUDE_DIRS}")
+ target_link_libraries(${TORCH_TARGET_NAME} PRIVATE "${TENSORADAPTER_TORCH_LIBS}")
+-set_property(TARGET ${TORCH_TARGET_NAME} PROPERTY CXX_STANDARD 17)
++set_property(TARGET ${TORCH_TARGET_NAME} PROPERTY CXX_STANDARD 20)
+ message(STATUS "Configured target ${TORCH_TARGET_NAME}")
+diff --git a/tensoradapter/pytorch/build.sh b/tensoradapter/pytorch/build.sh
+index 189a634..a971f2d 100644
+--- a/tensoradapter/pytorch/build.sh
++++ b/tensoradapter/pytorch/build.sh
+@@ -16,7 +16,7 @@ CMAKE_FLAGS="-DCUDA_TOOLKIT_ROOT_DIR=$CUDA_TOOLKIT_ROOT_DIR -DTORCH_CUDA_ARCH_LI
+ 
+ if [ $# -eq 0 ]; then
+ 	$CMAKE_COMMAND $CMAKE_FLAGS ..
+-	make -j
++	make -j"$(nproc)"
+ 	cp -v $CPSOURCE $BINDIR/tensoradapter/pytorch
+ else
+ 	for PYTHON_INTERP in $@; do
+@@ -24,7 +24,7 @@ else
+ 		mkdir -p $TORCH_VER
+ 		cd $TORCH_VER
+ 		$CMAKE_COMMAND $CMAKE_FLAGS -DPYTHON_INTERP=$PYTHON_INTERP ../..
+-		make -j
++		make -j"$(nproc)"
+ 		cp -v $CPSOURCE $BINDIR/tensoradapter/pytorch
+ 		cd ..
+ 	done
+-- 
+2.43.0

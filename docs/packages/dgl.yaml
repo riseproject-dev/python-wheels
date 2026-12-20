@@ -1,0 +1,16 @@
+package-name: dgl
+source-code: https://github.com/dmlc/dgl
+license: Apache-2.0 AND MIT AND BSD-3-Clause
+versions:
+- version: 2.4.0
+  patched: true
+  comment: 'Built from the v2.4.0 tag, which upstream never published to PyPI, against torch 2.14 instead of
+    the torch 2.4 it was released for, so the wheel requires torch==2.14.0 (DGL loads libraries named after
+    the exact torch version); the patch only raises the C++ standard of the torch-facing libraries to the
+    C++20 libtorch 2.14 requires. CPU only, for CPython 3.12 to 3.14, the interpreters torch has riscv64 wheels for.
+
+    '
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
