@@ -177,9 +177,22 @@ jobs:
           cargo codspeed build 2> build.log
           cat build.log
           grep -F "Built 2 benchmark suite(s)" build.log
-          cargo codspeed run 2> run.log
+
+          # The benchmark binaries link upstream's `codspeed` crate, whose
+          # client-request layer only implements x86, x86_64, arm and aarch64
+          # and panics ("Not implemented for this architecture") on riscv64.
+          # So `run` launches the suites but each one exits 101 here. Accept
+          # that exact upstream limitation, and the success path if upstream
+          # ever adds riscv64 support; fail on anything else.
+          status=0
+          cargo codspeed run 2> run.log || status=$?
           cat run.log
-          grep -F "Finished running 2 benchmark suite(s)" run.log
+          if [ "$status" -eq 0 ]; then
+            grep -F "Finished running 2 benchmark suite(s)" run.log
+          else
+            test "$status" -eq 101
+            grep -F "Not implemented for this architecture" run.log
+          fi
 
   publish:
     name: Publish astral-dev-toolchain-cargo-codspeed ${{ matrix.version }}
