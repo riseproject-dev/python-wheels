@@ -86,19 +86,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build phonors ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build phonors ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          - tag: cp310-abi3
-            build: >-
-              cp310-manylinux_riscv64 cp311-manylinux_riscv64
-              cp312-manylinux_riscv64 cp313-manylinux_riscv64
-              cp314-manylinux_riscv64
-          - tag: cp314t
-            build: cp314t-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -106,14 +98,16 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "phonopy/phonors"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
-      cibw-build: "${{ matrix.build }}"
+      patches: true
+      # pyo3's abi3-py310 feature is raised to abi3-py311 by the patch (repository CPython floor); one wheel serves every CPython >= 3.11.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "numpy"
-      cibw-test-environment: "PIP_ONLY_BINARY=numpy"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # Upstream ships no Python test suite; check the extension against numpy directly.
       cibw-test-command: >
         python -c "import numpy as np, phonors, phonors.phonors as m;
