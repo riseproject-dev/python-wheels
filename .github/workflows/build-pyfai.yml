@@ -75,7 +75,14 @@ jobs:
         OMP_NUM_THREADS=1
         NUMEXPR_NUM_THREADS=1
         WITH_GL_TEST=False
-      cibw-test-command: python -X faulthandler -c "import pyFAI.test, sys; sys.exit(pyFAI.test.run_tests())"
+      cibw-test-command: |
+        rc=0
+        for m in $(python -c "import pkgutil, pyFAI.test as t; print(' '.join(sorted(m.name for m in pkgutil.iter_modules(t.__path__) if m.name.startswith('test_'))))"); do
+          echo "::group::pyFAI.test.$m"
+          python -X faulthandler -m unittest pyFAI.test.$m || { echo "FAILED: pyFAI.test.$m"; rc=1; }
+          echo "::endgroup::"
+        done
+        exit $rc
 
   publish:
     name: Publish pyfai ${{ matrix.version }}
