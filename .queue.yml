@@ -1814,7 +1814,7 @@ packages:
   repo: https://github.com/paulrobello/par-term-emu-core-rust
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5376
-  notes: 'Draft PR 5376 opened 2026-12-20 (stage: ci-running). Branch package/par-term-emu-core-rust adds build-par-term-emu-core-rust.yml (maturin-action v1.51.0 pinned, maturin v1.16.0, rust 1.100.1 as upstream, manylinux_2_39_riscv64 container, matrix from setup: cp312, cp313, cp314 manylinux) and docs/packages/par-term-emu-core-rust.yaml (MIT). Local validation: actionlint clean apart from repo-wide custom runner label and reusable workflow convention; qemu-riscv64 binfmt flags POCF (F present); manylinux_2_39_riscv64 image has gcc 14, cmake and perl for aws-lc-sys; porting image digest sha256:b33f2c5ff1abf218e552a37671844e5c39db7560e1f244df10abfccda4480702. No full Rust build under QEMU (free disk about 11 GB, unbounded cargo build). Next: watch build, test and publish dry-run; Rust compile of aws-lc-sys/ring on riscv64 and the pytest suite are the untested paths.'
+  notes: 'Draft PR 5376 marked ready for review 2026-12-20 (stage: ci-running, green awaiting merge). Run 50678335774 on head 4391f2d: setup, 3 riscv64 builds (cp312, cp313, cp314 manylinux), each 749 passed 2 skipped, publish dry run and check_packages_yaml, check_patches, check_commit_messages all green. No maintainer comments or reviews. Maintainer must delete the integration-appended attribution footer from the PR description before merging. Next: after merge verify main publish run and pypi.riseproject.dev, then set publishing then published.'
 - pkg: pysui-fastcrypto
   version: 0.7.7
   home: https://github.com/FrankC01/pysui-fastcrypto
