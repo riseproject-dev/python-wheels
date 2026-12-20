@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel builder:
+#   https://github.com/simdjson/fastpysimdjson/blob/v2.3.0/.github/workflows/buildwheels.yml
+name: Build fastsimdjson wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/fastsimdjson.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fastsimdjson.yml'
+      - 'docs/packages/fastsimdjson.yaml'
+      - 'patches/fastsimdjson/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fastsimdjson.yml'
+      - 'docs/packages/fastsimdjson.yaml'
+      - 'patches/fastsimdjson/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: fastsimdjson
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build fastsimdjson ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: fastsimdjson
+      version: ${{ matrix.version }}
+      repository: simdjson/fastpysimdjson
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      patches: true
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-test-requires: pytest msgpack
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-command: |-
+        python -c "import importlib.metadata as md; got = sorted(p.name for p in md.files('fastsimdjson') if '.dist-info/licenses/' in str(p)); assert got == ['libdeflate-LICENSE', 'simdjson_arrow-LICENSE', 'simdjson_msgpack-LICENSE', 'zmij-LICENSE', 'zstd-LICENSE'], got" && pytest {project}/tests -q
+
+  publish:
+    name: Publish fastsimdjson ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: fastsimdjson-${{ matrix.version }}-*riscv64
