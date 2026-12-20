@@ -194,6 +194,30 @@ jobs:
           open(p, "w").write(s.replace(old, new))
           PYEOF
           grep -q 'targetOptions.MCOptions.ABIName = "lp64d"' roadrunner/source/llvm/LLJit.cpp
+          # Upstream links the JIT'd code with RuntimeDyld (RTDyldObjectLinkingLayer, for the contiguous
+          # section range). RuntimeDyld's riscv64 relocation handling is incomplete (PCREL_HI20/LO12 pairs
+          # used for jump tables and data), which made the generated getters index the wrong data; LLVM
+          # itself links riscv64 ELF with JITLink, so do the same here.
+          "${PY}" - <<'PYEOF'
+          p = "roadrunner/source/llvm/LLJit.cpp"
+          s = open(p).read()
+          old = (
+              "                [hostTriple](llvm::orc::ExecutionSession &ES, llvm::jitlink::JITLinkMemoryManager &) {\n"
+              "                    return createRangeObjectLayer(ES, hostTriple);\n"
+          )
+          new = (
+              "                [hostTriple](llvm::orc::ExecutionSession &ES, llvm::jitlink::JITLinkMemoryManager &MemMgr)\n"
+              "                        -> llvm::Expected<std::unique_ptr<llvm::orc::ObjectLayer>> {\n"
+              "                    if (hostTriple.isRISCV64()) {\n"
+              "                        return std::unique_ptr<llvm::orc::ObjectLayer>(\n"
+              "                                std::make_unique<llvm::orc::ObjectLinkingLayer>(ES, MemMgr));\n"
+              "                    }\n"
+              "                    return createRangeObjectLayer(ES, hostTriple);\n"
+          )
+          assert s.count(old) == 1
+          open(p, "w").write(s.replace(old, new))
+          PYEOF
+          grep -q 'std::make_unique<llvm::orc::ObjectLinkingLayer>(ES, MemMgr)' roadrunner/source/llvm/LLJit.cpp
           # libsbml's exported config calls find_dependency(BZ2), served by libsbml's FindBZ2, which
           # only searches /usr/lib; the image has no bzip2-devel, so point it at the deps' own libbz2.
           test -f /work/_build/install-deps/lib64/libbz2.a
