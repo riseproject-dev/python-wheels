@@ -1,19 +1,24 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Ludovic Henry <git@ludovic.dev>
 Date: Sun, 20 Dec 2026 00:00:00 +0000
-Subject: [PATCH] build scripts: honour an explicit PROTOC
+Subject: [PATCH] build scripts: honour an explicit PROTOC, allow skipping the Python codegen
 
 The bex_events and bridge_ctypes build scripts always overwrite PROTOC with
 the protoc-bin-vendored binary, which has no riscv64 build and fails there.
 Keep the vendored binary as the default and let an explicitly set PROTOC
 (the distribution's protoc on riscv64) take precedence.
 
-Upstream-Status: To upstream [build scripts keep the vendored protoc as the default; the PROTOC override is for riscv64 hosts]
+The bridge_ctypes build script also regenerates the committed Python
+protobuf modules with protoc --pyi_out, which protoc older than 3.20 (the
+distribution's on riscv64) does not support. BAML_SKIP_PYTHON_PROTOC keeps
+the committed modules and skips that step.
+
+Upstream-Status: To upstream [build scripts keep the vendored protoc as the default; the PROTOC override and BAML_SKIP_PYTHON_PROTOC are for riscv64 hosts]
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
 diff --git a/baml_language/crates/bex_events/build.rs b/baml_language/crates/bex_events/build.rs
-index 7e126e21aa81..640b92a955a6 100644
+index 7e126e2..640b92a 100644
 --- a/baml_language/crates/bex_events/build.rs
 +++ b/baml_language/crates/bex_events/build.rs
 @@ -9,7 +9,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -28,7 +33,7 @@ index 7e126e21aa81..640b92a955a6 100644
      Ok(())
  }
 diff --git a/baml_language/crates/bridge_ctypes/build.rs b/baml_language/crates/bridge_ctypes/build.rs
-index 83aef73cb243..000000000000 100644
+index 83aef73..e8cbf6c 100644
 --- a/baml_language/crates/bridge_ctypes/build.rs
 +++ b/baml_language/crates/bridge_ctypes/build.rs
 @@ -23,16 +23,24 @@ fn main() -> std::io::Result<()> {
@@ -65,3 +70,18 @@ index 83aef73cb243..000000000000 100644
  
      // Generate Rust (prost).
      let proto_strs: Vec<&str> = protos
+@@ -61,7 +69,13 @@ fn main() -> std::io::Result<()> {
+     vendor_config.format(false);
+     vendor_config.compile_protos(&proto_strs, &["types"])?;
+ 
+-    // Generate Python pb2 + pyi.
++    // Generate Python pb2 + pyi. The generated files are committed in
++    // sdks/python/src, so a build host whose protoc is too old for --pyi_out
++    // (a distribution's protoc on riscv64) can set BAML_SKIP_PYTHON_PROTOC
++    // and keep the committed copy.
++    if std::env::var_os("BAML_SKIP_PYTHON_PROTOC").is_some() {
++        return Ok(());
++    }
+     let python_out = manifest_dir.join("../../sdks/python/src");
+     let mut cmd = std::process::Command::new(&protoc);
+     cmd.arg(format!("--proto_path={}", proto_dir.display()));
