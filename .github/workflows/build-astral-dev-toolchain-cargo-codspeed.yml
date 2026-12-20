@@ -1,0 +1,213 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# astral-dev-toolchain (which publishes these wheels) is not public. Its PyPI
+# wheels are maturin `bindings = "bin"` builds of cargo-codspeed's own tag, so
+# this mirrors that, plus the integration tests of
+# https://github.com/CodSpeedHQ/codspeed-rust/tree/v6.1.0/crates/cargo-codspeed/tests
+name: Build astral-dev-toolchain-cargo-codspeed wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/astral-dev-toolchain-cargo-codspeed.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-astral-dev-toolchain-cargo-codspeed.yml'
+      - 'docs/packages/astral-dev-toolchain-cargo-codspeed.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-astral-dev-toolchain-cargo-codspeed.yml'
+      - 'docs/packages/astral-dev-toolchain-cargo-codspeed.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: astral-dev-toolchain-cargo-codspeed
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build astral-dev-toolchain-cargo-codspeed ${{ matrix.version }} manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+
+    env:
+      CODSPEED_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout codspeed-rust ${{ env.CODSPEED_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: CodSpeedHQ/codspeed-rust
+          ref: v${{ env.CODSPEED_VERSION }}
+          persist-credentials: false
+
+      - name: Write pyproject.toml
+        run: |
+          cat > pyproject.toml <<'TOML'
+          [build-system]
+          requires = ["maturin>=1.14,<2.0"]
+          build-backend = "maturin"
+
+          [project]
+          name = "astral-dev-toolchain-cargo-codspeed"
+          dynamic = ["version", "description", "readme", "license", "keywords", "authors", "urls"]
+
+          [tool.maturin]
+          bindings = "bin"
+          manifest-path = "crates/cargo-codspeed/Cargo.toml"
+          TOML
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          command: build
+          target: riscv64gc-unknown-linux-gnu
+          args: --release --locked -o dist --strip
+          manylinux: '2_39'
+          before-script-linux: git config --global --add safe.directory "*"
+
+      - name: Verify the wheel ships the riscv64 cargo-codspeed binary
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import os, sys, zipfile
+          version = os.environ["CODSPEED_VERSION"]
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              names = zf.namelist()
+              assert os.path.basename(sys.argv[1]).startswith(f"astral_dev_toolchain_cargo_codspeed-{version}-py3-none-manylinux_"), sys.argv[1]
+              binary = f"astral_dev_toolchain_cargo_codspeed-{version}.data/scripts/cargo-codspeed"
+              assert binary in names, names
+              header = zf.read(binary)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: astral-dev-toolchain-cargo-codspeed-${{ env.CODSPEED_VERSION }}-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test astral-dev-toolchain-cargo-codspeed ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      CODSPEED_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Checkout codspeed-rust ${{ env.CODSPEED_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: CodSpeedHQ/codspeed-rust
+          ref: v${{ env.CODSPEED_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: astral-dev-toolchain-cargo-codspeed-${{ env.CODSPEED_VERSION }}-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772  # master
+        with:
+          toolchain: stable
+
+      - name: Install wheel
+        run: uv pip install --find-links wheelhouse "astral-dev-toolchain-cargo-codspeed==${CODSPEED_VERSION}"
+
+      - name: Test wheel
+        run: |
+          set -euxo pipefail
+          # Upstream's `--version` prints the version but exits 1 (also with
+          # the x86_64 build), so check the output rather than the status.
+          version_output="$(cargo codspeed --version 2>&1 || true)"
+          printf '%s\n' "$version_output" | grep -Fx "cargo-codspeed ${CODSPEED_VERSION}"
+
+          # Mirror crates/cargo-codspeed/tests/simple-bencher.rs against the
+          # installed wheel's binary instead of one compiled by `cargo test`.
+          fixture="$RUNNER_TEMP/simple-bencher"
+          cp -r crates/cargo-codspeed/tests/simple-bencher.in "$fixture"
+          sed -i "s#\.\./\.\./\.\./#$GITHUB_WORKSPACE/crates/#" "$fixture/Cargo.toml"
+          cd "$fixture"
+
+          if cargo codspeed run 2> run-without-build.log; then
+            echo "run without build must fail" >&2
+            exit 1
+          fi
+          grep -F "No benchmarks found for the simulation mode. Run \`cargo codspeed build -m simulation\` first." run-without-build.log
+
+          cargo codspeed build 2> build.log
+          cat build.log
+          grep -F "Built 2 benchmark suite(s)" build.log
+
+          # The benchmark binaries link upstream's `codspeed` crate, whose
+          # client-request layer only implements x86, x86_64, arm and aarch64
+          # and panics ("Not implemented for this architecture") on riscv64.
+          # So `run` launches the suites but each one exits 101 here. Accept
+          # that exact upstream limitation, and the success path if upstream
+          # ever adds riscv64 support; fail on anything else.
+          status=0
+          cargo codspeed run 2> run.log || status=$?
+          cat run.log
+          if [ "$status" -eq 0 ]; then
+            grep -F "Finished running 2 benchmark suite(s)" run.log
+          else
+            test "$status" -eq 101
+            grep -F "Not implemented for this architecture" run.log
+          fi
+
+  publish:
+    name: Publish astral-dev-toolchain-cargo-codspeed ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: astral-dev-toolchain-cargo-codspeed-${{ matrix.version }}-manylinux_riscv64
