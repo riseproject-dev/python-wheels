@@ -5510,7 +5510,7 @@
   },"787": {
     "doc": "duckdb",
     "title": "duckdb",
-    "content": "Source code: https://github.com/duckdb/duckdb-python . Select version: 2.0.1 (latest) 1.5.6 1.5.5 pip install duckdb --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: duckdb-v2.0.1-20261219162312 . pip install duckdb==1.5.6 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: duckdb-v1.5.6-20260929161326 . pip install duckdb==1.5.5 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: duckdb-v1.5.5-20260902125649 . ",
+    "content": "Source code: https://github.com/duckdb/duckdb-python . Select version: 2.0.1 (latest) 1.5.6 1.5.5 pip install duckdb --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: duckdb-v2.0.1-20261219162312 . pip install duckdb==1.5.6 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: duckdb-v1.5.6-20260929161326 . pip install duckdb==1.5.5 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: duckdb-v1.5.5-20261220083220 . ",
     "url": "/project/duckdb/#duckdb",
     
     "relUrl": "/project/duckdb/#duckdb"
