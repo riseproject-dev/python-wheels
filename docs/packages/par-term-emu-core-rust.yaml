@@ -3,7 +3,17 @@ source-code: https://github.com/paulrobello/par-term-emu-core-rust
 license: MIT
 versions:
 - version: 0.100.3
+  tag: par-term-emu-core-rust-v0.100.3-20261220230515
   files:
   - python: 3.12:manylinux
+    filename: par_term_emu_core_rust-0.100.3-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: ebf9fff7a171d0cf17f77a91c7a3b29c9d63a6a05bffc42b2926e3337c002364
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: par_term_emu_core_rust-0.100.3-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 31f09466dc769d45f13dc4de967d8f5171051b403cbd85f88ab0ce5af71ab613
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: par_term_emu_core_rust-0.100.3-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: b6ddf48d8a12294b8d302b9cedaf83127336b169514c2eb1f6a9a44c33d189f9
+    requires-python: '>=3.12'
