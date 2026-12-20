@@ -77,11 +77,19 @@ jobs:
         WITH_GL_TEST=False
       cibw-test-command: |
         rc=0
-        for m in $(python -c "import pkgutil, pyFAI.test as t; print(' '.join(sorted(m.name for m in pkgutil.iter_modules(t.__path__) if m.name.startswith('test_'))))"); do
+        for m in $(python -c "import pkgutil, pyFAI.test as t; print(' '.join(sorted(m.name for m in pkgutil.iter_modules(t.__path__) if m.name.startswith('test_') and m.name != 'test_all')))"); do
           echo "::group::pyFAI.test.$m"
           python -X faulthandler -m unittest pyFAI.test.$m || { echo "FAILED: pyFAI.test.$m"; rc=1; }
           echo "::endgroup::"
         done
+        if [ $rc -ne 0 ]; then
+          echo "::group::bisect test_multi_geometry (numexpr removed)"
+          pip uninstall -y numexpr
+          for i in 1 2 3; do
+            python -X faulthandler -m unittest pyFAI.test.test_multi_geometry && echo "BISECT no-numexpr run $i passed" || echo "BISECT no-numexpr run $i FAILED"
+          done
+          echo "::endgroup::"
+        fi
         exit $rc
 
   publish:
