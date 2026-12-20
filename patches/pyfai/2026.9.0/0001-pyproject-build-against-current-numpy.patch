@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 00:00:00 +0000
+Subject: [PATCH] pyproject: build against current numpy
+
+oldest-supported-numpy pins numpy 1.23.2 on CPython 3.11 and 1.26.2 on
+CPython 3.12. Neither has a riscv64 wheel, so the isolated build
+environment would compile an old numpy from source. Depend on plain numpy
+instead; the resulting wheels stay compatible with the numpy ABI of the
+release they were built against.
+
+Upstream-Status: Inappropriate [oldest-supported-numpy pins numpy releases that have no riscv64 wheel]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/pyproject.toml b/pyproject.toml
+index e898209..6fdcf62 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -52,7 +52,7 @@ requires = [
+     "meson>=1.1",
+     'ninja',
+     'wheel',
+-    'oldest-supported-numpy',
++    'numpy',
+     'Cython>=0.29.31',
+     'pyproject-metadata>=0.5.0',
+     "tomli>=1.0.0; python_version < '3.11'"
