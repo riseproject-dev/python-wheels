@@ -3,5 +3,9 @@ source-code: https://github.com/microsoft/amplifier-core
 license: MIT
 versions:
 - version: 2.0.2
+  tag: amplifier-core-v2.0.2-20261220213405
   files:
   - python: 3.11-abi3:manylinux
+    filename: amplifier_core-2.0.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c5fbd5e7a5e38b1407e46ca6ff423f2962b5fad508e249aa5add536bc4cbe359
+    requires-python: '>=3.11'
