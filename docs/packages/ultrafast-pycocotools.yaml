@@ -4,9 +4,25 @@ license: BSD-2-Clause
 versions:
 - version: 0.1.20
   patched: true
+  tag: ultrafast-pycocotools-v0.1.20-20261220092209
   files:
   - python: 3.11:manylinux
+    filename: ultrafast_pycocotools-0.1.20-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: c0d5f18483b1f1b5eef9b112b570c22af69391817af155000accb22ed856eb85
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: ultrafast_pycocotools-0.1.20-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: cd3fd4a41b6a5faafee42a6dff397fe881ad526a9ebfec21181020a085145b23
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: ultrafast_pycocotools-0.1.20-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 91ed66f686d3e587dd4662d6e8d133a0591cdc8553be14531adabd069cbe1ce8
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: ultrafast_pycocotools-0.1.20-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: e8aafc8bab54dabcc9e363709d6dc6173f5eec927a52d0ece75ab00599491d0c
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: ultrafast_pycocotools-0.1.20-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 3ee9b1c3bc06858b46bc9bf46ccbe3f84ae37f68a4d11e63666599e301ebb027
+    requires-python: '>=3.8'
