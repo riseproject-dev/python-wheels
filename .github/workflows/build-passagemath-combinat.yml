@@ -207,6 +207,7 @@ jobs:
             assert licences == {"LICENSE", "LICENSE.symmetrica"}, (whl, licences)
             print(whl, "ok")
         EOF
+      timeout-minutes: 240
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
