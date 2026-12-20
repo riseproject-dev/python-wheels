@@ -1,0 +1,7 @@
+package-name: tree-sitter-vb-dotnet
+source-code: https://github.com/repowise-dev/tree-sitter-vb-dotnet
+license: MIT
+versions:
+- version: 0.3.0
+  files:
+  - python: 3.11-abi3:manylinux
