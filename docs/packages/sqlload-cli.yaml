@@ -3,9 +3,30 @@ source-code: https://github.com/sqlstack-io/sqlload
 license: Apache-2.0
 versions:
 - version: 0.107.0
+  tag: sqlload-cli-v0.107.0-20261220122747
   files:
   - python: 3.11:manylinux
+    filename: sqlload_cli-0.107.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 21a1ebd274d2b5cbfe0cf34515c1b85cfab0d47f5ed8896d831e677c7328f716
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: sqlload_cli-0.107.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 21a1ebd274d2b5cbfe0cf34515c1b85cfab0d47f5ed8896d831e677c7328f716
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: sqlload_cli-0.107.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 21a1ebd274d2b5cbfe0cf34515c1b85cfab0d47f5ed8896d831e677c7328f716
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: sqlload_cli-0.107.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 21a1ebd274d2b5cbfe0cf34515c1b85cfab0d47f5ed8896d831e677c7328f716
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: sqlload_cli-0.107.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 21a1ebd274d2b5cbfe0cf34515c1b85cfab0d47f5ed8896d831e677c7328f716
+    platform: manylinux
+    requires-python: '>=3.10'
