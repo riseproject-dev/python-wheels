@@ -66,6 +66,7 @@ jobs:
         run: |
           cat > build.sh <<'BUILD_SCRIPT'
           set -euo pipefail
+          trap 'echo "build.sh failed at line $LINENO: $BASH_COMMAND" >&2' ERR
 
           curl -fsSL -o mpich.tar.gz "https://www.mpich.org/static/downloads/${MPICH_VERSION}/mpich-${MPICH_VERSION}.tar.gz"
           tar xzf mpich.tar.gz
@@ -133,11 +134,13 @@ jobs:
           done
 
           # libmpi links libpciaccess through the embedded hwloc.
-          pciaccess=$(ldd ./libmpi.so.* | awk '$1 ~ /^libpciaccess\.so/ {print $3; exit}')
+          ldd ./libmpi.so.* > /workspace/libmpi.ldd
+          pciaccess=$(awk '$1 ~ /^libpciaccess\.so/ {print $3; exit}' /workspace/libmpi.ldd)
           test -n "$pciaccess"
           cp -L "$pciaccess" ./libpciaccess.so.0
           readelf -d ./libpciaccess.so.0 | grep -E 'SONAME|NEEDED'
-          pciaccess_license=$(rpm -qL libpciaccess | head -1)
+          rpm -qL libpciaccess > /workspace/pciaccess.lic
+          pciaccess_license=$(head -1 /workspace/pciaccess.lic)
           test -f "$pciaccess_license"
           cp "$pciaccess_license" "$distinfo/licenses/LICENSE.libpciaccess"
 
@@ -148,7 +151,7 @@ jobs:
             case "$elf" in
               */lib/*) patchelf --set-rpath '$ORIGIN' "$elf" ;;
               *)
-                readelf -d "$elf" | grep -qE 'RUNPATH|RPATH' || { echo "no runpath to rewrite in place: $elf"; exit 1; }
+                readelf -d "$elf" > /workspace/elf.dyn; grep -qE 'RUNPATH|RPATH' /workspace/elf.dyn || { echo "no runpath to rewrite in place: $elf"; exit 1; }
                 patchelf --set-rpath '$ORIGIN/../lib' "$elf" ;;
             esac
           done
