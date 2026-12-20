@@ -1,0 +1,133 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/developer0hye/ultrafast-pycocotools/blob/v0.1.20/.github/workflows/release.yml
+name: Build ultrafast-pycocotools wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ultrafast-pycocotools.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ultrafast-pycocotools.yml'
+      - 'docs/packages/ultrafast-pycocotools.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ultrafast-pycocotools.yml'
+      - 'docs/packages/ultrafast-pycocotools.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ultrafast-pycocotools
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ultrafast-pycocotools ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      UFPYCOCOTOOLS_VERSION: ${{ matrix.version }}
+      RAYON_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+      MPLBACKEND: Agg
+
+    steps:
+      - name: Checkout ultrafast-pycocotools v${{ env.UFPYCOCOTOOLS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: developer0hye/ultrafast-pycocotools
+          ref: v${{ env.UFPYCOCOTOOLS_VERSION }}
+          persist-credentials: false
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          maturin-version: v1.15.0
+          target: riscv64gc-unknown-linux-gnu
+          args: --release --locked --strip --out dist --interpreter python${{ matrix.python-version }}
+          manylinux: 2_39
+          before-script-linux: git config --global --add safe.directory "*"
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-manylinux_*_riscv64*.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'ultrafast_pycocotools/_ufcoco.*\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Mirrors upstream's wheel test: install the wheel and the pytest, numpy and
+      # pycocotools reference it compares against, then run the suite from the checkout.
+      - name: Test wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          uv pip install ultrafast-pycocotools --no-index --no-deps --find-links dist --force-reinstall
+          uv pip install "numpy>=1.21" "pytest>=7" "pycocotools==2.0.11"
+          python -c "import ultrafast_pycocotools._ufcoco as m; from pathlib import Path; assert Path.cwd() not in Path(m.__file__).resolve().parents; print(m.__file__)"
+          python -m pytest -q --strict-markers
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: ultrafast-pycocotools-${{ env.UFPYCOCOTOOLS_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish ultrafast-pycocotools ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: ultrafast-pycocotools-${{ matrix.version }}-*_riscv64

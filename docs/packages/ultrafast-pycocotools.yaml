@@ -1,0 +1,11 @@
+package-name: ultrafast-pycocotools
+source-code: https://github.com/developer0hye/ultrafast-pycocotools
+license: BSD-2-Clause
+versions:
+- version: 0.1.20
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
