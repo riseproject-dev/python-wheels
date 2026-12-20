@@ -1800,7 +1800,7 @@ packages:
   repo: https://github.com/repowise-dev/tree-sitter-vb-dotnet
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,877 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claim and triage 2026-12-20 (stage: triage passed, implementation starting). Live PyPI latest 0.3.0 (0.2.0 also exists). Release files: cp310-abi3 wheels for macOS arm64, Windows amd64 and manylinux x86_64 only, plus sdist; no aarch64 or riscv64 Linux wheel, so a genuine compiled gap. Source repowise-dev/tree-sitter-vb-dotnet tag v0.3.0, MIT, setuptools C extension (parser.c + binding.c), no external dependencies (optional extra tree-sitter~=0.24). RISE registry /simple/tree-sitter-vb-dotnet/ returns 404; no PR, branch or workflow on origin/main. Upstream sets Py_LIMITED_API 0x030A0000 and forces a cp310-abi3 tag; RISE floor is 3.11, so the plan is a patch to compile against the 3.11 limited API (0x030B0000) and tag cp311-abi3. Next: patch, workflow, docs yaml, local QEMU validation, draft PR package/tree-sitter-vb-dotnet.'
 - pkg: btclib-secp256k1
   version: 0.8.0.16
   home: https://btclib-secp256k1.readthedocs.io/
