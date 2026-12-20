@@ -3,6 +3,18 @@ package-name: pydantic-core
 source-code: https://github.com/pydantic/pydantic-core
 license: MIT
 versions:
+- version: 2.50.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 2.27.2
   tag: pydantic-core-v2.27.2-20261215092306
   files:
