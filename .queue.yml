@@ -1706,10 +1706,10 @@ packages:
 - pkg: baml-bridge
   version: 0.28.0
   home: https://pypi.org/project/baml-bridge/
-  repo: null
+  repo: https://github.com/BoundaryML/baml
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~77,822 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-20, stage: triage passed, implementation not started (next: create package/baml-bridge worktree and write build-baml-bridge.yml). Live PyPI JSON: latest stable 0.28.0 (plus daily 0.28.1.devYYYYMMDD00 nightlies; build only the stable release), Apache-2.0, Requires-Python >=3.10, Requires-Dist protobuf>=6.31.1, pydantic>=2, typing-extensions>=4.14.0 (all pure Python, no riscv64 gap). Release files are 8 wheels only, no sdist: cp310-abi3 for macOS x86_64/arm64, manylinux x86_64/aarch64, musllinux x86_64/aarch64, Windows amd64/arm64; no riscv64 and no universal wheel, so a genuine gap. pypi.riseproject.dev /simple/baml-bridge/ returns 404; origin/main has no baml-bridge workflow and no PR matches (only unrelated baml-py PRs/workflow). Source: BoundaryML/baml tag baml-language-0.28.0 (ff2680ca), baml_language/sdks/python (maturin, module baml_bridge.baml_py, manifest rust/bridge_python/Cargo.toml, pyo3 0.28.3, rust-toolchain 1.98.0, release recipe .github/workflows/build2-python-sdk.reusable.yaml, release/platforms.json has no riscv target). Cargo.lock native crates: aws-lc-sys (default aws-crypto feature, cmake/C build, riscv64 supported), ring, openssl-sys, libmimalloc-sys; no v8/wasmtime/jemalloc blockers. Upstream tests: baml_language/sdks/python/tests (pytest, asyncio). CPython floor: upstream pins pyo3 feature abi3-py310 and builds wheels tagged cp310-abi3, which is below the RISE floor, so the port must patch bridge_python/Cargo.toml to abi3-py311 (patches/baml-bridge/0.28.0/) and verify the emitted wheel is cp311-abi3 (no renaming). Release stamping: upstream runs scripts/baml-language-version stamp --plan; the 0.28.0 pyproject version already matches. Next: implement per upstream recipe, validate one-wheel build under QEMU riscv64 image, open draft PR. Reconsider only if build proves infeasible.'
 - pkg: sogen
   version: 0.0.1.dev7929
   home: https://pypi.org/project/sogen/
