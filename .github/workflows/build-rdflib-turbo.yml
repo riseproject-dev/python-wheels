@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job and scripts/build_manylinux*.sh of
+# https://github.com/legra-ai/rdflib-turbo/blob/v0.2.19/.github/workflows/ci.yml
+name: Build rdflib-turbo wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/rdflib-turbo.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rdflib-turbo.yml'
+      - 'docs/packages/rdflib-turbo.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rdflib-turbo.yml'
+      - 'docs/packages/rdflib-turbo.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: rdflib-turbo
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build rdflib-turbo ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "rdflib-turbo"
+      version: "${{ matrix.version }}"
+      repository: "legra-ai/rdflib-turbo"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # bindgen for the vendored RocksDB needs libclang; upstream installs it the same way.
+      cibw-before-all-linux: >
+        dnf install -y clang clang-libs &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.99.1
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS="--locked --compression-method deflated --compression-level 9"
+      cibw-test-requires: "packaging>=26.3 owlrl==7.6.2 pyshacl-turbo>=0.10.27,<0.11 owlrl-turbo>=0.2.1,<0.3 pytest>=8,<10"
+      cibw-test-sources: "tests pyproject.toml"
+      # Upstream's release-engineering tests inspect its CI scripts, workflows and
+      # lock files, which are not part of the wheel, so only the behavioural suites run.
+      cibw-test-command: >
+        python -c "import rdflib_turbo._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd rdflib-turbo &&
+        python -m pytest -q -p no:cacheprovider
+        tests/test_adrs.py tests/test_batch_identifier_reuse.py tests/test_boolean_literal_codec.py
+        tests/test_canonical.py tests/test_conformance_operations.py tests/test_conformance_owners.py
+        tests/test_conformance_profiles.py tests/test_core12_single_line.py
+        tests/test_core12_unique_values.py tests/test_dataset.py tests/test_dataset_bounded_quads.py
+        tests/test_dataset_explicit_export.py tests/test_dataset_graph_creation.py
+        tests/test_dataset_import_contract.py tests/test_dataset_owner_metadata.py
+        tests/test_dataset_validation_acceptance.py tests/test_default_dataset_contract.py
+        tests/test_dev_dependencies.py tests/test_exact_memory_graph_validation.py
+        tests/test_generalized_diagnostics.py tests/test_generalized_equality.py
+        tests/test_generalized_inference.py tests/test_generalized_lists.py
+        tests/test_generalized_owl_parity.py tests/test_generalized_schema.py tests/test_graph_cursor.py
+        tests/test_graph_diagnostic_namespaces.py tests/test_graph_document_parsing.py
+        tests/test_graph_inference.py tests/test_graph_instance_parsing.py
+        tests/test_graph_membership.py tests/test_graph_nt_generalized.py
+        tests/test_graph_nt_serialization.py tests/test_graph_shared_validation.py
+        tests/test_graph_store_inference.py tests/test_graph_subclass_parsing.py
+        tests/test_graph_typed_insert.py tests/test_graph_validation_settings.py
+        tests/test_inference_decimal_flags.py tests/test_inference_delta.py
+        tests/test_inference_delta_acceptance.py tests/test_inference_diagnostics.py
+        tests/test_inference_options.py tests/test_inference_output.py tests/test_inference_outcome.py
+        tests/test_inference_repeated_calls.py tests/test_initial_bindings.py
+        tests/test_jsonld_options.py tests/test_memory_store_constructor.py
+        tests/test_namespace_bootstrap.py tests/test_namespace_index.py
+        tests/test_namespace_publication.py tests/test_native_graph.py tests/test_native_graph_copy.py tests/test_native_dataset_import.py
+        tests/test_native_import_exports.py tests/test_never_match_reads.py
+        tests/test_ontology_inoculation.py tests/test_pointer_batch.py tests/test_prepared_boundaries.py
+        tests/test_prepared_queries.py tests/test_query_import_boundary.py tests/test_raw_membership.py
+        tests/test_raw_membership_lifecycle.py tests/test_rdf12_terms.py
+        tests/test_rdflib_module_policy.py tests/test_rdflib_static_exports.py tests/test_read_input.py
+        tests/test_scoped_inference_options.py tests/test_scoped_update.py
+        tests/test_sdist_environments.py tests/test_shacl_conformance.py
+        tests/test_shared_owner_routes.py tests/test_shared_report_terms.py tests/test_shared_rules.py
+        tests/test_shared_settings.py tests/test_shared_warning_atomicity.py
+        tests/test_standard_numeric.py tests/test_store.py tests/test_store_inference.py
+        tests/test_store_validation.py tests/test_store_validation_acceptance.py
+        tests/test_term_factories.py tests/test_term_restoration.py
+        tests/test_transaction_graph_metadata.py tests/test_typed_graph_membership.py
+        tests/test_typed_graph_metadata.py tests/test_update_bindings.py
+        tests/test_wildcard_membership.py
+
+  publish:
+    name: Publish rdflib-turbo ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: rdflib-turbo-${{ matrix.version }}-*-manylinux_riscv64
