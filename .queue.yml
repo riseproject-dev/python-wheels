@@ -1896,9 +1896,9 @@ packages:
   version: 2.9.7
   home: https://pypi.org/project/raygeo/
   repo: https://github.com/rayforge-org/raygeo
-  status: queued
-  pr: null
-  notes: 'Iteration 1 (run port-20261211T104252Z), stage: triaged, genuine gap, implementing (no PR yet). Live PyPI latest 2.9.7 (queue said 2.9.3). Releases ship raygeo-2.9.7-cp311-abi3 wheels for macosx_arm64, manylinux_2_35 aarch64 and x86_64, win_amd64 plus sdist; no riscv64 wheel, RISE registry /simple/raygeo/ 404, no PR or branch. Compiled Rust/pyo3 (maturin, abi3-py311, features python) so this is a real gap. License MIT, requires-python >=3.11, source https://github.com/rayforge-org/raygeo tag v2.9.7 (Cargo.toml in git carries version 0.0.0; upstream release.yml seds it from the tag). Runtime deps msgpack and numpy (pure and compiled, riscv64 coverage to be audited). Plan: cibuildwheel with maturin, single cp311-abi3 manylinux row, rustup in before-all, upstream pytest suite.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5386
+  notes: 'Iteration 1 (run port-20261211T104252Z), stage: draft PR 5386 opened, CI running. Workflow build-raygeo.yml (cibuildwheel + maturin, rustup in before-all, version stamped from tag into Cargo.toml as upstream release.yml does, single cp311-abi3 manylinux row from the setup matrix, musllinux dropped because rustup has no riscv64 musl toolchain) and docs/packages/raygeo.yaml. Tests: upstream fast pytest lane (not slow/stress/hardware) with seven pycairo-importing modules ignored since pycairo has no riscv64 wheel; numpy and msgpack have cp311 riscv64 wheels on the RISE registry. Local validation: cargo metadata for riscv64gc-unknown-linux-gnu with the python feature resolves 279 crates and shows no system -sys libraries (only cc for ring); a full emulated compile was not run because it would exceed this iteration''s bounds, so CI is the first riscv64 compile. Next: watch the PR run, repair any failure, then mark ready when green.'
 - pkg: ansys-dpf-core
   version: 0.16.3
   home: https://dpf.docs.pyansys.com/
