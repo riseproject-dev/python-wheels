@@ -2035,10 +2035,10 @@ packages:
 - pkg: windows-capture
   version: 2.0.1
   home: https://pypi.org/project/windows-capture/
-  repo: null
-  status: queued
+  repo: https://github.com/NiiightmareXD/windows-capture
+  status: not-applicable
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,588 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 against live PyPI 2.0.1. Releases: windows_capture-2.0.1-cp39-abi3-win_amd64.whl and the sdist only; no Linux wheel on any architecture. The package is a PyO3/maturin binding (cdylib windows_capture, abi3-py39) over the Rust crate windows-capture, which wraps the Windows Graphics Capture and DXGI desktop duplication APIs (windows crate features Graphics_Capture, Graphics_DirectX_Direct3D11, Win32_Graphics_Direct3D11, Win32_Graphics_Dwm, Win32_UI_WindowsAndMessaging, Win32_System_WinRT; Cargo metadata category os::windows-apis, docs.rs target x86_64-pc-windows-msvc only). Mandatory Windows-only OS dependency: the module cannot capture anything on Linux, so a riscv64 wheel would close no real gap. Also depends on opencv-python. No port PR, branch or workflow exists on origin/main (no PR matches); RISE registry /simple/windows-capture/ returns 404. Reconsider only if upstream adds a Linux capture backend and ships Linux wheels.'
 - pkg: mefikit
   version: 0.8.0
   home: https://pypi.org/project/mefikit/
