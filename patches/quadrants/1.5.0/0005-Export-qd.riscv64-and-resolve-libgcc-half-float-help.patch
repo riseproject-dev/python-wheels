@@ -18,8 +18,8 @@ them in each JIT dylib from their in-process addresses.
 Upstream-Status: To upstream [blocked on no upstream riscv64 CI to test against]
 ---
  python/quadrants/lang/misc.py     |  8 +++++++-
- quadrants/runtime/cpu/jit_cpu.cpp | 25 +++++++++++++++++++++++++
- 2 files changed, 32 insertions(+), 1 deletion(-)
+ quadrants/runtime/cpu/jit_cpu.cpp | 26 ++++++++++++++++++++++++++
+ 2 files changed, 33 insertions(+), 1 deletion(-)
 
 diff --git a/python/quadrants/lang/misc.py b/python/quadrants/lang/misc.py
 index 2bf1476..5ff8e16 100644
@@ -58,11 +58,12 @@ diff --git a/quadrants/runtime/cpu/jit_cpu.cpp b/quadrants/runtime/cpu/jit_cpu.c
 index 1d9d82a..1361e48 100644
 --- a/quadrants/runtime/cpu/jit_cpu.cpp
 +++ b/quadrants/runtime/cpu/jit_cpu.cpp
-@@ -56,6 +56,17 @@
+@@ -56,6 +56,18 @@
  #include "quadrants/util/file_sequence_writer.h"
  #include "quadrants/runtime/llvm/llvm_context.h"
  
 +#if defined(__riscv) && __riscv_xlen == 64
++#include "llvm/ExecutionEngine/Orc/AbsoluteSymbols.h"
 +// Half-precision conversion helpers that JIT-compiled kernels call on RISC-V without the Zfh extension. They live in
 +// the statically linked libgcc, whose symbols are hidden, so the process symbol lookup cannot find them.
 +extern "C" {
@@ -76,7 +77,7 @@ index 1d9d82a..1361e48 100644
  namespace quadrants::lang {
  
  #ifdef QD_WITH_LLVM
-@@ -261,6 +272,20 @@ class JITSessionCPU : public JITSession {
+@@ -261,6 +273,20 @@ class JITSessionCPU : public JITSession {
      auto &dylib = dylib_expect.get();
      dylib.addGenerator(
          cantFail(llvm::orc::DynamicLibrarySearchGenerator::GetForCurrentProcess(data_layout_.getGlobalPrefix())));
