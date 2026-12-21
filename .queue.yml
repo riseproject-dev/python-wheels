@@ -2008,9 +2008,9 @@ packages:
   version: 0.10.0
   home: https://spyrrow.readthedocs.io/
   repo: https://github.com/PaulDL-RS/spyrrow
-  status: queued
-  pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,460 downloads/month). Not triaged yet (stage: not started).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5399
+  notes: 'Triaged 2026-12-21 against live PyPI 0.10.0 (Requires-Python >=3.10, MIT, no runtime deps). Genuine gap: upstream ships Rust/pyo3 (maturin) wheels for x86, aarch64, armv7, ppc64le, s390x, macOS and Windows plus cp314t/cp315t, but no riscv64; pypi.riseproject.dev /simple/spyrrow/ returns 404. Branch package/spyrrow: build-spyrrow.yml (maturin v1.16.0 in manylinux_2_39 and musllinux_1_2 riscv64 images, per upstream CI.yml linux/musllinux jobs) and docs/packages/spyrrow.yaml with 14 slots (cp311-cp315, cp314t, cp315t x manylinux/musllinux, matching the central matrix). Tests: full upstream pytest -n auto suite including quality tests (upstream only deselects them under QEMU), staged outside the checkout. Local validation: YAML parses, pending_versions matrix compared, scope and attribution checks pass; full QEMU Rust build not run (sparrow/jagua-rs release build under emulation unbounded). Stage 2026-12-21: draft PR 5399 opened, first pull_request CI run in progress. Next action: watch build and publish dry-run jobs; repair any failure (watch for quality-test timing on riscv64 hardware); mark ready only when all green.'
 - pkg: cadquery-vtk
   version: 9.3.1
   home: https://vtk.org
