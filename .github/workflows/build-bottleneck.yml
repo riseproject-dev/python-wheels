@@ -106,7 +106,10 @@ jobs:
           exts = {n.split("/")[-1].split(".")[0] for n in names if n.endswith(".so")}
           assert exts == {"move", "nonreduce", "nonreduce_axis", "reduce"}, exts
           licences = {n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n}
-          assert {"LICENSE", "LICENSE.numpy", "LICENSE.scipy"} <= licences, licences
+          # 1.6.0 ships the copies made by pre-build; 1.6.1 and later list
+          # LICENSES/*_LICENSE in pyproject.toml's license-files.
+          assert "LICENSE" in licences, licences
+          assert {"LICENSE.numpy", "LICENSE.scipy"} <= licences or {"NUMPY_LICENSE", "SCIPY_LICENSE"} <= licences, licences
           EOF
 
   publish:
@@ -125,4 +128,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: bottleneck-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: bottleneck-${{ matrix.version }}-*riscv64
