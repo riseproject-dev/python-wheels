@@ -1858,12 +1858,12 @@ packages:
   pr: null
   notes: 'No-gap (gotcha 50, feasibility-and-triage.md), triaged 2026-12-21. Live PyPI JSON: latest 1.2.2 (2015); the file list is only the sdist and zip, win32/win_amd64 cp27-cp34 wheels and eggs, with no Linux or macOS wheel on any architecture. Linux users on x86_64 and aarch64 build the sdist (two small C extensions, _perlin and _simplex) exactly as riscv64 users do. The sdist is Python 3 capable (PyInit) with setuptools only, MIT. No package PR or branch exists; RISE registry /simple/noise/ returns 404; the origin/main noise-named workflows (pyrnnoise, pyspeex-noise) are unrelated packages. No precedent exists for publishing a wheel upstream ships on no Linux architecture. Reconsider only if upstream starts publishing Linux wheels for any architecture.'
 - pkg: dioptrin
-  version: 0.21.0
+  version: 0.21.1
   home: https://dioptrin.readthedocs.io/
   repo: https://github.com/CPrescher/Dioptrin
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,686 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 (live PyPI JSON: latest 0.21.1, MIT, Requires-Python >=3.11,<3.16). Genuine gap: 28 compiled wheels (cp311-cp315 on manylinux_2_28 x86_64 and aarch64, macOS, Windows) plus sdist, no riscv64 on PyPI and /simple/dioptrin/ on pypi.riseproject.dev returns 404. Rust/maturin (pyo3, bindings pyo3, features python; upstream release.yml builds with PyO3/maturin-action v1.16.0 and features python,cuda on Linux, cudarc with dynamic-loading so no CUDA toolkit at build time; the metal feature is macOS only). Only runtime dependency is numpy>=1.23, which pypi.riseproject.dev hosts for riscv64 (cp311+). Test extras (h5py, fabio, matplotlib on RISE; tifffile pure; pyfai not on RISE) are not needed by upstream wheel check, which runs scripts/check_release_wheels.py, scripts/check_unrestricted_install.py and python_examples.test_dynamic_plan. No PR, branch or workflow on origin/main. Stage: triage passed, implementation not started. Next: create package/dioptrin worktree, author build-dioptrin.yml (maturin via the setup matrix, mirror release.yml wheels job narrowed to riscv64, features python,cuda as upstream Linux) and docs/packages/dioptrin.yaml, validate one wheel under QEMU, open draft PR.'
 - pkg: nvidia-npp
   version: 13.3.0.6
   home: https://pypi.org/project/nvidia-npp/
