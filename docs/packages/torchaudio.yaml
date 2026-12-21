@@ -6,7 +6,6 @@ versions:
   tag: torchaudio-v2.11.0-20260902125649
   files:
   - python: 3.10:manylinux
-  - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: torchaudio-2.11.0-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: 8c5bb07bc8b6ce0f0f6f71630dd667ef2f25fc3507e9cd4ee5c9d67b628e9987
