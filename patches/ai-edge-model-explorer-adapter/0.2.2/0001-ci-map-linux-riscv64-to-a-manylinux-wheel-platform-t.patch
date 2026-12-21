@@ -1,0 +1,68 @@
+From c0d426d4c80d617e468dd13124209e1a02271ebb Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 21 Dec 2026 13:41:51 +0000
+Subject: [PATCH] ci: map linux riscv64 to a manylinux wheel platform tag
+
+Upstream-Status: Inappropriate [riscv64 wheel platform tag for the RISE build; upstream CI builds only x86_64, aarch64 and macOS]
+
+The wheel's platform select() lists linux x86_64 and aarch64 only and falls
+back to "any" for everything else. On linux/riscv64 that fallback names the
+output ai_edge_model_explorer_adapter-0.2.2-py3-none-any.whl although it
+carries a native libai_edge_model_explorer_adapter.so, so an installer on any
+architecture would accept it.
+
+Add the riscv64 config_settings next to the existing Linux ones and map
+them to manylinux_2_39_riscv64, the baseline of the build image.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ .../python/ai_edge_model_explorer_adapter/BUILD   | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/src/builtin-adapter/python/ai_edge_model_explorer_adapter/BUILD b/src/builtin-adapter/python/ai_edge_model_explorer_adapter/BUILD
+index e9d31eb..0995084 100644
+--- a/src/builtin-adapter/python/ai_edge_model_explorer_adapter/BUILD
++++ b/src/builtin-adapter/python/ai_edge_model_explorer_adapter/BUILD
+@@ -127,6 +127,11 @@ config_setting(
+     define_values = {"wheel_platform": "linux_arm64"},
+ )
+ 
++config_setting(
++    name = "wheel_platform_linux_riscv64",
++    define_values = {"wheel_platform": "linux_riscv64"},
++)
++
+ config_setting(
+     name = "wheel_platform_windows_x86_64",
+     define_values = {"wheel_platform": "windows_x86_64"},
+@@ -158,6 +163,14 @@ config_setting(
+     ],
+ )
+ 
++config_setting(
++    name = "linux_riscv64",
++    constraint_values = [
++        "@platforms//os:linux",
++        "@platforms//cpu:riscv64",
++    ],
++)
++
+ config_setting(
+     name = "macos_arm64",
+     constraint_values = [
+@@ -205,10 +218,12 @@ py_wheel(
+     platform = select({
+         ":wheel_platform_linux_x86_64": "manylinux_2_27_x86_64",
+         ":wheel_platform_linux_arm64": "manylinux_2_27_aarch64",
++        ":wheel_platform_linux_riscv64": "manylinux_2_39_riscv64",
+         ":wheel_platform_macos_arm64": "macosx_12_0_arm64",
+         ":wheel_platform_macos_x86_64": "macosx_10_15_x86_64",
+         ":wheel_platform_windows_x86_64": "win_amd64",
+         ":linux_aarch64": "manylinux_2_27_aarch64",
++        ":linux_riscv64": "manylinux_2_39_riscv64",
+         ":linux_x86_64": "manylinux_2_27_x86_64",
+         ":macos_arm64": "macosx_12_0_arm64",
+         ":macos_x86_64": "macosx_10_15_x86_64",
+-- 
+2.43.0
+
