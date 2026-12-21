@@ -26,21 +26,64 @@ versions:
     sha256: bd13f7ce22f75c0e2f1598532fd1635feb18630f8e40940501900acb911c6517
     requires-python: '>=3.9,<4.0'
 - version: 1.21.0
+  tag: fastremap-v1.21.0-20261221162455
   files:
   - python: 3.11:manylinux
+    filename: fastremap-1.21.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 746209448a01844e39e71501be4cfd4aa0477e5a2fb99ed10e251c42fbecb152
+    requires-python: <4.0,>=3.9
   - python: 3.11:musllinux
+    filename: fastremap-1.21.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 3643c2e1506bbf1b35e7c14915ba91d337c11b099d575670d1fed7e3223a18af
+    requires-python: <4.0,>=3.9
   - python: 3.12:manylinux
+    filename: fastremap-1.21.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 389a0c4882415ff74adc65d83bf588c7cd120b73a2a897805687cfe5320847a1
+    requires-python: <4.0,>=3.9
   - python: 3.12:musllinux
+    filename: fastremap-1.21.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 1e0295f4b9ca12e80d2ab2efd6807b396d0ec6570cb391b99901f7b7e6e699d8
+    requires-python: <4.0,>=3.9
   - python: 3.13:manylinux
+    filename: fastremap-1.21.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1661ee2b38a1ce6a5c222c5b390bc0c5268318229789a209a7bde8b225a53906
+    requires-python: <4.0,>=3.9
   - python: 3.13:musllinux
+    filename: fastremap-1.21.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 3d6ebf7508444ef530c79e31eef63f30b415c6782249da9889b2336089bc5d81
+    requires-python: <4.0,>=3.9
   - python: 3.14:manylinux
+    filename: fastremap-1.21.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 512af1c1a1c320270760cf1b35d23a76d3b77ca89fd5cfa188d0bbd312c4d0db
+    requires-python: <4.0,>=3.9
   - python: 3.14:musllinux
+    filename: fastremap-1.21.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 61cd26080a37402d046b6af93eac476b5fe252d74364c81d78fb832fb0d738d0
+    requires-python: <4.0,>=3.9
   - python: 3.14t:manylinux
+    filename: fastremap-1.21.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ce3d9ccb1cb2e060d1ac7497a50eb658d248e628205b3f0c84e6d67be54bc89b
+    requires-python: <4.0,>=3.9
   - python: 3.14t:musllinux
+    filename: fastremap-1.21.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: cc7e7a74a85c9baa5de08a761c18bb5165be58b27b237f2855f7f51eabf843e6
+    requires-python: <4.0,>=3.9
   - python: 3.15:manylinux
+    filename: fastremap-1.21.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c02e3fcd0b2e027d0453c3a46b179004ddc83350debfc119736109ea1cb83bbf
+    requires-python: <4.0,>=3.9
   - python: 3.15:musllinux
+    filename: fastremap-1.21.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 35ec33eb7233e365a0005043f3ca0f164986fb4baeeb2517d270bc1a7877a7b3
+    requires-python: <4.0,>=3.9
   - python: 3.15t:manylinux
+    filename: fastremap-1.21.0-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 325159095be1ae33eb6438b2b90b75e89138a437ecfa8fd3b16034948f5ad649
+    requires-python: <4.0,>=3.9
   - python: 3.15t:musllinux
+    filename: fastremap-1.21.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 835128c770fc870f89ffafb6c36eb644c4642c82d0a80659fbbda83ea63aac1c
+    requires-python: <4.0,>=3.9
 - version: 1.22.0
   tag: fastremap-v1.22.0-20261221104759
   files:
