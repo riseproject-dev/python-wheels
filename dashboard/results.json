@@ -14259,10 +14259,10 @@
   {
    "downloads": 100523,
    "name": "libroadrunner",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 100505,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Monday, 21 December 2026, 13:29:56 UTC"
+ "last_update": "Monday, 21 December 2026, 13:46:23 UTC"
 }
