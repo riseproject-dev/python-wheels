@@ -86,6 +86,9 @@ jobs:
           set -euxo pipefail
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
           source "$HOME/.cargo/env"
+          # upstream's rust-toolchain.toml pins 1.85, but its dependencies are unlocked (Cargo.lock is gitignored)
+          # and the current releases need a newer rustc; upstream's release.yml selects the stable toolchain.
+          export RUSTUP_TOOLCHAIN=stable
           ln -s /workspace/_deps/pulumi-rs-yaml /pulumi-rs-yaml
           cargo test --release --lib
           cargo build --release
