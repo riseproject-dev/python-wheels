@@ -3,5 +3,9 @@ source-code: https://github.com/FrankC01/pysui-fastcrypto
 license: Apache-2.0
 versions:
 - version: 0.7.7
+  tag: pysui-fastcrypto-v0.7.7-20261221072226
   files:
   - python: 3.11-abi3:manylinux
+    filename: pysui_fastcrypto-0.7.7-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 28e17e96eb4a04d2920636f7d3ac7927c2651869ff1d33c402a82fb9e668ea0f
+    requires-python: '>=3.10'
