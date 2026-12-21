@@ -3,9 +3,30 @@ source-code: https://github.com/haowjy/mars-agents
 license: MIT
 versions:
 - version: 0.50.4
+  tag: mars-agents-v0.50.4-20261221101409
   files:
   - python: 3.11:manylinux
+    filename: mars_agents-0.50.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: fb3d69ab6de87602a04236c5c2b72ba3a3704598b6502a66ccc71c58362c5755
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: mars_agents-0.50.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: fb3d69ab6de87602a04236c5c2b72ba3a3704598b6502a66ccc71c58362c5755
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: mars_agents-0.50.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: fb3d69ab6de87602a04236c5c2b72ba3a3704598b6502a66ccc71c58362c5755
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: mars_agents-0.50.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: fb3d69ab6de87602a04236c5c2b72ba3a3704598b6502a66ccc71c58362c5755
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: mars_agents-0.50.4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: fb3d69ab6de87602a04236c5c2b72ba3a3704598b6502a66ccc71c58362c5755
+    platform: manylinux
+    requires-python: '>=3.10'
