@@ -1,0 +1,140 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the `build_wheels` job of upstream's own release workflow:
+#   https://github.com/silx-kit/pyFAI/blob/v2026.09/.github/workflows/release.yml
+name: Build pyfai wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyfai.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyfai.yml'
+      - 'docs/packages/pyfai.yaml'
+      - 'patches/pyfai/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyfai.yml'
+      - 'docs/packages/pyfai.yaml'
+      - 'patches/pyfai/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyfai
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pyfai ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pyfai
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        WITH_QT_TEST=False
+        PYFAI_OPENCL=False
+        PYFAI_LOW_MEM=True
+        OMP_NUM_THREADS=1
+        NUMEXPR_NUM_THREADS=1
+        WITH_GL_TEST=False
+      cibw-test-command: |
+        cat > "${TMPDIR:-/tmp}/run_module.py" <<'PY'
+        import sys
+        import unittest
+
+        # Tests that cannot pass on this runner for reasons unrelated to the wheel.
+        DESELECTED = {
+            # Imports pyFAI.opencl.peak_finder, which needs pyopencl (OpenCL is off, no riscv64 wheel).
+            "pyFAI.test.test_bug_regression.TestBugRegression.test_import_all_modules",
+            # Upstream test bug: calibrant.CalibrantFactory no longer exists.
+            "pyFAI.test.test_pickle.TestPickle.test_Calibrant",
+            # Command-line GUI scripts need a Qt wrapper; PySide6 and PyQt have no riscv64 wheel.
+            "pyFAI.test.test_scripts.TestScriptsHelp.testCheckCalib",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testMxcalibrate",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPilx",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPyfaiCalib",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPyfaiDrawmask",
+            "pyFAI.test.test_scripts.TestScriptsHelp.testPyfaiRecalib",
+        }
+
+
+        def flatten(suite):
+            for item in suite:
+                if isinstance(item, unittest.TestSuite):
+                    yield from flatten(item)
+                else:
+                    yield item
+
+
+        selected = unittest.TestSuite()
+        for test in flatten(unittest.defaultTestLoader.loadTestsFromName(sys.argv[1])):
+            if test.id() in DESELECTED:
+                print("DESELECTED", test.id())
+            else:
+                selected.addTest(test)
+        result = unittest.TextTestRunner(verbosity=1).run(selected)
+        sys.exit(0 if result.wasSuccessful() else 1)
+        PY
+        rc=0
+        for m in $(python -c "import pkgutil, pyFAI.test as t; print(' '.join(sorted(m.name for m in pkgutil.iter_modules(t.__path__) if m.name.startswith('test_') and m.name != 'test_all')))"); do
+          echo "::group::pyFAI.test.$m"
+          python -X faulthandler "${TMPDIR:-/tmp}/run_module.py" pyFAI.test.$m || { echo "FAILED: pyFAI.test.$m"; rc=1; }
+          echo "::endgroup::"
+        done
+        exit $rc
+
+  publish:
+    name: Publish pyfai ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pyfai-${{ matrix.version }}-*-manylinux_riscv64

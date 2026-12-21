@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 00:00:00 +0000
+Subject: [PATCH] units: serialize compiled NumExpr calls
+
+pyFAI.units calls compiled numexpr.NumExpr objects directly from the unit
+equations. numexpr.evaluate() takes numexpr.utils.evaluate_lock around the
+virtual machine because the interpreter state is shared; a direct call
+bypasses that lock. The multi-geometry integrator evaluates unit equations
+from several ThreadPool workers, and on riscv64 this surfaces as glibc heap
+corruption (double free or corruption, exit 134) in test_multi_geometry.
+Hold one module-level lock around every direct call.
+
+Upstream-Status: To upstream [not submitted yet, the race is confirmed on riscv64 only and the fix is awaiting an upstream report]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/src/pyFAI/units.py b/src/pyFAI/units.py
+index 0b0e037..6cd63f0 100644
+--- a/src/pyFAI/units.py
++++ b/src/pyFAI/units.py
+@@ -42,6 +42,7 @@ __docformat__ = "restructuredtext"
+ 
+ import copy
+ import logging
++import threading
+ from collections.abc import Callable
+ from functools import wraps
+ from math import pi as PI
+@@ -55,6 +56,9 @@ from .utils.decorators import deprecated
+ 
+ logger = logging.getLogger(__name__)
+ TWO_PI = 2 * PI
++# Compiled NumExpr objects share interpreter state and are not thread safe;
++# numexpr.evaluate() serializes on its own lock, so direct calls must too.
++_NE_LOCK = threading.Lock()
+ 
+ try:
+     import numexpr
+@@ -152,7 +156,8 @@ class Unit:
+                         }
+                 ldict.update(self.extra_parameters)
+                 args = tuple(ldict[i] for i in ne_formula.input_names)
+-                return ne_formula(*args)
++                with _NE_LOCK:
++                    return ne_formula(*args)
+             self.equation = self._equation_ne = ne_equation
+         else:
+             self._equation_ne = None
+@@ -312,7 +317,8 @@ class UnitFiber(Unit):
+                 χ = self._tilt_angle
+                 ldict = locals()
+                 args = tuple(ldict[i] for i in ne_formula.input_names)
+-                return ne_formula(*args)
++                with _NE_LOCK:
++                    return ne_formula(*args)
+ 
+             self.equation = ne_equation
+         else:
