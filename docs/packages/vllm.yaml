@@ -7,6 +7,7 @@ versions:
   tag: vllm-v0.29.0+cpu-20260921085810
   files:
   - python: 3.11-abi3:manylinux
+  - python: 3.12:manylinux
   - python: 3.12-abi3:manylinux
     filename: vllm-0.29.0+cpu-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: 4faa94d026eb5367a922f7b4a5673701f395ee151d10db7f3fc93d5432cf5600
@@ -19,6 +20,7 @@ versions:
     filename: vllm-0.30.0-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: 92669cd92256823b492f6bee431565885f22b8b74b03b4fc59be8e86a5eb8494
     requires-python: <3.15,>=3.10
+  - python: 3.12-abi3:manylinux
 - version: 0.31.0
   tag: vllm-v0.31.0-20261213113408
   files:
