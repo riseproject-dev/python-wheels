@@ -6,6 +6,10 @@ Upstream selects pyo3's abi3-py37 feature, so maturin emits a cp37-abi3
 wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
 promise installation on CPython 3.7 to 3.10.
 
+Also drop pyo3's auto-initialize feature: it makes pyo3's build script
+refuse the static libpython of the manylinux and musllinux images, and an
+extension module never embeds the interpreter.
+
 Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.7 to 3.10 compatibility]
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
@@ -24,15 +28,16 @@ index 7ed2500..d006082 100644
  rand_chacha = "0.10"
  regex = "1"
 diff --git a/hf_xet/Cargo.toml b/hf_xet/Cargo.toml
-index 3ababad..cfc3658 100644
+index 3ababad..5cedfd2 100644
 --- a/hf_xet/Cargo.toml
 +++ b/hf_xet/Cargo.toml
-@@ -20,7 +20,7 @@ pprof = { version = "0.14", features = [
+@@ -20,8 +20,7 @@ pprof = { version = "0.14", features = [
      "protobuf-codec",
  ], optional = true }
  pyo3 = { version = "0.26", features = [
 -    "abi3-py37",
+-    "auto-initialize",
 +    "abi3-py311",
-     "auto-initialize",
  ] }
  async-trait = "0.1"
+ http = "1"

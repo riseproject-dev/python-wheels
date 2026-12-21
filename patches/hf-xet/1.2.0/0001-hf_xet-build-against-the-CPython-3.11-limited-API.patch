@@ -9,23 +9,28 @@ promise installation on CPython 3.7 to 3.10.
 Also drop python-source: the tag ships only python/.gitkeep, and maturin
 refuses a python-source without its hf_xet module directory.
 
+Also drop pyo3's auto-initialize feature: it makes pyo3's build script
+refuse the static libpython of the manylinux and musllinux images, and an
+extension module never embeds the interpreter.
+
 Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.7 to 3.10 compatibility]
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
 diff --git a/hf_xet/Cargo.toml b/hf_xet/Cargo.toml
-index 45c3559..6905590 100644
+index 45c3559..e55a894 100644
 --- a/hf_xet/Cargo.toml
 +++ b/hf_xet/Cargo.toml
-@@ -30,7 +30,7 @@ pprof = { version = "0.14", features = [
+@@ -30,8 +30,7 @@ pprof = { version = "0.14", features = [
  ], optional = true }
  pyo3 = { version = "0.26", features = [
      "extension-module",
 -    "abi3-py37",
+-    "auto-initialize",
 +    "abi3-py311",
-     "auto-initialize",
  ] }
  rand = "0.9.2"
+ serde = { version = "1", features = ["derive"] }
 diff --git a/hf_xet/pyproject.toml b/hf_xet/pyproject.toml
 index 7d7a843..69fb042 100644
 --- a/hf_xet/pyproject.toml
