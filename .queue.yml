@@ -2015,9 +2015,9 @@ packages:
   version: 9.3.1
   home: https://vtk.org
   repo: null
-  status: queued
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,369 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked, triaged 2026-12-21 against live PyPI JSON (latest 9.3.1, uploaded 2025-01-13; only other release 9.2.6, 2024-08-28). Gap is real but not worth porting: 9.3.1 ships only cp313 wheels (macOS arm64/x86_64, manylinux_2_31 x86_64, win_amd64), no sdist, and the metadata names no source repository (project_urls only vtk.org), so the build recipe of this CadQuery-specific VTK repackage cannot be verified from public release data (CadQuery/vtk-build is not reachable from this agent session). It installs the same vtkmodules payload as the plain vtk distribution, which RISE already publishes for riscv64 (pypi.riseproject.dev /simple/vtk/ returns 200, vtk 9.7.0 manylinux_2_39 cp312-cp314), and current CadQuery no longer uses it: cadquery-ocp 8.0.1.1.0 requires vtk==9.6.2 and cadquery-ocp-novtk needs no VTK. Package is stale (no release in ~11 months) and a from-source VTK build costs about 18h wall per leg on riscv64 (see build-vtk.yml). RISE registry /simple/cadquery-vtk/ returns 404; no PR, branch or workflow on origin/main. Reconsider only if upstream publishes a newer cadquery-vtk with riscv64-relevant Python targets (3.11+) and a downstream package still pins it, or a maintainer asks for it.'
 - pkg: gojsonnet
   version: 0.22.0
   home: https://jsonnet.org
