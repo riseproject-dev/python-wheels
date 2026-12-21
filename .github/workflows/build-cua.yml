@@ -221,7 +221,10 @@ jobs:
         with:
           repository: trycua/cua
           ref: cua-sdk-v${{ env.CUA_VERSION }}
-          sparse-checkout: libs/cua/python
+          sparse-checkout: |
+            libs/cua/python
+            libs/cua/spaces-contract
+            libs/images
           persist-credentials: false
 
       - name: Download wheel
@@ -273,7 +276,15 @@ jobs:
           set -euo pipefail
           chmod +x "$CUA_CLI" "$CUA_TEST_FIXTURES"
           python -c "import cua; assert cua.__version__ == '$CUA_VERSION'; assert cua.cua_sdk_version() == '$CUA_VERSION'"
-          python -m pytest tests -q -p no:cacheprovider
+          # tests/test_cli_thin.py exercises the separate cua-cli download shim, whose
+          # platform table has no riscv64 entry; this wheel does not ship that shim.
+          python -m pytest tests -q -p no:cacheprovider \
+            --deselect tests/test_cli_thin.py::test_first_use_downloads_verifies_and_caches \
+            --deselect tests/test_cli_thin.py::test_a_tampered_archive_is_refused \
+            --deselect tests/test_cli_thin.py::test_path_entries_are_refused \
+            --deselect tests/test_cli_thin.py::test_a_mirror_overrides_the_release_url \
+            --deselect tests/test_cli_thin.py::test_unreachable_download_is_a_fetch_error \
+            --deselect tests/test_cli_thin.py::test_platform_keys_match_the_release_archives
 
   publish:
     name: Publish cua ${{ matrix.version }}
