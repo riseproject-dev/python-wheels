@@ -2029,9 +2029,9 @@ packages:
   version: 1.4.0
   home: https://github.com/csukuangfj/kaldi-hmm-gmm
   repo: https://github.com/csukuangfj/kaldi-hmm-gmm
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,590 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 (live PyPI latest 1.4.0, requires-python >=3.8; no PR, branch, workflow or docs entry on origin/main; RISE registry /simple/kaldi-hmm-gmm/ 404). Genuine gap: upstream ships cp38-cp315 wheels for manylinux2014 x86_64/aarch64, macOS, Windows and Android but no riscv64 and the sdist is the only other Linux route; compiled C++/pybind11 extension, Apache-2.0. Runtime Requires-Dist: kaldialign, kaldifst>=1.9.0, numpy, kaldilm. Dependency check: kaldialign 0.12.0 is on pypi.riseproject.dev (cp312-cp314 riscv64; cp311 not visible, covered by its own matrix); numpy riscv64 wheels are on the registry; kaldifst on the registry only has 1.8.0 and 1.8.1 riscv64 wheels, below the required >=1.9.0 (live PyPI latest 1.9.2, so a kaldifst update to >=1.9.0 is needed); kaldilm (PyPI 1.15.5, upstream wheels for x86_64/aarch64/armv7l) has no riscv64 wheel, 404 on the registry, no queue entry, no workflow or PR. No worktree or branch opened. Unblock when: kaldifst >=1.9.0 and kaldilm riscv64 wheels are published on pypi.riseproject.dev for the matrix targets (port kaldilm as a new package and update kaldifst to 1.9.x), then resume the kaldi-hmm-gmm port from triage-passed.'
 - pkg: windows-capture
   version: 2.0.1
   home: https://pypi.org/project/windows-capture/
