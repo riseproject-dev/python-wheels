@@ -36,7 +36,6 @@ permissions:
   contents: read
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   # build/test deps (numpy, libcst, pandas) have no public-PyPI riscv64 wheels
   PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
 
@@ -69,31 +68,18 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build pyarrow ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build pyarrow ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440  # 24h — Arrow C++ + all deps built from source on riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       # one job per interpreter so a single failure doesn't block the rest; ccache warms across them
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python:
-          - cp312-cp312
-          - cp313-cp313
-          - cp314-cp314
-          - cp314-cp314t
-        exclude:
-          # 16.1.0 predates cp313 (released Oct 2024, ~5 months after this
-          # release) and never shipped a wheel past cp312 upstream either.
-          - version: "16.1.0"
-            python: cp313-cp313
-          - version: "16.1.0"
-            python: cp314-cp314
-          - version: "16.1.0"
-            python: cp314-cp314t
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       PYARROW_VERSION: ${{ matrix.version }}
+      PYARROW_IMAGE: ${{ matrix.platform == 'musllinux' && 'quay.io/pypa/musllinux_1_2_riscv64' || 'quay.io/pypa/manylinux_2_39_riscv64' }}
 
     steps:
       - name: Checkout apache/arrow apache-arrow-${{ env.PYARROW_VERSION }}
@@ -115,13 +101,14 @@ jobs:
             -v "$HOME/.cache/pyarrow-ccache:/ccache" \
             -e CCACHE_DIR=/ccache \
             -e ARROW_VERSION="$PYARROW_VERSION" \
+            -e PYARROW_PYTHON="${{ matrix.python }}" \
             -e PIP_EXTRA_INDEX_URL \
             -e ARROW_DATASET -e ARROW_ACERO -e ARROW_PARQUET \
             -e PARQUET_REQUIRE_ENCRYPTION -e ARROW_ORC -e ARROW_SUBSTRAIT \
             -e ARROW_FLIGHT -e ARROW_S3 -e ARROW_GCS -e ARROW_AZURE \
             -e ARROW_HDFS -e ARROW_GANDIVA -e ARROW_JEMALLOC -e ARROW_MIMALLOC \
             -e ARROW_WITH_OPENTELEMETRY -e ARROW_TENSORFLOW \
-            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'PYARROW_BUILD_EOF'
+            "$PYARROW_IMAGE" bash -s <<'PYARROW_BUILD_EOF'
           #!/usr/bin/env bash
           set -euxo pipefail
 
@@ -157,8 +144,12 @@ jobs:
           # reaches every nested cmake invocation this build makes (gotcha 257).
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
-          # ninja and OpenSSL headers aren't in the base image
-          dnf install -y --setopt=install_weak_deps=False ninja-build openssl-devel
+          # ninja and OpenSSL headers aren't in the base image (Alpine's ninja is samurai)
+          if [ -f /etc/alpine-release ]; then
+              apk add --no-cache ninja openssl-dev linux-headers
+          else
+              dnf install -y --setopt=install_weak_deps=False ninja-build openssl-devel
+          fi
 
           # Bundled Boost 1.92.0's libs/locale/CMakeLists.txt passes include/boost/locale.hpp
           # to source_group(TREE .../include/boost/locale), which CMake 4.5 turns into a hard
@@ -255,8 +246,13 @@ jobs:
           # Shallow checkout → setuptools_scm git-describe is unreliable; pin it.
           export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYARROW="${ARROW_VERSION}"
 
-          pybin="/opt/python/${{ matrix.python }}/bin/python"
-          echo "=== (${{ matrix.python }}) Building pyarrow wheel ==="
+          # cp314t lives in /opt/python/cp314-cp314t, every other tag in /opt/python/<tag>-<tag>
+          case "$PYARROW_PYTHON" in
+              *t) pydir="${PYARROW_PYTHON%t}-$PYARROW_PYTHON" ;;
+              *)  pydir="$PYARROW_PYTHON-$PYARROW_PYTHON" ;;
+          esac
+          pybin="/opt/python/$pydir/bin/python"
+          echo "=== ($pydir) Building pyarrow wheel ==="
           # numpy/libcst: riscv64 wheels only in our registry
           "$pybin" -m pip install -U --extra-index-url "$PIP_EXTRA_INDEX_URL" \
               --only-binary=numpy,libcst "numpy>=2.0.0" "libcst>=1.8.6"
@@ -271,8 +267,8 @@ jobs:
               # (gotcha 23's shape). Upstream's own build-system.requires floor for
               # 16.1.0 is just cython>=0.29.31 -- release-era Cython was 3.0.x, so cap
               # below the breaking version rather than patch pyarrow's source. Safe to
-              # scope to this version alone: the matrix excludes cp313/cp314/cp314t for
-              # it above, and those are the only legs that need 3.1's free-threading support.
+              # scope to this version alone: its declared targets stop at cp312, so
+              # no leg needs 3.1's free-threading support.
               CYTHON_SPEC="cython>=3,<3.1"
           fi
           "$pybin" -m pip install -U "$CYTHON_SPEC" scikit-build-core "setuptools_scm<10" wheel build "setuptools<82"
@@ -292,7 +288,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
           # per-job artifact; publish-wheels' pattern + merge-multiple recombine them
-          name: pyarrow-${{ env.PYARROW_VERSION }}-${{ matrix.python }}-manylinux_riscv64
+          name: pyarrow-${{ env.PYARROW_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: output/*.whl
           if-no-files-found: error
 
@@ -302,11 +298,12 @@ jobs:
             -v "$PWD/arrow:/arrow" \
             -v "$PWD/output:/output" \
             -e PIP_EXTRA_INDEX_URL -e PYARROW_VERSION \
+            -e PYARROW_PYTHON="${{ matrix.python }}" \
             -e ARROW_DATASET -e ARROW_ACERO -e ARROW_PARQUET \
             -e PARQUET_REQUIRE_ENCRYPTION -e ARROW_ORC -e ARROW_SUBSTRAIT \
             -e ARROW_FLIGHT -e ARROW_S3 -e ARROW_GCS -e ARROW_AZURE \
             -e ARROW_HDFS -e ARROW_GANDIVA \
-            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'PYARROW_TEST_EOF'
+            "$PYARROW_IMAGE" bash -s <<'PYARROW_TEST_EOF'
           #!/usr/bin/env bash
           set -euxo pipefail
 
@@ -345,10 +342,14 @@ jobs:
           export ARROW_TEST_DATA="$ARROW_SRC/testing/data"
           export PARQUET_TEST_DATA="$ARROW_SRC/cpp/submodules/parquet-testing/data"
 
-          pybin="/opt/python/${{ matrix.python }}/bin/python"
-          echo "=== (${{ matrix.python }}) Testing pyarrow wheel ==="
+          case "$PYARROW_PYTHON" in
+              *t) pydir="${PYARROW_PYTHON%t}-$PYARROW_PYTHON" ;;
+              *)  pydir="$PYARROW_PYTHON-$PYARROW_PYTHON" ;;
+          esac
+          pybin="/opt/python/$pydir/bin/python"
+          echo "=== ($pydir) Testing pyarrow wheel ==="
           "$pybin" -m pip install --extra-index-url "$PIP_EXTRA_INDEX_URL" \
-              /output/pyarrow-*-"${{ matrix.python }}"-*.whl
+              /output/pyarrow-*-"$pydir"-*.whl
 
           # import smoke test: always-on modules, then enabled features
           "$pybin" -c "import pyarrow, pyarrow.csv, pyarrow.json, pyarrow.dataset, pyarrow.fs, pyarrow._hdfs; print('pyarrow', pyarrow.__version__)"
@@ -412,7 +413,7 @@ jobs:
               --extra-index-url "$PIP_EXTRA_INDEX_URL" "$PANDAS_SPEC"; then
               export PYARROW_TEST_PANDAS=ON
           else
-              echo "WARNING: pandas has no riscv64 wheel for ${{ matrix.python }}; disabling pandas tests."
+              echo "WARNING: pandas has no riscv64 wheel for $pydir; disabling pandas tests."
               export PYARROW_TEST_PANDAS=OFF
           fi
 
