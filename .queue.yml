@@ -1938,9 +1938,9 @@ packages:
   version: 0.1.2
   home: https://pypi.org/project/pulumi-resource-gcpx/
   repo: https://github.com/lituus-io/pulumi-resource-gcpx
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5389
-  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 4). Live PyPI latest 0.1.2; genuine riscv64 gap unchanged. Draft PR 5389 head 27da300: run 50777802643 (build) all green: binary build, one py3-none manylinux_riscv64 wheel build, tests on Python 3.12-3.15, publish dry run; run 50777802590 (PR checks) green incl. check_commit_messages, check_patches, check_packages_yaml. No maintainer comments or reviews. PR marked ready for review. Next: maintainer review and merge (delete the integration-appended description footer first); after merge verify the main publish run and RISE registry artifact.'
+  notes: 'Verified 2026-12-21: 0.1.2 riscv64 wheels (py3-none-manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/pulumi-resource-gcpx/.'
 - pkg: contourrs
   version: 0.9.0
   home: https://research.taylorgeospatial.org/contourrs/
