@@ -1945,9 +1945,9 @@ packages:
   version: 0.9.0
   home: https://research.taylorgeospatial.org/contourrs/
   repo: https://github.com/taylor-geospatial/contourrs
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5392
-  notes: 'Draft PR https://github.com/riseproject-dev/python-wheels/pull/5392 (build-contourrs.yml, docs/packages/contourrs.yaml; branch package/contourrs). Genuine gap: upstream 0.9.0 (live PyPI latest) ships no riscv64 wheel, pypi.riseproject.dev has none. Matrix cp312/cp313/cp314 manylinux_2_39 via maturin-action; upstream pytest tests/ with the test extra against RISE-registry numpy, pyarrow, rasterio, shapely. Verified 2026-12-21 (iter 2): head 2ced007 runs 50769922003 (PR verification checks) and 50769922197 (build) all green: 3 build jobs, publish dry run, check_commit_messages, check_packages_yaml, check_patches. No maintainer comments or reviews. PR marked ready for review. Next: maintainer review and merge (remove the integration-appended description footer first); after merge verify the main publish run and the RISE registry artifact.'
+  notes: 'Verified 2026-12-21: 0.9.0 riscv64 wheels (cp312-cp312-manylinux_2_39_riscv64, cp313-cp313-manylinux_2_39_riscv64, cp314-cp314-manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/contourrs/.'
 - pkg: ngsolve-openblas
   version: 0.3.33.post1
   home: https://pypi.org/project/ngsolve-openblas/
