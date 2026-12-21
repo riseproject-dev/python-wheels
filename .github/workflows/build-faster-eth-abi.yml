@@ -68,9 +68,14 @@ jobs:
       cibw-test-sources: tests pyproject.toml
       # Upstream tests via tox (tox.ini core/wheel envs), not in cibuildwheel; the import assert catches a pure-Python wheel.
       # The reusable workflow stages test-sources under test_cwd/faster-eth-abi/ (gotchas 36, 104), so run pytest from there.
+      # The property tests exceed Hypothesis' 200ms per-example deadline and trip its too_slow health check
+      # on the shared riscv64 runners (a different test each run; timing, not wrong results). The suite has
+      # no conftest.py and Hypothesis has no env var for this, so register a profile from one (gotchas 38, 120).
       cibw-test-command: >-
         python -c "import faster_eth_abi.abi as m; assert m.__file__.endswith('.so'), m.__file__"
-        && cd faster-eth-abi && python -m pytest tests/core
+        && cd faster-eth-abi
+        && printf 'from hypothesis import HealthCheck, settings\nsettings.register_profile("ci", deadline=None, suppress_health_check=[HealthCheck.too_slow])\nsettings.load_profile("ci")\n' > tests/conftest.py
+        && python -m pytest tests/core
 
   publish:
     name: Publish faster-eth-abi ${{ matrix.version }}
