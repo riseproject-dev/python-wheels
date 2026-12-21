@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Mon, 21 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Export qd.riscv64 and resolve libgcc half-float helpers in
+ the CPU JIT
+
+The riscv64 arch was only reachable as qd.cpu: the quadrants package had no
+riscv64 attribute, so qd.init(arch=getattr(qd, cfg.arch.name)) and the test
+suite's per-arch subprocess children failed with an AttributeError. Export it
+next to x64 and arm64.
+
+Without the Zfh extension, half-precision conversions in JIT-compiled kernels
+call __extendhfsf2, __extendhfdf2, __truncsfhf2 and __truncdfhf2. They come
+from the statically linked libgcc, whose symbols are hidden, so the process
+symbol lookup cannot resolve them and the kernel fails to materialize. Define
+them in each JIT dylib from their in-process addresses.
+
+Upstream-Status: To upstream [blocked on no upstream riscv64 CI to test against]
+---
+ python/quadrants/lang/misc.py     |  8 +++++++-
+ quadrants/runtime/cpu/jit_cpu.cpp | 25 +++++++++++++++++++++++++
+ 2 files changed, 32 insertions(+), 1 deletion(-)
+
+diff --git a/python/quadrants/lang/misc.py b/python/quadrants/lang/misc.py
+index 2bf1476..5ff8e16 100644
+--- a/python/quadrants/lang/misc.py
++++ b/python/quadrants/lang/misc.py
+@@ -117,6 +117,11 @@ arm64 = _qd_core.arm64
+ """
+ # ----------------------
+ 
++riscv64 = _qd_core.riscv64
++"""The RISC-V 64-bit CPU backend.
++"""
++# ----------------------
++
+ cuda = _qd_core.cuda
+ """The CUDA backend.
+ """
+@@ -149,7 +154,7 @@ GPU is detected, Quadrants falls back to the CPU backend.
+ 
+ cpu = _qd_core.host_arch()
+ """A list of CPU backends supported on the current system.
+-Currently contains 'x64', 'x86_64', 'arm64'.
++Currently contains 'x64', 'x86_64', 'arm64', 'riscv64'.
+ 
+ When this is used, Quadrants automatically picks the matching CPU backend.
+ """
+@@ -877,6 +882,7 @@ __all__ = [
+     "x86_64",
+     "x64",
+     "arm64",
++    "riscv64",
+     "cpu",
+     "cuda",
+     "amdgpu",
+diff --git a/quadrants/runtime/cpu/jit_cpu.cpp b/quadrants/runtime/cpu/jit_cpu.cpp
+index 1d9d82a..1361e48 100644
+--- a/quadrants/runtime/cpu/jit_cpu.cpp
++++ b/quadrants/runtime/cpu/jit_cpu.cpp
+@@ -56,6 +56,17 @@
+ #include "quadrants/util/file_sequence_writer.h"
+ #include "quadrants/runtime/llvm/llvm_context.h"
+ 
++#if defined(__riscv) && __riscv_xlen == 64
++// Half-precision conversion helpers that JIT-compiled kernels call on RISC-V without the Zfh extension. They live in
++// the statically linked libgcc, whose symbols are hidden, so the process symbol lookup cannot find them.
++extern "C" {
++float __extendhfsf2(unsigned short);
++double __extendhfdf2(unsigned short);
++unsigned short __truncsfhf2(float);
++unsigned short __truncdfhf2(double);
++}
++#endif
++
+ namespace quadrants::lang {
+ 
+ #ifdef QD_WITH_LLVM
+@@ -261,6 +272,20 @@ class JITSessionCPU : public JITSession {
+     auto &dylib = dylib_expect.get();
+     dylib.addGenerator(
+         cantFail(llvm::orc::DynamicLibrarySearchGenerator::GetForCurrentProcess(data_layout_.getGlobalPrefix())));
++#if defined(__riscv) && __riscv_xlen == 64
++    {
++      auto def = [this](const char *name, void *addr) {
++        return std::make_pair(
++            mangle_(name), llvm::orc::ExecutorSymbolDef(llvm::orc::ExecutorAddr::fromPtr(addr), JITSymbolFlags::Exported));
++      };
++      cantFail(dylib.define(llvm::orc::absoluteSymbols({
++          def("__extendhfsf2", reinterpret_cast<void *>(&__extendhfsf2)),
++          def("__extendhfdf2", reinterpret_cast<void *>(&__extendhfdf2)),
++          def("__truncsfhf2", reinterpret_cast<void *>(&__truncsfhf2)),
++          def("__truncdfhf2", reinterpret_cast<void *>(&__truncdfhf2)),
++      })));
++    }
++#endif
+     auto *thread_safe_context = this->tlctx_->get_this_thread_thread_safe_context();
+     cantFail(compile_layer_.add(dylib, llvm::orc::ThreadSafeModule(std::move(M), *thread_safe_context)));
+     all_libs_.push_back(&dylib);
+-- 
+2.43.0
+
