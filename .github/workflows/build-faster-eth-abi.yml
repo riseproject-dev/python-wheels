@@ -57,11 +57,24 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The mypyc build compiles for 45-60 minutes per wheel; the 60 minute default cancelled cp314t.
+      timeout-minutes: 120
+      # The isolated build env installs faster-eth-utils, whose build requires pydantic-core; the latest
+      # release has no riscv64 wheel, so pip builds its sdist. Its maturin backend cannot install Rust for
+      # the "riscv64-unknown-linux-musl" triple, so install rustup in-container first (gotcha 636).
+      cibw-before-all-linux: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
       cibw-test-extras: test
       cibw-test-sources: tests pyproject.toml
       # Upstream tests via tox (tox.ini core/wheel envs), not in cibuildwheel; the import assert catches a pure-Python wheel.
+      # The reusable workflow stages test-sources under test_cwd/faster-eth-abi/ (gotchas 36, 104), so run pytest from there.
+      # The property tests exceed Hypothesis' 200ms per-example deadline and trip its too_slow health check
+      # on the shared riscv64 runners (a different test each run; timing, not wrong results). The suite has
+      # no conftest.py and Hypothesis has no env var for this, so register a profile from one (gotchas 38, 120).
       cibw-test-command: >-
         python -c "import faster_eth_abi.abi as m; assert m.__file__.endswith('.so'), m.__file__"
+        && cd faster-eth-abi
+        && printf 'from hypothesis import HealthCheck, settings\nsettings.register_profile("ci", deadline=None, suppress_health_check=[HealthCheck.too_slow])\nsettings.load_profile("ci")\n' > tests/conftest.py
         && python -m pytest tests/core
 
   publish:
@@ -80,4 +93,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: faster-eth-abi-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: faster-eth-abi-${{ matrix.version }}-*_riscv64
