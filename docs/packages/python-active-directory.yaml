@@ -6,12 +6,6 @@ versions:
   patched: true
   tag: python-active-directory-v2.0.1-20261103053303
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -23,9 +17,6 @@ versions:
   - python: 3.14:manylinux
     filename: python_active_directory-2.0.1-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: d68d625ff570cd25aa957ab7d735aaf33237a89a287cce863a850a10326bb95a
-  - python: 3.14t:manylinux
-    filename: python_active_directory-2.0.1-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 7b9709a9958e6d2cad9f29c2542aac4609634cbcde0ba2733c34630bf2e6c592
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc

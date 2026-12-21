@@ -6,14 +6,6 @@ versions:
   license: Unknown
   tag: cedarpy-v4.8.7-20260923200927
   files:
-  - python: 3.9:manylinux
-    filename: cedarpy-4.8.7-cp39-cp39-manylinux_2_39_riscv64.whl
-    sha256: c216bbe0c5f48b3b70a10dd15e0e93fb942dd29c73c2bdb3aecc3c31c10c3dc3
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: cedarpy-4.8.7-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 430234bd9110477d2acca414289430ffabac81e6ee1096a75411e97f806e9042
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: cedarpy-4.8.7-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 0e29c7c770cf30ad6962f37daeca05afaf1f0bcf38c23caa5a9015246f44fbaf
@@ -38,10 +30,6 @@ versions:
   license: Unknown
   tag: cedarpy-v4.12.0-20260927164056
   files:
-  - python: 3.10:manylinux
-    filename: cedarpy-4.12.0-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 8b5f70c7e8265c7e7d4ad67910f89dc13af5fd66539e6e860f89681a937a0ae6
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: cedarpy-4.12.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 7f08bf2639d60b0b5f5cee92db8cd45022ada59d9929658aa715bbeff2651384
@@ -68,10 +56,6 @@ versions:
   license: Unknown
   tag: cedarpy-v4.12.1-20260927164303
   files:
-  - python: 3.10:manylinux
-    filename: cedarpy-4.12.1-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: e08bf71036b4b284beb9a49ddd2263cc8124bfcb9373f6c035bce1afcdf6e2c6
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: cedarpy-4.12.1-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: f57b455c55a97e4cfea97b059093181167d8d56c90326b593646673b20510b78
@@ -98,10 +82,6 @@ versions:
   license: Unknown
   tag: cedarpy-v4.12.2-20261026171051
   files:
-  - python: 3.10:manylinux
-    filename: cedarpy-4.12.2-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 3d42d3c01d48c1d8c3e0d88a71011dd7b414658001462e9731ffc5cb99a24b6b
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: cedarpy-4.12.2-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 2ba21ece7c88dba061fe41bfe47fcfba1c6ecfb4d8e0b7e0fd9a7ca938ac3c06

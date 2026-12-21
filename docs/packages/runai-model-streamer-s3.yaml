@@ -7,12 +7,6 @@ versions:
   license: Unknown
   tag: runai-model-streamer-s3-v0.16.1-20260927193402
   files:
-  - python: 3.9:manylinux
-    filename: runai_model_streamer_s3-0.16.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 0177f72b0576ff69e64894e8f30e5c5816a9b10fc891de954de753f726284f0a
-  - python: 3.10:manylinux
-    filename: runai_model_streamer_s3-0.16.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 0177f72b0576ff69e64894e8f30e5c5816a9b10fc891de954de753f726284f0a
   - python: 3.11:manylinux
     filename: runai_model_streamer_s3-0.16.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 0177f72b0576ff69e64894e8f30e5c5816a9b10fc891de954de753f726284f0a

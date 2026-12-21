@@ -5,7 +5,6 @@ versions:
 - version: 0.4.5
   tag: connectorx-v0.4.5-20260914144818
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: connectorx-0.4.5-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -22,7 +21,6 @@ versions:
 - version: 0.4.6
   tag: connectorx-v0.4.6-20260922152455
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: connectorx-0.4.6-cp312-cp312-manylinux_2_39_riscv64.whl

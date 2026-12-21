@@ -5,9 +5,6 @@ versions:
 - version: 0.5.6
   tag: pyreadr-v0.5.6-20261005140234
   files:
-  - python: 3.10:manylinux
-    filename: pyreadr-0.5.6-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0a5e4da08092ef361dcd57e49c15eae0e1b85db34c74ea853b7872240e2cf1f3
   - python: 3.11:manylinux
     filename: pyreadr-0.5.6-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 66e00f26df47768841683500d0ca395a868c6c126dcf74e3f8833f20d7977376
@@ -23,9 +20,6 @@ versions:
 - version: 0.5.7
   tag: pyreadr-v0.5.7-20261008163056
   files:
-  - python: 3.10:manylinux
-    filename: pyreadr-0.5.7-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 396b3e77265be724afa34d3ecac6f8c42bebd73f4262ac95ca12c55be09f197b
   - python: 3.11:manylinux
     filename: pyreadr-0.5.7-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 2fa5a642bff5ec551b1a465d67695dd5d369054d1c4cff160ecae976b86b6002
@@ -41,10 +35,6 @@ versions:
 - version: 0.5.8
   tag: pyreadr-v0.5.8-20261029214607
   files:
-  - python: 3.10:manylinux
-    filename: pyreadr-0.5.8-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 543cf465f82078d7be2f62aa9b40a7bdaf3c769eeb7e35dbaf4398928bfe1a29
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: pyreadr-0.5.8-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: e14aca1fa9046342833ad217863bbbe89b2c86b9c83575d6b1ceb8b956706a07

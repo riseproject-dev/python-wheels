@@ -9,6 +9,7 @@ versions:
     filename: pylance-11.0.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: ee4640ceee7d7439976de496e140c4a63f44cbceed1d1329f22107b68955eb7d
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
 - version: 12.0.0
   patched: true
   tag: pylance-v12.0.0-20261002014227
@@ -17,6 +18,7 @@ versions:
     filename: pylance-12.0.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 7fb0cc9df867f22213ac795a7c590c5b5bc8ad00192165a367f4e2c5fe625fa8
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
 - version: 13.0.0
   tag: pylance-v13.0.0-20261028084233
   files:
@@ -24,12 +26,13 @@ versions:
     filename: pylance-13.0.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 91cc67dee1350deff18754854c0d84a97a87e47d876bfbd1c414671f6fbcbad0
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
 - version: 14.0.0
   files:
-  - python: 3.10-abi3:manylinux
+  - python: 3.11-abi3:manylinux
 - version: 14.0.1
   files:
-  - python: 3.10-abi3:manylinux
+  - python: 3.11-abi3:manylinux
 - version: 14.0.2
   files:
-  - python: 3.10-abi3:manylinux
+  - python: 3.11-abi3:manylinux

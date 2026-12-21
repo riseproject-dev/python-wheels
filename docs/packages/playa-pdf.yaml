@@ -5,7 +5,6 @@ versions:
 - version: 1.1.0
   tag: playa-pdf-v1.1.0-20260925133712
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: playa_pdf-1.1.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

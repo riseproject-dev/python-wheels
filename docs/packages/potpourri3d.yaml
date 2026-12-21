@@ -5,10 +5,6 @@ versions:
 - version: 1.4.0
   tag: potpourri3d-v1.4.0-20261026081905
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

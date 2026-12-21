@@ -5,8 +5,6 @@ versions:
 - version: 0.17.0
   tag: uuid-utils-v0.17.0-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -32,8 +30,6 @@ versions:
 - version: 0.17.1
   tag: uuid-utils-v0.17.1-20260918201619
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -59,8 +55,6 @@ versions:
 - version: 1.0.0
   tag: uuid-utils-v1.0.0-20260918201700
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -86,8 +80,6 @@ versions:
 - version: 1.1.0
   tag: uuid-utils-v1.1.0-20261021131813
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -121,7 +113,8 @@ versions:
     filename: uuid_utils-1.2.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4b7a6f23a3ce84beb093121b38c218f3bc9799086c9acfe0a7e1ce310316ab9f
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: uuid_utils-1.2.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 89d4feacc6016667928a8bbc6d9627f25f9b8c36731642581e565f51927a33c5

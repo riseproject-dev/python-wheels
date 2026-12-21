@@ -6,10 +6,6 @@ versions:
   tag: textual-speedups-v0.2.1-20260902125649
   patched: true
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -22,8 +18,6 @@ versions:
     sha256: 9329a1de0e13ab4fdfec581648277685b8b2b7f273a354a32b4b54e39209cdd0
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: textual_speedups-0.2.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 137c3411d3a343941730ad75a7df005d03095f33138886485ddb7a8b797a9630

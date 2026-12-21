@@ -6,7 +6,6 @@ versions:
   patched: true
   tag: cassandra-driver-v3.30.1-20260919212911
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: cassandra_driver-3.30.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl

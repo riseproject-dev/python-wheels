@@ -5,8 +5,6 @@ versions:
 - version: 0.94.0
   tag: cylp-v0.94.0-20261026072157
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: cylp-0.94.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -23,8 +21,6 @@ versions:
 - version: 0.94.1
   tag: cylp-v0.94.1-20261030203706
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

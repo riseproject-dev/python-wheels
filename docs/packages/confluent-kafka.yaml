@@ -6,9 +6,6 @@ versions:
   tag: confluent-kafka-v2.15.0-20260902125649
   patched: true
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: confluent_kafka-2.15.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
@@ -26,9 +23,6 @@ versions:
   patched: true
   tag: confluent-kafka-v2.15.1-20260918213613
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: confluent_kafka-2.15.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
@@ -46,9 +40,6 @@ versions:
   patched: true
   tag: confluent-kafka-v2.16.0-20261016232149
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: confluent_kafka-2.16.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
@@ -67,9 +58,6 @@ versions:
   patched: true
   tag: confluent-kafka-v2.16.1-20261031002117
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: confluent_kafka-2.16.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: selectolax-v0.4.11-20260904134016
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -48,10 +44,6 @@ versions:
   patched: true
   tag: selectolax-v0.4.12-20260919160143
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -90,10 +82,6 @@ versions:
   patched: true
   tag: selectolax-v0.4.13-20261001154429
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -132,10 +120,6 @@ versions:
   patched: true
   tag: selectolax-v1.0.0-20261012161134
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -166,10 +150,6 @@ versions:
   patched: true
   tag: selectolax-v1.0.1-20261029043057
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -200,10 +180,6 @@ versions:
   patched: true
   tag: selectolax-v1.0.2-20261029043012
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -10,6 +10,7 @@ versions:
     filename: datafusion-54.0.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: ded874ad86a39a8efe8edbd41916e1b999978eedab815e655ccbc794dbfb4188
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   - python: 3.14t:manylinux
     filename: datafusion-54.0.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 947bf180e7c7694796f0d64f3fedca7408f339fd7ad01dc37b130fe32436ae0a
@@ -22,6 +23,7 @@ versions:
     filename: datafusion-54.1.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: bb0f1809c85062c268bf8ca8aa9b518fb02053cb891506f63ad5083678f39bdd
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   - python: 3.14t:manylinux
     filename: datafusion-54.1.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 40c9ca44aa7fe1fbe5f8a02223dd0a24fd1964ff53616a05e1c6773f7b134435
@@ -34,6 +36,7 @@ versions:
     filename: datafusion-55.0.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: b8d1118a13549e72d00039ebabe442e58b6e0d8dd223a5c3e48e7db7799aa1ca
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   - python: 3.14t:manylinux
     filename: datafusion-55.0.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 12f88deecddbd517db30b3c0e2e1db35bb18d5f49507e0e43ad846394777f084

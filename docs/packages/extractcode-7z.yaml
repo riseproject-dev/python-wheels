@@ -6,12 +6,6 @@ versions:
   patched: true
   tag: extractcode-7z-v16.5.210531-20261023204943
   files:
-  - python: 3.9:manylinux
-    filename: extractcode_7z-16.5.210531-py3-none-manylinux_2_39_riscv64.whl
-    sha256: a62b6bacb5b4fd4889507d194a392b81c9a98726154e3f289330730c806dc46e
-  - python: 3.10:manylinux
-    filename: extractcode_7z-16.5.210531-py3-none-manylinux_2_39_riscv64.whl
-    sha256: a62b6bacb5b4fd4889507d194a392b81c9a98726154e3f289330730c806dc46e
   - python: 3.11:manylinux
     filename: extractcode_7z-16.5.210531-py3-none-manylinux_2_39_riscv64.whl
     sha256: a62b6bacb5b4fd4889507d194a392b81c9a98726154e3f289330730c806dc46e

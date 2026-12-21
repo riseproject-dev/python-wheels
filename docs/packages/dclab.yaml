@@ -5,8 +5,6 @@ versions:
 - version: 0.73.1
   tag: dclab-v0.73.1-20261021193205
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -35,8 +33,6 @@ versions:
   - python: 3.15t:musllinux
 - version: 0.73.3
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -53,8 +49,6 @@ versions:
   - python: 3.15t:musllinux
 - version: 0.73.4
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

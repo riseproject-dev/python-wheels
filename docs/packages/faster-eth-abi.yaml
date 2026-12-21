@@ -17,8 +17,6 @@ versions:
 - version: 5.2.31
   tag: faster-eth-abi-v5.2.31-20261005124729
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -44,8 +42,6 @@ versions:
 - version: 5.2.32
   tag: faster-eth-abi-v5.2.32-20261030213450
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -6,7 +6,7 @@ versions:
   patched: true
   tag: libsass-v0.23.0-20260906192759
   files:
-  - python: 3.8-abi3:manylinux
+  - python: 3.11-abi3:manylinux
   - python: 3.12-abi3:manylinux
     filename: libsass-0.23.0-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: 00065d8558e7af3947cb0e1def0b85a1ca93fa87a807243156fd788b71a39cbf

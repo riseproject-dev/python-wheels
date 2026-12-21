@@ -10,4 +10,5 @@ versions:
     filename: rl_accel-0.9.1-cp37-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: d7df1532dc5d68c39f9568aed24619137ef9d33260afe6894c03417f1a16f020
     requires-python: '>=3.7,<4'
-  - python: 3.7-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

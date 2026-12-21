@@ -9,7 +9,8 @@ versions:
     filename: sqruff-0.40.0-cp38-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: a72f1dd1f787315d4b13df9ee91deff5bac7986ff767ef7d1f9ec86e1f48b369
     requires-python: '>=3.10'
-  - python: 3.8-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: sqruff-0.40.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: ef9e1c8113ac3271eeaab058853efac3239fbe4ca298f614a99757e35d8ca024
@@ -19,8 +20,8 @@ versions:
   license: Unknown
   tag: sqruff-v0.41.0-20261008160936
   files:
-  - python: 3.8-abi3:manylinux
-  - python: 3.8-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: sqruff-0.41.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f8b7a0d4a80c28cf73d5ba48fbb9b7a5b2df0d10feb9e4cbb90444314442e37c
@@ -30,8 +31,8 @@ versions:
   license: Unknown
   tag: sqruff-v0.42.0-20261027163321
   files:
-  - python: 3.8-abi3:manylinux
-  - python: 3.8-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: sqruff-0.42.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 43044ce9fe166d210bc379231b78fed5b88c058814b955e8812fa295a2432b84
@@ -43,8 +44,8 @@ versions:
   license: Unknown
   tag: sqruff-v0.43.0-20261027163354
   files:
-  - python: 3.8-abi3:manylinux
-  - python: 3.8-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: sqruff-0.43.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 0d7fe115031a3822b7240db65df7ca7c4ab71bb4b9ac68c253f703e3980e1d0a

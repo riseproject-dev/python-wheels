@@ -5,11 +5,6 @@ versions:
 - version: 0.6.2
   tag: pymoo-v0.6.2-20260914105337
   files:
-  - python: 3.10:manylinux
-    filename: pymoo-0.6.2-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b6ce92fd2342bcf14f1a7ed0691d77996a3e2ec59e04d339828a884454cfc41e
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pymoo-0.6.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: fbf5b181b73de1bec641dde941876ef38311c7f84afaa6dc1c938fe5dc880bf3

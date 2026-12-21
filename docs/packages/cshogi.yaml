@@ -7,7 +7,6 @@ versions:
   license: Unknown
   tag: cshogi-v1.0.9-20261105065426
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: cshogi-1.0.9-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -23,7 +22,6 @@ versions:
     requires-python: '>=3.6'
 - version: 1.1.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

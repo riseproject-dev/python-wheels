@@ -6,7 +6,6 @@ versions:
   patched: true
   tag: sqlean-py-v3.50.4.5-20260908075637
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: sqlean_py-3.50.4.5-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl

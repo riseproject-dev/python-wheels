@@ -9,4 +9,5 @@ versions:
     filename: python_ripgrep-0.0.9-cp38-abi3-manylinux_2_39_riscv64.whl
     sha256: a6df6b11d5329fd70ab20b3ae1ff537f35f2d6922683dd62258b8fb6c4d8c631
     requires-python: '>=3.10, <3.13'
-  - python: 3.8-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

@@ -5,7 +5,6 @@ versions:
 - version: 1.2.13
   tag: dulwich-v1.2.13-20260902125649
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dulwich-1.2.13-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -28,7 +27,6 @@ versions:
 - version: 1.2.14
   tag: dulwich-v1.2.14-20260918080312
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dulwich-1.2.14-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -51,7 +49,6 @@ versions:
 - version: 1.2.15
   tag: dulwich-v1.2.15-20260918080219
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dulwich-1.2.15-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -74,7 +71,6 @@ versions:
 - version: 1.2.16
   tag: dulwich-v1.2.16-20261005104310
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dulwich-1.2.16-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -97,7 +93,6 @@ versions:
 - version: 1.2.17
   tag: dulwich-v1.2.17-20261005104010
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dulwich-1.2.17-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -119,7 +114,6 @@ versions:
   - python: 3.15t:manylinux
 - version: 1.2.19
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

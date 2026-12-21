@@ -9,10 +9,6 @@ versions:
     filename: phonors-0.6.0-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: b664d528b7dc002143e9cdd72bec7bec830e013f19c199953dea5ecad5265f0c
     requires-python: '>=3.10'
-  - python: 3.14t:manylinux
-    filename: phonors-0.6.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 0e3dc92cfb68df2aa746298aeac0bb6c192e0f00111db0fdb700603afde50e51
-    requires-python: '>=3.10'
 - version: 0.9.0
   tag: phonors-v0.9.0-20261221085745
   files:

@@ -10,8 +10,6 @@ versions:
 
     '
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
     filename: ml_dtypes-0.5.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: ed3afcbd83d50a21e1b86de88479fc10015851a11ed1445f1ccfb03b5e90e1e9
@@ -24,7 +22,6 @@ versions:
     filename: ml_dtypes-0.5.3-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: b228ad04deaa6164472c1fd69bc3f75525b2c209bf8db6bdfbcee97a741763f9
     requires-python: '>=3.9'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: ml_dtypes-0.5.3-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: d684259745b25920cc0fee725b6dec05aa5acb2bd31cbac70be7063c5ca4c6d5
@@ -41,8 +38,6 @@ versions:
 
     '
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
     filename: ml_dtypes-0.5.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 9f331a42cbab16bd65d0ba16313a2da84c0418c5e47629e500fe9ac1908c8e34
@@ -55,7 +50,6 @@ versions:
     filename: ml_dtypes-0.5.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 19bfd8789ca2bb5261eb1415a85cff001a405b5fe6764904a5e9d99e5a463e1a
     requires-python: '>=3.9'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: ml_dtypes-0.5.4-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: cbc7c1b747b3e6ed91dd99cc1d67ed08dc436e0b83962c9d6125f87c0e4d0506
@@ -68,7 +62,6 @@ versions:
   license: Apache-2.0
   tag: ml-dtypes-v0.6.0-20260923220229
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: ml_dtypes-0.6.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

@@ -5,8 +5,6 @@ versions:
 - version: 2.26.1
   tag: usearch-v2.26.1-20260908123658
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -35,8 +33,6 @@ versions:
 - version: 2.26.2
   tag: usearch-v2.26.2-20260919131803
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -65,8 +61,6 @@ versions:
 - version: 2.26.3
   tag: usearch-v2.26.3-20261005104703
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -95,8 +89,6 @@ versions:
 - version: 2.26.4
   tag: usearch-v2.26.4-20261013013402
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -124,8 +116,6 @@ versions:
     description: gcc
 - version: 2.26.5
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

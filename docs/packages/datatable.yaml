@@ -9,9 +9,6 @@ versions:
   license: Mozilla Public License v2.0
   tag: datatable-v1.1.0-20261016190720
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: datatable-1.1.0-cp312-cp312-manylinux_2_39_riscv64.whl

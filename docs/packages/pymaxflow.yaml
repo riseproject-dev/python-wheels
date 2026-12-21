@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: pymaxflow-v1.3.2-20260908081825
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pymaxflow-1.3.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

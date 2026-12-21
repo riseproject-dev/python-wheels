@@ -12,8 +12,6 @@ versions:
 - version: 1.29.22
   tag: bluetooth-data-tools-v1.29.22-20260917181843
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -39,8 +37,6 @@ versions:
 - version: 1.29.23
   tag: bluetooth-data-tools-v1.29.23-20260917181246
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -66,8 +62,6 @@ versions:
 - version: 1.29.24
   tag: bluetooth-data-tools-v1.29.24-20260917181343
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

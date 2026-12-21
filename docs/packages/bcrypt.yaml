@@ -5,10 +5,8 @@ versions:
 - version: 5.0.0
   tag: bcrypt-v5.0.0-20261005110712
   files:
-  - python: 3.8-abi3:manylinux
-  - python: 3.8-abi3:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: bcrypt-5.0.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: a4d6b3a873f7706e0059f71c9b9be861cb294629540dd6daa24d8c7f28fb0a2c

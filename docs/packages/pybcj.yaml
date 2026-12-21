@@ -5,8 +5,6 @@ versions:
 - version: 1.0.8
   tag: pybcj-v1.0.8-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

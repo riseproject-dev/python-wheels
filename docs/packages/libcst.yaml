@@ -5,10 +5,6 @@ versions:
 - version: 1.8.6
   tag: libcst-v1.8.6-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: libcst-1.8.6-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 1356433cd9ce39ff8f3a97f9fda304b4ecb73581d02a859230b43cc22df4b077
@@ -24,11 +20,6 @@ versions:
     sha256: a5411d7eb5c0464e0cfa0bd206ccf43d611f5a4d0f132c9896567f8a90a69b9f
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-    filename: libcst-1.8.6-cp313-cp313t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ef07a6fa67d570d8cb6da42927a5c548b621bfef3017325e6a32279aebe525f2
-    requires-python: '>=3.9'
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: libcst-1.8.6-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 25e2cbba0a89b050ded715cee0e5aa46da38d07c092e627c36edca3d95402489
@@ -42,10 +33,6 @@ versions:
 - version: 1.9.0
   tag: libcst-v1.9.0-20260923222758
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

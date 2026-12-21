@@ -5,7 +5,6 @@ versions:
 - version: 4.1.1
   tag: bittensor-wallet-v4.1.1-20261005131252
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: bittensor_wallet-4.1.1-cp312-cp312-manylinux_2_39_riscv64.whl

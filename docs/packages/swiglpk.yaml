@@ -5,6 +5,7 @@ versions:
 - version: 5.0.13+0.g3b4202a.dirty
   tag: swiglpk-v5.0.13+0.g3b4202a.dirty-20260907164454
   files:
+  - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: swiglpk-5.0.13+0.g3b4202a.dirty-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 6d63b6688a3b02e1af83e745a0dfe98e320e44fb30174a41e39b4433d9c868be

@@ -9,7 +9,8 @@ versions:
     filename: minijinja-2.24.0-cp38-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: c8f5ebf24eabdd7ab410dc3a56df554d46f145a7eeacfa006f6b596dff0c333f
     requires-python: '>=3.8'
-  - python: 3.8-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 3.0.0
   tag: minijinja-v3.0.0-20261012195302
   files:
@@ -17,7 +18,8 @@ versions:
     filename: minijinja-3.0.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: aa1adf8e5649eb50972e7d98b56cda111897e7774dbbcd3b40bbe2e87044bb6a
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 3.0.1
   tag: minijinja-v3.0.1-20261021200650
   files:
@@ -25,10 +27,11 @@ versions:
     filename: minijinja-3.0.1-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: a70c71e51c90b8a1005dffea64c2b8510af50d74636175f335bedcd1b9960eeb
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 3.0.3
   files:
-  - python: 3.10-abi3:manylinux
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux

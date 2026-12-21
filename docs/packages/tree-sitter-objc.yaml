@@ -9,4 +9,5 @@ versions:
     filename: tree_sitter_objc-3.0.2-cp39-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 250198bb073774f4b5b144db381dcb858ddc8545e8725ff0d5d1e98986dfce8b
     requires-python: '>=3.9'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

@@ -5,10 +5,6 @@ versions:
 - version: 0.78.0
   tag: doppler-dsp-v0.78.0-20261109161314
   files:
-  - python: 3.10:manylinux
-    filename: doppler_dsp-0.78.0-cp310-cp310-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 93887827994b2880d986874249b4945d66f0b978846cf0c0fa65150b22bf6e94
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: doppler_dsp-0.78.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 9d92577ccd9219ff5b68aa3386e080f5b8ab4d5a35c5ef3b16dd332b594c55d7

@@ -6,8 +6,6 @@ versions:
   license: Unknown
   tag: hnswlib-v0.8.0-20261021170418
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: hnswlib-0.8.0-cp312-cp312-manylinux_2_39_riscv64.whl

@@ -10,4 +10,5 @@ versions:
     filename: solders-0.29.0-cp310-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: e2c5f8b770bf78a69ce2f3f0a4472b912702e0bd394e380234532bb927ada73b
     requires-python: '>=3.10, <4.0'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

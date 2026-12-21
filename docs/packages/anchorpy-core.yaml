@@ -9,3 +9,5 @@ versions:
     filename: anchorpy_core-0.2.0-cp37-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: e0ded1786345c60258e6f0c6cd93bb862e586c1d4794da7058d483d78c6a14fb
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

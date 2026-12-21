@@ -5,8 +5,6 @@ versions:
 - version: 0.11.1
   tag: pyiceberg-v0.11.1-20260903090303
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -22,8 +20,6 @@ versions:
 - version: 0.12.0
   tag: pyiceberg-v0.12.0-20260918093030
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -5,7 +5,6 @@ versions:
 - version: 0.6.21
   tag: tfparse-v0.6.21-20261017000626
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: tfparse-0.6.21-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -19,8 +18,6 @@ versions:
 - version: 0.6.22
   tag: tfparse-v0.6.22-20261027111033
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

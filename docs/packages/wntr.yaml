@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: wntr-v1.5.0-20261115033520
   files:
-  - python: 3.10:manylinux
-    filename: wntr-1.5.0-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: bd7e2988e2a7b758d5bd86787b914e68bc98f77a5f243c437a3ec4805ec83504
   - python: 3.11:manylinux
     filename: wntr-1.5.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 2238e07fe40f454ad59e0038f23439a650b13a9a98dcf2723bf9062e52930665

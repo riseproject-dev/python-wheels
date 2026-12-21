@@ -6,14 +6,6 @@ versions:
   patched: true
   tag: hdrhistogram-v0.10.7-20260907180908
   files:
-  - python: 3.10:manylinux
-    filename: hdrhistogram-0.10.7-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ff62a491a35756879a7b21012b1d90f06574ce74ca7d73987cc8ebb9b4c167ca
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
-    filename: hdrhistogram-0.10.7-cp310-cp310-musllinux_1_2_riscv64.whl
-    sha256: 3815a0d91c40c3bd46b6c9f7dfcfc1c487774041bbb5aebe5220da0abc04c892
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: hdrhistogram-0.10.7-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: fff5bbc483e49ed41b6c26bfb53da100e3bffc12a8c1f6bebe8d436526c8fba1
@@ -48,8 +40,6 @@ versions:
     requires-python: '>=3.10'
 - version: 0.10.8
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

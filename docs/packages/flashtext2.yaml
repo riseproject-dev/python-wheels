@@ -9,3 +9,4 @@ versions:
     filename: flashtext2-1.1.0-cp38-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 458798e1814299bc3a2dce13e9ab6c640d456e905aa66c559a61862d55edf41e
     requires-python: '>=3.8'
+  - python: 3.11-abi3:manylinux

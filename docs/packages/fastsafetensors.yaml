@@ -5,7 +5,6 @@ versions:
 - version: 0.3.3
   tag: fastsafetensors-v0.3.3-20260906182909
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: fastsafetensors-0.3.3-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -22,7 +21,6 @@ versions:
 - version: 0.4.0
   tag: fastsafetensors-v0.4.0-20260916164444
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: fastsafetensors-0.4.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -38,7 +36,6 @@ versions:
     requires-python: <3.15,>=3.10
 - version: 0.5.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

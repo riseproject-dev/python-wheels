@@ -10,6 +10,7 @@ versions:
     filename: piper_tts-1.7.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 6ecb6f29bb8865a833e54666efc6911a78848dcc351c54c6f9271589c8e6fecc
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: piper1-gpl and eSpeak NG (both compiled from source)
@@ -21,6 +22,7 @@ versions:
     filename: piper_tts-1.8.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 7c468a2f408a0196c754f55ca8dd08d735f1ae2b87ec84d21e1f3da8c658687e
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: piper1-gpl and eSpeak NG (both compiled from source)

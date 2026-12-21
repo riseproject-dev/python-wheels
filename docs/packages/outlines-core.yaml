@@ -7,11 +7,6 @@ versions:
 - version: 0.1.26
   tag: outlines-core-v0.1.26-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.1.26-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 34e35ddb8292eaab482dc03d8f893aff3f598a5210a0ec03be554128abf5e28b
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.1.26-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: f0a92703f96eb9ffdefa0708f67fb6f40eb37ac5316da0f93e9cebc98fa6fac8
@@ -23,11 +18,6 @@ versions:
 - version: 0.1.27
   tag: outlines-core-v0.1.27-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.1.27-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: a51bd2253409ba151e36a89ba0b3cfab9d612ba3fe271bb0ab3d44e1908f82fd
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.1.27-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 1ae1b57a02faa8f5dbea5a3b14dbf45f54dbf2c3751d73b2b28df5114b234abb
@@ -39,11 +29,6 @@ versions:
 - version: 0.2.2
   tag: outlines-core-v0.2.2-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.2.2-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 8645312b5b550425b914df6312c503254c1394244ca85b0c8c864ec07e9e3db6
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.2.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: af4f0dc2855af6216fcb14468dc52bd30b63ed7d7a653a560011bad9b06d6549
@@ -55,11 +40,6 @@ versions:
 - version: 0.2.9
   tag: outlines-core-v0.2.9-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.2.9-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: e72820e532fb1334a5e2a513d1fd3679bf118b6117f2ceef0334e07da0ad52e8
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.2.9-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: 394b36ef1be62b31b4bb52e283966fbef9a1f9e927d1149f176f6c979172ae1f
@@ -75,11 +55,6 @@ versions:
 - version: 0.2.10
   tag: outlines-core-v0.2.10-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.2.10-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 8fbf131b9d568d734899bea95016943cc7b51836c475ce5cdea6fae53b755074
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.2.10-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: 296630636b7a51d1fd5a93d9e2e441c696055dc6afdd85c197ed620d6422b84b
@@ -95,11 +70,6 @@ versions:
 - version: 0.2.11
   tag: outlines-core-v0.2.11-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.2.11-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: cd2532257cfaa84b679054d20a158201951e91f163825a9b347ba3c776bb09c4
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.2.11-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: 767e035f967b2ca6c9ff9d0c75ed6d984b37eb288ecfb34ac4ef3ecaeea81084
@@ -115,11 +85,6 @@ versions:
 - version: 0.2.13
   tag: outlines-core-v0.2.13-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.2.13-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: 0ffd3ac900c0bb4ca438780616851c7dd724dd8cfedb880f4b32a2f6bfd6507a
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.2.13-cp311-cp311-manylinux_2_34_riscv64.whl
     sha256: c15422fe13c119cdaa1123f7c2264c9fe9c6c1603840c1a61df6c51b0e7b5a68
@@ -135,11 +100,6 @@ versions:
 - version: 0.2.14
   tag: outlines-core-v0.2.14-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: outlines_core-0.2.14-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: c8f401d0d8f18598f2dc635035e654eb68c37a138f2e204023877b0790b2f224
-    requires-python: '>=3.8'
   - python: 3.11:manylinux
     filename: outlines_core-0.2.14-cp311-cp311-manylinux_2_34_riscv64.whl
     sha256: 6f8e6fd1afaba91b1d3b83e1bf79ccf42fb4f4c28e87530e107cba33c1899672

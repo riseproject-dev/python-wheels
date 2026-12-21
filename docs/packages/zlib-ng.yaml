@@ -41,10 +41,6 @@ versions:
   patched: true
   tag: zlib-ng-v1.0.0-20260914164621
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

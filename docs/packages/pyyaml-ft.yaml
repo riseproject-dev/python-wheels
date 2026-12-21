@@ -13,5 +13,3 @@ versions:
     filename: pyyaml_ft-8.0.0-cp313-cp313-musllinux_1_2_riscv64.whl
     sha256: 307f7e1642309bc9fcba7fb2f61db66903ae97393cc1909365e6c00001431930
     requires-python: '>=3.13'
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux

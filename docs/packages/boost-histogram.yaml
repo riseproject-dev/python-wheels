@@ -5,8 +5,6 @@ versions:
 - version: 1.8.1
   tag: boost-histogram-v1.8.1-20260909091133
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

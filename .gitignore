@@ -7,4 +7,5 @@ top-pypi-packages.json
 results.json
 wheel.svg
 docs/packages/*.md
+!docs/packages/AGENTS.md
 .claude/worktrees/

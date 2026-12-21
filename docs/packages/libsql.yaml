@@ -6,9 +6,6 @@ versions:
   license: Unknown
   tag: libsql-v0.1.11-20261005135205
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: libsql-0.1.11-cp312-cp312-manylinux_2_39_riscv64.whl

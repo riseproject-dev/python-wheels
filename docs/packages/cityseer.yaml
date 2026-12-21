@@ -5,7 +5,6 @@ versions:
 - version: 5.8.0
   tag: cityseer-v5.8.0-20261025022054
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: cityseer-5.8.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl

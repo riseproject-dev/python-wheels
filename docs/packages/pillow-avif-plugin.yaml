@@ -5,12 +5,6 @@ versions:
 - version: 1.6.0
   tag: pillow-avif-plugin-v1.6.0-20260906135258
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -21,8 +15,6 @@ versions:
     filename: pillow_avif_plugin-1.6.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 1f011093cdeb33c2c341cb99d413f5b59ce1e3c6af8a74e9fcc44b94d17a72fa
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: pillow_avif_plugin-1.6.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f74c7ae99aeae949664fbecc7bbed166ba667eb51726b35da253a4ac9872bc38

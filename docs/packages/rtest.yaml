@@ -5,10 +5,6 @@ versions:
 - version: 0.0.46
   tag: rtest-v0.0.46-20261005125921
   files:
-  - python: 3.10:manylinux
-    filename: rtest-0.0.46-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 0811db8b342a8bfb95d05dd085154708e047b102138272d18c86a879e4135c9c
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: rtest-0.0.46-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 67d8debf4035594b75ef7bdc4816a1c9e6e5c5609fcdefbaaadad143e70389e7
@@ -21,7 +17,6 @@ versions:
     filename: rtest-0.0.46-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: cf624eeaf6805dbaaefe1ee3822d53dcec2ab0825738f64c3aaf856c85e1d41e
     requires-python: '>=3.10'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: rtest-0.0.46-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 0b0ec871c4eba4b8ac7337ef8fc9ac6f957ab0cfbf4aecca20421321db24fe6f
@@ -33,10 +28,6 @@ versions:
 - version: 0.0.47
   tag: rtest-v0.0.47-20261017094529
   files:
-  - python: 3.10:manylinux
-    filename: rtest-0.0.47-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 365f14d44a28aadde8e72663cea1df44ca74168689a38188560f1bbc4dc14054
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: rtest-0.0.47-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 019334b03672cf57d0cb1faa4867f878a2e1e2b2e10781eec504ce442458a994

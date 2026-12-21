@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: qdldl-v0.1.9.post1-20260906151610
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: qdldl-0.1.9.post1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -16,7 +13,6 @@ versions:
   - python: 3.13:manylinux
     filename: qdldl-0.1.9.post1-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: 4237bc9d1c219b1a38d3053381db71f89fa6fdc5eb5bc144d79010bc0ca538f8
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: qdldl-0.1.9.post1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 5e2285d32e91f30df30692fac0d7e675215daf44132c825690026ce7e95a571c

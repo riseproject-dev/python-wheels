@@ -5,10 +5,6 @@ versions:
 - version: 4.2.2
   tag: p4p-v4.2.2-20261116101113
   files:
-  - python: 3.10:manylinux
-    filename: p4p-4.2.2-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 957fea144c1ed9359e82181e56bf3499fead80d0587638cdfe5e8b5bbded8389
-    requires-python: '>=2.7'
   - python: 3.11:manylinux
     filename: p4p-4.2.2-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 00b3a6a1849cd477b70d699f4c98e2b19270698effb8aa9d889b0314132e7a1f

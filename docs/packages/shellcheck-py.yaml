@@ -5,14 +5,6 @@ versions:
 - version: 0.11.0.1
   tag: shellcheck-py-v0.11.0.1-20260905054058
   files:
-  - python: 3.9:manylinux
-    filename: shellcheck_py-0.11.0.1-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: e49bfa7ad257cece1dfdbca849edec9ca351dba7c82a6ad09a8ebef698945265
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: shellcheck_py-0.11.0.1-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: e49bfa7ad257cece1dfdbca849edec9ca351dba7c82a6ad09a8ebef698945265
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: shellcheck_py-0.11.0.1-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: e49bfa7ad257cece1dfdbca849edec9ca351dba7c82a6ad09a8ebef698945265

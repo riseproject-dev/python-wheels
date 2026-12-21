@@ -5,14 +5,6 @@ versions:
 - version: 0.9.3
   tag: zuban-v0.9.3-20260913134038
   files:
-  - python: 3.9:manylinux
-    filename: zuban-0.9.3-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 625f361c8054f7d8dfd41b2ce02dac0a3b4bf9aa159bf573223242aeb8ff6936
-    requires-python: '>=3.7'
-  - python: 3.10:manylinux
-    filename: zuban-0.9.3-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 625f361c8054f7d8dfd41b2ce02dac0a3b4bf9aa159bf573223242aeb8ff6936
-    requires-python: '>=3.7'
   - python: 3.11:manylinux
     filename: zuban-0.9.3-py3-none-manylinux_2_39_riscv64.whl
     sha256: 625f361c8054f7d8dfd41b2ce02dac0a3b4bf9aa159bf573223242aeb8ff6936
@@ -36,14 +28,6 @@ versions:
 - version: 0.10.0
   tag: zuban-v0.10.0-20260919204037
   files:
-  - python: 3.9:manylinux
-    filename: zuban-0.10.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 0d3c977427f875891e09b97191495414eee8deb9278af8ad18315b6070760613
-    requires-python: '>=3.7'
-  - python: 3.10:manylinux
-    filename: zuban-0.10.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 0d3c977427f875891e09b97191495414eee8deb9278af8ad18315b6070760613
-    requires-python: '>=3.7'
   - python: 3.11:manylinux
     filename: zuban-0.10.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 0d3c977427f875891e09b97191495414eee8deb9278af8ad18315b6070760613
@@ -67,14 +51,6 @@ versions:
 - version: 0.10.1
   tag: zuban-v0.10.1-20261013034123
   files:
-  - python: 3.9:manylinux
-    filename: zuban-0.10.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: de817ffbd6d53b0e625c675322adf6bdb89d0c20d3e1ca56d37774843e81a4b9
-    requires-python: '>=3.7'
-  - python: 3.10:manylinux
-    filename: zuban-0.10.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: de817ffbd6d53b0e625c675322adf6bdb89d0c20d3e1ca56d37774843e81a4b9
-    requires-python: '>=3.7'
   - python: 3.11:manylinux
     filename: zuban-0.10.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: de817ffbd6d53b0e625c675322adf6bdb89d0c20d3e1ca56d37774843e81a4b9

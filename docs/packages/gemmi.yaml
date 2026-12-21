@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: gemmi-v0.7.5-20260906135739
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

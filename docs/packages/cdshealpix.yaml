@@ -5,10 +5,6 @@ versions:
 - version: 0.8.1
   tag: cdshealpix-v0.8.1-20261021125629
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -23,6 +19,6 @@ versions:
     requires-python: '>=3.9'
 - version: 0.9.0
   files:
-  - python: 3.10-abi3:manylinux
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux

@@ -5,8 +5,6 @@ versions:
 - version: 1.1.0
   tag: livekit-blingfire-v1.1.0-20260911093831
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: livekit_blingfire-1.1.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -26,14 +24,12 @@ versions:
     requires-python: '>=3.9.0'
 - version: 1.1.1
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 1.2.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

@@ -5,7 +5,6 @@ versions:
 - version: 0.10.0
   tag: python-flirt-v0.10.0-20261016213909
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: python_flirt-0.10.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -22,7 +21,6 @@ versions:
 - version: 0.10.1
   tag: python-flirt-v0.10.1-20261030000154
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: python_flirt-0.10.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -39,7 +37,6 @@ versions:
 - version: 0.10.2
   tag: python-flirt-v0.10.2-20261030000228
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: python_flirt-0.10.2-cp312-cp312-manylinux_2_39_riscv64.whl

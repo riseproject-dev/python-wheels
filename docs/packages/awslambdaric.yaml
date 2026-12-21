@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: awslambdaric-v4.0.2-20260906143552
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -40,10 +36,6 @@ versions:
   patched: true
   tag: awslambdaric-v4.0.3-20260917093609
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -74,10 +66,6 @@ versions:
   patched: true
   tag: awslambdaric-v4.0.4-20260917093639
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -108,8 +96,6 @@ versions:
   patched: true
   tag: awslambdaric-v4.1.0-20261001115033
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -140,8 +126,6 @@ versions:
   patched: true
   tag: awslambdaric-v4.2.0-20261012145056
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -170,8 +154,6 @@ versions:
   - python: 3.15t:musllinux
 - version: 4.2.1
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -188,8 +170,6 @@ versions:
   - python: 3.15t:musllinux
 - version: 4.2.2
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -11,11 +11,6 @@ versions:
     '
   patched: true
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: scikit_image-0.22.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 09498e8eab2e1baff72540611275e2d917838c7a41592fb312eea37fe59b464e
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: scikit_image-0.22.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: d0a45ceb80dd277f91347bfaf0c5d5d31c2fad1761b535942c37311953bb7d59
@@ -27,10 +22,6 @@ versions:
 - version: 0.25.2
   tag: scikit-image-v0.25.2-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: scikit_image-0.25.2-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: cbb204e6d33c000eae13f100053f47d329641de6a630a744eeabf8c462ff57a5
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: scikit_image-0.25.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 09734b32fb09d8ddbfebd9ba0c9f7b0f21493895c85d58267b8ea207b9f85605
@@ -43,7 +34,6 @@ versions:
     filename: scikit_image-0.25.2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: ba9c3502fa62fc72879d0a98a8eb6cebbab6c9f33b1f577d7e1958510a1942ce
     requires-python: '>=3.10'
-  - python: 3.13t:manylinux
 - version: 0.26.0
   patched: true
   tag: scikit-image-v0.26.0-20260920220925
@@ -60,8 +50,6 @@ versions:
     sha256: f1869d744928f6fcf264f4990432f98784a567fa5629532b1321c04d51a95f48
     requires-python: '>=3.11'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: scikit_image-0.26.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 369144fc71770a1ac283696c5542a2a00655c3b78e2551188d90e9010c2eeb76

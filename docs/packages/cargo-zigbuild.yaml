@@ -6,12 +6,6 @@ versions:
   license: Unknown
   tag: cargo-zigbuild-v0.23.4-20261002151142
   files:
-  - python: 3.9:manylinux
-    filename: cargo_zigbuild-0.23.4-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 8e3b3f5a681040f8323a5ec06e7d7099aa23f2ebb9d79d3fad03dbd56f470a55
-  - python: 3.10:manylinux
-    filename: cargo_zigbuild-0.23.4-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 8e3b3f5a681040f8323a5ec06e7d7099aa23f2ebb9d79d3fad03dbd56f470a55
   - python: 3.11:manylinux
     filename: cargo_zigbuild-0.23.4-py3-none-manylinux_2_39_riscv64.whl
     sha256: 8e3b3f5a681040f8323a5ec06e7d7099aa23f2ebb9d79d3fad03dbd56f470a55
@@ -31,12 +25,6 @@ versions:
   license: Unknown
   tag: cargo-zigbuild-v0.24.0-20261029092251
   files:
-  - python: 3.9:manylinux
-    filename: cargo_zigbuild-0.24.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: de321fa7a75a932fac551c1f489d4d6d610955333a70ea25b64391a775ecfd17
-  - python: 3.10:manylinux
-    filename: cargo_zigbuild-0.24.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: de321fa7a75a932fac551c1f489d4d6d610955333a70ea25b64391a775ecfd17
   - python: 3.11:manylinux
     filename: cargo_zigbuild-0.24.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: de321fa7a75a932fac551c1f489d4d6d610955333a70ea25b64391a775ecfd17

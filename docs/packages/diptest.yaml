@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: diptest-v0.11.0-20260908152238
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: diptest-0.11.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -27,8 +24,6 @@ versions:
     description: gcc
 - version: 0.12.0
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

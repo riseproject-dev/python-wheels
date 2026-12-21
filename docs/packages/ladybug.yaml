@@ -11,8 +11,6 @@ versions:
     of downloading the x86-64 ones.
   tag: ladybug-v0.19.1-20260928135054
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -32,8 +30,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.20.0
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -44,8 +40,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.20.1
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -56,8 +50,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.20.2
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -68,8 +60,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.20.3
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -80,8 +70,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.20.4
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -92,8 +80,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.21.0
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -104,8 +90,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.21.1
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -116,8 +100,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.21.2
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -128,8 +110,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.22.0
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -9,3 +9,4 @@ versions:
   - python: 3.11-abi3:manylinux
     filename: rjsonnet-0.5.6-cp311-abi3-manylinux_2_34_riscv64.whl
     sha256: 953c590db44d370b30c185d927bd8a4d3b28ed14c9aece7e3cf5e2b86c218be4
+  - python: 3.11-abi3:musllinux

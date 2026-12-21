@@ -11,16 +11,6 @@ versions:
     '
   patched: true
   files:
-  - python: 3.9:manylinux
-    filename: scipy-1.12.0-cp39-cp39-linux_riscv64.whl
-    sha256: 731d0dd7238bd7a912bb74d7ea5c0964b8fa327f6d53e5205392546130dc9938
-    requires-python: '>=3.9'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: scipy-1.12.0-cp310-cp310-linux_riscv64.whl
-    sha256: 2f6d46a871ce9f9755227c05c08d60567f35f54f34579c965784d5287c11adc3
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: scipy-1.12.0-cp311-cp311-linux_riscv64.whl
     sha256: c4527f795df620c7a93ecc17fcee74844caaab75ea1dd9a2a612c24231cb7168
@@ -52,11 +42,6 @@ versions:
     '
   patched: true
   files:
-  - python: 3.10:manylinux
-    filename: scipy-1.14.1-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 9edb8ace7dc93134f7a1441c5667606bb6b9e5f8b5ad24d85b0d425d5ec22c1d
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: scipy-1.14.1-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: 5a89dae21d98b970e338c97cacfecac9040448fdf05c72ff1f7609a63a3acb93
@@ -93,11 +78,6 @@ versions:
     '
   patched: true
   files:
-  - python: 3.10:manylinux
-    filename: scipy-1.15.0-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 0cd6fde75c84c52cd972c0fe619393121a6e4858788ecda1e55ac4b502d28f87
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: scipy-1.15.0-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: fcfc33f1eb2f7aaeb3e76dd0894bc5ff15a8509acdf7953a000d095ef77175c7
@@ -113,8 +93,6 @@ versions:
     sha256: 6ff4ff7ddc3735deae177c229a00cae4776bcfd8093db72d08acc9f874e8e3a4
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 1.15.1
   tag: scipy-v1.15.1-20260902125649
   warning: 'We disable the following tests as suggested in `#22839 <https://github.com/scipy/scipy/issues/22839>`_
@@ -136,11 +114,6 @@ versions:
     '
   patched: true
   files:
-  - python: 3.10:manylinux
-    filename: scipy-1.15.1-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: ca6784a5ba8cec9fdad0a65b1061593936da0b6b811742ac2e9b94767c2fc216
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: scipy-1.15.1-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: f02aaed549f00531434b5498004a3d273c1ab51f3ff7666a40c3da8811262ea4
@@ -156,8 +129,6 @@ versions:
     sha256: f461499341309bd72670666c69ae7e44d0a27e07910b6374ded4fff3959134ba
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 1.15.2
   tag: scipy-v1.15.2-20260902125649
   warning: "We disable the following tests as suggested in `#22839 <https://github.com/scipy/scipy/issues/22839>`_\n\
@@ -167,11 +138,6 @@ versions:
     \ (see\n `#22753 <https://github.com/scipy/scipy/issues/22753>`_)\n"
   patched: true
   files:
-  - python: 3.10:manylinux
-    filename: scipy-1.15.2-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: c029f52a03245977ffc6307105f8fbc75a76ea94796908e250abe7fc9927e256
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: scipy-1.15.2-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: 4de037f78fd3725e936f6ace821ddee61e2279e3b6bbd7a1d1b2e910b11173c4
@@ -187,8 +153,6 @@ versions:
     sha256: 7af290149854c1fe0332aa467d49db5edbe505c2eb26448a780889f7b42e1136
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 1.17.1
   tag: scipy-v1.17.1-20260902125649
   patched: true
@@ -205,8 +169,6 @@ versions:
     sha256: 73e806575ea3ca867d069a6d77dfd36dc99b127391ad1fc0866c15d7f2c02963
     requires-python: '>=3.11'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: scipy-1.17.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 91e76b0b3df1269e0b9f7d6b96ead5a02358a8b5ca056442008f1b22a4a49e76

@@ -5,14 +5,6 @@ versions:
 - version: 0.5.0
   tag: pylibmagic-v0.5.0-20261001103239
   files:
-  - python: 3.9:manylinux
-    filename: pylibmagic-0.5.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f448497c1b3684dbafb950823125fe68ebb41ca4bfab541a8333882970380d00
-    requires-python: '>=3.7'
-  - python: 3.10:manylinux
-    filename: pylibmagic-0.5.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f448497c1b3684dbafb950823125fe68ebb41ca4bfab541a8333882970380d00
-    requires-python: '>=3.7'
   - python: 3.11:manylinux
     filename: pylibmagic-0.5.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: f448497c1b3684dbafb950823125fe68ebb41ca4bfab541a8333882970380d00

@@ -6,8 +6,6 @@ versions:
   tag: fastparquet-v2026.5.0-20260902125649
   patched: true
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -33,8 +31,6 @@ versions:
 - version: 2026.9.0
   tag: fastparquet-v2026.9.0-20260928162115
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

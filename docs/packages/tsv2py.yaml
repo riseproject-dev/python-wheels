@@ -13,3 +13,5 @@ versions:
     filename: tsv2py-0.8.0-cp310-abi3-musllinux_1_2_riscv64.whl
     sha256: 374baa7fdd40bce234830791a27f2cb1f13b11de1df6bf93f6983876d9cf1df0
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

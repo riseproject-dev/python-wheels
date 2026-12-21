@@ -5,8 +5,6 @@ versions:
 - version: 0.8.0
   tag: multimodars-v0.8.0-20261017002624
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -34,8 +32,6 @@ versions:
 - version: 0.9.0
   tag: multimodars-v0.9.0-20261102231504
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

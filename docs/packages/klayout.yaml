@@ -5,12 +5,6 @@ versions:
 - version: 0.30.12
   tag: klayout-v0.30.12-20261115164910
   files:
-  - python: 3.10:manylinux
-    filename: klayout-0.30.12-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 6897044803adf7d814b27c51258ee1f30afefa44a7dc801eb3a62b1eee79bc33
-  - python: 3.10:musllinux
-    filename: klayout-0.30.12-cp310-cp310-musllinux_1_2_riscv64.whl
-    sha256: 93c08d69542150444f4997b8bf92460264079ab86e17707e33fa23b2416071a5
   - python: 3.11:manylinux
     filename: klayout-0.30.12-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 1316b37d86510a3603b240a7a87d610273f173e82cc1c43719ecd7f51214201b

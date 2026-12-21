@@ -6,11 +6,6 @@ versions:
   patched: true
   tag: crick-v0.0.8-20260908065407
   files:
-  - python: 3.10:manylinux
-    filename: crick-0.0.8-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 48965f166b84a5324fbcd1148c96085c9de3aeca221bc4bdc062c72e6c2537fc
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: crick-0.0.8-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 8b6ab04bfb4facaf17920a598a2d673ddf2e7a1a227154fdecccb2cd6f516712

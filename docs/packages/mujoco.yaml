@@ -5,7 +5,6 @@ versions:
 - version: 3.12.0
   tag: mujoco-v3.12.0-20260914113515
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: mujoco-3.12.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -26,7 +25,6 @@ versions:
 - version: 3.13.0
   tag: mujoco-v3.13.0-20260918204637
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: mujoco-3.13.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -49,7 +47,6 @@ versions:
 - version: 3.14.0
   tag: mujoco-v3.14.0-20260923181107
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: mujoco-3.14.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -72,7 +69,6 @@ versions:
 - version: 3.15.0
   tag: mujoco-v3.15.0-20261012145423
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: mujoco-3.15.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -94,7 +90,6 @@ versions:
   - python: 3.15t:manylinux
 - version: 3.16.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
@@ -104,7 +99,6 @@ versions:
   - python: 3.15t:manylinux
 - version: 3.17.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

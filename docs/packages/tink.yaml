@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: tink-v1.16.1-20260913213733
   files:
-  - python: 3.10:manylinux
-    filename: tink-1.16.1-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: cd5142df6339b78e224483dccff8e627f83ba238ffd13c9c6fdad2529eab63af
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: tink-1.16.1-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 179c02680cfa144edb3b152ec44b1534f8a2f6287ecc2fcabe244c72b6beeb49

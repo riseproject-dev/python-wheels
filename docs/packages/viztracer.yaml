@@ -6,7 +6,6 @@ versions:
   patched: true
   tag: viztracer-v1.1.1-20260906191318
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: viztracer-1.1.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -16,7 +15,6 @@ versions:
     filename: viztracer-1.1.1-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 5d556aaa227b73bb3e6c4e56749539daf38d9579ffe6a3c5526a59bb4136be6b
     requires-python: '>=3.10'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: viztracer-1.1.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 2113f50da31449a74136a26614b4bc8916b75818b4104cfd6c9b1c89b83d3a51

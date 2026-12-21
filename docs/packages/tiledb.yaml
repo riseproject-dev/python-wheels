@@ -5,10 +5,6 @@ versions:
 - version: 0.36.1
   tag: tiledb-v0.36.1-20261118000745
   files:
-  - python: 3.10:manylinux
-    filename: tiledb-0.36.1-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 54ddca7fd74df249f59e8fa73df85f32484dea9d2dcfe34eed65c0f51d3aa384
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: tiledb-0.36.1-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 6e959fb3d77edbe5da75947c7c4dd3efa87643f601b88ae993a96850ab76fe36

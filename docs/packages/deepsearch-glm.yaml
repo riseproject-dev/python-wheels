@@ -6,14 +6,6 @@ versions:
   patched: true
   tag: deepsearch-glm-v1.0.0-20261103055624
   files:
-  - python: 3.9:manylinux
-    filename: deepsearch_glm-1.0.0-cp39-cp39-manylinux_2_39_riscv64.whl
-    sha256: 21fb38fe55e02c4c60b9f78f526d2985c770e4da51affc8b14c066c4e219803d
-    requires-python: '>=3.9,<4.0'
-  - python: 3.10:manylinux
-    filename: deepsearch_glm-1.0.0-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: d2bee25c0c3ba05bfb896055b9f004bf62724033feab73b90e529bad6d028041
-    requires-python: '>=3.9,<4.0'
   - python: 3.11:manylinux
     filename: deepsearch_glm-1.0.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: a490afdd35d0620091ba42ad1a41c6f5d57e45e151e1e307fc0c3a6981b2d739

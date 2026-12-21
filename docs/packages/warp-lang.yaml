@@ -15,10 +15,6 @@ versions:
     tests'' per-subprocess cap).'
   tag: warp-lang-v1.16.0-20260925180804
   files:
-  - python: 3.10:manylinux
-    filename: warp_lang-1.16.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: b931f4b89db3fa940dd43a6bfd0b7d99a0b03a24a22a1164a41247fc466467eb
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: warp_lang-1.16.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: b931f4b89db3fa940dd43a6bfd0b7d99a0b03a24a22a1164a41247fc466467eb
@@ -46,10 +42,6 @@ versions:
   patched: true
   tag: warp-lang-v1.17.0-20260929005900
   files:
-  - python: 3.10:manylinux
-    filename: warp_lang-1.17.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 8635363d4092433f4beaf8703cce5160bc8d3842cc0030c4f77bdaf6c1726fe2
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: warp_lang-1.17.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 8635363d4092433f4beaf8703cce5160bc8d3842cc0030c4f77bdaf6c1726fe2
@@ -75,7 +67,6 @@ versions:
     description: gcc
 - version: 1.18.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

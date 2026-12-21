@@ -9,4 +9,5 @@ versions:
     filename: tree_sitter_elixir-0.3.5-cp39-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 858a8307e8f9b5232c24bd7c043d4091ae65d32988825b368c8cfe2febe4b8ef
     requires-python: '>=3.9'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

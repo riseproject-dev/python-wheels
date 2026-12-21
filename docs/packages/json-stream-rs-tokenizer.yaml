@@ -5,9 +5,6 @@ versions:
 - version: 0.5.3
   tag: json-stream-rs-tokenizer-v0.5.3-20260908073735
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: json_stream_rs_tokenizer-0.5.3-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -25,8 +22,6 @@ versions:
   license: Unknown
   tag: json-stream-rs-tokenizer-v0.5.4-20261021134210
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: json_stream_rs_tokenizer-0.5.4-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl

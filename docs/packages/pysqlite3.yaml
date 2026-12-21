@@ -5,10 +5,6 @@ versions:
 - version: 0.6.0
   tag: pysqlite3-v0.6.0-20260908082354
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -30,10 +26,6 @@ versions:
   license: Unknown
   tag: pysqlite3-v0.6.1-20261008172025
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

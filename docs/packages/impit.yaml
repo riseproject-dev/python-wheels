@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: impit-v0.14.1-20260908172734
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -34,8 +32,6 @@ versions:
   patched: true
   tag: impit-v0.15.0-20261021190824
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -64,8 +60,6 @@ versions:
   - python: 3.15t:musllinux
 - version: 0.15.1
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

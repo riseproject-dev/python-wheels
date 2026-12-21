@@ -7,8 +7,6 @@ versions:
   license: Apache
   tag: simpleitk-v2.5.6-20260922110958
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11-abi3:manylinux
     filename: simpleitk-2.5.6-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: 5743b63f60c2f97be7b80fed39e58190b7eebff0619bd4972e8b0eba9fcedaee

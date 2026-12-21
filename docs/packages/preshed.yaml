@@ -5,10 +5,6 @@ versions:
 - version: 3.0.13
   tag: preshed-v3.0.13-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -35,10 +31,6 @@ versions:
   tag: preshed-v3.0.14-20261028095321
   yanked: true
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -68,10 +60,6 @@ versions:
 - version: 3.0.15
   tag: preshed-v3.0.15-20261028095248
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

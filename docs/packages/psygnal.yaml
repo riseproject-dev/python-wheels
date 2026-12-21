@@ -5,8 +5,6 @@ versions:
 - version: 0.15.1
   tag: psygnal-v0.15.1-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -27,8 +25,6 @@ versions:
 - version: 0.16.0
   tag: psygnal-v0.16.0-20260921212332
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -49,8 +45,6 @@ versions:
 - version: 0.16.1
   tag: psygnal-v0.16.1-20260921212441
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

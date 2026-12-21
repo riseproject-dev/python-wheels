@@ -14,5 +14,5 @@ versions:
     filename: pytera-0.1.2-cp38-abi3-musllinux_1_2_riscv64.whl
     sha256: c791fb3e0f8d642013861427fa4386e88b6a0dcc5a5771987a094dd25a0a5fab
     requires-python: '>=3.8.1'
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

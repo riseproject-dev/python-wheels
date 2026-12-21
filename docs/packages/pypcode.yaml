@@ -17,18 +17,6 @@ versions:
     filename: pypcode-4.0.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 1b62e64417bee0b16354637ef7feea47896bef391dd185f7bc8549520dd7e93f
     requires-python: '>=3.12'
-  - python: 3.12:musllinux
-    filename: pypcode-4.0.0-cp312-cp312-musllinux_1_2_riscv64.whl
-    sha256: 774917268b921f6c1d6137515207463217540c4d2cb73de851954cf5436f10a8
-    requires-python: '>=3.12'
-  - python: 3.13:musllinux
-    filename: pypcode-4.0.0-cp313-cp313-musllinux_1_2_riscv64.whl
-    sha256: 5fdf52e5404bdcedf1158d8ef0a730c7c6eb3f80ae7da74fc6171fa60cad6bf8
-    requires-python: '>=3.12'
-  - python: 3.14:musllinux
-    filename: pypcode-4.0.0-cp314-cp314-musllinux_1_2_riscv64.whl
-    sha256: c63025c6ce8976c1dc53c07367ac1cb9ab58909386ab70e566eb28cdbcc42dc9
-    requires-python: '>=3.12'
 - version: 4.0.1
   files:
   - python: 3.12:manylinux

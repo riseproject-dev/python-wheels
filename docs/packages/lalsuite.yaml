@@ -7,7 +7,6 @@ versions:
   license: GPL-2+
   tag: lalsuite-v7.26.15-20260929172506
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: lalsuite-7.26.15-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
@@ -33,7 +32,6 @@ versions:
   license: GPL-2+
   tag: lalsuite-v7.26.16-20261014031616
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: lalsuite-7.26.16-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: iminuit-v2.32.0-20260913140549
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -22,8 +18,6 @@ versions:
     sha256: 52040b7574e25818f033fd5843335a54041d75b7a79ff4fde250bc0a7279fd72
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: iminuit-2.32.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 685034e8ec6a1a5604b6479309d6b05d27bf1ba8e295476916c7d58a89359fdf
@@ -39,10 +33,6 @@ versions:
   license: MIT AND LGPL-2.1-or-later
   tag: iminuit-v2.33.0-20260919125510
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

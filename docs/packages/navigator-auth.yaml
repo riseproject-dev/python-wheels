@@ -5,7 +5,6 @@ versions:
 - version: 0.28.7
   tag: navigator-auth-v0.28.7-20261016122812
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: navigator_auth-0.28.7-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -21,7 +20,6 @@ versions:
     requires-python: '>=3.10.1'
 - version: 0.28.8
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

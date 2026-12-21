@@ -6,7 +6,6 @@ versions:
   patched: true
   tag: python-gdcm-v3.2.6-20260921205030
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: python_gdcm-3.2.6-cp312-cp312-manylinux_2_39_riscv64.whl

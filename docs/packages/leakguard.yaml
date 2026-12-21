@@ -10,3 +10,4 @@ versions:
     filename: leakguard-1.0.4-cp38-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4960a0e7664b402302ec0e91f3df0a28f1eef4fd16c40910eeca9fc2e1a63126
     requires-python: '>=3.8'
+  - python: 3.11-abi3:manylinux

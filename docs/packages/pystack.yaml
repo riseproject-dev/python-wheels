@@ -5,10 +5,6 @@ versions:
 - version: 1.7.1
   tag: pystack-v1.7.1-20260928231137
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12-abi3:manylinux
@@ -16,8 +12,6 @@ versions:
     sha256: 8ee58c746b353f1e82f0eb47845c335fee66699c3bf3d4a882764ad217402b17
     requires-python: '>=3.9'
   - python: 3.12-abi3:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14t:manylinux
     filename: pystack-1.7.1-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 4333dd7baa0057283e6d5575ffe31563d3fcfe000fee13335cfa3fbed7624226
@@ -31,10 +25,6 @@ versions:
 - version: 1.7.2
   tag: pystack-v1.7.2-20261013080745
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12-abi3:manylinux
@@ -42,8 +32,6 @@ versions:
     sha256: 55f7af9a25f645f01253e503cd2545e5c3911898b590e038ff85d869b5cbc087
     requires-python: '>=3.9'
   - python: 3.12-abi3:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14t:manylinux
     filename: pystack-1.7.2-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: e1202eecb2c75870ed7bd926021b799efca3e99715ce39f168de9509f577dc3c

@@ -5,8 +5,6 @@ versions:
 - version: 1.83.1
   tag: grpcio-observability-v1.83.1-20260928152753
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -27,8 +25,6 @@ versions:
 - version: 1.84.0
   tag: grpcio-observability-v1.84.0-20260929164354
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -51,8 +47,6 @@ versions:
 - version: 1.84.1
   tag: grpcio-observability-v1.84.1-20261031232654
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -75,8 +69,6 @@ versions:
 - version: 1.85.0
   tag: grpcio-observability-v1.85.0-20261031232727
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

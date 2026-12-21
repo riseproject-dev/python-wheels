@@ -6,7 +6,6 @@ versions:
   patched: true
   tag: pycolmap-v4.1.1-20260926131700
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pycolmap-4.1.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -27,7 +26,6 @@ versions:
   patched: true
   tag: pycolmap-v4.2.0-20260928224612
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pycolmap-4.2.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -48,7 +46,6 @@ versions:
   patched: true
   tag: pycolmap-v4.2.1-20260930194831
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pycolmap-4.2.1-cp312-cp312-manylinux_2_39_riscv64.whl

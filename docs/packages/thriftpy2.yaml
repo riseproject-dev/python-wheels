@@ -5,10 +5,6 @@ versions:
 - version: 0.7.1
   tag: thriftpy2-v0.7.1-20260906191745
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -27,8 +23,6 @@ versions:
     filename: thriftpy2-0.7.1-cp313-cp313-musllinux_1_2_riscv64.whl
     sha256: 5065c55f485a84c90584d3c22023fb2729322b6aa91e955ad04511385299407b
     requires-python: '>=3.7'
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: thriftpy2-0.7.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: c4c0005a1bb8b6df67e190f87257eca705fa23a2c1d6803f3468aef3f227e11b

@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: point-cloud-utils-v0.34.0-20260914110246
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: point_cloud_utils-0.34.0-cp312-cp312-manylinux_2_39_riscv64.whl

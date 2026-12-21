@@ -6,14 +6,6 @@ versions:
   patched: true
   tag: pymediainfo-v7.0.1-20260906184206
   files:
-  - python: 3.9:manylinux
-    filename: pymediainfo-7.0.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 5f330560b906bbe46445db37316555c39dbfe6c40973f5e12c0c95819df07750
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: pymediainfo-7.0.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 5f330560b906bbe46445db37316555c39dbfe6c40973f5e12c0c95819df07750
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: pymediainfo-7.0.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 5f330560b906bbe46445db37316555c39dbfe6c40973f5e12c0c95819df07750

@@ -6,7 +6,6 @@ versions:
   tag: mysql-connector-python-v26.7.0-20260902125649
   patched: true
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: mysql_connector_python-26.7.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -25,7 +24,6 @@ versions:
     description: gcc, libmysqlclient
 - version: 26.10.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

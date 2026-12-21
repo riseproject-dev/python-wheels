@@ -7,12 +7,6 @@ versions:
   license: Unknown
   tag: runai-model-streamer-gcs-v0.16.1-20260929074905
   files:
-  - python: 3.9:manylinux
-    filename: runai_model_streamer_gcs-0.16.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 6495c85f3bed7dca065070f38eecca680ee0eadcaa7cf697f52f9f6c11aef060
-  - python: 3.10:manylinux
-    filename: runai_model_streamer_gcs-0.16.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 6495c85f3bed7dca065070f38eecca680ee0eadcaa7cf697f52f9f6c11aef060
   - python: 3.11:manylinux
     filename: runai_model_streamer_gcs-0.16.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 6495c85f3bed7dca065070f38eecca680ee0eadcaa7cf697f52f9f6c11aef060
@@ -33,8 +27,6 @@ versions:
     description: gcc
 - version: 0.17.0
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

@@ -5,9 +5,6 @@ versions:
 - version: 0.42.0
   tag: demoparser2-v0.42.0-20260913143431
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: demoparser2-0.42.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -25,9 +22,6 @@ versions:
   license: Unknown
   tag: demoparser2-v0.42.1-20261028112001
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: demoparser2-0.42.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl

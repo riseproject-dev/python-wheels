@@ -7,10 +7,6 @@ versions:
   license: Unknown
   tag: topk-sdk-v0.15.0-20261021183553
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -32,10 +28,6 @@ versions:
   license: Unknown
   tag: topk-sdk-v0.16.0-20261029202858
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -57,10 +49,6 @@ versions:
   license: Unknown
   tag: topk-sdk-v0.16.1-20261029202808
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

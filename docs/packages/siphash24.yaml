@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: siphash24-v1.8-20260908080157
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: siphash24-1.8-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
@@ -18,7 +15,6 @@ versions:
     filename: siphash24-1.8-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: db153bd01db85090885e480ed813ef7894ad30212b6d0a8052a93205ece1bff4
     requires-python: '>=3.7'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: siphash24-1.8-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 59140b924d5998ef2bd32d757b2a1ad1c716c8dfc4eb4434e3004629748ab9bc
@@ -31,8 +27,6 @@ versions:
   patched: true
   tag: siphash24-v1.9-20260919012325
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: siphash24-1.9-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

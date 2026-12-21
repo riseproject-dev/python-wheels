@@ -7,8 +7,6 @@ versions:
   license: GNU General Public License v3 (GPLv3)
   tag: pedalboard-v0.9.24-20260920194014
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pedalboard-0.9.24-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -35,8 +33,6 @@ versions:
   license: GNU General Public License v3 (GPLv3)
   tag: pedalboard-v0.9.25-20260924221736
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pedalboard-0.9.25-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -65,8 +61,6 @@ versions:
   license: GNU General Public License v3 (GPLv3)
   tag: pedalboard-v0.9.26-20261016233512
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pedalboard-0.9.26-cp312-cp312-manylinux_2_39_riscv64.whl

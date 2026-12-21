@@ -13,6 +13,8 @@ versions:
     filename: multimark-0.3.2-cp39-abi3-musllinux_1_2_riscv64.whl
     sha256: 65db34aadcd80b7ef73c0d4a1934dbd3f7ed88661c40e7699c594acdb91c637c
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 0.4.0
   tag: multimark-v0.4.0-20261008150947
   files:
@@ -24,3 +26,5 @@ versions:
     filename: multimark-0.4.0-cp39-abi3-musllinux_1_2_riscv64.whl
     sha256: 0cdd22b5e3803a9dfe1740f25b56d036409f7405b1183d70454f94d5a7f1e8b6
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

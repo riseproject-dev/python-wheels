@@ -6,12 +6,6 @@ versions:
   license: Unknown
   tag: biscuit-python-v0.4.0-20261016130930
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -22,5 +16,3 @@ versions:
     filename: biscuit_python-0.4.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f6b5e5ed39ad74d12d5663f64eb6f5583418e3c924fe11c8b44104ebc4c4dc99
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux

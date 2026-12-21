@@ -6,10 +6,6 @@ versions:
   license: 'PSFL (Keccak: CC0 1.0 Universal)'
   tag: safe-pysha3-v1.0.5-20260928113556
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -24,8 +20,6 @@ versions:
   license: 'PSFL (Keccak: CC0 1.0 Universal)'
   tag: safe-pysha3-v1.0.7-20261017041128
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

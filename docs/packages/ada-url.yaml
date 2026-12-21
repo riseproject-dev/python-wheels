@@ -5,14 +5,6 @@ versions:
 - version: 4.0.0
   tag: ada-url-v4.0.0-20261115122000
   files:
-  - python: 3.10:manylinux
-    filename: ada_url-4.0.0-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: f79c098e82efc0e0d75024c09d93647ba42d38be32793007d3f7b45ab4a6b80e
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
-    filename: ada_url-4.0.0-cp310-cp310-musllinux_1_2_riscv64.whl
-    sha256: 92377c5604021fb25eb0150bce0871857cf0f0d33c571de5f3438b28d56746ea
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: ada_url-4.0.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: ba5f6a881c70c42499c9da46752cf6544a841dfa751a6838edd637a74f64c7b2

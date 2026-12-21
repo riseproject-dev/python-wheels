@@ -13,3 +13,5 @@ versions:
     filename: fast_query_parsers-1.0.3-cp38-abi3-musllinux_1_2_riscv64.whl
     sha256: 05343f28d5e2875bd1aa906c05ccaca9f3ac85067ae7dc2bf8e6ee5a430a1b10
     requires-python: '>=3.8'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

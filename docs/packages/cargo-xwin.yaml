@@ -6,12 +6,6 @@ versions:
   license: Unknown
   tag: cargo-xwin-v0.23.1-20261017123231
   files:
-  - python: 3.9:manylinux
-    filename: cargo_xwin-0.23.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 5bf3005dc1d56b3e71a69ef78610bca2f879bb3ab9e0c0604a047ea7433fafcc
-  - python: 3.10:manylinux
-    filename: cargo_xwin-0.23.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 5bf3005dc1d56b3e71a69ef78610bca2f879bb3ab9e0c0604a047ea7433fafcc
   - python: 3.11:manylinux
     filename: cargo_xwin-0.23.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 5bf3005dc1d56b3e71a69ef78610bca2f879bb3ab9e0c0604a047ea7433fafcc

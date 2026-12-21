@@ -5,8 +5,6 @@ versions:
 - version: 2.1.7
   tag: cchardet-v2.1.7-20260904071843
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
   - python: 3.12:manylinux
     filename: cchardet-2.1.7-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: be572b199653d7d5c8bf6f30af81bbe356b5a3d5cab6403604b6f56ec3c7b7c0
@@ -16,9 +14,6 @@ versions:
   - python: 3.14:manylinux
     filename: cchardet-2.1.7-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 67838f79a8875e031075966675c11a61a335c5182da2bcdc264d98360a89b05f
-  - python: 3.14t:manylinux
-    filename: cchardet-2.1.7-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 6da91ac27d1f0150a5e9cf07f9f7cde30acbf415f351d2d1978dc9363fa3510a
 - version: 2.2.0
   license: MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later
   tag: cchardet-v2.2.0-20260920110049

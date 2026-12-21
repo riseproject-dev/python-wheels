@@ -7,7 +7,7 @@ versions:
   license: MIT AND LGPL-3.0-or-later
   tag: python-flint-v0.9.0-20261012185641
   files:
-  - python: 3.10-abi3:manylinux
+  - python: 3.11-abi3:manylinux
   - python: 3.14t:manylinux
     filename: python_flint-0.9.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 2f52949881db2f515991f9b2318a3577e7b7b0345a0d322fc0b86ba9a2de2d4e

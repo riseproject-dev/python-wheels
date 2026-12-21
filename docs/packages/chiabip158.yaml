@@ -5,7 +5,6 @@ versions:
 - version: 1.5.4
   tag: chiabip158-v1.5.4-20260913133010
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: chiabip158-1.5.4-cp312-cp312-manylinux_2_39_riscv64.whl

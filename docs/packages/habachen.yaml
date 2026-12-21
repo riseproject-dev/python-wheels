@@ -5,12 +5,6 @@ versions:
 - version: 0.6.0
   tag: habachen-v0.6.0-20261005133845
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -23,8 +17,6 @@ versions:
     sha256: 5673a4cd7eaf2e8d212b7219d138f9100f2efceee6bee99bffe87ab501d616fe
     requires-python: '>=3.8'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: habachen-0.6.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4190c0e9151dccc305fac05bbc2db11f09cb697d95b925e48c76c74008ca8109

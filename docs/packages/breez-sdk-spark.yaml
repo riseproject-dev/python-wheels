@@ -20,44 +20,30 @@ versions:
     sha256: cd0e5211c2faad43e23d9d10a143da0ebba9b0c4a72abd9c1f8d16fcc86a64fe
 - version: 0.25.0
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 0.26.0
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 0.26.1
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 0.27.1
   files:
-  - python: 3.8:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 0.27.2
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

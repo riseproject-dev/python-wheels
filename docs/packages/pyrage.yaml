@@ -9,3 +9,4 @@ versions:
     filename: pyrage-1.4.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 459c5bec9d33933ccd1cfdb0b6a6416d9f8f7f5cdc57831eb72aa45198400b43
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux

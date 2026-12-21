@@ -5,12 +5,6 @@ versions:
 - version: 2.0.30
   tag: pyuwsgi-v2.0.30-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pyuwsgi-2.0.30-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 0e0320e108ff5beec525e2b0fbaad91423846fc752fec85c9d2ad55c8a753772
@@ -32,12 +26,6 @@ versions:
 - version: 2.0.30.post1
   tag: pyuwsgi-v2.0.30.post1-20260923225220
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

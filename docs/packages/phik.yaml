@@ -4,11 +4,6 @@ versions:
 - version: 0.12.5
   tag: phik-v0.12.5-20260908075612
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: phik-0.12.5-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: fe4c13af7c94fb83611f86d8c3017f0771ebe764f6b30f198fd1f16857980e2f
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: phik-0.12.5-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 90e6d9b524dd8a3b216a5c32de91807dd26a29fbc80d655e26dad0b007ad92e7

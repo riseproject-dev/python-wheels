@@ -5,9 +5,6 @@ versions:
 - version: 2.1.0
   tag: voyager-v2.1.0-20261016203406
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: voyager-2.1.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -15,33 +12,15 @@ versions:
 - version: 2.2.0
   tag: voyager-v2.2.0-20261026164047
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12-abi3:manylinux
-  - python: 3.14t:manylinux
-    filename: voyager-2.2.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 376b74efefee7e9d8507ec73cbcca3093a89900ea29a43ea07f367b465daa9b0
-    requires-python: '>=3.9'
 - version: 2.2.1
   tag: voyager-v2.2.1-20261026164143
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12-abi3:manylinux
-  - python: 3.14t:manylinux
-    filename: voyager-2.2.1-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: c2c40c41b4e98f2d005737d8315f7cc2b6c8c3e73bbca97f91f7b39f1b046b7e
-    requires-python: '>=3.9'
 - version: 2.2.2
   tag: voyager-v2.2.2-20261026164116
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12-abi3:manylinux
-  - python: 3.14t:manylinux
-    filename: voyager-2.2.2-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 73c44ce5297ecf9e2f69894e4aab58aea140b881bdf781aea65c7bd4fcb398af
-    requires-python: '>=3.9'

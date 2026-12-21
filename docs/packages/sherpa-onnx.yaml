@@ -5,9 +5,6 @@ versions:
 - version: 1.13.6
   tag: sherpa-onnx-v1.13.6-20260914121033
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: sherpa_onnx-1.13.6-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -25,9 +22,6 @@ versions:
   license: Apache licensed, as found in the LICENSE file
   tag: sherpa-onnx-v1.13.7-20260918213017
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: sherpa_onnx-1.13.7-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -45,9 +39,6 @@ versions:
   license: Apache licensed, as found in the LICENSE file
   tag: sherpa-onnx-v1.13.8-20260918212932
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: sherpa_onnx-1.13.8-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -65,9 +56,6 @@ versions:
   license: Apache licensed, as found in the LICENSE file
   tag: sherpa-onnx-v2.0.0-20261029004120
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: sherpa_onnx-2.0.0-cp312-cp312-manylinux_2_39_riscv64.whl

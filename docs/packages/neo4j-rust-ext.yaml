@@ -5,8 +5,6 @@ versions:
 - version: 6.2.0.0
   tag: neo4j-rust-ext-v6.2.0.0-20260928164550
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -27,8 +25,6 @@ versions:
 - version: 6.3.0.0
   tag: neo4j-rust-ext-v6.3.0.0-20260929163822
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -49,8 +45,6 @@ versions:
 - version: 6.3.1.0
   tag: neo4j-rust-ext-v6.3.1.0-20260929164031
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -71,8 +65,6 @@ versions:
 - version: 6.4.0.0
   tag: neo4j-rust-ext-v6.4.0.0-20261012142448
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -95,8 +87,6 @@ versions:
 - version: 6.4.1.0
   tag: neo4j-rust-ext-v6.4.1.0-20261021215132
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

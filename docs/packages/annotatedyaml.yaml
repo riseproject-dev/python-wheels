@@ -25,7 +25,3 @@ versions:
     filename: annotatedyaml-1.0.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: aa72d9adeb911f266f31def80b6cd67dc93026c88174117d644fddc6ba75e340
     requires-python: '>=3.13'
-  - python: 3.14t:musllinux
-    filename: annotatedyaml-1.0.2-cp314-cp314t-musllinux_1_2_riscv64.whl
-    sha256: 26ec578da60d50a880a31bfd37062ad43fd5c6e76f90cddd37a997c18bab0abf
-    requires-python: '>=3.13'

@@ -10,3 +10,4 @@ versions:
     filename: guardpycfn-0.1.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 94ea1419c343d7f9875f947d9b054bae75faa3b29c53b4c61659ea5ed9be9899
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux

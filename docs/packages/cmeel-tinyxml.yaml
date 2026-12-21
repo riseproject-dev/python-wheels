@@ -5,14 +5,6 @@ versions:
 - version: 2.6.2.3
   tag: cmeel-tinyxml-v2.6.2.3-20261105051230
   files:
-  - python: 3.9:manylinux
-    filename: cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 795d5faac00230bcbb9465d03eb4585f98faeee845188a5371bfc1aceb5573ff
-    requires-python: '>= 3.8'
-  - python: 3.10:manylinux
-    filename: cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 795d5faac00230bcbb9465d03eb4585f98faeee845188a5371bfc1aceb5573ff
-    requires-python: '>= 3.8'
   - python: 3.11:manylinux
     filename: cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 795d5faac00230bcbb9465d03eb4585f98faeee845188a5371bfc1aceb5573ff

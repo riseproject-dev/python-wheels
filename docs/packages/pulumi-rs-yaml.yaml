@@ -9,3 +9,6 @@ versions:
     filename: pulumi_rs_yaml-0.5.47-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: 39db0cf6c995d1f206674b6a391869b37059502bfc9ab97184539e8fef4ceb43
     requires-python: '>=3.9'
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

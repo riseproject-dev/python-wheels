@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: kornia-rs-v0.1.14-20260906145439
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: kornia_rs-0.1.14-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -18,7 +15,6 @@ versions:
     filename: kornia_rs-0.1.14-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: 21e98bdc01bf22dc7d90d75a1e447eaed9c86cafdb533cba17f0e59fd14a8621
     requires-python: '>=3.8'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: kornia_rs-0.1.14-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: a85ab2b87333cfa950e8688dbb347a11b3a4bb4eb874a95b470685ad7c176569
@@ -31,9 +27,6 @@ versions:
   patched: true
   tag: kornia-rs-v0.1.15-20260927194559
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: kornia_rs-0.1.15-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -43,7 +36,6 @@ versions:
     filename: kornia_rs-0.1.15-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: 48f2324e0d81d48b653db32e21ce0f83ef7bc018674b5444559e1f2e5b85189e
     requires-python: '>=3.8'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: kornia_rs-0.1.15-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 62264efb37c34b7b810e9121f6302e6c49cd45003f05d7fc640c22c2a81f3e6e
@@ -56,9 +48,6 @@ versions:
   patched: true
   tag: kornia-rs-v0.2.0-20260927194747
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: kornia_rs-0.2.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -68,7 +57,6 @@ versions:
     filename: kornia_rs-0.2.0-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: 57ef29e6395db443910a18157dbfe29d60ef8347e7462a3a63716907532887ea
     requires-python: '>=3.8'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: kornia_rs-0.2.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: cbb225c88d585ce836da4f4a0e9b4a4d1155e3f05b18c1d104fed2b32a967cfe

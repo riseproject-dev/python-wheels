@@ -9,4 +9,5 @@ versions:
     filename: tree_sitter_css-0.25.0-cp310-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: a7ffac8b940febc5f6c1cd11451fa8f9521f283b03b779f1c235eb9e4035e5b2
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

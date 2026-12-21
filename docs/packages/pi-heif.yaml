@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: pi-heif-v1.4.0-20260903150450
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

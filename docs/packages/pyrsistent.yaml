@@ -6,9 +6,6 @@ versions:
   tag: pyrsistent-v0.20.0-20260902125649
   patched: true
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pyrsistent-0.20.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

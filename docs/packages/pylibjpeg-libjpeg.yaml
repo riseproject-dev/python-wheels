@@ -6,7 +6,6 @@ versions:
   license: GPL V3.0
   tag: pylibjpeg-libjpeg-v2.4.0-20260928194041
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pylibjpeg_libjpeg-2.4.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -24,7 +23,6 @@ versions:
   license: GPL V3.0
   tag: pylibjpeg-libjpeg-v2.5.0-20261029021927
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pylibjpeg_libjpeg-2.5.0-cp312-cp312-manylinux_2_39_riscv64.whl

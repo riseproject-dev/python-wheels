@@ -5,14 +5,6 @@ versions:
 - version: 2026.9.1
   tag: no-defaults-v2026.9.1-20261005143812
   files:
-  - python: 3.9:manylinux
-    filename: no_defaults-2026.9.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: da47899ee059b302ebbc35ebc39e566c31e78f706961ef998a989cd3c72bf2a1
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: no_defaults-2026.9.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: da47899ee059b302ebbc35ebc39e566c31e78f706961ef998a989cd3c72bf2a1
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: no_defaults-2026.9.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: da47899ee059b302ebbc35ebc39e566c31e78f706961ef998a989cd3c72bf2a1

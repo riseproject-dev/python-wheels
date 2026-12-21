@@ -22,3 +22,4 @@ versions:
     filename: pyrocko-2026.11.20-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 64442922fafdfb813dd8cc677378ba3cb16bced09ff73291bdd6590f81d661d1
     requires-python: '>=3.10'
+  - python: 3.15:manylinux

@@ -8,4 +8,4 @@ versions:
     neither.
   patched: true
   files:
-  - python: 3.10-abi3:manylinux
+  - python: 3.11-abi3:manylinux

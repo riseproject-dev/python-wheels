@@ -5,14 +5,6 @@ versions:
 - version: 0.1.12
   tag: zlib-state-v0.1.12-20260908151206
   files:
-  - python: 3.9:manylinux
-    filename: zlib_state-0.1.12-cp39-cp39-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 7b30b3a2d80e0900b1093b2d3783c0f686feb33794fb2c3d1bdc20da0b0b3afb
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: zlib_state-0.1.12-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 90cf5cb6696e945f82f77bc5c6a1cd2757b878676bb4310f2d1b016a7c81d0b2
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: zlib_state-0.1.12-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 786f812d4d4e07382e2643e58061256eeacab77b6a802adabb495ebce547bd1b
@@ -36,14 +28,6 @@ versions:
 - version: 0.1.13
   tag: zlib-state-v0.1.13-20261021104435
   files:
-  - python: 3.9:manylinux
-    filename: zlib_state-0.1.13-cp39-cp39-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: fbb3177e87311afcb6aa9d771e35a37c4773662defc5e79f384c585e84712d3b
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: zlib_state-0.1.13-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 82f2b9f27ac3a5f2b4eb7bc93c97b26a92e4545ceb2396e1342c12fed4fcff5e
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: zlib_state-0.1.13-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 317d0376c91c235fba8f81f207c67b1818137c889d1adf83a8b5ebcef721dbf1

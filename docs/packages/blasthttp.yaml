@@ -6,8 +6,6 @@ versions:
   license: GPL-3.0
   tag: blasthttp-v0.10.0-20261016202843
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -27,8 +25,6 @@ versions:
   - python: 3.14:musllinux
 - version: 0.10.1
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -6,8 +6,8 @@ versions:
   patched: true
   tag: pact-python-ffi-v0.5.4.1-20260910114713
   files:
-  - python: 3.10-abi3:manylinux
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.12-abi3:manylinux
     filename: pact_python_ffi-0.5.4.1-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: 290da72216dbb655acc96a36aed0a471f0d5f16f76d138d90431974151593572
@@ -16,8 +16,8 @@ versions:
   patched: true
   tag: pact-python-ffi-v0.5.8.0-20260919140354
   files:
-  - python: 3.10-abi3:manylinux
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.12-abi3:manylinux
     filename: pact_python_ffi-0.5.8.0-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: 3140fc5955bf889a2a1952c7898baddae7f0c99142a5ffcd2b9cdca508275878

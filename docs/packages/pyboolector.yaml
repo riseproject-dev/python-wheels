@@ -6,11 +6,6 @@ versions:
   patched: true
   tag: pyboolector-v3.2.4.19342042739-20261117195407
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: pyboolector-3.2.4.19342042739-cp310-cp310-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: eaf2ee9b21626f86c1c03edfbdaae6b16bd36d930c56860d7cafec6abb3e6111
   - python: 3.11:manylinux
     filename: pyboolector-3.2.4.19342042739-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: e3f9b40cc6451c040082da4c799f65a75d7d72c8977da77a6aa3a792c9d19a73

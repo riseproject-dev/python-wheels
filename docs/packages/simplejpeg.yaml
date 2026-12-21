@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: simplejpeg-v1.9.0-20260908100756
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: simplejpeg-1.9.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

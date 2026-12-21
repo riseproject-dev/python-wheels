@@ -5,7 +5,6 @@ versions:
 - version: 2.1.1
   tag: statsforecast-v2.1.1-20260914103525
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: statsforecast-2.1.1-cp312-cp312-manylinux_2_39_riscv64.whl

@@ -38,13 +38,6 @@ versions:
     '
   patched: true
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: grpcio-1.72.0-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 1531dee7ce56352c927359d6881619ff6608cc415b5b39c05424dc0badb53e39
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: grpcio-1.72.0-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: 764bc3389a45ba498ad5823035bd7a754a659936810eb0eb1e3c98af557daf09
@@ -66,10 +59,6 @@ versions:
     as it hangs wheel_builder's testing environment.
   patched: true
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: grpcio-1.75.1-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 38bf0f491396744704e820bc18ec2cd56a9ae3bc82016543af51e88f45ec7b34
@@ -96,10 +85,6 @@ versions:
     as it hangs wheel_builder's testing environment.
   patched: true
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: grpcio-1.76.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: e82cbcc840267a9cbb61c0e7c919a34bf05bf2e4c41338c8652bdcb0c40eea25
@@ -123,10 +108,6 @@ versions:
 - version: 1.78.0
   tag: grpcio-v1.78.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -149,8 +130,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.81.1-20260904012411
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -173,10 +152,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.80.0-20260904012734
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -199,8 +174,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.81.0-20260904015254
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -223,8 +196,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.83.0-20260904023703
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -247,8 +218,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.83.1-20260904031418
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -271,8 +240,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.82.2-20260904102336
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -295,8 +262,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.84.0-20260919221052
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -321,8 +286,6 @@ versions:
   license: Apache-2.0
   tag: grpcio-v1.84.1-20261030205538
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

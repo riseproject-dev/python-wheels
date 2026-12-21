@@ -5,9 +5,6 @@ versions:
 - version: 10.26.0
   tag: aplr-v10.26.0-20260925172722
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: aplr-10.26.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -30,9 +27,6 @@ versions:
 - version: 10.27.0
   tag: aplr-v10.27.0-20260926120455
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: aplr-10.27.0-cp312-cp312-manylinux_2_39_riscv64.whl

@@ -21,6 +21,7 @@ versions:
     filename: shiboken6-6.12.0-6.10.1-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: a13c682b8f85c5fa4bf2d5656a397e2f6e09c1bac503262ffcd305349ae48e16
     requires-python: '>=3.10, <3.16'
+  - python: 3.11-abi3:manylinux
 - version: 6.12.1
   patched: true
   tag: shiboken6-v6.12.1-20261213210701

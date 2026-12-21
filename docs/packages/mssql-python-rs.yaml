@@ -14,3 +14,5 @@ versions:
     filename: mssql_python_rs-0.4.0-cp310-abi3-musllinux_1_2_riscv64.whl
     sha256: 13e21c9445b4a55708174e3ccf095615b3f9bff407399a031e9b34087d114284
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

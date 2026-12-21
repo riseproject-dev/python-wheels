@@ -5,9 +5,6 @@ versions:
 - version: 2.6.1
   tag: pygame-v2.6.1-20260908074751
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pygame-2.6.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

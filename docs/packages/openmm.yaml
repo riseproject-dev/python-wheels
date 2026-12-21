@@ -7,7 +7,6 @@ versions:
   license: Python Software Foundation License (BSD-like)
   tag: openmm-v8.6.0-20261012133527
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: openmm-8.6.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -20,7 +19,6 @@ versions:
     sha256: 3d110d250bca0082fcea03ab533e8a4b5dc7e4d01f60c3a49a7e33b5f69e5649
 - version: 8.6.1
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

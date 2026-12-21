@@ -5,8 +5,6 @@ versions:
 - version: 2.5.1
   tag: valkey-glide-v2.5.1-20260911120407
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: valkey_glide-2.5.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -23,8 +21,6 @@ versions:
 - version: 2.5.2
   tag: valkey-glide-v2.5.2-20260923233327
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: valkey_glide-2.5.2-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -41,8 +37,6 @@ versions:
 - version: 2.5.3
   tag: valkey-glide-v2.5.3-20260925140200
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: valkey_glide-2.5.3-cp312-cp312-manylinux_2_39_riscv64.whl

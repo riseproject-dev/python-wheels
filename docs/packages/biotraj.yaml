@@ -5,10 +5,6 @@ versions:
 - version: 1.2.2
   tag: biotraj-v1.2.2-20260906154810
   files:
-  - python: 3.10:manylinux
-    filename: biotraj-1.2.2-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 04fb24a21b9542878925791386742d2c4b24f7af4eb28376709aca138f135ebf
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: biotraj-1.2.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4fd549d4462c0d9e8fa75255c3dd27dcbae0fb7cb027f341d1df138d0b8469ed

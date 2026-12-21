@@ -4,10 +4,6 @@ license: BSD-3-Clause
 versions:
 - version: 2.0.7
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
-  - python: 3.13t:manylinux

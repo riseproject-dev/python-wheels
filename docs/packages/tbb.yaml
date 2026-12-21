@@ -5,12 +5,6 @@ versions:
 - version: 2023.1.0
   tag: tbb-v2023.1.0-20260906121917
   files:
-  - python: 3.9:manylinux
-    filename: tbb-2023.1.0-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: 2bb40eb2e55654bcdf27acbea1579a0db2b0b6116d0492a7cb897b06227d7dd1
-  - python: 3.10:manylinux
-    filename: tbb-2023.1.0-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: 2bb40eb2e55654bcdf27acbea1579a0db2b0b6116d0492a7cb897b06227d7dd1
   - python: 3.11:manylinux
     filename: tbb-2023.1.0-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: 2bb40eb2e55654bcdf27acbea1579a0db2b0b6116d0492a7cb897b06227d7dd1
@@ -29,12 +23,6 @@ versions:
 - version: 2023.2.0
   tag: tbb-v2023.2.0-20261030135954
   files:
-  - python: 3.9:manylinux
-    filename: tbb-2023.2.0-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: bffb9f28a7eb412518617bc0e91fc558b5b7361ecd376482d77e99d8a72eafb8
-  - python: 3.10:manylinux
-    filename: tbb-2023.2.0-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: bffb9f28a7eb412518617bc0e91fc558b5b7361ecd376482d77e99d8a72eafb8
   - python: 3.11:manylinux
     filename: tbb-2023.2.0-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: bffb9f28a7eb412518617bc0e91fc558b5b7361ecd376482d77e99d8a72eafb8

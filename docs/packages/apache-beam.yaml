@@ -5,8 +5,6 @@ versions:
 - version: 2.61.0
   tag: apache-beam-v2.61.0-20261027123118
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: apache_beam-2.61.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
@@ -15,7 +13,6 @@ versions:
 - version: 2.75.0
   tag: apache-beam-v2.75.0-20260911103533
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: apache_beam-2.75.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
@@ -32,7 +29,6 @@ versions:
 - version: 2.76.0
   tag: apache-beam-v2.76.0-20260917065217
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: apache_beam-2.76.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
@@ -49,7 +45,6 @@ versions:
 - version: 2.77.0
   tag: apache-beam-v2.77.0-20261008152720
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: apache_beam-2.77.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: sqlcipher3-v0.6.2-20261003141254
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -49,10 +45,6 @@ versions:
   license: Unknown
   tag: sqlcipher3-v0.6.3-20261012201515
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -92,10 +84,6 @@ versions:
   license: Unknown
   tag: sqlcipher3-v0.6.4-20261021192216
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

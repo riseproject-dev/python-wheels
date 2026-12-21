@@ -9,3 +9,4 @@ versions:
     filename: opencv_contrib_python_headless-5.0.0.93-cp37-abi3-manylinux_2_39_riscv64.whl
     sha256: 3c5bd9b2afdcfeaf09fdd759d266c612ba96015602489bf547425e46250672ff
     requires-python: '>=3.6'
+  - python: 3.11-abi3:manylinux

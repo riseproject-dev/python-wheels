@@ -9,7 +9,8 @@ versions:
     filename: resvg_py-0.5.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 897f45586df8fe8b4551802ce5aec90d66f59e077002706bb530a7279ecaa803
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: resvg_py-0.5.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 89f74dbda0555f15ba908fd1a37705e134f7c07f6a33dc5010d871fafdef792a

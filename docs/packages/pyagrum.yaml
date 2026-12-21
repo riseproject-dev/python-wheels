@@ -10,6 +10,7 @@ versions:
     filename: pyagrum-3.1.1-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: a7e64f48fe933cb375b972fbe5ba7c40ebe05737109934c60fc5a3989e6d2e20
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
@@ -21,6 +22,7 @@ versions:
     filename: pyagrum-3.2.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 75d26e1fa59acd50e1c587213cb7631e2dc7ef5e759532028bb7a41a4e18393f
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
@@ -32,6 +34,7 @@ versions:
     filename: pyagrum-3.2.1-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 15bc1e48353dde57f936376f4a1cd341f42f71e1235a98e716334410e29af4e7
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
@@ -43,6 +46,7 @@ versions:
     filename: pyagrum-3.3.0-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 8abc0ee6890466fc141818d21f3dd999e4c9dca71555aa20e41d70217ab30412
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
@@ -54,6 +58,7 @@ versions:
     filename: pyagrum-3.3.1-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 0cb5c048f05845672a05beb62ef680bbbefa86e562eea0d1270ba6e27f681959
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
@@ -65,6 +70,7 @@ versions:
     filename: pyagrum-3.3.2-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 573365dca2f1d10c9d3766b52afc96371ac688d305503693fb9abb6dc4e22422
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc

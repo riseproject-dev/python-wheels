@@ -5,12 +5,6 @@ versions:
 - version: 0.3.0
   tag: pycrc32-v0.3.0-20260908093713
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -23,5 +17,3 @@ versions:
     sha256: 858b4f07d58d4b24c03ab7081b4e1b7b8d0e9cd08e2f2e909a7dda5488f65bf8
     requires-python: '>=3.8'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux

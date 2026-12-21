@@ -6,8 +6,6 @@ versions:
   tag: levenshtein-v0.27.4-20260902125649
   patched: true
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

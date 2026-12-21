@@ -7,9 +7,6 @@ versions:
   license: BSD-3
   tag: mnn-v3.6.1-20261103080918
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: mnn-3.6.1-cp312-cp312-manylinux_2_39_riscv64.whl

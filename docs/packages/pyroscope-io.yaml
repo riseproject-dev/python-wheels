@@ -6,8 +6,6 @@ versions:
   tag: pyroscope-io-v1.2.1-20260902125649
   patched: true
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -29,8 +27,6 @@ versions:
   patched: true
   tag: pyroscope-io-v1.2.2-20260919081015
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -52,8 +48,6 @@ versions:
   patched: true
   tag: pyroscope-io-v1.2.3-20260919080936
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -75,8 +69,6 @@ versions:
   patched: true
   tag: pyroscope-io-v1.2.4-20260924122758
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -98,8 +90,6 @@ versions:
   patched: true
   tag: pyroscope-io-v1.2.5-20261013010137
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -121,8 +111,6 @@ versions:
   patched: true
   tag: pyroscope-io-v1.3.0-20261031121901
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -144,8 +132,6 @@ versions:
   patched: true
   tag: pyroscope-io-v1.4.0-20261031121823
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

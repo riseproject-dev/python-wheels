@@ -5,8 +5,6 @@ versions:
 - version: '1.71'
   tag: miniaudio-v1.71-20260914111155
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

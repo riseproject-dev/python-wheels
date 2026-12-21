@@ -9,4 +9,5 @@ versions:
     filename: pyvista_validation-0.5.4-cp310-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 82effd65d8ad5055aab093a56e7e077c492d71f696177d5562d33084f1c23596
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

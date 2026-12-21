@@ -13,3 +13,5 @@ versions:
     filename: ormar_utils-0.2.1-cp310-abi3-musllinux_1_2_riscv64.whl
     sha256: 9640386c51a7bee63bbd85e08682d1e63010f75edf6c03d85c1e1ec8f2e39151
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

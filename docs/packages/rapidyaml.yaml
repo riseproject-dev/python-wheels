@@ -5,9 +5,6 @@ versions:
 - version: 0.15.2
   tag: rapidyaml-v0.15.2-20260913123915
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: rapidyaml-0.15.2-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

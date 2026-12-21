@@ -5,10 +5,6 @@ versions:
 - version: 1.12.2
   tag: fastavro-v1.12.2-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -21,8 +17,6 @@ versions:
     sha256: 61ea2d21ad8c1697bb6af1ee8e802a39d9d893d64e28cf026dc1d47a1189e1ad
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: fastavro-1.12.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 93d203b8226f06553ce3bcb7d77cb059bf8e5d3e194edeb3530c9a1c4bd12c75

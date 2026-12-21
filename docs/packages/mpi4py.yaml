@@ -5,14 +5,8 @@ versions:
 - version: 4.1.2
   tag: mpi4py-v4.1.2-20260910143445
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10-abi3:manylinux
-  - python: 3.13t:manylinux
-  - python: 3.14t:manylinux
-    filename: mpi4py-4.1.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b4041667219e80b09e4b8b5d5f1ac34b3f477c5563270c09c582f7b9f99f6566
-    requires-python: '>=3.8'
+  - python: 3.11:manylinux
+  - python: 3.11-abi3:manylinux
   - python: 3.12:manylinux
     filename: mpi4py-4.1.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 99ed4ec73882e0776ce1741253e0f09c253ec2791e4ec09380ac2d76da671e92
@@ -24,4 +18,8 @@ versions:
   - python: 3.14:manylinux
     filename: mpi4py-4.1.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 5c0bee1106ed43be26d9c318111f2b00a6f87e266f0ad60b3abdd220708167e1
+    requires-python: '>=3.8'
+  - python: 3.14t:manylinux
+    filename: mpi4py-4.1.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b4041667219e80b09e4b8b5d5f1ac34b3f477c5563270c09c582f7b9f99f6566
     requires-python: '>=3.8'

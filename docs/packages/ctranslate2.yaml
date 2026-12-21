@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: ctranslate2-v4.8.1-20260907001335
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: ctranslate2-4.8.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -32,8 +30,6 @@ versions:
   patched: true
   tag: ctranslate2-v4.8.2-20260917221701
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: ctranslate2-4.8.2-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -56,8 +52,6 @@ versions:
     description: gcc
 - version: 4.8.3
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

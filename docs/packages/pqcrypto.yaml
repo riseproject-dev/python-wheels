@@ -9,4 +9,5 @@ versions:
     filename: pqcrypto-1.0.0-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 63e4a414a68356536b0fdf8d042643fc096babcb4c81ddcdf1a965b568854d57
     requires-python: '>=3.9'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

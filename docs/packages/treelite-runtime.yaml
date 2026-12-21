@@ -6,14 +6,6 @@ versions:
   patched: true
   tag: treelite-runtime-v3.9.1-20261008193757
   files:
-  - python: 3.9:manylinux
-    filename: treelite_runtime-3.9.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 2c804576a30fe71e0e672cf770b680ac74ce329822faf86d6c5e7c648834dc2b
-    requires-python: '>=3.7'
-  - python: 3.10:manylinux
-    filename: treelite_runtime-3.9.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 2c804576a30fe71e0e672cf770b680ac74ce329822faf86d6c5e7c648834dc2b
-    requires-python: '>=3.7'
   - python: 3.11:manylinux
     filename: treelite_runtime-3.9.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 2c804576a30fe71e0e672cf770b680ac74ce329822faf86d6c5e7c648834dc2b

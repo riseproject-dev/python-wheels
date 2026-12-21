@@ -5,11 +5,6 @@ versions:
 - version: 0.5.0
   tag: pyfqmr-v0.5.0-20261103042015
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

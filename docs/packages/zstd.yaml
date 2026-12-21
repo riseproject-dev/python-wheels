@@ -6,12 +6,6 @@ versions:
   patched: true
   tag: zstd-v1.5.7.2-20260904062036
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -20,7 +14,6 @@ versions:
   - python: 3.13:manylinux
     filename: zstd-1.5.7.2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: e1e87832548364f024b74199dfd2a8342f8fe46f176a44fef33b912020d49334
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: zstd-1.5.7.2-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: cff96eb908cb52a5b6b980f1b3ceeeacbea54e33803d8c90229005f717c95231

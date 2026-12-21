@@ -5,11 +5,6 @@ versions:
 - version: 1.0.4
   tag: restate-sdk-v1.0.4-20260928225347
   files:
-  - python: 3.10:manylinux
-    filename: restate_sdk-1.0.4-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: db1c1f6085c05c6ccf8f9832448bb9cad43941e90fb0fef7620b0f81613be882
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: restate_sdk-1.0.4-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 9266d984a0d5769848939ab107527996d768fcdb59cc08a748306584d335bbd2
@@ -37,8 +32,6 @@ versions:
   - python: 3.14t:musllinux
 - version: 1.0.5
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -51,8 +44,6 @@ versions:
   - python: 3.14t:musllinux
 - version: 1.1.0
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -65,8 +56,6 @@ versions:
   - python: 3.14t:musllinux
 - version: 1.2.0
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

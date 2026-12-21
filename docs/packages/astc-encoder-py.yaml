@@ -13,3 +13,5 @@ versions:
     filename: astc_encoder_py-0.1.12-cp37-abi3-musllinux_1_2_riscv64.whl
     sha256: d15f07359c3865eda8c0b0c5b247b84ae9683b5b42247b37a71de3f9c62ebab8
     requires-python: '>=3.7'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

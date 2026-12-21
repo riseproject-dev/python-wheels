@@ -7,7 +7,6 @@ versions:
   license: Apache 2.0
   tag: dimod-v0.12.22-20261016180921
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dimod-0.12.22-cp312-cp312-manylinux_2_39_riscv64.whl

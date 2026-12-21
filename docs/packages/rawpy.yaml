@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: rawpy-v0.27.0-20260922102448
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: rawpy-0.27.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
@@ -28,8 +26,6 @@ versions:
   patched: true
   tag: rawpy-v0.27.1-20260924214152
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: rawpy-0.27.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

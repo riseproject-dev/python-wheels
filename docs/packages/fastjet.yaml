@@ -8,8 +8,6 @@ versions:
   license: BSD-3-Clause
   tag: fastjet-v3.5.1.4-20261003125642
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -37,8 +35,6 @@ versions:
   license: BSD-3-Clause
   tag: fastjet-v3.5.1.5-20261012193739
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -66,8 +62,6 @@ versions:
   license: BSD-3-Clause
   tag: fastjet-v3.5.2.0-20261012193338
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

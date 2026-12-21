@@ -5,8 +5,6 @@ versions:
 - version: 3.53.4.0
   tag: apsw-v3.53.4.0-20260906185534
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -32,8 +30,6 @@ versions:
 - version: 3.54.0.0
   tag: apsw-v3.54.0.0-20261017004650
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

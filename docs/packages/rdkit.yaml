@@ -6,7 +6,6 @@ versions:
   tag: rdkit-v2026.3.5-20260902125649
   patched: true
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: rdkit-2026.3.5-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -22,7 +21,6 @@ versions:
   license: BSD-3-Clause
   tag: rdkit-v2026.3.6-20260919132733
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: rdkit-2026.3.6-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -36,7 +34,6 @@ versions:
   - python: 3.15:manylinux
 - version: 2026.9.1
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

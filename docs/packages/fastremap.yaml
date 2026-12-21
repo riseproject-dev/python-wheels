@@ -5,8 +5,6 @@ versions:
 - version: 1.20.0
   tag: fastremap-v1.20.0-20260908104251
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: fastremap-1.20.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -26,10 +24,6 @@ versions:
     requires-python: '>=3.9,<4.0'
 - version: 1.21.0
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

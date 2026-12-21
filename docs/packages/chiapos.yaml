@@ -5,7 +5,6 @@ versions:
 - version: 2.0.12
   tag: chiapos-v2.0.12-20260926105213
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: chiapos-2.0.12-cp312-cp312-manylinux_2_39_riscv64.whl

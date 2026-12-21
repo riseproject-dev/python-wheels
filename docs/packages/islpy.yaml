@@ -5,8 +5,6 @@ versions:
 - version: 2026.2.1
   tag: islpy-v2026.2.1-20260914101421
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -38,8 +36,6 @@ versions:
 - version: 2026.2.2
   tag: islpy-v2026.2.2-20260923223323
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

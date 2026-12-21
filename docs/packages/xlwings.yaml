@@ -9,19 +9,24 @@ versions:
     filename: xlwings-0.37.17-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 7bf6e19ef3419fbcc6bab1b378d0693a51f501f3591d266fc1fec19b64800890
     requires-python: '>=3.11'
+  - python: 3.11:musllinux
   - python: 3.12:manylinux
     filename: xlwings-0.37.17-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: ade709920689f70e9c6c3bdbf2378eff2fb252572c2c72f34146cb9c23173bef
     requires-python: '>=3.11'
+  - python: 3.12:musllinux
   - python: 3.13:manylinux
     filename: xlwings-0.37.17-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 443e07e0bd721557387d46744b203e61496fb816f761baedecd270d2624657cf
     requires-python: '>=3.11'
+  - python: 3.13:musllinux
   - python: 3.14:manylinux
     filename: xlwings-0.37.17-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 1f39cee3a0792379379f26a1909600d357976fdd3058efbb648d88d711bbe5c6
     requires-python: '>=3.11'
+  - python: 3.14:musllinux
   - python: 3.15:manylinux
     filename: xlwings-0.37.17-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 3278e629449527b2cd32a48490ebbdab9530cb448ff7f37de5ecc5767660257d
     requires-python: '>=3.11'
+  - python: 3.15:musllinux

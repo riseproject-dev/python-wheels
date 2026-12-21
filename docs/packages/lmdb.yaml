@@ -4,8 +4,6 @@ license: OLDAP-2.8
 versions:
 - version: 2.1.1
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
@@ -13,8 +11,6 @@ versions:
 - version: 2.3.0
   tag: lmdb-v2.3.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: lmdb-2.3.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
@@ -31,8 +27,6 @@ versions:
 - version: 3.0.0
   tag: lmdb-v3.0.0-20261005094114
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: lmdb-3.0.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

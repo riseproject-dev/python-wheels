@@ -9,3 +9,4 @@ versions:
     filename: vegafusion-2.0.3-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: fe1f0bed55ba8656e7bd19787d5fe672992b82030348ac8212c81160fdea4d7f
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux

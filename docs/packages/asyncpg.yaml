@@ -5,10 +5,6 @@ versions:
 - version: 0.31.0
   tag: asyncpg-v0.31.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -34,10 +30,6 @@ versions:
 - version: 0.32.0
   tag: asyncpg-v0.32.0-20261008164600
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

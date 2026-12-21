@@ -5,8 +5,6 @@ versions:
 - version: 1.44.2
   tag: djlint-v1.44.2-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -36,8 +34,6 @@ versions:
 - version: 1.45.0
   tag: djlint-v1.45.0-20260918074107
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -67,8 +63,6 @@ versions:
 - version: 1.45.1
   tag: djlint-v1.45.1-20260918074143
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -98,8 +92,6 @@ versions:
 - version: 1.45.2
   tag: djlint-v1.45.2-20260918074220
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -129,8 +121,6 @@ versions:
 - version: 1.46.0
   tag: djlint-v1.46.0-20260918074251
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -160,8 +150,6 @@ versions:
 - version: 1.46.1
   tag: djlint-v1.46.1-20260918074036
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -191,8 +179,6 @@ versions:
 - version: 1.46.2
   tag: djlint-v1.46.2-20260924205822
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -222,8 +208,6 @@ versions:
 - version: 1.46.3
   tag: djlint-v1.46.3-20261002091030
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -253,8 +237,6 @@ versions:
 - version: 1.46.4
   tag: djlint-v1.46.4-20261002090655
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

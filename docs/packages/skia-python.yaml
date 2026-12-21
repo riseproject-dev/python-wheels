@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: skia-python-v144.0.post2-20260913232113
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: skia_python-144.0.post2-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -26,8 +23,6 @@ versions:
   patched: true
   tag: skia-python-v144.1-20261027212135
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: skia_python-144.1-cp312-cp312-manylinux_2_39_riscv64.whl

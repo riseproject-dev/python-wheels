@@ -5,15 +5,6 @@ versions:
 - version: 0.7.0
   tag: tiktoken-v0.7.0-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: tiktoken-0.7.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 0b6e4a285ebf8be42e117fb46a168effdcdd02e6209bbf2a98c09cd573b9cc28
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: tiktoken-0.7.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: a0b24bb601a8ac0d73e4df2c911c079eb0c118f85d9cf54a9bd333e019dcb495
@@ -27,13 +18,6 @@ versions:
 - version: 0.8.0
   tag: tiktoken-v0.8.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: tiktoken-0.8.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 6da072803d37f7fba38642e4a2d55e7e57902908baea3476e37300935d87000b
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: tiktoken-0.8.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: d58dff8d863c3c03a8ba4e879450e8960ac59e708b7d3f1afc1cc034c481d7fb
@@ -52,13 +36,6 @@ versions:
 - version: 0.9.0
   tag: tiktoken-v0.9.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: tiktoken-0.9.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: de607e7fd3c157fdbe4ee69abd6cae579756e062c088c700b3237c827cd7d03c
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: tiktoken-0.9.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 2d825c52b4d02afffa7498b3106a9c0606cd486c4487e084ab2827951914e236
@@ -77,13 +54,6 @@ versions:
 - version: 0.11.0
   tag: tiktoken-v0.11.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: tiktoken-0.11.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 44e47eab4619e03d19c3c1be25cfa72978bd9177ffbb5413134650b4befed4a3
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: tiktoken-0.11.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 40a7fdca1e032c009feb27480164ca05763ed42818f77821a49c494fb7ff2a59
@@ -102,13 +72,6 @@ versions:
 - version: 0.12.0
   tag: tiktoken-v0.12.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: tiktoken-0.12.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: bdef66336409da5de25312a33b54805e1407bf9fbf108ea40d0a753af07b0b63
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: tiktoken-0.12.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 39d86692c4985f6577c8504eddf57d4834450f6bf8fab9bf30630df234252c02
@@ -124,8 +87,6 @@ versions:
     sha256: c7fbff2df9ae5a210db917a5079adc0c5d915fa9bad77366fca1e911f4b012ed
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: tiktoken-0.12.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: b5c31be0d29c81bff2097fd35c251da128ac7a7cfa08c3c641a82b09797bf9bd
@@ -139,10 +100,6 @@ versions:
 - version: 0.13.0
   tag: tiktoken-v0.13.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: tiktoken-0.13.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: ccf4394e1639a50d81d1c4f7c3c7c49536357b0e6559c800ae89b3dbe402ec7c
@@ -158,8 +115,6 @@ versions:
     sha256: 27d7c24e9c0a504b30b226638867cff9df36081aab9abcd3e7a2b532ab19ae4c
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: tiktoken-0.13.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: d09678b42397278b1b0cb42414e28f95ffd49cff82a2ba1f27615f60fc808514
@@ -174,10 +129,6 @@ versions:
   license: Unknown
   tag: tiktoken-v0.14.0-20261002170311
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

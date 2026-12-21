@@ -14,6 +14,7 @@ versions:
     '
   patched: true
   files:
+  - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: torch-2.13.0+cpu-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: 824756a27d824119cf04c5936067931470332d80fcec453db47bc3be9c73edfd
@@ -34,6 +35,7 @@ versions:
   patched: true
   tag: torch-v2.14.0+cpu-20260905085853
   files:
+  - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: torch-2.14.0+cpu-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: 23da9af03ed3d293814721f0e9fdf50d5f49d1c4dfd922c6b547829d78783c12

@@ -6,8 +6,6 @@ versions:
   tag: caio-v0.12.2-20260902125649
   patched: true
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -34,8 +32,6 @@ versions:
   patched: true
   tag: caio-v0.12.4-20260923193656
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -62,8 +58,6 @@ versions:
   patched: true
   tag: caio-v0.12.5-20260928230427
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -90,8 +84,6 @@ versions:
   patched: true
   tag: caio-v0.12.6-20260928225928
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -118,8 +110,6 @@ versions:
   patched: true
   tag: caio-v0.12.7-20260928230908
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -150,8 +140,6 @@ versions:
   patched: true
   tag: caio-v0.12.8-20260928230636
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -182,8 +170,6 @@ versions:
   patched: true
   tag: caio-v0.12.9-20260929132515
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -214,8 +200,6 @@ versions:
   patched: true
   tag: caio-v0.12.10-20261029203223
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

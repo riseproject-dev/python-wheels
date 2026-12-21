@@ -5,8 +5,8 @@ versions:
 - version: 1.28.2
   tag: pymupdf-v1.28.2-20260902125649
   files:
-  - python: 3.10-abi3:manylinux
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: pymupdf-1.28.2-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 61fd148275207197d27acb4b874baf20be02b915ecd882000249bc568a91809d

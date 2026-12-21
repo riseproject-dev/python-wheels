@@ -5,8 +5,6 @@ versions:
 - version: 0.7.1
   tag: rpi-gpio-v0.7.1-20261016195529
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: rpi_gpio-0.7.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -18,6 +16,3 @@ versions:
     filename: rpi_gpio-0.7.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 54a6539b4e3d9353e2f8f3b4cb4c9ec705bfa1c926fad82fc057209a03b351c4
   - python: 3.15:manylinux
-  - python: 3.14t:manylinux
-    filename: rpi_gpio-0.7.1-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 3a9ac3170ccd712f8bb90c3783d555e0640f8f55b919052d3f3cff7e1622477f

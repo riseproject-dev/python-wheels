@@ -5,11 +5,6 @@ versions:
 - version: 0.10.0
   tag: cassetter-v0.10.0-20261103065733
   files:
-  - python: 3.10:manylinux
-    filename: cassetter-0.10.0-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 631f5f72d9555f84b7e509c8f4c2aa92170d0591a9682f1ab4009ff54e7d10b0
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: cassetter-0.10.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 067f567a8385450266292cc9ec6fcd1424904ac6fb10b904cf4e61de60cbcd66

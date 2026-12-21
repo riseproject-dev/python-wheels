@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: praat-parselmouth-v0.4.7-20260913131717
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: praat_parselmouth-0.4.7-cp312-cp312-manylinux_2_39_riscv64.whl

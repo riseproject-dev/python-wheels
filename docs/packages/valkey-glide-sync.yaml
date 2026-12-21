@@ -5,10 +5,6 @@ versions:
 - version: 2.5.2
   tag: valkey-glide-sync-v2.5.2-20261117175017
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
-    filename: valkey_glide_sync-2.5.2-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 04f37ae23f3bd936d46e0fb9cb6cd7e6c74113ad3a679d71ffd24ed2416e0183
   - python: 3.11:manylinux
     filename: valkey_glide_sync-2.5.2-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 2a1c5691517115b039e691683c330f82df08fdd35c70902d2b90b2cc7954a7b7

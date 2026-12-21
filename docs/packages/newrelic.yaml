@@ -5,10 +5,6 @@ versions:
 - version: 13.5.0
   tag: newrelic-v13.5.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -21,8 +17,6 @@ versions:
     sha256: de591817d58c41ebc6b94e96cede81710bbea99543107940cf3178038e16725c
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: newrelic-13.5.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: b11ccd49dfbb3c7fd0c609a977fb0ba234e29c79ee7ef83bab9261a2ea2b8e17
@@ -36,10 +30,6 @@ versions:
 - version: 13.6.0
   tag: newrelic-v13.6.0-20260922101353
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -52,8 +42,6 @@ versions:
     sha256: ac35b25dbfb34b849e877250fe7ee26c70bfa046e2aa61e84cf8409046dad55b
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: newrelic-13.6.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 6b9a916386c6e029f6a6518f0e083f8b143ed245036c377b275e30b41ce8f9cc
@@ -67,10 +55,6 @@ versions:
 - version: 13.6.1
   tag: newrelic-v13.6.1-20260923161421
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -83,8 +67,6 @@ versions:
     sha256: d12ea25a0efdcf30c357081659f438802712d91842d307505f7141bd04660658
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: newrelic-13.6.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4d9eb4d61576791392783f802adc6a91569aa6ced55fb43aea3ddf94d1326f03
@@ -98,8 +80,6 @@ versions:
 - version: 14.0.0
   tag: newrelic-v14.0.0-20261012131106
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -112,8 +92,6 @@ versions:
     sha256: 4144a1d15e89b3848978598d2fa35f1dc8ce856cf10f9352c4f366d171e98014
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: newrelic-14.0.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 972a1612fa9ddace81f4966253bd6f374f5bc537dda16e9459e38b4da634251a
@@ -127,8 +105,6 @@ versions:
 - version: 14.1.0
   tag: newrelic-v14.1.0-20261105144429
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -141,8 +117,6 @@ versions:
     sha256: c290f4c95d75068e740b62dd3327142ceda6ddc376b317b2bc0d31d57f21d61c
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: newrelic-14.1.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 51fd23b84feb8d6bcedb654ef09cd1f083f075372bb53bdbbf5569a33d83384c

@@ -6,14 +6,6 @@ versions:
   license: Unknown
   tag: exactextract-v0.3.0-20261008205221
   files:
-  - python: 3.9:manylinux
-    filename: exactextract-0.3.0-cp39-cp39-manylinux_2_39_riscv64.whl
-    sha256: 574a30024d5e605edf3b27736e946d14c472f273e72825c5c0165a8202883c06
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: exactextract-0.3.0-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 4cd0b7384a4491f836150dcbfa6fe1ad5ddc140a2170ce590be2276736753109
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: exactextract-0.3.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 95cb527bff166dd345601e34c111dc12f16dbc7b1e194890aadfd046c1734ff2

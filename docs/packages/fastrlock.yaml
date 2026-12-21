@@ -5,14 +5,6 @@ versions:
 - version: 0.8.3
   tag: fastrlock-v0.8.3-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: fastrlock-0.8.3-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 1526dcbe8896ebdfe62495868f63a6af51914142a57758b323dcee7d9698d144
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: fastrlock-0.8.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
     sha256: aaca91d9c6b424dde07a9944bb6c3e2f73271192d37ae6ab5485aab0745153c0
@@ -27,10 +19,6 @@ versions:
   - python: 3.13:musllinux
 - version: 0.8.4
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

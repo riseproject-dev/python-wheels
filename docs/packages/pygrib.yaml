@@ -5,7 +5,6 @@ versions:
 - version: 2.1.8
   tag: pygrib-v2.1.8-20260926122331
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pygrib-2.1.8-cp312-cp312-manylinux_2_39_riscv64.whl

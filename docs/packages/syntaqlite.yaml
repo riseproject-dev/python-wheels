@@ -5,10 +5,6 @@ versions:
 - version: 0.9.0
   tag: syntaqlite-v0.9.0-20261005140610
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.9.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: d7ea1ba8b8c92a1b762966b7781ec09ead61370e11ef7a8f4198dc8cb065a3c3
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.9.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: d7ea1ba8b8c92a1b762966b7781ec09ead61370e11ef7a8f4198dc8cb065a3c3
@@ -32,10 +28,6 @@ versions:
 - version: 0.10.0
   tag: syntaqlite-v0.10.0-20261008233051
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.10.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 1b2572130419bff0272948afa0251abd4f090ba1322108031060f4ff5722eca6
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.10.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 1b2572130419bff0272948afa0251abd4f090ba1322108031060f4ff5722eca6
@@ -59,10 +51,6 @@ versions:
 - version: 0.10.1
   tag: syntaqlite-v0.10.1-20261008232417
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.10.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 8a9ab58fcc2999904ae5f00443ba421bed620abafdaee05d59b05fb7beddb33d
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.10.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 8a9ab58fcc2999904ae5f00443ba421bed620abafdaee05d59b05fb7beddb33d
@@ -86,10 +74,6 @@ versions:
 - version: 0.10.2
   tag: syntaqlite-v0.10.2-20261008233921
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.10.2-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 2790b6ea6ca2e9bc9202774d1e26bbb4e42d321a26c9b647ae7a1f67028ed418
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.10.2-py3-none-manylinux_2_39_riscv64.whl
     sha256: 2790b6ea6ca2e9bc9202774d1e26bbb4e42d321a26c9b647ae7a1f67028ed418
@@ -113,10 +97,6 @@ versions:
 - version: 0.11.0
   tag: syntaqlite-v0.11.0-20261008232652
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.11.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 5507c8dcad4d7c01ef1b1adb1bbc1991a1cbedc6d51e82bdcfd093efacfbe6e2
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.11.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 5507c8dcad4d7c01ef1b1adb1bbc1991a1cbedc6d51e82bdcfd093efacfbe6e2
@@ -140,10 +120,6 @@ versions:
 - version: 0.11.1
   tag: syntaqlite-v0.11.1-20261008234344
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.11.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 276efcc052d0233dd1454985409408095bff29ce0e1da9a447280717d736d114
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.11.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 276efcc052d0233dd1454985409408095bff29ce0e1da9a447280717d736d114
@@ -167,10 +143,6 @@ versions:
 - version: 0.11.2
   tag: syntaqlite-v0.11.2-20261008233511
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.11.2-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 647b61100f325f6a17ecd506c3d73ab8104d867bbdda448d787ec569a85a1671
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.11.2-py3-none-manylinux_2_39_riscv64.whl
     sha256: 647b61100f325f6a17ecd506c3d73ab8104d867bbdda448d787ec569a85a1671
@@ -194,10 +166,6 @@ versions:
 - version: 0.12.0
   tag: syntaqlite-v0.12.0-20261008234827
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.12.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 5aaac8c9aee9952166df2a26d78a137c96d2713ba3220b0d77ec2b5eee7d80f5
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.12.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 5aaac8c9aee9952166df2a26d78a137c96d2713ba3220b0d77ec2b5eee7d80f5
@@ -221,10 +189,6 @@ versions:
 - version: 0.12.1
   tag: syntaqlite-v0.12.1-20261008235236
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.12.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: ecd32086422256ee3471525796a36b863a89910ba53b219040e572265c7b5e51
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.12.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: ecd32086422256ee3471525796a36b863a89910ba53b219040e572265c7b5e51
@@ -248,10 +212,6 @@ versions:
 - version: 0.13.0
   tag: syntaqlite-v0.13.0-20261017120221
   files:
-  - python: 3.10:manylinux
-    filename: syntaqlite-0.13.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 9f7bacb2a43e1fc3418d6e210f93d6ff2bcdadb254a2b901e4a7506cfa9c10a0
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: syntaqlite-0.13.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 9f7bacb2a43e1fc3418d6e210f93d6ff2bcdadb254a2b901e4a7506cfa9c10a0
@@ -274,7 +234,6 @@ versions:
     requires-python: '>=3.10'
 - version: 0.13.1
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
@@ -282,7 +241,6 @@ versions:
   - python: 3.15:manylinux
 - version: 0.13.2
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

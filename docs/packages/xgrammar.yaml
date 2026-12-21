@@ -5,7 +5,6 @@ versions:
 - version: 0.2.4
   tag: xgrammar-v0.2.4-20260902125649
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: xgrammar-0.2.4-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -14,7 +13,6 @@ versions:
 - version: 0.2.5
   tag: xgrammar-v0.2.5-20260921205724
   files:
-  - python: 3.10:manylinux
   - python: 3.12:manylinux
     filename: xgrammar-0.2.5-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: c5fed41e9e4b30fe16baabdd7848aaecbac7f7b2fb3a7724619d74ceb9eeb06d
@@ -27,15 +25,9 @@ versions:
     filename: xgrammar-0.2.5-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: a99c77eeaa50e0668c00abe1daeb9a821d299031cd98a23d3707d48454e2af1d
     requires-python: <4,>=3.8
-  - python: 3.14t:manylinux
-    filename: xgrammar-0.2.5-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 65ed2ce13ee0534fb5478a99f573c32d4d745c427fb038c432382ea6832ff05f
-    requires-python: <4,>=3.8
 - version: 0.2.5.post1
   tag: xgrammar-v0.2.5.post1-20260921205609
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: xgrammar-0.2.5.post1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -56,8 +48,6 @@ versions:
 - version: 0.2.6
   tag: xgrammar-v0.2.6-20260921205924
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: xgrammar-0.2.6-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -78,8 +68,6 @@ versions:
 - version: 0.2.7
   tag: xgrammar-v0.2.7-20260921205836
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: xgrammar-0.2.7-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -100,8 +88,6 @@ versions:
 - version: 0.2.8
   tag: xgrammar-v0.2.8-20260925101607
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: xgrammar-0.2.8-cp312-cp312-manylinux_2_39_riscv64.whl

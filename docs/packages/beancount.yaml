@@ -6,14 +6,6 @@ versions:
   patched: true
   tag: beancount-v3.2.3-20261008201919
   files:
-  - python: 3.9:manylinux
-    filename: beancount-3.2.3-cp39-cp39-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1d9fb06cf14d09603b757553fb67f9c36242c3803ebef45c74c17ec6ce639fb8
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: beancount-3.2.3-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9d177da60f55c65cfb7a3a19524ca6f455aa69e2f887caca5addfe45d7eb33a7
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: beancount-3.2.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: f544d37976bda9aa0e7774e6a1bb848f9fb8818e620c5e2d4c16c890feae7c29

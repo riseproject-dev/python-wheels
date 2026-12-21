@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: pylibmc-v1.6.3-20260908122214
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pylibmc-1.6.3-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
@@ -21,8 +18,4 @@ versions:
   - python: 3.14:manylinux
     filename: pylibmc-1.6.3-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4aa995271122dbb03edafe8be2442934454234f2174678e0b7575dbbccb6ed2d
-    requires-python: '>=3.6'
-  - python: 3.14t:manylinux
-    filename: pylibmc-1.6.3-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 43388d095a11a0e3313f7094c130e8d3a65f89f16982ac257ac13595122d95bf
     requires-python: '>=3.6'

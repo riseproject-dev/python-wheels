@@ -7,7 +7,6 @@ versions:
   license: LGPL v2.1
   tag: pygame-ce-v2.5.8-20260921074707
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pygame_ce-2.5.8-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

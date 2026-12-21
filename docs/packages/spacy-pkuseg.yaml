@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: spacy-pkuseg-v1.0.1-20260921210615
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -25,8 +21,6 @@ versions:
 - version: 1.0.2
   tag: spacy-pkuseg-v1.0.2-20261105125542
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

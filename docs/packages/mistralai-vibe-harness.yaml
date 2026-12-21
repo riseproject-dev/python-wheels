@@ -9,3 +9,4 @@ versions:
     filename: mistralai_vibe_harness-0.1.43-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 0ca5866206fccdc2464b75ca82d82ddc272f455b26683c896a810a0cb537c515
     requires-python: '>=3.12, <3.16'
+  - python: 3.12-abi3:musllinux

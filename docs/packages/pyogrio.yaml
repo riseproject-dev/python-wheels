@@ -5,7 +5,6 @@ versions:
 - version: 0.13.0
   tag: pyogrio-v0.13.0-20260902125649
   files:
-  - python: 3.10:manylinux
   - python: 3.11-abi3:manylinux
     filename: pyogrio-0.13.0-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: ab147e071bd2b9517555d26bf1c46551fb51ef450dad0dd3388b432e08fb4af4

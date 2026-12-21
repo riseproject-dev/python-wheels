@@ -9,4 +9,5 @@ versions:
     filename: tree_sitter_haskell-0.24.1-cp39-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 1fd2e5bcf732e253a36ffaffe4e14ad61528530bb27fa397d56335fe5aa38ead
     requires-python: '>=3.9'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

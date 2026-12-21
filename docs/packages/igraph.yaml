@@ -14,6 +14,8 @@ versions:
     filename: igraph-1.0.0-cp39-abi3-musllinux_1_2_riscv64.whl
     sha256: 0051862090cfcd61eba2072112565a5604bf7462ab0d7bc8fe44d50fea7ce72f
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc

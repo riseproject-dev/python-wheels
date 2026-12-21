@@ -7,8 +7,6 @@ versions:
   license: Apache License 2.0
   tag: stpyv8-v13.1.201.22-20260926052049
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: stpyv8-13.1.201.22-cp312-cp312-manylinux_2_39_riscv64.whl

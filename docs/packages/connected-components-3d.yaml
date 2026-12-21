@@ -5,10 +5,6 @@ versions:
 - version: 4.1.0
   tag: connected-components-3d-v4.1.0-20260908112311
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -38,10 +34,6 @@ versions:
 - version: 4.1.1
   tag: connected-components-3d-v4.1.1-20261028084331
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

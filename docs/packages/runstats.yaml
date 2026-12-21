@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: runstats-v2.0.0-20260907170900
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
   - python: 3.12:manylinux
     filename: runstats-2.0.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 9dcc00bacde8c40c06f90f22f01043cf463ebbcc137940a2a0b4a168b2ccc3b8
@@ -19,8 +17,4 @@ versions:
   - python: 3.14:manylinux
     filename: runstats-2.0.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 02f4fd115655cde3943ae15d0e4187c097de7e044c9bc56a4e2f82f69c5b9e02
-    requires-python: '>=3.6'
-  - python: 3.14t:manylinux
-    filename: runstats-2.0.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 44a3ee20d6dc0ae15fa8a1df57e5d5ed20798da6f6050f818ca0323cefdee805
     requires-python: '>=3.6'

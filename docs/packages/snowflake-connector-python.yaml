@@ -6,7 +6,6 @@ versions:
   tag: snowflake-connector-python-v4.7.2-20260902125649
   patched: true
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: snowflake_connector_python-4.7.2-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -24,7 +23,6 @@ versions:
   patched: true
   tag: snowflake-connector-python-v4.7.3-20260920085103
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: snowflake_connector_python-4.7.3-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -46,7 +44,6 @@ versions:
   patched: true
   tag: snowflake-connector-python-v4.7.4-20260920085002
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: snowflake_connector_python-4.7.4-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -68,7 +65,6 @@ versions:
   patched: true
   tag: snowflake-connector-python-v4.7.5-20260924131548
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: snowflake_connector_python-4.7.5-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -90,7 +86,6 @@ versions:
   patched: true
   tag: snowflake-connector-python-v4.8.0-20261012184851
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: snowflake_connector_python-4.8.0-cp312-cp312-manylinux_2_39_riscv64.whl

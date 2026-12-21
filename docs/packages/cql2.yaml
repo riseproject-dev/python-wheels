@@ -13,3 +13,5 @@ versions:
     filename: cql2-0.6.0-cp310-abi3-musllinux_1_2_riscv64.whl
     sha256: 8ed750a7321a16f8a058e2c1bff1836ccbcf61d0dc6ae73ca3db9d5264d0cb0a
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

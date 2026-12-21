@@ -27,6 +27,14 @@ the number-to-file table in
 `grep -n '^N\. ' skills/python-project-porting/references/gotchas/<file>` or
 search the entire `gotchas/` directory.
 
+## Package YAML and `check_versions.py`
+
+Before editing `docs/packages/*.yaml` in bulk or running
+`ci_scripts/check_versions.py`, read
+[`docs/packages/AGENTS.md`](docs/packages/AGENTS.md). It covers the script's
+options and the rules for refreshing Python targets without dropping published
+wheels.
+
 ## CRITICAL: no AI or agent attribution
 
 Never mention Claude, Anthropic, any AI model, or any agent or assistant in

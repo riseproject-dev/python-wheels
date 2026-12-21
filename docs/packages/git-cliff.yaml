@@ -5,14 +5,6 @@ versions:
 - version: 2.13.1
   tag: git-cliff-v2.13.1-20260908152442
   files:
-  - python: 3.9:manylinux
-    filename: git_cliff-2.13.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: ee8b7e8b8f5f7af1f86c12379d129b3abbb67b19f05558fe4690193bde26e170
-    requires-python: '>=3.7'
-  - python: 3.10:manylinux
-    filename: git_cliff-2.13.1-py3-none-manylinux_2_39_riscv64.whl
-    sha256: ee8b7e8b8f5f7af1f86c12379d129b3abbb67b19f05558fe4690193bde26e170
-    requires-python: '>=3.7'
   - python: 3.11:manylinux
     filename: git_cliff-2.13.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: ee8b7e8b8f5f7af1f86c12379d129b3abbb67b19f05558fe4690193bde26e170
@@ -37,14 +29,6 @@ versions:
   license: Unknown
   tag: git-cliff-v2.14.2-20260919211914
   files:
-  - python: 3.9:manylinux
-    filename: git_cliff-2.14.2-py3-none-manylinux_2_39_riscv64.whl
-    sha256: f62e54e2bced1549d8cc7ce735be8a3792e29bb2c707450b34cc9ad265a3c8fb
-    requires-python: '>=3.7'
-  - python: 3.10:manylinux
-    filename: git_cliff-2.14.2-py3-none-manylinux_2_39_riscv64.whl
-    sha256: f62e54e2bced1549d8cc7ce735be8a3792e29bb2c707450b34cc9ad265a3c8fb
-    requires-python: '>=3.7'
   - python: 3.11:manylinux
     filename: git_cliff-2.14.2-py3-none-manylinux_2_39_riscv64.whl
     sha256: f62e54e2bced1549d8cc7ce735be8a3792e29bb2c707450b34cc9ad265a3c8fb

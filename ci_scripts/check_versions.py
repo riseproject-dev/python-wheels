@@ -177,6 +177,17 @@ def linux_platform_families(platform_tag: str) -> Set[str]:
     }
 
 
+def target_sort_key(target: str):
+    """Order "3.X[t|-abi3]:platform" targets by CPython minor, then variant, then platform."""
+    python, platform = target.split(":", 1)
+    return (
+        int(python[2:].removesuffix("t").removesuffix("-abi3")),
+        python.endswith("t"),
+        python.endswith("-abi3"),
+        platform,
+    )
+
+
 def upstream_python_versions(package_info: Dict, target_version: str) -> Optional[List[str]]:
     """
     The Python/Linux targets ("3.11:manylinux", "3.14t:musllinux") RISE
@@ -185,7 +196,9 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
 
     A cpXY-cpXY or cpXY-cpXYt wheel means that interpreter, and a cpXY-abi3
     wheel records `3.X-abi3`: its ABI floor, distinct from the interpreter
-    selected to build it on riscv64 (gotcha 11).
+    selected to build it on riscv64 (gotcha 11). Upstream may ship both for
+    the same interpreters (drjit: cp312-abi3 next to cp312..cp314), and pip
+    then prefers the version-specific wheel, so both are kept.
     Without any (sdist-only or pure wheels), requires_python decides over the
     RISCV64_PYTHONS, leaving out free-threaded builds since nothing says
     upstream supports them.
@@ -212,13 +225,7 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
     for platform, floors in abi3_floors.items():
         if not floors:
             continue
-        floor = min(floors, key=lambda tag: int(tag[2:]))
-        floor_minor = int(floor[3:])
-        built[platform] = {
-            tag for tag in built[platform]
-            if tag.endswith("t") or int(tag[3:].removesuffix("t")) < floor_minor
-        }
-        built[platform].add(floor + "-abi3")
+        built[platform].add(min(floors, key=lambda tag: int(tag[2:])) + "-abi3")
     if not any(built.values()):
         spec = SpecifierSet(next((f["requires_python"] for f in files if f.get("requires_python")), ""))
         built["manylinux"] = {
@@ -231,25 +238,11 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
         value = f"3.{tag[3:]}"
         return value + ("-abi3" if abi3 else "")
 
-    targets = sorted(
+    return sorted(
         apply_floor_to_targets(
             f"{display(tag)}:{platform}" for platform, tags in built.items() for tag in tags
         ),
-        key=lambda v: (
-            int(v[2:].split(":", 1)[0].removesuffix("t").removesuffix("-abi3")),
-            v.split(":", 1)[0].endswith("t"),
-            v.split(":", 1)[0].endswith("-abi3"),
-            v.split(":", 1)[1],
-        ),
-    )
-    return sorted(
-        targets,
-        key=lambda v: (
-            int(v[2:].split(":", 1)[0].removesuffix("t").removesuffix("-abi3")),
-            v.split(":", 1)[0].endswith("t"),
-            v.split(":", 1)[0].endswith("-abi3"),
-            v.split(":", 1)[1],
-        ),
+        key=target_sort_key,
     )
 
 
@@ -458,7 +451,7 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
     # Bottom-up so earlier block ranges stay valid after inserts.
     for start, end in reversed(list(version_blocks(lines))):
         raw = str(yaml.safe_load("\n".join(lines[start:end]))[0].get("version"))
-        pythons = upstream_python_versions(package_info, raw)
+        pythons = upstream_python_versions(package_info, version.parse(raw).public)
         if pythons is None:
             continue
         block = yaml.safe_load("\n".join(lines[start:end]))[0]
@@ -906,10 +899,13 @@ def _self_test():
     assert pythons(None, "cp310-abi3", "cp314-cp314t", "py3-none") == [
         "3.11-abi3:manylinux", "3.14t:manylinux"
     ]
-    # Platform-specific abi3 floors collapse to the oldest floor, and regular
-    # builds it covers do not create redundant matrix legs.
-    assert pythons(None, "cp38-abi3", "cp311-abi3", "cp311-cp311", "cp314-cp314t") == [
+    # Platform-specific abi3 floors collapse to the oldest floor.
+    assert pythons(None, "cp38-abi3", "cp311-abi3", "cp314-cp314t") == [
         "3.11-abi3:manylinux", "3.14t:manylinux"
+    ]
+    # Version-specific wheels shipped next to an abi3 one are kept: pip prefers them.
+    assert pythons(None, "cp311-cp311", "cp312-abi3", "cp312-cp312", "cp313-cp313") == [
+        "3.11:manylinux", "3.12:manylinux", "3.12-abi3:manylinux", "3.13:manylinux"
     ]
     assert pythons(">=3.12,<3.14", "py3-none") == ["3.12:manylinux", "3.13:manylinux"]
     assert target_files(["3.10-abi3:manylinux", "3.14t:musllinux"]) == [
@@ -1008,18 +1004,24 @@ def main():
         return
 
     if args.python_targets:
-        if not args.packages:
-            parser.error("--python-targets needs the packages to fill in")
-        for package in args.packages:
+        failed = []
+        for package in args.packages or read_packages():
             package_data = load_package_yaml(package)
             if package_data is None:
-                sys.exit(f"[X] No {package_yaml(package).relative_to(ROOT_DIR)}")
+                print(f"[X] No {package_yaml(package).relative_to(ROOT_DIR)}")
+                failed.append(package)
+                continue
             pypi_info = get_pypi_package_info(package_data.get("package-name", package))
             if pypi_info is None:
-                sys.exit(f"[X] Could not get PyPI info for {package}")
+                print(f"[X] Could not get PyPI info for {package}")
+                failed.append(package)
+                continue
             changed = fill_python_versions(package_yaml(package), pypi_info)
-            print(f"[+] {package}: python targets updated for "
-                  f"{', '.join(f'v{v}' for v in changed) or 'nothing'}")
+            if changed or args.packages:
+                print(f"[+] {package}: python targets updated for "
+                      f"{', '.join(f'v{v}' for v in changed) or 'nothing'}")
+        if failed:
+            sys.exit(f"[X] Failed: {', '.join(failed)}")
         return
 
     if args.packages:

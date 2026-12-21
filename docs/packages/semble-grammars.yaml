@@ -25,3 +25,4 @@ versions:
     sha256: 334e15b7fe0c35fadb6c4c8035273c40a52fd64c99225d059090eabd5ea86a62
     platform: manylinux
     requires-python: '>=3.10'
+  - python: 3.15:manylinux

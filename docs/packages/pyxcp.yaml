@@ -6,10 +6,6 @@ versions:
   license: LGPLv3
   tag: pyxcp-v0.29.19-20261103064315
   files:
-  - python: 3.10:manylinux
-    filename: pyxcp-0.29.19-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 77b1e2cf848dcc8178d8885155e4735f21e3f8ce4dd155bcca2975769c7f7a4c
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: pyxcp-0.29.19-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: cefddc89557efea3a7166b0e79c7940378c1338f7734c8e064377d085b17d2df

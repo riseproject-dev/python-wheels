@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: pylibczirw-v6.1.0-20261109163725
   files:
-  - python: 3.10:manylinux
-    filename: pylibczirw-6.1.0-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: ce5da84a39e4cfed68a6aeee671ea23ca659882f8204fe634b270aff326b9623
-    requires-python: '>=3.9,<3.15'
   - python: 3.11:manylinux
     filename: pylibczirw-6.1.0-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 0e36ede5cae1a228b21eb8895dfc718188244ed8de928bbcfac5dbaded5a73ef

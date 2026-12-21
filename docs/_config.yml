@@ -39,6 +39,8 @@ nav_external_links:
 exclude:
   - packages/generate_packages_doc.py
   - packages/*.yaml
+  - AGENTS.md
+  - "**/AGENTS.md"
 
 footer_content: "RISE Project"
 

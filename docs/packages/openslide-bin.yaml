@@ -7,8 +7,6 @@ versions:
 - version: 4.0.1.2
   patched: true
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

@@ -5,10 +5,6 @@ versions:
 - version: 1.0.2.6
   tag: clickhouse-cityhash-v1.0.2.6-20260908083908
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

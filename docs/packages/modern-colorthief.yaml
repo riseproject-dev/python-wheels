@@ -10,8 +10,6 @@ versions:
   - python: 3.12:musllinux
   - python: 3.13:manylinux
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
   - python: 3.14:musllinux
   - python: 3.14t:manylinux

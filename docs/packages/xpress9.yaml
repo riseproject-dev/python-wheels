@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: xpress9-v0.3.9-20261005102608
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: xpress9-0.3.9-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

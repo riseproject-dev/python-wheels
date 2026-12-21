@@ -10,3 +10,4 @@ versions:
     filename: chromadb-1.5.9-cp39-abi3-manylinux_2_39_riscv64.whl
     sha256: a61ced59fda3738a917c417a01839db16a7a713d1ea2c1bc972bd0a76513a318
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux

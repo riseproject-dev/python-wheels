@@ -5,10 +5,6 @@ versions:
 - version: '6.3'
   tag: acquisition-v6.3-20261113135939
   files:
-  - python: 3.10:manylinux
-    filename: acquisition-6.3-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f53d946182cb5436eb24a37e3c92c31b55ddbc73198f842c4881461d571be77e
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: acquisition-6.3-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: f7c32a0fdefcee551f6d5e7af46f89fbd07465feec01fcb30ae71eeda7aa210b

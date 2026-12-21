@@ -5,7 +5,6 @@ versions:
 - version: 7.16.0
   tag: docling-parse-v7.16.0-20260907015020
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.16.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -22,7 +21,6 @@ versions:
 - version: 7.17.0
   tag: docling-parse-v7.17.0-20260917220932
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.17.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -39,7 +37,6 @@ versions:
 - version: 7.18.0
   tag: docling-parse-v7.18.0-20260917220757
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.18.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -56,7 +53,6 @@ versions:
 - version: 7.19.0
   tag: docling-parse-v7.19.0-20260917220901
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.19.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -73,7 +69,6 @@ versions:
 - version: 7.19.1
   tag: docling-parse-v7.19.1-20260917220457
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.19.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -90,7 +85,6 @@ versions:
 - version: 7.20.0
   tag: docling-parse-v7.20.0-20260918122453
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.20.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -107,7 +101,6 @@ versions:
 - version: 7.21.0
   tag: docling-parse-v7.21.0-20260923185410
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.21.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -124,7 +117,6 @@ versions:
 - version: 7.22.0
   tag: docling-parse-v7.22.0-20260926191546
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.22.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -141,7 +133,6 @@ versions:
 - version: 7.22.1
   tag: docling-parse-v7.22.1-20260929144016
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.22.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -158,7 +149,6 @@ versions:
 - version: 7.22.2
   tag: docling-parse-v7.22.2-20261008190152
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.22.2-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -175,7 +165,6 @@ versions:
 - version: 7.22.3
   tag: docling-parse-v7.22.3-20261026210822
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.22.3-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -192,7 +181,6 @@ versions:
 - version: 7.22.4
   tag: docling-parse-v7.22.4-20261026210855
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.22.4-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -209,7 +197,6 @@ versions:
 - version: 7.23.0
   tag: docling-parse-v7.23.0-20261026210930
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.23.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -227,7 +214,6 @@ versions:
 - version: 7.23.1
   tag: docling-parse-v7.23.1-20261031152004
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.23.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -245,7 +231,6 @@ versions:
 - version: 7.24.0
   tag: docling-parse-v7.24.0-20261031151853
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.24.0-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -263,7 +248,6 @@ versions:
 - version: 7.24.1
   tag: docling-parse-v7.24.1-20261031151931
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: docling_parse-7.24.1-cp312-cp312-manylinux_2_39_riscv64.whl

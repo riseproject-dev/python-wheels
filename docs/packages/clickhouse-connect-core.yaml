@@ -5,6 +5,8 @@ versions:
 - version: 0.2.3
   tag: clickhouse-connect-core-v0.2.3-20261109153655
   files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
   - python: 3.12:manylinux
     filename: clickhouse_connect_core-0.2.3-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f152f0935f00a50d66b5d229c1f563507a102cf74987d1f38a932aea54ce2926
@@ -37,3 +39,7 @@ versions:
     filename: clickhouse_connect_core-0.2.3-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 1112a5f2f2afd8dfb2c89e3655af9e2738d0237370fd2bc203fc6446880a2a38
     requires-python: '>=3.10'
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux

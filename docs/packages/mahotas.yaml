@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: mahotas-v1.4.19-20261025213110
   files:
-  - python: 3.10:manylinux
-    filename: mahotas-1.4.19-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 56dd490d10f7df13bbec421499b7fdfca54b3e288a03795d983e7f823f212890
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: mahotas-1.4.19-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 90c94891e9b5da9ede211c87de9d6eecb54f1e0ff0aaaed9687bbbe2650414dc

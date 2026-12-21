@@ -6,7 +6,6 @@ versions:
   license: Unknown
   tag: tabmat-v4.2.1-20260928222808
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: tabmat-4.2.1-cp312-cp312-manylinux_2_39_riscv64.whl

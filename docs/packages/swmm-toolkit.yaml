@@ -10,4 +10,5 @@ versions:
     filename: swmm_toolkit-0.17.0-cp39-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 734bc5b8bd001be52278fa4758602da2a264faf98bb472cc6b48fa9995f9d201
     requires-python: '>=3.9'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

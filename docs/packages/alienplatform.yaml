@@ -9,3 +9,4 @@ versions:
     filename: alienplatform-3.3.49-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 67884ca077c4c92b52415e2b459590388aa266958e97797e92b9ac122780862c
     requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux

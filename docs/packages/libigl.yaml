@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: libigl-v2.6.3-20260913131103
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12-abi3:manylinux
     filename: libigl-2.6.3-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

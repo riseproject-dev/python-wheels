@@ -5,8 +5,6 @@ versions:
 - version: 1.7.5
   tag: dtw-python-v1.7.5-20261005134828
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dtw_python-1.7.5-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
@@ -27,8 +25,6 @@ versions:
 - version: 1.8.1
   tag: dtw-python-v1.8.1-20261008154002
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dtw_python-1.8.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
@@ -51,8 +47,6 @@ versions:
 - version: 1.9.0
   tag: dtw-python-v1.9.0-20261013020929
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: dtw_python-1.9.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

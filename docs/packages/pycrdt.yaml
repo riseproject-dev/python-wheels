@@ -5,11 +5,6 @@ versions:
 - version: 0.14.4
   tag: pycrdt-v0.14.4-20260906123141
   files:
-  - python: 3.10:manylinux
-    filename: pycrdt-0.14.4-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 6f5aca118bd85cb78bc9f289057145059eb539ca158479140d36fab838e19086
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pycrdt-0.14.4-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 25c88917c8903dcedabaacf26128018bb660e9402f9f802d93e78af5c5f4f9ce
@@ -33,11 +28,6 @@ versions:
 - version: 0.14.5
   tag: pycrdt-v0.14.5-20260918113050
   files:
-  - python: 3.10:manylinux
-    filename: pycrdt-0.14.5-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f99834fe2ffcb0491a1f4092a0f327bd9b5d3f312bc85fb4a1f3fef63a30ca51
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pycrdt-0.14.5-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 6276c46125b525ce9ba2c5bed5ec0e0e4d54001e84a60d8fac4cd77dc314592c
@@ -61,11 +51,6 @@ versions:
 - version: 0.14.6
   tag: pycrdt-v0.14.6-20260922101505
   files:
-  - python: 3.10:manylinux
-    filename: pycrdt-0.14.6-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 81b4e0a5df788be38bef5838817d55f2267fd56717da94615097670729943f48
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pycrdt-0.14.6-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 0e6eab728b92c7b84570285e5280a7220d25eaaaef32d8b674b786d16895b9ed
@@ -89,11 +74,6 @@ versions:
 - version: 0.14.8
   tag: pycrdt-v0.14.8-20260930105250
   files:
-  - python: 3.10:manylinux
-    filename: pycrdt-0.14.8-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9497cc486795e3512b2b580c3b120209b26b98cfb8af80ed95f4f137568d9681
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: pycrdt-0.14.8-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 82dc55c9f8274d8a6a7dd11c6e56f1c5180b7e08609bfb11a45d1fff9695fac9

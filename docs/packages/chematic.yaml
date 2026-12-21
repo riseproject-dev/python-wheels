@@ -5,8 +5,6 @@ versions:
 - version: 1.1.3
   tag: chematic-v1.1.3-20261102230100
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: chematic-1.1.3-cp312-cp312-manylinux_2_39_riscv64.whl

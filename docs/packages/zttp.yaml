@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: zttp-v0.0.31-20261005103700
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -50,8 +48,6 @@ versions:
   patched: true
   tag: zttp-v0.0.32-20261013040850
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -94,8 +90,6 @@ versions:
   patched: true
   tag: zttp-v0.0.33-20261013040316
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -138,8 +132,6 @@ versions:
   patched: true
   tag: zttp-v0.0.34-20261013041543
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

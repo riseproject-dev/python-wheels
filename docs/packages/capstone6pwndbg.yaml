@@ -13,6 +13,8 @@ versions:
     filename: capstone6pwndbg-8.0.0-cp38-abi3-musllinux_1_2_riscv64.whl
     sha256: 72dc3fa134de8f209adcf308c50c26462f0f4a227145af05a1112bb6bd4a5ea9
     requires-python: '>=3.8'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: capstone6pwndbg-8.0.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 44412969f233a5705495190eff1e89a91c4a030c0af30d1322e66667b05acc3d

@@ -6,14 +6,6 @@ versions:
   patched: true
   tag: libusb-package-v1.0.30.0-20260914100403
   files:
-  - python: 3.9:manylinux
-    filename: libusb_package-1.0.30.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1c59aa1b89383503a952ce722a6942ce5fa1fb4a3902a677c898dc4b042bf2ba
-    requires-python: '>=3.9'
-  - python: 3.10:manylinux
-    filename: libusb_package-1.0.30.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1c59aa1b89383503a952ce722a6942ce5fa1fb4a3902a677c898dc4b042bf2ba
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: libusb_package-1.0.30.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 1c59aa1b89383503a952ce722a6942ce5fa1fb4a3902a677c898dc4b042bf2ba

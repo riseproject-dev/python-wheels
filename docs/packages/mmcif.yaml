@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: mmcif-v1.1.1-20261013050920
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: mmcif-1.1.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -28,9 +25,6 @@ versions:
     requires-python: '>=3.8'
 - version: 1.2.0
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
@@ -38,9 +32,6 @@ versions:
   - python: 3.14t:manylinux
 - version: 1.2.1
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

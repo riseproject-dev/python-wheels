@@ -5,12 +5,6 @@ versions:
 - version: 6.5.16
   tag: simsimd-v6.5.16-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -21,8 +15,6 @@ versions:
     filename: simsimd-6.5.16-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 34d8cc6ea0a670abcc4359623b6d1f373ad668a2ac57d9ac423de6b9fb69dbad
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: simsimd-6.5.16-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 8b5f0f863237bc3adf6722fb2e7f1c095819a3e8ccc9ee2176b795e1b316c9ff

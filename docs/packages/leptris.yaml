@@ -13,6 +13,8 @@ versions:
     filename: leptris-1.9.402.0-cp39-abi3-musllinux_1_2_riscv64.whl
     sha256: 3d6a9306b3c0e211460e3c029610c6d503cb22af73cc7b8a63860fde9ad343aa
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: leptris-1.9.402.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: bc03b62b1687a27881cbb5bbc24f8e09477e288d233c49d27e4cddd7ddd8e75b

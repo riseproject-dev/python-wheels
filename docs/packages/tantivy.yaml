@@ -5,7 +5,6 @@ versions:
 - version: 0.26.0
   tag: tantivy-v0.26.0-20260909100601
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: tantivy-0.26.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -15,7 +14,6 @@ versions:
     filename: tantivy-0.26.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 1d0b3ef0b0caeb6556e402dc78299b7db0682f77b2325c7f0ddc561ecda26c18
     requires-python: '>=3.10'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: tantivy-0.26.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 3f757af6490a27988c78836516568794bfe9d2d32def8818f69ef5af8e2be420
@@ -23,7 +21,6 @@ versions:
 - version: 0.26.2
   tag: tantivy-v0.26.2-20260918194645
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: tantivy-0.26.2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl

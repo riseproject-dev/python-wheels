@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: kaldi-native-fbank-v1.22.3-20260913122006
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: kaldi_native_fbank-1.22.3-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -24,9 +21,6 @@ versions:
     requires-python: '>=3.8.0'
 - version: 1.22.4
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

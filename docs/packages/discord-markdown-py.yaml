@@ -10,3 +10,4 @@ versions:
     filename: discord_markdown_py-0.13.0-cp38-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 768ed59b77789020285431bdace1d30f121262d10437102edd2ea7a267bc28e7
     requires-python: '>=3.8'
+  - python: 3.11-abi3:manylinux

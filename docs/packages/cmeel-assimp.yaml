@@ -5,10 +5,6 @@ versions:
 - version: 6.0.5
   tag: cmeel-assimp-v6.0.5-20261016212848
   files:
-  - python: 3.10:manylinux
-    filename: cmeel_assimp-6.0.5-0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: da945b5cd71b65115b37b2689c991c2229b7f6bd0064cb00b2a230d112cc1ccc
-    requires-python: '>= 3.10'
   - python: 3.11:manylinux
     filename: cmeel_assimp-6.0.5-0-py3-none-manylinux_2_39_riscv64.whl
     sha256: da945b5cd71b65115b37b2689c991c2229b7f6bd0064cb00b2a230d112cc1ccc

@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: mooncake-transfer-engine-non-cuda-v0.3.13.post1-20261108211530
   files:
-  - python: 3.10:manylinux
-    filename: mooncake_transfer_engine_non_cuda-0.3.13.post1-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: dba520c59c7d17d26346a8718ce15be846f3ccf14b5ca606d0e021e9bf68b5af
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: mooncake_transfer_engine_non_cuda-0.3.13.post1-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 38d2d475b8e71072e539c3ef33e9706dcae2e51fa5eac6094ce87ac9e716c2dd

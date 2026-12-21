@@ -9,9 +9,8 @@ versions:
     filename: lzallright-0.2.6-cp38-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: d0646cdb5b7490b488bb62c3575624ee45de1bf29ab5b4662619da1cda4978bc
     requires-python: '>=3.8'
-  - python: 3.8-abi3:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 0.3.0
   tag: lzallright-v0.3.0-20261008145435
   files:

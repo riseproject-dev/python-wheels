@@ -6,8 +6,6 @@ versions:
   license: Apache 2.0
   tag: filprofiler-v2024.11.2-20261016191245
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: filprofiler-2024.11.2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -17,4 +15,3 @@ versions:
     filename: filprofiler-2024.11.2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: b79d69f91727d402a9c90747c84e95f5eb124acf0b90e90dc73d3d14db128f33
     requires-python: '>=3.9'
-  - python: 3.13t:manylinux

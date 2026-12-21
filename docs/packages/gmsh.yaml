@@ -5,12 +5,6 @@ versions:
 - version: 4.15.2
   tag: gmsh-v4.15.2-20260912221338
   files:
-  - python: 3.9:manylinux
-    filename: gmsh-4.15.2-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: ea61a303fe88ad0167ab17cb6dac45a2bb04f78fdaf24b4912ae2e37ac88ac1f
-  - python: 3.10:manylinux
-    filename: gmsh-4.15.2-py2.py3-none-manylinux_2_39_riscv64.whl
-    sha256: ea61a303fe88ad0167ab17cb6dac45a2bb04f78fdaf24b4912ae2e37ac88ac1f
   - python: 3.11:manylinux
     filename: gmsh-4.15.2-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: ea61a303fe88ad0167ab17cb6dac45a2bb04f78fdaf24b4912ae2e37ac88ac1f

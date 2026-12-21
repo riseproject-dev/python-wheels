@@ -6,13 +6,6 @@ versions:
 - version: 3.9.2
   tag: matplotlib-v3.9.2-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: matplotlib-3.9.2-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 297dbb4f4274cf7073273b6626a81f1a2f65dd6f496a0f8c688fb51d4994d6ee
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.9.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: c723999da01a80157b09bfe07fc8f907f26bd79a919cb83dbc9a89bc1cbc848d
@@ -28,16 +21,9 @@ versions:
     sha256: a64e622de6ac1fd6b95c4c0386b531674b7e08b98a1831e4bb5a8a6e33675e3a
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 3.10.0
   tag: matplotlib-v3.10.0-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 1b6bc07b0e8166f3c90bce3855edc4ebeaa726d3a9acf2655e5220e3858f4d76
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 5fc4b2dcdbe5aa9cb1f8d83cdeb9fafa2094bfcfbbaf870162bf63ae98a4b152
@@ -53,16 +39,9 @@ versions:
     sha256: 3f97f3264da119900fb71e8beb00add529d9ac591bf5a1a8c59f8ecdb66aef7e
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 3.10.1
   tag: matplotlib-v3.10.1-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.1-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 1e83a81acb421dc9a33447ec6a18d07f89cd9064dd52afc404ac40e2db633741
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 59d893bbfd5c60687284f8cb0d8a13c07a8349788a1a5daeaec07326de90b7a9
@@ -78,8 +57,6 @@ versions:
     sha256: 26f55a9bc3b4801cdb546456db5d23226e4d54d3ab5bca991fe23ee5fc5d99f8
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 3.10.2
   tag: matplotlib-v3.10.2-20260902125649
   files:
@@ -102,11 +79,6 @@ versions:
 - version: 3.10.3
   tag: matplotlib-v3.10.3-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.3-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
-    sha256: c4135ba5d513fcab74898735adf5a1f3b233256142072bf96d015f1d7ffa93f1
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.3-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 1fd12c76ba94b430ecc96b801503cc4a0f35451939c1e9768513880a9bcced7e
@@ -122,16 +94,9 @@ versions:
     sha256: 52c693c5212693c31d88352c50d6db68dfcad6689fffac79af371018902b2f24
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
 - version: 3.10.5
   tag: matplotlib-v3.10.5-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.5-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 6cab890b78408847939b96e6ffccc5a62ad062d8c93eb409d73854976efeb846
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.5-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 616f9b81d2c1206358d7353b85bef11cc23e77099c20f880b7c81d9898292358
@@ -147,8 +112,6 @@ versions:
     sha256: 7a250eabb7502546d05ec48cad4c8d05da1ba9ebb8629c3fecc46c983e1d4e37
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: matplotlib-3.10.5-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 8bb1818bc8f2fa2b78b8abc9b33658dafe1efd77b82c690c248854ffea8c3b1f
@@ -162,11 +125,6 @@ versions:
 - version: 3.10.6
   tag: matplotlib-v3.10.6-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.6-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 15de8bb51018bafdd574f199269213c82885630e4152f1e183d62f72378085b8
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.6-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 0c362ff28089d6cf6ee35df05043ea1d7276461dea0a70c96cde93717f8bd21f
@@ -182,8 +140,6 @@ versions:
     sha256: d5bc83cdf0977f013a92d07e1d593ed8fb1573f3e7925deb289025c66f12a44f
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: matplotlib-3.10.6-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: e64074a023031c2ad0742d3c2763da2c5a928544c2a771abdbdc98bc0252d8e6
@@ -197,11 +153,6 @@ versions:
 - version: 3.10.7
   tag: matplotlib-v3.10.7-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.7-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: da6edf31286861c40d9e6b9deef43b8fd00c7dcc0aa8d9511312784cecf1f4b3
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.7-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 488cacaf299d6ec1f05abc59e733b4c648905b898fb14d420683627a634bf07c
@@ -217,8 +168,6 @@ versions:
     sha256: 20b08cbcdf81798b13d645d547b1355f965e5d646b31c3393751d19a0081eef6
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: matplotlib-3.10.7-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: dd3181c1273784b60d539f89f99c863157fc4a11bee796f77fb41e66195428c1
@@ -232,11 +181,6 @@ versions:
 - version: 3.10.8
   tag: matplotlib-v3.10.8-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.8-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: baa99cc7845760d911df12f37c54025184fc25079cd07823c48d53292c0616bc
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.8-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: aab2dbe787d01ee0cb7ee4bce341be43465ba176a3be9b0791dfc58cc9cb75fd
@@ -252,8 +196,6 @@ versions:
     sha256: 3f9028a721c9e05e597e344bc4b956e6ddc5ecbb807f33f480b63ce655298731
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: matplotlib-3.10.8-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: bb223ee82fdc7c7f34713b7194f3e4b856de3000b4b6e30ab0ab844876ad3320
@@ -267,11 +209,6 @@ versions:
 - version: 3.10.9
   tag: matplotlib-v3.10.9-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: matplotlib-3.10.9-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: d349c10f467eed137c63c055e5da53b9565f0093fbfb415c8c3301855acf0472
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: matplotlib-3.10.9-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: f14a4f4043201b075d88a40c6606f82a0425c91816d41b578883130ba4b23b84
@@ -287,8 +224,6 @@ versions:
     sha256: 6faa9bd15fec9f8e44f896fc8a5cd2dda700f3aeac43fd96e9e682f1b14b024e
     requires-python: '>=3.10'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: matplotlib-3.10.9-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: f10c67e406735c00c9fe9f682608abca9badde150212539490749f94717121a3
@@ -319,8 +254,6 @@ versions:
     sha256: 7757cef1579c0c2e86dfb9bb52e4ea7a6a0bbbc52b49388d3129f9c4664f6d68
     requires-python: '>=3.11'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: matplotlib-3.11.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: fec94826e1b1eb90a054662bc3dbfe7b5f197a2add63dd6f08e292383ee2543b
@@ -349,8 +282,6 @@ versions:
     sha256: 401d3a2c2e3e166182128f9cc9d47db3bf130e252de2a9e549e67144ee4d238c
     requires-python: '>=3.11'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: matplotlib-3.11.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 7fbd31744d50ea8607d504cc647547657c6596df13fd0becb8156c424c75c464

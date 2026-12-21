@@ -5,10 +5,6 @@ versions:
 - version: 0.8.2
   tag: arro3-compute-v0.8.2-20261017000110
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11-abi3:manylinux
     filename: arro3_compute-0.8.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f52b1588f7f7bd20b7bbfb0e0cea91446cbcee027a0a4621fc67719dec3e5f3c
@@ -21,10 +17,6 @@ versions:
   - python: 3.14t:musllinux
 - version: 0.8.3
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux

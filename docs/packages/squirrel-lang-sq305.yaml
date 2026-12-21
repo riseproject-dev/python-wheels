@@ -6,8 +6,6 @@ versions:
   license: Unknown
   tag: squirrel-lang-sq305-v0.3.1-20261022001017
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: squirrel_lang_sq305-0.3.1-cp312-cp312-manylinux_2_39_riscv64.whl

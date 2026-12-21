@@ -7,10 +7,6 @@ versions:
   license: Apache 2.0
   tag: xprof-v2.23.1-20260927083711
   files:
-  - python: 3.10:manylinux
-    filename: xprof-2.23.1-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e63515d4d060d77aa461961583a0159064a7103dc4780d3fe82632b4ea609c42
-    requires-python: '>= 3.10'
   - python: 3.11:manylinux
     filename: xprof-2.23.1-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: e63515d4d060d77aa461961583a0159064a7103dc4780d3fe82632b4ea609c42
@@ -35,10 +31,6 @@ versions:
   license: Apache 2.0
   tag: xprof-v2.23.2-20261014152600
   files:
-  - python: 3.10:manylinux
-    filename: xprof-2.23.2-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 837dfafa2235f5693fcac124c1797f1c25a64356a69f722c9141f567a17b113f
-    requires-python: '>= 3.10'
   - python: 3.11:manylinux
     filename: xprof-2.23.2-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 837dfafa2235f5693fcac124c1797f1c25a64356a69f722c9141f567a17b113f
@@ -61,7 +53,6 @@ versions:
     requires-python: '>= 3.10'
 - version: 2.23.3
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
@@ -69,7 +60,6 @@ versions:
   - python: 3.15:manylinux
 - version: 2.24.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
@@ -77,7 +67,6 @@ versions:
   - python: 3.15:manylinux
 - version: 2.24.1
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

@@ -5,12 +5,6 @@ versions:
 - version: 2.0.0
   tag: anycrc-v2.0.0-20260907170154
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11-abi3:manylinux
     filename: anycrc-2.0.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 9961fd3981516ee18e068d63f9f6a6f4aebb624ea07a6bf290343f61b11cc332
@@ -24,10 +18,6 @@ versions:
 - version: 2.1.0
   tag: anycrc-v2.1.0-20261016183315
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux

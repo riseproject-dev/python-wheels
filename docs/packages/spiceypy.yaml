@@ -5,10 +5,6 @@ versions:
 - version: 8.2.0
   tag: spiceypy-v8.2.0-20261008214352
   files:
-  - python: 3.10:manylinux
-    filename: spiceypy-8.2.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 25dc045de4f8075397dde119ad3607457a90cfa4a8b4522340c74e667e8cb1a4
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: spiceypy-8.2.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f38a20575c8b8ca0f44f7d2abff2ee2bf2c7ba753fdacd2d5fe66458447416bf
@@ -28,10 +24,6 @@ versions:
 - version: 8.3.0
   tag: spiceypy-v8.3.0-20261014130407
   files:
-  - python: 3.10:manylinux
-    filename: spiceypy-8.3.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 3e96aa51824794fefa265429c9abdf4c2b8c8be42a014c4d867069d3294383ad
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: spiceypy-8.3.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: df8e128678e1fa98f6eef18416c73fe9d062db2e63a003ef24f9b150f6a6f190

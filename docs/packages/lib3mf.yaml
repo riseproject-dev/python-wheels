@@ -6,12 +6,6 @@ versions:
   patched: true
   tag: lib3mf-v2.5.0-20260921150020
   files:
-  - python: 3.9:manylinux
-    filename: lib3mf-2.5.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 510b60d2dde556d5b8657c299dd1073dd59e997555607df19b8c701bd75f8d4d
-  - python: 3.10:manylinux
-    filename: lib3mf-2.5.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 510b60d2dde556d5b8657c299dd1073dd59e997555607df19b8c701bd75f8d4d
   - python: 3.11:manylinux
     filename: lib3mf-2.5.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 510b60d2dde556d5b8657c299dd1073dd59e997555607df19b8c701bd75f8d4d

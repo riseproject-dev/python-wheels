@@ -6,16 +6,6 @@ versions:
   license: Unknown
   tag: ignore-python-v0.4.1-20260922090300
   files:
-  - python: 3.9:manylinux
-    filename: ignore_python-0.4.1-cp39-cp39-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 51e27262bba45e4092b86534323a8ba114be62fe4c79785cb90b492fd879ea15
-    requires-python: '>=3.9'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: ignore_python-0.4.1-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1af88952ac45a1d951ca4ad15f406d9d7ebde6714fa6cf5b80ba2e8c9bab173a
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: ignore_python-0.4.1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: e7f6133dc8beda486db71200ce0ad39ed270e150a36498e7534e9669f1ad4eea
@@ -51,10 +41,6 @@ versions:
     requires-python: '>=3.9'
 - version: 0.4.2
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

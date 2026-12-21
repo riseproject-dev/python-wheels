@@ -6,9 +6,9 @@ versions:
   patched: true
   tag: iregexp-check-v0.1.4-20260924062841
   files:
-  - python: 3.8-abi3:manylinux
-  - python: 3.8-abi3:musllinux
   - python: 3.9-abi3:manylinux
     filename: iregexp_check-0.1.4-cp39-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 8c559506552181bbae04f2cc6776e71231a272e85a977aff995cf016e22e7020
     requires-python: '>=3.8'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

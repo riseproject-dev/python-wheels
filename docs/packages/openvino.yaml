@@ -6,7 +6,6 @@ versions:
   patched: true
   tag: openvino-v2026.3.1-20260929110634
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: openvino-2026.3.1-1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -26,7 +25,6 @@ versions:
     requires-python: '>=3.10'
 - version: 2026.4.0
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux
@@ -34,7 +32,6 @@ versions:
   - python: 3.14t:manylinux
 - version: 2026.4.1
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

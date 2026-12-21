@@ -5,10 +5,6 @@ versions:
 - version: 0.1.4
   tag: tokie-v0.1.4-20260924114316
   files:
-  - python: 3.10:manylinux
-    filename: tokie-0.1.4-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f0c2dde4b6b76682cc438c4a3c4c3a2e13c5b6ea5b3dd5be53116fa90a05afcb
-    requires-python: '>=3.10'
   - python: 3.11:manylinux
     filename: tokie-0.1.4-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: ac8449645db9fca2fd4d221cbc2c53013ee67663162d9eb61dd6e85b221cbd15

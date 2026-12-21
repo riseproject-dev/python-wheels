@@ -5,7 +5,6 @@ versions:
 - version: '6.4'
   tag: extensionclass-v6.4-20260908091336
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: extensionclass-6.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

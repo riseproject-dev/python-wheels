@@ -5,14 +5,6 @@ versions:
 - version: 0.2.5
   tag: slh-dsa-v0.2.5-20261111001211
   files:
-  - python: 3.10:manylinux
-    filename: slh_dsa-0.2.5-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0f1b5117fea08e65c01b62cdc258f66d8d348d64a2624115da2d68bb9e2c9817
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
-    filename: slh_dsa-0.2.5-cp310-cp310-musllinux_1_2_riscv64.whl
-    sha256: cf282a15a4d28579a2d28ca177837893c9c2d85d60f9be01486e0a7e2868fcff
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
     filename: slh_dsa-0.2.5-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4f0b2180a6c90f8b2842ba7ad23806ba4881549d2e8b2e17dff05c3dd48a38ee

@@ -9,7 +9,9 @@ versions:
     filename: solana_anchor_events-0.1.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4f1d27e8abf78627c81a81adf1217a32c6485e5dbdf68b87b3feb9884d5d74b3
     requires-python: '>=3.9'
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: solana_anchor_events-0.1.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 8703890a97d80b11c0932f2da1055e87acc3853bb1555ce93c3b086f52efd165
     requires-python: '>=3.9'
+  - python: 3.14t:musllinux

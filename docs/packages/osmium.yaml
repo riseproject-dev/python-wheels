@@ -5,9 +5,6 @@ versions:
 - version: 4.3.1
   tag: osmium-v4.3.1-20260926105332
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: osmium-4.3.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -17,7 +14,6 @@ versions:
     filename: osmium-4.3.1-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: bad22a685d14ca28e59ef4201001592e27b3cb81ced5097036482e75691d2790
     requires-python: '>=3.8'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: osmium-4.3.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 1842152e3509ea3f72a44c1042835b910707f4f93910afac0aee4b10d0ac0652
@@ -29,8 +25,6 @@ versions:
 - version: 4.3.2
   tag: osmium-v4.3.2-20261021151741
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: osmium-4.3.2-cp312-cp312-manylinux_2_39_riscv64.whl

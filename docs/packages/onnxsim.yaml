@@ -27,7 +27,6 @@ versions:
   patched: true
   tag: onnxsim-v0.7.3-20260925221804
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
     filename: onnxsim-0.7.3-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: 5fa6c899c0f61277b7714527a719ce6f1c9e0cd8ceace9508cf8f04a806e52df

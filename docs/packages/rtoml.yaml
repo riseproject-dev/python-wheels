@@ -5,8 +5,6 @@ versions:
 - version: 0.13.0
   tag: rtoml-v0.13.0-20260908081031
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -27,8 +25,6 @@ versions:
 - version: 0.14.0
   tag: rtoml-v0.14.0-20261012181917
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -5,6 +5,7 @@ versions:
 - version: 4.1.0
   tag: pin-v4.1.0-20261221130522
   files:
+  - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pin-4.1.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: c48e25232859ba0b9ad813080aebee52463fca332dc6093b129f7e625e3f6e48

@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: pysqlite3-binary-v0.5.4.post2-20260908115024
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pysqlite3_binary-0.5.4.post2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl

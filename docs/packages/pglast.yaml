@@ -5,8 +5,6 @@ versions:
 - version: '8.4'
   tag: pglast-v8.4-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -32,8 +30,6 @@ versions:
 - version: '8.5'
   tag: pglast-v8.5-20261008163447
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -59,8 +55,6 @@ versions:
 - version: '8.6'
   tag: pglast-v8.6-20261029082944
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -86,8 +80,6 @@ versions:
 - version: '8.7'
   tag: pglast-v8.7-20261029083515
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

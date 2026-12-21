@@ -5,13 +5,6 @@ versions:
 - version: 3.11.3
   tag: orjson-v3.11.3-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: orjson-3.11.3-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 323871850e711c1d1a051f35b2b67a512f007bd8be2f151f430096c76044d3b5
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: orjson-3.11.3-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: e11ebaef1518ddec38533f97acb3f99cae34d9911398d9b181a5a974e2aac98f
@@ -32,13 +25,6 @@ versions:
 - version: 3.11.4
   tag: orjson-v3.11.4-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: orjson-3.11.4-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: 30a92851e5513033c24dc34f8aa59a85f714fdaf3d075ecd71824c65ed8ca871
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: orjson-3.11.4-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: 2bdf42477901863618907347e5a2bc52fa60169b9c8097fcf0353d00d74be78d
@@ -62,13 +48,6 @@ versions:
 - version: 3.11.5
   tag: orjson-v3.11.5-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: orjson-3.11.5-cp310-cp310-manylinux_2_35_riscv64.whl
-    sha256: e92fc971f1824adeb08d131316cdfaee03fc3f9245ab529892f178640e74bc64
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: orjson-3.11.5-cp311-cp311-manylinux_2_35_riscv64.whl
     sha256: ed9c6a52db21406b82303367910c1949f407281613a79fa438ee3326930db40c
@@ -92,11 +71,6 @@ versions:
 - version: 3.11.6
   tag: orjson-v3.11.6-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: orjson-3.11.6-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: c95d2de21330b9e865070e3f683afdd9b2b3b1529d373a3eaf43a0f90ad2b55b
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: orjson-3.11.6-cp311-cp311-manylinux_2_34_riscv64.whl
     sha256: 471aa465d4865e2a1d6be18ad116cb59fcca4f6bbfc5d2eb2001b53491cef2f1
@@ -120,11 +94,6 @@ versions:
 - version: 3.11.7
   tag: orjson-v3.11.7-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: orjson-3.11.7-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: 8ed2046ee67276a5abe19fab3c0db6798a4fb91cf8be506e3cef908a5b7ac507
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: orjson-3.11.7-cp311-cp311-manylinux_2_34_riscv64.whl
     sha256: 560cbc190e38871b56c6f2393f04ed5a6ede92eb6d260592c7a318671f996e24
@@ -148,11 +117,6 @@ versions:
 - version: 3.11.8
   tag: orjson-v3.11.8-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: orjson-3.11.8-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: 70437a476b2661ad7d64fd61aab9ac658fba9f9b253bd8f3eb9661fb32004c7b
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: orjson-3.11.8-cp311-cp311-manylinux_2_34_riscv64.whl
     sha256: aed5be8f51c1e3063648ba285b98303a1647ea52419a2175f5fc97d13fe10694
@@ -176,11 +140,6 @@ versions:
 - version: 3.11.9
   tag: orjson-v3.11.9-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: orjson-3.11.9-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: 3c49ba5559c6c94452a7f81f1e2618c4a24387f65618a758c1c2c84e2d4bd501
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: orjson-3.11.9-cp311-cp311-manylinux_2_34_riscv64.whl
     sha256: 3d89de8d0e06c451b0a9d9aa5a050f9e2ab0a7a08372bf4a16eed270c63dda4d
@@ -204,8 +163,6 @@ versions:
 - version: 3.12.0
   tag: orjson-v3.12.0-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -228,8 +185,6 @@ versions:
 - version: 3.13.0
   tag: orjson-v3.13.0-20261012231332
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

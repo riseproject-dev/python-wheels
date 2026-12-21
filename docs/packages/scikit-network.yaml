@@ -6,7 +6,6 @@ versions:
   patched: true
   tag: scikit-network-v0.33.5-20260910121128
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: scikit_network-0.33.5-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl

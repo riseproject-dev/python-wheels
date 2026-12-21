@@ -5,7 +5,6 @@ versions:
 - version: 1.1.20251105
   tag: google-re2-v1.1.20251105-20260902125649
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: google_re2-1.1.20251105-cp312-cp312-manylinux_2_39_riscv64.whl

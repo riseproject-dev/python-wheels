@@ -5,8 +5,6 @@ versions:
 - version: 0.9.12
   tag: python-crfsuite-v0.9.12-20260904091738
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

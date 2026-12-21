@@ -5,8 +5,6 @@ versions:
 - version: 0.9.5
   tag: python-pkcs11-v0.9.5-20261005141255
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -27,8 +25,6 @@ versions:
 - version: 0.10.0
   tag: python-pkcs11-v0.10.0-20261012164403
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -49,8 +45,6 @@ versions:
 - version: 0.10.1
   tag: python-pkcs11-v0.10.1-20261105151449
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

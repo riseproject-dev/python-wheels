@@ -9,3 +9,4 @@ versions:
     filename: pyqir-0.12.6-cp39-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 568fc7e45ae85f9bf791774b39a81649acad144c756f280efcf28bc837baf5c3
     requires-python: '>=3.9'
+  - python: 3.11-abi3:manylinux

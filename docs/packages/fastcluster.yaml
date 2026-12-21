@@ -5,7 +5,6 @@ versions:
 - version: 1.3.0
   tag: fastcluster-v1.3.0-20260907172347
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: fastcluster-1.3.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl

@@ -9,4 +9,5 @@ versions:
     filename: zopfli-0.4.3-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 6ecedd7e53c49e0bf80accc6525a534acb41204d7ef7cef4d1de494310247d75
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

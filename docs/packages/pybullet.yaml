@@ -6,9 +6,6 @@ versions:
   license: zlib
   tag: pybullet-v3.2.7-20260921142103
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: pybullet-3.2.7-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -19,6 +16,3 @@ versions:
   - python: 3.14:manylinux
     filename: pybullet-3.2.7-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 4ec00112c6b8f8a7bd384a486b165f6e9cae3a03112a6f5d56dcb67370e00869
-  - python: 3.14t:manylinux
-    filename: pybullet-3.2.7-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: ecc06be9f37cd5eec1a082da1d39787bbdfe77e484491634d7c054ee0a532835

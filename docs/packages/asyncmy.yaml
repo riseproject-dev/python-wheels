@@ -6,10 +6,6 @@ versions:
   patched: true
   tag: asyncmy-v0.2.14-20260910121738
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -22,8 +18,6 @@ versions:
     sha256: f77e0707b68cb02ddef60f54ab2edfc79dbbee841a5d6de469968a639cc61b54
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: asyncmy-0.2.14-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: b6981a6946fdd4dabe5af96e5de0cf45efa365df83145cb76fa2ab1ad0596fc0
@@ -38,10 +32,6 @@ versions:
   patched: true
   tag: asyncmy-v0.2.15-20260924124542
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -54,8 +44,6 @@ versions:
     sha256: cfc91486f2677c58e3cba07a16abcc3c0725389b983772fb46e85219c0b04dc5
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: asyncmy-0.2.15-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 7872476915bf2834fa41f34e2d2b46ce8199565e8fd41401e94cf4e9be811243
@@ -70,10 +58,6 @@ versions:
   patched: true
   tag: asyncmy-v0.2.16-20261012151422
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -86,8 +70,6 @@ versions:
     sha256: 6d9ac697608e162a6d280326efa7babbba266af904e5a4c7e456b6b2ffc4089f
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
   - python: 3.14:manylinux
     filename: asyncmy-0.2.16-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 03fb5ea38581c4747c4be1476d5d6d6d3c0c03d63c0e1090eeed1bb0254122c2
@@ -100,10 +82,6 @@ versions:
   - python: 3.14t:musllinux
 - version: 0.2.17
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

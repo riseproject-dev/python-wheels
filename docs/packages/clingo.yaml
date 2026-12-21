@@ -5,16 +5,6 @@ versions:
 - version: 5.8.2
   tag: clingo-v5.8.2-20260922091434
   files:
-  - python: 3.9:manylinux
-    filename: clingo-5.8.2-cp39-cp39-manylinux_2_39_riscv64.whl
-    sha256: ec791dad7eec3b0effd0719eab3fa6ffe6077d93616126579044dd859e054b34
-    requires-python: '>=3.6'
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: clingo-5.8.2-cp310-cp310-manylinux_2_39_riscv64.whl
-    sha256: 5087a5dfc55bf9b60f5ece5ca2f9503d9f3f19bf2bfaf6f640e82466486d3e2d
-    requires-python: '>=3.6'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: clingo-5.8.2-cp311-cp311-manylinux_2_39_riscv64.whl
     sha256: fa54d0d2acf2682b8c8e9e305d807d7df7681afe922c84d8b9defd95bbb75cf7

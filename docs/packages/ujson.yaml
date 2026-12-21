@@ -5,15 +5,6 @@ versions:
 - version: 5.10.0
   tag: ujson-v5.10.0-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.8:musllinux
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: ujson-5.10.0-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: eddee909fecbb39551b3814e82563df6ebe7476a679cbbb731dda0d64b0c4689
-    requires-python: '>=3.8'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: ujson-5.10.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
     sha256: 244d536e8718d65e13a0ddd3f898473969d2784e508420c23fd3ea4470ab8703
@@ -32,13 +23,6 @@ versions:
 - version: 5.11.0
   tag: ujson-v5.11.0-20260902125649
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: ujson-5.11.0-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e1bfdafa282c0553684cb5c073bf3150bc5543be24088934ccb0aeb6ee149abd
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: ujson-5.11.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4e3bca20d66520d0e833c848a0bda927e8572eb484088ea70ff669aa72bceba7
@@ -67,11 +51,6 @@ versions:
 - version: 5.12.0
   tag: ujson-v5.12.0-20260902125649
   files:
-  - python: 3.10:manylinux
-    filename: ujson-5.12.0-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e45e354f5ce1005dfae4087bc433f31d8682049926fc3bde56ac96f732b424ce
-    requires-python: '>=3.10'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: ujson-5.12.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4681c10cef650d2254c50e618b6f284f41eed0366e5012bdf9b2a12be10b90a6
@@ -100,8 +79,6 @@ versions:
 - version: 5.12.1
   tag: ujson-v5.12.1-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: ujson-5.12.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: b463c4212951d8e9e8736182d66958cc8a65a51c71308ae55fe103aee9960924
@@ -130,8 +107,6 @@ versions:
 - version: 5.13.0
   tag: ujson-v5.13.0-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
     filename: ujson-5.13.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: fb05dbfed6f95ef4c12cc4b43f3bea43ec2cc9155f84e590329b30570abcc943
@@ -161,8 +136,6 @@ versions:
   license: BSD-3-Clause AND TCL
   tag: ujson-v6.0.0-20260923220352
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

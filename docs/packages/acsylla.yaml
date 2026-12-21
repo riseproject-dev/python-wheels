@@ -5,10 +5,6 @@ versions:
 - version: 1.1.0
   tag: acsylla-v1.1.0-20260925161959
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -30,10 +26,6 @@ versions:
 - version: 1.1.1
   tag: acsylla-v1.1.1-20261016200451
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -59,10 +51,6 @@ versions:
 - version: 1.1.2
   tag: acsylla-v1.1.2-20261021230121
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -88,10 +76,6 @@ versions:
 - version: 1.2.0
   tag: acsylla-v1.2.0-20261021225816
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

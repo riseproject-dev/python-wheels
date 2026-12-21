@@ -6,8 +6,6 @@ versions:
   patched: true
   tag: pyamg-v5.3.0-20260914095335
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

@@ -7,9 +7,6 @@ versions:
   license: Unknown
   tag: xtcocotools-v1.14.3-20261027002510
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: xtcocotools-1.14.3-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
@@ -20,6 +17,3 @@ versions:
   - python: 3.14:manylinux
     filename: xtcocotools-1.14.3-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: e4978a0ff25e5251bea3ee32946962857187ea5b794f076346781ffd52c8ac20
-  - python: 3.14t:manylinux
-    filename: xtcocotools-1.14.3-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 33773042169292f034742b7eb8c8abb1c67f4cc19b3a907d4a8afeec29c35cb9

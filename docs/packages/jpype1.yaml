@@ -5,9 +5,6 @@ versions:
 - version: 1.7.1
   tag: jpype1-v1.7.1-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: jpype1-1.7.1-cp312-cp312-manylinux_2_39_riscv64.whl
@@ -17,7 +14,6 @@ versions:
     filename: jpype1-1.7.1-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: c4e36b6e4851b3666eb988dd488abb8351e8f3dafb9e89bafffa7380768ae4e8
     requires-python: '>=3.8'
-  - python: 3.13t:manylinux
   - python: 3.14:manylinux
     filename: jpype1-1.7.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: f7a50d39a502083de709388ba63245d4f59c9b08ceb958844d9d6915c746d944

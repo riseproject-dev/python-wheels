@@ -5,10 +5,8 @@ versions:
 - version: 0.14.1
   tag: symengine-v0.14.1-20260913135522
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
+  - python: 3.11:manylinux
   - python: 3.11-abi3:manylinux
-  - python: 3.13t:manylinux
   - python: 3.14t:manylinux
     filename: symengine-0.14.1-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 3650c2bcb387c692ae74856cfbf65e2da21a89ecc19583dca66898a617eb006f

@@ -22,7 +22,8 @@ versions:
     filename: asv-0.6.6-cp36-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: ea99987c75dc6b06aa31721eb52a7a388ac876af2878b07e11bc85724debb2a1
     requires-python: '>=3.9'
-  - python: 3.6-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: asv-0.6.6-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: bb94512f8c8c3c43d1dff9153f9db475f4fe7fa8875dd3222a2ed4248d3e75e2

@@ -12,6 +12,8 @@ versions:
   - python: 3.10-abi3:musllinux
     filename: chialisp-0.5.0-cp310-abi3-musllinux_1_2_riscv64.whl
     sha256: 4f8276d9c5f94e051c450880937a0493e1b2a2fb26941adaa37637da8d38e559
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 0.6.0
   license: Unknown
   tag: chialisp-v0.6.0-20261022003920
@@ -22,3 +24,5 @@ versions:
   - python: 3.10-abi3:musllinux
     filename: chialisp-0.6.0-cp310-abi3-musllinux_1_2_riscv64.whl
     sha256: f44e0e7ad90f9b4890f6ed34098047816a51f162a29ee96454151887651182fa
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

@@ -5,7 +5,6 @@ versions:
 - version: 1.0.1
   tag: small-gicp-v1.0.1-20261103031424
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: small_gicp-1.0.1-cp312-cp312-manylinux_2_39_riscv64.whl

@@ -9,7 +9,8 @@ versions:
     filename: pipdeptree-4.2.2-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 5cd809ade74957e9f9261e0beb366b97db7be05b72a9f623f557bbfe6c894296
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: pipdeptree-4.2.2-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: b3e2ce92bbcffae29fb21de6838b165f2b321c674f762bdb23455cfb7bc6308a
@@ -27,7 +28,8 @@ versions:
     filename: pipdeptree-4.2.3-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: db6e669996bfb0abbaeca079620089f9fdaa2b1ecad919387977027478aeecac
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: pipdeptree-4.2.3-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: a571f37636c32dea5d8471662bd8e00e409c5b70ca7a84b98f9680a23781deec
@@ -45,7 +47,8 @@ versions:
     filename: pipdeptree-4.2.5-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: e417034422f4bc80d2f8de6dc090f92a04e6e5909e1b46c04e75dd7c7904f672
     requires-python: '>=3.10'
-  - python: 3.10-abi3:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
   - python: 3.14t:manylinux
     filename: pipdeptree-4.2.5-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 9d2f0f53ec76fba002dd71d119389a9a391b7d0f7bd6acac221e9b359450af9d

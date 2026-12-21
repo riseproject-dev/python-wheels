@@ -5,7 +5,6 @@ versions:
 - version: 0.45.2
   tag: ast-grep-py-v0.45.2-20260909093006
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: ast_grep_py-0.45.2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -22,7 +21,6 @@ versions:
 - version: 0.45.3
   tag: ast-grep-py-v0.45.3-20260917063732
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: ast_grep_py-0.45.3-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -39,7 +37,6 @@ versions:
 - version: 0.50.0
   tag: ast-grep-py-v0.50.0-20261012222407
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: ast_grep_py-0.50.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -56,7 +53,6 @@ versions:
 - version: 0.51.0
   tag: ast-grep-py-v0.51.0-20261021170943
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: ast_grep_py-0.51.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
@@ -72,7 +68,6 @@ versions:
     requires-python: '>=3.8'
 - version: 0.51.1
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
   - python: 3.13:manylinux

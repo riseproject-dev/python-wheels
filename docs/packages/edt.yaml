@@ -6,9 +6,6 @@ versions:
   patched: true
   tag: edt-v3.1.2-20260907171546
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: edt-3.1.2-cp312-cp312-manylinux_2_39_riscv64.whl

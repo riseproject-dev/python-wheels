@@ -5,8 +5,6 @@ versions:
 - version: 0.10.6
   tag: anise-v0.10.6-20261021231756
   files:
-  - python: 3.9:manylinux
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
   - python: 3.12:manylinux
     filename: anise-0.10.6-cp312-cp312-manylinux_2_39_riscv64.whl

@@ -5,8 +5,6 @@ versions:
 - version: 1.6.5
   tag: cftime-v1.6.5-20260902125649
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -43,10 +41,6 @@ versions:
   - python: 3.14:manylinux
     filename: cftime-1.6.6-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: a6f30576c81975db8f869cb1a1370add8af17a658a6d603fa5ed156d9cde8126
-    requires-python: '>=3.11'
-  - python: 3.14t:manylinux
-    filename: cftime-1.6.6-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 660baa3a53e554a415eaba7d7a8be4632c29bc171863f4c154dde3851e25127f
     requires-python: '>=3.11'
 - version: 1.6.6.1
   tag: cftime-v1.6.6.1-20261016172530

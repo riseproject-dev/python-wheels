@@ -5,10 +5,6 @@ versions:
 - version: 1.0.1
   tag: gdstk-v1.0.1-20260913120839
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
@@ -34,10 +30,6 @@ versions:
 - version: 1.0.2
   tag: gdstk-v1.0.2-20261021133229
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux

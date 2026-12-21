@@ -6,16 +6,6 @@ versions:
   patched: true
   tag: epam-indigo-v1.46.0-20261108161012
   files:
-  - python: 3.9:manylinux
-    filename: epam_indigo-1.46.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 75854b864f4f94711412f12fd287fe68f9755cd6dd1d9617481a31eced0be430
-    platform: manylinux
-    requires-python: '>=3.6.0'
-  - python: 3.10:manylinux
-    filename: epam_indigo-1.46.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 75854b864f4f94711412f12fd287fe68f9755cd6dd1d9617481a31eced0be430
-    platform: manylinux
-    requires-python: '>=3.6.0'
   - python: 3.11:manylinux
     filename: epam_indigo-1.46.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 75854b864f4f94711412f12fd287fe68f9755cd6dd1d9617481a31eced0be430

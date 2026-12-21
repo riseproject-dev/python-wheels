@@ -5,14 +5,6 @@ versions:
 - version: 1.6.0
   tag: pagefind-bin-extended-v1.6.0-20261103044427
   files:
-  - python: 3.9:manylinux
-    filename: pagefind_bin_extended-1.6.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 21ead960ede121ef9a14ffd2fa46f57798b09700919ecb07e5f4ea7105b816d7
-    requires-python: ~=3.9
-  - python: 3.10:manylinux
-    filename: pagefind_bin_extended-1.6.0-py3-none-manylinux_2_39_riscv64.whl
-    sha256: 21ead960ede121ef9a14ffd2fa46f57798b09700919ecb07e5f4ea7105b816d7
-    requires-python: ~=3.9
   - python: 3.11:manylinux
     filename: pagefind_bin_extended-1.6.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 21ead960ede121ef9a14ffd2fa46f57798b09700919ecb07e5f4ea7105b816d7
