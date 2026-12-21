@@ -1758,7 +1758,7 @@ packages:
   repo: https://github.com/trycua/cua
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5358
-  notes: 'Repair pushed 2026-12-21 (stage: PR 5358 draft, CI running). Previous run 50614597979 hit the 720-minute build_wheel timeout (SDK+CLI build 9.6 h, fixtures build unfinished). Pushed dcd76979 (rebased on origin/main): fixtures build moved to a parallel build_fixtures job (timeout 720, artifact cua-<v>-test-fixtures-riscv64), build_wheel timeout-minutes 1440, test_wheel and publish need build_fixtures. Active run 50709336492 (PR verification 50709336474). Local QEMU validation of a 10 h Rust build not feasible; YAML parsed and PR scope check passed. Next: watch the run; if build_wheel passes keep going to test and publish dry run, then mark ready if all green. PR stays draft until every check on head is green.'
+  notes: '2026-12-21 repair 2 (stage: PR 5358 draft, CI running). Run 50709336492: build_wheel and build_fixtures green; test_wheel failed on all 5 interpreters with 11 identical failures: 6 in tests/test_cli_thin.py (cua-cli download shim platform table has no riscv64 key, a separate distribution) and 5 from the sparse checkout missing libs/images and libs/cua/spaces-contract. Pushed 7598cc74 (rebased on origin/main): sparse-checkout adds those paths, six test_cli_thin tests deselected. Active run 50813763349 (PR verification 50813763354). Next: watch; if all green mark ready; PR stays draft until every check on head is green.'
 - pkg: fastfpe
   version: 0.2.1
   home: https://github.com/pjwerneck/fastfpe#readme
