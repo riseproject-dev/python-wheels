@@ -4,5 +4,9 @@ license: Apache-2.0
 versions:
 - version: 0.49.0
   patched: true
+  tag: openodd-py-v0.49.0-20261221072453
   files:
   - python: 3.11-abi3:manylinux
+    filename: openodd_py-0.49.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 3caa88308eb8309ed82cc43747c44c4fa1b237c035cd0579f6e09281c693413c
+    requires-python: '>=3.10'
