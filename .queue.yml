@@ -1854,9 +1854,9 @@ packages:
   version: 1.2.2
   home: https://github.com/caseman/noise
   repo: https://github.com/caseman/noise
-  status: queued
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,862 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap (gotcha 50, feasibility-and-triage.md), triaged 2026-12-21. Live PyPI JSON: latest 1.2.2 (2015); the file list is only the sdist and zip, win32/win_amd64 cp27-cp34 wheels and eggs, with no Linux or macOS wheel on any architecture. Linux users on x86_64 and aarch64 build the sdist (two small C extensions, _perlin and _simplex) exactly as riscv64 users do. The sdist is Python 3 capable (PyInit) with setuptools only, MIT. No package PR or branch exists; RISE registry /simple/noise/ returns 404; the origin/main noise-named workflows (pyrnnoise, pyspeex-noise) are unrelated packages. No precedent exists for publishing a wheel upstream ships on no Linux architecture. Reconsider only if upstream starts publishing Linux wheels for any architecture.'
 - pkg: dioptrin
   version: 0.21.0
   home: https://dioptrin.readthedocs.io/
