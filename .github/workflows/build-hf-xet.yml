@@ -54,6 +54,7 @@ jobs:
 
     env:
       HFXET_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
 
     steps:
       - name: Checkout hf-xet v${{ env.HFXET_VERSION }}
@@ -89,15 +90,21 @@ jobs:
         with:
           tag: v${{ env.HFXET_VERSION }}
 
+      - name: Determine target interpreter
+        id: interp
+        run: echo "value=python${{ matrix.python-version }}" >> "$GITHUB_OUTPUT"
+
       # the upstream maturin-action version used doesn't handle riscv64 wheels
       # on manylinux 2_39. v1.51.0 does, so switch our workflow to that
       - name: Build wheels
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: ${{ matrix.platform == 'musllinux' && 'riscv64gc-unknown-linux-musl' || 'riscv64gc-unknown-linux-gnu' }}
-          args: --profile ${{ env.BUILD_PROFILE }} -i ${{ matrix.python-version }} --out dist
-          sccache: 'true'
-          manylinux: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || '2_39' }}
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --profile ${{ env.BUILD_PROFILE }} -i ${{ steps.interp.outputs.value }} --out dist
+          sccache: ${{ matrix.platform == 'manylinux' && 'true' || 'false' }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
           working-directory: hf_xet
           before-script-linux: |
             if command -v apt-get &> /dev/null; then
@@ -105,7 +112,7 @@ jobs:
             elif command -v yum &> /dev/null; then
                 yum install libatomic_ops-devel perl-IPC-Cmd -y
             elif command -v apk &> /dev/null; then
-                apk add --no-cache libatomic_ops-dev perl
+                apk add --no-cache libatomic_ops-dev perl perl-ipc-cmd git
             else
                 echo "Neither apt-get nor yum is installed. Please install a package manager."
                 exit 1
@@ -135,13 +142,16 @@ jobs:
       # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
       - name: Check wheel tag
         env:
-          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PYTHON: ${{ matrix.python }}
+          PLATFORM: ${{ matrix.platform }}
         run: |
           python - hf_xet/dist/*.whl <<'EOF'
           import os, sys
           wheels = sys.argv[1:]
           assert len(wheels) == 1, wheels
-          assert f"-{os.environ['WHEEL_TAG']}-" in wheels[0], wheels[0]
+          tag = "-cp314-cp314t-" if os.environ["PYTHON"] == "cp314t" else "-cp311-abi3-"
+          assert tag in wheels[0], wheels[0]
+          assert f"-{os.environ['PLATFORM']}_" in wheels[0], wheels[0]
           EOF
 
       - name: Copy unstripped wheels to upload directory
