@@ -3,17 +3,38 @@ source-code: https://github.com/ethereum/c-kzg-4844
 license: Apache-2.0
 versions:
 - version: 2.1.7
+  tag: ckzg-v2.1.7-20261221110304
   files:
   - python: 3.11:manylinux
+    filename: ckzg-2.1.7-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0ff74a2923d3f0b349ddc618f4037aaa39323d41c63e845633a2f69a63d68f44
   - python: 3.11:musllinux
+    filename: ckzg-2.1.7-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 42138d6be2b308a052b2793f4ec970d0157f903bb92ea841620c0b4069f7db41
   - python: 3.12:manylinux
+    filename: ckzg-2.1.7-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4becaac2d12615141a26028eec125b4a6c233cae9bbd57f97f173ed3644358de
   - python: 3.12:musllinux
+    filename: ckzg-2.1.7-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: dfc630bb3f29365713aebaa44bada73a60b500b70cc01088f45abd0600ef7740
   - python: 3.13:manylinux
+    filename: ckzg-2.1.7-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 48f8e813437ee895c06c98da903bc926e124e005e10ef587616ccc013ffad7b5
   - python: 3.13:musllinux
+    filename: ckzg-2.1.7-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 6308ef0f812815a0cd136e398bebbc3cee3b2f7a03fedb35a3c7745685967509
   - python: 3.14:manylinux
+    filename: ckzg-2.1.7-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e601b0d97ec08b708efd78180eddfa6b5f6da39b74963deec2fadf4e1c5e9644
   - python: 3.14:musllinux
+    filename: ckzg-2.1.7-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 81835bc9d32af38685c7149514acea43bbd519e6c9d270f93fd936cc73634b76
   - python: 3.14t:manylinux
+    filename: ckzg-2.1.7-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 09930985c4ed4e36b5fff2e3666ad7e34d675d95213b49ff9f6405bcf65193ed
   - python: 3.14t:musllinux
+    filename: ckzg-2.1.7-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: d72f07465e23deeb6647fe3dc4599a9aee13e2cc48e43d02c03741dd423b026c
 - version: 2.1.8
   tag: ckzg-v2.1.8-20260904092706
   files:
