@@ -16752,7 +16752,7 @@
   },"2393": {
     "doc": "fastremap",
     "title": "fastremap",
-    "content": "Source code: https://github.com/seung-lab/fastremap/ . Select version: 1.22.0 (latest) 1.20.0 pip install fastremap --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0 . Download files: fastremap-v1.22.0-20261221104759 . pip install fastremap==1.20.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0 . Download files: fastremap-v1.20.0-20261221162409 . ",
+    "content": "Source code: https://github.com/seung-lab/fastremap/ . Select version: 1.22.0 (latest) 1.21.0 1.20.0 pip install fastremap --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0 . Download files: fastremap-v1.22.0-20261221104759 . pip install fastremap==1.21.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0 . Download files: fastremap-v1.21.0-20261221162455 . pip install fastremap==1.20.0 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0 . Download files: fastremap-v1.20.0-20261221162409 . ",
     "url": "/project/fastremap/#fastremap",
     
     "relUrl": "/project/fastremap/#fastremap"
