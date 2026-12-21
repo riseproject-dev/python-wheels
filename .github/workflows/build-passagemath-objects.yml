@@ -67,7 +67,8 @@ jobs:
       patches: true
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      cibw-before-all-linux: mkdir -p "$HOME/.sage" && dnf install -y gmp-devel mpfr-devel libmpc-devel
+      cibw-before-all-linux: mkdir -p "$HOME/.sage" && ${{ matrix.platform == 'manylinux' && 'dnf install -y gmp-devel mpfr-devel libmpc-devel' || 'apk add gmp-dev mpfr-dev mpc1-dev' }}
+
   publish:
     name: Publish passagemath-objects ${{ matrix.version }}
     needs: [setup, linux]
@@ -84,4 +85,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: passagemath-objects-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: passagemath-objects-${{ matrix.version }}-*riscv64
