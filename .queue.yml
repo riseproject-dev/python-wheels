@@ -1879,12 +1879,12 @@ packages:
   pr: null
   notes: 'Blocked (no source), triaged 2026-12-21. Live PyPI JSON: latest 1.1.5 (Apache-2.0 metadata, Requires-Python >=3.8, Requires-Dist numpy). Files are only cp38-abi3 wheels for macosx_11_0_arm64, manylinux_2_28_aarch64 and manylinux_2_28_x86_64; there is no sdist and no universal wheel, so a genuine riscv64 gap exists. The wheel holds a prebuilt Rust extension adamo/_adamo.abi3.so plus libadamo_bbr3.so (BBR3 from Google QUICHE); the bundled SBOM shows the source is a private cargo workspace (adamo-private, crate adamo-python, with private crates auth, brain, transport, model-runtime, adamo-authorization). PyPI metadata lists no source repository, only docs.adamohq.com and adamohq.com; no public repo was found, and the wheel ships no LICENSE file for the SDK itself. Without published source it cannot be built for riscv64. No PR, branch or workflow on origin/main; RISE registry /simple/adamo/ returns 404. Reconsider only if upstream publishes the source (public repo or sdist) or ships a linux riscv64 wheel; a cp311-abi3 floor would then apply.'
 - pkg: statsx
-  version: 0.1.100
+  version: 0.1.119
   home: https://cardona-oss.gitlab.io/statsx/
   repo: https://gitlab.com/cardona-oss/statsx
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,539 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed and triaged 2026-12-21 (stage: feasibility passed, implementing). Live PyPI JSON: latest 0.1.119 (MIT, Requires-Python >=3.12, Requires-Dist numpy>=1.26). Files are cp311-abi3 wheels for macosx arm64/x86_64, manylinux2014 and musllinux_1_2 aarch64/x86_64, plus an sdist; no riscv64 wheel, so a genuine gap exists. The maturin sdist holds a pure-Rust PyO3 0.22 cdylib (statsx._accel; crates pyo3, numpy, rayon, matrixmultiply; abi3-py311, no C or -sys crates) and no tests. numpy has riscv64 wheels on pypi.riseproject.dev for cp311-cp315 manylinux and musllinux. No package PR, branch or workflow on origin/main; RISE registry /simple/statsx/ returns 404. Plan: build-statsx.yml from the PyPI sdist with cibuildwheel and rustup, smoke tests from the wheel, docs/packages/statsx.yaml. Next: local QEMU check, then draft PR.'
 - pkg: typedb-driver
   version: 3.15.0
   home: https://github.com/typedb/typedb-driver
