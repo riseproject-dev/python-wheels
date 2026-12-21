@@ -1,0 +1,27 @@
+Upstream-Status: Inappropriate [RISE publishes no wheel for CPython below 3.11, so the abi3 floor is raised to cp311-abi3]
+
+Compile the extension against the CPython 3.11 limited API (pyo3 abi3-py311) so
+the wheel is a genuine cp311-abi3 wheel, and declare Requires-Python >=3.11 to
+match.
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -66,7 +66,7 @@ hex = "0.4"
+ serde_yaml = "0.9"
+ 
+ # Python bindings
+-pyo3 = { version = "0.27", features = ["extension-module", "abi3-py310"] }
++pyo3 = { version = "0.27", features = ["extension-module", "abi3-py311"] }
+ 
+ # TypeScript type generation (for JS/WASM builds)
+ ts-rs = { version = "10", features = ["serde-compat"] }
+--- a/crates/pyo3/pyproject.toml
++++ b/crates/pyo3/pyproject.toml
+@@ -3,7 +3,7 @@ name = "chatxdk"
+ version = "0.8.4"
+ description = "X Chat SDK - encryption for X Direct Messages (Python bindings)"
+ readme = "README.md"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ dependencies = []
+ license = "MIT"
+ license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
