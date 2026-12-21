@@ -1987,9 +1987,9 @@ packages:
   version: 1.27.1
   home: https://hstrat.readthedocs.io
   repo: https://github.com/mmore500/hstrat
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,916 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 against live PyPI 1.27.1 (Requires-Python >=3.10, MIT). Genuine gap: upstream ships cp310-cp313 wheels for manylinux_2_17 x86_64/i686, musllinux_1_2 x86_64/i686, macOS arm64, win_amd64 and PyPy, none for aarch64 or riscv64; the wheel carries one compiled pybind11/scikit-build-core C++ extension (_build_tree_searchtable_cpp_impl) imported unconditionally via load_cppimportable_module. CMakeLists.txt hard-codes -msse4.2 for non-MSVC, so a port needs a patch for riscv64. No PR, branch or workflow exists on origin/main; RISE registry /simple/hstrat/ returns 404. Blocker: mandatory runtime dependencies lack RISE riscv64 wheels for the matrix (cp311-cp313, manylinux and musllinux): polars[pyarrow,rt64] needs polars-runtime-64 (RISE has only cp311 manylinux; no cp312/cp313) and polars; astropy (RISE only cp311 manylinux); pyarrow, scikit-learn, statsmodels, mmh3, lru-dict, bitarray (RISE start at cp312, no cp311; statsmodels no cp314); musllinux riscv64 wheels are absent for numpy-stack deps (pandas, scipy, matplotlib, pyarrow, scikit-learn, etc.); fishersrc and tqdist (phyloframe deps) are sdist-only everywhere. Not source-building these in this port. Unblock when: polars-runtime-64/polars, astropy, pyarrow, scikit-learn, statsmodels, mmh3, lru-dict and bitarray riscv64 wheels are published on pypi.riseproject.dev for every cp311-cp313 manylinux and musllinux target hstrat builds (or an agreed narrowed target set), then re-triage and port with a patch replacing -msse4.2. No worktree/branch opened.'
 - pkg: ripser
   version: 0.6.16
   home: https://ripser.scikit-tda.org
