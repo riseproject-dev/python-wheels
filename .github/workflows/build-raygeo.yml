@@ -53,7 +53,9 @@ jobs:
 
     # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
     # Upstream's tests import pycairo, which has no riscv64 wheel, in the seven
-    # test modules ignored below; the other tests run unchanged.
+    # test modules ignored below; the other tests run unchanged. The test sources
+    # are copied to <test cwd>/raygeo, so the command runs from there to pick up
+    # upstream's pytest configuration (asyncio_mode, timeout, markers).
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "raygeo"
@@ -74,6 +76,7 @@ jobs:
       cibw-test-requires: "pytest pytest-asyncio pytest-mock pytest-timeout pytest-xdist zeroconf"
       cibw-test-sources: "tests pyproject.toml"
       cibw-test-command: >
+        cd raygeo &&
         python -c "import raygeo, raygeo.geo; import importlib.metadata as m; assert any(str(f).endswith('.abi3.so') for f in m.files('raygeo')); assert any(str(f).endswith('licenses/LICENSE') for f in m.files('raygeo'))" &&
         python -m pytest -v -m "not slow and not stress and not hardware" -n 2 --dist loadscope
         --ignore=tests/image/test_image_convert.py
