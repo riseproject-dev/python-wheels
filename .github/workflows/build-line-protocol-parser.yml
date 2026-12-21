@@ -81,4 +81,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: line-protocol-parser-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: line-protocol-parser-${{ matrix.version }}-*riscv64
