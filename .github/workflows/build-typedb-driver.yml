@@ -1,0 +1,211 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's Bazel build:
+# https://github.com/typedb/typedb-driver/blob/3.15.0/python/rules.bzl
+name: Build typedb-driver wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/typedb-driver.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-typedb-driver.yml'
+      - 'docs/packages/typedb-driver.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-typedb-driver.yml'
+      - 'docs/packages/typedb-driver.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: typedb-driver
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build typedb-driver ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "typedb-driver"
+      version: "${{ matrix.version }}"
+      repository: "typedb/typedb-driver"
+      ref: "${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 180
+      # Upstream builds with Bazel and ships py3X-none wheels; build the same Rust C library and SWIG
+      # binding with cargo and setuptools instead, since Bazel has no riscv64 bootstrap here.
+      pre-build: |
+        cat > setup.py <<'PY'
+        import os
+        import subprocess
+        from pathlib import Path
+
+        from setuptools import Extension, find_packages, setup
+
+        swig_out = Path("build/swig")
+        swig_out.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            [os.environ.get("SWIG", "swig"), "-c++", "-python",
+             "-module", "native_driver_python_wrapper", "-interface", "native_driver_python",
+             "-Itarget/include",
+             "-o", str(swig_out / "native_driver_python_wrap.cxx"),
+             "-oh", str(swig_out / "native_driver_python_wrap.h"),
+             "c/typedb_driver.i"],
+            check=True,
+        )
+        Path("python/typedb/native_driver_wrapper.py").write_bytes(
+            (swig_out / "native_driver_python_wrapper.py").read_bytes()
+        )
+
+        for directory in Path("python/typedb").rglob("*"):
+            if directory.is_dir() and directory.name != "__pycache__":
+                (directory / "__init__.py").touch()
+        Path("python/typedb/__init__.py").touch()
+
+        setup(
+            name="typedb-driver",
+            version=Path("VERSION").read_text().strip(),
+            description="TypeDB Driver for Python",
+            long_description=Path("python/README.md").read_text(),
+            long_description_content_type="text/markdown",
+            url="https://github.com/typedb/typedb-driver",
+            author="TypeDB Community",
+            author_email="community@typedb.com",
+            license="Apache-2.0",
+            license_files=["LICENSE", "NOTICE.THIRDPARTY.txt"],
+            install_requires=["parse==1.18.0"],
+            package_dir={"": "python"},
+            packages=find_packages("python", include=["typedb", "typedb.*"]),
+            ext_modules=[
+                Extension(
+                    "typedb.native_driver_python",
+                    sources=["build/swig/native_driver_python_wrap.cxx"],
+                    include_dirs=["target/include", "build/swig"],
+                    extra_objects=["target/release/libtypedb_driver_clib.a"],
+                    libraries=["pthread", "dl", "m"],
+                    language="c++",
+                )
+            ],
+        )
+        PY
+        cat > pyproject.toml <<'PY'
+        [build-system]
+        requires = ["setuptools>=77"]
+        build-backend = "setuptools.build_meta"
+        PY
+        cat > collect_licenses.py <<'PY'
+        import json
+        import pathlib
+        import re
+        import subprocess
+
+        host = next(line.split()[1] for line in subprocess.check_output(["rustc", "-vV"], text=True).splitlines() if line.startswith("host:"))
+        meta = json.loads(subprocess.check_output(
+            ["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", host]))
+        packages = {p["id"]: p for p in meta["packages"]}
+        nodes = {n["id"]: n for n in meta["resolve"]["nodes"]}
+        stack = [next(i for i, p in packages.items() if p["name"] == "typedb_driver_clib")]
+        seen = set()
+        while stack:
+            current = stack.pop()
+            if current in seen:
+                continue
+            seen.add(current)
+            stack += [d["pkg"] for d in nodes[current]["deps"] if any(k["kind"] != "dev" for k in d["dep_kinds"])]
+        notices = []
+        for ident in sorted(seen, key=lambda i: (packages[i]["name"], packages[i]["version"])):
+            package = packages[ident]
+            if package["source"] is None:
+                continue
+            directory = pathlib.Path(package["manifest_path"]).parent
+            files = []
+            for candidate in (directory, *directory.parents[:2]):
+                files = sorted(f for f in candidate.iterdir() if f.is_file() and re.match(r"(LICEN[CS]E|COPYING|NOTICE|UNLICENSE)", f.name, re.I))
+                if files or package["source"].startswith("registry+"):
+                    break
+            body = "".join(f"--- {f.name} ---\n{f.read_text(errors='replace')}\n" for f in files)
+            notices.append(f"==== {package['name']} {package['version']} ({package['license']}) ====\n{body}")
+        pathlib.Path("NOTICE.THIRDPARTY.txt").write_text(
+            "Third-party Rust crates statically linked into typedb/native_driver_python\n\n" + "\n".join(notices))
+        print(len(notices), "crates")
+        PY
+        cat > smoke_test.py <<'PY'
+        import typedb.native_driver_python as native
+        assert native.__file__.endswith(".so"), native.__file__
+        from typedb.driver import *
+
+        d = Duration.fromstring("P1Y2M3DT4H5M6.789S")
+        assert (d.months, d.days) == (14, 3) and d.nanos == 14706789000000, d
+        assert isinstance(Credentials("admin", "password"), Credentials)
+        options = DriverOptions(DriverTlsConfig.disabled())
+        try:
+            TypeDB.driver("127.0.0.1:1", Credentials("admin", "password"), options)
+        except TypeDBDriverException as error:
+            assert "127.0.0.1:1" in str(error) or str(error), error
+            print("expected connection failure:", str(error)[:200])
+        else:
+            raise SystemExit("connecting to a closed port unexpectedly succeeded")
+        PY
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # rustup.rs ships no riscv64 musl toolchain; the image's /usr/local/bin/swig 4.5.1 rejects
+      # the cbindgen header (a parameter named "concept"), so use the 4.3 swig from the CRB repo.
+      cibw-before-all-linux: |
+        set -eu
+        cd {package}
+        dnf install -y swig protobuf-compiler
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+        . "$HOME/.cargo/env"
+        cargo install cbindgen --version '^0.29' --locked --root target/tools
+        mkdir -p target/include
+        target/tools/bin/cbindgen --lang c --config c/cbindgen.toml --output target/include/typedb_driver.h c
+        cargo rustc --release --locked -p typedb_driver_clib --lib --crate-type staticlib
+        python3 collect_licenses.py
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        SWIG=/usr/bin/swig
+      cibw-test-command: python -I -W ignore {package}/smoke_test.py
+
+  publish:
+    name: Publish typedb-driver ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: typedb-driver-${{ matrix.version }}-*-manylinux_riscv64
