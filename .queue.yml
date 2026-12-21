@@ -1893,12 +1893,12 @@ packages:
   pr: null
   notes: 'Iteration 2 (run port-20261211T104252Z), stage: implemented, local QEMU validation running, no PR yet. Live PyPI latest 3.15.0 (no riscv64 wheel; RISE registry /simple/typedb-driver/ 404; no PR or branch). Workflow design: cibuildwheel (_build-cibuildwheel.yml) with cargo plus SWIG instead of Bazel: before-all installs swig 4.3 and protobuf-compiler from the Rocky 10 CRB repo (the image swig 4.5.1 rejects the cbindgen header because of a parameter named concept), rustup, cbindgen 0.29, then cargo rustc --crate-type staticlib for crate typedb_driver_clib; a generated setup.py runs swig and builds typedb.native_driver_python as a setuptools extension (cp311-cp314 manylinux rows, wheel tag cpXY not upstream py3X-none). Validated natively on x86_64 with swig 4.1.1: wheel layout and wrapper size match the upstream wheel, import and offline smoke test (Duration, Credentials, connection failure raises TypeDBDriverException) pass. Tests: upstream integration and behaviour tests need a TypeDB server with no riscv64 build, so the CI test is that offline smoke test. Next: finish QEMU riscv64 build under the manylinux_2_39_riscv64 image, commit workflow, docs/packages/typedb-driver.yaml, open draft PR.'
 - pkg: raygeo
-  version: 2.9.3
+  version: 2.9.7
   home: https://pypi.org/project/raygeo/
-  repo: null
+  repo: https://github.com/rayforge-org/raygeo
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,116 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Iteration 1 (run port-20261211T104252Z), stage: triaged, genuine gap, implementing (no PR yet). Live PyPI latest 2.9.7 (queue said 2.9.3). Releases ship raygeo-2.9.7-cp311-abi3 wheels for macosx_arm64, manylinux_2_35 aarch64 and x86_64, win_amd64 plus sdist; no riscv64 wheel, RISE registry /simple/raygeo/ 404, no PR or branch. Compiled Rust/pyo3 (maturin, abi3-py311, features python) so this is a real gap. License MIT, requires-python >=3.11, source https://github.com/rayforge-org/raygeo tag v2.9.7 (Cargo.toml in git carries version 0.0.0; upstream release.yml seds it from the tag). Runtime deps msgpack and numpy (pure and compiled, riscv64 coverage to be audited). Plan: cibuildwheel with maturin, single cp311-abi3 manylinux row, rustup in before-all, upstream pytest suite.'
 - pkg: ansys-dpf-core
   version: 0.16.3
   home: https://dpf.docs.pyansys.com/
