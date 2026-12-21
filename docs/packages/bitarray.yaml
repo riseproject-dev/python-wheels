@@ -3,17 +3,38 @@ source-code: https://github.com/ilanschnell/bitarray
 license: PSF-2.0
 versions:
 - version: 3.8.2
+  tag: bitarray-v3.8.2-20261221141705
   files:
   - python: 3.11:manylinux
+    filename: bitarray-3.8.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ce1f3c78fcce83acd15644d85cb945df9d08de3e2cb0dbf6d367d906d060431b
   - python: 3.11:musllinux
+    filename: bitarray-3.8.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 87180877b58519c441b509bc8ce25463d617b292f68e4fe9f4b20a2eb06b7906
   - python: 3.12:manylinux
+    filename: bitarray-3.8.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e5eef67772a4d037ace683a49e177ab95eff29dffe9cdf5088ce91fde5fd6a04
   - python: 3.12:musllinux
+    filename: bitarray-3.8.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 7b002737620cda95f6327ed5ff5a289f84b0964f7cfa7480454bcd80d5c6186f
   - python: 3.13:manylinux
+    filename: bitarray-3.8.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f1d459599c4ba0bd7666418b920879f6a35a2efae46ab53908552cda30a11c13
   - python: 3.13:musllinux
+    filename: bitarray-3.8.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: b8508e6d85b16a3b4df51bea9007206c775bec8c8b5555239586a0ff329eedc1
   - python: 3.14:manylinux
+    filename: bitarray-3.8.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b2efdacd86dd46533f50aca78614bda5bda4f3feba7f2861a888894f3fadb254
   - python: 3.14:musllinux
+    filename: bitarray-3.8.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 64f622f2dcde7bc9a73ae06f8141b8dba3e4c3a1fe2c500bd519b2607c605232
   - python: 3.14t:manylinux
+    filename: bitarray-3.8.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 058c750a95cfea1ee4f25acd4a452f6c39e55c4ea079915449e1247f1f7f092b
   - python: 3.14t:musllinux
+    filename: bitarray-3.8.2-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: dfff7366cc033753d999ff9f2216883ccbc5081a5a79626a53ba4c29889aff80
 - version: 3.10.1
   tag: bitarray-v3.10.1-20260902125649
   files:
