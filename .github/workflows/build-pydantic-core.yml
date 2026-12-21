@@ -81,12 +81,13 @@ jobs:
       # free-threaded wheel, so pip would compile it from source and the
       # musllinux rustc build fails; older releases are pure Python.
       # pytest-benchmark's fixture cannot run under --parallel-threads
-      # ("Fixture can only be used once"), so run those tests single-threaded.
+      # ("Fixture can only be used once"), and import_execute rewrites and
+      # imports one shared file per test, so run those tests single-threaded.
       cibw-test-requires: >-
         dirty-equals hypothesis${{ endsWith(matrix.python, 't') && '<6.156' || '' }} inline-snapshot ${{ contains(fromJSON('["2.27.2","2.33.2"]'), matrix.version) && 'pytest<8.4' || 'pytest<9' }} pytest-mock
         pytest-pretty pytest-run-parallel ${{ contains(fromJSON('["2.27.2","2.33.2","2.39.0","2.40.0","2.40.1","2.41.0","2.41.1","2.41.2","2.41.3","2.41.4","2.41.5"]'), matrix.version) && 'pytest-speed' || 'pytest-benchmark' }} pytest-timeout
         python-dateutil tzdata typing-inspection>=0.4.1
-      cibw-test-environment: "${{ endsWith(matrix.python, 't') && 'PYTEST_ADDOPTS=\"--parallel-threads=2 --inline-snapshot=disable -o thread_unsafe_fixtures=benchmark\"' || '' }}"
+      cibw-test-environment: "${{ endsWith(matrix.python, 't') && 'PYTEST_ADDOPTS=\"--parallel-threads=2 --inline-snapshot=disable -o ''thread_unsafe_fixtures=benchmark\nimport_execute''\"' || '' }}"
       cibw-test-sources: "${{ contains(fromJSON('[\"2.27.2\",\"2.33.2\",\"2.39.0\",\"2.40.0\",\"2.40.1\",\"2.41.0\",\"2.41.1\",\"2.41.2\",\"2.41.3\",\"2.41.4\",\"2.41.5\"]'), matrix.version) && 'tests pyproject.toml' || 'pydantic-core/tests pydantic-core/pyproject.toml' }}"
       # The reusable workflow copies the test sources under
       # <package>/ in the test directory, so run pytest from there.
