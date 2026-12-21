@@ -3,8 +3,25 @@ source-code: https://github.com/lituus-io/pulumi-resource-gcpx
 license: AGPL-3.0-or-later
 versions:
 - version: 0.1.2
+  tag: pulumi-resource-gcpx-v0.1.2-20261221134636
   files:
   - python: 3.12:manylinux
+    filename: pulumi_resource_gcpx-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 85c9a02ff048edd79ef8e61a3be31b03f93583401fee806aba7562bccbd88272
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: pulumi_resource_gcpx-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 85c9a02ff048edd79ef8e61a3be31b03f93583401fee806aba7562bccbd88272
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: pulumi_resource_gcpx-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 85c9a02ff048edd79ef8e61a3be31b03f93583401fee806aba7562bccbd88272
+    platform: manylinux
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: pulumi_resource_gcpx-0.1.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 85c9a02ff048edd79ef8e61a3be31b03f93583401fee806aba7562bccbd88272
+    platform: manylinux
+    requires-python: '>=3.12'
