@@ -3,32 +3,48 @@ source-code: https://github.com/agronholm/cbor2
 license: MIT
 versions:
 - version: 6.1.4
-  tag: cbor2-v6.1.4-20260902125649
+  tag: cbor2-v6.1.4-20261221055127
   files:
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
+    filename: cbor2-6.1.4-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ce486415b83141736d0c1ec7e2d4026a56ec41a45f23290133748c6c0721f9da
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: cbor2-6.1.4-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 9468969643219b832e2544c7dcd25cf8a64271567bdf7cd3f53f08d9c434a1ed
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: cbor2-6.1.4-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 925405c7290fc62b976885f97bea90610fdac0f7eac8a21638bdc9728d26b090
+    sha256: 1d00e2207603a1b4db322fb35a753701411a57b81497dae1a3ce07c0b8777520
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: cbor2-6.1.4-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 0aa849abe0996830724c5460f253be307df296e0460c8102218738a9d6946b86
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: cbor2-6.1.4-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0df32f53436914d9a4639d598b68a4e292cc73511db64a109dfc8353856fac3d
+    sha256: c6cdd6476d79972b6ff477bc9fd10d5ae8d440b107ac1497849c45758297e0ab
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: cbor2-6.1.4-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 69c2c89bc0e8e05a57430de1be48d80a7b30d428f2e836922ae23085be9ab7ed
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: cbor2-6.1.4-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 12e2184107903de6b67abbf8ff44091ebe3b40ab03de9f7d9639975d344ba152
+    sha256: ee5357dc7b2e30cd76dea78b3c6e802ab0a397b67bb71b2b2a6f5921bc150564
     requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: cbor2-6.1.4-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: b3241d0f18eae98df616450346ded190a9bfe17009dd65c91f4ab5605def6672
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: cbor2-6.1.4-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1a0f92f2e3fea3aa818795a7c1b64a91a143331fe9dc5f0eebad060bf3255bc2
+    sha256: 182f0242f43466a7cafd741bf4568d5f167b7528ea4ea364a694927bb1ba9b13
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: cbor2-6.1.4-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 3d2da86bf01024877aa99066ef89f3e275fae10bdfa78d5f2980b8963408b077
+    requires-python: '>=3.10'
 - version: 6.1.5
   tag: cbor2-v6.1.5-20261002103956
   files:
