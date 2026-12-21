@@ -3,7 +3,17 @@ source-code: https://github.com/taylor-geospatial/contourrs
 license: Apache-2.0
 versions:
 - version: 0.9.0
+  tag: contourrs-v0.9.0-20261221121159
   files:
   - python: 3.12:manylinux
+    filename: contourrs-0.9.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 56eacdaa237c70df982eabc7ab7b44ad697677b754eff44f91432d05f99cad74
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: contourrs-0.9.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 64cbdba89ad828b97db48812a845c38af3c5f390ffee7c3bd60ccbbb8f2cf63f
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: contourrs-0.9.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: c2c874cf4c2b35355a5093082bfbd2c9d08ca3b44d48e00ae12273f8262fae1a
+    requires-python: '>=3.12'
