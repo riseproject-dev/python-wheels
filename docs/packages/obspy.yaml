@@ -23,8 +23,21 @@ versions:
     sha256: 929b4090d5f74c66a6779a999ff9a6457d27569c0395fcbec25581143518462b
     requires-python: '>=3.8'
 - version: 1.5.2
+  tag: obspy-v1.5.2-20261221092658
   files:
   - python: 3.11:manylinux
+    filename: obspy-1.5.2-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cbb106f9a292a2e0f181d46cd6d7c1fc48f2c6a84a820ce6e6f44f6cd84d7f99
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: obspy-1.5.2-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0070bbd534b48e981eeab11e09ac822f4bfd252755170f8f86eecb10f7b924ad
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: obspy-1.5.2-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8cc13eced2842b61bb10e5cc40baa35be6a33bf33a58681eb949b4acc7940c16
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: obspy-1.5.2-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: acc66d01afa7ad9a1ceabc65d969a3b866d1dd742650f9bc9d6f2f653dc85e44
+    requires-python: '>=3.8'
