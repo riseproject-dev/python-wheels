@@ -1910,9 +1910,9 @@ packages:
   version: 2.0.2
   home: https://github.com/Penlect/line-protocol-parser
   repo: https://github.com/Penlect/line-protocol-parser
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-21: genuine gap. Live PyPI latest 2.0.2 (Requires-Python >=3.10, MIT) ships compiled C-extension wheels for cp310-cp315 on x86_64/aarch64 glibc+musl, macOS and Windows, but no riscv64 wheel; RISE registry has no entry. No runtime dependencies. Build/test deps: setuptools only, no CUDA/x86-only paths. No PR, branch or workflow on origin/main. Upstream recipe: cibuildwheel (.github/workflows/build_wheels.yml at tag 2.0.2), tests python -m unittest discover tests; free-threaded skipped upstream. Stage: implementing package/line-protocol-parser (build-line-protocol-parser.yml + docs/packages/line-protocol-parser.yaml). Next: local validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5387
+  notes: 'Draft PR 5387 opened 2026-12-21 (branch package/line-protocol-parser, head 518d0c24): build-line-protocol-parser.yml (setup matrix, 10 targets cp311-cp315 manylinux+musllinux, tests mirror upstream python -m unittest discover tests with tests/src/include staged) and docs/packages/line-protocol-parser.yaml. Local validation under QEMU riscv64 in quay.io/pypa/manylinux_2_39_riscv64@sha256:33535984735d92989ee93dc22acdced448d1991fe53ec17b4542c326af9f3998: cp311 wheel built, auditwheel manylinux_2_38/2_39 riscv64, compiled .so imported, 175 tests ran, 2 skipped, OK. Scope and attribution checks pass. Next: watch the first PR run (all 10 targets plus publish dry run), mark ready only when all green.'
 - pkg: pysciqlop-cache
   version: 0.4.4
   home: https://sciqlop-cache.readthedocs.io/en/latest/
