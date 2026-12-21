@@ -1896,9 +1896,9 @@ packages:
   version: 2.9.7
   home: https://pypi.org/project/raygeo/
   repo: https://github.com/rayforge-org/raygeo
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5386
-  notes: 'Iteration 2 (run port-20261211T104252Z), stage: CI repair pushed, CI running. Iteration 1 run 50728652043 built the cp311-abi3 wheel on riscv64 (compile succeeded) but the test step failed: 221 failed and 198 errors, almost all in tests/driver. Root cause: cibuildwheel copies the test sources to <test cwd>/raygeo, so pytest ran from the parent directory and never read the upstream pyproject.toml (asyncio_mode=auto, timeout), giving async def functions are not natively supported failures and async fixture errors; the --ignore=tests/... paths for the seven pycairo modules also missed, giving seven No module named cairo collection errors. Fix commit c572a1938f21 prepends cd raygeo && to the test command in build-raygeo.yml. Local validation: installed the x86_64 raygeo 2.9.7 wheel with the same test requirements in a venv and ran the sdist tests from the project directory with the exact marker expression and ignores: tests/driver 838 passed 1 skipped, full suite 6159 passed 1 skipped (riscv64 not emulated, the failure was a path and config issue independent of architecture). Next: watch the new PR run on head c572a1938f21; on green and no maintainer requests mark the PR ready; PR body still says counts to follow and must be completed once CI finishes. Iteration 3 (2026-12-21): run 50759292861 on head c572a1938f21 finished all green: setup, cp311-abi3 manylinux riscv64 build and test (6159 passed, 1 skipped) and publish dry run; PR verification checks (check_packages_yaml, check_patches, check_commit_messages) green; no reviews or comments. PR body counts completed and PR marked ready for review (draft false). Next: maintainer merges (delete the integration attribution footer from the PR description first); after merge set publishing and verify the main publish run and pypi.riseproject.dev /simple/raygeo/ (currently 404).'
+  notes: 'Verified 2026-12-21: 2.9.7 riscv64 wheels (cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/raygeo/.'
 - pkg: ansys-dpf-core
   version: 0.16.3
   home: https://dpf.docs.pyansys.com/
