@@ -2043,9 +2043,9 @@ packages:
   version: 0.8.0
   home: https://pypi.org/project/mefikit/
   repo: https://github.com/asonolet/mefikit
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-21: latest 0.8.0 on live PyPI (0.7.1 in the earlier entry is stale). Genuine gap: compiled maturin/PyO3 wheels for x86_64, aarch64, armv7, i686, ppc64le (manylinux and musllinux), cp310-cp315 and cp314t/cp315t, no riscv64. License MIT OR Apache-2.0; requires-python >=3.10; only runtime dependency numpy (riscv64 wheels on pypi.riseproject.dev). Build needs cmake (static HDF5 via hdf5-metno-sys); cmake has a RISE riscv64 wheel. Upstream tag v0.8.0, build recipe .github/workflows/maturin.yaml. No PR, branch or registry entry exists. Stage: implementing build-mefikit.yml and docs/packages/mefikit.yaml on package/mefikit. Next: local validation, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5405
+  notes: 'Draft PR 5405 opened 2026-12-21 on package/mefikit (build-mefikit.yml, docs/packages/mefikit.yaml): 14 riscv64 targets (cp311-cp315, cp314t, cp315t; manylinux_2_39 and musllinux_1_2) built with maturin v1.16.0 from upstream tag v0.8.0, release profile, tests = upstream tests/ with pytest (medcoupling/mpi4py/h5py tests self-skip). Local validation: workflow YAML parses; port-scope check ran; matrix compared with pending_versions.py; manylinux_2_39 riscv64 image has cmake 4.5.1 and gcc 14.4; QEMU could not exercise the Rust build (no rustc in image and proxy TLS blocks toolchain download), so first real compile is CI. Stage: waiting for first CI run on the PR. Next: read build and test results, repair if red, mark ready only when all 14 targets and the publish dry run are green.'
 - pkg: release-tag
   version: 0.6.1
   home: https://pypi.org/project/release-tag/
