@@ -1977,12 +1977,12 @@ packages:
   pr: null
   notes: 'Triaged 2026-12-21 against live PyPI 1.2.0: genuine gap. Upstream ships cp310-abi3 wheels for macOS, manylinux_2_28 x86_64/aarch64, musllinux_1_2 x86_64 and Windows, plus an sdist; no riscv64 on PyPI or pypi.riseproject.dev (/simple/omfiles/ 404), no PR or branch on origin/main. maturin/PyO3 abi3 extension (GPL-2.0-only, runtime dep numpy only) that builds the git-pinned om-file-format C library (TurboPFor) via cc + bindgen (needs libclang). Stage: local validation under QEMU (manylinux_2_39_riscv64 image) 2026-12-21: the C library fails on riscv64 (conf.h #error unknown cpu; scalar bitdienc32/bitzenc32 fallbacks in bitutil.c use undeclared variables). Workflow before-build edits those cargo checkouts with sed (verified syntax-clean with gcc on riscv64); full wheel build + pytest rerun in progress. Port uses patches/omfiles/1.2.0 for the cp311 limited-API floor (abi3-py311). Test extras: numcodecs has no cp311 riscv64 RISE wheel (cp312+ only), so pip source-builds it on cp311. Next: finish local build/test, open draft PR package/omfiles.'
 - pkg: rdflib-turbo
-  version: 0.2.0a65
+  version: 0.2.13
   home: https://pypi.org/project/rdflib-turbo/
   repo: https://github.com/legra-ai/rdflib-turbo
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~72,202 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 against live PyPI 0.2.13: genuine gap. Upstream ships cp311-abi3 wheels for macOS arm64, manylinux_2_28 x86_64/aarch64 and Windows, plus an sdist; no riscv64 on PyPI, pypi.riseproject.dev /simple/rdflib-turbo/ is 404, no PR, branch or workflow on origin/main. maturin 1.16.0 Rust extension (pyo3 0.30.1, features pyo3/abi3-py311 + persistence i.e. vendored RocksDB via oxrocksdb-sys built with cc/bindgen), Rust 1.99.1 pinned by rust-toolchain.toml, requires-python >=3.11,<3.16, MIT OR Apache-2.0, license-files include vendor/**/LICENSE*. Runtime dependency only rdflib (pure Python, on PyPI). sdist is self-contained (vendor/, Cargo.lock, tests/ with 200+ test files, build with --locked). Already a genuine cp311-abi3 build so the CPython floor needs no clamping; one matrix row expected. Stage: triage complete, implementation not started. Next: derive pending_versions.py --python-matrix, write build-rdflib-turbo.yml + docs/packages/rdflib-turbo.yaml, validate one wheel build and the sdist test subset under QEMU riscv64 (RocksDB compile is heavy: bound CPU/time), then draft PR package/rdflib-turbo.'
 - pkg: hstrat
   version: 1.27.1
   home: https://hstrat.readthedocs.io
