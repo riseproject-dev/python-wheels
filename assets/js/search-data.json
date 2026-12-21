@@ -7806,7 +7806,7 @@
   },"1115": {
     "doc": "obspy",
     "title": "obspy",
-    "content": "Source code: https://github.com/obspy/obspy . Select version: 1.5.1 (latest) pip install obspy --index-url https://pypi.riseproject.dev/simple/ . License: GNU Lesser General Public License, Version 3 (LGPLv3) . Download files: obspy-v1.5.1-20260930203316 . ",
+    "content": "Source code: https://github.com/obspy/obspy . Select version: 1.5.2 (latest) 1.5.1 pip install obspy --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-only . Download files: obspy-v1.5.2-20261221092658 . pip install obspy==1.5.1 --index-url https://pypi.riseproject.dev/simple/ . License: GNU Lesser General Public License, Version 3 (LGPLv3) . Download files: obspy-v1.5.1-20260930203316 . ",
     "url": "/project/obspy/#obspy",
     
     "relUrl": "/project/obspy/#obspy"
