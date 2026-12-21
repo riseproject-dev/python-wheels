@@ -1928,12 +1928,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,769 downloads/month). Not triaged yet (stage: not started).'
 - pkg: mars-agents
-  version: 0.47.7
+  version: 0.50.4
   home: https://github.com/haowjy/mars-agents
   repo: https://github.com/haowjy/mars-agents
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,418 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-21 (run port-20261211T104252Z iter 1). Live PyPI latest 0.50.4 (uploaded 2026-12-21): py3-none wheels for macosx x86_64/arm64, manylinux2014 x86_64/aarch64, win_amd64 plus sdist; no riscv64, no riscv64 on pypi.riseproject.dev (/simple/mars-agents/ 404). maturin bindings=bin (Rust CLI, MIT, requires-python >=3.10, no Python deps), so a genuine gap with a py3-none wheel; same shape as build-ast-grep-cli.yml (_build-maturin.yml). No PR, branch or workflow on origin/main. Stage: triage passed, implementing locally (workflow + docs yaml, versions-only matrix). Next: local validation in riscv64 image, then draft PR.'
 - pkg: pulumi-resource-gcpx
   version: 0.1.2
   home: https://pypi.org/project/pulumi-resource-gcpx/
