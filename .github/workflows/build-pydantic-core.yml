@@ -90,10 +90,13 @@ jobs:
       # recursive serializer tests then overflow it and the free-threaded
       # musllinux leg dies with SIGSEGV (exit 139) in tests/serializers/
       # test_any.py. Give threads a stack comparable to glibc's 8 MiB.
+      # Newer releases (monorepo layout) collect tests/test_docstrings.py, which
+      # needs pytest-examples; upstream installs it on x86_64 only and ignores the
+      # file elsewhere, so ignore it here too.
       cibw-test-command: >
         python -c "import pydantic_core._pydantic_core as m; assert m.__file__.endswith('.so'), m.__file__" &&
         cd ${{ contains(fromJSON('["2.27.2","2.33.2","2.39.0","2.40.0","2.40.1","2.41.0","2.41.1","2.41.2","2.41.3","2.41.4","2.41.5"]'), matrix.version) && 'pydantic-core' || 'pydantic-core/pydantic-core' }} &&
-        python -X faulthandler -c "import sys, threading, pytest; threading.stack_size(16 * 1024 * 1024); sys.exit(pytest.main(['tests']))"
+        python -X faulthandler -c "import sys, threading, pytest; threading.stack_size(16 * 1024 * 1024); sys.exit(pytest.main(['tests'${{ contains(fromJSON('["2.27.2","2.33.2","2.39.0","2.40.0","2.40.1","2.41.0","2.41.1","2.41.2","2.41.3","2.41.4","2.41.5"]'), matrix.version) && '' || ", '--ignore=tests/test_docstrings.py'" }}]))"
 
   publish:
     name: Publish pydantic-core ${{ matrix.version }}
