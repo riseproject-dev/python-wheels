@@ -2003,7 +2003,7 @@ packages:
   repo: https://github.com/gi0baro/httpunk
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,504 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 against live PyPI 0.6.0 (Requires-Python >=3.11, BSD-3-Clause, no runtime deps; tonio is an optional extra for 3.14+). Genuine gap: upstream ships Rust/pyo3 (maturin) wheels for cp311-cp315 and cp314t/cp315t on linux x86_64, aarch64, armv7l, i686 plus musllinux, macOS, Windows, but no riscv64 wheel on PyPI; pypi.riseproject.dev /simple/httpunk/ returns 404. No PR, branch, workflow or docs entry on origin/main. Test deps pytest, pytest-asyncio and trustme are pure Python; cryptography has riscv64 wheels on the RISE registry; tonio (tests for free-threaded 3.14+) ships no riscv64 wheel, but upstream conftest skips tonio modules when it is not installed. Stage: implementing package/httpunk (build-httpunk.yml, docs/packages/httpunk.yaml) from upstream tag v0.6.0, using maturin like upstream release.yml.'
 - pkg: spyrrow
   version: 0.10.0
   home: https://spyrrow.readthedocs.io/
