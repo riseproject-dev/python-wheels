@@ -205,6 +205,7 @@ deterministic failure through the existing flow (`package/<pkg>`, draft
   older pending one, so do not launch an upgrade for a package whose
   `build-<pkg>.yml` already has an active `main` run.
 - Commit titles are `<pkg>: add versions <ver> <ver>...`.
+- Before dispatching any version, the package agent runs `ci_scripts/check_versions.py --python-targets <pkg>`, keeps only target additions or refreshes for the versions being filled, reverts any removed slot or target, and confirms the `pending_versions.py --python-matrix` legs (see the worker prompt).
 - The dependency-declaration rule above is unchanged.
 
 Before launching, clean the package list: map typos to the real workflow name
