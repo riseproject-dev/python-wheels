@@ -1,0 +1,9 @@
+package-name: contourrs
+source-code: https://github.com/taylor-geospatial/contourrs
+license: Apache-2.0
+versions:
+- version: 0.9.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
