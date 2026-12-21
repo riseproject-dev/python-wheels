@@ -1882,9 +1882,9 @@ packages:
   version: 0.1.119
   home: https://cardona-oss.gitlab.io/statsx/
   repo: https://gitlab.com/cardona-oss/statsx
-  status: queued
-  pr: null
-  notes: 'Claimed and triaged 2026-12-21 (stage: feasibility passed, implementing). Live PyPI JSON: latest 0.1.119 (MIT, Requires-Python >=3.12, Requires-Dist numpy>=1.26). Files are cp311-abi3 wheels for macosx arm64/x86_64, manylinux2014 and musllinux_1_2 aarch64/x86_64, plus an sdist; no riscv64 wheel, so a genuine gap exists. The maturin sdist holds a pure-Rust PyO3 0.22 cdylib (statsx._accel; crates pyo3, numpy, rayon, matrixmultiply; abi3-py311, no C or -sys crates) and no tests. numpy has riscv64 wheels on pypi.riseproject.dev for cp311-cp315 manylinux and musllinux. No package PR, branch or workflow on origin/main; RISE registry /simple/statsx/ returns 404. Plan: build-statsx.yml from the PyPI sdist with cibuildwheel and rustup, smoke tests from the wheel, docs/packages/statsx.yaml. Next: local QEMU check, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5384
+  notes: 'Draft PR 5384 opened 2026-12-21 (stage: CI running on first pull_request run). Live PyPI latest 0.1.119. Genuine gap: upstream ships cp311-abi3 wheels for macOS and manylinux/musllinux aarch64 and x86_64 only. Port: build-statsx.yml builds the PyPI sdist (source pypi-sdist) with cibuildwheel, rustup and MATURIN_PEP517_ARGS=--locked; setup python-exclude is cp39 cp311 because the wheel is cp311-abi3 but Requires-Python >=3.12, so rows are cp312 interpreter producing cp311-abi3 manylinux and musllinux. numpy resolves from pypi.riseproject.dev for tests. The sdist ships no tests, so the test command calls the Rust extension and Python wrapper directly. Local validation: pinned porting-agent riscv64 image under QEMU ran cargo build --release --locked of the extension (18 min) and the smoke script, which passed; native x86 maturin build produced cp311-abi3 as expected. Not exercised locally: musllinux, cibuildwheel packaging and auditwheel. Next: watch run for the PR, repair any failure, mark ready when every target and the publish dry run are green. Latest maturin 1.16 has no riscv64 wheel on PyPI (last is 1.9.6), so isolated builds compile maturin from source.'
 - pkg: typedb-driver
   version: 3.15.0
   home: https://github.com/typedb/typedb-driver
