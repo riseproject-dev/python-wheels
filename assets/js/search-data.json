@@ -10396,7 +10396,7 @@
   },"1485": {
     "doc": "cbor2",
     "title": "cbor2",
-    "content": "Source code: https://github.com/agronholm/cbor2 . Select version: 6.2.0 (latest) 6.1.5 6.1.4 pip install cbor2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cbor2-v6.2.0-20261218185825 . pip install cbor2==6.1.5 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cbor2-v6.1.5-20261002103956 . pip install cbor2==6.1.4 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cbor2-v6.1.4-20260902125649 . ",
+    "content": "Source code: https://github.com/agronholm/cbor2 . Select version: 6.2.0 (latest) 6.1.5 6.1.4 pip install cbor2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cbor2-v6.2.0-20261218185825 . pip install cbor2==6.1.5 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cbor2-v6.1.5-20261221055157 . pip install cbor2==6.1.4 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cbor2-v6.1.4-20261221055127 . ",
     "url": "/project/cbor2/#cbor2",
     
     "relUrl": "/project/cbor2/#cbor2"
