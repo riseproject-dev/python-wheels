@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the maturin wheel build described by the
+# pyproject.toml of the uu-graph-r 0.6.2 sdist on PyPI.
+name: Build uu-graph-r wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/uu-graph-r.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-uu-graph-r.yml'
+      - 'docs/packages/uu-graph-r.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-uu-graph-r.yml'
+      - 'docs/packages/uu-graph-r.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: uu-graph-r
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build uu-graph-r ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: uu-graph-r
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # No Rust in the manylinux image; install it and put cargo on PATH.
+      # link-r uses #![feature(impl_trait_in_assoc_type)], so upstream pins the
+      # nightly in its rust-toolchain.toml files; install the same date.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal --default-toolchain nightly-2026-06-10
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        RUSTUP_TOOLCHAIN="nightly-2026-06-10"
+        MATURIN_PEP517_ARGS="--locked"
+      cibw-test-requires: pytest>=7
+      # The suite lives in the binding crate; the sdist root has no tests directory.
+      # It also reads the shipped graph_r.pyi stub and the byte-exact store fixtures
+      # under graph-r/tests/fixtures relative to its own location, so stage those too.
+      # cibuildwheel stages the sources under test_cwd/uu-graph-r/, so the command cds there first.
+      cibw-test-sources: >
+        graph-r/bindings/python/tests
+        graph-r/bindings/python/graph_r.pyi
+        graph-r/tests/fixtures
+      cibw-test-command: >
+        cd uu-graph-r &&
+        python -c "import glob, os, graph_r; so = glob.glob(os.path.join(os.path.dirname(graph_r.__file__), '*.abi3.so')); assert so, graph_r.__file__" &&
+        python -m pytest -v graph-r/bindings/python/tests
+
+  publish:
+    name: Publish uu-graph-r ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: uu-graph-r-${{ matrix.version }}-*-manylinux_riscv64
