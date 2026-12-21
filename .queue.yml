@@ -1931,9 +1931,9 @@ packages:
   version: 0.50.4
   home: https://github.com/haowjy/mars-agents
   repo: https://github.com/haowjy/mars-agents
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5390
-  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 2). Live PyPI latest 0.50.4; genuine riscv64 gap (py3-none maturin bin wheel, no riscv64 on PyPI, pypi.riseproject.dev 404). Draft PR 5390 head ec6a3b4: pull_request runs 50754011395 and 50754011608 completed success; all 11 check runs green (setup, build, tests on Python 3.11-3.15, publish dry run, check_patches, check_commit_messages, check_packages_yaml). No maintainer comments or reviews. PR marked ready for review. Next: maintainer merges (must delete the integration attribution footer from the PR body first); then set publishing, verify main push run and release, then published.'
+  notes: 'Verified 2026-12-21: 0.50.4 riscv64 wheels (py3-none-manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/mars-agents/.'
 - pkg: pulumi-resource-gcpx
   version: 0.1.2
   home: https://pypi.org/project/pulumi-resource-gcpx/
