@@ -16507,10 +16507,10 @@
   {
    "downloads": 74264,
    "name": "typedb-driver",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 74116,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Monday, 21 December 2026, 14:23:50 UTC"
+ "last_update": "Monday, 21 December 2026, 14:59:00 UTC"
 }
