@@ -3,7 +3,17 @@ source-code: https://github.com/cmake-wheel/pinocchio.git
 license: BSD-3-Clause
 versions:
 - version: 4.1.0
+  tag: pin-v4.1.0-20261221130522
   files:
   - python: 3.12:manylinux
+    filename: pin-4.1.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: c48e25232859ba0b9ad813080aebee52463fca332dc6093b129f7e625e3f6e48
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: pin-4.1.0-0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 5e393f1416e1d9a293bd74ea2ef0d1825443c1d721be426d21174a0cff6f7412
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: pin-4.1.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 7c2858745575c23a10baedd675a477a9c17b1c4aa1d0797a17bba6237268bf8d
+    requires-python: '>=3.10'
