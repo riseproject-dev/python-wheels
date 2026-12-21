@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/FrankC01/pysui-fastcrypto/blob/v0.7.7/.github/workflows/build_release.yml
+name: Build pysui-fastcrypto wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pysui-fastcrypto.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pysui-fastcrypto.yml'
+      - 'docs/packages/pysui-fastcrypto.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pysui-fastcrypto.yml'
+      - 'docs/packages/pysui-fastcrypto.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pysui-fastcrypto
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pysui-fastcrypto ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "pysui-fastcrypto"
+      version: "${{ matrix.version }}"
+      repository: "FrankC01/pysui-fastcrypto"
+      ref: "v${{ matrix.version }}"
+      patches: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS="--locked"
+      cibw-test-requires: "pytest>=9.0.3"
+      cibw-test-command: >
+        python -c "import pysui_fastcrypto.pysui_fastcrypto as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -m pytest -v "{project}/tests"
+
+  publish:
+    name: Publish pysui-fastcrypto ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pysui-fastcrypto-${{ matrix.version }}-*-manylinux_riscv64
