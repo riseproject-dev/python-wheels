@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 21 Dec 2026 00:00:00 +0000
+Subject: [PATCH] bundle the statically linked Go licence texts in the wheel
+
+Upstream-Status: Inappropriate [the licence texts are collected from the Go module cache by the RISE workflow before the build]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ setup.cfg | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 setup.cfg
+
+diff --git a/setup.cfg b/setup.cfg
+new file mode 100644
+--- /dev/null
++++ b/setup.cfg
+@@ -0,0 +1,4 @@
++[metadata]
++license_files =
++    LICENSE
++    licenses/**
+-- 
+2.43.0
