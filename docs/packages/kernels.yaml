@@ -14,7 +14,7 @@ versions:
     sha256: 660404ff639bc42c7bbcd9c452d0f98b8c65635badd525d6b9e9a64d56c61c69
     requires-python: '>=3.10'
 - version: 0.19.3
-  tag: kernels-v0.19.3-20261221052507
+  tag: kernels-v0.19.3-20261221052548
   files:
   - python: 3.11-abi3:manylinux
     filename: kernels-0.19.3-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
