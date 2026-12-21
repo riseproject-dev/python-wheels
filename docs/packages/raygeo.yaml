@@ -3,5 +3,9 @@ source-code: https://github.com/rayforge-org/raygeo
 license: MIT
 versions:
 - version: 2.9.7
+  tag: raygeo-v2.9.7-20261221132741
   files:
   - python: 3.11-abi3:manylinux
+    filename: raygeo-2.9.7-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 407bc628020c65d48a344e0070f853411103c9a9db0c9937345a9f6f50b958e6
+    requires-python: '>=3.11'
