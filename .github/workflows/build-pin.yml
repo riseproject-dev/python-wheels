@@ -124,10 +124,16 @@ jobs:
           python3 - <<'EOF'
           import numpy as np
           import pinocchio as pin
-          from example_robot_data import load
+          import sysconfig
+          from pathlib import Path
 
-          robot = load("panda")
-          model, data = robot.model, robot.data
+          urdf = (
+              Path(sysconfig.get_path("purelib"))
+              / "cmeel.prefix/share/example-robot-data/robots/panda_description/urdf/panda.urdf"
+          )
+          assert urdf.is_file(), urdf
+          model = pin.buildModelFromUrdf(str(urdf))
+          data = model.createData()
           q = pin.neutral(model)
           pin.forwardKinematics(model, data, q)
           pin.updateFramePlacements(model, data)
