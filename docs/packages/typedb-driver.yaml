@@ -3,8 +3,17 @@ source-code: https://github.com/typedb/typedb-driver
 license: Apache-2.0
 versions:
 - version: 3.15.0
+  tag: typedb-driver-v3.15.0-20261221154636
   files:
   - python: 3.11:manylinux
+    filename: typedb_driver-3.15.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 78a92c7d0dc840d8028e5cb7c6d1e9d61adfe98964d478bf446f75143bf06e15
   - python: 3.12:manylinux
+    filename: typedb_driver-3.15.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: f3ec650039601582fa9fb895fddf79ff8256b5fe363fe564a170eaed3daeb52c
   - python: 3.13:manylinux
+    filename: typedb_driver-3.15.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 00090a6cff39f2de7e0a5e952e8dfe16e0103aa348877fa91c34a00ce0c92a11
   - python: 3.14:manylinux
+    filename: typedb_driver-3.15.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: fa561b3031668099b256856ff44beaa81202fa8cee76a5dcbff71a4504801e10
