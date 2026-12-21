@@ -1,0 +1,103 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/rayforge-org/raygeo/blob/v2.9.7/.github/workflows/release.yml
+name: Build raygeo wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/raygeo.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-raygeo.yml'
+      - 'docs/packages/raygeo.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-raygeo.yml'
+      - 'docs/packages/raygeo.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: raygeo
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build raygeo ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
+    # Upstream's tests import pycairo, which has no riscv64 wheel, in the seven
+    # test modules ignored below; the other tests run unchanged.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "raygeo"
+      version: "${{ matrix.version }}"
+      repository: "rayforge-org/raygeo"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      # Upstream stamps the version from the release tag, as its checkout carries 0.0.0.
+      pre-build: |-
+        sed -i 's/^version = ".*"/version = "${{ matrix.version }}"/' Cargo.toml
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-requires: "pytest pytest-asyncio pytest-mock pytest-timeout pytest-xdist zeroconf"
+      cibw-test-sources: "tests pyproject.toml"
+      cibw-test-command: >
+        python -c "import raygeo, raygeo.geo; import importlib.metadata as m; assert any(str(f).endswith('.abi3.so') for f in m.files('raygeo')); assert any(str(f).endswith('licenses/LICENSE') for f in m.files('raygeo'))" &&
+        python -m pytest -v -m "not slow and not stress and not hardware" -n 2 --dist loadscope
+        --ignore=tests/image/test_image_convert.py
+        --ignore=tests/image/test_image_transparency.py
+        --ignore=tests/sketch/constraints/test_sketch_constraints_distance.py
+        --ignore=tests/sketch/constraints/test_sketch_constraints_equal_distance.py
+        --ignore=tests/sketch/constraints/test_sketch_constraints_radius.py
+        --ignore=tests/formats/pdf/test_formats_pdf.py
+        --ignore=tests/importing/test_importing_pdf.py
+
+  publish:
+    name: Publish raygeo ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: raygeo-${{ matrix.version }}-*-manylinux_riscv64
