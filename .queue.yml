@@ -1844,12 +1844,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,054 downloads/month). Not triaged yet (stage: not started).'
 - pkg: zeit-cdts
-  version: 3.10.0
+  version: 3.14.2
   home: https://sacridini.github.io/zeit-cdts/
   repo: https://github.com/sacridini/zeit-cdts
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,896 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 against live PyPI 3.14.2 (GPL-3.0-or-later, Requires-Python >=3.11, Rust-built cp311-cp314 wheels). Genuine gap: wheels exist for manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64, macOS arm64 and win_amd64, none for riscv64 on PyPI or pypi.riseproject.dev (/simple/zeit-cdts/ returns 404). No PR, branch or workflow exists on origin/main. Blocker: unconditional runtime dependency numba>=0.53.0 (which requires llvmlite); neither has a riscv64 wheel on PyPI (numba 0.68.1, llvmlite 0.50.0) and /simple/numba/ and /simple/llvmlite/ on pypi.riseproject.dev return 404. Both are parked in this queue because llvmlite pins conda-distributed LLVM builds. Other dependencies are available: numpy, scipy, scikit-learn, rasterio, pyarrow, cryptography, pandas, shapely and pyproj have RISE riscv64 wheels; dask, xarray, requests and the STAC/earthengine/zarr/geotessera packages are pure Python. Unblock when numba and llvmlite are published on pypi.riseproject.dev for the target matrix; then re-triage and port from the upstream Rust/maturin recipe. No worktree/branch opened for the port.'
 - pkg: noise
   version: 1.2.2
   home: https://github.com/caseman/noise
