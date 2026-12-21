@@ -1919,7 +1919,7 @@ packages:
   repo: https://github.com/SciQLop/Sciqlop-cache
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,852 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21, feasible genuine gap; stage: triage done, implementation not started. Live PyPI 0.4.4 (MIT, requires-python >=3.9): compiled C++20 nanobind/meson-python wheels for cp39-cp315 and cp314t/cp315t on manylinux_2_28 and musllinux_1_2 for x86_64 and aarch64 plus macOS, Windows and PyPy, but no riscv64. Runtime dependencies: none. sdist builds with mesonpy and bundles meson wraps (sqlite3, c-blosc2, lz4, fmt, nanobind, xxhash, stduuid, cpp_utils via git), so no system libraries or unavailable accelerators. No origin/main workflow, no PR and no package branch exist; pypi.riseproject.dev /simple/pysciqlop-cache/ returns 404. Next: implement build-pysciqlop-cache.yml and docs/packages/pysciqlop-cache.yaml from the central matrix (only targets 3.11 or newer; upstream cibuildwheel config uses pypy enable), validate one wheel under QEMU, open draft PR. Check that cpp_utils git wrap is reachable on the runner.'
 - pkg: sumo-data
   version: 1.29.0
   home: https://sumo.dlr.de/docs/
