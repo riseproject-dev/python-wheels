@@ -3,8 +3,21 @@ source-code: https://github.com/silx-kit/pyFAI
 license: MIT
 versions:
 - version: 2026.9.0
+  tag: pyfai-v2026.9.0-20261221092323
   files:
   - python: 3.11:manylinux
+    filename: pyfai-2026.9.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 4d62e314e3ecb51b9ebf39fa45fa3290a858f9a951e8b3043c357d18801de5c5
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: pyfai-2026.9.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 8124d6257458d5391fcd06d940175c95bfdc69e12dd183f46cd54ced643b6d10
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: pyfai-2026.9.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: c3ce2694c3673aad05b68facaea56736b73d2247cb5283d74f80f12800a67d89
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: pyfai-2026.9.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 0fa0f3bc7e9ed3ce0c31e1e57c237047b857f983eb8f2492101b4c751f45090e
+    requires-python: '>=3.10'
