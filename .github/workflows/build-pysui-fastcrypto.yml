@@ -68,10 +68,9 @@ jobs:
         PATH="$PATH:$HOME/.cargo/bin"
         MATURIN_PEP517_ARGS="--locked"
       cibw-test-requires: "pytest>=9.0.3"
-      cibw-test-sources: "tests pysui_fastcrypto.pyi"
       cibw-test-command: >
         python -c "import pysui_fastcrypto.pysui_fastcrypto as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
-        python -m pytest -v tests
+        python -m pytest -v "{project}/tests"
 
   publish:
     name: Publish pysui-fastcrypto ${{ matrix.version }}
