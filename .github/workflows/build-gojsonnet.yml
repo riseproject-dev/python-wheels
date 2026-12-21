@@ -81,7 +81,7 @@ jobs:
       cibw-environment-linux: "PATH=\"/usr/local/go/bin:$PATH\" GOFLAGS=-buildvcs=false"
       cibw-test-requires: "pytest"
       cibw-test-sources: "python"
-      cibw-test-command: "python -c \"import _gojsonnet, importlib.metadata as m; assert _gojsonnet.__file__.endswith('.so'), _gojsonnet.__file__; l = sorted(str(p) for p in m.files('gojsonnet') if '.dist-info/licenses/' in str(p)); assert len(l) >= 4 and any(p.endswith('licenses/go/LICENSE') for p in l) and any(p.endswith('licenses/sigs.k8s.io/yaml/LICENSE') for p in l), l\" && python -m pytest -v python"
+      cibw-test-command: "python -c \"import _gojsonnet, importlib.metadata as m; assert _gojsonnet.__file__.endswith('.so'), _gojsonnet.__file__; l = sorted(str(p) for p in m.files('gojsonnet') if '.dist-info/licenses/' in str(p)); assert len(l) >= 4 and any(p.endswith('licenses/go/LICENSE') for p in l) and any(p.endswith('licenses/sigs.k8s.io/yaml/LICENSE') for p in l), l\" && python -m pytest -v gojsonnet/python"
 
   publish:
     name: Publish gojsonnet ${{ matrix.version }}
