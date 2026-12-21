@@ -1931,9 +1931,9 @@ packages:
   version: 0.50.4
   home: https://github.com/haowjy/mars-agents
   repo: https://github.com/haowjy/mars-agents
-  status: queued
-  pr: null
-  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 1). Live PyPI latest 0.50.4; genuine riscv64 gap (py3-none maturin bin wheel, Rust CLI, no riscv64 on PyPI or pypi.riseproject.dev). Implemented and pushed branch package/mars-agents (commit "mars-agents: add riscv64 build workflow": .github/workflows/build-mars-agents.yml mirroring build-ast-grep-cli.yml via _build-maturin.yml, ref v0.50.4 verified with git ls-remote, docs/packages/mars-agents.yaml with cp311-cp315 manylinux targets from check_versions.py --python-targets; setup matrix verified). Local validation: actionlint clean apart from the repo-wide runner-label and $/ reusable-workflow conventions, pending_versions.py --python-matrix matches, scope and attribution checks pass; no QEMU build run (porting-agent image pull timed out; full LTO Rust build under emulation not bounded). No PR exists yet: draft PR creation via gh api was denied by the session permission classifier. Next: open a draft PR titled ''mars-agents: add riscv64 build workflow'' from package/mars-agents (body drafted per the template), then set status ci-running and watch the first run. Runner load at push time: 37 running, 10 pending.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5390
+  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 1). Live PyPI latest 0.50.4; genuine riscv64 gap (py3-none maturin bin wheel, Rust CLI; no riscv64 on PyPI, pypi.riseproject.dev 404). Branch package/mars-agents has build-mars-agents.yml (via _build-maturin.yml, ref v0.50.4) and docs/packages/mars-agents.yaml (cp311-cp315). Draft PR 5390 opened with the template description; first pull_request run starting. No QEMU build run (full LTO Rust build under emulation not bounded). Next: watch the first run, repair failures, mark PR ready once all jobs and the publish dry run are green. Runner load at PR open: 35 running, 13 pending.'
 - pkg: pulumi-resource-gcpx
   version: 0.1.2
   home: https://pypi.org/project/pulumi-resource-gcpx/
