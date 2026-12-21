@@ -1937,10 +1937,10 @@ packages:
 - pkg: pulumi-resource-gcpx
   version: 0.1.2
   home: https://pypi.org/project/pulumi-resource-gcpx/
-  repo: null
+  repo: https://github.com/lituus-io/pulumi-resource-gcpx
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,380 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 (run port-20261211T104252Z iter 1). Live PyPI latest 0.1.2 (AGPL-3.0-or-later, Requires-Python >=3.12, Requires-Dist pulumi>=3.0; no sdist). Genuine riscv64 gap: platform wheels cp312-cp314 none manylinux_2_28 x86_64/aarch64, macOS, win_amd64 only; pypi.riseproject.dev /simple/pulumi-resource-gcpx/ 404; no PR, branch or workflow on origin/main. Wheel is a setuptools wrapper (3 .py files) around a prebuilt Rust binary pulumi-resource-gcpx. Source: lituus-io/pulumi-resource-gcpx tag v0.1.2 (3bde934, release.yml + python/ setuptools package, python/tests/test_binary.py); Cargo path dep ../pulumi-rs-yaml (public lituus-io/pulumi-rs-yaml, proto crate pre-generated, no protoc), no Cargo.lock upstream, so pin pulumi-rs-yaml to 1382e14 (last commit before the v0.1.2 tag, 2026-03-26). Plan: mirror build-fno.yml shape (native cargo build in manylinux_2_39_riscv64 container, then setuptools wheel with --python-tag cpXY and plat-name), targets from the setup matrix. Stage: triage passed, implementation starting. Next: write build-pulumi-resource-gcpx.yml and docs/packages/pulumi-resource-gcpx.yaml, validate, push package/pulumi-resource-gcpx, open draft PR.'
 - pkg: contourrs
   version: 0.9.0
   home: https://research.taylorgeospatial.org/contourrs/
