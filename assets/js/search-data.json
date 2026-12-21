@@ -21820,7 +21820,7 @@
   },"3117": {
     "doc": "ckzg",
     "title": "ckzg",
-    "content": "Source code: https://github.com/ethereum/c-kzg-4844 . Select version: 2.1.8 (latest) 2.1.7 pip install ckzg --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: ckzg-v2.1.8-20260904092706 . pip install ckzg==2.1.7 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: ckzg-v2.1.7-20261221110304 . ",
+    "content": "Source code: https://github.com/ethereum/c-kzg-4844 . Select version: 2.1.8 (latest) 2.1.7 pip install ckzg --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: ckzg-v2.1.8-20261221160009 . pip install ckzg==2.1.7 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: ckzg-v2.1.7-20261221110304 . ",
     "url": "/project/ckzg/#ckzg",
     
     "relUrl": "/project/ckzg/#ckzg"
