@@ -112,7 +112,7 @@ jobs:
             elif command -v yum &> /dev/null; then
                 yum install libatomic_ops-devel perl-IPC-Cmd -y
             elif command -v apk &> /dev/null; then
-                apk add --no-cache libatomic_ops-dev perl perl-ipc-cmd git
+                apk add --no-cache libatomic_ops-dev perl git
             else
                 echo "Neither apt-get nor yum is installed. Please install a package manager."
                 exit 1
