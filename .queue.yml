@@ -1940,7 +1940,7 @@ packages:
   repo: https://github.com/lituus-io/pulumi-resource-gcpx
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5389
-  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 3). Live PyPI latest 0.1.2; genuine riscv64 gap unchanged. Draft PR 5389: run 50753739806 on fc20bc3 had binary build, 4 wheel builds and 4 tests green, but the publish dry run failed: ci_scripts/update_doc.py cannot map a cp312-none-manylinux_2_39_riscv64 wheel (only cpXY-cpXY, abi3 or py3-none). Repair pushed as 27da300: build one py3-none manylinux_2_39 wheel (version-only build matrix, as build-onyx-devtools.yml) and test it on each matrix interpreter. New runs 50777802643 (build) and 50777802590 (PR checks). No maintainer comments or reviews. Runner load at push: 31 running, 16 pending. Next: watch run 50777802643; mark PR ready once all jobs and the publish dry run are green; PR stays draft until then.'
+  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 4). Live PyPI latest 0.1.2; genuine riscv64 gap unchanged. Draft PR 5389 head 27da300: run 50777802643 (build) all green: binary build, one py3-none manylinux_riscv64 wheel build, tests on Python 3.12-3.15, publish dry run; run 50777802590 (PR checks) green incl. check_commit_messages, check_patches, check_packages_yaml. No maintainer comments or reviews. PR marked ready for review. Next: maintainer review and merge (delete the integration-appended description footer first); after merge verify the main publish run and RISE registry artifact.'
 - pkg: contourrs
   version: 0.9.0
   home: https://research.taylorgeospatial.org/contourrs/
