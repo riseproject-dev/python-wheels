@@ -29,7 +29,6 @@ versions:
     sha256: 29cfa99b125d33aa797d8249063540729ac6f9a19b707d2abc730e0a669311c7
     requires-python: '>=3.8'
 - version: 1.72.0
-  tag: grpcio-v1.72.0-20260902125649
   yanked: true
   comment: '`Link <https://gitlab.com/riseproject/python/grpc/-/jobs/10247423921/artifacts/raw/gpl-sources.tar>`__  to
 
@@ -37,22 +36,32 @@ versions:
 
     '
   patched: true
+  tag: grpcio-v1.72.0-20261221191511
   files:
   - python: 3.11:manylinux
-    filename: grpcio-1.72.0-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 764bc3389a45ba498ad5823035bd7a754a659936810eb0eb1e3c98af557daf09
+    filename: grpcio-1.72.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: fa11ab6927e85d8d04c6445bc80b39e7247e9547db86178d3c251d94a9dfcf6a
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: grpcio-1.72.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e4fd56a914ce1c6b85c5de83ef7cdb40672c78960e3c054b935cb81bb357d64d
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: grpcio-1.72.0-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 86dd41b8dce779ee0553c08575e5fa8fcffc4dcac25edd98839e7f603b8cfead
+    filename: grpcio-1.72.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 2c3c7a2efab2de773a41cf48dd04c59f209a90dcae0c087b8ae575555d94876b
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: grpcio-1.72.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: dc79cd3d9ca22f078513f7bd003f44274161bd15f4a843615cd77ac1a027059c
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: grpcio-1.72.0-cp313-cp313-manylinux_2_35_riscv64.whl
-    sha256: ad8daac31a3f3dc13d80f187b8d035d47f81bd31ce245c9298083acf23a8ede6
+    filename: grpcio-1.72.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 4bf75db9994ee661c346465fbad54510178d969f7a90805131000555164411ba
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: grpcio-1.72.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 0a3ff3f182e19a55c3c7268e2aed400c63fe41366d8af2fa994869630ac6aba2
+    requires-python: '>=3.9'
 - version: 1.75.1
   tag: grpcio-v1.75.1-20260902125649
   comment: tests.unit._dynamic_stubs_test.DynamicStubTest.test_sunny_day is skipped
