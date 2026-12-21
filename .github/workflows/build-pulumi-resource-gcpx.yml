@@ -112,7 +112,7 @@ jobs:
           if-no-files-found: error
 
   build_wheel:
-    name: Build pulumi-resource-gcpx ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    name: Build pulumi-resource-gcpx ${{ matrix.version }} py3-none-manylinux_riscv64
     needs: [setup, build_binary]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -120,7 +120,7 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
 
     env:
       PULUMI_RESOURCE_GCPX_VERSION: ${{ matrix.version }}
@@ -141,7 +141,6 @@ jobs:
 
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
-          python-version: ${{ matrix.python-version }}
           activate-environment: true
           enable-cache: false
 
@@ -152,19 +151,20 @@ jobs:
           chmod +x python/pulumi_resource_gcpx/bin/pulumi-resource-gcpx
           cp ../LICENSE LICENSE
           uv pip install build
+          # The wheel only carries a standalone binary, so one py3-none wheel serves every interpreter.
           python -m build --wheel \
-            -C="--build-option=--plat-name=${{ matrix.platform }}_2_39_riscv64" \
-            -C="--build-option=--python-tag=${{ matrix.python }}"
-          ls dist/*-${{ matrix.wheel-tag }}-none-${{ matrix.platform }}_2_39_riscv64.whl
+            -C="--build-option=--plat-name=manylinux_2_39_riscv64" \
+            -C="--build-option=--python-tag=py3"
+          ls dist/*-py3-none-manylinux_2_39_riscv64.whl
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-py3-none-manylinux_riscv64
           path: python/dist/*.whl
           if-no-files-found: error
 
   test_wheel:
-    name: Test pulumi-resource-gcpx ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    name: Test pulumi-resource-gcpx ${{ matrix.version }} Python ${{ matrix.python-version }}
     needs: [setup, build_wheel]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -190,7 +190,7 @@ jobs:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-py3-none-manylinux_riscv64
           path: dist
 
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
@@ -203,7 +203,7 @@ jobs:
         run: |
           set -euxo pipefail
           ls dist
-          ls dist/*-${{ matrix.wheel-tag }}-none-${{ matrix.platform }}_2_39_riscv64.whl
+          ls dist/*-py3-none-manylinux_2_39_riscv64.whl
           uv pip install --only-binary :all: pytest dist/*.whl
 
       - name: Smoke test wheel
@@ -239,4 +239,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pulumi-resource-gcpx-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: pulumi-resource-gcpx-${{ matrix.version }}-py3-none-manylinux_riscv64
