@@ -16555,10 +16555,10 @@
   {
    "downloads": 73852,
    "name": "pysciqlop-cache",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 73769,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Monday, 21 December 2026, 14:59:00 UTC"
+ "last_update": "Monday, 21 December 2026, 15:27:15 UTC"
 }
