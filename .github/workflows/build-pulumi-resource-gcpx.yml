@@ -1,0 +1,242 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own Linux legs of
+# https://github.com/lituus-io/pulumi-resource-gcpx/blob/v0.1.2/.github/workflows/release.yml
+# and https://github.com/lituus-io/pulumi-resource-gcpx/blob/v0.1.2/.github/workflows/ci.yml,
+# narrowed to riscv64. The wheel wraps one standalone Rust binary (not a CPython extension), built
+# natively for the container's own riscv64 glibc rather than cross-compiled to musl with zigbuild.
+name: Build pulumi-resource-gcpx wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pulumi-resource-gcpx.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pulumi-resource-gcpx.yml'
+      - 'docs/packages/pulumi-resource-gcpx.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pulumi-resource-gcpx.yml'
+      - 'docs/packages/pulumi-resource-gcpx.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # The path dependency ../pulumi-rs-yaml has no tag or lockfile upstream; this is its last commit before the v0.1.2 release.
+  PULUMI_RS_YAML_REF: 1382e14be61942eb20ed2279537bd646e579704c
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pulumi-resource-gcpx
+      version: ${{ inputs.version }}
+
+  build_binary:
+    name: Build pulumi-resource-gcpx ${{ matrix.version }} binary
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 240
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      PULUMI_RESOURCE_GCPX_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout pulumi-resource-gcpx v${{ env.PULUMI_RESOURCE_GCPX_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: lituus-io/pulumi-resource-gcpx
+          ref: v${{ env.PULUMI_RESOURCE_GCPX_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout pulumi-rs-yaml
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: lituus-io/pulumi-rs-yaml
+          ref: ${{ env.PULUMI_RS_YAML_REF }}
+          path: _deps/pulumi-rs-yaml
+          persist-credentials: false
+
+      - name: Write build script
+        run: |
+          cat > "$RUNNER_TEMP/build.sh" <<'SCRIPT'
+          set -euxo pipefail
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          source "$HOME/.cargo/env"
+          # upstream's rust-toolchain.toml pins 1.85, but its dependencies are unlocked (Cargo.lock is gitignored)
+          # and the current releases need a newer rustc; upstream's release.yml selects the stable toolchain.
+          export RUSTUP_TOOLCHAIN=stable
+          ln -s /workspace/_deps/pulumi-rs-yaml /pulumi-rs-yaml
+          cargo test --release --lib
+          cargo build --release
+          mkdir -p dist
+          cp target/release/pulumi-resource-gcpx dist/pulumi-resource-gcpx
+          SCRIPT
+
+      - name: Build binary
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            -v "$RUNNER_TEMP/build.sh":/build.sh \
+            -w /workspace \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash /build.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-binary
+          path: dist/pulumi-resource-gcpx
+          if-no-files-found: error
+
+  build_wheel:
+    name: Build pulumi-resource-gcpx ${{ matrix.version }} py3-none-manylinux_riscv64
+    needs: [setup, build_binary]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      PULUMI_RESOURCE_GCPX_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout pulumi-resource-gcpx v${{ env.PULUMI_RESOURCE_GCPX_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: lituus-io/pulumi-resource-gcpx
+          ref: v${{ env.PULUMI_RESOURCE_GCPX_VERSION }}
+          persist-credentials: false
+
+      - name: Download binary
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-binary
+          path: python/python/pulumi_resource_gcpx/bin
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          activate-environment: true
+          enable-cache: false
+
+      - name: Build wheel
+        working-directory: python
+        run: |
+          set -euxo pipefail
+          chmod +x python/pulumi_resource_gcpx/bin/pulumi-resource-gcpx
+          cp ../LICENSE LICENSE
+          uv pip install build
+          # The wheel only carries a standalone binary, so one py3-none wheel serves every interpreter.
+          python -m build --wheel \
+            -C="--build-option=--plat-name=manylinux_2_39_riscv64" \
+            -C="--build-option=--python-tag=py3"
+          ls dist/*-py3-none-manylinux_2_39_riscv64.whl
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-py3-none-manylinux_riscv64
+          path: python/dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test pulumi-resource-gcpx ${{ matrix.version }} Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PULUMI_RESOURCE_GCPX_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+
+    steps:
+      - name: Checkout pulumi-resource-gcpx v${{ env.PULUMI_RESOURCE_GCPX_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: lituus-io/pulumi-resource-gcpx
+          ref: v${{ env.PULUMI_RESOURCE_GCPX_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pulumi-resource-gcpx-${{ env.PULUMI_RESOURCE_GCPX_VERSION }}-py3-none-manylinux_riscv64
+          path: dist
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: |
+          set -euxo pipefail
+          ls dist
+          ls dist/*-py3-none-manylinux_2_39_riscv64.whl
+          uv pip install --only-binary :all: pytest dist/*.whl
+
+      - name: Smoke test wheel
+        run: |
+          set -euxo pipefail
+          # The provider prints its gRPC port on the first stdout line before any GCP authentication.
+          port=$( (timeout 10 pulumi-resource-gcpx || true) | head -n 1)
+          [[ "$port" =~ ^[0-9]+$ ]]
+          unzip -l dist/*.whl | grep -E 'dist-info/(licenses/)?LICENSE'
+
+      - name: Test installed wheel
+        run: |
+          set -euxo pipefail
+          probe_root="$RUNNER_TEMP/gcpx-installed"
+          mkdir -p "$probe_root/tests"
+          cp python/tests/test_binary.py "$probe_root/tests/"
+          cd "$probe_root"
+          python -I -B -m pytest -c /dev/null tests/test_binary.py -x --tb=long
+
+  publish:
+    name: Publish pulumi-resource-gcpx ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pulumi-resource-gcpx-${{ matrix.version }}-py3-none-manylinux_riscv64
