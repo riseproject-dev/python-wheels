@@ -1837,12 +1837,12 @@ packages:
   pr: null
   notes: 'Implementation 2026-12-21 (iteration 1, run port-20261211T104252Z). Live PyPI latest still 1.39.6; no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/materialx/ 404, no PR yet. Branch package/materialx pushed (commit 9fdf5dbe, no PR so no CI started) with .github/workflows/build-materialx.yml and docs/packages/materialx.yaml (Apache-2.0; 4 targets cp311-cp314 manylinux from the central matrix). Mirrors upstream main.yml cibuildwheel job: checkout of tag v1.39.6, before-all dnf install libXt-devel doxygen, CMAKE_BUILD_PARALLEL_LEVEL=2, tests python/MaterialXTest main.py and genshader.py staged with libraries and resources/Materials/Examples (sdist omits resources). Local QEMU check in quay.io/pypa/manylinux_2_39_riscv64@sha256:33535984735d92989ee93dc22acdced448d1991fe53ec17b4542c326af9f3998: dnf installs doxygen 1.13.2 and libXt-devel; RISE cmake 4.5.1 and ninja resolve; cmake configure with docs and python bindings succeeds; full compile not run under emulation. Open PR deferred: runner load was 38 running/26-31 pending (over the 50 limit) for 10+ minutes. Next: when capacity allows, open draft PR titled ''materialx: add riscv64 build workflow'' from package/materialx and watch the 4 build jobs plus publish dry run (first CI run still unseen; watch compile time against the 240 minute timeout and the test staging).'
 - pkg: openodd-py
-  version: 0.47.1
+  version: 0.49.0
   home: https://pypi.org/project/openodd-py/
   repo: https://github.com/hakuturu583/openodd_py
-  status: queued
-  pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~75,054 downloads/month). Not triaged yet (stage: not started).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5380
+  notes: 'Implemented 2026-12-21 (iteration 1, run port-20261211T104252Z); draft PR 5380 opened, first CI run pending. Live PyPI latest 0.49.0 ships cp310-abi3 wheels for macOS, manylinux x86_64/aarch64, win_amd64 and pyemscripten plus sdist; no riscv64 wheel on PyPI, pypi.riseproject.dev /simple/openodd-py/ 404. Genuine gap: Rust (maturin, pyo3 0.25 abi3) extension openodd/_core.abi3.so, no runtime dependencies, Apache-2.0, no prior PR or branch. Port: build-openodd-py.yml (checkout of tag v0.49.0, rustup in before-all, maturin --locked), docs/packages/openodd-py.yaml, patches/openodd-py/0.49.0 raising pyo3 abi3-py310 to abi3-py311 (floor clamp; setup matrix yields one cp311-abi3 manylinux row, musllinux dropped as rustup has no riscv64 musl). Tests: upstream pytest suite staged with pyproject.toml, deps pytest hypothesis pyyaml html5lib rdflib; claude-agent-sdk has no riscv64 wheel so the tests needing it self-skip. Local validation: patch applies to the v0.49.0 tree and cargo metadata --locked passes with it; full compile not run under QEMU (large Rust build, binfmt qemu-riscv64 present with F flag). Next: watch the one build job and publish dry run (240 minute timeout); fix and mark ready when green.'
 - pkg: zeit-cdts
   version: 3.14.2
   home: https://sacridini.github.io/zeit-cdts/
