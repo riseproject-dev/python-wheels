@@ -267,6 +267,17 @@ reconsideration condition.
      actual workflow defect in one repair iteration. Reproduce the changed path
      in the riscv64 image before another GitHub cycle. Do not weaken tests,
      drop supported targets, use `continue-on-error`, or hide failures.
+   - Never remove a Python version, target slot or wheel (including a `cpXY`,
+     `cpXYt` or `musllinux` slot) from `docs/packages/<pkg>.yaml` or a build
+     workflow to make a build, test or publish pass. If a dependency is missing
+     for a given Python version (for example torch has no cp311 riscv64 wheel,
+     scipy no cp315, pydantic-core no cp315 musllinux), do not drop that
+     version from the dependent: add the dependency instead. Build/backfill it
+     for that version first (declare its slot, dispatch its package workflow
+     under the runner-load gate), then build the dependent, and report the
+     dependent as blocked on that dependency until it is published. The only
+     floor is the central CPython 3.11 policy in `ci_scripts/pending_versions.py`;
+     never edit it per package.
    - When a failure looks like runner flakiness, rerun only failed jobs under
      the runner gate and at most once. If the same job fails the same way
      again, treat it as deterministic.
