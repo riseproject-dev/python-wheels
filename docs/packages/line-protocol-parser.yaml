@@ -3,14 +3,45 @@ source-code: https://github.com/Penlect/line-protocol-parser
 license: MIT
 versions:
 - version: 2.0.2
+  tag: line-protocol-parser-v2.0.2-20261221142009
   files:
   - python: 3.11:manylinux
+    filename: line_protocol_parser-2.0.2-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 703cab9ccb90b88f8821df93c1b99953743c302a67b22a7130e196358ad2be2d
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: line_protocol_parser-2.0.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e00074161e92b321c4ff0c848d93da47246a2380db0f9adebf001d2bb54d0bf6
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: line_protocol_parser-2.0.2-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f2c54d90ea8101dc5873b19116195181b1614350d93942e0e73d6a75ffa54aba
+    requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: line_protocol_parser-2.0.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 0144169f745c2e5bcc7b552530a6715ec3713520d4c7804cb28280d927d2b07b
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: line_protocol_parser-2.0.2-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 878ca6e7b024395c679935c30e6c6977c829e6f8b3dc8589b7114f0ecd72ea30
+    requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: line_protocol_parser-2.0.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 5727b90488b6654104a1a54c2bbe74aa37d9a734e875276866909d10cea5d44f
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: line_protocol_parser-2.0.2-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 25f88637aa6133ccb59f19a72042d6221b4cec7611340c0a81706aa9a3af0a05
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: line_protocol_parser-2.0.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 5806406e7b293aeb3831181cb22eda59e4d67003f922b5ff5ec405fc21ff5ff5
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: line_protocol_parser-2.0.2-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2d5bbcc6972bee9d5bea3f0e10b5151dfb8f92c4fe89d82158979c90728af48c
+    requires-python: '>=3.10'
   - python: 3.15:musllinux
+    filename: line_protocol_parser-2.0.2-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: a029c985b4edfc223507f20efbd7872e34b52c1db54bca66e621ac55af55827b
+    requires-python: '>=3.10'
