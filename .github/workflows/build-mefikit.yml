@@ -124,7 +124,8 @@ jobs:
             /venv/bin/python -m pip install --find-links /dist mefikit
             cp -r /src/tests /work-tests
             cd /work-tests
-            /venv/bin/python -m pytest -p no:cacheprovider ."
+            /venv/bin/python -m pytest -p no:cacheprovider \
+              --ignore=test_conformize_vs_mc.py --ignore=test_io.py --ignore=test_remapper_vs_mc.py --ignore=test_transfer_downcast.py ."
 
       - name: Install Python
         if: matrix.platform == 'manylinux'
@@ -136,7 +137,10 @@ jobs:
 
       # Upstream has no Python CI; its pyproject dev group runs pytest over
       # tests/. The tests needing medcoupling, mpi4py or h5py skip themselves
-      # when it is absent.
+      # when it is absent. Four modules import medcoupling or pyvista at module
+      # level and fail collection without them: medcoupling has no riscv64
+      # wheel and pyvista needs vtk, which the RISE registry only has for some
+      # of the targets. They are ignored on every target.
       - name: Test wheel
         if: matrix.platform == 'manylinux'
         env:
@@ -148,7 +152,8 @@ jobs:
           mkdir "$RUNNER_TEMP/tests"
           cp -r tests/. "$RUNNER_TEMP/tests/"
           cd "$RUNNER_TEMP/tests"
-          python -m pytest -p no:cacheprovider .
+          python -m pytest -p no:cacheprovider \
+            --ignore=test_conformize_vs_mc.py --ignore=test_io.py --ignore=test_remapper_vs_mc.py --ignore=test_transfer_downcast.py .
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
