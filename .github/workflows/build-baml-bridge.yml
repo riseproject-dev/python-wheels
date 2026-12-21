@@ -76,7 +76,10 @@ jobs:
       # has no riscv64 binary, so PROTOC points at the distribution's protoc
       # (patch 0002 makes the two workspace scripts honour it). Rocky 10's
       # protoc predates --pyi_out, so BAML_SKIP_PYTHON_PROTOC keeps the
-      # committed pb2 modules instead of regenerating them.
+      # committed pb2 modules instead of regenerating them. On musllinux the
+      # stable rustc segfaulted (SIGSEGV) compiling bridge_python with thin LTO
+      # after the other crates built, so LTO is off there and RUST_MIN_STACK
+      # raises the compiler thread stacks, as musl's default stacks are small.
       cibw-before-all-linux: >
         (command -v dnf >/dev/null && dnf -y install perl-core libatomic protobuf-compiler protobuf-devel || apk add --no-cache perl linux-headers cmake protoc protobuf-dev) &&
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$(command -v dnf >/dev/null && echo 1.98.0 || echo stable)"
@@ -87,7 +90,8 @@ jobs:
         BAML_SKIP_PYTHON_PROTOC=1
         CARGO_INCREMENTAL=0
         CARGO_NET_RETRY=10
-        CARGO_PROFILE_RELEASE_LTO=thin
+        CARGO_PROFILE_RELEASE_LTO=${{ matrix.platform == 'musllinux' && 'off' || 'thin' }}
+        RUST_MIN_STACK=67108864
         CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
         CARGO_BUILD_JOBS=2
       cibw-environment-pass-linux: BAML_GIT_SHA
