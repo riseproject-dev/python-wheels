@@ -152,8 +152,15 @@ jobs:
           df -h /work
 
           # 2. libroadrunner-deps (libsbml, sundials, SuiteSparse, OpenBLAS, poco, ...)
+          # GCC contracts a*b+c into fused multiply-add on riscv64 by default, which changes the
+          # rounding of the LAPACK eigenvalue solver and with it the order in which equal and
+          # near-equal eigenvalues come out (upstream's rrtest suite compares them by position).
+          # Keep unfused arithmetic, as on upstream's x86_64 build.
+          FP_FLAGS="-ffp-contract=off"
           cmake -S deps -B _build/build-deps -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS="${FP_FLAGS}" \
+            -DCMAKE_CXX_FLAGS="${FP_FLAGS}" \
             -DCMAKE_CXX_STANDARD=26 \
             -DCMAKE_INSTALL_PREFIX=/work/_build/install-deps
           cmake --build _build/build-deps --target install --parallel "${JOBS}"
@@ -224,6 +231,8 @@ jobs:
           test -f /work/_build/install-deps/include/bzlib.h
           cmake -S roadrunner -B _build/build-rr -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS="${FP_FLAGS}" \
+            -DCMAKE_CXX_FLAGS="${FP_FLAGS}" \
             -DCMAKE_INSTALL_PREFIX=/work/_build/install-rr \
             -DRR_DEPENDENCIES_INSTALL_PREFIX=/work/_build/install-deps \
             -DLLVM_INSTALL_PREFIX=/work/_build/install-llvm \
