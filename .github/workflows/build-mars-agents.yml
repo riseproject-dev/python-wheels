@@ -1,0 +1,128 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `pypi-wheels` job of
+# https://github.com/haowjy/mars-agents/blob/main/.github/workflows/release.yml
+name: Build mars-agents wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/mars-agents.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mars-agents.yml'
+      - 'docs/packages/mars-agents.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mars-agents.yml'
+      - 'docs/packages/mars-agents.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: mars-agents
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build mars-agents ${{ matrix.version }} manylinux_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    # `[tool.maturin] bindings = "bin"`: the wheel is one compiled `mars`
+    # executable with no ABI tag, so a single native build covers every interpreter.
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: mars-agents
+      version: ${{ matrix.version }}
+      repository: haowjy/mars-agents
+      ref: v${{ matrix.version }}
+      artifact-tag: manylinux_riscv64
+      timeout-minutes: 360
+      maturin-args: --release
+      maturin-before-script-linux: |
+        set -euo pipefail
+        git config --global --add safe.directory "*"
+        scripts/stage-user-docs.sh wheel-data/data/share/mars-agents/docs
+
+  test_wheel:
+    name: Test mars-agents ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      MARS_AGENTS_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: mars-agents-${{ env.MARS_AGENTS_VERSION }}-${{ matrix.platform }}_riscv64
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links . mars-agents
+
+      # The sdist's Rust integration tests need a cargo toolchain and are not
+      # shipped as wheel tests; run upstream's own release smoke test
+      # (`--version`, `init`, `doctor`) against the installed executable.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          mars --version | grep -F "$MARS_AGENTS_VERSION"
+          mars --help >/dev/null
+          work=$(mktemp -d)
+          mars init --root "$work"
+          mars doctor --root "$work"
+          test -d "$work"
+
+  publish:
+    name: Publish mars-agents ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: mars-agents-${{ matrix.version }}-manylinux_riscv64
