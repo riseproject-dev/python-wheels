@@ -60,7 +60,8 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-test-sources: tests src include
       cibw-test-command: >-
-        python -c "import line_protocol_parser._line_protocol_parser as m; assert m.__file__.endswith('.so'), m.__file__"
+        cd line-protocol-parser
+        && python -c "import line_protocol_parser._line_protocol_parser as m; assert m.__file__.endswith('.so'), m.__file__"
         && python -m unittest discover -v tests
       timeout-minutes: 60
 
