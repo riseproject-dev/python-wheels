@@ -2078,9 +2078,9 @@ packages:
   version: 1.0.1
   home: https://github.com/finos/qPython
   repo: https://github.com/finos/qPython
-  status: queued
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,387 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap (optional accelerator / ordinary source build), triaged 2026-12-21. Live PyPI JSON: latest 1.0.1 (only 1.0.0 and 1.0.1 exist); files are x86_64-only manylinux wheels for cp36-cp39 plus the sdist, so no Linux wheel exists for any architecture on CPython 3.11 or newer and every such user installs from the sdist. The sdist is pure Python (package qpython) with one optional Cython extension, qpython/fastutils.pyx (an uncompress accelerator): setup.py only cythonizes it when Cython is importable, and qpython/__init__.py and qreader.py import qpython.fastutils inside a try/except fallback to a pure-Python uncompress. Without Cython the sdist builds a pure-Python wheel identical on every arch; the upstream wheels are the sole compiled artifacts and they are cp36-cp39 x86_64 only, below the CPython 3.11 floor. A RISE riscv64 wheel would only add an optional speedup that x86_64 and aarch64 users on 3.11+ do not get either. No package PR, branch or workflow exists on origin/main (no build-qpython3.yml, no docs/packages/qpython3.yaml); RISE registry /simple/qpython3/ returns 404. Reconsider only if upstream starts shipping per-platform wheels for CPython 3.11+ or makes the compiled extension mandatory.'
 - pkg: pywebrtc-audio
   version: 0.2.0
   home: https://github.com/strands-labs/pywebrtc-audio
