@@ -1940,7 +1940,7 @@ packages:
   repo: https://github.com/lituus-io/pulumi-resource-gcpx
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5389
-  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 2). Live PyPI latest 0.1.2; genuine riscv64 gap unchanged. Draft PR 5389: first run 50737035846 on b14adb6 failed in the binary build job only (check jobs green): upstream rust-toolchain.toml pins 1.85 and Cargo.lock is gitignored, so unlocked deps (icu 2.4, proptest 1.12) need rustc 1.88 or newer. Repair pushed as fc20bc3: export RUSTUP_TOOLCHAIN=stable in the build script (rustup installs 1.100.1 on riscv64). New pull_request run 50753739806 queued. No maintainer comments or reviews. Runner load at push: 37 running, 12 pending. Next: watch run 50753739806; repair further failures; mark PR ready once all jobs and the publish dry run are green. PR stays draft until then.'
+  notes: 'Updated 2026-12-21 (run port-20261211T104252Z iter 3). Live PyPI latest 0.1.2; genuine riscv64 gap unchanged. Draft PR 5389: run 50753739806 on fc20bc3 had binary build, 4 wheel builds and 4 tests green, but the publish dry run failed: ci_scripts/update_doc.py cannot map a cp312-none-manylinux_2_39_riscv64 wheel (only cpXY-cpXY, abi3 or py3-none). Repair pushed as 27da300: build one py3-none manylinux_2_39 wheel (version-only build matrix, as build-onyx-devtools.yml) and test it on each matrix interpreter. New runs 50777802643 (build) and 50777802590 (PR checks). No maintainer comments or reviews. Runner load at push: 31 running, 16 pending. Next: watch run 50777802643; mark PR ready once all jobs and the publish dry run are green; PR stays draft until then.'
 - pkg: contourrs
   version: 0.9.0
   home: https://research.taylorgeospatial.org/contourrs/
