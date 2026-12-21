@@ -2050,9 +2050,9 @@ packages:
   version: 0.6.1
   home: https://pypi.org/project/release-tag/
   repo: https://github.com/jmelahman/tag
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-21: genuine gap. Live PyPI latest 0.6.1; wheels are py3-none manylinux_2_17 x86_64/aarch64, macOS and Windows (a Rust CLI `tag` binary shipped by maturin bindings=bin as .data/scripts/tag), no riscv64 wheel and no riscv64 on pypi.riseproject.dev; sdist needs a Rust toolchain. Pure Rust deps (anyhow, clap, clap_complete, log), MIT, upstream tag v0.6.1 of jmelahman/tag. No package PR or branch exists. Stage: implementing build-release-tag.yml (mirrors build-astral-dev-toolchain-jaq.yml shape: maturin-action riscv64gc, py3-none, versions matrix) plus docs/packages/release-tag.yaml. Next: local validation, draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5406
+  notes: 'Draft PR 5406 on package/release-tag (build-release-tag.yml, docs/packages/release-tag.yaml), opened 2026-12-21. Genuine gap: upstream 0.6.1 ships py3-none wheels for x86_64/aarch64/macOS/Windows only; the wheel is a Rust tag binary built by maturin bindings=bin, MIT. One riscv64gc build via maturin-action (manylinux_2_39) per version, tests on the 5 matrix interpreters (cp311-cp315, manylinux) run upstream cargo test plus a smoke test of the installed binary. Local validation: upstream cargo test passes natively (19 tests, x86_64); version-rewrite snippet verified on the v0.6.1 checkout; QEMU riscv64 Rust build not exercised (no rustc in the image). Next: read the first PR run, mark ready only when build, 5 tests and publish dry run are green.'
 - pkg: chatxdk
   version: 0.8.4
   home: https://github.com/xdevplatform/chat-xdk/blob/main/docs/API.md
