@@ -21890,7 +21890,7 @@
   },"3127": {
     "doc": "phonors",
     "title": "phonors",
-    "content": "Source code: https://github.com/phonopy/phonors . Select version: 0.6.0 (latest) pip install phonors --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: phonors-v0.6.0-20261016225158 . ",
+    "content": "Source code: https://github.com/phonopy/phonors . Select version: 0.9.0 (latest) 0.6.0 pip install phonors --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: phonors-v0.9.0-20261221085745 . pip install phonors==0.6.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: phonors-v0.6.0-20261016225158 . ",
     "url": "/project/phonors/#phonors",
     
     "relUrl": "/project/phonors/#phonors"
