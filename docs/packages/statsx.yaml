@@ -1,0 +1,8 @@
+package-name: statsx
+source-code: https://gitlab.com/cardona-oss/statsx
+license: MIT
+versions:
+- version: 0.1.119
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
