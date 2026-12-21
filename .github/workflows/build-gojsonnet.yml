@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the Python binding steps of
+# https://github.com/google/go-jsonnet/blob/v0.22.0/tests.sh
+name: Build gojsonnet wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/gojsonnet.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-gojsonnet.yml'
+      - 'docs/packages/gojsonnet.yaml'
+      - 'patches/gojsonnet/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-gojsonnet.yml'
+      - 'docs/packages/gojsonnet.yaml'
+      - 'patches/gojsonnet/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: gojsonnet
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build gojsonnet ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "gojsonnet"
+      version: "${{ matrix.version }}"
+      repository: "google/go-jsonnet"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      checkout-submodules: "true"
+      timeout-minutes: 120
+
+      # Ships the licence texts of the Go modules and runtime statically linked
+      # into the extension (see the patch commit message).
+      patches: true
+
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: |-
+        curl -sSfL https://go.dev/dl/go1.24.5.linux-riscv64.tar.gz | tar -zx -C /usr/local/
+        export PATH="/usr/local/go/bin:$PATH"
+        cd {project}
+        go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' ./c-bindings | sort -u | while read -r path dir; do
+          for f in "$dir"/LICEN[CS]E* "$dir"/COPYING*; do
+            if [ -f "$f" ]; then install -D -m 644 "$f" "licenses/$path/$(basename "$f")"; fi
+          done
+        done
+        install -D -m 644 /usr/local/go/LICENSE licenses/go/LICENSE
+      cibw-environment-linux: "PATH=\"/usr/local/go/bin:$PATH\" GOFLAGS=-buildvcs=false"
+      cibw-test-requires: "pytest"
+      cibw-test-sources: "python"
+      cibw-test-command: "python -c \"import _gojsonnet, importlib.metadata as m; assert _gojsonnet.__file__.endswith('.so'), _gojsonnet.__file__; l = sorted(str(p) for p in m.files('gojsonnet') if '.dist-info/licenses/' in str(p)); assert len(l) >= 4 and any(p.endswith('licenses/go/LICENSE') for p in l) and any(p.endswith('licenses/sigs.k8s.io/yaml/LICENSE') for p in l), l\" && python -m pytest -v python"
+
+  publish:
+    name: Publish gojsonnet ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: gojsonnet-${{ matrix.version }}-*-manylinux_riscv64
