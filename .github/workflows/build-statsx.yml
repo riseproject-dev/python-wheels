@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow builds the PyPI sdist with the same maturin recipe upstream uses:
+# https://gitlab.com/cardona-oss/statsx/-/blob/main/pyproject.toml
+name: Build statsx wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/statsx.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-statsx.yml'
+      - 'docs/packages/statsx.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-statsx.yml'
+      - 'docs/packages/statsx.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: statsx
+      version: ${{ inputs.version }}
+      # The wheel is cp311-abi3 but requires Python 3.12, so the 3.11 interpreter could not install it.
+      python-exclude: "cp39 cp311"
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build statsx ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "statsx"
+      version: "${{ matrix.version }}"
+      source: pypi-sdist
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS="--locked"
+        PIP_EXTRA_INDEX_URL="https://pypi.riseproject.dev/simple"
+        PIP_PREFER_BINARY="true"
+      cibw-test-environment-linux: >
+        PIP_EXTRA_INDEX_URL="https://pypi.riseproject.dev/simple"
+        PIP_PREFER_BINARY="true"
+      # The sdist ships no tests, so exercise the Rust extension and its Python wrappers directly.
+      cibw-test-command: |-
+        python -c "
+        import math
+        import numpy as np
+        from statsx import _accel
+        from statsx.conjugate import Beta, beta_binomial
+        assert _accel.__file__.endswith('.abi3.so'), _accel.__file__
+        assert _accel.version() == '${{ matrix.version }}', _accel.version()
+        assert abs(_accel.t_cdf(np.array([0.0]), 5.0)[0] - 0.5) < 1e-12
+        assert abs(_accel.t_ppf(np.array([0.5]), 5.0)[0]) < 1e-9
+        assert abs(_accel.beta_cdf(np.array([0.5]), 2.0, 2.0)[0] - 0.5) < 1e-12
+        assert abs(_accel.chi2_cdf(np.array([3.0]), 2.0)[0] - (1 - math.exp(-1.5))) < 1e-12
+        assert abs(_accel.chi2_sf(np.array([3.0]), 2.0)[0] - math.exp(-1.5)) < 1e-12
+        assert _accel.beta_binomial(1.0, 1.0, 3.0, 10.0) == (4.0, 8.0)
+        draws = _accel.sample_normal(1.0, 2.0, 20000, 7)
+        assert abs(draws.mean() - 1.0) < 0.1 and abs(draws.std() - 2.0) < 0.1
+        assert np.array_equal(draws, _accel.sample_normal(1.0, 2.0, 20000, 7))
+        chains = np.random.default_rng(0).normal(size=(4, 500))
+        assert abs(_accel.convergence(chains)[0] - 1.0) < 0.05
+        assert 1000 < _accel.effective_sample_size(chains) < 2500
+        posterior = beta_binomial(Beta(1.0, 1.0), 3.0, 10.0)
+        assert (posterior.alpha, posterior.beta) == (4.0, 8.0), posterior
+        "
+
+  publish:
+    name: Publish statsx ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: statsx-${{ matrix.version }}-*riscv64
