@@ -1963,12 +1963,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~72,949 downloads/month). Not triaged yet (stage: not started).'
 - pkg: opengeode-geosciencesio
-  version: 6.4.0
+  version: 6.6.0
   home: https://pypi.org/project/opengeode-geosciencesio/
-  repo: null
-  status: queued
+  repo: https://github.com/Geode-solutions/OpenGeode-GeosciencesIO
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~72,936 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21 against live PyPI 6.6.0 (latest stable; 6.7.0rc1 is a prerelease): genuine gap. PyPI ships only cp311-cp315 manylinux_2_28_x86_64 and win_amd64 wheels, no sdist and no riscv64; /simple/opengeode-geosciencesio/ on pypi.riseproject.dev returns 404, and no PR, branch or workflow exists on origin/main. Upstream is open source (MIT, github.com/Geode-solutions/OpenGeode-GeosciencesIO, C++17 with pybind11, requires-python >=3.11,<3.16). Blocked on dependency: runtime requires opengeode-core==20.*,>=20.8.0, opengeode-geosciences==10.*,>=10.5.0 and opengeode-io==8.*,>=8.7.1 (plus numpy 2.5.5+). RISE registry has only opengeode-core 18.5.1 (cp312-cp314 manylinux_2_39_riscv64, no 20.x, no cp311/cp315), and opengeode-geosciences and opengeode-io are not published (404; both queue entries parked because the C++ OpenGeode SDK is not available for riscv64, see those entries). The build also compiles against the OpenGeode and OpenGeode-Geosciences/IO C++ SDKs, which the opengeode-core wheel does not carry. Unblock when RISE publishes opengeode-core 20.x (including cp311 and cp315 per the central matrix), opengeode-io 8.x and opengeode-geosciences 10.x with an SDK path for this build; then re-triage. No worktree/branch/PR created.'
 - pkg: omfiles
   version: 1.2.0
   home: https://open-meteo.github.io/python-omfiles/
