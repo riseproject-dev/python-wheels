@@ -2040,12 +2040,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,588 downloads/month). Not triaged yet (stage: not started).'
 - pkg: mefikit
-  version: 0.7.1
+  version: 0.8.0
   home: https://pypi.org/project/mefikit/
-  repo: null
+  repo: https://github.com/asonolet/mefikit
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,583 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-21: latest 0.8.0 on live PyPI (0.7.1 in the earlier entry is stale). Genuine gap: compiled maturin/PyO3 wheels for x86_64, aarch64, armv7, i686, ppc64le (manylinux and musllinux), cp310-cp315 and cp314t/cp315t, no riscv64. License MIT OR Apache-2.0; requires-python >=3.10; only runtime dependency numpy (riscv64 wheels on pypi.riseproject.dev). Build needs cmake (static HDF5 via hdf5-metno-sys); cmake has a RISE riscv64 wheel. Upstream tag v0.8.0, build recipe .github/workflows/maturin.yaml. No PR, branch or registry entry exists. Stage: implementing build-mefikit.yml and docs/packages/mefikit.yaml on package/mefikit. Next: local validation, then draft PR.'
 - pkg: release-tag
   version: 0.6.1
   home: https://pypi.org/project/release-tag/
