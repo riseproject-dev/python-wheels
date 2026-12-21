@@ -2021,10 +2021,10 @@ packages:
 - pkg: gojsonnet
   version: 0.22.0
   home: https://jsonnet.org
-  repo: null
+  repo: https://github.com/google/go-jsonnet
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~71,050 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-21 (iteration 1), triaged: genuine gap. Live PyPI latest 0.22.0 ships cp39-cp314t wheels (cp310 etc.) for manylinux_2_28 x86_64/aarch64 and macOS arm64, plus an sdist; no riscv64 wheel on PyPI, pypi.riseproject.dev /simple/gojsonnet/ is 404. setup.py builds a cgo c-archive (go build -buildmode=c-archive) linked into the compiled _gojsonnet CPython extension, so per-interpreter wheels are real compiled content (gotcha 530). Go ships linux-riscv64 tarballs. No PR, branch or workflow on origin/main. Stage: implementing build-gojsonnet.yml (checkout google/go-jsonnet v0.22.0 with submodules, cibuildwheel, Go from go.dev, upstream python/_jsonnet_test.py). Next: open draft PR.'
 - pkg: kaldi-hmm-gmm
   version: 1.4.0
   home: https://github.com/csukuangfj/kaldi-hmm-gmm
