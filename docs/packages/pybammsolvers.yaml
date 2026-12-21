@@ -24,23 +24,28 @@ versions:
 - version: 0.11.1
   patched: true
   license: Unknown
-  tag: pybammsolvers-v0.11.1-20261027123038
+  tag: pybammsolvers-v0.11.1-20261221053614
   files:
-  - python: 3.10:manylinux
   - python: 3.11:manylinux
+    filename: pybammsolvers-0.11.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 6ed054c674f8667d921a8c10b1131394b1121e0920d87f4b148fa341d1a5615c
+    requires-python: <3.16,>=3.10
   - python: 3.12:manylinux
     filename: pybammsolvers-0.11.1-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 6ce2eafee563e53fbccac507e61b8b32f69b7cfae4d889b9be96e54f60d1e10b
+    sha256: cfe6008520df2011427b3eff5444fe626cb7b01e5047716c93fa81f01c586b29
     requires-python: <3.16,>=3.10
   - python: 3.13:manylinux
     filename: pybammsolvers-0.11.1-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: c2ae94c4500e3a2904da99632ff2ff9dcc4d8166aa61cdb9701149dce11b47fd
+    sha256: 0f4a5f10f915dc347c07089266590231f34ea4e16cbb36b5616ba1a60c70cb3b
     requires-python: <3.16,>=3.10
   - python: 3.14:manylinux
     filename: pybammsolvers-0.11.1-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 7395e81296929d264fe42f4710418f96c98bfed3501f1bad0cc8265952a7b7f7
+    sha256: 559e854453184724c390f28e9001728aca56e041661086acbb88b94a57e28cc0
     requires-python: <3.16,>=3.10
   - python: 3.15:manylinux
+    filename: pybammsolvers-0.11.1-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: da5a4ed96f09c137d24974f2ec43d38f5123d2b07635785eae1e94de5994fe7c
+    requires-python: <3.16,>=3.10
 - version: 0.14.0
   patched: true
   license: Unknown
