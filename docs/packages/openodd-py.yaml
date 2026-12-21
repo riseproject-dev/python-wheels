@@ -1,0 +1,8 @@
+package-name: openodd-py
+source-code: https://github.com/hakuturu583/openodd_py
+license: Apache-2.0
+versions:
+- version: 0.49.0
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux

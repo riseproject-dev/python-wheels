@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 21 Dec 2026 00:37:51 +0000
+Subject: openodd: build the abi3 wheel against the Python 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the abi3 floor is raised from 3.10 to 3.11]
+
+pyo3's abi3-py310 feature compiles against the Python 3.10 limited API and
+tags the wheel cp310-abi3. RISE's distribution floor is CPython 3.11, so the
+extension is compiled against the 3.11 limited API and tagged cp311-abi3
+instead of renaming a 3.10 wheel.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 63a6ffa..3e9be9b 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -45,7 +45,7 @@ rand_chacha = "0.3"
+ # classifier (src/flaky.rs). Pure Rust, on nalgebra.
+ friedrich = { version = "0.6", default-features = false }
+ nalgebra = "0.34"
+-pyo3 = { version = "0.25", features = ["abi3-py310", "extension-module", "indexmap"], optional = true }
++pyo3 = { version = "0.25", features = ["abi3-py311", "extension-module", "indexmap"], optional = true }
+ 
+ # rand (0.8) and friedrich's rand 0.10 both depend on getrandom, which on
+ # wasm32-unknown-unknown needs its browser backend chosen, or the core does not
