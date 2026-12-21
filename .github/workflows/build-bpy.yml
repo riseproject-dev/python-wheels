@@ -172,6 +172,26 @@ jobs:
             -C deps_build -j"$(nproc)" install
           SCRIPT
 
+      # The dependency stack runs for many hours and GitHub can drop the step log of
+      # such a job, leaving only an exit code. Keep the tail of every ExternalProject
+      # configure/build log so a failure stays diagnosable.
+      - name: Collect dependency build log tails
+        if: failure()
+        run: |
+          mkdir -p dep-logs
+          find deps_build -path '*-stamp/*' -name '*.log' -size +0 -print0 2>/dev/null | while IFS= read -r -d '' f; do
+            { echo "=== $f"; tail -n 200 "$f"; } >> dep-logs/tails.log
+          done
+          ls -l dep-logs
+
+      - name: Upload dependency build log tails
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: bpy-${{ env.BPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64-deps-logs
+          path: dep-logs/tails.log
+          if-no-files-found: ignore
+
       - name: Build bpy and package the wheel
         run: |
           mkdir -p dist
