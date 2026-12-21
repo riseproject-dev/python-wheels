@@ -1,0 +1,38 @@
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] hf_xet: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py37 feature, so maturin emits a cp37-abi3
+wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
+promise installation on CPython 3.7 to 3.10.
+
+Also drop python-source: the tag ships only python/.gitkeep, and maturin
+refuses a python-source without its hf_xet module directory.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.7 to 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/hf_xet/Cargo.toml b/hf_xet/Cargo.toml
+index dde9506..0e9976d 100644
+--- a/hf_xet/Cargo.toml
++++ b/hf_xet/Cargo.toml
+@@ -31,7 +31,7 @@ pprof = { version = "0.14", features = [
+ 
+ pyo3 = { version = "0.23", features = [
+     "extension-module",
+-    "abi3-py37",
++    "abi3-py311",
+     "auto-initialize",
+ ] }
+ 
+diff --git a/hf_xet/pyproject.toml b/hf_xet/pyproject.toml
+index 9ab4278..65a6e9c 100644
+--- a/hf_xet/pyproject.toml
++++ b/hf_xet/pyproject.toml
+@@ -26,5 +26,4 @@ Issues = "https://github.com/huggingface/xet-core/issues"
+ Repository = "https://github.com/huggingface/xet-core.git"
+ 
+ [tool.maturin]
+-python-source = "python"
+ features = ["pyo3/extension-module"]
