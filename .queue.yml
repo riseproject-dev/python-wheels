@@ -1872,12 +1872,12 @@ packages:
   pr: null
   notes: 'Blocked (gotcha 387 shape, same as nvidia-npp-cu12), triaged 2026-12-21. Live PyPI JSON: latest 13.3.0.6 (LicenseRef-NVIDIA-Proprietary, no Requires-Dist, no sdist, no source repo); files are only py3-none-manylinux_2_27_x86_64 (454 MB), py3-none-manylinux_2_27_aarch64 (326 MB), py3-none-win_amd64 and py3-none-win_arm64 wheels. They repackage NVIDIA closed-source CUDA NPP libraries (libnpp*), which cannot be built from source. NVIDIA CUDA redistrib manifest redistrib_13.5.1.json (libnpp 13.3.0.6) lists only linux-x86_64, linux-sbsa, windows-x86_64 and windows-arm64: no riscv64 payload exists, and CUDA needs NVIDIA GPU hardware. Genuine gap but no valid port is possible. No PR, branch or workflow on origin/main; RISE registry /simple/nvidia-npp/ returns 404. Reconsider only if NVIDIA publishes a linux-riscv64 CUDA redistributable for libnpp.'
 - pkg: adamo
-  version: 1.1.3
+  version: 1.1.5
   home: https://docs.adamohq.com
   repo: null
-  status: queued
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~74,566 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked (no source), triaged 2026-12-21. Live PyPI JSON: latest 1.1.5 (Apache-2.0 metadata, Requires-Python >=3.8, Requires-Dist numpy). Files are only cp38-abi3 wheels for macosx_11_0_arm64, manylinux_2_28_aarch64 and manylinux_2_28_x86_64; there is no sdist and no universal wheel, so a genuine riscv64 gap exists. The wheel holds a prebuilt Rust extension adamo/_adamo.abi3.so plus libadamo_bbr3.so (BBR3 from Google QUICHE); the bundled SBOM shows the source is a private cargo workspace (adamo-private, crate adamo-python, with private crates auth, brain, transport, model-runtime, adamo-authorization). PyPI metadata lists no source repository, only docs.adamohq.com and adamohq.com; no public repo was found, and the wheel ships no LICENSE file for the SDK itself. Without published source it cannot be built for riscv64. No PR, branch or workflow on origin/main; RISE registry /simple/adamo/ returns 404. Reconsider only if upstream publishes the source (public repo or sdist) or ships a linux riscv64 wheel; a cp311-abi3 floor would then apply.'
 - pkg: statsx
   version: 0.1.100
   home: https://cardona-oss.gitlab.io/statsx/
