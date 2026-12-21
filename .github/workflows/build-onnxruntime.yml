@@ -56,12 +56,6 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         # onnxruntime is not abi3: upstream publishes one wheel per interpreter.
-        # cp314t is not declared for 1.27.0, 1.30.0, 1.31.0 and 1.31.1 in docs/packages/onnxruntime.yaml:
-        # 1.30.0, 1.31.0 and 1.31.1 abort in onnxruntime_test_python.py with a heap-corruption
-        # SIGABRT ("malloc(): unaligned tcache chunk detected") while 1.29.0 and cp314 (same tree,
-        # GIL held) are clean, and 1.27.0 died twice with "Fatal glibc error:
-        # pthread_mutex_lock.c:130 assertion failed: mutex->__data.__owner == 0" during the build.
-        # This is free-threading-specific; re-check on the next version.
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
