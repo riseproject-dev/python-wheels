@@ -70,6 +70,7 @@ never assume that an earlier result still describes the package.
 - If a subagent cannot do something or is denied an action, do not take it over
   or ask another subagent to work around the denial. Report it and let the
   maintainer decide.
+- Never let an agent remove a Python version, target slot or wheel (including a `cpXY`, `cpXYt` or `musllinux` slot) from `docs/packages/<pkg>.yaml` or a build workflow to make a build, test or publish pass. If a dependency is missing for a given Python version (for example torch has no cp311 riscv64 wheel, scipy no cp315, pydantic-core no cp315 musllinux), the dependent keeps that version: delegate building/backfilling the dependency for that version first (declare its slot, dispatch under the runner-load gate), then the dependent, and report the dependent as blocked on that dependency until it is published. The only floor is the central CPython 3.11 policy in `ci_scripts/pending_versions.py`; never edit it per package.
 - Never merge a PR and never push to `main`, except an upgrade push by the package agent (see Version upgrades). The maintainer merges.
 - Change the backfill machinery (workflow script, worker prompt, helper
   scripts, AGENTS.md, build workflows) only when the maintainer asks. Each
