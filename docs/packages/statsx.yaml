@@ -3,6 +3,13 @@ source-code: https://gitlab.com/cardona-oss/statsx
 license: MIT
 versions:
 - version: 0.1.119
+  tag: statsx-v0.1.119-20261221065338
   files:
   - python: 3.11-abi3:manylinux
+    filename: statsx-0.1.119-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fbde13d14d8ab7d1b6c2b274576f73f978702d1b8f4d699818bf67636f317dec
+    requires-python: '>=3.12'
   - python: 3.11-abi3:musllinux
+    filename: statsx-0.1.119-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: e026d584d429eee1ed59e01166b255dbc75ac90a9c8eff32a80736be60dec605
+    requires-python: '>=3.12'
