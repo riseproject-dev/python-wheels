@@ -146,7 +146,7 @@ jobs:
                 continue
             directory = pathlib.Path(package["manifest_path"]).parent
             files = []
-            for candidate in (directory, *directory.parents[:2]):
+            for candidate in (directory, *list(directory.parents)[:2]):
                 files = sorted(f for f in candidate.iterdir() if f.is_file() and re.match(r"(LICEN[CS]E|COPYING|NOTICE|UNLICENSE)", f.name, re.I))
                 if files or package["source"].startswith("registry+"):
                     break
