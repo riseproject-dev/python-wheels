@@ -36,35 +36,35 @@ versions:
     filename: ckzg-2.1.7-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: d72f07465e23deeb6647fe3dc4599a9aee13e2cc48e43d02c03741dd423b026c
 - version: 2.1.8
-  tag: ckzg-v2.1.8-20260904092706
+  tag: ckzg-v2.1.8-20261221160009
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
+    filename: ckzg-2.1.8-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 41c68859bc017af3c8d95db3c6ff6a00e89a565706b0242b208b5d7a4ef8213b
   - python: 3.11:musllinux
+    filename: ckzg-2.1.8-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e326e1f169e49102fe5cb6d80eb37716ab3fbf676cb17c9bb0bcbd352593c2f2
   - python: 3.12:manylinux
     filename: ckzg-2.1.8-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 5628ff4c25005bdea5cc312c76f42e015a2ad5f43f6f280c056cf3c3f689db87
+    sha256: e77aae0a4698281b7abf4bb55a2c2c3726316fc8ff159440e4bd2c0d6eee4e73
   - python: 3.12:musllinux
     filename: ckzg-2.1.8-cp312-cp312-musllinux_1_2_riscv64.whl
-    sha256: f51e42b622413c897bb3da6b77219f4c4e10aab785270dd96d20a6241825af1e
+    sha256: 1f03674ea9274a0ecef9726e6c3a0f5d9441f8b32a86e3adb85153a3b39c923c
   - python: 3.13:manylinux
     filename: ckzg-2.1.8-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 8fe8dec33e3471004bad49099268c4aed99057d7173c6f7a9ebcf3a3de026da6
+    sha256: 24ddab7431b87b139e99cff1b69647353838b610ec37bcdeecc3b0371cbf91ae
   - python: 3.13:musllinux
     filename: ckzg-2.1.8-cp313-cp313-musllinux_1_2_riscv64.whl
-    sha256: 308ca91f14e23a88b32ee11c26bee5405f727e8599a54375c7e1e7b23b349459
+    sha256: 7f6fd4c43571c91b26312869dea509644ab60e9d084700e747f6244ba65d3f99
   - python: 3.14:manylinux
     filename: ckzg-2.1.8-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1aa388b30315f3c7d0d09a47e6d42444d83cac529c0756a5ce2c6d852fd4e7ad
+    sha256: 9dd6d4e47352747e7d157bfb6eed80dacf0860072f2dbeef02e58b6a2478945b
   - python: 3.14:musllinux
     filename: ckzg-2.1.8-cp314-cp314-musllinux_1_2_riscv64.whl
-    sha256: 0b621735def1fd4ed16088805bf9a06677a3fa90a20ddcf768ef769a7041851c
+    sha256: 72206eb8a0379a815811524332a2c98d97fbca848dd713175338dfcc78a9cb55
   - python: 3.14t:manylinux
     filename: ckzg-2.1.8-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: df5e01c018a2b2dfc3a4d9b5a62a4e708463641cb13b4721420f710c6faf3ea9
+    sha256: 471c9f68259c80f9e44b17d24ecda8f0cd8bd1f10c539b2e441f8f52ff8bed08
   - python: 3.14t:musllinux
     filename: ckzg-2.1.8-cp314-cp314t-musllinux_1_2_riscv64.whl
-    sha256: 926b17943c99513a2153c32fa0ab1b8165e3cf9da729530f64a7fdcae4590e40
+    sha256: dff8b241e0ed2e0f6365355e3b3c9624f69749f853aebff74397ca5a0e1e6529
