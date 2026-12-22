@@ -3,5 +3,10 @@ source-code: https://github.com/jmelahman/tag
 license: MIT
 versions:
 - version: 0.6.1
+  tag: release-tag-v0.6.1-20261222221853
   files:
   - python: 3.11:manylinux
+    filename: release_tag-0.6.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 7b0a22d7e77c1bf15cefa27cab3507ad9d6a3b52689361ab70f1f2f68bdae0d1
+    platform: manylinux
+    requires-python: '>=3.8'
