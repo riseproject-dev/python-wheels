@@ -4,9 +4,20 @@ license: Apache-2.0
 versions:
 - version: 0.22.0
   patched: true
+  tag: gojsonnet-v0.22.0-20261222003532
   files:
   - python: 3.11:manylinux
+    filename: gojsonnet-0.22.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: dd80aafb34393632a3b1c11d8c175b8416a8fa4a744ad0dffe9ec22b716fc97c
   - python: 3.12:manylinux
+    filename: gojsonnet-0.22.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2b69e9614945159f733067586d17502fe7092b32c5deeec03262d3875968fd2f
   - python: 3.13:manylinux
+    filename: gojsonnet-0.22.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f154ca32bae7e898ea5304fd5d2f2b53500faf16a40dc930724038ad740d631a
   - python: 3.14:manylinux
+    filename: gojsonnet-0.22.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9bdf74092a0c81fccd1c897810c6184b74bc0f6de5879093fda9ab5457cb16be
   - python: 3.14t:manylinux
+    filename: gojsonnet-0.22.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c7588282d1d6b98dd5d950e38856e78515e27a17fa61b0d299a84a444ef62836
