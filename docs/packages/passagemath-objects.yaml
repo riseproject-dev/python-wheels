@@ -46,30 +46,45 @@ versions:
     sha256: 5c0e9fc390af0fc150fca35abaac15aafd79def18661f7f7e36fbc625791bba0
     requires-python: <3.15,>=3.11
 - version: 10.8.13
-  tag: passagemath-objects-v10.8.13-20261115050433
+  tag: passagemath-objects-v10.8.13-20261222203316
   files:
   - python: 3.11:manylinux
     filename: passagemath_objects-10.8.13-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a90eddf2bece7af0a3f02937a1b916e386a5d237d2204c8744a031a42984d30a
+    sha256: 87c5800e39b0032f89fd4e62a7913d0e9df967ba6c478c124aef45f866ecfef3
     requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_objects-10.8.13-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 5f16a9d8b719a02bbad57072e2e6e70eda7527a6161300596b2b1c22f363f89d
+    requires-python: <3.15,>=3.11
   - python: 3.12:manylinux
     filename: passagemath_objects-10.8.13-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 346c2909c2e4156f8e36e267e8e65d420dafeef860647c779c58add29b4fe4d9
+    sha256: 685b17f96886b61b074dbde8acc14ea2655fda87a7d171c83257ffbac0ac67db
     requires-python: <3.15,>=3.11
   - python: 3.12:musllinux
+    filename: passagemath_objects-10.8.13-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: fa7ffdf5efca960cac26e081278b621d4b606444c9b541229d2104efad2e15b4
+    requires-python: <3.15,>=3.11
   - python: 3.13:manylinux
     filename: passagemath_objects-10.8.13-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 126de6530274d01cb8cf49ca7e7cdd042aa90457d58c12a66d4a80d8f2963ca5
+    sha256: 81904fcd15ea31f96c827fbae7e76bad523e65d1883a5721846e8ab532cb704b
     requires-python: <3.15,>=3.11
   - python: 3.13:musllinux
+    filename: passagemath_objects-10.8.13-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 1164dd576904943ca8c93a5e1419e0fe26fc07d3b52a2de7053ad9073c4e2bf6
+    requires-python: <3.15,>=3.11
   - python: 3.14:manylinux
     filename: passagemath_objects-10.8.13-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4dc5a536e4d028654aeb72433244c4d0bb126869dd5217ae3464cf63c4991683
+    sha256: 01897047a040c5964bc47b8ad5f89c707921e03a7feb5ba85cf9962cceb5fae2
     requires-python: <3.15,>=3.11
   - python: 3.14:musllinux
+    filename: passagemath_objects-10.8.13-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 8f3477e2bfedc0295a35f75c3cf16159e30bd9c3dd060fa7fa46d4a900677280
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
     filename: passagemath_objects-10.8.13-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 928f497a247ad9dfcd4dd64521fe55dcb50cae4e57449ca2df13c75d333fbff4
+    sha256: 3d05307af849b087d11052219a8e0d33189e909416c61636d3246d5020ded9d1
     requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_objects-10.8.13-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 9b487bf68705eebfad8b666700071294f7b8326ada3132502bcc04cac1e89614
+    requires-python: <3.15,>=3.11
