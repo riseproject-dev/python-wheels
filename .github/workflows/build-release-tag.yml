@@ -157,7 +157,7 @@ jobs:
       - name: Test wheel
         run: |
           set -euxo pipefail
-          tag --version | head -n1 | grep -Fx "v${TAG_RELEASE_VERSION}"
+          tag --version | head -n1 | grep -Fx "tag v${TAG_RELEASE_VERSION}"
 
           # Upstream's test job runs `cargo test`; also drive the installed
           # wheel's binary the way tests/cli.rs does.
