@@ -3,7 +3,17 @@ source-code: https://github.com/lkreidberg/batman
 license: GPL-3.0-only
 versions:
 - version: 2.5.3
+  tag: batman-package-v2.5.3-20261222222127
   files:
   - python: 3.11:manylinux
+    filename: batman_package-2.5.3-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e8ebcb2a5e3205102df86b131820e13dca8ff6d4be171b2f8dd0cfd744c7f3e0
   - python: 3.12:manylinux
+    filename: batman_package-2.5.3-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9b48d4c43eb5c7a82912ca9cfe069283c44e90276efe2d0feca8eadebc8f4997
   - python: 3.13:manylinux
+    filename: batman_package-2.5.3-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a71ee27a9a3181b5216954ef6cff97ac19886f56fdfa73fdda187e23e48d084e
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
