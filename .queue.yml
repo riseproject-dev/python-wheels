@@ -1758,7 +1758,7 @@ packages:
   repo: https://github.com/trycua/cua
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5358
-  notes: '2026-12-21 repair 2 (stage: PR 5358 draft, CI running). Run 50709336492: build_wheel and build_fixtures green; test_wheel failed on all 5 interpreters with 11 identical failures: 6 in tests/test_cli_thin.py (cua-cli download shim platform table has no riscv64 key, a separate distribution) and 5 from the sparse checkout missing libs/images and libs/cua/spaces-contract. Pushed 7598cc74 (rebased on origin/main): sparse-checkout adds those paths, six test_cli_thin tests deselected. Active run 50813763349 (PR verification 50813763354). Next: watch; if all green mark ready; PR stays draft until every check on head is green.'
+  notes: '2026-12-22 iteration 6 (stage: PR 5358 green, ready for review, awaiting maintainer merge). Run 50813763349 on head 7598cc74 completed success: build_wheel, build_fixtures, test on Python 3.11-3.15, publish dry run, and PR verification checks all green. No review or inline comments. PR marked ready for review. Live PyPI latest is 0.31.28 (PR builds 0.31.22; bump follows after merge via check_versions). RISE registry /simple/cua/ is 404 until publish. Maintainer must delete the integration-appended description footer before merging. Next: after merge set publishing and verify publish.'
 - pkg: fastfpe
   version: 0.2.1
   home: https://github.com/pjwerneck/fastfpe#readme
