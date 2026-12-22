@@ -2129,7 +2129,7 @@ packages:
   repo: https://github.com/bashtage/randomgen
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5418
-  notes: 'Draft PR 5418 opened 2026-12-22 (head 4434f38e0511). First PR run 51183689248 (14 build jobs, cp311-cp315t on manylinux_2_39 and musllinux_1_2, plus publish dry run) in progress. Local QEMU manylinux cp311: 7479 passed, 1354 skipped. Next: check run 51183689248 and PR checks; on all green mark the PR ready and add CI counts if they differ.'
+  notes: 'PR 5418 marked ready 2026-12-22 (head 4434f38e0511). Run 51183689248 green: 14 wheels (cp311-cp315t, manylinux and musllinux) and publish dry run; all PR checks green; no maintainer comments. Next: maintainer review and merge (delete the attribution footer in the PR body first), then set publishing and verify the main publish run and the RISE index.'
 - pkg: stonefish-license-manager
   version: 0.8.0
   home: https://pypi.org/project/stonefish-license-manager/
