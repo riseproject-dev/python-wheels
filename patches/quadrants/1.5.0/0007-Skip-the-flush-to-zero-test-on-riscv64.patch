@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Tue, 22 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Skip the flush-to-zero test on riscv64
+
+Program::Program turns on flush-to-zero through MXCSR on x86-64 and FPCR on
+arm64, and test_ftz_f32 asserts that a float32 subnormal stored by a kernel
+reads back as zero. The RISC-V F and D extensions have no flush-to-zero
+control, so the hardware always keeps subnormals and the assertion cannot
+hold. Exclude riscv64 from that test.
+
+Upstream-Status: Inappropriate [riscv64 hardware has no flush-to-zero mode]
+---
+ tests/python/test_fp_flush_to_zero.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/python/test_fp_flush_to_zero.py b/tests/python/test_fp_flush_to_zero.py
+index fad221a..18d214c 100644
+--- a/tests/python/test_fp_flush_to_zero.py
++++ b/tests/python/test_fp_flush_to_zero.py
+@@ -3,7 +3,7 @@ import quadrants as qd
+ from tests.helpers import test_utils
+ 
+ 
+-@test_utils.test()
++@test_utils.test(exclude=[qd.riscv64])
+ def test_ftz_f32():
+     a = qd.field(dtype=qd.f32, shape=2)
+ 
+-- 
+2.43.0
