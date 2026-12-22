@@ -135,6 +135,11 @@ jobs:
           # whose CMakeLists hard-fails without the X Toolkit (libXt) headers.
           dnf install -y --setopt=install_weak_deps=False libXt-devel
 
+          # build_environment's Wayland Weston (wayland_weston.cmake) runs a meson
+          # configure that needs pixman, libinput, libevdev, cairo and libudev headers.
+          dnf install -y --setopt=install_weak_deps=False \
+            pixman-devel libinput-devel libevdev-devel cairo-devel libudev-devel
+
           # check_software.cmake requires patchelf and yasm unconditionally, but
           # neither is installable via dnf here (patchelf needs EPEL, which the image
           # disables for riscv64). Use the riscv64 patchelf wheel we publish, and build
