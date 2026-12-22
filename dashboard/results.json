@@ -16979,10 +16979,10 @@
   {
    "downloads": 70310,
    "name": "pywebrtc-audio",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 70299,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Tuesday, 22 December 2026, 18:57:10 UTC"
+ "last_update": "Tuesday, 22 December 2026, 19:02:38 UTC"
 }
