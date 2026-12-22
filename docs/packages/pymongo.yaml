@@ -3,24 +3,27 @@ source-code: https://github.com/mongodb/mongo-python-driver
 license: Apache-2.0
 versions:
 - version: 4.17.0
-  tag: pymongo-v4.17.0-20260902125649
+  tag: pymongo-v4.17.0-20261222234243
   files:
   - python: 3.11:manylinux
+    filename: pymongo-4.17.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f53aea1fd2c51148e51b7ecadeec99a0bf27ff49a3cda8e700da881bb7b6f1a7
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: pymongo-4.17.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 17cf84d625df3e1da081418618fcf78aadba65abc974cc9303c5cec0872de668
+    sha256: c388ffa89ea996d704abd8e00c0da03dc9f99b60caea874b538c2cdb06b8b310
     requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: pymongo-4.17.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 7f1d004426f9f5ab9fee8a326bc720718aaa9c41c523ff5fb5f255acaf127f62
+    sha256: 6bf23fe93c484ba45cb7b5299455d27328959e95b458ec3afb62be5e0b7b499f
     requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: pymongo-4.17.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 7fcb69fba084cb59b59712b8576b180ea3c7c2f002f1aad2bd55fc852d446850
+    sha256: cb2df0d055a29c5d6cd4ed281490e384f2fc634ba66844c2f380fae259581ae6
     requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: pymongo-4.17.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f5a9da9843f725b8f54be55832c69e62357bb044cb4bb8801ba44ee58d19d45f
+    sha256: 725fdfb0b60b15b5306834babc4ea2f67eca5113876da303dc6973bee8795370
     requires-python: '>=3.9'
 - version: 4.18.0
   tag: pymongo-v4.18.0-20260918101719
