@@ -92,6 +92,12 @@ jobs:
         with:
           swap-size-gb: 10
 
+      # rust-toolchain.toml pins 1.91.1, which has no riscv64 musl host toolchain; the
+      # musllinux image's default stable one does.
+      - name: Use the image's stable Rust (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: rm chat-xdk/rust-toolchain.toml
+
       # Cargo runs outside chat-xdk/, so it never reads chat-xdk/.cargo/config.toml,
       # which is where upstream sets CHAT_XDK_BINDINGS for the other builds.
       - name: Build wheel
