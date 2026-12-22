@@ -36,24 +36,27 @@ versions:
     requires-python: '>=3.10'
 - version: 2.14.0+cpu
   patched: true
-  tag: torch-v2.14.0+cpu-20260905085853
+  tag: torch-v2.14.0+cpu-20261222155227
   files:
   - python: 3.11:manylinux
+    filename: torch-2.14.0+cpu-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 94f7a05fa3673b4b143599d54c6c842d2bde20c6a5b65e9261e7f86294e4b5e4
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: torch-2.14.0+cpu-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 23da9af03ed3d293814721f0e9fdf50d5f49d1c4dfd922c6b547829d78783c12
+    sha256: 788b7936c390ee933dd197f97389c3918aa983ec9889beac2f2e554d8ed620b4
     requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: torch-2.14.0+cpu-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 04d497db2b9bed1c21168d269880b3aa8fc7df611c0d388dbf975273ab1a9cc2
+    sha256: 49e9cff7aae5fabc8958e46381aff77812fabed349eb9249769e9c03316c46c9
     requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: torch-2.14.0+cpu-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 6b0ca3d2eb309ad2ebcc215401355fe0d4e460d0c090e333eec82ab6959bcfff
+    sha256: d798885849232eebc385bc21e6d41126b9d48be41cbeffc530beab2def0807c4
     requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: torch-2.14.0+cpu-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 13301800c70f5187f403256ed3680446dcece8534b5429380cfee44e6c8ce2bb
+    sha256: 4961e2869c355cfa30ffe59fc268b915cdc39fc071e5b138fbc508eb0ec4d452
     requires-python: '>=3.10'
 - version: 2.14.1+cpu
   tag: torch-v2.14.1+cpu-20261221171258
