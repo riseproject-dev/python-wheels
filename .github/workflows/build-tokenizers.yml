@@ -62,7 +62,9 @@ jobs:
       ref: "v${{ matrix.version }}"
       # patches/ moves pyo3's abi3 floor from 3.9 to 3.11, so the central
       # matrix's single cp311-abi3 row builds a genuine cp311-abi3 wheel.
+      # 0.20.3 is not abi3 and needs no patch.
       patches: true
+      patches-required: ${{ matrix.version != '0.20.3' }}
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 360
       cibw-package-dir: "bindings/python"
