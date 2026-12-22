@@ -126,7 +126,7 @@ jobs:
   build_wheel:
     name: Build ai-edge-model-explorer-adapter ${{ matrix.version }} manylinux_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 720
+    timeout-minutes: 2880  # 48h: a from-scratch TF/MLIR bazel build was cancelled by the 12h limit at [11115/12578]
     needs: [setup, bazel]
     if: needs.setup.outputs.versions != '[]'
 
