@@ -5,6 +5,9 @@ warning: The riscv64 wheel omits 5 of the 31 upstream extension modules (QtCanva
   QtGraphs, QtGraphsWidgets, QtHttpServer, QtWebView) because the Qt 6.10.1 packages
   in the build image do not provide them yet; importing them raises ImportError.
 versions:
+- version: 6.11.2
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 6.12.1
   patched: true
   tag: pyside6-addons-v6.12.1-20261215174201
