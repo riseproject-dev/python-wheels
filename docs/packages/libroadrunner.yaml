@@ -3,5 +3,9 @@ source-code: https://github.com/sys-bio/roadrunner
 license: Apache-2.0
 versions:
 - version: 2.12.0
+  tag: libroadrunner-v2.12.0-20261222005719
   files:
   - python: 3.11-abi3:manylinux
+    filename: libroadrunner-2.12.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 1a19377e92240ec7cb1a1b9ee821423ee410f5665ac438efd38aeda3418eccf2
+    requires-python: '>=3.11'
