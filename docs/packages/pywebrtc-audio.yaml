@@ -1,0 +1,15 @@
+package-name: pywebrtc-audio
+source-code: https://github.com/strands-labs/pywebrtc-audio
+license: Apache-2.0
+versions:
+- version: 0.2.0
+  patched: true
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux

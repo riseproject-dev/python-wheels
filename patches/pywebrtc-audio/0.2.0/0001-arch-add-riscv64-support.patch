@@ -1,0 +1,18 @@
+Upstream-Status: To upstream [not yet submitted]
+
+rtc_base/system/arch.h has no branch for riscv64, so every translation unit fails with
+"Please add support for your architecture". Add a 64-bit little-endian riscv64 branch
+(the WebRTC architecture macros only select word size and byte order here; the vendored
+CMake already falls back to the generic C++ code paths on non-x86, non-ARM targets).
+--- a/vendor/webrtc_audio/rtc_base/system/arch.h	2026-12-22 07:54:18.574080945 +0000
++++ b/vendor/webrtc_audio/rtc_base/system/arch.h	2026-12-22 07:54:18.599642564 +0000
+@@ -44,6 +44,9 @@
+ #define WEBRTC_ARCH_32_BITS
+ #endif
+ #define WEBRTC_ARCH_LITTLE_ENDIAN
++#elif defined(__riscv) && __riscv_xlen == 64
++#define WEBRTC_ARCH_64_BITS
++#define WEBRTC_ARCH_LITTLE_ENDIAN
+ #elif defined(__pnacl__)
+ #define WEBRTC_ARCH_32_BITS
+ #define WEBRTC_ARCH_LITTLE_ENDIAN
