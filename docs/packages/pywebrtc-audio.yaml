@@ -4,12 +4,37 @@ license: Apache-2.0
 versions:
 - version: 0.2.0
   patched: true
+  tag: pywebrtc-audio-v0.2.0-20261222194059
   files:
   - python: 3.11:manylinux
+    filename: pywebrtc_audio-0.2.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: ae2226a971739453018866d9d5251f6b4cc35cd04acd9af9cb9a4e4cc389ef29
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: pywebrtc_audio-0.2.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: fc3e9137236c4aa3299895e1b68b34fbc59b71d50004e0acd1b15659728c7100
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: pywebrtc_audio-0.2.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 580034a3c5787bfa265ced40b264732d286c3fd7663454dc9dbdb8f5c20d5603
+    requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: pywebrtc_audio-0.2.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 6dcbe6795bde48ebb1ae9dae8ce31140d0ab0a60451b259dd90e0ae3b5159d45
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: pywebrtc_audio-0.2.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: a0b0ba4cef5a0aed11207814d954268ce3119286b0aeeca18ed5bcfd24c5df74
+    requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: pywebrtc_audio-0.2.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 180323933dff81ee5255319f20d758f6429e51b0d51c33e5a65218c11682cd3e
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: pywebrtc_audio-0.2.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 710c62fcf273354993e04edc3668397460293d0cbb2cc7cde31cf6a28687473b
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: pywebrtc_audio-0.2.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 2715f652ebd85c2ebbe0a5184d286dd2cf27f021f48563bae60fa1573f08fe9a
+    requires-python: '>=3.10'
