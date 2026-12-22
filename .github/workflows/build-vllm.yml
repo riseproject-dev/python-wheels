@@ -85,8 +85,7 @@ jobs:
                   continue
               for item in entry["files"]:
                   m = re.fullmatch(r"3\.(\d+)(-abi3)?:manylinux", item["python"])
-                  if not m or item.get("filename"):
-                      # Already published slots are not rebuilt.
+                  if not m:
                       continue
                   minor = int(m.group(1))
                   if m.group(2):
