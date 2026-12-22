@@ -12650,7 +12650,7 @@
   },"1807": {
     "doc": "lz4",
     "title": "lz4",
-    "content": "Source code: https://github.com/python-lz4/python-lz4 . Select version: 4.4.5 (latest) pip install lz4 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: lz4-v4.4.5-20260902125649 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/lz4/4.4.5 . ",
+    "content": "Source code: https://github.com/python-lz4/python-lz4 . Select version: 4.4.5 (latest) pip install lz4 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: lz4-v4.4.5-20261222204524 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/lz4/4.4.5 . ",
     "url": "/project/lz4/#lz4",
     
     "relUrl": "/project/lz4/#lz4"
