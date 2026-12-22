@@ -150,8 +150,11 @@ jobs:
         env:
           UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           UV_INDEX_STRATEGY: unsafe-best-match
+          # time-machine builds from source on 3.15, and uv's interpreter passes
+          # -mno-omit-leaf-frame-pointer, which the runner's gcc 13 rejects.
+          CC: gcc-14
         run: |
-          command -v msgfmt >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends gettext; }
+          command -v msgfmt >/dev/null && command -v gcc-14 >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends gettext gcc-14; }
           case "${{ matrix.python }}" in
             cp315|cp315t) django='Django>=6.1,<6.2' ;;
             *) django='django~=5.2.9' ;;
