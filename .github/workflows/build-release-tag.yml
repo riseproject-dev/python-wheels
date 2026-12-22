@@ -1,0 +1,165 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors the release workflow of https://github.com/jmelahman/tag/blob/v0.6.1/.github/workflows/release.yml
+# (maturin `bindings = "bin"`) and its test job
+# https://github.com/jmelahman/tag/blob/v0.6.1/.github/workflows/test.yml
+name: Build release-tag wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/release-tag.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-release-tag.yml'
+      - 'docs/packages/release-tag.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-release-tag.yml'
+      - 'docs/packages/release-tag.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: release-tag
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    # The wheel is py3-none, so the package YAML declares a single target and
+    # the matrix holds one build per version, as upstream does per platform.
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: release-tag
+      version: ${{ matrix.version }}
+      repository: jmelahman/tag
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
+      maturin-args: --release --locked
+      # The before-script and maturin run in the same shell inside the build
+      # container, so the exports reach the compile. The sed edits are upstream's
+      # set-version.py; TAG_VERSION and TAG_COMMIT feed `tag --version`.
+      maturin-before-script-linux: |
+        git config --global --add safe.directory "*"
+        sed -i '0,/^version = ".*"/s//version = "${{ matrix.version }}"/' Cargo.toml
+        sed -i '/^name = "release-tag"$/{n;s/^version = .*/version = "${{ matrix.version }}"/}' Cargo.lock
+        export TAG_VERSION="v${{ matrix.version }}"
+        TAG_COMMIT="$(git rev-parse HEAD)"
+        export TAG_COMMIT
+
+  test_wheel:
+    name: Test release-tag ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      TAG_RELEASE_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Checkout tag v${{ env.TAG_RELEASE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: jmelahman/tag
+          ref: v${{ env.TAG_RELEASE_VERSION }}
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: release-tag-${{ env.TAG_RELEASE_VERSION }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Verify the wheel ships the riscv64 tag binary
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          version = os.environ["TAG_RELEASE_VERSION"]
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              names = zf.namelist()
+              assert os.path.basename(sys.argv[1]).startswith(f"release_tag-{version}-py3-none-manylinux_"), sys.argv[1]
+              binary = f"release_tag-{version}.data/scripts/tag"
+              assert binary in names, names
+              header = zf.read(binary)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header
+          EOF
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772  # master
+        with:
+          toolchain: stable
+
+      - name: Install wheel
+        run: uv pip install --find-links wheelhouse "release-tag==${TAG_RELEASE_VERSION}"
+
+      - name: Test wheel
+        run: |
+          set -euxo pipefail
+          tag --version | head -n1 | grep -Fx "tag v${TAG_RELEASE_VERSION}"
+          tag --version | sed -n 2p | grep -Fx "commit $(git rev-parse HEAD)"
+
+          # Upstream's test job runs `cargo test`; also drive the installed
+          # wheel's binary the way tests/cli.rs does.
+          repo="$(mktemp -d)"
+          git -C "$repo" init -q --initial-branch main
+          git -C "$repo" config user.email test@example.com
+          git -C "$repo" config user.name Test
+          git -C "$repo" commit -q --allow-empty -m a
+          git -C "$repo" tag v1.2.3
+          git -C "$repo" commit -q --allow-empty -m b
+          [ "$(cd "$repo" && tag --no-fetch --minor --print-only)" = "v1.3.0" ]
+          cargo test --locked --verbose
+
+  publish:
+    name: Publish release-tag ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: release-tag-${{ matrix.version }}-manylinux_riscv64
