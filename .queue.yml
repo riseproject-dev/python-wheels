@@ -2115,7 +2115,7 @@ packages:
   repo: https://github.com/LSSTDESC/CCL
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~69,990 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage 2026-12-22: live PyPI latest 3.3.6 ships x86_64 manylinux and macOS arm64 wheels plus sdist, no riscv64; RISE registry 404. Genuine gap (compiled SWIG extension). Runtime deps numpy, scipy, pyyaml and build deps cmake, swig, numpy have riscv64 wheels; BSD-3 with GSL 2.4 and FFTW 3.3.7 statically linked (GPL sources to be bundled). Feasible; stage: implementing build-pyccl.yml.'
 - pkg: pgembed
   version: 0.2.0
   home: https://pypi.org/project/pgembed/
