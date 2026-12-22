@@ -3,9 +3,25 @@ source-code: https://github.com/k2-fsa/kaldi-decoder
 license: Apache-2.0
 versions:
 - version: 0.6.5
+  tag: kaldi-decoder-v0.6.5-20261222195931
   files:
   - python: 3.11:manylinux
+    filename: kaldi_decoder-0.6.5-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 974a27aaf167670c5cee303600ba20a95f48c48e027a947864645552c8bf809d
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: kaldi_decoder-0.6.5-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: a0070dd99fa0865f9377029b70028815edc1235af7a693aa540bff132114f87c
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: kaldi_decoder-0.6.5-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 3aeeb564cc8c1ce32c08c3ec3039293e5c4869420798547bf3adbf1f93f8b6ab
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: kaldi_decoder-0.6.5-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 4fb7d554d64bc55e60d8003fd0751a6b9a309679c02d9b77e954efe51c753c67
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: kaldi_decoder-0.6.5-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 3dfb1996cd916849b189167d3e1fcb2c963c5405c0f25cd300676d19363a0a27
+    requires-python: '>=3.8'
