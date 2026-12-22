@@ -188,6 +188,24 @@ def target_sort_key(target: str):
     )
 
 
+def py3_none_platforms(files: List[Dict]) -> Set[str]:
+    """
+    The Linux platforms upstream builds its own py3-none wheel for, when all of
+    a release's Linux wheels are py3-none; empty otherwise. A wheel tagged both
+    manylinux and musllinux is one build, recorded as manylinux.
+    """
+    platforms = set()
+    for f in files:
+        tags = _parse_wheel_tags(f.get("filename", ""))
+        families = linux_platform_families(tags[2]) if tags else set()
+        if not families:
+            continue
+        if "py3" not in tags[0].split(".") or tags[1] != "none":
+            return set()
+        platforms.add("manylinux" if "manylinux" in families else "musllinux")
+    return platforms
+
+
 def upstream_python_versions(package_info: Dict, target_version: str) -> Optional[List[str]]:
     """
     The Python/Linux targets ("3.11:manylinux", "3.14t:musllinux") RISE
@@ -199,9 +217,11 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
     selected to build it on riscv64 (gotcha 11). Upstream may ship both for
     the same interpreters (drjit: cp312-abi3 next to cp312..cp314), and pip
     then prefers the version-specific wheel, so both are kept.
-    Without any (sdist-only or pure wheels), requires_python decides over the
+    A py3-none wheel is one build for every Python, so each platform upstream
+    builds it for gets one target, at the lowest supported Python.
+    Without either (sdist-only or pure wheels), requires_python decides over the
     RISCV64_PYTHONS, leaving out free-threaded builds since nothing says
-    upstream supports them.
+    upstream supports them: an sdist compiles per interpreter.
     """
     files = package_info.get("releases", {}).get(target_version)
     if not files:
@@ -228,10 +248,13 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
         built[platform].add(min(floors, key=lambda tag: int(tag[2:])) + "-abi3")
     if not any(built.values()):
         spec = SpecifierSet(next((f["requires_python"] for f in files if f.get("requires_python")), ""))
-        built["manylinux"] = {
+        ordinary = [
             t for t in RISCV64_PYTHONS
             if not t.endswith("t") and spec.contains(f"3.{t[3:]}")
-        }
+        ]
+        single = py3_none_platforms(files)
+        for platform in single or {"manylinux"}:
+            built[platform] = set(ordinary[:1] if single else ordinary)
     def display(tag):
         abi3 = tag.endswith("-abi3")
         tag = tag.removesuffix("-abi3")
@@ -244,6 +267,46 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
         ),
         key=target_sort_key,
     )
+
+
+def recorded_platform_targets(targets: List[str], entries: List[Dict]) -> List[str]:
+    """
+    Leave musllinux out of a py3-none release's targets when the package records
+    other targets but never a musllinux one: its workflow does not build it, and
+    publishing fails on a declared target that got no wheel.
+    """
+    recorded = {
+        item["python"].rsplit(":", 1)[1]
+        for entry in entries
+        for item in entry.get("files") or []
+        if item.get("python")
+    }
+    if not recorded or "musllinux" in recorded:
+        return targets
+    return [t for t in targets if not t.endswith(":musllinux")] or targets
+
+
+def py3_none_files(existing: List[Dict], targets: List[str]) -> List[Dict]:
+    """
+    A py3-none release's `files`: every published entry, plus one empty slot for
+    each target on a platform that no published py3-none wheel covers yet.
+    """
+    covered = {
+        item["python"].rsplit(":", 1)[1]
+        for item in existing
+        if (tags := _parse_wheel_tags(item.get("filename", ""))) and tags[1] == "none"
+    }
+    wanted = [t for t in targets if t.rsplit(":", 1)[1] not in covered]
+    files = [i for i in existing if "filename" in i or i.get("python") in wanted]
+    for target in wanted:
+        if any(i.get("python") == target for i in files):
+            continue
+        key = target_sort_key(target)
+        position = next(
+            (n for n, i in enumerate(files) if target_sort_key(i["python"]) > key), len(files)
+        )
+        files.insert(position, {"python": target})
+    return files
 
 
 def target_files(pythons: List[str]) -> List[Dict[str, str]]:
@@ -379,6 +442,7 @@ def declare_versions(yaml_file: Path, new_versions: List[str], package_info: Dic
     """
     content = yaml_file.read_text()
     declared = set(re.findall(r"^- version: ['\"]?([^'\"\n]+)", content, re.M))
+    entries = (yaml.safe_load(content) or {}).get("versions") or []
     added = [v for v in new_versions if v not in declared]
     if not added:
         return []
@@ -387,6 +451,8 @@ def declare_versions(yaml_file: Path, new_versions: List[str], package_info: Dic
         lines.append(yaml.safe_dump([{"version": v}], default_flow_style=False).rstrip("\n"))
         pythons = upstream_python_versions(package_info, v)
         if pythons is not None:
+            if py3_none_platforms(package_info["releases"][v]):
+                pythons = recorded_platform_targets(pythons, entries)
             lines.extend(target_files_lines(pythons))
     yaml_file.write_text("\n".join(lines) + "\n")
     return added
@@ -446,12 +512,15 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
     Add or update empty target entries under `files` for every version PyPI has,
     preserving published file metadata and return the versions that changed.
     """
-    lines = yaml_file.read_text().splitlines()
+    content = yaml_file.read_text()
+    entries = (yaml.safe_load(content) or {}).get("versions") or []
+    lines = content.splitlines()
     changed = []
     # Bottom-up so earlier block ranges stay valid after inserts.
     for start, end in reversed(list(version_blocks(lines))):
         raw = str(yaml.safe_load("\n".join(lines[start:end]))[0].get("version"))
-        pythons = upstream_python_versions(package_info, version.parse(raw).public)
+        public = version.parse(raw).public
+        pythons = upstream_python_versions(package_info, public)
         if pythons is None:
             continue
         block = yaml.safe_load("\n".join(lines[start:end]))[0]
@@ -461,7 +530,10 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
             for item in existing_files
             if item.get("python")
         }
-        new_files = [by_target.get(target, {"python": target}) for target in pythons]
+        if py3_none_platforms(package_info["releases"][public]):
+            new_files = py3_none_files(existing_files, recorded_platform_targets(pythons, entries))
+        else:
+            new_files = [by_target.get(target, {"python": target}) for target in pythons]
         if existing_files == new_files:
             continue
         block["files"] = new_files
@@ -877,7 +949,7 @@ def _self_test():
     def files(requires_python, *wheels):
         return [{
             "filename": (
-                f"pkg-1.0-{wheel}.whl" if "linux_" in wheel
+                f"pkg-1.0-{wheel}.whl" if "linux_" in wheel or wheel.endswith("-any")
                 else f"pkg-1.0-{wheel}-manylinux_2_28_x86_64.whl"
             ),
             "requires_python": requires_python,
@@ -907,7 +979,26 @@ def _self_test():
     assert pythons(None, "cp311-cp311", "cp312-abi3", "cp312-cp312", "cp313-cp313") == [
         "3.11:manylinux", "3.12:manylinux", "3.12-abi3:manylinux", "3.13:manylinux"
     ]
-    assert pythons(">=3.12,<3.14", "py3-none") == ["3.12:manylinux", "3.13:manylinux"]
+    # A py3-none wheel is one build: one target per platform built, at the
+    # lowest supported Python.
+    musl = "py3-none-musllinux_1_2_x86_64"
+    both = "py3-none-manylinux_2_17_x86_64.musllinux_1_1_x86_64"
+    assert pythons(None, "py3-none") == ["3.11:manylinux"]
+    assert pythons(">=3.7", "py2.py3-none") == ["3.11:manylinux"]
+    assert pythons(">=3.12,<3.14", "py3-none") == ["3.12:manylinux"]
+    assert pythons("<3.11", "py3-none") == []
+    assert pythons(None, "py3-none", "py3-none-manylinux_2_28_aarch64", musl) == [
+        "3.11:manylinux", "3.11:musllinux"
+    ]
+    assert pythons(None, musl) == ["3.11:musllinux"]
+    assert pythons(None, both) == ["3.11:manylinux"]
+    assert pythons(None, "py3-none", "py3-none-any") == ["3.11:manylinux"]
+    # CPython wheels next to a py3-none one, sdist-only and pure releases are
+    # not py3-none releases.
+    assert pythons(None, "cp312-cp312", musl) == ["3.12:manylinux"]
+    every = [f"3.{minor}:manylinux" for minor in range(12, 16)]
+    assert pythons(">=3.12") == every
+    assert pythons(">=3.12", "py3-none-any") == every
     assert target_files(["3.10-abi3:manylinux", "3.14t:musllinux"]) == [
         {"python": "3.10-abi3:manylinux"},
         {"python": "3.14t:musllinux"},
@@ -938,6 +1029,32 @@ def _self_test():
             {"python": "3.11:manylinux"},
             {"python": "3.12:manylinux"},
         ]
+
+    # A py3-none release, through both writers. Published entries all stay, and
+    # a package that never recorded musllinux does not start to.
+    musl_info = {"releases": {v: files(None, "py3-none", musl) for v in ("1.0", "2.0", "3.0")}}
+    published = [{"python": f"3.{m}:manylinux", "filename": "pkg-1.0-py3-none-manylinux_2_39_riscv64.whl",
+                  "sha256": "abc"} for m in (12, 13)]
+    with tempfile.TemporaryDirectory() as tmp:
+        package_file = Path(tmp) / "pkg.yaml"
+        package_file.write_text(yaml.safe_dump({"versions": [
+            {"version": "1.0", "files": published + [{"python": "3.14:manylinux"}]},
+            {"version": "2.0", "files": target_files(every)},
+        ]}, sort_keys=False))
+        assert fill_python_versions(package_file, musl_info) == ["1.0", "2.0"]
+        assert declare_versions(package_file, ["3.0"], musl_info) == ["3.0"]
+        updated = yaml.safe_load(package_file.read_text())["versions"]
+        assert [v["files"] for v in updated] == [published] + [target_files(["3.11:manylinux"])] * 2
+        assert fill_python_versions(package_file, musl_info) == []
+    # A package with no targets yet, or with a musllinux one, gets both.
+    with tempfile.TemporaryDirectory() as tmp:
+        package_file = Path(tmp) / "pkg.yaml"
+        for existing in ([], [{"python": "3.11:musllinux"}]):
+            package_file.write_text(yaml.safe_dump(
+                {"versions": [{"version": "1.0", "files": existing}]}, sort_keys=False))
+            declare_versions(package_file, ["3.0"], musl_info)
+            updated = yaml.safe_load(package_file.read_text())["versions"]
+            assert updated[1]["files"] == target_files(["3.11:manylinux", "3.11:musllinux"])
 
     # Per-package PR titles, one PR per package.
     upgrade = {"status": "need_upgrade", "package": "PyYAML", "registry_version": "6.0",
