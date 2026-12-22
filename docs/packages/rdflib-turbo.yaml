@@ -2,6 +2,6 @@ package-name: rdflib-turbo
 source-code: https://github.com/legra-ai/rdflib-turbo
 license: MIT OR Apache-2.0
 versions:
-- version: 0.2.19
+- version: 0.2.24
   files:
   - python: 3.11-abi3:manylinux
