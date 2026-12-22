@@ -105,20 +105,33 @@ jobs:
       - name: Test wheel
         if: matrix.platform == 'musllinux'
         run: |
-          # Pin the stack limit: `import django` hit RecursionError on 3.15
-          # musl under the runner's default container limits.
-          docker run --rm --ulimit stack=8388608:8388608 -v "$PWD/dist:/dist:ro" -w / "$IMAGE" sh -ec "
-            ulimit -s
+          # The smoke test runs in a thread: the image's CPython 3.15 takes
+          # the main thread's mapped stack (about 132 KiB on real hardware)
+          # for its limit, so `import django` raises RecursionError there. Its
+          # configure check for that musl behaviour passes under QEMU.
+          docker run --rm -v "$PWD/dist:/dist:ro" -w / "$IMAGE" sh -ec "
             ${{ steps.interp.outputs.prefix }}/bin/python -m venv /venv
             /venv/bin/python -m pip install --find-links /dist django-rusty-templates-agentic
             /venv/bin/python -c \"
-          import django
-          from django.conf import settings
-          settings.configure(TEMPLATES=[{'BACKEND': 'django_rusty_templates.RustyTemplates', 'NAME': 'rusty', 'OPTIONS': {}}])
-          django.setup()
-          from django.template import engines
-          out = engines['rusty'].from_string('{% for x in xs %}{{ x|upper }}{% endfor %}').render({'xs': ['a', 'b']})
-          assert out == 'AB', out
+          import threading
+
+          passed = []
+
+          def smoke():
+              import django
+              from django.conf import settings
+              settings.configure(TEMPLATES=[{'BACKEND': 'django_rusty_templates.RustyTemplates', 'NAME': 'rusty', 'OPTIONS': {}}])
+              django.setup()
+              from django.template import engines
+              out = engines['rusty'].from_string('{% for x in xs %}{{ x|upper }}{% endfor %}').render({'xs': ['a', 'b']})
+              assert out == 'AB', out
+              passed.append(True)
+
+          threading.stack_size(8 * 1024 * 1024)
+          thread = threading.Thread(target=smoke)
+          thread.start()
+          thread.join()
+          assert passed, 'smoke test thread failed'
           \""
 
       - name: Install Python
