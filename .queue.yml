@@ -2087,7 +2087,7 @@ packages:
   repo: https://github.com/strands-labs/pywebrtc-audio
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,310 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-22 (port-20261211T104252Z iter 1). Triage: live PyPI 0.2.0 ships compiled cp310-cp314 wheels for manylinux_2_28/musllinux x86_64+aarch64, macOS, Windows; no riscv64 wheel, none on pypi.riseproject.dev (404). Genuine gap. Source: scikit-build-core + pybind11, vendored WebRTC AEC3/NS/AGC2 C++ (generic fallback without SIMD on riscv64), numpy dep has riscv64 wheels on RISE registry. Upstream tag v0.2.0, Apache-2.0, cibuildwheel config in pyproject. Stage: implementing workflow in package/pywebrtc-audio; no Docker daemon in this environment so QEMU local validation not possible.'
 - pkg: pyramids-core
   version: 0.90.0
   home: https://serapeum-org.github.io/pyramids-core
