@@ -1,0 +1,12 @@
+Upstream-Status: To upstream [not yet submitted]
+
+The build requirement oldest-supported-numpy is a metapackage that pins numpy
+1.23.2 for CPython 3.11 and 1.26.2 for CPython 3.12, neither of which ships a
+riscv64 wheel. Require plain numpy so the build resolves an available wheel.
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,3 +1,3 @@
+ [build-system]
+-requires = ["setuptools>=40.8.0", "wheel", "oldest-supported-numpy"]
++requires = ["setuptools>=40.8.0", "wheel", "numpy"]
+ build-backend = "setuptools.build_meta"
