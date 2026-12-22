@@ -83,16 +83,16 @@ index 1d9d82a..1361e48 100644
          cantFail(llvm::orc::DynamicLibrarySearchGenerator::GetForCurrentProcess(data_layout_.getGlobalPrefix())));
 +#if defined(__riscv) && __riscv_xlen == 64
 +    {
-+      auto def = [this](const char *name, void *addr) {
-+        return std::make_pair(
-+            mangle_(name), llvm::orc::ExecutorSymbolDef(llvm::orc::ExecutorAddr::fromPtr(addr), JITSymbolFlags::Exported));
++      llvm::orc::SymbolMap half_syms;
++      auto def = [&](const char *name, void *addr) {
++        half_syms[mangle_(name)] =
++            llvm::orc::ExecutorSymbolDef(llvm::orc::ExecutorAddr::fromPtr(addr), JITSymbolFlags::Exported);
 +      };
-+      cantFail(dylib.define(llvm::orc::absoluteSymbols({
-+          def("__extendhfsf2", reinterpret_cast<void *>(&__extendhfsf2)),
-+          def("__extendhfdf2", reinterpret_cast<void *>(&__extendhfdf2)),
-+          def("__truncsfhf2", reinterpret_cast<void *>(&__truncsfhf2)),
-+          def("__truncdfhf2", reinterpret_cast<void *>(&__truncdfhf2)),
-+      })));
++      def("__extendhfsf2", reinterpret_cast<void *>(&__extendhfsf2));
++      def("__extendhfdf2", reinterpret_cast<void *>(&__extendhfdf2));
++      def("__truncsfhf2", reinterpret_cast<void *>(&__truncsfhf2));
++      def("__truncdfhf2", reinterpret_cast<void *>(&__truncdfhf2));
++      cantFail(dylib.define(llvm::orc::absoluteSymbols(std::move(half_syms))));
 +    }
 +#endif
      auto *thread_safe_context = this->tlctx_->get_this_thread_thread_safe_context();
