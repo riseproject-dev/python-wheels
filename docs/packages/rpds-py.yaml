@@ -31,29 +31,29 @@ versions:
     sha256: b98f3c0cf59c368dd98dc8b3315afbaa56bff0d17ff8cd5c95d18e5738e71908
     requires-python: '>=3.9'
 - version: 0.22.3
-  tag: rpds-py-v0.22.3-20260902125649
+  tag: rpds-py-v0.22.3-20261222205431
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: rpds_py-0.22.3-cp310-cp310-manylinux_2_34_riscv64.whl
-    sha256: f7a837358ccb0567cec6f9aa38c258d283bfc214133e2cff529fabe957d58052
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: rpds_py-0.22.3-cp311-cp311-manylinux_2_34_riscv64.whl
-    sha256: 7ecf5bc5cbae553e7ed2c4161614026755e5be80081ef122fa9dda614f08c43d
+    filename: rpds_py-0.22.3-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b19d651acf78130fc32696d44b198ca15630677635e0dbf4671f92c67da3eb6e
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: rpds_py-0.22.3-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 93ef3a6e9d483dda59dcf946701b5a27f8e710c255b740d578752fa4b56ab9a3
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: rpds_py-0.22.3-cp312-cp312-manylinux_2_34_riscv64.whl
-    sha256: 40f0f6aafdd2144743b529dfc538281528a54d36788837f520cf78587f4640ee
+    filename: rpds_py-0.22.3-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c19fc79cbf796e174a99c4aba3c9a35cb30c6fcf719ef71bf430bb70193cf09d
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: rpds_py-0.22.3-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 4a34b4ef19b9cf4794e733abbb474efde385c299acb8c88e19ab43790da83b00
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: rpds_py-0.22.3-cp313-cp313-manylinux_2_34_riscv64.whl
-    sha256: 3a173e142d7c32a8ad5722d75c83ffb7df75d0b8805e9221dfb39ad610bb944d
+    filename: rpds_py-0.22.3-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fa4b4665d5e1061b6204b510deaec3a4ffd4b3ad873ee0236d2169fab2525f52
     requires-python: '>=3.9'
   - python: 3.13:musllinux
-  - python: 3.13t:manylinux
-  - python: 3.13t:musllinux
+    filename: rpds_py-0.22.3-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: e4ada40015cd4b843cf8d2a98c8be7b32b87c5940ae3b5326be5a02c063a513b
+    requires-python: '>=3.9'
