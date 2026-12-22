@@ -49,8 +49,16 @@ public version (`2.13.0`).
   Version-specific wheels shipped next to it are kept: drjit ships
   `cp312-abi3` and `cp312`..`cp314`, and pip prefers the version-specific
   wheel.
-- With no CPython wheels (sdist-only or pure), `requires_python` picks
-  ordinary, non-free-threaded manylinux targets.
+- When every Linux wheel is `py3-none`, upstream's one build serves every
+  Python: each platform it is built for gets one target, at the lowest Python
+  from 3.11 that `requires_python` allows. A wheel tagged both manylinux and
+  musllinux counts once, as manylinux. A package that records targets but never
+  a musllinux one stays manylinux-only, because publishing fails on a declared
+  target that got no wheel. To start building musllinux, add its slot and teach
+  the workflow to build it.
+- With no CPython or `py3-none` Linux wheels (sdist-only or pure),
+  `requires_python` picks ordinary, non-free-threaded manylinux targets: an
+  sdist compiles once per interpreter.
 - `pending_versions.apply_floor_to_targets()` then applies the CPython 3.11
   floor: targets below 3.11 are dropped, abi3 below 3.11 becomes `3.11-abi3`,
   and targets the image cannot build (cp313t) are dropped.
@@ -59,7 +67,8 @@ public version (`2.13.0`).
 
 `--python-targets` rewrites `files:` to exactly upstream's targets. It also
 deletes published entries, which are wheel records on
-`pypi.riseproject.dev`, and moves entries around. Do not commit its raw
+`pypi.riseproject.dev` (except on `py3-none` releases, whose published entries
+it keeps), and moves entries around. Do not commit its raw
 output. The rules:
 
 1. **Never let a published wheel go missing.** Remove an entry that has a
