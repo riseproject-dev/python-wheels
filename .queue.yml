@@ -2133,10 +2133,10 @@ packages:
 - pkg: stonefish-license-manager
   version: 0.8.0
   home: https://pypi.org/project/stonefish-license-manager/
-  repo: null
-  status: queued
+  repo: https://github.com/stonefish-dev/licensing
+  status: blocked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,901 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Blocked, triaged 2026-12-22 against live PyPI 0.8.0: genuine riscv64 gap (Rust/PyO3 extension built with maturin; cp310-abi3 and cp315-abi3.abi3t wheels for x86_64 and aarch64 manylinux and musllinux, macOS, Windows; nothing on pypi.riseproject.dev), but there is no buildable source. PyPI has never had an sdist for any of the 88 releases, and the source repository named by the PyPI attestation, stonefish-dev/licensing (release.yml), is private: the signing certificate records visibility private and anonymous git access asks for credentials. The wheel license (LicenseRef-MIT-no-modify, Monday Tech Freeware License) also forbids reverse engineering and derivative works. No PR, branch, workflow or patches exist. Reconsider if upstream publishes an sdist or a public source repository under terms that allow building it, or ships riscv64 wheels itself.'
 - pkg: bmdwire
   version: 1.15.0
   home: https://pypi.org/project/bmdwire/
