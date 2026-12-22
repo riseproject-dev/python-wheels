@@ -2115,7 +2115,7 @@ packages:
   repo: https://github.com/LSSTDESC/CCL
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5415
-  notes: 'Draft PR 5415. Run 51157490070 attempt 1: cp312 segfaulted on a real riscv64 runner inside camb calc_transfers (test_cells.py::test_fkem_warn_bad_params); the other builds were cancelled by fail-fast. The same cp312 tests passed under QEMU. Failed jobs rerun once (attempt 2) on 2026-12-22. Next: if green, mark PR ready; if the segfault recurs, treat it as deterministic and diagnose (camb wheel and OpenMP thread stack or duplicate libgomp are unconfirmed suspects).'
+  notes: 'PR 5415 marked ready for review 2026-12-22 (head 6113fedfcd77). Run 51157490070 attempt 2 green: cp311-cp314 manylinux builds (815 passed, 11 deselected, plus 332 benchmarks), GPL sources and publish dry run; all PR checks green, no review comments. Attempt 1 had one cp312 segfault in camb calc_transfers (test_cells.py::test_fkem_warn_bad_params) on a real runner that did not recur on the single rerun; cause not diagnosed. RISE registry /simple/pyccl/ returns 404 until merge. Next: maintainer review and merge (delete the attribution footer in the PR description first), then verify the main publish run and the index.'
 - pkg: pgembed
   version: 0.2.0
   home: https://pypi.org/project/pgembed/
