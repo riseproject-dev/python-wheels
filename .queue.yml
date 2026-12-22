@@ -2073,7 +2073,7 @@ packages:
   repo: https://github.com/lkreidberg/batman
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5412
-  notes: '2026-12-22: draft PR 5412 opened from package/batman-package (head b513cff8) on the maintainer''s authorization; build run 51140546355 and the PR verification checks were queued or in progress at that time, no result yet. Earlier local QEMU validation: cp311 18 passed; cp313 passed with setuptools installed. Next: watch the run, repair failures; keep the PR a draft.'
+  notes: '2026-12-22: draft PR 5412 opened from package/batman-package (head b513cff8) on the maintainer''s authorization; build run 51140546355 and the PR verification checks were queued or in progress at that time, no result yet. Earlier local QEMU validation: cp311 18 passed; cp313 passed with setuptools installed. Next: watch the run, repair failures; keep the PR a draft. 2026-12-22: PR 5412 is ready for review (head b513cff8), all checks green.'
 - pkg: qpython3
   version: 1.0.1
   home: https://github.com/finos/qPython
