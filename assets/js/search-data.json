@@ -7064,7 +7064,7 @@
   },"1009": {
     "doc": "passagemath-objects",
     "title": "passagemath-objects",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-objects . Select version: 10.8.13 (latest) pip install passagemath-objects --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-objects-v10.8.13-20261115050433 . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-objects . Select version: 10.8.16 (latest) 10.8.13 pip install passagemath-objects --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-objects-v10.8.16-20261222203243 . pip install passagemath-objects==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-objects-v10.8.13-20261115050433 . ",
     "url": "/project/passagemath-objects/#passagemath-objects",
     
     "relUrl": "/project/passagemath-objects/#passagemath-objects"
