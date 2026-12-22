@@ -2059,7 +2059,7 @@ packages:
   repo: https://github.com/xdevplatform/chat-xdk
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5408
-  notes: 'Draft PR 5408 on package/chatxdk (5d8e40eb) opened 2026-12-22 after runner capacity cleared (running 29, pending 19). Stage: first PR run in progress. Genuine gap: upstream 0.8.4 ships cp310-abi3 for x86_64/aarch64/macOS/Windows only; RISE builds cp311-abi3 manylinux_2_39 and musllinux_1_2 via maturin with a juicebox-sdk 0.3.4 sibling checkout and patch 0001 (abi3-py311). Local validation: patch applies, cargo check with abi3-py311, pending_versions --check, check_port_pr_scope clean; no QEMU full build. Next: read the first PR run, mark ready only when both build rows, tests and publish dry run are green.'
+  notes: 'Draft PR 5408 on package/chatxdk, opened 2026-12-22. Genuine gap: upstream 0.8.4 ships cp310-abi3 for x86_64/aarch64/macOS/Windows only; RISE builds cp311-abi3 manylinux_2_39 and musllinux_1_2 via maturin with a juicebox-sdk 0.3.4 sibling checkout and patch 0001 (abi3-py311). First run 50934635670 on 5d8e40eb: manylinux build green, musllinux failed because upstream rust-toolchain.toml pins 1.91.1, which has no riscv64 musl host toolchain. Repair (2026-12-22, iteration 1): head 32cc402f adds a musllinux-only step removing chat-xdk/rust-toolchain.toml so the image stable Rust is used (gotcha 636: stable has riscv64 musl). Local validation: workflow YAML parses, check_port_pr_scope clean; no QEMU Rust build. Runs 51007594791 (build) and 51007594594 (PR verification) in progress. Next: read them, mark ready only when both build rows, tests and publish dry run are green.'
 - pkg: pykx
   version: 4.2.0
   home: https://github.com/KxSystems/pykx
