@@ -2071,9 +2071,9 @@ packages:
   version: 2.5.3
   home: https://github.com/lkreidberg/batman
   repo: https://github.com/lkreidberg/batman
-  status: queued
-  pr: null
-  notes: 'Stage: branch package/batman-package pushed to origin (2026-12-22, commit built from origin/main 110ec61ee91e with build-batman-package.yml, docs/packages/batman-package.yaml and patches/batman-package/2.5.3/0001-build-require-plain-numpy.patch; check_patch.py and check_port_pr_scope.sh pass; setup matrix cp311, cp312, cp313 manylinux). The draft PR was NOT opened: the automated permission check denied the gh api pulls call, so no PR and no CI run exist yet. Runner load at push time was running 20, pending 0. Local QEMU validation is from the earlier iteration (cp311 18 passed; cp313 passed with setuptools installed); it could not be rerun now because the host has no qemu-riscv64 binfmt handler. Next: a person must allow the PR creation, or open the draft PR titled batman-package: add riscv64 build workflow from package/batman-package, then set ci-running with the PR URL. Do not describe test counts in the PR body beyond what CI shows. UPDATE 2026-12-22: the maintainer authorized opening the draft PR. Held, not attempted: the runner load feed showed 40 riscv64 jobs running for riseproject-dev (the limit), and it had not updated since 08:23Z. Open it once the feed is current and below the limit.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5412
+  notes: '2026-12-22: draft PR 5412 opened from package/batman-package (head b513cff8) on the maintainer''s authorization; build run 51140546355 and the PR verification checks were queued or in progress at that time, no result yet. Earlier local QEMU validation: cp311 18 passed; cp313 passed with setuptools installed. Next: watch the run, repair failures; keep the PR a draft.'
 - pkg: qpython3
   version: 1.0.1
   home: https://github.com/finos/qPython
