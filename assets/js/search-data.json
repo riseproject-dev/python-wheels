@@ -16878,7 +16878,7 @@
   },"2411": {
     "doc": "nvtx",
     "title": "nvtx",
-    "content": "Source code: https://github.com/NVIDIA/NVTX . Select version: 0.2.16 (latest) pip install nvtx --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 WITH LLVM-exception . Download files: nvtx-v0.2.16-20260919163237 . ",
+    "content": "Source code: https://github.com/NVIDIA/NVTX . Select version: 0.2.16 (latest) pip install nvtx --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 WITH LLVM-exception . Download files: nvtx-v0.2.16-20261222223531 . ",
     "url": "/project/nvtx/#nvtx",
     
     "relUrl": "/project/nvtx/#nvtx"
