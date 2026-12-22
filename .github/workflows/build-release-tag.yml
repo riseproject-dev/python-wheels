@@ -88,6 +88,9 @@ jobs:
           target: riscv64gc-unknown-linux-gnu
           args: --release --locked -o dist
           manylinux: '2_39'
+          # maturin-action forwards only a fixed env list into the manylinux
+          # container; upstream's version banner needs these at compile time.
+          docker-options: -e TAG_VERSION -e TAG_COMMIT
         env:
           TAG_VERSION: v${{ env.TAG_RELEASE_VERSION }}
           TAG_COMMIT: ${{ steps.checkout.outputs.commit }}
