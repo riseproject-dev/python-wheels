@@ -98,7 +98,7 @@ jobs:
       cibw-test-environment-linux: >-
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
-      cibw-test-requires: "pytest>=7 pytest-asyncio>=0.21 pytest-xdist>=3"
+      cibw-test-requires: "pytest>=7 pytest-asyncio>=0.21 pytest-xdist>=3 pytest-timeout>=2"
       # test_host_callable.py reads this descriptor fixture from the crate tree.
       cibw-test-sources: "baml_language/sdks/python/tests baml_language/crates/bridge_encode/fixtures/host_callable_program.descriptor"
       # Upstream's test.sh runs `pytest tests/` from baml_language/sdks/python
@@ -110,10 +110,12 @@ jobs:
       # when a daemon thread blocked in call_function_sync is torn down.
       # test_exit_wait_ends_on_ctrl_c is deselected for the same exit-time
       # class: its subprocess does not end within 10 s of SIGINT.
+      # Each test is bounded by pytest-timeout (thread method, stack dump) so a
+      # hung worker fails that test instead of exhausting the job timeout.
       cibw-test-command: >
         python -c "import baml_bridge.baml_py as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
         cd baml-bridge &&
-        python -m pytest -v -n auto -o asyncio_mode=auto baml_language/sdks/python/tests
+        python -m pytest -v -n auto -o asyncio_mode=auto --timeout=900 --timeout-method=thread baml_language/sdks/python/tests
         --deselect baml_language/sdks/python/tests/test_engine.py::test_shutdown_timeout_bounds_an_in_flight_call
         --deselect baml_language/sdks/python/tests/test_engine.py::test_exit_wait_ends_on_ctrl_c
 
