@@ -50,71 +50,25 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build release-tag ${{ matrix.version }} manylinux_riscv64
-    runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 240
-
-    env:
-      TAG_RELEASE_VERSION: ${{ matrix.version }}
-
-    steps:
-      - name: Checkout tag v${{ env.TAG_RELEASE_VERSION }}
-        id: checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          repository: jmelahman/tag
-          ref: v${{ env.TAG_RELEASE_VERSION }}
-          persist-credentials: false
-
-      - name: Set crate version from tag
-        run: |
-          python3 - <<'EOF'
-          import os, pathlib, re
-          version = os.environ["TAG_RELEASE_VERSION"]
-          manifest = pathlib.Path("Cargo.toml")
-          source, count = re.subn(r'^version = ".*"$', f'version = "{version}"', manifest.read_text(), count=1, flags=re.MULTILINE)
-          assert count == 1
-          manifest.write_text(source)
-          lock = pathlib.Path("Cargo.lock")
-          source, count = re.subn(r'(name = "release-tag"\nversion = )".*"', rf'\1"{version}"', lock.read_text(), count=1)
-          assert count == 1
-          lock.write_text(source)
-          EOF
-
-      - name: Build wheel
-        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
-        with:
-          command: build
-          target: riscv64gc-unknown-linux-gnu
-          args: --release --locked -o dist
-          manylinux: '2_39'
-          # maturin-action forwards only a fixed env list into the manylinux
-          # container; upstream's version banner needs these at compile time.
-          docker-options: -e TAG_VERSION -e TAG_COMMIT
-        env:
-          TAG_VERSION: v${{ env.TAG_RELEASE_VERSION }}
-          TAG_COMMIT: ${{ steps.checkout.outputs.commit }}
-
-      - name: Verify the wheel ships the riscv64 tag binary
-        run: |
-          python3 - dist/*.whl <<'EOF'
-          import os, sys, zipfile
-          version = os.environ["TAG_RELEASE_VERSION"]
-          with zipfile.ZipFile(sys.argv[1]) as zf:
-              names = zf.namelist()
-              assert os.path.basename(sys.argv[1]).startswith(f"release_tag-{version}-py3-none-manylinux_"), sys.argv[1]
-              binary = f"release_tag-{version}.data/scripts/tag"
-              assert binary in names, names
-              header = zf.read(binary)[:20]
-              assert header[:4] == b"\x7fELF", header
-              assert header[18] == 0xF3, header
-          EOF
-
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        with:
-          name: release-tag-${{ env.TAG_RELEASE_VERSION }}-manylinux_riscv64
-          path: dist/*.whl
-          if-no-files-found: error
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: release-tag
+      version: ${{ matrix.version }}
+      repository: jmelahman/tag
+      ref: v${{ matrix.version }}
+      artifact-tag: manylinux_riscv64
+      timeout-minutes: 240
+      maturin-args: --release --locked
+      # The before-script and maturin run in the same shell inside the build
+      # container, so the exports reach the compile. The sed edits are upstream's
+      # set-version.py; TAG_VERSION and TAG_COMMIT feed `tag --version`.
+      maturin-before-script-linux: |
+        git config --global --add safe.directory "*"
+        sed -i '0,/^version = ".*"/s//version = "${{ matrix.version }}"/' Cargo.toml
+        sed -i '/^name = "release-tag"$/{n;s/^version = .*/version = "${{ matrix.version }}"/}' Cargo.lock
+        export TAG_VERSION="v${{ matrix.version }}"
+        TAG_COMMIT="$(git rev-parse HEAD)"
+        export TAG_COMMIT
 
   test_wheel:
     name: Test release-tag ${{ matrix.version }} on Python ${{ matrix.python-version }}
@@ -143,6 +97,21 @@ jobs:
           name: release-tag-${{ env.TAG_RELEASE_VERSION }}-manylinux_riscv64
           path: wheelhouse
 
+      - name: Verify the wheel ships the riscv64 tag binary
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          version = os.environ["TAG_RELEASE_VERSION"]
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              names = zf.namelist()
+              assert os.path.basename(sys.argv[1]).startswith(f"release_tag-{version}-py3-none-manylinux_"), sys.argv[1]
+              binary = f"release_tag-{version}.data/scripts/tag"
+              assert binary in names, names
+              header = zf.read(binary)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header
+          EOF
+
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
@@ -161,6 +130,7 @@ jobs:
         run: |
           set -euxo pipefail
           tag --version | head -n1 | grep -Fx "tag v${TAG_RELEASE_VERSION}"
+          tag --version | sed -n 2p | grep -Fx "commit $(git rev-parse HEAD)"
 
           # Upstream's test job runs `cargo test`; also drive the installed
           # wheel's binary the way tests/cli.rs does.
