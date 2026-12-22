@@ -2073,7 +2073,7 @@ packages:
   repo: https://github.com/lkreidberg/batman
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~70,437 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-22 against live PyPI 2.5.3 (GPL-3.0, Requires-Dist numpy). Genuine gap: 2.5.3 ships only compiled cp39-cp313 wheels for linux x86_64 and i686, macOS arm64 and Windows (no sdist uploaded for 2.5.3; 2.5.2 has one), nothing for riscv64, musllinux or cp314+. The 9 C extensions (c_src/*.c, OpenMP optional) are real compiled payload. pypi.riseproject.dev /simple/batman-package/ is 404; no PR, branch or workflow on origin/main. Upstream tag v2.5.3 exists; upstream .github/workflows/build.yml builds with cibuildwheel and runs pytest tests. Dependency: numpy has riscv64 wheels on the RISE registry for cp311-cp315. Issue to handle: pyproject build-requires oldest-supported-numpy, which pins numpy==1.23.2 (cp311) and 1.26.2 (cp312), with no riscv64 wheels, so a patch to plain numpy is needed. Stage: implementing (worktree, workflow, docs yaml, patch). Next: local QEMU validation then draft PR.'
 - pkg: qpython3
   version: 1.0.1
   home: https://github.com/finos/qPython
