@@ -769,9 +769,9 @@ packages:
   version: 0.55.3
   home: https://github.com/seung-lab/crackle
   repo: https://github.com/seung-lab/crackle
-  status: queued
-  pr: null
-  notes: 'Stage: implementation and local validation (2026-12-22). Live PyPI latest 0.55.3; no riscv64 wheel on PyPI or pypi.riseproject.dev, no PR. Dependencies unblocked: fastremap 1.22.0, numpy and google-crc32c riscv64 wheels are on the RISE registry; compresso (test-only) builds from sdist. Matrix: cp311-cp315 plus cp314t, manylinux and musllinux. Next: finish QEMU validation and open the draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5419
+  notes: 'Stage: draft PR 5419 open, CI running (2026-12-22), run 51187967287 (12 build and 12 verify rows: cp311-cp315 and cp314t, manylinux and musllinux). Live PyPI latest 0.55.3; no riscv64 wheel on PyPI or pypi.riseproject.dev. Local QEMU validation on manylinux_2_39_riscv64 (cp315): wheel builds and repairs, licence files present, compresso and connected-components-3d build from sdist; no test failure other than a missing tqdm test requirement (fixed), but emulation timed out before the last ~20 tests, which pass on x86_64. scipy comparison tests deselected on musllinux and cp315 (no scipy riscv64 wheel). Next: check the run; mark the PR ready once all checks are green.'
 - pkg: covalence
   version: 0.1.0.dev12
   home: https://github.com/hiloopai/covalence/blob/main/crates/python/README.md
