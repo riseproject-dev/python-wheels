@@ -2143,7 +2143,7 @@ packages:
   repo: https://github.com/lucas-romanenko/bmdwire
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,626 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-22 against live PyPI 1.15.0: genuine riscv64 gap (C extension atemwire.mediaconvert; upstream ships cp310-cp314 manylinux x86_64/aarch64 wheels, skips musllinux, no riscv64 on PyPI or pypi.riseproject.dev), no runtime dependencies, sdist and public repo, LGPL-3.0-only AND MIT. Stage: implementing.'
 - pkg: pysdl2-dll
   version: 2.32.10
   home: https://github.com/a-hurst/pysdl2-dll
