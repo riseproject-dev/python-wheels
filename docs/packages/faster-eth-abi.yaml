@@ -46,30 +46,48 @@ versions:
     sha256: 5bac4f0e7336369f42b7f371cce100f1f23551065a93908b7f20cb21cf80c6a8
     requires-python: '>=3.10, <4'
 - version: 5.2.31
-  tag: faster-eth-abi-v5.2.31-20261005124729
+  tag: faster-eth-abi-v5.2.31-20261222171322
   files:
   - python: 3.11:manylinux
+    filename: faster_eth_abi-5.2.31-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 65e24c8c0bd11452187d9b55da9a958ad4fba97d7e9577497ce92a76dcf336bd
+    requires-python: '>=3.10, <4'
   - python: 3.11:musllinux
+    filename: faster_eth_abi-5.2.31-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 0f03024de4dba7ed41f15496bac7ff8b7d159240a8cc782a5682a51e06f560b6
+    requires-python: '>=3.10, <4'
   - python: 3.12:manylinux
     filename: faster_eth_abi-5.2.31-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1a3addff3cd4920e76a208103e56ab2ca18e3c5d67e5127c9719c664d75147e6
+    sha256: 984ae261366dd50460812d7c565f2d8e9d69a917e97032cbb379456d357e808a
     requires-python: '>=3.10, <4'
   - python: 3.12:musllinux
+    filename: faster_eth_abi-5.2.31-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 5eefb1d7ad42748e6323955860706528f85b97e0d57d16f74296a4f0490e6ff2
+    requires-python: '>=3.10, <4'
   - python: 3.13:manylinux
     filename: faster_eth_abi-5.2.31-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 07dccb3d6aa7612967c261d41a47d979285767c67af70c24b9f1250a6b06e087
+    sha256: 93960645006089d99209695c37c503e5d312a9f6e1bd9a3b83e8d112e47c11d5
     requires-python: '>=3.10, <4'
   - python: 3.13:musllinux
+    filename: faster_eth_abi-5.2.31-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: dbc57e98226df699e9da541975df9b19f703df5236abe338c2c144ed6e727c66
+    requires-python: '>=3.10, <4'
   - python: 3.14:manylinux
     filename: faster_eth_abi-5.2.31-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 827cef0301ac48bdac1b3f47a526a0e2b19bfd99685794b0b2385865c90f3c5a
+    sha256: 89bf03a1bb32e3c3f5f3a3d7558d99a87cf2a4fb884dcc4537a7d2398bad790c
     requires-python: '>=3.10, <4'
   - python: 3.14:musllinux
+    filename: faster_eth_abi-5.2.31-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: deb54fbd20e4ca98e7cc8a0c235a585ba9bac198e59bac9a07957fe363342a7a
+    requires-python: '>=3.10, <4'
   - python: 3.14t:manylinux
     filename: faster_eth_abi-5.2.31-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 96b31a9471e42761a064c9cec5695c413c840619b9f2944fe1cfbfdd4ba836e8
+    sha256: 618927c2d4788f37d577fe1b6715c8e47fa58387d139ba8d7a665189643f58ac
     requires-python: '>=3.10, <4'
   - python: 3.14t:musllinux
+    filename: faster_eth_abi-5.2.31-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: a7152e593d02bb46839c983ed1463b7cd7d9ad95b9784104ea339984bb8e1b0b
+    requires-python: '>=3.10, <4'
 - version: 5.2.32
   tag: faster-eth-abi-v5.2.32-20261222171249
   files:
