@@ -4,8 +4,21 @@ license: MIT
 versions:
 - version: 0.3.7
   patched: true
+  tag: tinysoundfont-v0.3.7-20261222185505
   files:
   - python: 3.11:manylinux
+    filename: tinysoundfont-0.3.7-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 762a7fc5b25c79de7336194b2e313dd78401ee4894c6ae3b0af426d3527a9dc3
+    requires-python: '>=3.7'
   - python: 3.11:musllinux
+    filename: tinysoundfont-0.3.7-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 927337ca349eeaca571ef9d3844ead86c803685bbbf8d96ada2f0c3863731042
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
+    filename: tinysoundfont-0.3.7-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 7c00270883eb225729280ac0b42454f59ae32f7fb7c2724f7bf0f0d3e181cb4f
+    requires-python: '>=3.7'
   - python: 3.12:musllinux
+    filename: tinysoundfont-0.3.7-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 67aa6c4832565ae19b04262417264766d3992255b4a877f0ff5b0a3815b896f8
+    requires-python: '>=3.7'
