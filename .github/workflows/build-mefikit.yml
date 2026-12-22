@@ -125,7 +125,8 @@ jobs:
             cp -r /src/tests /work-tests
             cd /work-tests
             /venv/bin/python -m pytest -p no:cacheprovider \
-              --ignore=test_conformize_vs_mc.py --ignore=test_io.py --ignore=test_remapper_vs_mc.py --ignore=test_transfer_downcast.py ."
+              --ignore=test_conformize_vs_mc.py --ignore=test_io.py --ignore=test_remapper_vs_mc.py --ignore=test_transfer_downcast.py \
+              --deselect=test_fields.py::test_node_fields_are_scattered_for_pyvista ."
 
       - name: Install Python
         if: matrix.platform == 'manylinux'
@@ -140,7 +141,9 @@ jobs:
       # when it is absent. Four modules import medcoupling or pyvista at module
       # level and fail collection without them: medcoupling has no riscv64
       # wheel and pyvista needs vtk, which the RISE registry only has for some
-      # of the targets. They are ignored on every target.
+      # of the targets. They are ignored on every target. One test in test_fields.py
+      # needs UMesh.to_pyvista, which upstream installs only when meshio,
+      # medcoupling and pyvista are all importable, so it is deselected too.
       - name: Test wheel
         if: matrix.platform == 'manylinux'
         env:
@@ -153,7 +156,8 @@ jobs:
           cp -r tests/. "$RUNNER_TEMP/tests/"
           cd "$RUNNER_TEMP/tests"
           python -m pytest -p no:cacheprovider \
-            --ignore=test_conformize_vs_mc.py --ignore=test_io.py --ignore=test_remapper_vs_mc.py --ignore=test_transfer_downcast.py .
+            --ignore=test_conformize_vs_mc.py --ignore=test_io.py --ignore=test_remapper_vs_mc.py --ignore=test_transfer_downcast.py \
+            --deselect=test_fields.py::test_node_fields_are_scattered_for_pyvista .
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
