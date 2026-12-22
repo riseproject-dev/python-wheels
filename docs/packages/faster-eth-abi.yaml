@@ -3,17 +3,48 @@ source-code: https://github.com/BobTheBuidler/faster-eth-abi
 license: MIT
 versions:
 - version: 5.2.30
+  tag: faster-eth-abi-v5.2.30-20261222171223
   files:
   - python: 3.11:manylinux
+    filename: faster_eth_abi-5.2.30-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 20fe7bd6fbb60e7b72a1cf918578eb840fa1f955c56dec535e918627c60b991b
+    requires-python: '>=3.10, <4'
   - python: 3.11:musllinux
+    filename: faster_eth_abi-5.2.30-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 838a95ebf197ca1c39b90190ffea9c69daca8123aaed1b58a9f56b5dd3f0b077
+    requires-python: '>=3.10, <4'
   - python: 3.12:manylinux
+    filename: faster_eth_abi-5.2.30-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 793cc8832afb9c46aa3e51ded702d4b5db481a17151657a1bd9f990ff52748a4
+    requires-python: '>=3.10, <4'
   - python: 3.12:musllinux
+    filename: faster_eth_abi-5.2.30-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 91a00b3a25c42e2621598e56f6066a84ba5a3f6be83aee1f85d79d7dff8a56ff
+    requires-python: '>=3.10, <4'
   - python: 3.13:manylinux
+    filename: faster_eth_abi-5.2.30-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b249984271939df57eab0cd0fbc332fa3b255342433c759364f2f10131121c97
+    requires-python: '>=3.10, <4'
   - python: 3.13:musllinux
+    filename: faster_eth_abi-5.2.30-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: befbe0fea20bc8ef564e07dd3b0538478c6e4c6b54631dd060ffcdd5651791a4
+    requires-python: '>=3.10, <4'
   - python: 3.14:manylinux
+    filename: faster_eth_abi-5.2.30-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6eea4f5912aab821a9ec3e6ef750ee64248b132262a1e532c806ac6ac343b58a
+    requires-python: '>=3.10, <4'
   - python: 3.14:musllinux
+    filename: faster_eth_abi-5.2.30-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 1343045a9d7a23a17af5f2cc55d96eec4d30de806b52d3cb3d7f47d6368bd233
+    requires-python: '>=3.10, <4'
   - python: 3.14t:manylinux
+    filename: faster_eth_abi-5.2.30-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ee0d09c6d785a8c50899e22083817e599578404d80c9ba0c7c41a2ed2c734373
+    requires-python: '>=3.10, <4'
   - python: 3.14t:musllinux
+    filename: faster_eth_abi-5.2.30-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 5bac4f0e7336369f42b7f371cce100f1f23551065a93908b7f20cb21cf80c6a8
+    requires-python: '>=3.10, <4'
 - version: 5.2.31
   tag: faster-eth-abi-v5.2.31-20261005124729
   files:
