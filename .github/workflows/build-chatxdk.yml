@@ -1,0 +1,185 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheel` job of
+# https://github.com/xdevplatform/chat-xdk/blob/v0.8.4/.github/workflows/python-wheels.yml
+name: Build chatxdk wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/chatxdk.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-chatxdk.yml'
+      - 'docs/packages/chatxdk.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-chatxdk.yml'
+      - 'docs/packages/chatxdk.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: chatxdk
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build chatxdk ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      CHATXDK_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+
+    steps:
+      - name: Checkout chat-xdk v${{ env.CHATXDK_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: xdevplatform/chat-xdk
+          ref: v${{ env.CHATXDK_VERSION }}
+          path: chat-xdk
+          persist-credentials: false
+
+      # Path dependency of the workspace (../juicebox-sdk); it is a sibling because
+      # upstream's own submodule URL is SSH-only.
+      - name: Checkout juicebox-sdk
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: juicebox-systems/juicebox-sdk
+          ref: '0.3.4'
+          path: juicebox-sdk
+          submodules: false
+          persist-credentials: false
+
+      - name: Checkout patches
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        working-directory: chat-xdk
+        run: git apply -v ../python-wheels/patches/chatxdk/${{ env.CHATXDK_VERSION }}/*.patch
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
+
+      # rust-toolchain.toml pins 1.91.1, which has no riscv64 musl host toolchain; the
+      # musllinux image's default stable one does.
+      - name: Use the image's stable Rust (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: rm chat-xdk/rust-toolchain.toml
+
+      # Cargo runs outside chat-xdk/, so it never reads chat-xdk/.cargo/config.toml,
+      # which is where upstream sets CHAT_XDK_BINDINGS for the other builds.
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        env:
+          CHAT_XDK_BINDINGS: '1'
+        with:
+          maturin-version: v1.16.0
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --release --interpreter python${{ matrix.python-version }} --manifest-path chat-xdk/crates/pyo3/Cargo.toml --out dist
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+          docker-options: -e CHAT_XDK_BINDINGS
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'chat_xdk/_native\.abi3\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/THIRD_PARTY_NOTICES\.md$'
+
+      - name: Test wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" -v "$PWD/chat-xdk/examples/python:/example:ro" -w / "$IMAGE" sh -euc "
+            /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python -m venv /venv
+            /venv/bin/python -m pip install --no-index --no-deps --find-links /dist chatxdk
+            /venv/bin/python -c 'import chat_xdk; print(chat_xdk.__version__)'
+            /venv/bin/python /example/unlock_export_decrypt.py --self-test"
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Upstream's test step runs the suites against an in-tree extension built by
+      # `maturin develop`; the wheel's extension is copied into the source tree
+      # instead, so the tests exercise the built wheel.
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        working-directory: chat-xdk
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          uv pip install chatxdk --no-index --no-deps --find-links ../dist --force-reinstall
+          uv pip install --only-binary :all: pynacl
+          python -c "import chat_xdk; print(chat_xdk.__version__)"
+          python examples/python/unlock_export_decrypt.py --self-test
+          cp "$(python -c 'import chat_xdk._native as n; print(n.__file__)')" crates/pyo3/python/chat_xdk/
+          PYTHONPATH=crates/pyo3/python python -c "import chat_xdk, nacl.bindings"
+          PYTHONPATH=crates/pyo3/python python -m unittest discover -s crates/pyo3/python/tests -v
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: chatxdk-${{ env.CHATXDK_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish chatxdk ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: chatxdk-${{ matrix.version }}-*_riscv64
