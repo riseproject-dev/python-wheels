@@ -2129,7 +2129,7 @@ packages:
   repo: https://github.com/bashtage/randomgen
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~69,559 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-22 (stage: implementation). Triage passed against live PyPI 2.5.1: compiled Cython extensions, upstream ships manylinux_2_28 x86_64/aarch64 and musllinux_1_2 x86_64 wheels plus sdist, no riscv64 on PyPI or pypi.riseproject.dev, no existing PR or branch. numpy (runtime and build) has RISE riscv64 wheels for cp311-cp315t on both libcs; meson-python, meson, cython and setuptools-scm are pure; ninja and patchelf ship riscv64 wheels. License NCSA OR BSD-3-Clause. Next: build-randomgen.yml, docs entry, QEMU validation, draft PR.'
 - pkg: stonefish-license-manager
   version: 0.8.0
   home: https://pypi.org/project/stonefish-license-manager/
