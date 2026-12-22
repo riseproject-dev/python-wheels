@@ -1,0 +1,163 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/LSSTDESC/CCL/blob/v3.3.6/.github/workflows/publish.yml
+name: Build pyccl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyccl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyccl.yml'
+      - 'docs/packages/pyccl.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyccl.yml'
+      - 'docs/packages/pyccl.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyccl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pyccl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "pyccl"
+      version: "${{ matrix.version }}"
+      repository: "LSSTDESC/CCL"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 180
+      # The version comes from the git tag through setuptools_scm.
+      checkout-fetch-depth: 0
+      checkout-fetch-tags: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # CCL's CMake fetches GSL over ftp:// and its config.guess predates riscv64, so build the same static
+      # release up front; FFTW is left to CMake. Both licences are copied in to ship in the wheel.
+      cibw-before-all-linux: |
+        set -eux
+        mkdir /tmp/deps && cd /tmp/deps
+        curl -fsSLO https://ftp.gnu.org/gnu/gsl/gsl-2.4.tar.gz
+        curl -fsSLO https://www.fftw.org/fftw-3.3.7.tar.gz
+        echo "4d46d07b946e7b31c19bbf33dda6204d7bedc2f5462a1bae1d4013426cd1ce9b  gsl-2.4.tar.gz" | sha256sum -c -
+        echo "3b609b7feba5230e8f6dd8d245ddbefac324c5a6ae4186947670d9ac2cd25573  fftw-3.3.7.tar.gz" | sha256sum -c -
+        tar xzf gsl-2.4.tar.gz
+        cp /usr/share/automake-*/config.guess /usr/share/automake-*/config.sub gsl-2.4/
+        (cd gsl-2.4 && ./configure --enable-shared=no --with-pic=yes && make -j"$(nproc)" && make install)
+        cp gsl-2.4/COPYING {package}/LICENSE.gsl
+        tar xzOf fftw-3.3.7.tar.gz fftw-3.3.7/COPYING > {package}/LICENSE.fftw
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-environment: "OMP_NUM_THREADS=2"
+      # fast-pt still calls np.trapz, which numpy 2.4 removed; upstream's test environment has the same cap.
+      cibw-test-requires: "pytest camb fast-pt numpy<2.4"
+      cibw-test-sources: "benchmarks"
+      # Deselections need classy, isitgr, baccoemu, velocileptors, dark_emulator or MiraTitanHMFemulator,
+      # which have no riscv64 wheel or are only installable from git.
+      cibw-test-command: >-
+        cd {project} &&
+        pytest --pyargs pyccl
+        --ignore-glob="/*test_bacco*" --ignore-glob="/*test_hmfunc.py" --ignore-glob="/*test_lpt_power.py"
+        -k "not boltzmann_class and not boltzmann_isitgr and not test_ccl_deprecation_warning
+        and not test_input_nonlinear_model and not test_input_nonlin_power_spectrum" &&
+        pytest benchmarks
+        --ignore-glob="*test_bacco*" --ignore-glob="*test_bocquet20_hmf.py"
+        --ignore-glob="*test_camb_class_consistent.py" --ignore-glob="*test_correlation_3drsd.py"
+        --ignore-glob="*test_correlation_MG*.py" --ignore-glob="*test_nishimichi19_hmf.py"
+        --ignore-glob="*test_power_mg*.py" --ignore-glob="*test_power_nu.py" --ignore-glob="*test_ptpk_bacco_lbias.py" --ignore-glob="*test_ptpk_lpt.py"
+        --ignore-glob="*test_sz.py" --ignore-glob="*test_timing.py"
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for pyccl ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # auditwheel vendors the image's libgomp; GSL and FFTW are linked statically.
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          cd gpl-sources
+          curl -fsSLO https://ftp.gnu.org/gnu/gsl/gsl-2.4.tar.gz
+          curl -fsSLO https://www.fftw.org/fftw-3.3.7.tar.gz
+          echo "4d46d07b946e7b31c19bbf33dda6204d7bedc2f5462a1bae1d4013426cd1ce9b  gsl-2.4.tar.gz" | sha256sum -c -
+          echo "3b609b7feba5230e8f6dd8d245ddbefac324c5a6ae4186947670d9ac2cd25573  fftw-3.3.7.tar.gz" | sha256sum -c -
+          tar cf ../gpl-sources.tar .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyccl-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish pyccl ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: pyccl-${{ matrix.version }}-*riscv64
+      gpl-sources-artifact: pyccl-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gsl, fftw
