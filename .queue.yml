@@ -2057,9 +2057,9 @@ packages:
   version: 0.8.4
   home: https://github.com/xdevplatform/chat-xdk/blob/main/docs/API.md
   repo: https://github.com/xdevplatform/chat-xdk
-  status: queued
-  pr: null
-  notes: 'Stage: implemented and locally validated, PR not yet opened (waiting for runner capacity: scheduler showed running 38-40 and pending 10-15 for riseproject-dev on 2026-12-21, over the dispatch limits). Branch package/chatxdk at 5d8e40eb pushed (no PR, so no CI started): build-chatxdk.yml (maturin-action in the manylinux_2_39 and musllinux_1_2 riscv64 images, juicebox-sdk 0.3.4 sibling checkout, CHAT_XDK_BINDINGS=1), docs/packages/chatxdk.yaml (3.11-abi3 manylinux and musllinux slots from pending_versions.py), patches/chatxdk/0.8.4/0001 (pyo3 abi3-py310 to abi3-py311 and Requires-Python >=3.11 so the wheel is a genuine cp311-abi3). Tests: wheel install, example unlock_export_decrypt.py --self-test, and upstream unittest suite on manylinux (pynacl 1.5.0 is on the RISE registry); import plus self-test in the musllinux image. Local validation: patch applies to v0.8.4, cargo metadata resolves with the sibling juicebox-sdk, cargo check of chat-xdk-python compiles with abi3-py311 on the host, pending_versions --check, check_port_pr_scope and actionlint clean apart from the repo-wide $/ and riscv label notes; no QEMU build (a full release compile of about 250 crates under emulation exceeds one bounded iteration, ring supports riscv64). Next: when running < 40 and running+pending < 50, open the draft PR titled chatxdk: add riscv64 build workflow from package/chatxdk, set queue to ci-running, watch both matrix rows.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5408
+  notes: 'Draft PR 5408 on package/chatxdk (5d8e40eb) opened 2026-12-22 after runner capacity cleared (running 29, pending 19). Stage: first PR run in progress. Genuine gap: upstream 0.8.4 ships cp310-abi3 for x86_64/aarch64/macOS/Windows only; RISE builds cp311-abi3 manylinux_2_39 and musllinux_1_2 via maturin with a juicebox-sdk 0.3.4 sibling checkout and patch 0001 (abi3-py311). Local validation: patch applies, cargo check with abi3-py311, pending_versions --check, check_port_pr_scope clean; no QEMU full build. Next: read the first PR run, mark ready only when both build rows, tests and publish dry run are green.'
 - pkg: pykx
   version: 4.2.0
   home: https://github.com/KxSystems/pykx
