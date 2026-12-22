@@ -8016,7 +8016,7 @@
   },"1145": {
     "doc": "faster-eth-abi",
     "title": "faster-eth-abi",
-    "content": "Source code: https://github.com/BobTheBuidler/faster-eth-abi . Select version: 5.2.32 (latest) 5.2.31 5.2.30 pip install faster-eth-abi --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-abi-v5.2.32-20261030213450 . pip install faster-eth-abi==5.2.31 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-abi-v5.2.31-20261005124729 . pip install faster-eth-abi==5.2.30 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-abi-v5.2.30-20261222171223 . ",
+    "content": "Source code: https://github.com/BobTheBuidler/faster-eth-abi . Select version: 5.2.32 (latest) 5.2.31 5.2.30 pip install faster-eth-abi --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-abi-v5.2.32-20261222171249 . pip install faster-eth-abi==5.2.31 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-abi-v5.2.31-20261222171322 . pip install faster-eth-abi==5.2.30 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-abi-v5.2.30-20261222171223 . ",
     "url": "/project/faster-eth-abi/#faster-eth-abi",
     
     "relUrl": "/project/faster-eth-abi/#faster-eth-abi"
