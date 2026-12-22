@@ -2129,7 +2129,7 @@ packages:
   repo: https://github.com/bashtage/randomgen
   status: queued
   pr: null
-  notes: 'Claimed 2026-12-22 (stage: implementation). Triage passed against live PyPI 2.5.1: compiled Cython extensions, upstream ships manylinux_2_28 x86_64/aarch64 and musllinux_1_2 x86_64 wheels plus sdist, no riscv64 on PyPI or pypi.riseproject.dev, no existing PR or branch. numpy (runtime and build) has RISE riscv64 wheels for cp311-cp315t on both libcs; meson-python, meson, cython and setuptools-scm are pure; ninja and patchelf ship riscv64 wheels. License NCSA OR BSD-3-Clause. Next: build-randomgen.yml, docs entry, QEMU validation, draft PR.'
+  notes: 'Stage 2026-12-22: implementation and local validation done; waiting for riscv64 runner capacity to open the draft PR. QEMU manylinux_2_39_riscv64 cp311 build from tag v2.5.1 plus auditwheel repair and installed-wheel tests with RISE numpy 2.4.3 and SciPy 1.15.2 gave 7479 passed, 1354 skipped; wheel carries 32 extensions and all third-party license files. musllinux not exercised locally. Package branch files: build-randomgen.yml and docs/packages/randomgen.yaml (14 targets, cp311-cp315t, both libcs).'
 - pkg: stonefish-license-manager
   version: 0.8.0
   home: https://pypi.org/project/stonefish-license-manager/
