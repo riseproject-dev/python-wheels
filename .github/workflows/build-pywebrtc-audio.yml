@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-pywebrtc-audio.yml'
       - 'docs/packages/pywebrtc-audio.yaml'
+      - 'patches/pywebrtc-audio/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-pywebrtc-audio.yml'
       - 'docs/packages/pywebrtc-audio.yaml'
+      - 'patches/pywebrtc-audio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -64,6 +66,7 @@ jobs:
       cibw-test-command: pytest tests -v
       cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
       timeout-minutes: 60
+      patches: true
 
   publish:
     name: Publish pywebrtc-audio ${{ matrix.version }}
