@@ -2208,10 +2208,10 @@ packages:
 - pkg: tflite-runtime-nightly
   version: 2.20.0.dev20250409
   home: https://www.tensorflow.org/lite/
-  repo: null
-  status: queued
+  repo: https://github.com/tensorflow/tensorflow
+  status: parked
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,739 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Parked 2026-12-23 (gotcha 581, same verdict as ai-edge-litert-nightly): a discontinued dev-dated snapshot, not a portable release. Live PyPI latest is 2.20.0.dev20250409, last upload 2025-04-10; upstream nightlies continue under ai-edge-litert-nightly. Its wheels are cp39/cp310/cp311 for manylinux x86_64, aarch64 and armv7l, with no sdist, and tensorflow/tensorflow has no dev or nightly tags (refs/heads/nightly is force-moved), so the source of the build cannot be identified. No riscv64 wheel on PyPI or pypi.riseproject.dev; no package PR, branch, workflow or docs entry. Stable siblings are already on the RISE registry: tflite-runtime 2.14.0 (cp311) and its successor ai-edge-litert 2.2.0 (cp311-cp314). Reconsider only if upstream resumes this distribution with a tagged, non-dev release.'
 - pkg: ezsnmp-data-logger
   version: 2026.11.29
   home: https://carlkidcrypto.github.io/ezsnmp_data_logger/
