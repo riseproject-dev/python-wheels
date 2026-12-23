@@ -3,12 +3,40 @@ source-code: https://github.com/snapaddy/fasttext-predict
 license: MIT
 versions:
 - version: 1.1.0
+  tag: fasttext-predict-v2-v1.1.0-20261223092225
   files:
   - python: 3.11:manylinux
+    filename: fasttext_predict_v2-1.1.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 3150f662073d134c1bfb7fdf2dfeb0d9f04af805eb05463b503f7ed155c79f62
+    requires-python: '>=3.11'
   - python: 3.11:musllinux
+    filename: fasttext_predict_v2-1.1.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 207f663fd615de500adcdf1da839c9e949d849f27fd5f50976d2fc9121e80dc2
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: fasttext_predict_v2-1.1.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: c33693322cbcf0543894ed83803f2a8a3a0361fd6588d556282c23602158ac87
+    requires-python: '>=3.11'
   - python: 3.12:musllinux
+    filename: fasttext_predict_v2-1.1.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 1d38f4133398f36f4e8cd065177fb50f8c0d50667500ae3d41fe4704a3c28040
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: fasttext_predict_v2-1.1.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: cda6ac264dee1a5b735724e46a72aeb66992f94f25389e88d247468f2ec137e8
+    requires-python: '>=3.11'
   - python: 3.13:musllinux
+    filename: fasttext_predict_v2-1.1.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 0df2f502b314218ef4c286d3fd8b1c5a739607fd1b299bf43dea7c0451ef37a3
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: fasttext_predict_v2-1.1.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 73e0c4343b39297c2a0454a7c1cb803cb3b47be0585d57096972ee6e7b65df4c
+    requires-python: '>=3.11'
   - python: 3.14:musllinux
+    filename: fasttext_predict_v2-1.1.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: ace66046d0f8f7f4be4d83ef1798b432720920e2f117511e2a76c91577f6c224
+    requires-python: '>=3.11'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
