@@ -6,11 +6,13 @@ Subject: [PATCH] ae.nimble: build the FFmpeg stack on riscv64 manylinux
 - Install CMake dependencies into lib/: mesonBuild only searches
   lib/pkgconfig, so libass misses a FreeType installed under lib64/.
 - Do not request NVENC: FFmpeg's configure disables ffnvcodec on riscv64.
+- Build x264 and x265 without RVV: both enable it whenever HWCAP reports V,
+  which RVV 0.7.1 hardware does too, and then die with SIGILL.
 
 Upstream-Status: Inappropriate [riscv64 manylinux build for the RISE registry]
 ---
 diff --git a/ae.nimble b/ae.nimble
-index 8a2ea00..9a4bda7 100644
+index 8a2ea00..47b237c 100644
 --- a/ae.nimble
 +++ b/ae.nimble
 @@ -456,6 +456,8 @@ proc cmakeBuild(package: Package, buildPath: string, kind: CrossKind) =
@@ -34,7 +36,28 @@ index 8a2ea00..9a4bda7 100644
    let sourceDir = absolutePath(".")
    if package.name == "libsvtav1" or package.name == "whisper":
      cmakeArgs.add(&"-DCMAKE_C_FLAGS=-ffile-prefix-map={sourceDir}/=")
-@@ -1087,7 +1094,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
+@@ -742,6 +749,10 @@ proc x265Build(buildPath: string, kind: CrossKind) =
+     let toolchainFile = buildPath.parentDir / "scripts" / "x86_64-w64-mingw32.cmake"
+     commonArgs.add(&"-DCMAKE_TOOLCHAIN_FILE={toolchainFile}")
+ 
++  # x265 enables RVV 1.0 from HWCAP alone, which also reports RVV 0.7.1.
++  when defined(riscv64):
++    commonArgs.add(["-DENABLE_ASSEMBLY=OFF", "-DENABLE_RVV=OFF"])
++
+   echo "Building x265 10-bit..."
+   var cmake10Args = @["-S", sourceDir, "-B", dir10bit] & highBitDepthArgs & commonArgs
+   # Not applied for size: "-DENABLE_HDR10_PLUS=ON"
+@@ -1036,6 +1047,9 @@ proc ffmpegSetup(buildPath: string): seq[Package] =
+                   args.add "--uname=Linux"
+                 if package.name != "x264":
+                   args.add "--disable-shared"
++                elif defined(riscv64):
++                  # x264 enables RVV 1.0 from HWCAP alone, which also reports RVV 0.7.1.
++                  args.add "--disable-asm"
+                 let cmd = &"{envPrefix}{sourceDir}/configure --prefix=\"{buildPath}\" --enable-static " & args.join(" ")
+                 echo "RUN: ", cmd
+                 exec cmd
+@@ -1087,7 +1101,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
    if not isCrossWasm:
      if isMacNative:
        enableEncoders.add "aac_at,alac_at,h264_videotoolbox,hevc_videotoolbox,prores_videotoolbox".split(",")
@@ -43,7 +66,7 @@ index 8a2ea00..9a4bda7 100644
        enableEncoders.add "av1_nvenc,h264_nvenc,hevc_nvenc"
      if packages.anyIt(it.name == "libvpl"):
        enableEncoders.add "av1_qsv,hevc_qsv,mjpeg_qsv,mpeg2_qsv,vc1_qsv,vp8_qsv,vp9_qsv,vvc_qsv"
-@@ -1147,7 +1154,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
+@@ -1147,7 +1161,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
        elif isLinux:
          commonFlags &= "  --enable-alsa \\\n"
          commonFlags &= "  --enable-indev=alsa \\\n"
