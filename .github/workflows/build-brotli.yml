@@ -63,7 +63,7 @@ jobs:
       # CLI wrapper the tests spawn have to be staged alongside python/tests.
       cibw-test-sources: python/tests python/bro.py tests/testdata
       # Upstream's `setup.py test`, which modern setuptools no longer provides.
-      cibw-test-command: python -m unittest discover -s python -p '*_test.py'
+      cibw-test-command: python -m unittest discover -s brotli/python -p '*_test.py'
       timeout-minutes: 90
 
   publish:
@@ -82,4 +82,4 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: brotli-${{ matrix.version }}-*-manylinux_riscv64
+      artifact-pattern: brotli-${{ matrix.version }}-*riscv64
