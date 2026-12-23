@@ -46,25 +46,23 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build torchvision ${{ matrix.version }} cp${{ matrix.python-version }}-manylinux_riscv64
+    name: Build torchvision ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # Match torch's own riscv64 matrix on the registry. torchvision links
-        # libtorch_python (version-specific) and hardcodes TORCH_TARGET_VERSION
-        # to one torch release, so each CPython needs its own build against
-        # that exact torch; there is no single abi3 wheel.
+        # torchvision links libtorch_python, which is version-specific, so each
+        # CPython needs its own build against that exact torch; there is no
+        # single abi3 wheel.
         # See https://pypi.riseproject.dev/python-wheels/development.html#target-python-versions
-        python-version: [312, 313, 314, 314t]
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: torchvision
       version: ${{ matrix.version }}
       repository: pytorch/vision
       ref: v${{ matrix.version }}
-      artifact-tag: cp${{ matrix.python-version }}-manylinux_riscv64
-      cibw-build: "cp${{ matrix.python-version }}-manylinux_riscv64"
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # torchvision's setup.py does `import torch` at module top and its
       # [build-system] table has no explicit backend, so pip falls back to
       # the legacy setuptools backend with no isolation benefit anyway.
@@ -82,15 +80,18 @@ jobs:
       # riscv64 torch wheel; ours does). torch==2.14.0 (exact, not a
       # floor): setup.py hardcodes TORCH_TARGET_VERSION to 2.14.0's stable
       # ABI tag, matching upstream's own exact pin for this release.
-      # PIP_EXTRA_INDEX_URL lets torch (and its own deps) resolve from our
-      # registry inside the container.
       cibw-before-build: >-
         pip install --only-binary=:all:
         torch==2.14.0 numpy setuptools wheel ninja
       # BUILD_VERSION pins a clean wheel version; without it setup.py
       # keeps version.txt's own dev suffix (0.29.0a0). The tag maps 1:1 to
       # the package version (v0.29.0 -> 0.29.0), so no translation needed.
-      cibw-environment-linux: "BUILD_VERSION=${{ matrix.version }}"
+      # The platform-specific variable replaces the reusable workflow's
+      # CIBW_ENVIRONMENT, so the index for torch has to be repeated here.
+      cibw-environment-linux: >-
+        BUILD_VERSION=${{ matrix.version }}
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
       # torchvision's extension links libtorch/libc10/libgomp etc., which
       # are provided by the torch wheel at runtime (torch is imported
       # before torchvision and loads them RTLD_GLOBAL). Exclude them from
