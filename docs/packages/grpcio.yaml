@@ -101,31 +101,43 @@ versions:
     sha256: 073a9d1512c39a0031b20fb8ccd120b4ad675caf4aace0c2d17119d39793e3f9
     requires-python: '>=3.9'
 - version: 1.76.0
-  tag: grpcio-v1.76.0-20260902125649
   comment: tests.unit._dynamic_stubs_test.DynamicStubTest.test_sunny_day is skipped
     as it hangs wheel_builder's testing environment.
   patched: true
+  tag: grpcio-v1.76.0-20261223090734
   files:
   - python: 3.11:manylinux
     filename: grpcio-1.76.0-cp311-cp311-manylinux_2_39_riscv64.whl
-    sha256: e82cbcc840267a9cbb61c0e7c919a34bf05bf2e4c41338c8652bdcb0c40eea25
+    sha256: ff67230d786fe664cc880a82bbff3681c0307d2ba593b77f99f32b828963aab4
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: grpcio-1.76.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ebb02518868b80f789e91280fe098fa38ba3a0b585e2025c2b56b2403f63af03
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: grpcio-1.76.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 04244050ae849721dcbd673ab47fcb63b1705f49ea20c3dbf80d971b388d070e
+    sha256: a113db8849f838d808acfedb725e865035ae2d98375e0b21d7b3bace133c8b62
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: grpcio-1.76.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 75dfaa15844145a887bbb44db23e1d6ccf29212868cf03c5ebf26df36649bb97
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: grpcio-1.76.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 5cc3f9ad981a91158a9370737a4e498c1a700e94b808ae42e5b3f374b6aa628a
+    sha256: 6f0d1ce105ba0c31983c6820883983a91446035233a572440b8b451599626a63
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: grpcio-1.76.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 92bfae9232ce92079d66897de42b7a6044cb4c1f883cfdbd45a0ccfecf0ff6ce
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: grpcio-1.76.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: a0cc4a87f2fcbd70cf5bb53c004cb691dab16bb5ae20af91e339687c91837c20
+    sha256: 29d491392939ea83643e4191a08547e900fdbe9ee2c02bf5eb56eb8fb225e5c3
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: grpcio-1.76.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 32a5756d3369c8803afeb91faff90444be89ac6bc190dfb139125251e1c844d4
+    requires-python: '>=3.9'
 - version: 1.78.0
   tag: grpcio-v1.78.0-20260902125649
   files:
