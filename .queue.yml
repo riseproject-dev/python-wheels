@@ -2185,12 +2185,7 @@ packages:
   repo: https://github.com/elaraai/east-py
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5438
-  notes: '2026-12-23, stage: draft PR 5438 open at head b61d822a6f2d, waiting on CI. Run 51377803995 (cp312 and cp313
-    manylinux) is queued for riscv64 runners; earlier run 51340469851 was cancelled with no failed step when the newer head
-    started. PR verification checks pass; no maintainer comments or reviews. Built from tag v1.0.147 of elaraai/east-workspace,
-    BUSL-1.1, redistribution granted. Local checks: native x86_64 cp312 1716 passed, 93 skipped, 11 deselected; emulated
-    riscv64 cp312 wheel compiles. Next: check run 51377803995 and the publish dry run, put riscv64 test counts in the PR
-    description, mark ready once every check is green.'
+  notes: '2026-12-23, stage: PR 5438 ready for review at head b61d822a6f2d, awaiting maintainer merge. Run 51377803995 passed: cp312 and cp313 manylinux riscv64 builds (1716 passed, 93 skipped, 11 deselected on each) and the publish dry run; PR verification checks pass; no maintainer comments or reviews. PR description carries the integration attribution footer, which the maintainer should delete before merging. Built from tag v1.0.147 of elaraai/east-workspace, BUSL-1.1, redistribution granted. Next: after merge, set publishing, verify the main publish run and /simple/elaraai-east-py/, then published.'
 - pkg: perspective-python
   version: 5.13.1
   home: https://perspective-dev.github.io
