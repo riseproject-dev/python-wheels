@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 ---
 # This workflow is based on the `wheels` job and scripts/build_manylinux*.sh of
-# https://github.com/legra-ai/rdflib-turbo/blob/v0.2.19/.github/workflows/ci.yml
+# https://github.com/legra-ai/rdflib-turbo/blob/v0.2.24/.github/workflows/ci.yml
 name: Build rdflib-turbo wheels (riscv64)
 
 on:
@@ -67,12 +67,17 @@ jobs:
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
         MATURIN_PEP517_ARGS="--locked --compression-method deflated --compression-level 9"
-      cibw-test-requires: "packaging>=26.3 owlrl==7.6.2 pyshacl-turbo>=0.10.27,<0.11 owlrl-turbo>=0.2.1,<0.3 pytest>=8,<10"
+      # The rdflib-turbo pin stops a newer pyshacl-turbo from replacing the built wheel.
+      cibw-test-requires: "rdflib-turbo==${{ matrix.version }} packaging>=26.3 owlrl==7.6.2 pyshacl-turbo>=0.10.34,<0.11 owlrl-turbo>=0.2.5,<0.3 pytest>=8,<10"
       cibw-test-sources: "tests pyproject.toml"
       # Upstream's release-engineering tests inspect its CI scripts, workflows and
       # lock files, which are not part of the wheel, so only the behavioural suites run.
       cibw-test-command: >
-        python -c "import rdflib_turbo._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -c "import importlib.metadata as md, rdflib_turbo._native as m;
+        d = md.distribution('rdflib-turbo');
+        assert d.version == '${{ matrix.version }}', d.version;
+        assert d.read_text('direct_url.json'), 'not installed from the built wheel';
+        assert m.__file__.endswith('.abi3.so'), m.__file__" &&
         cd rdflib-turbo &&
         python -m pytest -q -p no:cacheprovider
         tests/test_adrs.py tests/test_batch_identifier_reuse.py tests/test_boolean_literal_codec.py
@@ -83,6 +88,7 @@ jobs:
         tests/test_dataset_import_contract.py tests/test_dataset_owner_metadata.py
         tests/test_dataset_validation_acceptance.py tests/test_default_dataset_contract.py
         tests/test_dev_dependencies.py tests/test_exact_memory_graph_validation.py
+        tests/test_exact_memory_input_reuse.py
         tests/test_generalized_diagnostics.py tests/test_generalized_equality.py
         tests/test_generalized_inference.py tests/test_generalized_lists.py
         tests/test_generalized_owl_parity.py tests/test_generalized_schema.py tests/test_graph_cursor.py
