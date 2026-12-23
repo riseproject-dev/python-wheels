@@ -61,9 +61,13 @@ jobs:
       patches: true
       patches-required: false
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      # The image ships no Rust toolchain and the native parser is a PyO3 crate.
+      # The images ship no Rust toolchain and the native parser is a PyO3 crate.
+      # rustup's musl-hosted rustc intermittently segfaults or hangs compiling it on
+      # riscv64, so musllinux uses Alpine's rustc instead.
       cibw-before-all-linux: >-
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+        ${{ matrix.platform == 'musllinux'
+        && 'apk add cargo'
+        || 'curl --proto ''=https'' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y' }}
       # Repeats upstream's pyproject environment because CIBW_ENVIRONMENT
       # replaces it: cargo on PATH, and the local version scheme off. The
       # version is pinned because applying patches dirties the checkout, which
