@@ -2187,9 +2187,12 @@ packages:
   repo: https://github.com/elaraai/east-py
   status: queued
   pr: null
-  notes: 'Claimed 2026-12-23, stage: triage. Live PyPI latest 1.0.147: Linux wheels only manylinux x86_64
-    cp312/cp313 plus sdist, no riscv64 on PyPI or the RISE registry. BSL-1.1 LICENSE.md explicitly grants
-    redistribution. Next: dependency audit and local sdist build.'
+  notes: '2026-12-23, stage: local validation done, PR not opened (runner load stayed at 50 or more jobs).
+    Branch package/elaraai-east-py is pushed with build-elaraai-east-py.yml and docs YAML (cp312/cp313,
+    tag v1.0.147 of elaraai/east-workspace, BUSL-1.1, redistribution granted). Same recipe on native x86_64
+    cp312: wheel built, third-party licences included, 1716 passed, 93 skipped, 11 deselected. riscv64
+    compile not run locally (qemu lock held by other work). Next: once under the load limit, rebase if
+    needed and open the draft PR.'
 - pkg: perspective-python
   version: 5.12.0
   home: https://perspective-dev.github.io
