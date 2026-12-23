@@ -60,13 +60,13 @@ jobs:
       timeout-minutes: 180
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Upstream's wheels job only imports every use case; also run its per-use-case and contract tests against the installed wheel.
-      # The shared workflow stages test sources under <package>/, so address them through {project}.
+      # The shared workflow stages test sources under optimaru/ in the test cwd; address them there, not through {project}, which is the source checkout and would shadow the installed wheel.
       cibw-test-requires: "pytest numpy"
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-sources: "tests pyproject.toml"
       cibw-test-command: >-
         python -c "import optimaru; optimaru._import_all(); print(len(optimaru.__all__), 'use cases OK')" &&
-        python -m pytest -q -p no:cacheprovider {project}/tests/*/ {project}/tests/test_solve_contract.py {project}/tests/test_solver_config_contract.py {project}/tests/test_constraints_contract.py {project}/tests/test_api.py
+        python -m pytest -q -p no:cacheprovider optimaru/tests/*/ optimaru/tests/test_solve_contract.py optimaru/tests/test_solver_config_contract.py optimaru/tests/test_constraints_contract.py optimaru/tests/test_api.py
 
   publish:
     name: Publish optimaru ${{ matrix.version }}
