@@ -65,6 +65,7 @@ jobs:
       # The tests import each other as <package>.tests, which the wheel excludes,
       # so put them beside the installed packages.
       cibw-test-command: >-
+        cd bmdwire &&
         SITE=$(python -c "import sysconfig; print(sysconfig.get_path('platlib'))") &&
         for p in atemwire hyperdeckwire ultimattewire videohubwire; do cp -r $p/tests $SITE/$p/ && rm -rf $p || exit 1; done &&
         python -c "import atemwire.mediaconvert, hyperdeckwire, ultimattewire, videohubwire" &&
