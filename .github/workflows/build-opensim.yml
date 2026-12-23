@@ -1,0 +1,214 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors the build_linux_wheels job of upstream's .github/workflows/build_all_wheels.yml.
+name: Build opensim wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/opensim.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-opensim.yml'
+      - 'docs/packages/opensim.yaml'
+      - 'patches/opensim/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-opensim.yml'
+      - 'docs/packages/opensim.yaml'
+      - 'patches/opensim/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: opensim
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.matrix != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build opensim ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 2880
+
+    steps:
+      - name: Checkout opensim-org/opensim-core ${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: opensim-org/opensim-core
+          ref: ${{ matrix.version }}
+          path: opensim-core
+          persist-credentials: false
+
+      - name: Build dependencies, opensim-core and the wheel
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+        run: |
+          mkdir -p output
+          docker run -i --rm \
+            -v "$PWD/opensim-core:/opensim-core" \
+            -v "$PWD/output:/output" \
+            -e PYTHON_TAG \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'BUILD_EOF'
+          set -euxo pipefail
+          PY="/opt/python/$PYTHON_TAG-$PYTHON_TAG/bin/python"
+
+          dnf install -y --setopt=install_weak_deps=False --setopt=tsflags= \
+            libtool autoconf automake pkgconfig pcre2-devel gcc-gfortran \
+            openblas-devel lapack-devel freeglut-devel libXi-devel libXmu-devel \
+            wget
+          "$PY" -m pip install --extra-index-url https://pypi.riseproject.dev/simple/ \
+            --only-binary=numpy numpy==2.4.2 build
+
+          git config --global --add safe.directory '*'
+          curl -fsSL https://github.com/swig/swig/archive/refs/tags/v4.1.1.tar.gz | tar xz -C /tmp
+          (cd /tmp/swig-4.1.1 && ./autogen.sh && ./configure --prefix=/opt/swig --disable-ccache && make -j"$(nproc)" && make install)
+
+          # CasADi's vendored SUNDIALS only gets -fPIC on x86_64 and aarch64 (gotcha 294).
+          cmake -S /opensim-core/dependencies -B /tmp/build_deps \
+            -DCMAKE_INSTALL_PREFIX=/tmp/deps \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_LIBDIR=lib \
+            -DCMAKE_C_FLAGS=-fPIC \
+            -DCMAKE_CXX_FLAGS=-fPIC \
+            -DOPENSIM_WITH_CASADI=ON \
+            -DOPENSIM_DISABLE_LOG_FILE=ON
+          cmake --build /tmp/build_deps -j 4
+
+          cmake -S /opensim-core -B /tmp/build \
+            -DCMAKE_INSTALL_PREFIX=/tmp/opensim-core-install \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DOPENSIM_DEPENDENCIES_DIR=/tmp/deps \
+            -DBUILD_PYTHON_WRAPPING=ON \
+            -DPython3_EXECUTABLE="$PY" \
+            -DPython3_ROOT_DIR="$(dirname "$(dirname "$PY")")" \
+            -DPython3_NumPy_INCLUDE_DIRS="$("$PY" -c 'import numpy; print(numpy.get_include())')" \
+            -DBUILD_PYTHON_WHEELS=ON \
+            -DOPENSIM_WITH_CASADI=ON \
+            -Dcasadi_DIR=/tmp/deps/casadi/lib/cmake/casadi \
+            -DCMAKE_PREFIX_PATH=/tmp/deps/ipopt \
+            -DSWIG_DIR=/opt/swig/share/swig \
+            -DSWIG_EXECUTABLE=/opt/swig/bin/swig \
+            -DOPENSIM_INSTALL_UNIX_FHS=OFF \
+            -DOPENSIM_DOXYGEN_USE_MATHJAX=OFF \
+            -DBUILD_TESTING=OFF \
+            -DSWIG_DOXYGEN=OFF \
+            -DCMAKE_CXX_FLAGS=-Werror
+          cmake --build /tmp/build -j 4
+          cmake --install /tmp/build
+
+          cd /tmp/opensim-core-install/sdk/Python
+
+          # Upstream's wheel carries no licence text for OpenSim or anything bundled in it.
+          mkdir licenses
+          cp /opensim-core/LICENSE.txt licenses/LICENSE.opensim
+          cp /opensim-core/NOTICE licenses/NOTICE.opensim
+          cp /opensim-core/Vendors/docopt/LICENSE-MIT licenses/LICENSE.docopt
+          sed -n '1,/\*\//p' /opensim-core/Vendors/lepton/include/lepton/Operation.h > licenses/LICENSE.lepton
+          cp /opensim-core/dependencies/simbody/LICENSE.txt licenses/LICENSE.simbody
+          cp /opensim-core/dependencies/spdlog/LICENSE licenses/LICENSE.spdlog
+          cp /opensim-core/dependencies/casadi/LICENSE.txt licenses/LICENSE.casadi
+          cp /tmp/build_deps/ipopt-prefix/src/ipopt/LICENSE licenses/LICENSE.ipopt
+          cp /tmp/build_deps/mumps-prefix/src/mumps/MUMPS/LICENSE licenses/LICENSE.mumps
+          cp /tmp/build_deps/metis-prefix/src/metis/LICENSE.txt licenses/LICENSE.metis
+          cp /usr/share/licenses/openblas/LICENSE licenses/LICENSE.openblas
+          cp /usr/share/licenses/freeglut/COPYING licenses/LICENSE.freeglut
+          for lib in blas lapack; do cp "/usr/share/doc/$lib/LICENSE" "licenses/LICENSE.$lib"; done
+          for lib in libXi libXmu libXt; do cp "/usr/share/doc/$lib/COPYING" "licenses/LICENSE.$lib"; done
+          sed -n '1,/\*\//p' /usr/include/GL/glu.h > licenses/LICENSE.mesa-libGLU
+          cp /usr/share/licenses/libgcc/COPYING3 licenses/LICENSE.libgfortran
+          cp /usr/share/licenses/libgcc/COPYING.RUNTIME licenses/LICENSE.libgfortran-runtime-exception
+          printf '[metadata]\nlicense_files = licenses/*\n' > setup.cfg
+
+          "$PY" -m build --wheel .
+
+          export LD_LIBRARY_PATH="$(printf '%s:' /tmp/deps/*/lib /tmp/deps/*/lib64)$LD_LIBRARY_PATH"
+          auditwheel repair dist/*.whl -w /output
+          cp -r opensim/tests /output/tests
+          BUILD_EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: opensim-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: output/*.whl
+          if-no-files-found: error
+
+      - name: Test the wheel
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+        run: |
+          docker run -i --rm \
+            -v "$PWD/output:/output" \
+            -e PYTHON_TAG \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'TEST_EOF'
+          set -euxo pipefail
+          PY="/opt/python/$PYTHON_TAG-$PYTHON_TAG/bin/python"
+          "$PY" -m venv /tmp/venv
+          /tmp/venv/bin/pip install --extra-index-url https://pypi.riseproject.dev/simple/ \
+            --only-binary=numpy /output/opensim-*.whl
+          cp -r /output/tests /tmp/tests
+          cd /tmp/tests
+          /tmp/venv/bin/python -m unittest discover --start-directory . --verbose
+          TEST_EOF
+
+  gpl_sources:
+    name: Collect GPL sources for opensim ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: opensim
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's libgfortran into the wheel.
+      packages: gcc
+
+  publish:
+    name: Publish opensim ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: opensim
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: opensim-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
