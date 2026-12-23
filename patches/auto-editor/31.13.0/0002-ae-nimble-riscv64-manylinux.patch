@@ -1,0 +1,54 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] ae.nimble: build the FFmpeg stack on riscv64 manylinux
+
+- Build whisper.cpp for baseline rv64gc: ggml enables RVV, Zfh, Zvfh, Zicbop
+  and Zihintpause by default, and binutils 2.41 rejects Zvfh.
+- Install CMake dependencies into lib/: mesonBuild only searches
+  lib/pkgconfig, so libass misses a FreeType installed under lib64/.
+- Do not request NVENC: FFmpeg's configure disables ffnvcodec on riscv64.
+
+Upstream-Status: Inappropriate [riscv64 manylinux build for the RISE registry]
+---
+diff --git a/ae.nimble b/ae.nimble
+index 8a2ea00..9a4bda7 100644
+--- a/ae.nimble
++++ b/ae.nimble
+@@ -456,6 +456,8 @@ proc cmakeBuild(package: Package, buildPath: string, kind: CrossKind) =
+   var cmakeArgs = @[
+     &"-DCMAKE_INSTALL_PREFIX={buildPath}",
+     "-DCMAKE_BUILD_TYPE=Release",
++    # meson's pkg_config_path below only searches lib/, not lib64/.
++    "-DCMAKE_INSTALL_LIBDIR=lib",
+     "-DBUILD_SHARED_LIBS=OFF",
+     "-DBUILD_STATIC_LIBS=ON",
+   ] & package.buildArguments
+@@ -469,6 +471,11 @@ proc cmakeBuild(package: Package, buildPath: string, kind: CrossKind) =
+     cmakeArgs.add("-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF")
+     cmakeArgs.add("-DSVT_AV1_LTO=OFF")
+ 
++  if package.name == "whisper" and defined(riscv64):
++    # ggml's defaults require the V extension and a binutils that knows Zvfh.
++    cmakeArgs.add(["-DGGML_RVV=OFF", "-DGGML_RV_ZFH=OFF", "-DGGML_RV_ZVFH=OFF",
++      "-DGGML_RV_ZICBOP=OFF", "-DGGML_RV_ZIHINTPAUSE=OFF"])
++
+   let sourceDir = absolutePath(".")
+   if package.name == "libsvtav1" or package.name == "whisper":
+     cmakeArgs.add(&"-DCMAKE_C_FLAGS=-ffile-prefix-map={sourceDir}/=")
+@@ -1087,7 +1094,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
+   if not isCrossWasm:
+     if isMacNative:
+       enableEncoders.add "aac_at,alac_at,h264_videotoolbox,hevc_videotoolbox,prores_videotoolbox".split(",")
+-    elif kind != armv7 and kind != winArm:
++    elif kind != armv7 and kind != winArm and not defined(riscv64):
+       enableEncoders.add "av1_nvenc,h264_nvenc,hevc_nvenc"
+     if packages.anyIt(it.name == "libvpl"):
+       enableEncoders.add "av1_qsv,hevc_qsv,mjpeg_qsv,mpeg2_qsv,vc1_qsv,vp8_qsv,vp9_qsv,vvc_qsv"
+@@ -1147,7 +1154,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
+       elif isLinux:
+         commonFlags &= "  --enable-alsa \\\n"
+         commonFlags &= "  --enable-indev=alsa \\\n"
+-      if kind != armv7 and kind != winArm:
++      if kind != armv7 and kind != winArm and not defined(riscv64):
+         commonFlags &= "  --enable-nvenc \\\n"
+         commonFlags &= "  --enable-ffnvcodec \\\n"
+ 
