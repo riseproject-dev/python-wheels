@@ -2143,7 +2143,7 @@ packages:
   repo: https://github.com/lucas-romanenko/bmdwire
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5425
-  notes: 'Triaged 2026-12-22: genuine riscv64 gap (C extension atemwire.mediaconvert), no runtime deps, LGPL-3.0-only AND MIT. Opened draft PR 5425 (cp311-cp314 manylinux, upstream skips musllinux; runs full upstream pytest suite). Local riscv64 QEMU on cp311: wheel built and repaired (manylinux_2_31), 1934 passed, 5 skipped, 9 failed in tools/ bench tests only (netmatrix 180 s deadlines and one signal test, timing under emulation; they pass on x86_64). Next: check the PR runs on native riscv64; if the same tools/ tests fail there, diagnose timing before changing the test command; else mark ready.'
+  notes: 'Triaged 2026-12-22: genuine riscv64 gap (C extension atemwire.mediaconvert), no runtime deps, LGPL-3.0-only AND MIT. Opened draft PR 5425 (cp311-cp314 manylinux, upstream skips musllinux; runs full upstream pytest suite). Local riscv64 QEMU on cp311: wheel built and repaired (manylinux_2_31), 1934 passed, 5 skipped, 9 failed in tools/ bench tests only (netmatrix 180 s deadlines and one signal test, timing under emulation; they pass on x86_64). Next: check the PR runs on native riscv64; if the same tools/ tests fail there, diagnose timing before changing the test command; else mark ready. Iteration 2 (2026-12-23): PR run failed on native riscv64 before pytest started: the test command copies atemwire/tests from the test cwd, but the staged sources sit under bmdwire/. Repairing the test command and validating under QEMU.'
 - pkg: pysdl2-dll
   version: 2.32.10
   home: https://github.com/a-hurst/pysdl2-dll
