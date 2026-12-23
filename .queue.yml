@@ -2141,9 +2141,9 @@ packages:
   version: 1.15.0
   home: https://pypi.org/project/bmdwire/
   repo: https://github.com/lucas-romanenko/bmdwire
-  status: queued
-  pr: null
-  notes: 'Triaged 2026-12-22 against live PyPI 1.15.0: genuine riscv64 gap (C extension atemwire.mediaconvert; upstream ships cp310-cp314 manylinux x86_64/aarch64 wheels, skips musllinux, no riscv64 on PyPI or pypi.riseproject.dev), no runtime dependencies, sdist and public repo, LGPL-3.0-only AND MIT. Stage: implementing.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5425
+  notes: 'Triaged 2026-12-22: genuine riscv64 gap (C extension atemwire.mediaconvert), no runtime deps, LGPL-3.0-only AND MIT. Opened draft PR 5425 (cp311-cp314 manylinux, upstream skips musllinux; runs full upstream pytest suite). Local riscv64 QEMU on cp311: wheel built and repaired (manylinux_2_31), 1934 passed, 5 skipped, 9 failed in tools/ bench tests only (netmatrix 180 s deadlines and one signal test, timing under emulation; they pass on x86_64). Next: check the PR runs on native riscv64; if the same tools/ tests fail there, diagnose timing before changing the test command; else mark ready.'
 - pkg: pysdl2-dll
   version: 2.32.10
   home: https://github.com/a-hurst/pysdl2-dll
