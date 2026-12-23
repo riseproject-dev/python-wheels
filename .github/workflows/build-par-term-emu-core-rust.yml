@@ -134,4 +134,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: par-term-emu-core-rust-${{ matrix.version }}-*_riscv64
+      package: par-term-emu-core-rust
+      version: ${{ matrix.version }}

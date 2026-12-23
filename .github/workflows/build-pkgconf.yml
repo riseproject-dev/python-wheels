@@ -54,8 +54,8 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build pkgconf ${{ matrix.version }} py3-none-riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build pkgconf ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 90
 
@@ -90,6 +90,7 @@ jobs:
         with:
           output-dir: wheelhouse/
         env:
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
           CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
           # Upstream runs test.yml's suite from the checkout against `pip install .[test]`.
@@ -98,7 +99,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: pkgconf-${{ env.PKGCONF_VERSION }}-py3-none-riscv64
+          name: pkgconf-${{ env.PKGCONF_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse/*.whl
           if-no-files-found: error
 
@@ -118,4 +119,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pkgconf-${{ matrix.version }}-py3-none-riscv64
+      package: pkgconf
+      version: ${{ matrix.version }}

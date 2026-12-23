@@ -111,4 +111,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: color-operations-${{ matrix.version }}-*-manylinux_riscv64
+      package: color-operations
+      version: ${{ matrix.version }}

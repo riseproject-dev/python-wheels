@@ -175,4 +175,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: py-ed25519-zebra-bindings-${{ matrix.version }}-*-manylinux_riscv64
+      package: py-ed25519-zebra-bindings
+      version: ${{ matrix.version }}

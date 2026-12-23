@@ -287,6 +287,7 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       # Build artifacts end in "_riscv64", not "-riscv64"; the old pattern's literal
       # hyphen never matched, so download-artifact silently found zero of them.
-      artifact-pattern: passagemath-libbraiding-${{ matrix.version }}-*riscv64
+      package: passagemath-libbraiding
+      version: ${{ matrix.version }}
       gpl-sources-artifact: passagemath-libbraiding-${{ matrix.version }}-gpl-sources
       gpl-sources-description: passagemath-libbraiding and libbraiding (both compiled from source)

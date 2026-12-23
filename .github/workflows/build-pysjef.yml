@@ -156,6 +156,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pysjef-${{ matrix.version }}-*riscv64
+      package: pysjef
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pysjef-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

@@ -228,4 +228,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: etcd-distro-${{ matrix.version }}-py2.py3-none-manylinux_riscv64
+      package: etcd-distro
+      version: ${{ matrix.version }}

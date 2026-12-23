@@ -146,4 +146,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: geventhttpclient-${{ matrix.version }}-*-manylinux_riscv64
+      package: geventhttpclient
+      version: ${{ matrix.version }}

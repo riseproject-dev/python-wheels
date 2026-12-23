@@ -326,6 +326,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: home-assistant-chip-core-${{ matrix.version }}-manylinux_riscv64
+      package: home-assistant-chip-core
+      version: ${{ matrix.version }}
       gpl-sources-artifact: home-assistant-chip-core-${{ matrix.version }}-gpl-sources
       gpl-sources-description: glib2, libnl3

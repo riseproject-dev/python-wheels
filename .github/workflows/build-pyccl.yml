@@ -158,6 +158,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyccl-${{ matrix.version }}-*riscv64
+      package: pyccl
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pyccl-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc, gsl, fftw

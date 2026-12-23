@@ -142,4 +142,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyopengl-accelerate-${{ matrix.version }}-*riscv64
+      package: pyopengl-accelerate
+      version: ${{ matrix.version }}

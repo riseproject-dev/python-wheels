@@ -139,4 +139,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: hogql-parser-${{ matrix.version }}-*-manylinux_riscv64
+      package: hogql-parser
+      version: ${{ matrix.version }}

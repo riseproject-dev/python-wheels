@@ -89,4 +89,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: zlib-ng-${{ matrix.version }}-*riscv64
+      package: zlib-ng
+      version: ${{ matrix.version }}

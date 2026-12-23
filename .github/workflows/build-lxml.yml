@@ -103,4 +103,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: lxml-${{ matrix.version }}-*riscv64
+      package: lxml
+      version: ${{ matrix.version }}

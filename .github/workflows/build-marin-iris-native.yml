@@ -224,4 +224,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: marin-iris-native-${{ matrix.version }}-*-manylinux_riscv64
+      package: marin-iris-native
+      version: ${{ matrix.version }}

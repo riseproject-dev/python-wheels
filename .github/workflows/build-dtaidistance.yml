@@ -111,6 +111,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: dtaidistance-${{ matrix.version }}-*-manylinux_riscv64
+      package: dtaidistance
+      version: ${{ matrix.version }}
       gpl-sources-artifact: dtaidistance-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

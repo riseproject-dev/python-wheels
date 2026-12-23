@@ -111,4 +111,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: graspologic-native-${{ matrix.version }}-*_riscv64
+      package: graspologic-native
+      version: ${{ matrix.version }}

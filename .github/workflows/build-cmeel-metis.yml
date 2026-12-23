@@ -228,4 +228,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cmeel-metis-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: cmeel-metis
+      version: ${{ matrix.version }}

@@ -181,4 +181,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: h5py-${{ matrix.version }}-*_riscv64
+      package: h5py
+      version: ${{ matrix.version }}

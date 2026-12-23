@@ -126,4 +126,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: libpinocchio-${{ matrix.version }}-*-manylinux_riscv64
+      package: libpinocchio
+      version: ${{ matrix.version }}

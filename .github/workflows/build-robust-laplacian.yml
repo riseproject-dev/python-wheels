@@ -157,4 +157,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: robust-laplacian-${{ matrix.version }}-*-manylinux_riscv64
+      package: robust-laplacian
+      version: ${{ matrix.version }}

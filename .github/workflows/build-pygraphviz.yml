@@ -270,6 +270,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pygraphviz-${{ matrix.version }}-*-manylinux_riscv64
+      package: pygraphviz
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pygraphviz-${{ matrix.version }}-gpl-sources
       gpl-sources-description: the copyleft libraries bundled in the wheel

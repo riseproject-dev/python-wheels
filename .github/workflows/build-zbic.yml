@@ -93,4 +93,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: zbic-${{ matrix.version }}-*riscv64
+      package: zbic
+      version: ${{ matrix.version }}

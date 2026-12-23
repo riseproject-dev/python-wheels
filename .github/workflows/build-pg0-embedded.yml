@@ -233,4 +233,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pg0-embedded-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: pg0-embedded
+      version: ${{ matrix.version }}

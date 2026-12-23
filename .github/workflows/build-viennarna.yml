@@ -212,6 +212,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: viennarna-${{ matrix.version }}-*-manylinux_riscv64
+      package: viennarna
+      version: ${{ matrix.version }}
       gpl-sources-artifact: viennarna-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

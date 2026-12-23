@@ -238,6 +238,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: libuuu-${{ matrix.version }}-*-manylinux_riscv64
+      package: libuuu
+      version: ${{ matrix.version }}
       gpl-sources-artifact: libuuu-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc and the copyleft libraries bundled in the wheel

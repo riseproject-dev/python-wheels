@@ -161,9 +161,8 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/licensing-and-gpl.md`.
     - **The job runs natively, on `ubuntu-24.04-riscv`, not `ubuntu-latest`.**
       `collect-gpl-sources` does `docker run` on the riscv64 manylinux image, which on
       an x86 runner needs binfmt that isn't registered there.
-    - **Its artifact must not match the publish job's `artifact-pattern`.** Name it
-      `<pkg>-<ver>-gpl-sources` and keep the pattern anchored on `*-manylinux_riscv64`,
-      then pass it separately via `gpl-sources-artifact`/`-release-tag`/`-description`;
+    - **Its artifact must not match `_publish-wheel.yml`'s wheel pattern
+      (`<package>-<version>-*_riscv64`).** Name it `<pkg>-<ver>-gpl-sources`, then pass it separately via `gpl-sources-artifact`/`-release-tag`/`-description`;
       `_publish-wheel.yml` attaches it to a GitHub Release and renders the URL as the
       version's docs `comment:`.
     - **Upstream usually tells you first.** A project shipping a

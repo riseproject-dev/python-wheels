@@ -91,4 +91,5 @@ jobs:
       # release as incomplete even though every target actually built (run
       # 43681827497: all 6 build_wheels jobs succeeded, "no wheel was built
       # for: 3.10:musllinux").
-      artifact-pattern: affinegap-${{ matrix.version }}-*riscv64
+      package: affinegap
+      version: ${{ matrix.version }}

@@ -92,4 +92,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: py_rust_stemmers-${{ matrix.version }}-*-manylinux_riscv64
+      package: py_rust_stemmers
+      version: ${{ matrix.version }}

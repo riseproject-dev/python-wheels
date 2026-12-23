@@ -112,6 +112,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: scikit-learn-${{ matrix.version }}-*-manylinux_riscv64
+      package: scikit-learn
+      version: ${{ matrix.version }}
       gpl-sources-artifact: scikit-learn-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

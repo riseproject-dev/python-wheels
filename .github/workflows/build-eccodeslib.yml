@@ -268,4 +268,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: eccodeslib-${{ matrix.version }}-*-manylinux_riscv64
+      package: eccodeslib
+      version: ${{ matrix.version }}

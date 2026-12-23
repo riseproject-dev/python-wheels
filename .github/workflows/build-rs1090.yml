@@ -147,4 +147,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: rs1090-${{ matrix.version }}-*riscv64
+      package: rs1090
+      version: ${{ matrix.version }}

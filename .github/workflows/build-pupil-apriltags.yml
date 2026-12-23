@@ -78,4 +78,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pupil-apriltags-${{ matrix.version }}-*-manylinux_riscv64
+      package: pupil-apriltags
+      version: ${{ matrix.version }}

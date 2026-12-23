@@ -136,4 +136,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: frozenlist-${{ matrix.version }}-*_riscv64
+      package: frozenlist
+      version: ${{ matrix.version }}

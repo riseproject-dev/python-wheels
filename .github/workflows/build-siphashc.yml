@@ -76,4 +76,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: siphashc-${{ matrix.version }}-*-manylinux_riscv64
+      package: siphashc
+      version: ${{ matrix.version }}

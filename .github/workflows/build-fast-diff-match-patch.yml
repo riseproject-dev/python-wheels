@@ -81,4 +81,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: fast-diff-match-patch-${{ matrix.version }}-*riscv64
+      package: fast-diff-match-patch
+      version: ${{ matrix.version }}

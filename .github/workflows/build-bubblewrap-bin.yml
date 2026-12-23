@@ -222,6 +222,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: bubblewrap-bin-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: bubblewrap-bin
+      version: ${{ matrix.version }}
       gpl-sources-artifact: bubblewrap-bin-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc, libcap

@@ -317,6 +317,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: scipy-openblas32-${{ matrix.version }}-py3-none-*riscv64
+      package: scipy-openblas32
+      version: ${{ matrix.version }}
       gpl-sources-artifact: scipy-openblas32-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

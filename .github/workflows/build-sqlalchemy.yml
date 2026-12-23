@@ -95,4 +95,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: sqlalchemy-${{ matrix.version }}-*riscv64
+      package: sqlalchemy
+      version: ${{ matrix.version }}

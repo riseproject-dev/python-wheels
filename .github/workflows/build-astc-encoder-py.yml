@@ -122,4 +122,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: astc-encoder-py-${{ matrix.version }}-*riscv64
+      package: astc-encoder-py
+      version: ${{ matrix.version }}

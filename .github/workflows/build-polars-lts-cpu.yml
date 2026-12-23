@@ -65,7 +65,7 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build polars-lts-cpu ${{ matrix.version }} linux-riscv64
+    name: Build polars-lts-cpu ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     # build-polars-runtime.yml (this repo's other polars build, same upstream
     # crate graph) takes ~4.5h at this same opt-level/job-count on these
@@ -75,7 +75,7 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       POLARS_VERSION: ${{ matrix.version }}
@@ -126,12 +126,12 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           command: build
-          target: riscv64gc-unknown-linux-gnu
+          target: ${{ matrix.platform == 'musllinux' && 'riscv64gc-unknown-linux-musl' || 'riscv64gc-unknown-linux-gnu' }}
           args: >
             --profile dist-release
             --manifest-path py-polars/Cargo.toml
             --out dist
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || '2_39' }}
           before-script-linux: git config --global --add safe.directory "*"
 
       - name: Test wheel
@@ -142,7 +142,7 @@ jobs:
       - name: Upload wheel
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: polars-lts-cpu-${{ env.POLARS_VERSION }}-linux-riscv64
+          name: polars-lts-cpu-${{ env.POLARS_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
@@ -162,4 +162,5 @@ jobs:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: polars-lts-cpu-${{ matrix.version }}-*
+      package: polars-lts-cpu
+      version: ${{ matrix.version }}

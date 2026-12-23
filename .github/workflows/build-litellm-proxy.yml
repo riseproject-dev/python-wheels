@@ -184,4 +184,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: litellm-proxy-${{ matrix.version }}-manylinux_riscv64
+      package: litellm-proxy
+      version: ${{ matrix.version }}

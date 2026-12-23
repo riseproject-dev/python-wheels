@@ -157,4 +157,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cadquery-ocp-stubs-${{ matrix.version }}-*-manylinux_riscv64
+      package: cadquery-ocp-stubs
+      version: ${{ matrix.version }}

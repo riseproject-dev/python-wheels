@@ -313,14 +313,17 @@ publish:
     contents: write
   uses: $/.github/workflows/_publish-wheel.yml
   with:
-    artifact-pattern: numpy-${{ matrix.version }}-*-manylinux_riscv64
+    package: numpy
+    version: ${{ matrix.version }}
 ```
 
 `permissions` needs `contents: write` here (not just `contents: read`) since the
 docs step pushes the publication commit directly to `main`.
 
-Other workflows follow the same process, modifying `artifact-pattern` to match
-their own artifact naming scheme and otherwise reusing `_publish-wheel.yml` like
+`_publish-wheel.yml` downloads every artifact named
+`<package>-<version>-*_riscv64`, so each build job must upload its wheels under a
+name of that form (for example `numpy-2.3.0-cp312-manylinux_riscv64`). Other
+workflows follow the same process and otherwise reuse `_publish-wheel.yml` like
 the example.
 
 ## Testing a New Workflow

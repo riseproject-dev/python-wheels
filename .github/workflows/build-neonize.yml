@@ -266,6 +266,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: neonize-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: neonize
+      version: ${{ matrix.version }}
       gpl-sources-artifact: neonize-${{ matrix.version }}-gpl-sources
       gpl-sources-description: neonize and its Go modules, including go.mau.fi/libsignal (GPL-3.0)

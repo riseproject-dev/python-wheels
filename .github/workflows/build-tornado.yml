@@ -48,15 +48,12 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build tornado ${{ matrix.version }} riscv64
-    runs-on: ${{ matrix.os }}
+    name: Build tornado ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # remove other os, and keep only riscv64
-        # os: [ubuntu-22.04, ubuntu-22.04-arm, windows-2022, macos-15]
-        os: [ubuntu-24.04-riscv]
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       TORNADO_VERSION: ${{ matrix.version }}
@@ -83,9 +80,7 @@ jobs:
         # uses: pypa/cibuildwheel@v3.4.0
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074 # v4.2.0
         env:
-          # we try to reduce the number of builds so only build for 3.12+
-          # see our documentation https://pypi.riseproject.dev/python-wheels/development.html#target-python-versions
-          CIBW_BUILD: "cp312* cp313* cp314* cp314t*"
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
           # increase timeout for riscv64 runners that are slower than usual build server
           CIBW_ENVIRONMENT: 'ASYNC_TEST_TIMEOUT=30'
           # 3.14t test succeeded but log an error on stderr which is interpreted as an error making the build fail.
@@ -102,7 +97,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: artifacts-${{ matrix.os }}
+          name: tornado-${{ env.TORNADO_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: ./wheelhouse/*.whl
 
   publish:
@@ -121,4 +116,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: artifacts-*
+      package: tornado
+      version: ${{ matrix.version }}

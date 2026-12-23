@@ -87,4 +87,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: deflate-${{ matrix.version }}-*riscv64
+      package: deflate
+      version: ${{ matrix.version }}

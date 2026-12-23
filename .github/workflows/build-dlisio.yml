@@ -94,4 +94,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: dlisio-${{ matrix.version }}-*riscv64
+      package: dlisio
+      version: ${{ matrix.version }}

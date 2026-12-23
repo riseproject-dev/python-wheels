@@ -95,4 +95,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: anycrc-${{ matrix.version }}-*-manylinux_riscv64
+      package: anycrc
+      version: ${{ matrix.version }}

@@ -190,4 +190,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: typecode-libmagic-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: typecode-libmagic
+      version: ${{ matrix.version }}

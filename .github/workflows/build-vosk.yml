@@ -248,4 +248,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: vosk-${{ matrix.version }}-py3-manylinux_riscv64
+      package: vosk
+      version: ${{ matrix.version }}

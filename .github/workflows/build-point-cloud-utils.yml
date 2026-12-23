@@ -188,6 +188,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: point-cloud-utils-0.34.0-*-manylinux_riscv64
-      gpl-sources-artifact: point-cloud-utils-0.34.0-gpl-sources
+      package: point-cloud-utils
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: point-cloud-utils-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc (geogram links OpenMP/libgomp)

@@ -135,4 +135,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: marisa-trie-${{ matrix.version }}-*-manylinux_riscv64
+      package: marisa-trie
+      version: ${{ matrix.version }}

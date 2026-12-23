@@ -96,6 +96,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: sparse-dot-topn-${{ matrix.version }}-*-manylinux_riscv64
+      package: sparse-dot-topn
+      version: ${{ matrix.version }}
       gpl-sources-artifact: sparse-dot-topn-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

@@ -133,4 +133,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: datasketches-${{ matrix.version }}-*riscv64
+      package: datasketches
+      version: ${{ matrix.version }}

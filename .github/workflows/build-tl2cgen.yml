@@ -177,6 +177,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: tl2cgen-${{ matrix.version }}-*-manylinux_riscv64
+      package: tl2cgen
+      version: ${{ matrix.version }}
       gpl-sources-artifact: tl2cgen-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

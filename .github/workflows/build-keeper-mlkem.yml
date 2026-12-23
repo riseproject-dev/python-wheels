@@ -178,4 +178,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: keeper-mlkem-${{ matrix.version }}-*-manylinux_riscv64
+      package: keeper-mlkem
+      version: ${{ matrix.version }}

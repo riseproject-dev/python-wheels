@@ -169,4 +169,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: theine-core-${{ matrix.version }}-*_riscv64
+      package: theine-core
+      version: ${{ matrix.version }}

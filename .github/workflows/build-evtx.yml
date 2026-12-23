@@ -151,6 +151,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: evtx-${{ matrix.version }}-*_riscv64
+      package: evtx
+      version: ${{ matrix.version }}
       gpl-sources-artifact: evtx-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

@@ -140,4 +140,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: lhafile-${{ matrix.version }}-*riscv64
+      package: lhafile
+      version: ${{ matrix.version }}

@@ -114,4 +114,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: assimp-py-${{ matrix.version }}-*riscv64
+      package: assimp-py
+      version: ${{ matrix.version }}

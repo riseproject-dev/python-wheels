@@ -145,6 +145,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pykdtree-${{ matrix.version }}-*-manylinux_riscv64
+      package: pykdtree
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pykdtree-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

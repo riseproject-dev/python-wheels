@@ -244,6 +244,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: espeakng-loader-${{ matrix.version }}-*-manylinux_riscv64
+      package: espeakng-loader
+      version: ${{ matrix.version }}
       gpl-sources-artifact: espeakng-loader-${{ matrix.version }}-gpl-sources
       gpl-sources-description: eSpeak NG (compiled from source; see build.sh)

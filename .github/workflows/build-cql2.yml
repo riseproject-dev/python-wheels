@@ -106,4 +106,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cql2-${{ matrix.version }}-*_riscv64
+      package: cql2
+      version: ${{ matrix.version }}

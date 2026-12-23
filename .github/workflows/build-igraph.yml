@@ -176,6 +176,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: igraph-${{ matrix.version }}-*riscv64
+      package: igraph
+      version: ${{ matrix.version }}
       gpl-sources-artifact: igraph-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

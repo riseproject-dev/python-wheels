@@ -103,6 +103,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: fasttext-predict-v2-${{ matrix.version }}-*riscv64
+      package: fasttext-predict-v2
+      version: ${{ matrix.version }}
       gpl-sources-artifact: fasttext-predict-v2-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

@@ -158,6 +158,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: ngt-${{ matrix.version }}-*-manylinux_riscv64
+      package: ngt
+      version: ${{ matrix.version }}
       gpl-sources-artifact: ngt-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

@@ -83,4 +83,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: btclib-secp256k1-${{ matrix.version }}-*riscv64
+      package: btclib-secp256k1
+      version: ${{ matrix.version }}

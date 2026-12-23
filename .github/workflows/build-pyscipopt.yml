@@ -283,6 +283,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyscipopt-${{ matrix.version }}-*-manylinux_riscv64
+      package: pyscipopt
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pyscipopt-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

@@ -916,7 +916,8 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/dependencies-and-regis
     complaint, because only-binary is test-only (gotcha 12).
     - **Split the job on `libc: [manylinux, musllinux]`** (`CIBW_BUILD:
       cpXY-${{ matrix.libc }}_riscv64 …`, both `CIBW_*LINUX_RISCV64_IMAGE`s set, artifact
-      name and publish `artifact-pattern` widened to `*riscv64`). A single job running both
+      name ending in `${{ matrix.libc }}_riscv64`, which `_publish-wheel.yml`'s
+      `<package>-<version>-*_riscv64` pattern already covers). A single job running both
       libcs back to back spends most of a 60-minute budget before the musl tests start.
     - **Gate only-binary on `matrix.libc`, and on musllinux name only what `:all:` was
       silently steering around rather than dropping it.** `:all:` had been doing

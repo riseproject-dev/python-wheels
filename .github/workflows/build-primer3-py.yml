@@ -88,4 +88,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: primer3-py-${{ matrix.version }}-*-manylinux_riscv64
+      package: primer3-py
+      version: ${{ matrix.version }}

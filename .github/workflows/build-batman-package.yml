@@ -101,6 +101,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: batman-package-${{ matrix.version }}-*riscv64
+      package: batman-package
+      version: ${{ matrix.version }}
       gpl-sources-artifact: batman-package-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

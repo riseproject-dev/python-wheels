@@ -241,4 +241,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: sslpsk-pmd3-${{ matrix.version }}-*riscv64
+      package: sslpsk-pmd3
+      version: ${{ matrix.version }}

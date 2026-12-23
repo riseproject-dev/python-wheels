@@ -130,4 +130,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: smoldot-light-${{ matrix.version }}-*-manylinux_riscv64
+      package: smoldot-light
+      version: ${{ matrix.version }}

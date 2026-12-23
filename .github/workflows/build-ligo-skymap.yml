@@ -203,6 +203,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: ligo-skymap-${{ matrix.version }}-*-manylinux_riscv64
+      package: ligo-skymap
+      version: ${{ matrix.version }}
       gpl-sources-artifact: ligo-skymap-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc, gsl

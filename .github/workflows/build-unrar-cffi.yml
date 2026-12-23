@@ -171,4 +171,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: unrar-cffi-${{ matrix.version }}-*-manylinux_riscv64
+      package: unrar-cffi
+      version: ${{ matrix.version }}

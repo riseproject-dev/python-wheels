@@ -255,6 +255,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: netgen-occt-${{ matrix.version }}-*-manylinux_riscv64
+      package: netgen-occt
+      version: ${{ matrix.version }}
       gpl-sources-artifact: netgen-occt-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

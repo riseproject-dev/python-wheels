@@ -130,4 +130,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: rumdl-${{ matrix.version }}-manylinux_riscv64
+      package: rumdl
+      version: ${{ matrix.version }}

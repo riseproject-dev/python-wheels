@@ -163,6 +163,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: passagemath-mcqd-${{ matrix.version }}-*_riscv64
+      package: passagemath-mcqd
+      version: ${{ matrix.version }}
       gpl-sources-artifact: passagemath-mcqd-${{ matrix.version }}-gpl-sources
       gpl-sources-description: mcqd

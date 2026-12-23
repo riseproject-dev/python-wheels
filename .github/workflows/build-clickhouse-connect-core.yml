@@ -159,4 +159,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: clickhouse-connect-core-${{ matrix.version }}-*riscv64
+      package: clickhouse-connect-core
+      version: ${{ matrix.version }}

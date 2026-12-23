@@ -82,4 +82,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cbor2-${{ matrix.version }}-*_riscv64
+      package: cbor2
+      version: ${{ matrix.version }}

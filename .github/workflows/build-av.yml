@@ -296,6 +296,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: av-${{ matrix.version }}-manylinux_riscv64
+      package: av
+      version: ${{ matrix.version }}
       gpl-sources-artifact: av-${{ matrix.version }}-gpl-sources
       gpl-sources-description: FFmpeg, x264, x265

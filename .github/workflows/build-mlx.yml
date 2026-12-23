@@ -322,7 +322,8 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: mlx-${{ matrix.version }}-cp3*-manylinux_riscv64
+      package: mlx
+      version: ${{ matrix.version }}
 
   publish_backend:
     name: Publish mlx-cpu ${{ matrix.version }}
@@ -340,6 +341,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: mlx_cpu-${{ matrix.version }}-manylinux_riscv64
+      package: mlx_cpu
+      version: ${{ matrix.version }}
       gpl-sources-artifact: mlx-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

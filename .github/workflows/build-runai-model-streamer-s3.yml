@@ -467,6 +467,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: runai-model-streamer-s3-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: runai-model-streamer-s3
+      version: ${{ matrix.version }}
       gpl-sources-artifact: runai-model-streamer-s3-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

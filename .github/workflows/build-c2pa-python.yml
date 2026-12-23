@@ -155,4 +155,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: c2pa-python-${{ matrix.version }}-*-manylinux_riscv64
+      package: c2pa-python
+      version: ${{ matrix.version }}

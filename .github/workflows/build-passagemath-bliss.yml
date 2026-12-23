@@ -166,6 +166,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: passagemath-bliss-${{ matrix.version }}-*_riscv64
+      package: passagemath-bliss
+      version: ${{ matrix.version }}
       gpl-sources-artifact: passagemath-bliss-${{ matrix.version }}-gpl-sources
       gpl-sources-description: bliss

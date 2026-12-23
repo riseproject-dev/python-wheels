@@ -173,4 +173,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: strix-agent-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: strix-agent
+      version: ${{ matrix.version }}

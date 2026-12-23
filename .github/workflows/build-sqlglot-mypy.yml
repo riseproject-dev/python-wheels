@@ -99,4 +99,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: sqlglot-mypy-${{ matrix.version }}-*_riscv64
+      package: sqlglot-mypy
+      version: ${{ matrix.version }}

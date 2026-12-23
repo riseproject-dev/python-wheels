@@ -181,6 +181,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: z3-solver-${{ matrix.version }}-*-manylinux_riscv64
+      package: z3-solver
+      version: ${{ matrix.version }}
       gpl-sources-artifact: z3-solver-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

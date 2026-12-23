@@ -155,4 +155,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cmeel-lapack-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: cmeel-lapack
+      version: ${{ matrix.version }}

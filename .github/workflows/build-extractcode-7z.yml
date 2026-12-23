@@ -251,4 +251,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: extractcode-7z-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: extractcode-7z
+      version: ${{ matrix.version }}

@@ -111,4 +111,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: hf-transfer-${{ matrix.version }}-*_riscv64
+      package: hf-transfer
+      version: ${{ matrix.version }}

@@ -82,4 +82,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: numeric-al-${{ matrix.version }}-*riscv64
+      package: numeric-al
+      version: ${{ matrix.version }}

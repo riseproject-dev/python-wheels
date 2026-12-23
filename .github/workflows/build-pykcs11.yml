@@ -93,4 +93,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pykcs11-${{ matrix.version }}-*-manylinux_riscv64
+      package: pykcs11
+      version: ${{ matrix.version }}

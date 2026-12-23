@@ -229,6 +229,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pcapy-ng-${{ matrix.version }}-*riscv64
+      package: pcapy-ng
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pcapy-ng-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc and the copyleft libraries bundled in the wheel

@@ -171,4 +171,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: reclass-rs-${{ matrix.version }}-*_riscv64
+      package: reclass-rs
+      version: ${{ matrix.version }}

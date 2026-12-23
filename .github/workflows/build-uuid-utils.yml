@@ -93,4 +93,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: uuid-utils-${{ matrix.version }}-*-*linux_riscv64
+      package: uuid-utils
+      version: ${{ matrix.version }}
