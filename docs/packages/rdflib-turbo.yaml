@@ -3,5 +3,9 @@ source-code: https://github.com/legra-ai/rdflib-turbo
 license: MIT OR Apache-2.0
 versions:
 - version: 0.2.24
+  tag: rdflib-turbo-v0.2.24-20261223124235
   files:
   - python: 3.11-abi3:manylinux
+    filename: rdflib_turbo-0.2.24-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 691cdfe61e2908cdf8fdb2a2522f2b1df68b6933efb30c16a4668c0a3d7ea33a
+    requires-python: '>=3.11, <3.16'
