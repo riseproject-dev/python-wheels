@@ -2150,7 +2150,7 @@ packages:
   repo: https://github.com/a-hurst/pysdl2-dll
   status: queued
   pr: null
-  notes: 'Triaged 2026-12-23 against live PyPI 2.32.10: genuine riscv64 gap (py2.py3-none wheels bundling SDL2, SDL2_mixer, SDL2_ttf, SDL2_image and SDL2_gfx built from source for manylinux x86_64/i686/aarch64; on riscv64 pip installs the binary-less sdist). No runtime dependencies, MPL-2.0 wrapper, test dependency pysdl2 is pure Python. Stage: implementing (manylinux_2_39_riscv64 build mirroring upstream manylinux.sh).'
+  notes: 'Triaged 2026-12-23 against live PyPI 2.32.10: genuine riscv64 gap (py2.py3-none wheels bundling SDL2, SDL2_mixer, SDL2_ttf, SDL2_image and SDL2_gfx; on riscv64 pip installs the binary-less sdist). No runtime dependencies, MPL-2.0 wrapper, pysdl2 test dependency is pure Python. Stage: locally validated, waiting for riscv64 runner capacity to push package/pysdl2-dll and open the draft PR. Local emulated manylinux_2_39_riscv64 build produced a wheel with the same 16 libraries and licence files as upstream aarch64; upstream tests 12 passed, 1 skipped; x11/wayland/KMSDRM and alsa/jack/pulseaudio/pipewire/sndio backends present. CMake 4 needs CMAKE_POLICY_VERSION_MINIMUM=3.5.'
 - pkg: msdrg
   version: 1.2.0
   home: https://github.com/Bedrock-Billing/mz-drg
