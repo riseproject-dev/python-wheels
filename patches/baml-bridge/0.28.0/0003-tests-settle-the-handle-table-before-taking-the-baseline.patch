@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 23 Dec 2026 00:00:00 +0000
+Subject: [PATCH] tests: settle the handle table before taking the baseline
+
+test_host_result_encode_failure_releases_capability_clone compares the
+process-global handle count before and after the call, but takes the
+baseline while a handle left by the previous test can still be live. When
+that handle is released mid-test the assertion fails. Settle the table
+first, as test_host_throw_encode_failure_releases_capability_clone does.
+
+Upstream-Status: To upstream
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/baml_language/sdks/python/tests/test_host_callable.py b/baml_language/sdks/python/tests/test_host_callable.py
+index 5dcd3d8..8d1ac4c 100644
+--- a/baml_language/sdks/python/tests/test_host_callable.py
++++ b/baml_language/sdks/python/tests/test_host_callable.py
+@@ -320,6 +320,10 @@ def test_host_result_successful_encode_transfers_capability_clone_to_engine():
+ 
+ def test_host_result_encode_failure_releases_capability_clone():
+     rt = _make_runtime()
++    # A handle an earlier test left in the process-global table can be released
++    # mid-test; settle before taking the baseline.
++    call_function_sync(rt, "Collect", {})
++    gc.collect()
+     key, handle_type = _seed_media_handle()
+     handle = BamlPyHandle(key, handle_type)
+     before = _live_handle_count()
