@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 13 Dec 2026 14:01:06 +0000
+Subject: [PATCH] build: compile the limited API against CPython 3.11
+
+RISE distributes CPython 3.11 and newer only. Raise Py_LIMITED_API from
+0x030a0000 to 0x030b0000 and tag the abi3 wheel cp311.
+
+Upstream-Status: Inappropriate [RISE distribution floor is CPython 3.11, irrelevant upstream]
+---
+diff --git a/build_scripts/wheel_override.py b/build_scripts/wheel_override.py
+index 389f7f8..cf0e62b 100644
+--- a/build_scripts/wheel_override.py
++++ b/build_scripts/wheel_override.py
+@@ -61,10 +61,10 @@ class PysideBuildWheel(_bdist_wheel, CommandMixin):
+         # create a properly named package, which will contain
+         # the initial cpython version we support. This must match the
+         # Py_LIMITED_API level the sources are compiled against, which is
+-        # 0x030a0000, and PySide6's own requires-python floor.
++        # 0x030b0000, and PySide6's own requires-python floor (raised to 3.11 by RISE).
+         limited_api_enabled = OPTION["LIMITED_API"] == 'yes'
+         if limited_api_enabled:
+-            self.py_limited_api = "cp310"
++            self.py_limited_api = "cp311"
+ 
+         self._package_version = get_package_version()
+ 
+diff --git a/sources/pyside6/plugins/designer/CMakeLists.txt b/sources/pyside6/plugins/designer/CMakeLists.txt
+index d474465..27cf0ae 100644
+--- a/sources/pyside6/plugins/designer/CMakeLists.txt
++++ b/sources/pyside6/plugins/designer/CMakeLists.txt
+@@ -21,7 +21,7 @@ target_sources(PySidePlugin PRIVATE
+ target_compile_definitions(PySidePlugin PRIVATE -DQT_NO_KEYWORDS=1)
+ 
+ if(FORCE_LIMITED_API)
+-    target_compile_definitions(PySidePlugin PRIVATE "-DPy_LIMITED_API=0x030a0000")
++    target_compile_definitions(PySidePlugin PRIVATE "-DPy_LIMITED_API=0x030b0000")
+ endif()
+ 
+ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+diff --git a/sources/shiboken6/libshiboken/CMakeLists.txt b/sources/shiboken6/libshiboken/CMakeLists.txt
+index 75950e5..fb91ddb 100644
+--- a/sources/shiboken6/libshiboken/CMakeLists.txt
++++ b/sources/shiboken6/libshiboken/CMakeLists.txt
+@@ -152,7 +152,7 @@ shiboken_compute_python_includes()
+ shiboken_compute_python_libraries()
+ 
+ if(PYTHON_LIMITED_API)
+-    target_compile_definitions(libshiboken PUBLIC "-DPy_LIMITED_API=0x030a0000")
++    target_compile_definitions(libshiboken PUBLIC "-DPy_LIMITED_API=0x030b0000")
+ endif()
+ 
+ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+diff --git a/sources/shiboken6_generator/data/Shiboken6ToolsMacros.cmake b/sources/shiboken6_generator/data/Shiboken6ToolsMacros.cmake
+index 5b15907..8e701b3 100644
+--- a/sources/shiboken6_generator/data/Shiboken6ToolsMacros.cmake
++++ b/sources/shiboken6_generator/data/Shiboken6ToolsMacros.cmake
+@@ -106,7 +106,7 @@ function(shiboken_generator_create_binding)
+ 
+     # set limited API
+     if(arg_FORCE_LIMITED_API OR FORCE_LIMITED_API)
+-        target_compile_definitions(${arg_EXTENSION_TARGET} PRIVATE -DPy_LIMITED_API=0x030a0000)
++        target_compile_definitions(${arg_EXTENSION_TARGET} PRIVATE -DPy_LIMITED_API=0x030b0000)
+     endif()
+ 
+ 
