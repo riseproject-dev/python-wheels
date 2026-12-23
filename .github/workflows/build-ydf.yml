@@ -120,7 +120,7 @@ jobs:
           if-no-files-found: error
 
   build_wheels:
-    name: Build ydf ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build ydf ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, bazel]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -128,13 +128,7 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # ydf 0.16.1 ships no cp314 wheel on any platform and its own setup.py classifiers
-        # and CI matrix stop at 3.13 (CLAUDE.md gotcha 614); cp314 segfaults in
-        # pybind11_protobuf, not this port.
-        include:
-          - {tag: cp312, python: '3.12'}
-          - {tag: cp313, python: '3.13'}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       YDF_VERSION: ${{ matrix.version }}
@@ -160,13 +154,13 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .bazel-cache
-          key: ydf-bazel-cache-${{ matrix.tag }}-manylinux_riscv64-${{ github.sha }}
+          key: ydf-bazel-cache-${{ matrix.python }}-${{ matrix.platform }}_riscv64-${{ github.sha }}
           restore-keys: |
-            ydf-bazel-cache-${{ matrix.tag }}-manylinux_riscv64-
+            ydf-bazel-cache-${{ matrix.python }}-${{ matrix.platform }}_riscv64-
 
       - name: Build and package the wheel
         env:
-          PYTHON_VERSION: ${{ matrix.python }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
           mkdir -p wheelhouse
           set -o pipefail
@@ -268,28 +262,30 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .bazel-cache
-          key: ydf-bazel-cache-${{ matrix.tag }}-manylinux_riscv64-${{ github.sha }}
+          key: ydf-bazel-cache-${{ matrix.python }}-${{ matrix.platform }}_riscv64-${{ github.sha }}
 
       - name: Upload build log
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: ydf-${{ matrix.version }}-${{ matrix.tag }}-build-log
+          name: ydf-${{ matrix.version }}-${{ matrix.python }}-build-log
           path: build.log
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: ydf-${{ matrix.version }}-${{ matrix.tag }}-manylinux_riscv64
+          name: ydf-${{ matrix.version }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse/*.whl
           if-no-files-found: error
 
       - name: Test wheel
         env:
-          PYTHON_VERSION: ${{ matrix.python }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
         run: |
           docker run --rm -i --network=host \
             -v "${GITHUB_WORKSPACE}:/work" \
             -e PYTHON_VERSION \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT'
           set -eux
