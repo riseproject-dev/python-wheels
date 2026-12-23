@@ -2183,14 +2183,12 @@ packages:
   version: 1.0.147
   home: https://github.com/elaraai/east-py/tree/main/packages/east-py
   repo: https://github.com/elaraai/east-py
-  status: queued
-  pr: null
-  notes: '2026-12-23, stage: local validation done, PR not opened (runner load stayed at 50 or more jobs).
-    Branch package/elaraai-east-py is pushed with build-elaraai-east-py.yml and docs YAML (cp312/cp313,
-    tag v1.0.147 of elaraai/east-workspace, BUSL-1.1, redistribution granted). Same recipe on native x86_64
-    cp312: wheel built, third-party licences included, 1716 passed, 93 skipped, 11 deselected. riscv64
-    compile not run locally (qemu lock held by other work). Next: once under the load limit, rebase if
-    needed and open the draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5438
+  notes: '2026-12-23, stage: draft PR 5438 open (head a7452015ede2), CI run 51340469851 started (cp312 and cp313 manylinux).
+    Built from tag v1.0.147 of elaraai/east-workspace, BUSL-1.1, redistribution granted. Local checks: native x86_64
+    cp312 1716 passed, 93 skipped, 11 deselected; emulated riscv64 cp312 wheel compiles. Next: check the run and
+    the publish dry run, put riscv64 test counts in the PR description, mark ready once every check is green.'
 - pkg: perspective-python
   version: 5.13.1
   home: https://perspective-dev.github.io
