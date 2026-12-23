@@ -2171,7 +2171,7 @@ packages:
   repo: https://github.com/WyattBlue/auto-editor
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5433
-  notes: 'Draft PR 5433. Run 51308219522 on b87ea35a: build green, test failed with SIGILL on the first encode. x264 and x265 enable RVV 1.0 from HWCAP alone, which the runners'' RVV 0.7.1 also reports. Fixed in 4f306cb8: x264 --disable-asm and x265 ENABLE_ASSEMBLY/ENABLE_RVV=OFF on riscv64 (FFmpeg detects via hwprobe, dav1d asm was already off), x265 DCT32 patch dropped. QEMU check in manylinux_2_39_riscv64: both libraries build, link, open encoders and contain no vector instructions. QEMU cannot reproduce the SIGILL. Run 51337149224 queued on 4f306cb8. Next: wait for it, then mark the PR ready when all checks are green.'
+  notes: '2026-12-23, stage: draft PR 5433 open at head d9e0e89c, waiting on CI. Run 51308219522 on b87ea35a had a green build and a SIGILL in the test: x264 and x265 enable RVV 1.0 from HWCAP alone, which the runners'' RVV 0.7.1 also reports. Fix (x264 --disable-asm, x265 assembly and RVV off on riscv64) is in the head commit; QEMU check built both libraries with no vector instructions, but QEMU cannot reproduce the SIGILL. Run 51337149224 on the previous head 4f306cb8 was cancelled; run 51377752467 on d9e0e89c has setup and GPL sources green, build queued for a riscv64 runner. PR verification checks pass; no maintainer comments or reviews. Next: check run 51377752467 and the publish dry run, mark ready once every check is green.'
 - pkg: fasttext-predict-v2
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
