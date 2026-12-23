@@ -2171,7 +2171,7 @@ packages:
   repo: https://github.com/WyattBlue/auto-editor
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5433
-  notes: 'Draft PR 5433 opened 2026-12-23. Gap: PyPI 31.13.0 ships py3-none wheels without riscv64 and no sdist. Local QEMU validation in manylinux_2_39_riscv64 built a py3-none-manylinux_2_38_riscv64 wheel (FFmpeg stack from pinned sources) and passed the CLI checks (libx264, libx265, VP9, SVT-AV1, opus, mp3, aac, whisper). Patches: riscv64 wheel tag and licences, whisper baseline rv64gc, CMake libdir, no NVENC, x265 local RVV helpers. Next: watch the PR build (build job can take hours), then mark ready when green.'
+  notes: 'Draft PR 5433. Run 51308219522 on b87ea35a: build green, test failed with SIGILL on the first encode. x264 and x265 enable RVV 1.0 from HWCAP alone, which the runners'' RVV 0.7.1 also reports. Fixed in 4f306cb8: x264 --disable-asm and x265 ENABLE_ASSEMBLY/ENABLE_RVV=OFF on riscv64 (FFmpeg detects via hwprobe, dav1d asm was already off), x265 DCT32 patch dropped. QEMU check in manylinux_2_39_riscv64: both libraries build, link, open encoders and contain no vector instructions. QEMU cannot reproduce the SIGILL. Run 51337149224 queued on 4f306cb8. Next: wait for it, then mark the PR ready when all checks are green.'
 - pkg: fasttext-predict-v2
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
