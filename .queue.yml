@@ -2155,9 +2155,9 @@ packages:
   version: 1.2.0
   home: https://github.com/Bedrock-Billing/mz-drg
   repo: https://github.com/Bedrock-Billing/mz-drg
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,266 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triage 2026-12-23 (PyPI 1.2.0): genuine gap. Linux wheels are py3-none manylinux_2_17 x86_64/aarch64 with a Zig libmsdrg.so; no riscv64 on PyPI or pypi.riseproject.dev; no PR or branch. Upstream github.com/Bedrock-Billing/mz-drg now returns 404 (published by its build.yml at tag v1.2.0 per PyPI provenance); the PyPI sdist is complete (Zig sources, vendored LMDB, data/msdrg.mdb, tests, MIT), so build from the sdist. Deps: ziglang>=0.17 riscv64 is on PyPI; protobuf abi3 and requests are fine; matrix is one cp311 row (py3-none), and runtime dep lmdb had no cp311 riscv64 wheel. Dispatched build-lmdb.yml -f version=3.0.0 on main (run 51203811194, 4 jobs). Unblock: lmdb 3.0.0 cp311 riscv64 live on pypi.riseproject.dev; then add build-msdrg.yml (pip install ziglang, build from sdist, run tests/ except jpype/Java comparisons) and docs/packages/msdrg.yaml.'
 - pkg: mirage-solana
   version: 0.1.0
   home: https://miragesdk.com/docs/getting-started/overview
