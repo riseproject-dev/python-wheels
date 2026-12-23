@@ -1,0 +1,8 @@
+package-name: pysdl2-dll
+source-code: https://github.com/a-hurst/pysdl2-dll
+license: MPL-2.0
+versions:
+- version: 2.32.10
+  patched: true
+  files:
+  - python: 3.11:manylinux

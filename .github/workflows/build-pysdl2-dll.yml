@@ -1,0 +1,176 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on: https://github.com/a-hurst/pysdl2-dll/blob/master/.github/workflows/build.yml and manylinux.sh
+name: Build pysdl2-dll wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pysdl2-dll.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pysdl2-dll.yml'
+      - 'docs/packages/pysdl2-dll.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pysdl2-dll.yml'
+      - 'docs/packages/pysdl2-dll.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pysdl2-dll
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build pysdl2-dll ${{ matrix.version }} py2.py3-none-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+
+    env:
+      PYSDL2_DLL_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout pysdl2-dll v${{ env.PYSDL2_DLL_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: a-hurst/pysdl2-dll
+          ref: v${{ env.PYSDL2_DLL_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch pysdl2-dll source
+        run: git apply python-wheels/patches/pysdl2-dll/${{ env.PYSDL2_DLL_VERSION }}/*.patch
+
+      # The image has CMake 4, which rejects the old minimums of the vendored
+      # libraries; upstream pins CMake 3.31, which has no riscv64 wheel.
+      # Rocky 10 ships PipeWire and libdecor new enough for SDL2, so only sndio
+      # is built from source. It has no libXScrnSaver package.
+      - name: Build the SDL2 libraries and the wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e SDL2DLL_PLATFORM=manylinux_2_39 -e SDL2DLL_RELEASE=1 \
+            -e CMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -e PYTHON_TAG=${{ matrix.python }} "${MANYLINUX_RISCV64_IMAGE}" bash -c '
+            set -euxo pipefail
+            yum install -y libtool dbus-devel nasm \
+              alsa-lib-devel pulseaudio-libs-devel libsamplerate-devel pipewire-devel \
+              libX11-devel libXext-devel libXrandr-devel libXcursor-devel libXfixes-devel \
+              libXi-devel libXinerama-devel libXxf86vm-devel \
+              mesa-libGL-devel mesa-libEGL-devel mesa-libgbm-devel libdrm-devel libglvnd-devel \
+              systemd-devel ibus-devel libxkbcommon-devel libusb1-devel \
+              wayland-devel wayland-protocols-devel vulkan-headers vulkan-loader-devel \
+              pango-devel libdecor-devel pipewire-jack-audio-connection-kit-devel
+            # SDL2 only loads JACK at runtime if it finds libjack in a default libdir.
+            ln -s pipewire-0.3/jack/libjack.so.0 /usr/lib64/libjack.so.0
+            export PATH=/opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin:$PATH
+            python build_extras.py sndio
+            test -f /usr/include/sndio.h
+            python -m pip install -U setuptools wheel build
+            python -u -m build -w
+            python fix_wheels.py
+          '
+
+      - name: Test the wheel in a clean container
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e SDL2DLL_PLATFORM=manylinux_2_39 -e SDL_VIDEODRIVER=dummy -e SDL_AUDIODRIVER=dummy \
+            -e SDL_MIXER_DEBUG_MUSIC_INTERFACES=1 \
+            -e PYTHON_TAG=${{ matrix.python }} "${MANYLINUX_RISCV64_IMAGE}" bash -c '
+            set -euxo pipefail
+            /opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin/python -m venv /tmp/venv
+            . /tmp/venv/bin/activate
+            pip install dist/*.whl pysdl2 pytest
+            pytest -v -rP
+            cd /tmp
+            python - <<PYEOF
+          import sdl2, sdl2dll, sdl2.sdlgfx, sdl2.sdlimage, sdl2.sdlmixer, sdl2.sdlttf
+
+          for dll in (sdl2.dll.dll, sdl2.sdlgfx.dll, sdl2.sdlimage.dll, sdl2.sdlmixer.dll, sdl2.sdlttf.dll):
+              assert dll.libfile.startswith(sdl2dll.get_dllpath()), dll.libfile
+          video = {sdl2.SDL_GetVideoDriver(i) for i in range(sdl2.SDL_GetNumVideoDrivers())}
+          audio = {sdl2.SDL_GetAudioDriver(i) for i in range(sdl2.SDL_GetNumAudioDrivers())}
+          print(video, audio)
+          assert {b"x11", b"wayland", b"KMSDRM"} <= video
+          assert {b"alsa", b"jack", b"pulseaudio", b"pipewire", b"sndio"} <= audio
+          PYEOF
+          '
+
+      - name: Check the wheel carries riscv64 libraries and their licences
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import sys, zipfile
+
+          libs = ("SDL2", "SDL2_gfx", "SDL2_image", "SDL2_mixer", "SDL2_ttf")
+          for whl in sys.argv[1:]:
+              assert whl.endswith("-py2.py3-none-manylinux_2_39_riscv64.whl"), whl
+              zf = zipfile.ZipFile(whl)
+              names = zf.namelist()
+              shared = [n for n in names if n.startswith("sdl2dll/dll/")]
+              for lib in libs:
+                  assert any(n.startswith(f"sdl2dll/dll/lib{lib}-") for n in shared), lib
+                  assert any(f".dist-info/licenses/libs/{lib}/" in n for n in names), lib
+              for name in shared:
+                  header = zf.read(name)[:20]
+                  assert header[:4] == b"\x7fELF", name
+                  assert int.from_bytes(header[18:20], "little") == 243, name
+              print(whl, "ok", sorted(shared))
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pysdl2-dll-${{ env.PYSDL2_DLL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish pysdl2-dll ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pysdl2-dll
+      version: ${{ matrix.version }}
