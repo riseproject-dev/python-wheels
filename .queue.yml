@@ -2150,7 +2150,7 @@ packages:
   repo: https://github.com/a-hurst/pysdl2-dll
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,544 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-23 against live PyPI 2.32.10: genuine riscv64 gap (py2.py3-none wheels bundling SDL2, SDL2_mixer, SDL2_ttf, SDL2_image and SDL2_gfx built from source for manylinux x86_64/i686/aarch64; on riscv64 pip installs the binary-less sdist). No runtime dependencies, MPL-2.0 wrapper, test dependency pysdl2 is pure Python. Stage: implementing (manylinux_2_39_riscv64 build mirroring upstream manylinux.sh).'
 - pkg: msdrg
   version: 1.2.0
   home: https://github.com/Bedrock-Billing/mz-drg
