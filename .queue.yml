@@ -2180,12 +2180,14 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/5431
   notes: 'Stage: PR open (draft), first CI run 51263283361 queued. 8 targets (cp311-cp314 manylinux/musllinux) built from upstream release commit e184856, gcc GPL sources for musllinux. Checkout build and test command verified natively on x86_64; riscv64 QEMU run not done (emulation lock held by another long build). Next: watch CI, mark ready when green.'
 - pkg: elaraai-east-py
-  version: 1.0.132
+  version: 1.0.147
   home: https://github.com/elaraai/east-py/tree/main/packages/east-py
   repo: https://github.com/elaraai/east-py
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,026 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-23, stage: triage. Live PyPI latest 1.0.147: Linux wheels only manylinux x86_64
+    cp312/cp313 plus sdist, no riscv64 on PyPI or the RISE registry. BSL-1.1 LICENSE.md explicitly grants
+    redistribution. Next: dependency audit and local sdist build.'
 - pkg: perspective-python
   version: 5.12.0
   home: https://perspective-dev.github.io
