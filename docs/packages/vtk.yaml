@@ -3,12 +3,23 @@ source-code: https://gitlab.kitware.com/vtk/vtk
 license: BSD
 versions:
 - version: 9.6.2
+  tag: vtk-v9.6.2-20261223235404
   files:
   - python: 3.11:manylinux
+    filename: vtk-9.6.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 37cd73fe86dd24b934981ce34e458da511b9501e4b136dc38631dc5b45619fce
   - python: 3.12:manylinux
+    filename: vtk-9.6.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 831af884c38b4c630a6f27e4eb125785d32b0611d708263b0c4d9e21b6172b1d
   - python: 3.13:manylinux
+    filename: vtk-9.6.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: a94e6df6efa3346940f9aafbf21d9ec459111e7e26a343a910f5cb844fa2cce6
   - python: 3.14:manylinux
+    filename: vtk-9.6.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 410afdd23e13479b91ce5cb920a0eb7748f2cc88157431c8f8c86bdbe12c74cf
   - python: 3.14t:manylinux
+    filename: vtk-9.6.2-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 0f301cbe7c4923de7161acd2c54c70fffe3a089214ff313e624b3e8a38fcf886
 - version: 9.7.0.dev0
   tag: vtk-v9.7.0.dev0-20260914061130
   files:
