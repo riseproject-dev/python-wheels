@@ -771,7 +771,7 @@ packages:
   repo: https://github.com/seung-lab/crackle
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5419
-  notes: 'Stage: draft PR 5419 open, CI running (2026-12-22), run 51187967287 (12 build and 12 verify rows: cp311-cp315 and cp314t, manylinux and musllinux). Live PyPI latest 0.55.3; no riscv64 wheel on PyPI or pypi.riseproject.dev. Local QEMU validation on manylinux_2_39_riscv64 (cp315): wheel builds and repairs, licence files present, compresso and connected-components-3d build from sdist; no test failure other than a missing tqdm test requirement (fixed), but emulation timed out before the last ~20 tests, which pass on x86_64. scipy comparison tests deselected on musllinux and cp315 (no scipy riscv64 wheel). Next: check the run; mark the PR ready once all checks are green.'
+  notes: 'Stage: repairing draft PR 5419 (2026-12-23). Run 51187967287 failed: the cp312-musllinux before-build could not build nh3 (pulled in by twine, no musllinux riscv64 wheel) and fail-fast cancelled the other 11 rows. Fix: drop the unused pkginfo and twine from cibw-before-build. Next: validate on musllinux riscv64, push, wait for all 12 rows, then mark ready.'
 - pkg: covalence
   version: 0.1.0.dev12
   home: https://github.com/hiloopai/covalence/blob/main/crates/python/README.md
