@@ -2178,7 +2178,7 @@ packages:
   repo: null
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~68,128 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: triage (claimed 2026-12-23). Live PyPI 1.1.0; no riscv64 wheel on PyPI or pypi.riseproject.dev, no port PR.'
 - pkg: elaraai-east-py
   version: 1.0.132
   home: https://github.com/elaraai/east-py/tree/main/packages/east-py
