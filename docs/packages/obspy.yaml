@@ -4,20 +4,23 @@ license: LGPL-3.0-only
 versions:
 - version: 1.5.1
   license: GNU Lesser General Public License, Version 3 (LGPLv3)
-  tag: obspy-v1.5.1-20260930203316
+  tag: obspy-v1.5.1-20261223000339
   files:
   - python: 3.11:manylinux
+    filename: obspy-1.5.1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d2c98f4d1ba50efaf9bb044a3c154fcad4a5733292406b09493434bbd8cf145e
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: obspy-1.5.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 23de8ac46be77ee3c0c2e840f3427fc35379d46475dffe312be4214266f8259a
+    sha256: 185a359e3d184663c2e5592e10dcfb9542189327bc224ae76176825f1d27a125
     requires-python: '>=3.8'
   - python: 3.13:manylinux
     filename: obspy-1.5.1-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 174a553ac4beb7399c63a7d3d095edad71754b533eefd246126bbb30b7076678
+    sha256: 86fad6426bcdb960d288b04b7878d2002103ca83b48c93fe063ebf37dc9ef852
     requires-python: '>=3.8'
   - python: 3.14:manylinux
     filename: obspy-1.5.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 929b4090d5f74c66a6779a999ff9a6457d27569c0395fcbec25581143518462b
+    sha256: 2932d20d9350ec82c0ee2935a5a276f9502c6befc35d96b62d50bb29fa7da4d1
     requires-python: '>=3.8'
 - version: 1.5.2
   tag: obspy-v1.5.2-20261221092658
