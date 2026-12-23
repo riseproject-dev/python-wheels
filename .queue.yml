@@ -2169,9 +2169,9 @@ packages:
   version: 31.13.0
   home: https://auto-editor.com
   repo: https://github.com/WyattBlue/auto-editor
-  status: queued
-  pr: null
-  notes: 'Stage: implementation. Triaged 2026-12-23 (live PyPI 31.13.0, Unlicense, no sdist): genuine gap, py3-none wheels only for macOS arm64, Windows, and manylinux x86_64/aarch64/armv7l; no riscv64 wheel on PyPI or pypi.riseproject.dev, no PR. Nim binary statically linking FFmpeg and codec libraries built from pinned sources, no Python runtime deps, so no dependency blocker. Local QEMU validation of the build in progress.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5433
+  notes: 'Draft PR 5433 opened 2026-12-23. Gap: PyPI 31.13.0 ships py3-none wheels without riscv64 and no sdist. Local QEMU validation in manylinux_2_39_riscv64 built a py3-none-manylinux_2_38_riscv64 wheel (FFmpeg stack from pinned sources) and passed the CLI checks (libx264, libx265, VP9, SVT-AV1, opus, mp3, aac, whisper). Patches: riscv64 wheel tag and licences, whisper baseline rv64gc, CMake libdir, no NVENC, x265 local RVV helpers. Next: watch the PR build (build job can take hours), then mark ready when green.'
 - pkg: fasttext-predict-v2
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
