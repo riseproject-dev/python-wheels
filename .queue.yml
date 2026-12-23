@@ -2192,12 +2192,12 @@ packages:
     compile not run locally (qemu lock held by other work). Next: once under the load limit, rebase if
     needed and open the draft PR.'
 - pkg: perspective-python
-  version: 5.12.0
+  version: 5.13.1
   home: https://perspective-dev.github.io
   repo: https://github.com/perspective-dev/perspective
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,887 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-23 against live PyPI 5.13.1 (Apache-2.0, Requires-Python >=3.9, no runtime deps). Genuine gap: cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64, macOS arm64, win_amd64 and pyemscripten plus an sdist, none for riscv64 on PyPI or pypi.riseproject.dev (404); no PR, branch or workflow exists. Blocked on test dependency pyarrow for cp311: the target is one cp311-abi3 wheel tested on cp311, the upstream test conftest imports pyarrow, and neither PyPI nor pypi.riseproject.dev has any cp311 riscv64 pyarrow wheel (3.11 slots for 25.0.1, 26.0.0 and 26.0.1 are declared in docs/packages/pyarrow.yaml but unfilled; PR 5148 ''pyarrow: fix build'' is an open draft). Other test deps resolve (numpy, pandas, duckdb, robyn, psutil, tornado, polars-runtime-32 on RISE; anywidget, polars universal). Unblock when a cp311 riscv64 pyarrow wheel is on pypi.riseproject.dev. Port plan: build from an upstream v5.13.1 checkout (maturin, rust/perspective-python, features abi3,generate-proto); perspective-server build.rs unconditionally calls protoc-bin-vendored 3.3.0, which has no riscv64 binary, so a patch must take PROTOC from the environment and supply a protoc for riscv64; CMake builds Arrow 18.1.0, protobuf, re2 and Boost from source; the anywidget and jupyterlab assets are platform-independent and need upstream''s emscripten/pnpm JS build (upstream build_js job) before packaging. Stage: triage complete, no worktree or branch.'
 - pkg: opensim
   version: '4.6'
   home: http://opensim.stanford.edu/
