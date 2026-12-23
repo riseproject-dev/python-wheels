@@ -2178,7 +2178,9 @@ packages:
   repo: https://github.com/snapaddy/fasttext-predict
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5431
-  notes: 'Stage: PR open (draft), first CI run 51263283361 queued. 8 targets (cp311-cp314 manylinux/musllinux) built from upstream release commit e184856, gcc GPL sources for musllinux. Checkout build and test command verified natively on x86_64; riscv64 QEMU run not done (emulation lock held by another long build). Next: watch CI, mark ready when green.'
+  notes: 'PR #5431 ready for review. Run 51263283361 green on head 9507027: 8 wheels (cp311-cp314 manylinux_2_39
+    and musllinux_1_2), GPL sources and publish dry run passed; no maintainer comments. Next: after a maintainer
+    merges, set publishing, verify the main push run and release, then published once the RISE registry serves it.'
 - pkg: elaraai-east-py
   version: 1.0.147
   home: https://github.com/elaraai/east-py/tree/main/packages/east-py
