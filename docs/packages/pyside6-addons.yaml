@@ -6,8 +6,12 @@ warning: The riscv64 wheel omits 5 of the 31 upstream extension modules (QtCanva
   in the build image do not provide them yet; importing them raises ImportError.
 versions:
 - version: 6.11.2
+  tag: pyside6-addons-v6.11.2-20261223001832
   files:
   - python: 3.11-abi3:manylinux
+    filename: pyside6_addons-6.11.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: b4c4d21adf166fde9cc42792b6368b4bc70e72778fdf5f30b0dd7742b0101305
+    requires-python: <3.15,>=3.11
 - version: 6.12.1
   patched: true
   tag: pyside6-addons-v6.12.1-20261215174201
