@@ -62,8 +62,9 @@ jobs:
       # The extension compiles in cc3d (LGPL-3.0) and robin_hood (MIT), whose
       # licence texts upstream does not ship.
       pre-build: |-
-        curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt -o COPYING
-        curl -fsSL https://www.gnu.org/licenses/lgpl-3.0.txt -o COPYING.LESSER
+        for f in COPYING COPYING.LESSER; do
+          curl -fsSL --retry 5 --retry-all-errors "https://raw.githubusercontent.com/seung-lab/connected-components-3d/4.1.1/$f" -o "$f"
+        done
         sed -n '1,/SOFTWARE\.$/p' src/robin_hood.hpp > LICENSE.robin_hood
         grep -q 'Permission is hereby granted' LICENSE.robin_hood
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
