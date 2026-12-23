@@ -60,10 +60,9 @@ jobs:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     # gmp/mpfr/mpc satisfy Sage's own spkg-configure.m4 minimum-version
-    # checks, same as build-passagemath-objects.yml; gmpy2 (a build-time
-    # requirement here, cimported by the rings layer) has no riscv64
-    # musllinux wheel on the registry at all, so this package is
-    # manylinux-only, same reason symengine/chiavdf drop musllinux.
+    # checks, same as build-passagemath-objects.yml. gmpy2, a build-time
+    # requirement cimported by the rings layer, has no riscv64 musllinux
+    # wheel and is built from its sdist against the same headers there.
     # passagemath-conf 10.8.16 opens its lock file in ~/.sage before creating it.
     # sagemath-repl (the real test extra) is unported, so this exercises
     # the module this split actually provides: basic rings (ZZ/QQ),
@@ -105,7 +104,7 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 240
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      cibw-before-all-linux: mkdir -p "$HOME/.sage" && dnf install -y gmp-devel mpfr-devel libmpc-devel
+      cibw-before-all-linux: mkdir -p "$HOME/.sage" && ${{ matrix.platform == 'manylinux' && 'dnf install -y gmp-devel mpfr-devel libmpc-devel' || 'apk add gmp-dev mpfr-dev mpc1-dev' }}
       cibw-test-command: >
         python -c "from sage.rings.integer import Integer;
         from sage.rings.integer_ring import ZZ;
