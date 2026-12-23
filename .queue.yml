@@ -2202,9 +2202,9 @@ packages:
   version: '4.6'
   home: http://opensim.stanford.edu/
   repo: https://github.com/opensim-org/opensim-core
-  status: queued
-  pr: null
-  notes: 'Stage: implemented and locally validated 2026-12-23; branch package/opensim pushed (build-opensim.yml, docs/packages/opensim.yaml), draft PR not opened because riscv64 runner load stayed over the gate (running 38-41). Live PyPI 4.6 ships cp311-cp313 manylinux x86_64, macOS and Windows wheels, no riscv64, no sdist: genuine gap. All native deps build from source per upstream build_all_wheels.yml; numpy 2.4.2 is on the RISE registry. Emulated riscv64 checks: dnf packages, SWIG 4.1.1, METIS, MUMPS and Ipopt build, licence paths exist; CasADi, Simbody and opensim-core not built locally (too large for QEMU). Matrix is 3 jobs (cp311-cp313). Next: rebase package/opensim on origin/main and open the draft PR titled ''opensim: add riscv64 build workflow'' when load is under the gate.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5437
+  notes: 'Stage: draft PR 5437 open, CI running (run 51336274321, 3 build jobs cp311-cp313) as of 2026-12-23. Live PyPI 4.6 ships cp311-cp313 manylinux x86_64, macOS and Windows wheels, no riscv64, no sdist. All native deps build from source per upstream build_all_wheels.yml; numpy 2.4.2 is on the RISE registry. Emulated riscv64 checks: dnf packages, SWIG 4.1.1, METIS, MUMPS and Ipopt build, licence paths exist; CasADi, Simbody and opensim-core not built locally (too large for QEMU). Next: check run 51336274321; when green, add test counts to the PR description and mark it ready.'
 - pkg: tflite-runtime-nightly
   version: 2.20.0.dev20250409
   home: https://www.tensorflow.org/lite/
