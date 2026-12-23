@@ -1693,9 +1693,9 @@ packages:
   version: 1.2.5
   home: https://github.com/microsoft/mattersim
   repo: https://github.com/microsoft/mattersim
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5420
-  notes: 'Triaged 2026-12-20 (earlier phono3py/phonors blocker cleared). PR 5420 (draft) on package/mattersim: 1.2.5 cp312/cp313 manylinux only; torch has no riscv64 musllinux. Iteration 2 (2026-12-23): run 51187988163 failed on cp313 (cp312 cancelled by fail-fast): wheel built and repaired, then the test install source-built wandb 0.32.0 sdist (no Go); RISE has wandb 0.31.0 riscv64. Pushed dfc3404aaa71: cibw-test-environment PIP_ONLY_BINARY=:all:. Local: binary-only resolution picks wandb 0.31.0 (cp312 in riscv64 manylinux_2_39 under QEMU, cp313 cross-platform). Runs 51204817868 (build) and 51204817390 (PR verification) queued. Next: read them; mark ready only when both builds, tests and the publish dry run are green. Iteration 3 (2026-12-23): live PyPI still 1.2.5, RISE registry 404. Build run 51204817868 (head dfc3404) green: cp312 and cp313 manylinux wheels, 65 passed and 4 slow deselected on each, publish dry run green; PR verification green; no maintainer comments or reviews. PR 5420 marked ready for review. Next: maintainer review and merge, then set publishing and verify the main publish run.'
+  notes: 'Verified 2026-12-23: 1.2.5 riscv64 wheels (cp312-cp312 and cp313-cp313, manylinux_2_31_riscv64.manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/mattersim/. Main publish run 51276886998 succeeded. 1.2.5 is still the latest upstream release; no missing targets (upstream publishes cp312 and cp313; torch has no riscv64 musllinux).'
 - pkg: dora-rs
   version: 1.2.0
   home: https://pypi.org/project/dora-rs/
@@ -2141,9 +2141,9 @@ packages:
   version: 1.15.0
   home: https://pypi.org/project/bmdwire/
   repo: https://github.com/lucas-romanenko/bmdwire
-  status: ci-running
+  status: publishing
   pr: https://github.com/riseproject-dev/python-wheels/pull/5425
-  notes: 'Triaged 2026-12-22: genuine riscv64 gap (C extension atemwire.mediaconvert), no runtime deps, LGPL-3.0-only AND MIT. Opened draft PR 5425 (cp311-cp314 manylinux, upstream skips musllinux; runs full upstream pytest suite). Local riscv64 QEMU on cp311: wheel built and repaired (manylinux_2_31), 1934 passed, 5 skipped, 9 failed in tools/ bench tests only (netmatrix 180 s deadlines and one signal test, timing under emulation; they pass on x86_64). Next: check the PR runs on native riscv64; if the same tools/ tests fail there, diagnose timing before changing the test command; else mark ready. Iteration 2 (2026-12-23): PR run failed on native riscv64 before pytest started: the test command copies atemwire/tests from the test cwd, but the staged sources sit under bmdwire/. Repairing the test command and validating under QEMU. Repair pushed to PR 5425 (d53a595614b9: the test command enters bmdwire/ first); riscv64 QEMU on cp313 built the wheel and the staged command collected 1948 tests. Run 51243869495 (4 jobs, publish dry run) in progress. Next: if green, update the PR description counts and mark ready; if tools/ bench tests time out on native riscv64, diagnose timing before changing the test command. Iteration 3 (2026-12-23): run 51243869495 cp311 on native riscv64 had 1942 passed, 5 skipped, 1 failed (tools/test_netmatrix.py::test_cell[vpn-profile_restore], simulated 1% loss link, pure Python); fail-fast cancelled cp312-cp314. The same cell passed 30/30 on x86_64, so treated as a one-off and failed jobs rerun once (attempt 2 of the same run). Next: if green, update the PR description counts and mark ready; if the same cell fails again, treat as deterministic, capture its full result (run netmatrix in riscv64 QEMU) and diagnose before changing the test command. Iteration 4 (2026-12-23): attempt 2 of run 51243869495 is green on head d53a595614b9 (cp311-cp314 each 1943 passed, 5 skipped; publish dry run green), so the netmatrix failure was a one-off. PR 5425 description updated and PR marked ready for review. Next: maintainer merges PR 5425, then verify the publish run and bmdwire 1.15.0 on pypi.riseproject.dev.'
+  notes: 'PR 5425 is merged (a75cdf1a0cde), but main publish run 51276933646 failed on intermittent tools/test_netmatrix.py::test_cell failures on cp311, cp312 and cp313; cp314 passed; nothing published (the publish job was skipped and pypi.riseproject.dev /simple/bmdwire/ returns 404 as of 2026-12-23). A maintainer decision on a fix is pending.'
 - pkg: pysdl2-dll
   version: 2.32.10
   home: https://github.com/a-hurst/pysdl2-dll
@@ -2176,11 +2176,9 @@ packages:
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
   repo: https://github.com/snapaddy/fasttext-predict
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5431
-  notes: 'PR #5431 ready for review. Run 51263283361 green on head 9507027: 8 wheels (cp311-cp314 manylinux_2_39
-    and musllinux_1_2), GPL sources and publish dry run passed; no maintainer comments. Next: after a maintainer
-    merges, set publishing, verify the main push run and release, then published once the RISE registry serves it.'
+  notes: 'Verified 2026-12-23: 1.1.0 riscv64 wheels (cp311, cp312, cp313 and cp314, each manylinux_2_39_riscv64 and musllinux_1_2_riscv64) are on pypi.riseproject.dev /simple/fasttext-predict-v2/. Main publish run 51277149079 succeeded. 1.1.0 is still the latest upstream release; no missing targets.'
 - pkg: elaraai-east-py
   version: 1.0.147
   home: https://github.com/elaraai/east-py/tree/main/packages/east-py
