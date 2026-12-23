@@ -3,8 +3,12 @@ source-code: https://code.qt.io/cgit/pyside/pyside-setup.git/
 license: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 versions:
 - version: 6.11.1
+  tag: pyside6-essentials-v6.11.1-20261223084044
   files:
   - python: 3.11-abi3:manylinux
+    filename: pyside6_essentials-6.11.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: afd2e426c230db5eba7afb1e709a6ec7970c282e4192e57745fbcede0a9c1c6f
+    requires-python: <3.15,>=3.11
 - version: 6.11.2
   tag: pyside6-essentials-v6.11.2-20261119015953
   files:
