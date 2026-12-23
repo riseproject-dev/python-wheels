@@ -771,7 +771,7 @@ packages:
   repo: https://github.com/seung-lab/crackle
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5419
-  notes: 'Stage: repairing draft PR 5419 (2026-12-23). Run 51187967287 failed: the cp312-musllinux before-build could not build nh3 (pulled in by twine, no musllinux riscv64 wheel) and fail-fast cancelled the other 11 rows. Fix: drop the unused pkginfo and twine from cibw-before-build. Next: validate on musllinux riscv64, push, wait for all 12 rows, then mark ready.'
+  notes: 'Stage: draft PR 5419, CI running (2026-12-23), run 51245418437 on head 2cdfd9f624 (12 build and 12 verify rows). Previous run 51187967287 failed because twine in cibw-before-build pulled nh3, which has no musllinux riscv64 wheel; pkginfo and twine are dropped. The before-build requirements resolve from wheels for every slot; the musllinux riscv64 compile was not reproduced locally (emulation lock unavailable for 45 minutes), and manylinux cp315 was built locally earlier. Next: check the run; mark the PR ready once all checks are green.'
 - pkg: covalence
   version: 0.1.0.dev12
   home: https://github.com/hiloopai/covalence/blob/main/crates/python/README.md
