@@ -81,6 +81,15 @@ jobs:
       - name: Patch blender for riscv64
         run: git apply python-wheels/patches/bpy/${{ env.BPY_VERSION }}/*.patch
 
+      # The dependency stack takes most of a day. Keep its install tree so that a later
+      # failure in Blender itself does not rebuild it. Bump the suffix when the recipe below changes.
+      - name: Restore Blender's dependency stack
+        id: harvest
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: harvest
+          key: bpy-harvest-${{ env.BPY_VERSION }}-${{ hashFiles('python-wheels/patches/bpy/**') }}-v1
+
       - name: Set swap space
         uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
         with:
@@ -90,6 +99,7 @@ jobs:
         run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
 
       - name: Build Blender's dependency stack (build_environment)
+        if: steps.harvest.outputs.cache-hit != 'true'
         env:
           PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
         run: |
@@ -177,6 +187,13 @@ jobs:
             -C deps_build -j"$(nproc)" install
           SCRIPT
 
+      - name: Save Blender's dependency stack
+        if: steps.harvest.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: harvest
+          key: ${{ steps.harvest.outputs.cache-primary-key }}
+
       # The dependency stack runs for many hours and GitHub can drop the step log of
       # such a job, leaving only an exit code. Keep the tail of every ExternalProject
       # configure/build log so a failure stays diagnosable.
@@ -212,7 +229,14 @@ jobs:
             ninja-build libX11-devel libXi-devel libXxf86vm-devel libXrender-devel \
             libXfixes-devel libxkbcommon-devel mesa-libGL-devel mesa-libEGL-devel \
             wayland-devel wayland-protocols-devel libdecor-devel dbus-devel \
-            libffi-devel libuuid-devel zlib-devel
+            libffi-devel libuuid-devel zlib-devel git-lfs
+
+          # startup.blend, fonts, icons and the other data files are Git LFS objects,
+          # which only upstream's own server hosts.
+          git config --global --add safe.directory /work
+          git lfs install --skip-repo
+          git -c lfs.url=https://projects.blender.org/blender/blender.git/info/lfs \
+            lfs pull --include='release/**,assets/**'
 
           pybin=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin
           "$pybin/pip" install --quiet setuptools wheel numpy zstandard cython requests cattrs
