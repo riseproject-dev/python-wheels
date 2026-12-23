@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/snapaddy/fasttext-predict/blob/main/.github/workflows/publish.yml
+name: Build fasttext-predict-v2 wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/fasttext-predict-v2.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fasttext-predict-v2.yml'
+      - 'docs/packages/fasttext-predict-v2.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-fasttext-predict-v2.yml'
+      - 'docs/packages/fasttext-predict-v2.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: fasttext-predict-v2
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build fasttext-predict-v2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: fasttext-predict-v2
+      version: ${{ matrix.version }}
+      repository: snapaddy/fasttext-predict
+      # Upstream ships no git tags; this is the 1.1.0 release commit, matching
+      # the PyPI sdist. Move together with the package version.
+      ref: e184856d2adf256fecc8d3978f4eb6b76e2a2188
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream only checks the import and ships no test suite; also run the
+      # README's language-identification example against the compiled module.
+      cibw-before-test-linux: >-
+        curl -sSfL --retry 3 -o /tmp/lid.176.ftz https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.ftz
+      cibw-test-command: >-
+        python -c "import fasttext;
+        assert fasttext.FastText.fasttext.__file__.endswith('.so'), fasttext.FastText.fasttext.__file__;
+        model = fasttext.load_model('/tmp/lid.176.ftz');
+        labels, probs = model.predict('Fondant au chocolat et tarte aux myrtilles');
+        assert labels == ('__label__fr',), labels;
+        assert probs[0] > 0.9, probs;
+        print('fasttext-predict-v2 OK')"
+
+  gpl_sources:
+    name: Collect GPL sources for fasttext-predict-v2 ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: fasttext-predict-v2
+      version: ${{ matrix.version }}
+      # The musllinux wheels vendor the image's libstdc++ and libgcc_s.
+      packages: gcc
+
+  publish:
+    name: Publish fasttext-predict-v2 ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      artifact-pattern: fasttext-predict-v2-${{ matrix.version }}-*riscv64
+      gpl-sources-artifact: fasttext-predict-v2-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
