@@ -3,8 +3,12 @@ source-code: https://code.qt.io/cgit/pyside/pyside-setup.git/
 license: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 versions:
 - version: 6.11.1
+  tag: shiboken6-v6.11.1-20261223023419
   files:
   - python: 3.11-abi3:manylinux
+    filename: shiboken6-6.11.1-6.10.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: d7565e65a7dcaf614e4a3ef9a090b8f737bdc73c32001b384cc98923e5a4302f
+    requires-python: '>=3.10, <3.15'
 - version: 6.11.2
   patched: true
   tag: shiboken6-v6.11.2-20261213210635
