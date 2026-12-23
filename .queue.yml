@@ -771,7 +771,7 @@ packages:
   repo: https://github.com/seung-lab/crackle
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5419
-  notes: 'Stage: draft PR 5419 on head 2cdfd9f624, repair not yet pushed (2026-12-23, runner load over the limit). Run 51245418437 attempt 2 failed only in cp312-musllinux pre-build: curl to www.gnu.org got connection reset (also reproduced locally), and fail-fast cancelled the other musllinux jobs. Next: in build-crackle-codec.yml pre-build, fetch COPYING and COPYING.LESSER from https://raw.githubusercontent.com/seung-lab/connected-components-3d/4.1.1/ with curl --retry 5 --retry-all-errors (texts verified locally), then push under the runner gate. Still open from attempt 1: cp314t-musllinux segfaulted in test_apply_binary_mask and was not re-tested (attempt 2 cancelled it); if it recurs, reproduce under QEMU in musllinux_1_2_riscv64 (C++ worker thread; check musl thread stack size).'
+  notes: 'Stage: draft PR 5419 on head a1fe564c6b, CI running (run 51319576294, 2026-12-23). Fixed the cp312-musllinux pre-build failure (www.gnu.org connection reset): LGPL/GPL texts now fetched from the connected-components-3d 4.1.1 tag with retries. The cp314t-musllinux segfault in test_apply_binary_mask (run 51245418437 attempt 1) did not reproduce under QEMU in musllinux_1_2_riscv64 (all completed runs of the same steps passed, default thread stack), so treat as intermittent: if it fails again the same way, treat as deterministic and look for a race in crackle::operations::apply_binary_mask worker threads. Next: when all checks are green, mark the PR ready.'
 - pkg: covalence
   version: 0.1.0.dev12
   home: https://github.com/hiloopai/covalence/blob/main/crates/python/README.md
