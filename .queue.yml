@@ -2127,9 +2127,9 @@ packages:
   version: 2.5.1
   home: https://bashtage.github.io/randomgen/
   repo: https://github.com/bashtage/randomgen
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5418
-  notes: 'PR 5418 marked ready 2026-12-22 (head 4434f38e0511). Run 51183689248 green: 14 wheels (cp311-cp315t, manylinux and musllinux) and publish dry run; all PR checks green; no maintainer comments. Next: maintainer review and merge (delete the attribution footer in the PR body first), then set publishing and verify the main publish run and the RISE index.'
+  notes: 'Verified 2026-12-23: 2.5.1 riscv64 wheels (cp311, cp312, cp313, cp314, cp314t, cp315, cp315t; each manylinux_2_31/2_39_riscv64 and musllinux_1_2_riscv64; 14 wheels) are on pypi.riseproject.dev /simple/randomgen/. PR 5418 merged; main publish run 51276847833 succeeded. No newer upstream version on PyPI (latest 2.5.1) and no missing target (upstream cp310 is below the 3.11 floor).'
 - pkg: stonefish-license-manager
   version: 0.8.0
   home: https://pypi.org/project/stonefish-license-manager/
