@@ -78,8 +78,13 @@ jobs:
       # here as well.
       # pipcl asserts Py_LIMITED_API and Py_GIL_DISABLED are mutually
       # exclusive, so free-threaded rows opt out of the stable ABI.
+      # SWIG 4.5 dropped the PyString_* compatibility macros that MuPDF's SWIG
+      # director code still calls, and the manylinux image ships 4.5, so pin
+      # the image's own pipx-installed swig to the last 4.4 release.
       cibw-before-all-linux: >-
-        if command -v apk >/dev/null; then apk add --no-cache clang-dev swig; fi
+        pipx runpip swig install swig==4.4.1 &&
+        swig -version &&
+        if command -v apk >/dev/null; then apk add --no-cache clang-dev; fi
       cibw-environment-linux: >-
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
