@@ -16035,10 +16035,10 @@
   {
    "downloads": 77872,
    "name": "mattersim",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 77837,
@@ -17059,10 +17059,10 @@
   {
    "downloads": 69559,
    "name": "randomgen",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 69390,
@@ -17147,10 +17147,10 @@
   {
    "downloads": 68626,
    "name": "bmdwire",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 68544,
@@ -17243,10 +17243,10 @@
   {
    "downloads": 68128,
    "name": "fasttext-predict-v2",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 68123,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Wednesday, 23 December 2026, 07:33:19 UTC"
+ "last_update": "Wednesday, 23 December 2026, 07:38:29 UTC"
 }
