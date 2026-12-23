@@ -2150,7 +2150,7 @@ packages:
   repo: https://github.com/a-hurst/pysdl2-dll
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5434
-  notes: 'PyPI 2.32.10 (rechecked 2026-12-23): genuine riscv64 gap. Draft PR 5434 opened 2026-12-23 from package/pysdl2-dll (head bdcd2e11723e), rebased on main. Local QEMU validation: wheel with the same 16 libraries and licence files as upstream aarch64; upstream tests 12 passed, 1 skipped. First run 51326855229 was cancelled before the riscv64 build job ran, because runners were at 40 running jobs (the load limit). Next: once running is below 40 and running plus pending below 50, rerun run 51326855229 (gh run rerun), watch the build and publish dry run, then mark ready. Watch: CMAKE_POLICY_VERSION_MINIMUM=3.5 for CMake 4; SDL2_gfx downloads from www.ferzkopp.net.'
+  notes: 'PyPI 2.32.10 (rechecked 2026-12-23): genuine riscv64 gap. Draft PR 5434 opened 2026-12-23 from package/pysdl2-dll (head bdcd2e11723e), rebased on main. Local QEMU validation: wheel with the same 16 libraries and licence files as upstream aarch64; upstream tests 12 passed, 1 skipped. Run 51326855229 was first cancelled before the riscv64 job ran (runners at the 40-running limit), then rerun on 2026-12-23 once capacity freed. Next: watch attempt 2 (build and publish dry run), then mark the PR ready when all checks are green. Watch: CMAKE_POLICY_VERSION_MINIMUM=3.5 for CMake 4; SDL2_gfx downloads from www.ferzkopp.net.'
 - pkg: msdrg
   version: 1.2.0
   home: https://github.com/Bedrock-Billing/mz-drg
