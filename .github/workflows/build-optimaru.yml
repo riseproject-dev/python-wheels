@@ -63,7 +63,8 @@ jobs:
       # Upstream's wheels job only imports every use case; also run its per-use-case and contract tests against the installed wheel.
       # The shared workflow stages test sources under optimaru/ in the test cwd; address them there, not through {project}, which is the source checkout and would shadow the installed wheel.
       cibw-test-requires: "pytest numpy"
-      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      # The newest pydantic-core has no musllinux riscv64 wheel: let pip fall back to an older pydantic instead of compiling it.
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PIP_ONLY_BINARY=pydantic-core"
       cibw-test-sources: "tests pyproject.toml"
       cibw-test-command: >-
         python -c "import optimaru; optimaru._import_all(); print(len(optimaru.__all__), 'use cases OK')" &&
