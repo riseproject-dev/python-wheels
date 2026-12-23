@@ -8520,7 +8520,7 @@
   },"1217": {
     "doc": "pyside6-addons",
     "title": "pyside6-addons",
-    "content": "Source code: https://code.qt.io/cgit/pyside/pyside-setup.git/ . Select version: 6.12.1 (latest) pip install pyside6-addons --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only . Download files: pyside6-addons-v6.12.1-20261215174201 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyside6-addons/6.12.1 . The riscv64 wheel omits 5 of the 31 upstream extension modules (QtCanvasPainter, QtGraphs, QtGraphsWidgets, QtHttpServer, QtWebView) because the Qt 6.10.1 packages in the build image do not provide them yet; importing them raises ImportError. ",
+    "content": "Source code: https://code.qt.io/cgit/pyside/pyside-setup.git/ . Select version: 6.12.1 (latest) 6.11.2 pip install pyside6-addons --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only . Download files: pyside6-addons-v6.12.1-20261215174201 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pyside6-addons/6.12.1 . pip install pyside6-addons==6.11.2 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only . Download files: pyside6-addons-v6.11.2-20261223001832 . The riscv64 wheel omits 5 of the 31 upstream extension modules (QtCanvasPainter, QtGraphs, QtGraphsWidgets, QtHttpServer, QtWebView) because the Qt 6.10.1 packages in the build image do not provide them yet; importing them raises ImportError. ",
     "url": "/project/pyside6-addons/#pyside6-addons",
     
     "relUrl": "/project/pyside6-addons/#pyside6-addons"
