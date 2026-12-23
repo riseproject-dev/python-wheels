@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-onnxruntime.yml'
       - 'docs/packages/onnxruntime.yaml'
+      - 'patches/onnxruntime/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-onnxruntime.yml'
       - 'docs/packages/onnxruntime.yaml'
+      - 'patches/onnxruntime/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -69,6 +71,19 @@ jobs:
           ref: v${{ env.ONNXRUNTIME_VERSION }}
           submodules: none
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/onnxruntime
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          if [ -d "python-wheels/patches/onnxruntime/${ONNXRUNTIME_VERSION}" ]; then
+            git apply -v python-wheels/patches/onnxruntime/"${ONNXRUNTIME_VERSION}"/*.patch
+          fi
 
       - name: Write container script
         run: |
