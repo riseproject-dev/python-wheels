@@ -2175,10 +2175,10 @@ packages:
 - pkg: fasttext-predict-v2
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
-  repo: null
+  repo: https://github.com/snapaddy/fasttext-predict
   status: queued
   pr: null
-  notes: 'Stage: triage (claimed 2026-12-23). Live PyPI 1.1.0; no riscv64 wheel on PyPI or pypi.riseproject.dev, no port PR.'
+  notes: 'Stage: local validation. Triaged 2026-12-23: genuine gap (upstream ships cp311-cp314 manylinux/musllinux x86_64 and aarch64 only, plus sdist); MIT, self-contained pybind11 C++ extension, no runtime deps, pure-wheel build deps. Workflow builds release commit e184856 (no tags), 8 targets, gcc GPL sources for musllinux. QEMU riscv64 build validation in progress.'
 - pkg: elaraai-east-py
   version: 1.0.132
   home: https://github.com/elaraai/east-py/tree/main/packages/east-py
