@@ -159,4 +159,5 @@ jobs:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: vortex-data-${{ matrix.version }}-*-manylinux_riscv64
+      package: vortex-data
+      version: ${{ matrix.version }}

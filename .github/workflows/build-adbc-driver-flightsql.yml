@@ -221,4 +221,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: adbc-driver-flightsql-${{ matrix.version }}-*-manylinux_riscv64
+      package: adbc-driver-flightsql
+      version: ${{ matrix.version }}

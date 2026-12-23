@@ -119,6 +119,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: py-ballisticcalc-exts-${{ matrix.version }}-*riscv64
+      package: py-ballisticcalc-exts
+      version: ${{ matrix.version }}
       gpl-sources-artifact: py-ballisticcalc-exts-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

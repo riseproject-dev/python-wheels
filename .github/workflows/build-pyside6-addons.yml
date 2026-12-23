@@ -260,4 +260,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyside6-addons-${{ matrix.version }}-*-manylinux_riscv64
+      package: pyside6-addons
+      version: ${{ matrix.version }}

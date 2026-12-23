@@ -307,4 +307,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyroscope_io-${{ matrix.version }}-*-manylinux_riscv64
+      package: pyroscope_io
+      version: ${{ matrix.version }}

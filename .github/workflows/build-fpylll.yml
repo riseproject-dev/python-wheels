@@ -148,6 +148,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: fpylll-${{ matrix.version }}-*-manylinux_riscv64
+      package: fpylll
+      version: ${{ matrix.version }}
       gpl-sources-artifact: fpylll-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc, gmp, mpfr

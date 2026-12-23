@@ -80,4 +80,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cftime-${{ matrix.version }}-*-manylinux_riscv64
+      package: cftime
+      version: ${{ matrix.version }}

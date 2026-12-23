@@ -291,29 +291,23 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
     the run's own conclusion and the release, not from the index; a `404` a few minutes
     old is not yet evidence of anything.
 
-357. **A single combined-interpreter build job's artifact name needs to match the
-    `publish` job's `artifact-pattern` exactly — the usual `-*-` wildcard assumes a
-    per-interpreter matrix and silently never matches a one-job build.** Most ports
-    matrix `cp312`/`cp313`/.../`cp314t` across separate jobs, each uploading its own
-    artifact tagged with the interpreter (`<pkg>-<version>-cp312-manylinux_riscv64`,
-    etc.), so `_publish-wheel.yml`'s `artifact-pattern: <pkg>-<version>-*-manylinux_riscv64`
-    globs across all of them. A port whose build genuinely can't be split per-interpreter
-    (skia-python's single Skia compile shared across all four Pythons in one job;
-    praat-parselmouth's ~1M-line vendored-Praat compile, same shape) uploads exactly
-    *one* artifact with no interpreter segment — `<pkg>-<version>-manylinux_riscv64` —
-    and the wildcard pattern never matches it. The build job itself goes green (wheels
-    built, tests passed); only the separate `publish` job fails, with
-    `SystemExit: No wheels found in dist` from `_publish-wheel.yml`'s own glob. Fix by
-    dropping the `-*-` from that port's `artifact-pattern` to match the single upload
-    name exactly, not by adding a fake wildcard segment to the upload. Hit identically
-    on skia-python and praat-parselmouth, both single-job multi-interpreter builds.
+357. **Every wheel artifact must be named `<package>-<version>-*_riscv64`, or
+    `_publish-wheel.yml` never downloads it.** The publish job passes `package:` and
+    `version:`, and `_publish-wheel.yml` builds the download pattern
+    `<package>-<version>-*_riscv64` itself. Per-interpreter jobs upload
+    `<pkg>-<version>-cp312-manylinux_riscv64` and so on; a single combined-interpreter
+    build job (skia-python's single Skia compile shared across all four Pythons;
+    praat-parselmouth's ~1M-line vendored-Praat compile) uploads one
+    `<pkg>-<version>-manylinux_riscv64`, which the pattern also matches. A name ending
+    in `-riscv64`, `-any`, or an OS name instead does not match: the build job goes
+    green and only the separate `publish` job fails, with
+    `SystemExit: No wheels found in dist`. Rename the upload so it ends in `_riscv64`.
+    Keep non-wheel artifacts (sdist, `-gpl-sources`, `-dbg`) off that suffix.
     - **`gh run rerun --failed` will not validate this fix.** It replays the workflow
-      YAML as it existed at that run's original trigger, not the branch's current HEAD
-      — confirmed by inspecting a rerun's job log, which still showed the pre-fix
-      `artifact-pattern`. Dispatch a fresh run (`gh workflow run` or a new commit)
-      instead; for a multi-hour single-job build this means eating a full rebuild to
-      re-validate just the publish-job config, since the build and publish jobs are
-      not independently re-runnable once the artifact-pattern itself was wrong.
+      YAML as it existed at that run's original trigger, not the branch's current HEAD.
+      Dispatch a fresh run (`gh workflow run` or a new commit) instead; for a
+      multi-hour single-job build this means eating a full rebuild to re-validate just
+      the artifact name.
 
 370. **`.queue.yml` lives on `main` in a checkout shared by every concurrently
     running agent, so a plain `git add .queue.yml && git commit` can silently commit
@@ -351,11 +345,11 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
     python-agnostic `mlx-cpu` wheel (the compiled `libmlx.so`) that `mlx`'s own
     `install_requires` depends on at runtime — neither one imports anything on its own.
     `_publish-wheel.yml` asserts exactly one normalized package name and one version
-    across whatever `artifact-pattern` matches (`len(normalized_names) != 1 or
+    across the artifacts it downloads (`len(normalized_names) != 1 or
     len(versions) != 1` raises), so publishing both needs two separate
-    `uses: $/.github/workflows/_publish-wheel.yml` jobs with disjoint patterns
-    (`mlx-<ver>-cp3*-manylinux_riscv64` vs. `mlx_cpu-<ver>-manylinux_riscv64` — anchor
-    each pattern so neither's prefix matches the other's artifact names), each creating
+    `uses: $/.github/workflows/_publish-wheel.yml` jobs with distinct `package:`
+    artifact prefixes (`package: mlx` selects `mlx-<ver>-*_riscv64`, `package: mlx_cpu`
+    selects `mlx_cpu-<ver>-*_riscv64`; neither matches the other's artifacts), each creating
     its own `docs/packages/<pkg>.yaml` on first publish with no extra registration step.
     - **A GPL-sources job attaches to whichever wheel actually vendors the GPL library,
       not both automatically.** Here only the backend (`mlx-cpu`) wheel's `auditwheel

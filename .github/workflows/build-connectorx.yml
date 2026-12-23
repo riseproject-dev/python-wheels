@@ -48,14 +48,13 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build connectorx ${{ matrix.version }} ${{ matrix.python-version }}-riscv64
+    name: Build connectorx ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python-version: ['3.12', '3.13', '3.14']
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       CONNECTORX_VERSION: ${{ matrix.version }}
@@ -79,14 +78,14 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           command: build
-          target: riscv64gc-unknown-linux-gnu
+          target: ${{ matrix.platform == 'musllinux' && 'riscv64gc-unknown-linux-musl' || 'riscv64gc-unknown-linux-gnu' }}
           args: >-
             --manifest-path connectorx-python/Cargo.toml
             -i ${{ matrix.python-version }}
             --release
             --features integrated-auth-gssapi
             --out dist
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || '2_39' }}
           before-script-linux: |
             # gotcha 46: Rocky 10 is missing FindBin/Time::Piece even with
             # perl-core, so openssl-sys's vendored Configure needs full perl.
@@ -104,7 +103,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: connectorx-${{ env.CONNECTORX_VERSION }}-${{ matrix.python-version }}-riscv64
+          name: connectorx-${{ env.CONNECTORX_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
@@ -124,4 +123,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: connectorx-${{ matrix.version }}-*-riscv64
+      package: connectorx
+      version: ${{ matrix.version }}

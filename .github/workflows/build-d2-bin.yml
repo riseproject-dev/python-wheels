@@ -209,4 +209,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: d2-bin-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: d2-bin
+      version: ${{ matrix.version }}

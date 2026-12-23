@@ -141,4 +141,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: djade-${{ matrix.version }}-manylinux_riscv64
+      package: djade
+      version: ${{ matrix.version }}

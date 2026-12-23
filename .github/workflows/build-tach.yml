@@ -112,4 +112,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: tach-${{ matrix.version }}-*-manylinux_riscv64
+      package: tach
+      version: ${{ matrix.version }}

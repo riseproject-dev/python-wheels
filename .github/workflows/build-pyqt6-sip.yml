@@ -139,4 +139,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyqt6-sip-${{ matrix.version }}-*riscv64
+      package: pyqt6-sip
+      version: ${{ matrix.version }}

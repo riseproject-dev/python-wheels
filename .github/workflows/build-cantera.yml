@@ -330,6 +330,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cantera-${{ matrix.version }}-*-manylinux_riscv64
+      package: cantera
+      version: ${{ matrix.version }}
       gpl-sources-artifact: cantera-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

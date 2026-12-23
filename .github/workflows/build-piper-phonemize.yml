@@ -181,6 +181,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: piper-phonemize-${{ matrix.version }}-*-manylinux_riscv64
+      package: piper-phonemize
+      version: ${{ matrix.version }}
       gpl-sources-artifact: piper-phonemize-${{ matrix.version }}-gpl-sources
       gpl-sources-description: eSpeak NG (compiled from source)

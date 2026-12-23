@@ -201,4 +201,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: comma-deps-eigen-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: comma-deps-eigen
+      version: ${{ matrix.version }}

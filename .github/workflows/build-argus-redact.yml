@@ -131,4 +131,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: argus-redact-${{ matrix.version }}-*-manylinux_riscv64
+      package: argus-redact
+      version: ${{ matrix.version }}

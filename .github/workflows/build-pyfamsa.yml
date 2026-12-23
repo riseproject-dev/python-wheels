@@ -130,4 +130,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyfamsa-${{ matrix.version }}-*riscv64
+      package: pyfamsa
+      version: ${{ matrix.version }}

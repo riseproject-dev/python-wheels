@@ -264,8 +264,14 @@ publish:
   permissions: { contents: write, pull-requests: write }
   uses: $/.github/workflows/_publish-wheel.yml
   with:
-    artifact-pattern: <pkg>-${{ matrix.version }}-*-manylinux_riscv64
+    package: <pkg>
+    version: ${{ matrix.version }}
 ```
+
+`_publish-wheel.yml` downloads every artifact named `<package>-<version>-*_riscv64`,
+so each build job's upload name must end in `_riscv64` (usually
+`<pkg>-<version>-<python>-manylinux_riscv64`). Non-wheel artifacts (sdists, GPL
+sources, debug symbols) must not end in `_riscv64`.
 
 `_publish-wheel.yml` fills the version's entry of `docs/packages/<pkg>.yaml` with the
 release tag and wheel files (`ci_scripts/update_doc.py`). The package YAML is also the

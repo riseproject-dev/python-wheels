@@ -82,4 +82,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: brotli-${{ matrix.version }}-*riscv64
+      package: brotli
+      version: ${{ matrix.version }}

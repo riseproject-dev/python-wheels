@@ -117,4 +117,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: chialisp-${{ matrix.version }}-*_riscv64
+      package: chialisp
+      version: ${{ matrix.version }}

@@ -153,6 +153,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: libtorrent-${{ matrix.version }}-*riscv64
+      package: libtorrent
+      version: ${{ matrix.version }}
       gpl-sources-artifact: libtorrent-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

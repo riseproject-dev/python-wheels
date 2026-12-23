@@ -183,4 +183,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: icu-messageformat-${{ matrix.version }}-cp312-abi3-manylinux_riscv64
+      package: icu-messageformat
+      version: ${{ matrix.version }}

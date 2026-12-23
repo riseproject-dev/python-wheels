@@ -197,4 +197,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: lefthook-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: lefthook
+      version: ${{ matrix.version }}

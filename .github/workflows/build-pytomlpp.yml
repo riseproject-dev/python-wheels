@@ -146,6 +146,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pytomlpp-${{ matrix.version }}-*riscv64
+      package: pytomlpp
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pytomlpp-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

@@ -93,4 +93,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: faster-eth-abi-${{ matrix.version }}-*_riscv64
+      package: faster-eth-abi
+      version: ${{ matrix.version }}

@@ -212,7 +212,7 @@ jobs:
           fi
 
       # The artifact name follows the python-wheels convention
-      # (<package>-<version>-*) so _publish-wheel.yml's artifact-pattern can select
+      # (<package>-<version>-*_riscv64) so _publish-wheel.yml can select
       # it, while `dir` is where build_all.sh actually writes the
       # wheel: ${PYTORCH_FINAL_PACKAGE_DIR}/${BUILD_NAME_PREFIX}<py>${BUILD_NAME_SUFFIX}.
       - name: Set manywheel artifact name
@@ -245,4 +245,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: torch-${{ matrix.version }}-*-manylinux_riscv64
+      package: torch
+      version: ${{ matrix.version }}

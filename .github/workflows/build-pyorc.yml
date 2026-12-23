@@ -149,4 +149,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyorc-${{ matrix.version }}-*-manylinux_riscv64
+      package: pyorc
+      version: ${{ matrix.version }}

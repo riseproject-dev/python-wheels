@@ -232,6 +232,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pytetwild-${{ matrix.version }}-*-manylinux_riscv64
+      package: pytetwild
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pytetwild-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc, gmp

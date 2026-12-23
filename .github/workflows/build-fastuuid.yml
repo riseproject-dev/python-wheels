@@ -182,4 +182,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: fastuuid-${{ matrix.version }}-*riscv64
+      package: fastuuid
+      version: ${{ matrix.version }}

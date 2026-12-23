@@ -126,4 +126,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cmeel-qpoases-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: cmeel-qpoases
+      version: ${{ matrix.version }}

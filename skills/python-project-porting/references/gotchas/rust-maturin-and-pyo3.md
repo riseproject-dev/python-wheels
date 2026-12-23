@@ -243,7 +243,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/rust-maturin-and-pyo3.
     changes versus a normal Rust port is the *shape*, not the difficulty:
     - **Drop the interpreter matrix.** The wheel is interpreter-agnostic, so
       `python: ["cp312", …]` would build four identical artifacts. One build job, one
-      artifact, one `artifact-pattern`. A matrix still belongs on the **test** job, where
+      artifact (`<pkg>-<version>-manylinux_riscv64`). A matrix still belongs on the **test** job, where
       it varies which interpreter the tool is pointed *at* — mirror upstream's own
       test-wheels matrix there, narrowed to our interpreters.
     - **cibuildwheel is the wrong tool; `PyO3/maturin-action` is the right one.** Use

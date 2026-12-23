@@ -111,4 +111,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: polyglot-sql-chio-${{ matrix.version }}-*-manylinux_riscv64
+      package: polyglot-sql-chio
+      version: ${{ matrix.version }}

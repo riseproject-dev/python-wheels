@@ -114,4 +114,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: vaex_core-${{ matrix.version }}-*-*_riscv64
+      package: vaex_core
+      version: ${{ matrix.version }}

@@ -100,4 +100,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: xa11y-${{ matrix.version }}-*-manylinux_riscv64
+      package: xa11y
+      version: ${{ matrix.version }}

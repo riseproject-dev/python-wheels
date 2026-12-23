@@ -151,4 +151,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pymbusparser-${{ matrix.version }}-*_riscv64
+      package: pymbusparser
+      version: ${{ matrix.version }}

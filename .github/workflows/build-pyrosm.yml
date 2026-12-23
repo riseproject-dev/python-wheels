@@ -77,4 +77,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyrosm-${{ matrix.version }}-*-manylinux_riscv64
+      package: pyrosm
+      version: ${{ matrix.version }}

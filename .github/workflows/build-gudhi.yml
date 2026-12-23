@@ -141,6 +141,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: gudhi-${{ matrix.version }}-*-manylinux_riscv64
+      package: gudhi
+      version: ${{ matrix.version }}
       gpl-sources-artifact: gudhi-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc, gmp, mpfr, CGAL

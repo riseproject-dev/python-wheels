@@ -127,4 +127,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: ncompress-${{ matrix.version }}-*riscv64
+      package: ncompress
+      version: ${{ matrix.version }}

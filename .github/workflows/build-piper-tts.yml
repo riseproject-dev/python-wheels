@@ -199,6 +199,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: piper-tts-${{ matrix.version }}-*-manylinux_riscv64
+      package: piper-tts
+      version: ${{ matrix.version }}
       gpl-sources-artifact: piper-tts-${{ matrix.version }}-gpl-sources
       gpl-sources-description: piper1-gpl and eSpeak NG (both compiled from source)

@@ -166,4 +166,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: grpcio-${{ matrix.version }}-*riscv64
+      package: grpcio
+      version: ${{ matrix.version }}

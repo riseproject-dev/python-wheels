@@ -175,4 +175,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: jdk4py-${{ matrix.version }}-py3-none-manylinux_riscv64
+      package: jdk4py
+      version: ${{ matrix.version }}

@@ -145,6 +145,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pymetis-${{ matrix.version }}-*riscv64
+      package: pymetis
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pymetis-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

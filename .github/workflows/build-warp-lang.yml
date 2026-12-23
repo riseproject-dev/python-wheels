@@ -225,6 +225,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: warp-lang-${{ matrix.version }}-*-manylinux_riscv64
+      package: warp-lang
+      version: ${{ matrix.version }}
       gpl-sources-artifact: warp-lang-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

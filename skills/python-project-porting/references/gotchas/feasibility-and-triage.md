@@ -2101,7 +2101,8 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
       simply unported — a real dependency, not a dead end. Point the note at the base
       entry and leave the WebEngine sub-decision to the combined port. Once that port
       exists, gotcha 380 covers publishing the several wheels it emits: one
-      `_publish-wheel.yml` call per distribution with disjoint `artifact-pattern`s, since
+      `_publish-wheel.yml` call per distribution, each with its own `package:` artifact
+      prefix, since
       the reusable workflow asserts a single normalized name and version per invocation.
 
 383. **The *umbrella* distribution of a split family carries no compiled code at all, gets

@@ -127,4 +127,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: rust-store-py-${{ matrix.version }}-*-manylinux_riscv64
+      package: rust-store-py
+      version: ${{ matrix.version }}

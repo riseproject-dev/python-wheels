@@ -79,4 +79,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: webrtcvad-wheels-${{ matrix.version }}-*riscv64
+      package: webrtcvad-wheels
+      version: ${{ matrix.version }}

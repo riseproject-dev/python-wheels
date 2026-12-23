@@ -136,4 +136,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: yara-python-${{ matrix.version }}-*riscv64
+      package: yara-python
+      version: ${{ matrix.version }}

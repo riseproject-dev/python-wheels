@@ -81,4 +81,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: kaldialign-${{ matrix.version }}-*riscv64
+      package: kaldialign
+      version: ${{ matrix.version }}

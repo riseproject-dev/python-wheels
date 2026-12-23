@@ -86,4 +86,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: ed25519-blake2b-fork-${{ matrix.version }}-*riscv64
+      package: ed25519-blake2b-fork
+      version: ${{ matrix.version }}

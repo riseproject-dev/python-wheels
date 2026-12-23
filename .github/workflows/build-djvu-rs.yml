@@ -137,4 +137,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: djvu-rs-${{ matrix.version }}-*-manylinux_riscv64
+      package: djvu-rs
+      version: ${{ matrix.version }}

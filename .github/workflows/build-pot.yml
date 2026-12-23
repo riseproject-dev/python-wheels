@@ -172,6 +172,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pot-${{ matrix.version }}-*-manylinux_riscv64
+      package: pot
+      version: ${{ matrix.version }}
       gpl-sources-artifact: pot-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

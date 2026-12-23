@@ -163,6 +163,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: comfy-angle-${{ matrix.version }}-*-manylinux_riscv64
+      package: comfy-angle
+      version: ${{ matrix.version }}
       gpl-sources-artifact: comfy-angle-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

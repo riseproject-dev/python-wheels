@@ -340,4 +340,5 @@ jobs:
       # py3-none package (no matrix.python segment, unlike a per-interpreter
       # build) - matching that name exactly rather than the repo's usual
       # `-*-manylinux_riscv64` wildcard, which this artifact never satisfies.
-      artifact-pattern: pyopen-wakeword-${{ matrix.version }}-manylinux_riscv64
+      package: pyopen-wakeword
+      version: ${{ matrix.version }}

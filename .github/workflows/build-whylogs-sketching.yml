@@ -138,4 +138,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: whylogs-sketching-${{ matrix.version }}-*riscv64
+      package: whylogs-sketching
+      version: ${{ matrix.version }}

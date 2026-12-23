@@ -85,4 +85,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: vtzero-${{ matrix.version }}-*-manylinux_riscv64
+      package: vtzero
+      version: ${{ matrix.version }}

@@ -323,4 +323,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: libroadrunner-${{ matrix.version }}-*riscv64
+      package: libroadrunner
+      version: ${{ matrix.version }}

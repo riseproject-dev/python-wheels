@@ -96,4 +96,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: aiofastnet-${{ matrix.version }}-*riscv64
+      package: aiofastnet
+      version: ${{ matrix.version }}

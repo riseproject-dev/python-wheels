@@ -153,6 +153,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: hierarchicalforecast-${{ matrix.version }}-*-manylinux_riscv64
+      package: hierarchicalforecast
+      version: ${{ matrix.version }}
       gpl-sources-artifact: hierarchicalforecast-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

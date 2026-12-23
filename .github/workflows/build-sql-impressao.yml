@@ -86,4 +86,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: sql-impressao-${{ matrix.version }}-*_riscv64
+      package: sql-impressao
+      version: ${{ matrix.version }}

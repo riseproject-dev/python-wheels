@@ -80,4 +80,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: aiocsv-${{ matrix.version }}-*riscv64
+      package: aiocsv
+      version: ${{ matrix.version }}

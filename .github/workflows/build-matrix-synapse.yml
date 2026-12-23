@@ -121,4 +121,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: matrix-synapse-${{ matrix.version }}-*_riscv64
+      package: matrix-synapse
+      version: ${{ matrix.version }}

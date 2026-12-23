@@ -161,4 +161,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: audiostretchy-${{ matrix.version }}-*-manylinux_riscv64
+      package: audiostretchy
+      version: ${{ matrix.version }}

@@ -96,6 +96,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: scikit-misc-${{ matrix.version }}-*-manylinux_riscv64
+      package: scikit-misc
+      version: ${{ matrix.version }}
       gpl-sources-artifact: scikit-misc-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

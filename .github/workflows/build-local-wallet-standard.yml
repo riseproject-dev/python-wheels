@@ -142,4 +142,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: local-wallet-standard-${{ matrix.version }}-cp*-*_riscv64
+      package: local-wallet-standard
+      version: ${{ matrix.version }}

@@ -141,6 +141,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: nmslib-${{ matrix.version }}-*-manylinux_riscv64
+      package: nmslib
+      version: ${{ matrix.version }}
       gpl-sources-artifact: nmslib-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc

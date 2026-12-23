@@ -165,6 +165,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: soundfile-${{ matrix.version }}-*-manylinux_riscv64
+      package: soundfile
+      version: ${{ matrix.version }}
       gpl-sources-artifact: soundfile-${{ matrix.version }}-gpl-sources
       gpl-sources-description: flac, lame, mpg123, libogg, libvorbis and opus, bundled into the wheel by auditwheel

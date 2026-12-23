@@ -172,4 +172,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: freud-analysis-${{ matrix.version }}-*-manylinux_riscv64
+      package: freud-analysis
+      version: ${{ matrix.version }}

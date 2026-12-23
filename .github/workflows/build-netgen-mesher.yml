@@ -157,4 +157,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: netgen-mesher-${{ matrix.version }}-*riscv64
+      package: netgen-mesher
+      version: ${{ matrix.version }}

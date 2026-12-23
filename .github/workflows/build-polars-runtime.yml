@@ -91,12 +91,17 @@ jobs:
       builds: ${{ steps.plan.outputs.builds }}
       # The versions those wheels need a base package built from.
       versions: ${{ steps.plan.outputs.versions }}
+      # The setup matrices of all three runtimes, each entry tagged with its package.
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - id: plan
         env:
           VERSIONS_32: ${{ needs.setup.outputs.versions || '[]' }}
           VERSIONS_64: ${{ needs.setup-64.outputs.versions || '[]' }}
           VERSIONS_COMPAT: ${{ needs.setup-compat.outputs.versions || '[]' }}
+          MATRIX_32: ${{ needs.setup.outputs.matrix || '[]' }}
+          MATRIX_64: ${{ needs.setup-64.outputs.matrix || '[]' }}
+          MATRIX_COMPAT: ${{ needs.setup-compat.outputs.matrix || '[]' }}
         run: |
           set -euo pipefail
           builds=$(jq -cn --argjson v32 "$VERSIONS_32" --argjson v64 "$VERSIONS_64" --argjson vcompat "$VERSIONS_COMPAT" \
@@ -105,7 +110,12 @@ jobs:
              + [$vcompat[] | {package: "polars-runtime-compat", version: .}]')
           versions=$(jq -cn --argjson v32 "$VERSIONS_32" --argjson v64 "$VERSIONS_64" --argjson vcompat "$VERSIONS_COMPAT" \
             '$v32 + $v64 + $vcompat | unique')
+          matrix=$(jq -cn --argjson m32 "$MATRIX_32" --argjson m64 "$MATRIX_64" --argjson mcompat "$MATRIX_COMPAT" \
+            '[$m32[] | . + {package: "polars-runtime-32"}]
+             + [$m64[] | . + {package: "polars-runtime-64"}]
+             + [$mcompat[] | . + {package: "polars-runtime-compat"}]')
           echo "builds=$builds" >> "$GITHUB_OUTPUT"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "versions=$versions" >> "$GITHUB_OUTPUT"
           echo "Wheels to build: $builds"
 
@@ -173,21 +183,15 @@ jobs:
   build_wheels:
     needs: [plan, base-package]
     if: needs.plan.outputs.builds != '[]'
-    name: Build ${{ matrix.build.package }} ${{ matrix.build.version }} ${{ matrix.job_config }}
-    runs-on: ${{ matrix.os }}
+    name: Build ${{ matrix.package }} ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        build: ${{ fromJSON(needs.plan.outputs.builds) }}
-        job_config: [linux-riscv64]
-        include:
-          - job_config: linux-riscv64
-            os: ubuntu-24.04-riscv
-            architecture: riscv64
-            target: riscv64gc-unknown-linux-gnu
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
 
     env:
-      POLARS_VERSION: ${{ matrix.build.version }}
+      POLARS_VERSION: ${{ matrix.version }}
 
     steps:
       # Checked out at the workspace root: the runtime crate is a member of
@@ -227,6 +231,8 @@ jobs:
       - name: Install yq
         run: |
           uv pip install --force-reinstall --no-deps dist/polars-*.whl
+          mkdir base
+          mv dist/polars-*.whl base/
           rm -rf dist/*
           uv pip install yq
 
@@ -239,29 +245,42 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           command: build
-          target: ${{ matrix.target }}
+          target: ${{ matrix.platform == 'musllinux' && 'riscv64gc-unknown-linux-musl' || 'riscv64gc-unknown-linux-gnu' }}
           args: >
             --profile dist-release
-            --manifest-path py-polars/runtime/${{ matrix.build.package }}/Cargo.toml
+            --manifest-path py-polars/runtime/${{ matrix.package }}/Cargo.toml
             --out dist
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || '2_39' }}
           before-script-linux: git config --global --add safe.directory "*"
 
       - name: Test wheel
+        if: matrix.platform == 'manylinux'
         run: |
           uv pip install --force-reinstall --verbose dist/*.whl
           python -c 'import polars; polars.show_versions()'
 
+      - name: Test wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e PYTHON_TAG quay.io/pypa/musllinux_1_2_riscv64 sh -euc '
+            python="/opt/python/${PYTHON_TAG%t}-${PYTHON_TAG}/bin/python"
+            "$python" -m pip install --no-deps base/polars-*.whl
+            "$python" -m pip install dist/*.whl
+            "$python" -c "import polars; polars.show_versions()"
+          '
+
       - name: Upload wheel
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: ${{ matrix.build.package }}-${{ env.POLARS_VERSION }}-${{ matrix.job_config }}
+          name: ${{ matrix.package }}-${{ env.POLARS_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
   publish:
     name: Publish ${{ matrix.build.package }} ${{ matrix.build.version }}
-    needs: [plan, build_wheels]
+    needs: [setup, setup-64, setup-compat, plan, build_wheels]
     if: needs.plan.outputs.builds != '[]'
     permissions:
       contents: write
@@ -275,4 +294,5 @@ jobs:
         build: ${{ fromJSON(needs.plan.outputs.builds) }}
     with:
       matrix: ${{ case(matrix.build.package == 'polars-runtime-32', needs.setup.outputs.matrix, matrix.build.package == 'polars-runtime-64', needs.setup-64.outputs.matrix, needs.setup-compat.outputs.matrix) }}
-      artifact-pattern: ${{ matrix.build.package }}-${{ matrix.build.version }}-*
+      package: ${{ matrix.build.package }}
+      version: ${{ matrix.build.version }}

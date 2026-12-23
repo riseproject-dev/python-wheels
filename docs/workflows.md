@@ -170,13 +170,15 @@ publish:
     contents: write
   uses: $/.github/workflows/_publish-wheel.yml
   with:
-    artifact-pattern: <pkg>-${{ matrix.version }}-*-manylinux_riscv64
+    package: <pkg>
+    version: ${{ matrix.version }}
   secrets:
     app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
 ```
 
-The artifact pattern must select wheels for exactly one normalized package and
-one version. If GPL source correspondence is required, the caller also supplies
+`_publish-wheel.yml` downloads the artifacts named
+`<package>-<version>-*_riscv64`; they must contain wheels for exactly one
+normalized package and one version. If GPL source correspondence is required, the caller also supplies
 `gpl-sources-artifact` and `gpl-sources-description`; the source tarball is then
 published beside the wheels and recorded in the package YAML.
 

@@ -90,4 +90,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyavd-utils-${{ matrix.version }}-*_riscv64
+      package: pyavd-utils
+      version: ${{ matrix.version }}

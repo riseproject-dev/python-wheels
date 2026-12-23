@@ -184,4 +184,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: cffi-${{ matrix.version }}-*riscv64
+      package: cffi
+      version: ${{ matrix.version }}

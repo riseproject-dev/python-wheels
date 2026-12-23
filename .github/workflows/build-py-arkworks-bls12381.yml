@@ -46,14 +46,13 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build py-arkworks-bls12381 ${{ matrix.version }} ${{ matrix.python-version }}-riscv64
+    name: Build py-arkworks-bls12381 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 60
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python-version: ['3.11', '3.12', '3.13', '3.14']
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       PY_ARKWORKS_BLS12381_VERSION: ${{ matrix.version }}
@@ -83,9 +82,9 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           command: build
-          target: riscv64gc-unknown-linux-gnu
+          target: ${{ matrix.platform == 'musllinux' && 'riscv64gc-unknown-linux-musl' || 'riscv64gc-unknown-linux-gnu' }}
           args: -i ${{ matrix.python-version }} --release --out dist
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || '2_39' }}
 
       # No `py_arkworks_bls12381/__init__.py` sits next to Cargo.toml and
       # Cargo.toml has no `[tool.maturin] python-source`, so maturin treats
@@ -98,14 +97,27 @@ jobs:
       # which upstream's own `test` job installs via `--extras dev`) -
       # without it pytest fails collection before any test runs.
       - name: Test wheel
+        if: matrix.platform == 'manylinux'
         run: |
           uv pip install --force-reinstall dist/*.whl pytest pytest-benchmark py_ecc
           python -c "import py_arkworks_bls12381, sys; assert sys.modules['py_arkworks_bls12381.py_arkworks_bls12381'].__file__.endswith('.so')"
           python -m pytest tests/ benchmarks/ -v
 
+      - name: Test wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e PYTHON_TAG quay.io/pypa/musllinux_1_2_riscv64 sh -euc '
+            python="/opt/python/${PYTHON_TAG%t}-${PYTHON_TAG}/bin/python"
+            "$python" -m pip install dist/*.whl pytest pytest-benchmark py_ecc
+            "$python" -c "import py_arkworks_bls12381, sys; assert sys.modules[\"py_arkworks_bls12381.py_arkworks_bls12381\"].__file__.endswith(\".so\")"
+            "$python" -m pytest tests/ benchmarks/ -v
+          '
+
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: py-arkworks-bls12381-${{ env.PY_ARKWORKS_BLS12381_VERSION }}-${{ matrix.python-version }}-riscv64
+          name: py-arkworks-bls12381-${{ env.PY_ARKWORKS_BLS12381_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
@@ -125,4 +137,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: py-arkworks-bls12381-${{ matrix.version }}-*-riscv64
+      package: py-arkworks-bls12381
+      version: ${{ matrix.version }}

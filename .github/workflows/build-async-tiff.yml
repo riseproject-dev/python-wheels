@@ -148,4 +148,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: async-tiff-${{ matrix.version }}-*-manylinux_riscv64
+      package: async-tiff
+      version: ${{ matrix.version }}

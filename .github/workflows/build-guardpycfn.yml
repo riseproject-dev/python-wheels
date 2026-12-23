@@ -244,4 +244,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: guardpycfn-${{ matrix.version }}-*-manylinux_riscv64
+      package: guardpycfn
+      version: ${{ matrix.version }}

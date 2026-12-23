@@ -148,4 +148,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: pyicu-binary-${{ matrix.version }}-*-manylinux_riscv64
+      package: pyicu-binary
+      version: ${{ matrix.version }}

@@ -150,4 +150,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: capstone6pwndbg-${{ matrix.version }}-*riscv64
+      package: capstone6pwndbg
+      version: ${{ matrix.version }}

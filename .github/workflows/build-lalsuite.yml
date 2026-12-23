@@ -360,6 +360,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: lalsuite-${{ matrix.version }}-*-manylinux_riscv64
+      package: lalsuite
+      version: ${{ matrix.version }}
       gpl-sources-artifact: lalsuite-${{ matrix.version }}-gpl-sources
       gpl-sources-description: gcc, fftw, gsl, metaio, framel

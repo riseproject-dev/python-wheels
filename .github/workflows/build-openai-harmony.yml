@@ -129,4 +129,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: openai-harmony-${{ matrix.version }}-*_riscv64
+      package: openai-harmony
+      version: ${{ matrix.version }}

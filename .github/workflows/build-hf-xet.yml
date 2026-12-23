@@ -45,19 +45,12 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build hf-xet ${{ matrix.version }} ${{ matrix.python-version }}-riscv64
+    name: Build hf-xet ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        platform:
-          - target: riscv64gc-unknown-linux-gnu
-            arch: riscv64
-            manylinux: 2_39
-        python-version:
-          - '3.14'
-          - '3.14t'
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       HFXET_VERSION: ${{ matrix.version }}
@@ -101,16 +94,18 @@ jobs:
       - name: Build wheels
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: ${{ matrix.platform.target }}
+          target: ${{ matrix.platform == 'musllinux' && 'riscv64gc-unknown-linux-musl' || 'riscv64gc-unknown-linux-gnu' }}
           args: --profile ${{ env.BUILD_PROFILE }} -i ${{ matrix.python-version }} --out dist
           sccache: 'true'
-          manylinux: ${{ matrix.platform.manylinux }}
+          manylinux: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || '2_39' }}
           working-directory: hf_xet
           before-script-linux: |
             if command -v apt-get &> /dev/null; then
                 apt-get update && apt-get install libatomic-ops-dev -y
             elif command -v yum &> /dev/null; then
                 yum install libatomic_ops-devel perl-IPC-Cmd -y
+            elif command -v apk &> /dev/null; then
+                apk add --no-cache libatomic_ops-dev perl
             else
                 echo "Neither apt-get nor yum is installed. Please install a package manager."
                 exit 1
@@ -140,14 +135,13 @@ jobs:
       # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
       - name: Check wheel tag
         env:
-          PYTHON_VERSION: ${{ matrix.python-version }}
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
         run: |
           python - hf_xet/dist/*.whl <<'EOF'
           import os, sys
           wheels = sys.argv[1:]
           assert len(wheels) == 1, wheels
-          tag = "-cp314-cp314t-" if os.environ["PYTHON_VERSION"] == "3.14t" else "-cp311-abi3-"
-          assert tag in wheels[0], wheels[0]
+          assert f"-{os.environ['WHEEL_TAG']}-" in wheels[0], wheels[0]
           EOF
 
       - name: Copy unstripped wheels to upload directory
@@ -160,12 +154,12 @@ jobs:
         if: env.IS_RELEASE == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: hf-xet-${{ env.HFXET_VERSION }}-${{ matrix.python-version }}-riscv64-dbg
+          name: hf-xet-${{ env.HFXET_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64-dbg
           path: hf_xet/dbg
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: hf-xet-${{ env.HFXET_VERSION }}-${{ matrix.python-version }}-riscv64
+          name: hf-xet-${{ env.HFXET_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
@@ -279,4 +273,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: hf-xet-${{ matrix.version }}-*-riscv64
+      package: hf-xet
+      version: ${{ matrix.version }}

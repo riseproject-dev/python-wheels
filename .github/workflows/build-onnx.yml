@@ -137,7 +137,7 @@ jobs:
         with:
           # Upstream names this wheels-linux-${{ matrix.build }}; ours is
           # prefixed with package name and version instead, since
-          # _publish-wheel.yml's artifact-pattern needs both to tell packages
+          # _publish-wheel.yml's <package>-<version>-*_riscv64 pattern needs both to tell packages
           # and versions apart (upstream only ever builds one package here).
           name: onnx-${{ env.ONNX_VERSION }}-${{ matrix.build }}
           path: dist/*.whl
@@ -168,4 +168,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: onnx-${{ matrix.version }}-*-manylinux_riscv64
+      package: onnx
+      version: ${{ matrix.version }}

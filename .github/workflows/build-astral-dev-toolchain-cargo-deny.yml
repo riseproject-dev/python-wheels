@@ -209,4 +209,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: astral-dev-toolchain-cargo-deny-${{ matrix.version }}-manylinux_riscv64
+      package: astral-dev-toolchain-cargo-deny
+      version: ${{ matrix.version }}

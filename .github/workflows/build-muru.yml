@@ -100,4 +100,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: muru-${{ matrix.version }}-*riscv64
+      package: muru
+      version: ${{ matrix.version }}

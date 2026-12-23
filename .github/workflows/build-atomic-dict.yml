@@ -84,4 +84,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: atomic-dict-${{ matrix.version }}-*riscv64
+      package: atomic-dict
+      version: ${{ matrix.version }}

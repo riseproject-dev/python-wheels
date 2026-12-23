@@ -351,6 +351,7 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: semgrep-${{ matrix.version }}-*-manylinux_riscv64
+      package: semgrep
+      version: ${{ matrix.version }}
       gpl-sources-artifact: semgrep-${{ matrix.version }}-gpl-sources
       gpl-sources-description: the shared libraries bundled next to semgrep-core

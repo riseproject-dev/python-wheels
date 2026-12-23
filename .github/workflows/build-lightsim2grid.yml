@@ -102,4 +102,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: lightsim2grid-${{ matrix.version }}-*-manylinux_riscv64
+      package: lightsim2grid
+      version: ${{ matrix.version }}

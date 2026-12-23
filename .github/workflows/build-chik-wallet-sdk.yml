@@ -99,4 +99,5 @@ jobs:
       app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
     with:
       matrix: ${{ needs.setup.outputs.matrix }}
-      artifact-pattern: chik-wallet-sdk-${{ matrix.version }}-*_riscv64
+      package: chik-wallet-sdk
+      version: ${{ matrix.version }}
