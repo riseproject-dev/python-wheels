@@ -50,16 +50,69 @@ jobs:
       python-exclude: 'cp311'
       version: ${{ inputs.version }}
 
-  build_wheels:
+  # One build leg per declared target slot of each version to build: the setup matrix
+  # collapses ABI3 floors that share a build interpreter, but every declared slot
+  # (cp311-abi3, cp312-abi3, cp312) needs its own genuinely tagged wheel.
+  plan:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build vllm ${{ matrix.version }} manylinux_riscv64
+    name: Plan vllm wheels
+    runs-on: ubuntu-latest
+    outputs:
+      legs: ${{ steps.legs.outputs.legs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: |
+            docs/packages
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      - id: legs
+        env:
+          VERSIONS: ${{ needs.setup.outputs.versions }}
+        run: |
+          legs=$(uv run --quiet --with pyyaml python - <<'PY'
+          import json, os, re, yaml
+          versions = set(json.loads(os.environ["VERSIONS"]))
+          data = yaml.safe_load(open("docs/packages/vllm.yaml"))
+          legs = []
+          for entry in data["versions"]:
+              if str(entry["version"]) not in versions:
+                  continue
+              for item in entry["files"]:
+                  m = re.fullmatch(r"3\.(\d+)(-abi3)?:manylinux", item["python"])
+                  if not m:
+                      continue
+                  minor = int(m.group(1))
+                  if m.group(2):
+                      # torch has no riscv64 wheel below CPython 3.12, so the ABI3
+                      # floor is built on cp312 with a genuine limited-API floor.
+                      py, flag, tag = f"cp3{max(minor, 12)}", f"cp3{minor}", f"cp3{minor}-abi3"
+                  else:
+                      py, flag, tag = f"cp3{minor}", "", f"cp3{minor}-cp3{minor}"
+                  legs.append({"version": str(entry["version"]), "python": py,
+                               "limited-api": flag, "wheel-tag": tag,
+                               "target": item["python"]})
+          print(json.dumps(legs, separators=(",", ":")))
+          PY
+          )
+          echo "legs=$legs" >> "$GITHUB_OUTPUT"
+          echo "$legs" | python3 -m json.tool
+
+  build_wheels:
+    needs: [setup, plan]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build vllm ${{ matrix.version }} ${{ matrix.target }}
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 360
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.plan.outputs.legs) }}
 
     env:
       VLLM_VERSION: ${{ matrix.version }}
@@ -68,14 +121,6 @@ jobs:
       # The wheel carries vLLM's CPU-build local segment (0.29.0+cpu); the tag does not.
       - id: ref
         run: echo "ref=v${VLLM_VERSION%+cpu}" >> "$GITHUB_OUTPUT"
-
-      - id: abi3
-        env:
-          MATRIX: ${{ needs.setup.outputs.matrix }}
-        run: |
-          floor=$(jq -r --arg v "$VLLM_VERSION" \
-            '[.[] | select(.version == $v and has("abi3-floor")) | .["abi3-floor"]] | first' <<< "$MATRIX")
-          echo "tag=cp${floor/./}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout vllm ${{ steps.ref.outputs.ref }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -101,7 +146,7 @@ jobs:
           package-dir: vllm
           output-dir: wheelhouse/
         env:
-          CIBW_BUILD: "cp312-manylinux_riscv64"
+          CIBW_BUILD: "${{ matrix.python }}-manylinux_riscv64"
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
           # csrc/cpu/utils.cpp #includes <numa.h> unconditionally on the CPU backend;
           # the manylinux image doesn't ship it.
@@ -111,9 +156,10 @@ jobs:
             | sh -s -- -y --default-toolchain none
           CIBW_BUILD_FRONTEND: "pip; args: --no-build-isolation"
           # Upstream's Dockerfile.cpu passes --py-limited-api to bdist_wheel; cibuildwheel
-          # does not, and without it the abi3 extensions get a cp312-only wheel tag. The
-          # floor is the setup matrix's, built on cp312 because torch has no cp311 wheel.
-          CIBW_CONFIG_SETTINGS: "--build-option=--py-limited-api=${{ steps.abi3.outputs.tag }}"
+          # does not, and without it the abi3 extensions get a version-specific wheel tag.
+          # The floor is the declared slot's; an abi3 floor below cp312 is built on cp312
+          # because torch has no cp311 wheel. A plain slot (empty limited-api) builds as is.
+          CIBW_CONFIG_SETTINGS: ${{ matrix.limited-api && format('--build-option=--py-limited-api={0}', matrix.limited-api) || '' }}
           CIBW_BEFORE_BUILD: >-
             pip install --only-binary=:all: -r {package}/requirements/build/cpu.txt
           CIBW_ENVIRONMENT: >-
@@ -155,12 +201,12 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: vllm-${{ env.VLLM_VERSION }}-abi3-manylinux_riscv64
+          name: vllm-${{ env.VLLM_VERSION }}-${{ matrix.wheel-tag }}-manylinux_riscv64
           path: ./wheelhouse/*.whl
           if-no-files-found: error
 
       - name: Check the wheel tag
-        run: ls wheelhouse/vllm-*-${{ steps.abi3.outputs.tag }}-abi3-manylinux_2_39_riscv64.whl
+        run: ls wheelhouse/vllm-*-${{ matrix.wheel-tag }}-manylinux_2_39_riscv64.whl
 
   publish:
     name: Publish vllm ${{ matrix.version }}
