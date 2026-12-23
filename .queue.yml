@@ -2176,9 +2176,9 @@ packages:
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
   repo: https://github.com/snapaddy/fasttext-predict
-  status: queued
-  pr: null
-  notes: 'Stage: local validation. Triaged 2026-12-23: genuine gap (upstream ships cp311-cp314 manylinux/musllinux x86_64 and aarch64 only, plus sdist); MIT, self-contained pybind11 C++ extension, no runtime deps, pure-wheel build deps. Workflow builds release commit e184856 (no tags), 8 targets, gcc GPL sources for musllinux. QEMU riscv64 build validation in progress.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5431
+  notes: 'Stage: PR open (draft), first CI run 51263283361 queued. 8 targets (cp311-cp314 manylinux/musllinux) built from upstream release commit e184856, gcc GPL sources for musllinux. Checkout build and test command verified natively on x86_64; riscv64 QEMU run not done (emulation lock held by another long build). Next: watch CI, mark ready when green.'
 - pkg: elaraai-east-py
   version: 1.0.132
   home: https://github.com/elaraai/east-py/tree/main/packages/east-py
