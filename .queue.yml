@@ -2204,7 +2204,7 @@ packages:
   repo: null
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,885 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-23 (stage: triage). Live PyPI latest 4.6; no riscv64 wheel on PyPI or pypi.riseproject.dev. Next: inspect wheel contents, upstream build recipe and dependencies.'
 - pkg: tflite-runtime-nightly
   version: 2.20.0.dev20250409
   home: https://www.tensorflow.org/lite/
