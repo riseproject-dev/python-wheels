@@ -65,8 +65,10 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # Upstream's pyproject.toml pins archs to x86_64 and aarch64 and builds its static dependencies in before-all.
       cibw-archs-linux: riscv64
+      # Rust is for the test install: cp311 has no riscv64 ormsgpack wheel, so pip builds it from source.
       cibw-before-all-linux: >
         dnf install -y --setopt=install_weak_deps=False git perl cmake ninja-build &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable &&
         bash {project}/scripts/bootstrap_wheel_deps.sh
       cibw-environment-linux: >
         A11_DEPS_PREFIX=/opt/a11-deps-riscv64
@@ -80,6 +82,7 @@ jobs:
         CMAKE_ARGS="-DA11_REQUIRE_STATIC_DEPS=ON -DA11_FETCH_MISSING_DEPS=ON -DA11_DEPS_PREFIX=/opt/a11-deps-riscv64 -DCMAKE_PREFIX_PATH=/opt/a11-deps-riscv64 -DOPENSSL_ROOT_DIR=/opt/a11-deps-riscv64 -DA11_BUILD_SEARCH_EXAMPLE=OFF"
       cibw-test-command: python {project}/scripts/audit_wheel.py {wheel}
       cibw-test-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
 
