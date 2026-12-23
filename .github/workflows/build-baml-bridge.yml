@@ -115,6 +115,8 @@ jobs:
       # handler tests) each ran into their 60 s subprocess timeout, so the
       # process does not exit there; they pass on manylinux. They are deselected
       # on musllinux only, the same exit-time class as the two deselects above.
+      # test_unhandled_spawn_error_uses_host_default is the same there, but sets
+      # no subprocess timeout, so it hung until pytest-timeout ended the worker.
       # Each test is bounded by pytest-timeout (thread method, stack dump) so a
       # hung worker fails that test instead of exhausting the job timeout.
       cibw-test-command: >
@@ -123,7 +125,7 @@ jobs:
         python -m pytest -v -n auto -o asyncio_mode=auto --timeout=900 --timeout-method=thread baml_language/sdks/python/tests
         --deselect baml_language/sdks/python/tests/test_engine.py::test_shutdown_timeout_bounds_an_in_flight_call
         --deselect baml_language/sdks/python/tests/test_engine.py::test_exit_wait_ends_on_ctrl_c
-        ${{ matrix.platform == 'musllinux' && '--deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_handler --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_default_prints_a_cancelled_task_and_continues' || '' }}
+        ${{ matrix.platform == 'musllinux' && '--deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_handler --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_default_prints_a_cancelled_task_and_continues --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_uses_host_default' || '' }}
 
   publish:
     name: Publish baml-bridge ${{ matrix.version }}
