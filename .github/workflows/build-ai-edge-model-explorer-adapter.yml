@@ -251,7 +251,22 @@ jobs:
           test "$(basename "${WHEEL}")" = "ai_edge_model_explorer_adapter-${AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION}-py3-none-manylinux_2_39_riscv64.whl"
           # the payload is dlopen()ed through ctypes, so auditwheel cannot vendor it; check the policy only
           auditwheel show "${WHEEL}"
-          cp "${WHEEL}" /work/wheelhouse/
+
+          # the Bazel wheel ships no license: add upstream's and those of the compiled third-party repos
+          "${PYTHON_BIN}" -m wheel unpack -d /tmp/unpacked "${WHEEL}"
+          DIST="$(echo /tmp/unpacked/*/*.dist-info)"
+          install -D -m 0644 ../../LICENSE "${DIST}/licenses/LICENSE"
+          EXTERNAL="$(bazel info output_base)/external"
+          # eigen is header-only, so it has no directory under bazel-bin
+          for repo in bazel-bin/external/* "${EXTERNAL}/eigen_archive"; do
+            name="$(basename "${repo}")"
+            test -d "${EXTERNAL}/${name}" || continue
+            find -L "${EXTERNAL}/${name}" -maxdepth 2 -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' \) |
+              while read -r file; do
+                install -D -m 0644 "${file}" "${DIST}/licenses/third_party/${name}/${file#"${EXTERNAL}/${name}/"}"
+              done
+          done
+          "${PYTHON_BIN}" -m wheel pack -d /work/wheelhouse "$(dirname "${DIST}")"
           SCRIPT
 
       - name: Upload build log
@@ -338,9 +353,9 @@ jobs:
               (adapter.ConvertMlirToJson, "stablehlo_sin.mlir"),
               (adapter.ConvertGraphDefDirectlyToJson, "graphdef_foo.pbtxt"),
           ]:
-              result = json.loads(convert(config, os.path.abspath(model)))
-              assert result["graphs"], (convert.__name__, model)
-              assert any(g["nodes"] for g in result["graphs"]), (convert.__name__, model)
+              graphs = json.loads(convert(config, os.path.abspath(model)))
+              nodes = [n for g in graphs for sg in g["subgraphs"] for n in sg["nodes"]]
+              assert nodes, (convert.__name__, model)
               print(convert.__name__, model, "ok")
           PY
 
