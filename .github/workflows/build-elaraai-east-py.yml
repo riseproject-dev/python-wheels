@@ -1,0 +1,117 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/elaraai/east-workspace/blob/v1.0.147/.github/workflows/release.yml
+name: Build elaraai-east-py wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/elaraai-east-py.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-elaraai-east-py.yml'
+      - 'docs/packages/elaraai-east-py.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-elaraai-east-py.yml'
+      - 'docs/packages/elaraai-east-py.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: elaraai-east-py
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build elaraai-east-py ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "elaraai-east-py"
+      version: "${{ matrix.version }}"
+      repository: "elaraai/east-workspace"
+      ref: "v${{ matrix.version }}"
+      checkout-sparse-checkout: |
+        libs/east-c/packages/east-c
+        libs/east-py/packages/east-py
+        libs/east-py/scripts
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      # As upstream, stage east-c into the package directory. Upstream's wheels
+      # also omit the licences of the statically linked third-party sources.
+      pre-build: |
+        python3 libs/east-py/scripts/vendor-native.py --package libs/east-py/packages/east-py
+        cd libs/east-py/packages/east-py
+        third_party=_vendor/east-c/third_party
+        tar -xzOf "$third_party"/pcre2-*.tar.gz --wildcards '*/LICENCE' > LICENSE.pcre2
+        tar -xzOf "$third_party"/btree.c-*.tar.gz --wildcards '*/LICENSE' > LICENSE.btree
+        tar -xzOf "$third_party"/libdeflate-*.tar.gz --wildcards '*/COPYING' > LICENSE.libdeflate
+        unzip -p "$third_party"/miniz-*.zip LICENSE > LICENSE.miniz
+      cibw-package-dir: libs/east-py/packages/east-py
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The extensions load the one libeast-c.so installed beside them.
+      cibw-repair-wheel-command-linux: >
+        auditwheel repair --exclude libeast-c.so -w {dest_dir} {wheel}
+      # The test suite also drives upstream's three pure-Python platform packages.
+      cibw-test-requires: >
+        pytest>=8.0.0 pytest-cov>=5.0.0 pytest-asyncio>=0.23.0 pytest-subtests>=0.11.0
+        elaraai-east-py-std==${{ matrix.version }}
+        elaraai-east-py-io==${{ matrix.version }}
+        elaraai-east-py-datascience==${{ matrix.version }}
+      cibw-test-sources: "libs/east-py/packages/east-py/tests libs/east-py/packages/east-py/pyproject.toml"
+      # The ignored and deselected tests read fixtures that upstream's TypeScript build generates.
+      cibw-test-command: >
+        cd elaraai-east-py/libs/east-py/packages/east-py &&
+        python -m pytest tests -q --no-cov
+        --ignore=tests/test_codegen_printer_jq.py
+        --ignore=tests/test_query.py
+        --ignore=tests/test_query_corpus.py
+        --ignore=tests/serialization/test_beast2_paged_weights.py
+        --deselect=tests/conformance/test_cross_import.py::test_python_functions_manifest_is_current_for_typescript
+        --deselect=tests/test_query_types.py::test_the_header_names_every_python_twin
+        --deselect=tests/test_query_types.py::test_the_python_twin_encodes_to_typescripts_bytes
+
+  publish:
+    name: Publish elaraai-east-py ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: elaraai-east-py
+      version: ${{ matrix.version }}

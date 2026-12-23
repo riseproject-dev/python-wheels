@@ -1,0 +1,8 @@
+package-name: elaraai-east-py
+source-code: https://github.com/elaraai/east-workspace
+license: BUSL-1.1
+versions:
+- version: 1.0.147
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
