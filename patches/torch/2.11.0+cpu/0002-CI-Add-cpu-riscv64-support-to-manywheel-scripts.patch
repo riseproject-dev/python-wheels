@@ -1,0 +1,135 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Tue, 22 Dec 2026 23:52:02 +0000
+Subject: [PATCH 2/2] [CI] Add cpu-riscv64 support to manywheel scripts
+
+Accept GPU_ARCH_TYPE=cpu-riscv64, build against OpenBLAS without oneDNN,
+handle the Rocky Linux based manylinux_2_39 image, install a numpy that
+has riscv64 wheels, bundle libgfortran and OpenBLAS and tag the wheel
+manylinux_2_39_riscv64.
+
+Upstream-Status: Inappropriate [backport: pytorch 2.15 builds riscv64 wheels natively]
+
+Signed-off-by: RISE Project CI <ci@riseproject.dev>
+---
+ .ci/manywheel/build.sh        |  2 +-
+ .ci/manywheel/build_common.sh | 19 ++++++++++++++++++-
+ .ci/manywheel/build_cpu.sh    | 24 +++++++++++++++++++++++-
+ 3 files changed, 42 insertions(+), 3 deletions(-)
+
+diff --git a/.ci/manywheel/build.sh b/.ci/manywheel/build.sh
+index 61beb47..e84941d 100755
+--- a/.ci/manywheel/build.sh
++++ b/.ci/manywheel/build.sh
+@@ -11,7 +11,7 @@ case "${GPU_ARCH_TYPE:-BLANK}" in
+     rocm)
+         bash "${SCRIPTPATH}/build_rocm.sh"
+         ;;
+-    cpu | cpu-cxx11-abi | cpu-aarch64 | cpu-s390x)
++    cpu | cpu-cxx11-abi | cpu-aarch64 | cpu-riscv64 | cpu-s390x)
+         bash "${SCRIPTPATH}/build_cpu.sh"
+         ;;
+     xpu)
+diff --git a/.ci/manywheel/build_common.sh b/.ci/manywheel/build_common.sh
+index d50bd62..6c73280 100644
+--- a/.ci/manywheel/build_common.sh
++++ b/.ci/manywheel/build_common.sh
+@@ -41,6 +41,9 @@ if [[ "$OS_NAME" == *"AlmaLinux"* ]]; then
+     esac
+ elif [[ "$OS_NAME" == *"Red Hat Enterprise Linux"* ]]; then
+     retry dnf install -q -y zip openssl
++elif [[ "$OS_NAME" == *"Rocky Linux"* && "$ARCH" == "riscv64" ]]; then
++    retry dnf install -q -y zip openssl
++    PLATFORM="manylinux_2_39_riscv64"
+ elif [[ "$OS_NAME" == *"Ubuntu"* ]]; then
+     # TODO: Remove this once nvidia package repos are back online
+     # Comment out nvidia repositories to prevent them from getting apt-get updated, see https://github.com/pytorch/pytorch/issues/74968
+@@ -119,7 +122,12 @@ python setup.py clean
+ retry pip install -qr requirements.txt
+ case ${DESIRED_PYTHON} in
+   cp31*)
+-    retry pip install -q --pre numpy==2.1.0
++    if [[ "$ARCH" == "riscv64" ]]; then
++      # numpy 2.1.0 has no riscv64 wheels
++      retry pip install -q --only-binary=numpy numpy==2.3.3
++    else
++      retry pip install -q --pre numpy==2.1.0
++    fi
+     ;;
+   # Should catch 3.9+
+   *)
+@@ -367,6 +375,10 @@ for pkg in /$WHEELHOUSE_DIR/torch_no_python*.whl /$WHEELHOUSE_DIR/torch*linux*.w
+         wheel_file=$(echo $(basename $pkg) | sed -e 's/-cp.*$/.dist-info\/WHEEL/g')
+         sed -i -e s#linux_x86_64#"${PLATFORM}"# $wheel_file;
+     fi
++    if [[ $PLATFORM == "manylinux_2_39_riscv64" ]]; then
++        wheel_file=$(echo $(basename $pkg) | sed -e 's/-cp.*$/.dist-info\/WHEEL/g')
++        sed -i -e s#linux_riscv64#"${PLATFORM}"# $wheel_file;
++    fi
+     if [[ $PLATFORM == "manylinux_2_28_aarch64" ]]; then
+         wheel_file=$(echo $(basename $pkg) | sed -e 's/-cp.*$/.dist-info\/WHEEL/g')
+         sed -i -e s#linux_aarch64#"${PLATFORM}"# $wheel_file;
+@@ -422,6 +434,11 @@ for pkg in /$WHEELHOUSE_DIR/torch_no_python*.whl /$WHEELHOUSE_DIR/torch*linux*.w
+         zip -rq $pkg_name $PREIX*
+         rm -f $pkg
+         mv $pkg_name $(dirname $pkg)/$pkg_name
++    elif [[ $PLATFORM == "manylinux_2_39_riscv64" ]]; then
++        pkg_name=$(echo $(basename $pkg) | sed -e s#linux_riscv64#"${PLATFORM}"#)
++        zip -rq $pkg_name $PREIX*
++        rm -f $pkg
++        mv $pkg_name $(dirname $pkg)/$pkg_name
+     else
+         # zip up the wheel back
+         zip -rq $(basename $pkg) $PREIX*
+diff --git a/.ci/manywheel/build_cpu.sh b/.ci/manywheel/build_cpu.sh
+index 9a6b14c..cab78d8 100755
+--- a/.ci/manywheel/build_cpu.sh
++++ b/.ci/manywheel/build_cpu.sh
+@@ -44,6 +44,17 @@ if [[ "$ARCH" == "aarch64" ]]; then
+     echo "ARM Compute Library enabled for MKLDNN: ACL_ROOT_DIR=/acl"
+ fi
+ 
++if [[ "$ARCH" == "riscv64" ]]; then
++    if [[ ! -f "/opt/OpenBLAS/lib/libopenblas.so.0" ]]; then
++        echo "ERROR: OpenBLAS not found at /opt/OpenBLAS/lib/"
++        exit 1
++    fi
++    echo "Using OpenBLAS for CPU riscv64"
++    export BLAS=OpenBLAS
++    export OpenBLAS_HOME=/opt/OpenBLAS
++    export USE_MKLDNN=0
++fi
++
+ WHEELHOUSE_DIR="wheelhousecpu"
+ LIBTORCH_HOUSE_DIR="libtorch_housecpu"
+ if [[ -z "$PYTORCH_FINAL_PACKAGE_DIR" ]]; then
+@@ -60,7 +71,7 @@ if [[ "$OS_NAME" == *"CentOS Linux"* ]]; then
+     LIBGOMP_PATH="/usr/lib64/libgomp.so.1"
+ elif [[ "$OS_NAME" == *"Red Hat Enterprise Linux"* ]]; then
+     LIBGOMP_PATH="/usr/lib64/libgomp.so.1"
+-elif [[ "$OS_NAME" == *"AlmaLinux"* ]]; then
++elif [[ "$OS_NAME" == *"AlmaLinux"* || "$OS_NAME" == *"Rocky Linux"* ]]; then
+     LIBGOMP_PATH="/usr/lib64/libgomp.so.1"
+ elif [[ "$OS_NAME" == *"Ubuntu"* ]]; then
+     if [[ "$ARCH" == "s390x" ]]; then
+@@ -108,6 +119,17 @@ if [[ "$ARCH" == "aarch64" ]]; then
+     )
+ fi
+ 
++if [[ "$ARCH" == "riscv64" ]]; then
++    DEPS_LIST+=(
++        "/usr/lib64/libgfortran.so.5"
++        "/opt/OpenBLAS/lib/libopenblas.so.0"
++    )
++    DEPS_SONAME+=(
++        "libgfortran.so.5"
++        "libopenblas.so.0"
++    )
++fi
++
+ rm -rf /usr/local/cuda*
+ 
+ SOURCE_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null && pwd )"
+-- 
+2.43.0
+

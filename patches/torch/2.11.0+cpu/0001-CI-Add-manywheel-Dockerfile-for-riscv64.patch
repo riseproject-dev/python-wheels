@@ -1,0 +1,145 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Tue, 22 Dec 2026 23:51:47 +0000
+Subject: [PATCH 1/2] [CI] Add manywheel Dockerfile for riscv64
+
+Add Dockerfile_2_39_riscv64 for building riscv64 manywheel images from
+quay.io/pypa/manylinux_2_39_riscv64, register the
+manylinux2_39_riscv64-builder:cpu-riscv64 image in build.sh, and teach
+install_openblas.sh to build for riscv64. OpenBLAS is pinned to v0.3.34,
+which builds on riscv64.
+
+Upstream-Status: Inappropriate [backport: pytorch 2.15 builds riscv64 wheels natively]
+
+Signed-off-by: RISE Project CI <ci@riseproject.dev>
+---
+ .ci/docker/common/install_openblas.sh        | 13 +++-
+ .ci/docker/manywheel/Dockerfile_2_39_riscv64 | 62 ++++++++++++++++++++
+ .ci/docker/manywheel/build.sh                | 10 ++++
+ 3 files changed, 83 insertions(+), 2 deletions(-)
+ create mode 100644 .ci/docker/manywheel/Dockerfile_2_39_riscv64
+
+diff --git a/.ci/docker/common/install_openblas.sh b/.ci/docker/common/install_openblas.sh
+index 5a28068..d7138f5 100755
+--- a/.ci/docker/common/install_openblas.sh
++++ b/.ci/docker/common/install_openblas.sh
+@@ -5,6 +5,15 @@ set -ex
+ 
+ OPENBLAS_VERSION=${OPENBLAS_VERSION:-"v0.3.30"}
+ 
++OPENBLAS_TARGET="ARMV8"
++OPENBLAS_BUILD_BFLOAT16=1
++if [[ "$(uname -m)" == "riscv64" ]]; then
++  # Let DYNAMIC_ARCH pick the riscv64 targets; the vector bfloat16
++  # instructions (zvfbfwma) need GCC 15.
++  OPENBLAS_TARGET=""
++  OPENBLAS_BUILD_BFLOAT16=0
++fi
++
+ # Clone OpenBLAS
+ git clone https://github.com/OpenMathLib/OpenBLAS.git -b "${OPENBLAS_VERSION}" --depth 1 --shallow-submodules
+ 
+@@ -15,9 +24,9 @@ NUM_THREADS=128
+ USE_OPENMP=1
+ NO_SHARED=0
+ DYNAMIC_ARCH=1
+-TARGET=ARMV8
++TARGET=${OPENBLAS_TARGET}
+ CFLAGS=-O3
+-BUILD_BFLOAT16=1
++BUILD_BFLOAT16=${OPENBLAS_BUILD_BFLOAT16}
+ "
+ 
+ make -j8 ${OPENBLAS_BUILD_FLAGS} -C $OPENBLAS_CHECKOUT_DIR
+diff --git a/.ci/docker/manywheel/Dockerfile_2_39_riscv64 b/.ci/docker/manywheel/Dockerfile_2_39_riscv64
+new file mode 100644
+index 0000000..3503873
+--- /dev/null
++++ b/.ci/docker/manywheel/Dockerfile_2_39_riscv64
+@@ -0,0 +1,62 @@
++FROM quay.io/pypa/manylinux_2_39_riscv64 as base
++
++ARG GCCTOOLSET_VERSION=14
++
++# Language variables
++ENV LC_ALL=en_US.UTF-8
++ENV LANG=en_US.UTF-8
++ENV LANGUAGE=en_US.UTF-8
++
++ARG PIP_EXTRA_INDEX_URL
++ENV PIP_EXTRA_INDEX_URL=${PIP_EXTRA_INDEX_URL}
++ARG PIP_PREFER_BINARY
++ENV PIP_PREFER_BINARY=${PIP_PREFER_BINARY}
++
++# Installed needed OS packages. This is to support all
++# the binary builds (torch, vision, audio, text, data)
++RUN yum -y update
++RUN yum install -y \
++  autoconf \
++  automake \
++  bison \
++  bzip2 \
++  curl \
++  diffutils \
++  file \
++  git \
++  less \
++  libffi-devel \
++  libgomp \
++  make \
++  openssl-devel \
++  patch \
++  perl \
++  unzip \
++  util-linux \
++  wget \
++  which \
++  xz \
++  zstd \
++  sudo \
++  gcc \
++  gcc-c++ \
++  gcc-gfortran \
++  gdb
++RUN yum install -y ninja-build
++
++# git236+ would refuse to run git commands in repos owned by other users
++# Which causes version check to fail, as pytorch repo is bind-mounted into the image
++# Override this behaviour by treating every folder as safe
++# For more details see https://github.com/pytorch/pytorch/issues/78659#issuecomment-1144107327
++RUN git config --global --add safe.directory "*"
++
++FROM base as openblas
++# Install openblas
++ARG OPENBLAS_VERSION
++ADD ./common/install_openblas.sh install_openblas.sh
++RUN bash ./install_openblas.sh && rm install_openblas.sh
++
++FROM base as final
++
++# remove unnecessary python versions
++COPY --from=openblas     /opt/OpenBLAS/  /opt/OpenBLAS/
+diff --git a/.ci/docker/manywheel/build.sh b/.ci/docker/manywheel/build.sh
+index b0047f9..4e760a8 100755
+--- a/.ci/docker/manywheel/build.sh
++++ b/.ci/docker/manywheel/build.sh
+@@ -43,6 +43,16 @@ case ${image} in
+         DOCKER_GPU_BUILD_ARG=" --build-arg DEVTOOLSET_VERSION=13 --build-arg NINJA_VERSION=1.12.1"
+         MANY_LINUX_VERSION="2_28_aarch64"
+         ;;
++    manylinux2_39_riscv64-builder:cpu-riscv64)
++        TARGET=final
++        GPU_IMAGE=riscv64/almalinux:10-kitten
++        # Use a custom PyPI index to get pre-built wheels for RISC-V
++        # See https://riseproject-dev.github.io/python-wheels/
++        # v0.3.30 (install_openblas.sh's default) fails to build on riscv64.
++        OPENBLAS_VERSION="v0.3.34"
++        DOCKER_GPU_BUILD_ARG=" --platform linux/riscv64 --build-arg DEVTOOLSET_VERSION=14 --build-arg PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple --build-arg PIP_PREFER_BINARY=1"
++        MANY_LINUX_VERSION="2_39_riscv64"
++        ;;
+     manylinuxs390x-builder:cpu-s390x)
+         TARGET=final
+         GPU_IMAGE=s390x/almalinux:8
+-- 
+2.43.0
+
