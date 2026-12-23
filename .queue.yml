@@ -2202,7 +2202,7 @@ packages:
   repo: https://github.com/opensim-org/opensim-core
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5437
-  notes: 'Stage: draft PR 5437 open, CI running (run 51336274321, 3 build jobs cp311-cp313) as of 2026-12-23. Live PyPI 4.6 ships cp311-cp313 manylinux x86_64, macOS and Windows wheels, no riscv64, no sdist. All native deps build from source per upstream build_all_wheels.yml; numpy 2.4.2 is on the RISE registry. Emulated riscv64 checks: dnf packages, SWIG 4.1.1, METIS, MUMPS and Ipopt build, licence paths exist; CasADi, Simbody and opensim-core not built locally (too large for QEMU). Next: check run 51336274321; when green, add test counts to the PR description and mark it ready.'
+  notes: 'Stage: draft PR 5437 open at head bf7cd1d, waiting on CI. Run 51377810884 (3 build jobs cp311-cp313 and GPL source collection) is queued as of 2026-12-23; earlier run 51336274321 was cancelled with no failed step when the newer head started. PR verification checks pass; no maintainer comments or reviews. Live PyPI 4.6 ships cp311-cp313 manylinux x86_64, macOS and Windows wheels, no riscv64, no sdist. All native deps build from source per upstream build_all_wheels.yml; numpy 2.4.2 is on the RISE registry. Emulated riscv64 checks: dnf packages, SWIG 4.1.1, METIS, MUMPS and Ipopt build, licence paths exist; CasADi, Simbody and opensim-core not built locally (too large for QEMU). Next: check run 51377810884; when green, add test counts to the PR description and mark it ready.'
 - pkg: tflite-runtime-nightly
   version: 2.20.0.dev20250409
   home: https://www.tensorflow.org/lite/
