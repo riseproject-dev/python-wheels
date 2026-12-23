@@ -8044,7 +8044,7 @@
   },"1149": {
     "doc": "torchvision",
     "title": "torchvision",
-    "content": "Source code: https://github.com/pytorch/vision . Select version: 0.29.1 (latest) pip install torchvision --index-url https://pypi.riseproject.dev/simple/ . License: BSD 3-Clause . Download files: torchvision-v0.29.1-20261116150747 . ",
+    "content": "Source code: https://github.com/pytorch/vision . Select version: 0.29.1 (latest) pip install torchvision --index-url https://pypi.riseproject.dev/simple/ . License: BSD 3-Clause . Download files: torchvision-v0.29.1-20261223165759 . ",
     "url": "/project/torchvision/#torchvision",
     
     "relUrl": "/project/torchvision/#torchvision"
