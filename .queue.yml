@@ -1756,9 +1756,9 @@ packages:
   version: 0.31.22
   home: https://github.com/trycua/cua
   repo: https://github.com/trycua/cua
-  status: publishing
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5358
-  notes: 'Verified 2026-12-22: PR merged 2026-12-22T08:49Z. Newest main push run 51014758244 is queued (jobs: 1 success, 2 queued). Registry: pypi.riseproject.dev /simple/cua/ returns 404 (no riscv64 wheels yet). Upstream latest is 0.31.28. Publish result pending that run. Re-checked 2026-12-22: main push run 51014758244 is still in progress (test fixtures and riscv64 build jobs running) and /simple/cua/ returns 404, so it stays publishing. Latest upstream is 0.31.28.'
+  notes: 'Verified 2026-12-23: 0.31.22 riscv64 wheels (py3-none-manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/cua/. Upstream latest is 0.31.28; newer upstream versions are not on the registry.'
 - pkg: fastfpe
   version: 0.2.1
   home: https://github.com/pjwerneck/fastfpe#readme
