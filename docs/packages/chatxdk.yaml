@@ -3,6 +3,13 @@ source-code: https://github.com/xdevplatform/chat-xdk
 license: MIT
 versions:
 - version: 0.8.4
+  tag: chatxdk-v0.8.4-20261224130200
   files:
   - python: 3.11-abi3:manylinux
+    filename: chatxdk-0.8.4-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 90503c55cca40bb16209374c8892af21613825ed181d19618cdf1e5e43e63acb
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: chatxdk-0.8.4-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: e87e19b03165fc25c13dce92be9bca04bdda8f42624356d2ce5751d13789eec2
+    requires-python: '>=3.11'
