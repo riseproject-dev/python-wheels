@@ -20,13 +20,16 @@ versions:
     requires-python: <3.15,>=3.10
 - version: 0.30.0
   patched: true
-  tag: vllm-v0.30.0-20261213220921
+  tag: vllm-v0.30.0-20261224042206
   files:
   - python: 3.11-abi3:manylinux
     filename: vllm-0.30.0-cp311-abi3-manylinux_2_39_riscv64.whl
-    sha256: 92669cd92256823b492f6bee431565885f22b8b74b03b4fc59be8e86a5eb8494
+    sha256: c7a21d6a893eab89458d5bb1534b30dc2642f23a1d44bb9e8d051125d8c11a32
     requires-python: <3.15,>=3.10
   - python: 3.12-abi3:manylinux
+    filename: vllm-0.30.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: e5e1e70907e083e2402b057c39c91512ced83e017c3fc897f1c2c920f8f0f0f2
+    requires-python: <3.15,>=3.10
 - version: 0.31.0
   tag: vllm-v0.31.0-20261213113408
   files:
