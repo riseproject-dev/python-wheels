@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-planarity is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-planarity, tagged passagemath-<version>.
+name: Build passagemath-planarity wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-planarity.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-planarity.yml'
+      - 'docs/packages/passagemath-planarity.yaml'
+      - 'patches/passagemath-planarity/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-planarity.yml'
+      - 'docs/packages/passagemath-planarity.yaml'
+      - 'patches/passagemath-planarity/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-planarity
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-planarity ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # The planarity library is build/pkgs/planarity's release tarball, built into
+    # the system prefix for auditwheel to bundle. Upstream's test extra
+    # (passagemath-repl) has no riscv64 wheel, so call is_planar directly.
+    # musllinux builds passagemath-categories from sdist for the test, which
+    # takes close to two hours.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-planarity
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 240
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/graphs/planarity.") and n.endswith(".so") for n in names), whl
+            assert any(n.startswith("passagemath_planarity.libs/libplanarity") for n in names), whl
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.planarity"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: |-
+        set -e
+        if command -v apk >/dev/null; then
+        apk add --no-cache gmp-dev mpfr-dev mpc1-dev
+        libdir=/usr/lib
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel
+        libdir=/usr/lib64
+        fi
+        curl -fsSLo /tmp/planarity.tar.gz https://github.com/graph-algorithms/edge-addition-planarity-suite/releases/download/Version_5.0.0.0/planarity-5.0.0.0.tar.gz
+        echo "8aa3958f92e3fbbc63815e5b6b454abe40889af5aa35da8306659c58ec16a2d0  /tmp/planarity.tar.gz" | sha256sum -c -
+        mkdir /tmp/planarity
+        tar xzf /tmp/planarity.tar.gz -C /tmp/planarity --strip-components=1
+        cd /tmp/planarity
+        ./configure --prefix=/usr --libdir="$libdir" --disable-static
+        make -j"$(nproc)"
+        make install
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-command: >
+        python -c "from sage.graphs.graph import Graph;
+        from sage.graphs.planarity import is_planar;
+        k4=Graph([(i,j) for i in range(4) for j in range(i+1,4)]);
+        assert is_planar(k4, set_embedding=True);
+        assert sorted(len(n) for n in k4._embedding.values())==[3,3,3,3];
+        ok,sub=is_planar(Graph([(i,j) for i in range(5) for j in range(i+1,5)]), kuratowski=True);
+        assert not ok and (sub.order(), sub.size())==(5, 10);
+        assert not is_planar(Graph([(i,j) for i in range(3) for j in range(3,6)]));
+        print('planarity ok')"
+
+  publish:
+    name: Publish passagemath-planarity ${{ matrix.version }}
+    needs: [setup, linux]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-planarity
+      version: ${{ matrix.version }}
