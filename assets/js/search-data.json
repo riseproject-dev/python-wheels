@@ -1366,7 +1366,7 @@
   },"195": {
     "doc": "brotli",
     "title": "brotli",
-    "content": "Source code: https://github.com/google/brotli . Select version: 1.2.1 (latest) 1.2.0 pip install brotli --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: brotli-v1.2.1-20261105131634 . pip install brotli==1.2.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: brotli-v1.2.0-20260902125649 . ",
+    "content": "Source code: https://github.com/google/brotli . Select version: 1.2.1 (latest) 1.2.0 pip install brotli --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: brotli-v1.2.1-20261105131634 . pip install brotli==1.2.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: brotli-v1.2.0-20261224041524 . ",
     "url": "/project/brotli/#brotli",
     
     "relUrl": "/project/brotli/#brotli"
