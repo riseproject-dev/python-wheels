@@ -48,7 +48,7 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build cython ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    name: Build cython ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -60,20 +60,35 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "cython/cython"
       ref: "${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 600
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      # runtests.py (c and cpp backends) takes ~9h on manylinux and over 10h on musllinux.
+      timeout-minutes: 1440
 
       # Without a riscv64 override the build inherits upstream's x86 `-march=core2` CFLAGS.
       patches: true
 
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream builds its limited-API wheels with CYTHON_LIMITED_API in its pyproject.toml
+      # overrides. The reusable workflow exports CIBW_ENVIRONMENT, which replaces that pyproject
+      # environment, so restate the limited API for the cp311-abi3 legs of the setup matrix and
+      # keep the package index that CIBW_ENVIRONMENT would otherwise provide.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple${{ matrix['abi3-floor'] && ' CYTHON_LIMITED_API=true' || '' }}"
       # The srctrees reach into docs/ and run the root cython.py; Cython/ stays unstaged so
       # those still import the installed wheel. The two embedding tests are excluded: they
       # link -lpython3.X, and manylinux CPython is static-only with no shared libpython.
       # depfile asserts the depfile names Cython/Includes/libc/math.pxd, which only holds
       # when Cython sits one directory above the build dir rather than in a venv.
       cibw-test-requires: "setuptools"
-      cibw-test-command: "cp -r {package}/runtests.py {package}/tests {package}/Demos {package}/docs {package}/cython.py {package}/cythonize.py . && python runtests.py -vv --no-code-style --no-cleanup -x Debugger -x embedded -x embed_modules -x depfile --backends=c,cpp -j$(nproc) --work-dir=TEST_TMP"
+      # cpp_condition_variables waits on std::chrono::steady_clock::time_point::max() and
+      # never returns on musllinux riscv64: the shard running it stalled for 20 hours
+      # (until the job timeout) after every other test had passed, while manylinux ran it
+      # fine. cpp_mutex's test_py_safe_once_object_fail throws out of std::call_once, which
+      # aborts the whole process pool on musl (pthread_once is not exception-safe). Skip both
+      # on musllinux only. common_utility_types asserts that a freshly compiled test module
+      # leaves a single _cython_ internal module in sys.modules; against a limited-API Cython
+      # wheel it leaves a second, limited-API one (x86_64 glibc reproduces it, a regular wheel
+      # passes), so skip it on the cp311-abi3 legs only.
+      cibw-test-command: "cp -r {package}/runtests.py {package}/tests {package}/Demos {package}/docs {package}/cython.py {package}/cythonize.py . && python runtests.py -vv --no-code-style --no-cleanup -x Debugger -x embedded -x embed_modules -x depfile ${{ matrix.platform == 'musllinux' && '-x cpp_condition_variables -x cpp_mutex' || '' }} ${{ matrix['abi3-floor'] && '-x common_utility_types' || '' }} --backends=c,cpp -j$(nproc) --work-dir=TEST_TMP"
 
   publish:
     name: Publish cython ${{ matrix.version }}
