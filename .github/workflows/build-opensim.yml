@@ -172,6 +172,10 @@ jobs:
           "$PY" -m venv /tmp/venv
           /tmp/venv/bin/pip install --extra-index-url https://pypi.riseproject.dev/simple/ \
             --only-binary=numpy /output/opensim-*.whl
+          # The tests read their data from the installed package, which the wheel does not ship.
+          SITE=$(/tmp/venv/bin/python -c 'import os, opensim; print(os.path.dirname(opensim.__file__))')
+          mkdir -p "$SITE/tests"
+          cp -r /output/tests/. "$SITE/tests/"
           cp -r /output/tests /tmp/tests
           cd /tmp/tests
           /tmp/venv/bin/python -m unittest discover --start-directory . --verbose
