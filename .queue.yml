@@ -2257,12 +2257,12 @@ packages:
   pr: null
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,315 downloads/month). Not triaged yet (stage: not started).'
 - pkg: elaraai-east-py-datascience
-  version: 1.0.132
+  version: 1.0.147
   home: https://pypi.org/project/elaraai-east-py-datascience/
-  repo: null
-  status: queued
+  repo: https://github.com/elaraai/east-workspace
+  status: no-gap
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,310 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'No-gap, triaged 2026-12-24 against live PyPI 1.0.147 (BSL-1.1, Requires-Python >=3.12): the release is a py3-none-any wheel plus an sdist. The downloaded wheel is Root-Is-Purelib with only .py files and dist-info, no compiled payload, so riscv64 users install the same wheel as every other architecture. Mandatory deps resolve: elaraai-east-py 1.0.147 cp312/cp313 riscv64 wheels are on pypi.riseproject.dev (queue entry elaraai-east-py, published) and numpy is covered; torch, ortools, xgboost and the rest are optional extras and separate packages. No PR, branch or workflow exists; RISE /simple/elaraai-east-py-datascience/ returns 404. Reconsider only if upstream starts shipping platform wheels or adds compiled code.'
 - pkg: ezsnmp
   version: 2026.11.28
   home: https://github.com/carlkidcrypto/ezsnmp
