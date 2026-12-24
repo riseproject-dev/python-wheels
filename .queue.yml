@@ -2218,9 +2218,9 @@ packages:
   version: 0.6.0
   home: https://onnxruntime.ai
   repo: https://github.com/microsoft/onnxruntime
-  status: queued
+  status: ci-running
   pr: null
-  notes: 'Claimed 2026-12-24 (stage: triage in progress). Live PyPI 0.6.0 ships py3-none platform wheels for manylinux_2_28 x86_64/aarch64, macOS and Windows; no riscv64 on PyPI or pypi.riseproject.dev. Next: audit the upstream plugin-EP build (Dawn) and runtime dependencies.'
+  notes: 'Port PR 5442 open (draft), stage: first CI run 51507688202 (one riscv64 build job, ORT+Dawn compile, expect hours). 2026-12-24 triage: live PyPI 0.6.0 ships py3-none manylinux x86_64/aarch64 wheels with a compiled libonnxruntime_providers_webgpu.so (Dawn, Vulkan backend; libvulkan dlopened), no riscv64 on PyPI or pypi.riseproject.dev, so genuine gap. Not a Requires-Dist on onnxruntime; runtime needs onnxruntime>=1.24.4, published on the registry for cp312-cp314 (no cp311 riscv64 onnxruntime yet, so the full upstream test runs on cp312 and cp311 is install/load only). Source tag plugin-ep-webgpu/v0.6.0, builds only the plugin target without vcpkg/LTO; lavapipe (mesa-vulkan-drivers, Rocky 10) replaces SwiftShader. Local riscv64 QEMU: cmake configure including Dawn passed, plugin and dawn_native targets present, lavapipe enumerates (Vulkan 1.4), onnxruntime 1.31.0 installs from the registry; compile and test not exercised locally (too slow under emulation). Next: check run 51507688202; if green, mark ready.'
 - pkg: najaeda
   version: 0.8.6
   home: https://github.com/keplertech/naja
