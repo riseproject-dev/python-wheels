@@ -3,33 +3,48 @@ source-code: https://github.com/Instagram/LibCST
 license: MIT / PSF / Apache 2.0 (see more details in `LICENSE file <https://github.com/Instagram/LibCST/blob/main/LICENSE>`_)
 versions:
 - version: 1.8.6
-  tag: libcst-v1.8.6-20260902125649
+  tag: libcst-v1.8.6-20261224182246
   files:
   - python: 3.11:manylinux
     filename: libcst-1.8.6-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1356433cd9ce39ff8f3a97f9fda304b4ecb73581d02a859230b43cc22df4b077
+    sha256: 9c04af449d849e899a6581a5550fdeeab8ba61c85100412bdb2b847012a21b6c
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: libcst-1.8.6-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 2399e788f33c2e45b3fc3a259e7d612efa7004c1ef11b88ebeff18d77f2ee6ac
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: libcst-1.8.6-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 399a92276feeceeaa8c55e2632b274999944a987acc6d350d8667dce67633675
+    sha256: e1a50b59ccfaab076d9c12a0a0b38206484630282b25b391149fd17839e010c6
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: libcst-1.8.6-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: f3edaab19edf665ec7b7e8c36db58cf45c33094b96df3a412084799a72e7e115
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: libcst-1.8.6-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a5411d7eb5c0464e0cfa0bd206ccf43d611f5a4d0f132c9896567f8a90a69b9f
+    sha256: fbd79e3bb9821b2fed048423f747ed4084ac346c6f4f3f0bf8857f0bf1b67601
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: libcst-1.8.6-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: cdc05775acfdb9db1262b128e6d1032aa5cb1bf6f67d85c317b48d76d0b9b744
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: libcst-1.8.6-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 25e2cbba0a89b050ded715cee0e5aa46da38d07c092e627c36edca3d95402489
+    sha256: cdb5b7bcac527f9d2c14a14234e6960e325f70a650181c8ed6ce015da3ffcd4c
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: libcst-1.8.6-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 0d3696a401e7ab48320d4e39dc5220b553cf5ec0d739ecdf7ef5b5d525650b14
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: libcst-1.8.6-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 16aa9b5da9f2c306e2e40d2066f770afdea9a46322a183c5e7fc04ae9703faac
+    sha256: 2db9516ac1b70c23875ac728408d5070a31293ac5046a4a90bbb76490ba66a0e
     requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: libcst-1.8.6-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 735668f962e36214efa255e132988bea389f4607a7dee5501f639c04bab2fdb0
+    requires-python: '>=3.9'
 - version: 1.9.0
   tag: libcst-v1.9.0-20260923222758
   files:
