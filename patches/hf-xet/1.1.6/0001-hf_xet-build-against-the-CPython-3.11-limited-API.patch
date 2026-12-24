@@ -1,0 +1,83 @@
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] hf_xet: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py37 feature, so maturin emits a cp37-abi3
+wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
+promise installation on CPython 3.7 to 3.10.
+
+Also drop python-source: the tag ships only python/.gitkeep, and maturin
+refuses a python-source without its hf_xet module directory.
+
+Also drop pyo3's auto-initialize feature: it makes pyo3's build script
+refuse the static libpython of the manylinux and musllinux images, and an
+extension module never embeds the interpreter.
+
+Also correct test_buffer_layer: the serialized header of its 10 byte event
+is 56 bytes with the "Testing" prefix, not the 50 the assertions expected.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.7 to 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/hf_xet/Cargo.toml b/hf_xet/Cargo.toml
+index dde9506..21972b4 100644
+--- a/hf_xet/Cargo.toml
++++ b/hf_xet/Cargo.toml
+@@ -31,8 +31,7 @@ pprof = { version = "0.14", features = [
+ 
+ pyo3 = { version = "0.23", features = [
+     "extension-module",
+-    "abi3-py37",
+-    "auto-initialize",
++    "abi3-py311",
+ ] }
+ 
+ serde = { version = "1", features = ["derive"] }
+diff --git a/hf_xet/pyproject.toml b/hf_xet/pyproject.toml
+index 9ab4278..65a6e9c 100644
+--- a/hf_xet/pyproject.toml
++++ b/hf_xet/pyproject.toml
+@@ -26,5 +26,4 @@ Issues = "https://github.com/huggingface/xet-core/issues"
+ Repository = "https://github.com/huggingface/xet-core.git"
+ 
+ [tool.maturin]
+-python-source = "python"
+ features = ["pyo3/extension-module"]
+diff --git a/hf_xet/src/telemetry.rs b/hf_xet/src/telemetry.rs
+index eca31e1..1dc21bc 100644
+--- a/hf_xet/src/telemetry.rs
++++ b/hf_xet/src/telemetry.rs
+@@ -321,7 +321,7 @@ mod tests {
+     #[test]
+     fn test_buffer_layer() {
+         let layer = TelemetryLoggerPtr(Arc::new(TelemetryLogger {
+-            log_buffer: Mutex::new(BipBuffer::new(50 * 2)),
++            log_buffer: Mutex::new(BipBuffer::new(56 * 2)),
+             stats: LoggingStats::default(),
+             version_info: "Testing".to_owned(),
+         }));
+@@ -330,10 +330,10 @@ mod tests {
+         tracing::subscriber::with_default(subscriber, || {
+             let stats = &layer.0.stats;
+ 
+-            tracing::info!(target: "client_telemetry", "50 b event");
++            tracing::info!(target: "client_telemetry", "56 b event");
+             assert_eq!(stats.records_written.load(Ordering::Relaxed), 1);
+             assert_eq!(stats.records_refused.load(Ordering::Relaxed), 0);
+-            assert_eq!(stats.bytes_written.load(Ordering::Relaxed), 50);
++            assert_eq!(stats.bytes_written.load(Ordering::Relaxed), 56);
+             assert_eq!(stats.bytes_refused.load(Ordering::Relaxed), 0);
+ 
+             for _ in 0..9 {
+@@ -341,8 +341,8 @@ mod tests {
+             }
+             assert_eq!(stats.records_written.load(Ordering::Relaxed), 2);
+             assert_eq!(stats.records_refused.load(Ordering::Relaxed), 8);
+-            assert_eq!(stats.bytes_written.load(Ordering::Relaxed), 50 * 2);
+-            assert_eq!(stats.bytes_refused.load(Ordering::Relaxed), 50 * 8);
++            assert_eq!(stats.bytes_written.load(Ordering::Relaxed), 56 * 2);
++            assert_eq!(stats.bytes_refused.load(Ordering::Relaxed), 56 * 8);
+         });
+     }
+ 
