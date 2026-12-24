@@ -3848,7 +3848,7 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/994
   notes: '4 Linux wheels upstream (abi: py3); no riscv64 on PyPI or pypi.riseproject.dev. Builds FreeType 2.13.2 + HarfBuzz 8.3.0 from source via cmake; single cp312 build retagged py3-none by setup.py. Merged (#994). Issue #1005 linked, publish dispatched on main. Not yet confirmed on the registry. Confirmed live on pypi.riseproject.dev.'
 - pkg: pyside6
-  version: 6.11.2
+  version: 6.12.1
   home: https://pyside.org
   repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
   status: ci-running
@@ -3924,7 +3924,7 @@ packages:
     published 6.11.2 sibling wheels) produced pyside6-6.11.2-cp311-abi3-manylinux_2_39_riscv64.whl and
     the workflow test passed (48 modules imported); the full C++ build was not emulated. Next action:
     check run 51536811898; if green and the publish dry run passes, mark the PR ready. Aside: docs/packages/pyside6-addons.yaml
-    warning names 5 omitted modules, but the 6.11.2 riscv64 wheels omit 10.'
+    warning names 5 omitted modules, but the 6.11.2 riscv64 wheels omit 10. Iteration 2026-12-24: run 51536811898 built and tested the meta-wheel (48 modules) but the publish dry run failed: setup.py leaves a monolithic pyside6-6.11.2-6.10.1-cp311-abi3-linux_riscv64.whl in dist/ and it was uploaded too. Fix not yet pushed (no runner capacity): in .github/workflows/build-pyside6.yml change the cleanup line to find dist -name "*.whl" ! -name "pyside6-*-manylinux_2_39_riscv64.whl" -delete, with a comment saying why. Validated locally: update_doc.py --validate-only passes on the meta-wheel from that run alone. Next action: push that fix to package/pyside6 once riseproject-dev running < 40 and running+pending < 50. Live PyPI latest is 6.12.1, which still needs pyside6-webengine and pyside6-pdf; PR 5444 targets 6.11.2.'
 - pkg: vtk
   version: 9.7.0
   home: https://vtk.org
