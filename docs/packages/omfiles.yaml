@@ -3,6 +3,13 @@ source-code: https://github.com/open-meteo/python-omfiles
 license: GPL-2.0-only
 versions:
 - version: 1.2.0
+  tag: omfiles-v1.2.0-20261224163045
   files:
   - python: 3.11-abi3:manylinux
+    filename: omfiles-1.2.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 46171bb90d2b58888eca96e7e5938f122d53b8099b69f41ec8e682d74db5e619
+    requires-python: '>=3.10'
   - python: 3.11-abi3:musllinux
+    filename: omfiles-1.2.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 71daadef2b875bb598e4e6177c2ea28c1912f7900ac6eac2b28f8e32333bdb2c
+    requires-python: '>=3.10'
