@@ -78,8 +78,12 @@ jobs:
         pytest numpy fastremap compresso connected-components-3d tqdm
         ${{ matrix.platform == 'manylinux' && matrix.python != 'cp315' && 'scipy' || '' }}
       cibw-test-sources: "automated_test.py connectomics.npy.cpso.gz ws.npy.cpso.gz"
+      # TEMPORARY: get a backtrace for the intermittent musllinux segfault.
+      cibw-before-test: ${{ matrix.platform == 'musllinux' && 'apk add gdb' || '' }}
       cibw-test-command: >-
-        cd crackle-codec && python -m pytest -v automated_test.py
+        cd crackle-codec &&
+        ${{ matrix.platform == 'musllinux' && 'for i in $(seq 15); do gdb -batch -ex run -ex "thread apply all bt" -ex "info registers" -ex "x/12i \$pc" -ex "quit \$_isvoid(\$_exitcode)" --args python -m pytest -q automated_test.py -k test_apply_binary_mask || exit 1; done &&' || '' }}
+        python -m pytest -v automated_test.py
         ${{ (matrix.platform != 'manylinux' || matrix.python == 'cp315') && '-k "not test_centroids and not test_bounding_boxes and not test_signed_distance_to_boundary"' || '' }}
 
   verify_wheels:
