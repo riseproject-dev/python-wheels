@@ -220,7 +220,9 @@ jobs:
             python ci/check-bundled-stack.py {dest_dir}
           # upstream skips cibuildwheel's test step and runs the same commands in its
           # separate test-wheels job, which needs riscv64 hardware here anyway
-          CIBW_TEST_SKIP: ''
+          # no cp311 shapely/cftime or cp315 shapely/cftime/pandas/scipy riscv64 wheel is
+          # published, so those can build but not install-and-test (gotcha 216)
+          CIBW_TEST_SKIP: cp311-* cp315-*
           CIBW_TEST_REQUIRES: pytest pytest-env pytest-mock pytest-timeout
           CIBW_TEST_ENVIRONMENT: 'PIP_ONLY_BINARY=:all:'
           # the tests run from the checkout, as upstream's do: tests/guards reads .github, docs
