@@ -327,6 +327,11 @@ def main():
         help="version glob to build, released or not (default: pending versions only)",
     )
     parser.add_argument(
+        "--allow-no-match",
+        action="store_true",
+        help="select nothing, instead of failing, when --glob matches no version",
+    )
+    parser.add_argument(
         "--base-file",
         help="base branch copy of the package YAML; skip versions it declares",
     )
@@ -360,7 +365,7 @@ def main():
         versions = [v for v in versions if str(v["version"]) not in already_on_base]
 
     selected = select_versions(versions, args.glob)
-    if args.glob and not selected:
+    if args.glob and not selected and not args.allow_no_match:
         raise SystemExit(
             f"no version of {args.package} matches {args.glob!r}; declared: "
             + ", ".join(str(v["version"]) for v in versions)

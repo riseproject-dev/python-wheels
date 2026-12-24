@@ -70,19 +70,24 @@ jobs:
     with:
       package: polars-runtime-32
       version: ${{ inputs.version }}
+      allow-no-match: true
 
   setup-64:
     uses: $/.github/workflows/_setup.yml
     with:
       package: polars-runtime-64
       version: ${{ inputs.version }}
+      allow-no-match: true
 
   setup-compat:
     uses: $/.github/workflows/_setup.yml
     with:
       package: polars-runtime-compat
       version: ${{ inputs.version }}
+      allow-no-match: true
 
+  # A version is usually declared by only some of the runtimes, so each setup
+  # allows no match and "plan" rejects a glob that matches none of them.
   plan:
     needs: [setup, setup-64, setup-compat]
     runs-on: ubuntu-latest
@@ -102,6 +107,7 @@ jobs:
           MATRIX_32: ${{ needs.setup.outputs.matrix || '[]' }}
           MATRIX_64: ${{ needs.setup-64.outputs.matrix || '[]' }}
           MATRIX_COMPAT: ${{ needs.setup-compat.outputs.matrix || '[]' }}
+          VERSION_GLOB: ${{ inputs.version }}
         run: |
           set -euo pipefail
           builds=$(jq -cn --argjson v32 "$VERSIONS_32" --argjson v64 "$VERSIONS_64" --argjson vcompat "$VERSIONS_COMPAT" \
@@ -118,6 +124,10 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "versions=$versions" >> "$GITHUB_OUTPUT"
           echo "Wheels to build: $builds"
+          if [[ -n "$VERSION_GLOB" && "$builds" == '[]' ]]; then
+            echo "::error::no polars runtime declares a version matching '$VERSION_GLOB'"
+            exit 1
+          fi
 
   base-package:
     needs: [plan]

@@ -15,6 +15,11 @@ on:
         required: false
         default: ''
         type: string
+      allow-no-match:
+        description: Select nothing, instead of failing, when `version` matches no version of this package.
+        required: false
+        default: false
+        type: boolean
       python-exclude:
         description: Space-separated supported-interpreter tag globs (e.g. "cp315*") never to build. This can narrow, not lower, the CPython 3.11 floor.
         required: false
@@ -59,11 +64,15 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           VERSION_GLOB: ${{ inputs.version }}
           PYTHON_EXCLUDE: ${{ inputs.python-exclude }}
+          ALLOW_NO_MATCH: ${{ inputs.allow-no-match }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           args=()
           if [ -n "$VERSION_GLOB" ]; then
             args+=(--glob "$VERSION_GLOB")
+            if [[ "$ALLOW_NO_MATCH" == true ]]; then
+              args+=(--allow-no-match)
+            fi
           elif [[ "${{ github.event_name }}" == pull_request ]]; then
             # A PR builds only versions that differ from its exact base commit.
             # Versions already pending on the base stay pending without being rebuilt.
