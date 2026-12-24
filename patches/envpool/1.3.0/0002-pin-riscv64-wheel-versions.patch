@@ -228,10 +228,10 @@ index 2447cab..2e9736a 100644
 +wrapt==1.17.3
  zipp==4.1.0
 diff --git a/third_party/pip_requirements/requirements-release-lock.txt b/third_party/pip_requirements/requirements-release-lock.txt
-index d85a115..e431320 100644
+index d85a115..f756743 100644
 --- a/third_party/pip_requirements/requirements-release-lock.txt
 +++ b/third_party/pip_requirements/requirements-release-lock.txt
-@@ -13,17 +13,16 @@ glfw==2.10.2
+@@ -13,13 +13,12 @@ glfw==2.10.2
  gymnasium==1.4.0
  imageio==2.37.4
  immutabledict==4.3.1
@@ -249,11 +249,6 @@ index d85a115..e431320 100644
  networkx==3.6.1
  numpy==2.5.5
  opt-einsum==3.4.0
--optree==0.20.0
-+optree==0.13.1
- packaging==26.3
- pillow==12.3.0
- pyopengl==3.1.10 ; python_full_version < '3.13'
 @@ -35,6 +34,6 @@ setuptools==84.0.0
  six==1.17.0
  typing-extensions==4.16.0

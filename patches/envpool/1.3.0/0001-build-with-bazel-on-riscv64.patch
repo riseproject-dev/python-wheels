@@ -8,10 +8,11 @@ rules_foreign_cc in place (single_version_override patch_cmds) to accept riscv64
 Resolve every pip hub through the RISE registry as well as pypi.org (public PyPI
 has no riscv64 wheels, so the hubs fall back to sdists that cannot build inside
 the repository rule) and drop the download.pytorch.org torch override, which has
-no riscv64 wheels.
+no riscv64 wheels. optree resolves from pypi.org only: the registry lists it
+without the cp314 wheel that pypi.org carries.
 ---
 diff --git a/MODULE.bazel b/MODULE.bazel
-index 6531616..ed69c3d 100644
+index 6531616..513b42f 100644
 --- a/MODULE.bazel
 +++ b/MODULE.bazel
 @@ -42,6 +42,17 @@ single_version_override(
@@ -69,29 +70,33 @@ index 6531616..ed69c3d 100644
      hub_name = "mjl",
      python_version = "3.12",
      requirements_lock = "//third_party/mjlab:oracle_requirements.txt",
-@@ -85,36 +116,43 @@ pip.override(
+@@ -85,36 +116,47 @@ pip.override(
      patches = ["//third_party/jumanji:matplotlib_311_autoscale.patch"],
  )
  pip.parse(
 +    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
++    experimental_index_url_overrides = {"optree": "https://pypi.org/simple"},
      hub_name = "p",
      python_version = "3.12",
      requirements_lock = "//third_party/pip_requirements:requirements.txt",
  )
  pip.parse(
 +    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
++    experimental_index_url_overrides = {"optree": "https://pypi.org/simple"},
      hub_name = "p",
      python_version = "3.13",
      requirements_lock = "//third_party/pip_requirements:requirements.txt",
  )
  pip.parse(
 +    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
++    experimental_index_url_overrides = {"optree": "https://pypi.org/simple"},
      hub_name = "p",
      python_version = "3.14",
      requirements_lock = "//third_party/pip_requirements:requirements.txt",
  )
  pip.parse(
 +    experimental_extra_index_urls = ["https://pypi.riseproject.dev/simple"],
++    experimental_index_url_overrides = {"optree": "https://pypi.org/simple"},
      hub_name = "p",
      python_version = "3.15",
      requirements_lock = "//third_party/pip_requirements:requirements.txt",

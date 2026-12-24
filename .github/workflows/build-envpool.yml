@@ -50,6 +50,9 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: envpool
+      # scipy, matplotlib and contourpy, which the Bazel pip hub resolves, have no
+      # cp315 riscv64 wheel on either index.
+      python-exclude: 'cp315*'
 
   bazel:
     needs: [setup]
