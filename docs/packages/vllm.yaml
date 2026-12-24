@@ -4,13 +4,19 @@ license: Apache-2.0
 versions:
 - version: 0.29.0+cpu
   patched: true
-  tag: vllm-v0.29.0+cpu-20260921085810
+  tag: vllm-v0.29.0+cpu-20261224042139
   files:
   - python: 3.11-abi3:manylinux
+    filename: vllm-0.29.0+cpu-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 186f90c495ce1976831b68f4e65666fc46dc8a1bd63ea64201505ed683ad5393
+    requires-python: <3.15,>=3.10
   - python: 3.12:manylinux
+    filename: vllm-0.29.0+cpu-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: adb5c75fa9749ffb2cd42b83289a9bf5e0f2e55c38f4b1fbd07941a3c3655d11
+    requires-python: <3.15,>=3.10
   - python: 3.12-abi3:manylinux
     filename: vllm-0.29.0+cpu-cp312-abi3-manylinux_2_39_riscv64.whl
-    sha256: 4faa94d026eb5367a922f7b4a5673701f395ee151d10db7f3fc93d5432cf5600
+    sha256: c76b73bd481dfcbcd3f59a61c0136233969fb1381c3de7fecf2e986a3eea9b81
     requires-python: <3.15,>=3.10
 - version: 0.30.0
   patched: true
