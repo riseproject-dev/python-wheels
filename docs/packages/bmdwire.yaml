@@ -3,8 +3,21 @@ source-code: https://github.com/lucas-romanenko/bmdwire
 license: LGPL-3.0-only AND MIT
 versions:
 - version: 1.15.0
+  tag: bmdwire-v1.15.0-20261224224012
   files:
   - python: 3.11:manylinux
+    filename: bmdwire-1.15.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0657be3e31824e8c75bf1d6b52900a90d732b3d2320a7ff5835671685fdc8423
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: bmdwire-1.15.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 22db2e9fa471d2a1f929b465c2a059986f1264fac9dc5171736bab30d4547757
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: bmdwire-1.15.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 570c3e42c3ab3b7f289ccad4773ad7ea71c9a6155391fafa3cf26e36082dcc90
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: bmdwire-1.15.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 14f30d164a72fca057483276664e04e3e11e0cde4bd240425fa1c508828bf274
+    requires-python: '>=3.10'
