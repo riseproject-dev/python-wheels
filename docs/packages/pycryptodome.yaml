@@ -84,16 +84,28 @@ versions:
   - python: 3.15t:musllinux
 - version: 4.2.0
   license: BSD-2-Clause AND Unlicense AND MIT
-  tag: pycryptodome-v4.2.0-20261031142516
+  tag: pycryptodome-v4.2.0-20261224214156
   files:
-  - python: 3.9-abi3:manylinux
-    filename: pycryptodome-4.2.0-cp39-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0defb662208850a3b737dfc5d9b43418281b1dd044f409a0c2809e0da405e074
+  - python: 3.11-abi3:manylinux
+    filename: pycryptodome-4.2.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 16913e78e96790465454765d4d1d8587051da71f05f2690aac48bbcb77c22633
     requires-python: '>=3.9'
   - python: 3.11-abi3:manylinux
+    filename: pycryptodome-4.2.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 16913e78e96790465454765d4d1d8587051da71f05f2690aac48bbcb77c22633
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: pycryptodome-4.2.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 4aa401e47b38ca269253cfa1f2fa5f993c72f77e7ff0938def5bd5826ec7575b
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: pycryptodome-4.2.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0ebebcb5010018645c5d1a9cabadb54d8eb2dd7803add825ca1550e4ce02cb8d
+    requires-python: '>=3.9'
   - python: 3.15t:musllinux
+    filename: pycryptodome-4.2.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: b550fe8fed2b68d91d6a1e65117f21eff8d99600a275b1c5adf0fc395cfe16b5
+    requires-python: '>=3.9'
 - version: 4.3.0
   tag: pycryptodome-v4.3.0-20261224173945
   files:
