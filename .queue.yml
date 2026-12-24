@@ -2122,7 +2122,7 @@ packages:
   repo: https://github.com/Ladybug-Memory/pgembed
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5435
-  notes: '2026-12-24: run 51377859865 on 6f3f82427482 and first run 51330562084 both failed the manylinux PostgreSQL job at pgvectorscale 0.9.0 (no Cargo.lock): newest uuid needs rustc 1.89, toolchain is upstream 1.88.0. Fix prepared (CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback), verified with resolve + cargo check of pgvectorscale on rust 1.88. musllinux job of 51377859865 hung over 6h (53 min in the first run) and was cancelled. Next: push the fix once runner load allows, then check the run, especially server-start tests and licences of grafted libraries.'
+  notes: '2026-12-24: pushed a7442a181f2a to PR 5435 (cargo MSRV-fallback resolver for pgvectorscale on rust 1.88); run 51521560037 in progress. Earlier runs 51330562084 and 51377859865 failed manylinux on uuid needing rustc 1.89; the musllinux job of 51377859865 stalled 7h in git clone of postgres (network stall; same step passed in 53 min before). Next: check run 51521560037, especially server-start tests and licences of grafted libraries.'
 - pkg: randomgen
   version: 2.5.1
   home: https://bashtage.github.io/randomgen/
