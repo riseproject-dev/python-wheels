@@ -3,10 +3,32 @@ source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-
 license: GPL-2.0-or-later
 versions:
 - version: 10.8.13
+  tag: passagemath-rankwidth-v10.8.13-20261224115032
   files:
   - python: 3.11:manylinux
+    filename: passagemath_rankwidth-10.8.13-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 339d3cc898375b9f9443aee8183f4771fa6d32de279580caa760c9f041c1caa2
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_rankwidth-10.8.13-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 172b9fed3d26ef19e66f12b8b1b94d6fb6307e195ec6fc26fc1330c116df9091
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:manylinux
+    filename: passagemath_rankwidth-10.8.13-cp312-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9a704768b7fb59e18457f2245c3ec1a6a34e553a4dc1497c66f9339114b439c1
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_rankwidth-10.8.13-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 23f3e770c62e16f6349f0c0d4f60bcb541a1cfe9a37bdd20295eaa80330408b5
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_rankwidth-10.8.13-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7adefa5dcb39250a74fe548a9ea6ea3d1f2d6d70e9fd932ca0a81cc3f46b9036
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_rankwidth-10.8.13-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 254a6053f016ea95f04e88195d0aa319a87eb7b019934e4518834e066ee96698
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: rw
