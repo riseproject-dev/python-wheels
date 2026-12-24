@@ -1,0 +1,27 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] test: keep the backing buffer of the WebGPU value alive
+
+Upstream-Status: To upstream [upstream pull request not yet opened]
+
+test_ortvalue_ownership_allows_matching_webgpu_context builds a value from
+the C value of a temporary OrtValue. That C value aliases the numpy buffer,
+which only the discarded Python wrapper keeps alive, so update_inplace()
+writes into freed memory. Free-threaded builds abort with "malloc():
+unaligned tcache chunk detected"; upstream's own x86_64 cp314t wheel does
+the same.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+--- a/onnxruntime/test/python/onnxruntime_test_python.py
++++ b/onnxruntime/test/python/onnxruntime_test_python.py
+@@ -2506,7 +2506,9 @@
+         payload = np.arange(np.prod(session.get_inputs()[0].shape), dtype=np.float32).reshape(
+             session.get_inputs()[0].shape
+         )
+-        destination = WebGpuValue(onnxrt.OrtValue.ortvalue_from_numpy(payload.copy())._get_c_value())
++        # The C value aliases the numpy buffer, which only the Python wrapper keeps alive.
++        backing = onnxrt.OrtValue.ortvalue_from_numpy(payload.copy())
++        destination = WebGpuValue(backing._get_c_value())
+         destination._session = FakeSession(0)
+         destination.update_inplace(owned_by(0))
+         np.testing.assert_array_equal(destination.numpy(), np.zeros_like(payload))

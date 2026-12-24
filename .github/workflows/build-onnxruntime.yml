@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-onnxruntime.yml'
       - 'docs/packages/onnxruntime.yaml'
+      - 'patches/onnxruntime/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-onnxruntime.yml'
       - 'docs/packages/onnxruntime.yaml'
+      - 'patches/onnxruntime/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -49,27 +51,14 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build onnxruntime ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build onnxruntime ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 1440  # 24h
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
         # onnxruntime is not abi3: upstream publishes one wheel per interpreter.
-        python: ["cp312", "cp313", "cp314", "cp314t"]
-        exclude:
-          # 1.30.0, 1.31.0 and 1.31.1 abort riscv64 cp314t in onnxruntime_test_python.py with
-          # a heap-corruption SIGABRT ("malloc(): unaligned tcache chunk detected"); 1.29.0
-          # built/tested clean on cp314t riscv64, and cp314 (same tree, GIL held) builds and
-          # tests clean on all three versions, so this is free-threading-specific and persists
-          # across version bumps; re-check on the next one.
-          - version: "1.30.0"
-            python: cp314t
-          - version: "1.31.0"
-            python: cp314t
-          - version: "1.31.1"
-            python: cp314t
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       ONNXRUNTIME_VERSION: ${{ matrix.version }}
@@ -82,6 +71,19 @@ jobs:
           ref: v${{ env.ONNXRUNTIME_VERSION }}
           submodules: none
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/onnxruntime
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          if [ -d "python-wheels/patches/onnxruntime/${ONNXRUNTIME_VERSION}" ]; then
+            git apply -v python-wheels/patches/onnxruntime/"${ONNXRUNTIME_VERSION}"/*.patch
+          fi
 
       - name: Write container script
         run: |
@@ -101,6 +103,12 @@ jobs:
           # Several FetchContent'ed deps predate CMake 4; 3.31 matches upstream's build images.
           # Retried: a mirrorlist hiccup here otherwise throws away a multi-hour runner slot.
           for i in 1 2 3; do dnf install -y cmake && break || sleep 30; done
+
+          # ml_dtypes 0.7.0 (onnxscript's unpinned dependency) makes np.clip(..., out=<uint4 array>)
+          # raise UFuncOutputCastingError, failing quantization/test_quant_util.py
+          # test_quantize_data_4bit on every version; 0.6.x passes it unmodified.
+          echo 'ml_dtypes<0.7' > /tmp/pip-constraints.txt
+          export PIP_CONSTRAINT=/tmp/pip-constraints.txt
 
           export ONNX_ML=1
           export CMAKE_ARGS="-DONNX_GEN_PB_TYPE_STUBS=ON -DONNX_WERROR=OFF"
@@ -179,7 +187,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: onnxruntime-${{ env.ONNXRUNTIME_VERSION }}-${{ matrix.python }}-manylinux_riscv64
+          name: onnxruntime-${{ env.ONNXRUNTIME_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: build/dist/*.whl
           if-no-files-found: error
 
