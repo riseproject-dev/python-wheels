@@ -43,8 +43,35 @@ jobs:
       package: pydantic-core
       version: ${{ inputs.version }}
 
+  version:
+    name: Compute pydantic-core versions released before 2.42
+    runs-on: ubuntu-latest
+    outputs:
+      pre-2-42: ${{ steps.pre.outputs.pre-2-42 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: docs/packages
+          persist-credentials: false
+
+      - name: List versions that live in pydantic/pydantic-core
+        id: pre
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json
+          import re
+
+          text = open('docs/packages/pydantic-core.yaml').read()
+          versions = re.findall(r'^- version: (\S+)', text, re.M)
+          pre = [
+              v for v in versions
+              if tuple(int(x) for x in re.match(r'(\d+)\.(\d+)', v).groups()) < (2, 42)
+          ]
+          print(f"pre-2-42={json.dumps(pre)}")
+          EOF
+
   build_wheels:
-    needs: [setup]
+    needs: [setup, version]
     if: needs.setup.outputs.versions != '[]'
     name: Build pydantic-core ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
@@ -56,11 +83,14 @@ jobs:
     with:
       package: "pydantic-core"
       version: "${{ matrix.version }}"
-      repository: "pydantic/pydantic-core"
-      ref: "v${{ matrix.version }}"
+      repository: "${{ contains(fromJSON(needs.version.outputs.pre-2-42), matrix.version) && 'pydantic/pydantic-core' || 'pydantic/pydantic' }}"
+      ref: "${{ contains(fromJSON(needs.version.outputs.pre-2-42), matrix.version) && format('v{0}', matrix.version) || format('core-v{0}', matrix.version) }}"
+      cibw-package-dir: "${{ contains(fromJSON(needs.version.outputs.pre-2-42), matrix.version) && '.' || 'pydantic-core' }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 360
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # pydantic-core up to 2.41.5 lives in pydantic/pydantic-core; later
+      # releases are tagged core-v<version> in the pydantic/pydantic monorepo.
       # pydantic-core ships no [tool.cibuildwheel], so the Rust toolchain
       # its maturin backend needs is installed in-container.
       cibw-before-all-linux: >
@@ -70,14 +100,25 @@ jobs:
       # `testing` group, and the tests skip when they are absent.
       # pytest-speed 0.3.5 registers conflicting --bench options that
       # pytest 9 rejects at plugin load; upstream locks pytest 8.4.1.
+      # The monorepo's pytest config passes --benchmark-* options, so it
+      # needs pytest-benchmark instead of pytest-speed.
       # 2.27.2 and 2.33.2 predate pytest 8.4, whose empty-`match` warning
       # their `filterwarnings = error` turns into test failures.
+      # hypothesis 6.156 and later ship a Rust extension with no riscv64
+      # free-threaded wheel, so pip would compile it from source and the
+      # musllinux rustc build fails; older releases are pure Python.
+      # pytest-benchmark's fixture cannot run under --parallel-threads
+      # ("Fixture can only be used once"), and import_execute rewrites and
+      # imports one shared file per test, so run those tests single-threaded.
+      # test_pickling assigns __pydantic_validator__ on a module-level class, so
+      # a second thread builds a prebuilt validator from it and fails the
+      # "Prebuilt" assertion; run the pickle.dumps tests single-threaded too.
       cibw-test-requires: >-
-        dirty-equals hypothesis inline-snapshot ${{ contains(fromJSON('["2.27.2","2.33.2"]'), matrix.version) && 'pytest<8.4' || 'pytest<9' }} pytest-mock
-        pytest-pretty pytest-run-parallel pytest-speed pytest-timeout
+        dirty-equals hypothesis${{ endsWith(matrix.python, 't') && '<6.156' || '' }} inline-snapshot ${{ contains(fromJSON('["2.27.2","2.33.2"]'), matrix.version) && 'pytest<8.4' || 'pytest<9' }} pytest-mock
+        pytest-pretty pytest-run-parallel ${{ contains(fromJSON(needs.version.outputs.pre-2-42), matrix.version) && 'pytest-speed' || 'pytest-benchmark' }} pytest-timeout
         python-dateutil tzdata typing-inspection>=0.4.1
-      cibw-test-environment: "${{ endsWith(matrix.python, 't') && 'PYTEST_ADDOPTS=\"--parallel-threads=2 --inline-snapshot=disable\"' || '' }}"
-      cibw-test-sources: "tests pyproject.toml"
+      cibw-test-environment: "${{ endsWith(matrix.python, 't') && 'PYTEST_ADDOPTS=\"--parallel-threads=2 --inline-snapshot=disable -o ''thread_unsafe_fixtures=benchmark\nimport_execute'' -o thread_unsafe_functions=pickle.dumps\"' || '' }}"
+      cibw-test-sources: "${{ contains(fromJSON(needs.version.outputs.pre-2-42), matrix.version) && 'tests pyproject.toml' || 'pydantic-core/tests pydantic-core/pyproject.toml' }}"
       # The reusable workflow copies the test sources under
       # <package>/ in the test directory, so run pytest from there.
       # pytest-run-parallel (--parallel-threads) runs the tests in Python
@@ -85,10 +126,13 @@ jobs:
       # recursive serializer tests then overflow it and the free-threaded
       # musllinux leg dies with SIGSEGV (exit 139) in tests/serializers/
       # test_any.py. Give threads a stack comparable to glibc's 8 MiB.
+      # Newer releases (monorepo layout) collect tests/test_docstrings.py, which
+      # needs pytest-examples; upstream installs it on x86_64 only and ignores the
+      # file elsewhere, so ignore it here too.
       cibw-test-command: >
         python -c "import pydantic_core._pydantic_core as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        cd pydantic-core &&
-        python -X faulthandler -c "import sys, threading, pytest; threading.stack_size(16 * 1024 * 1024); sys.exit(pytest.main(['tests']))"
+        cd ${{ contains(fromJSON(needs.version.outputs.pre-2-42), matrix.version) && 'pydantic-core' || 'pydantic-core/pydantic-core' }} &&
+        python -X faulthandler -c "import sys, threading, pytest; threading.stack_size(16 * 1024 * 1024); sys.exit(pytest.main(['tests'${{ contains(fromJSON(needs.version.outputs.pre-2-42), matrix.version) && '' || ',''--ignore=tests/test_docstrings.py''' }}]))"
 
   publish:
     name: Publish pydantic-core ${{ matrix.version }}
