@@ -1,0 +1,159 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-rankwidth is split out of the passagemath/passagemath monorepo (a
+# SageMath fork) at pkgs/sagemath-rankwidth, tagged passagemath-<version>.
+name: Build passagemath-rankwidth wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-rankwidth.yaml not released yet'
+        required: false
+        default: ''
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-rankwidth.yml'
+      - 'docs/packages/passagemath-rankwidth.yaml'
+      - 'patches/passagemath-rankwidth/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-rankwidth.yml'
+      - 'docs/packages/passagemath-rankwidth.yaml'
+      - 'patches/passagemath-rankwidth/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/rw's own pin (checksums.ini). No riscv64 distro package of
+  # librw exists for either image, so it is built from source like upstream's
+  # spkg-configure.m4 fallback.
+  RW_VERSION: '0.10'
+  RW_SHA256: 89a8ed364893ac1b70ab70a152e3e7db3cf348bb69098aa6dbb969639df927db
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-rankwidth
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-rankwidth ${{ matrix.version }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fetch pinned rw source
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 -o rw.tar.gz "https://sourceforge.net/projects/rankwidth/files/rw-${RW_VERSION}.tar.gz/download"
+          echo "${RW_SHA256}  rw.tar.gz" | sha256sum -c -
+
+      - run: tar cf gpl-sources.tar rw.tar.gz
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-rankwidth-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-rankwidth ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # sagemath-repl (the real test extra) is unported, so the test replays
+    # rankwidth.pyx's own Petersen graph doctest. passagemath-categories has
+    # no musllinux wheel and gmpy2 none for musllinux or cp311, so the test
+    # venv builds those from sdist, which needs the gmp/mpfr/mpc headers.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-rankwidth
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 180
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/graphs/graph_decompositions/rankwidth.") and n.endswith(".so") for n in names), whl
+            libs = [n for n in names if n.startswith("passagemath_rankwidth.libs/")]
+            assert any("librw" in n for n in libs), (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.rw"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        if command -v apk >/dev/null; then
+        apk add --no-cache gmp-dev mpfr-dev mpc1-dev curl
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel
+        fi
+        curl -fsSL --retry 5 -o /tmp/rw.tar.gz https://sourceforge.net/projects/rankwidth/files/rw-0.10.tar.gz/download
+        echo "89a8ed364893ac1b70ab70a152e3e7db3cf348bb69098aa6dbb969639df927db  /tmp/rw.tar.gz" | sha256sum -c -
+        tar xzf /tmp/rw.tar.gz -C /tmp
+        cd /tmp/rw-0.10
+        ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static --enable-executable=no
+        make -j"$(nproc)"
+        make install
+        ldconfig || true
+      # CIBW_ENVIRONMENT_LINUX replaces the shared workflow's CIBW_ENVIRONMENT,
+      # so the RISE index has to be repeated here.
+      cibw-environment-linux: >
+        LIBRARY_PATH=/usr/local/lib
+        LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+        CPATH=/usr/local/include
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-command: >
+        python -c "from sage.graphs.graph import Graph;
+        from sage.graphs.graph_decompositions.rankwidth import rank_decomposition;
+        G=Graph([(i,(i+1)%5) for i in range(5)]+[(i,i+5) for i in range(5)]+[(5+i,5+(i+2)%5) for i in range(5)]);
+        r,t=rank_decomposition(G);
+        assert (r,t.num_verts())==(3,19), (r,t);
+        print('rankwidth ok', r)"
+
+  publish:
+    name: Publish passagemath-rankwidth ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-rankwidth
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-rankwidth-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: rw

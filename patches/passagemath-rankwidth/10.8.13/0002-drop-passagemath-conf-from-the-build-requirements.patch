@@ -1,0 +1,32 @@
+From d15a2ce038a0ee5ed97e87f0e8593746c39c41d7 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 24 Dec 2026 03:15:41 +0000
+Subject: [PATCH] drop passagemath-conf from the build requirements
+
+Upstream-Status: Inappropriate [no SageMath build tree is used here, librw is built separately]
+
+With passagemath-conf installed, sage_setup runs "make rankwidth-ensure" in a
+bundled SageMath tree, which has no such target (the package is called rw) and
+fails. Without it sage_setup skips that step and compiles against the librw
+already installed in the build container.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index ac9b744..7edaf0b 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -2,7 +2,6 @@
+ # Minimum requirements for the build system to execute.
+ requires = [
+     'setuptools >= 77.0.0',
+-    'passagemath-conf ~= 10.8.13.0 ; sys_platform != "win32"',
+     'passagemath-setup ~= 10.8.13.0',
+     'passagemath-environment ~= 10.8.13.0',
+     'cython >=3.1.0,<3.4.0',
+-- 
+2.43.0
+
