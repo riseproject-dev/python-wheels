@@ -12601,31 +12601,9 @@ packages:
   version: 10.8.13
   home: https://passagemath.org/docs/latest
   repo: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-rankwidth
-  status: queued
-  pr: null
-  notes: '2026-12-24: 10.8.13 port implemented and committed on local branch package/passagemath-rankwidth
-    (1b1aaba667e4, not pushed, no PR) - runner gate stayed closed. QEMU cp312 manylinux build, auditwheel
-    repair and Petersen rank-width test passed. Next: push and open the draft PR when capacity allows. If
-    the branch is gone: pypi-sdist workflow modelled on build-passagemath-mcqd.yml, librw 0.10 built in
-    before-all, patches with sdist-root paths (licence files; drop passagemath-conf from build requires,
-    else make rankwidth-ensure fails). 2026-12-24: port of 10.8.13 (workflow, docs, licence patch) being
-    implemented and validated under QEMU before the PR. RE-CHECKED 2026-11-18: same fresh check as passagemath-planarity''s
-    entry (read that one first) - passagemath-graphs PR #4906''s 10 riscv64 build legs are now all green
-    (the 2026-11-17 failures were transient), but its own Publish dry-run job now fails and the PR is still
-    open/unmerged; pypi.riseproject.dev/simple/passagemath-graphs/ still 404. Closer, still not a safe dependency.
-    RE-CHECKED 2026-11-17: same correction and same fresh status check as passagemath-planarity''s entry
-    (read that one first) - passagemath-graphs PR #4906 is open and CI-running, but 3 of its 10 riscv64
-    build jobs have already failed (cp311-manylinux, cp314-manylinux, cp314t-manylinux) and pypi.riseproject.dev/simple/passagemath-graphs/
-    is still 404, so it is not a safe or actual dependency yet. RE-TRIAGED 2026-11-16: same correction as
-    passagemath-planarity''s entry. rankwidth''s real 10.8.13 [build-system] requires also excludes sagemath_categories/-objects
-    entirely; the real, declared blocker is [project].dependencies = [sagemath_graphs]. Waits on passagemath-graphs
-    directly, which is parked this session on scope, not on objects/categories. Re-checked 2026-12-22: passagemath-graphs
-    PR 4906 is merged but nothing is on RISE; a publishing run on main is still needed. Latest upstream
-    10.8.17 requires passagemath-graphs~=10.8.17.0. Still blocked. Re-checked 2026-12-23, unblocked: passagemath-graphs
-    10.8.13 is now on pypi.riseproject.dev (cp311-cp314 and cp314t, manylinux and musllinux), so set to
-    queued for 10.8.13. Latest upstream 10.8.17 still needs passagemath-graphs ~=10.8.17.0, which is not
-    published. Test dependencies without a riscv64 wheel are built from sdist as in build-passagemath-graphs.yml
-    (gmpy2 on cp311 and musllinux; passagemath-categories 10.8.13 has manylinux wheels only).'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5443
+  notes: '2026-12-24: draft PR 5443 opened (head 1b1aaba667e4); run 51523285180 has setup and GPL sources green, 6 riscv64 build legs queued (cp311, cp312-abi3, cp314t; manylinux and musllinux). Local QEMU cp312 manylinux build, auditwheel repair and Petersen rank-width test had passed. Next: watch the run and the publish dry run, repair any failure, mark the PR ready when every check is green. 10.8.13 is targeted because 10.8.17 needs passagemath-graphs ~=10.8.17.0, which is not published for riscv64 (10.8.13 is). sagemath-repl (test extra) has no riscv64 wheel.'
 - pkg: distributed-ucxx-cu12
   version: 0.51.1
   home: https://github.com/rapidsai/ucxx
