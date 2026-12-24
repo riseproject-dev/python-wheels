@@ -3865,8 +3865,8 @@ packages:
   version: 6.11.2
   home: https://pyside.org
   repo: https://code.qt.io/cgit/pyside/pyside-setup.git/
-  status: queued
-  pr: null
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5444
   notes: '2 Linux wheels upstream of 5 total (abi: cp310-abi3; manylinux_2_34_x86_64 + manylinux_2_39_aarch64,
     0.57 MB each); no riscv64 on PyPI or pypi.riseproject.dev (checked directly: /simple/pyside6/, /simple/pyside6-essentials/
     and /simple/pyside6-addons/ all 404; only shiboken6 6.11.2 riscv64 is live). 6.11.2 re-confirmed latest
@@ -3933,7 +3933,12 @@ packages:
     pyside6 6.11.2 requires only those three on Python >=3.11. Set to queued for 6.11.2; 6.12.1 still
     needs pyside6-webengine and pyside6-pdf. Claimed 2026-12-24: stage implementing the 6.11.2 meta wheel
     (.github/workflows/build-pyside6.yml). No PR or branch yet; next action local validation then draft
-    PR.'
+    PR. 2026-12-24: draft PR 5444 open (branch package/pyside6), run 51536811898 building the single cp311-abi3
+    job. Local validation: patches apply to v6.11.2; patched create_wheels.py on riscv64 (QEMU, fed the
+    published 6.11.2 sibling wheels) produced pyside6-6.11.2-cp311-abi3-manylinux_2_39_riscv64.whl and
+    the workflow test passed (48 modules imported); the full C++ build was not emulated. Next action:
+    check run 51536811898; if green and the publish dry run passes, mark the PR ready. Aside: docs/packages/pyside6-addons.yaml
+    warning names 5 omitted modules, but the 6.11.2 riscv64 wheels omit 10.'
 - pkg: vtk
   version: 9.7.0
   home: https://vtk.org
