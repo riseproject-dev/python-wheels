@@ -2171,7 +2171,14 @@ packages:
   repo: https://github.com/WyattBlue/auto-editor
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5433
-  notes: '2026-12-24, stage: draft PR 5433 at head 4faa0b6d, waiting on CI (run 51506556353). Run 51377752467 on d9e0e89c built but the test died with SIGILL encoding h264+aac. Reproduced under QEMU with zbb=false: FFmpeg 9.1 RISC-V headers use non-volatile Zbb inline asm that GCC 14 hoists above the runtime check (clzw in the AAC encoder), and the runners lack Zbb. Fix: FFmpeg --disable-rv on riscv64; targeted FFmpeg object compile in manylinux_2_39 showed Zbb instructions gone. No full rebuild was run locally, so other libraries are checked only by this CI run. No maintainer comments or reviews. PR description carries the integration attribution footer, which the maintainer should delete before merging. Next: check run 51506556353 and the publish dry run, mark ready once every check is green.'
+  notes: '2026-12-24, stage: draft PR 5433 at head e4d829f3, waiting on CI (run 51521866832). Run 51506556353
+    on 4faa0b6d failed in build and GPL-source jobs: zlib.net serves a suspended-account page. Fix: patch
+    0003 fetches zlib 1.4 from the GitHub release (same SHA-256) and the GPL-source job now applies the
+    patches; that job''s download script ran locally and fetched all sources. Earlier: run 51377752467
+    test died with SIGILL from Zbb asm without Zbb; fixed with FFmpeg --disable-rv, not yet verified by
+    a full CI build. No maintainer comments or reviews. PR description carries the integration attribution
+    footer, which the maintainer should delete before merging. Next: check run 51521866832 and the publish
+    dry run, mark ready once every check is green.'
 - pkg: fasttext-predict-v2
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
