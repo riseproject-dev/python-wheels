@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build` and `test` jobs of
+# https://github.com/open-meteo/python-omfiles/blob/v1.2.0/.github/workflows/build-test.yml
+name: Build omfiles wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/omfiles.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-omfiles.yml'
+      - 'docs/packages/omfiles.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-omfiles.yml'
+      - 'docs/packages/omfiles.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: omfiles
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build omfiles ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: omfiles
+      version: ${{ matrix.version }}
+      repository: open-meteo/python-omfiles
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      # The SIMDe C build takes three hours, and musllinux then source-builds numcodecs and pandas for the tests.
+      timeout-minutes: 720
+      patches: true
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # om-file-format-sys generates its bindings with bindgen, which needs libclang. Its TurboPFor C code
+      # compiles the 128-bit vertical layout functions only for SSSE3 or NEON, and the omfiles crate calls
+      # them unconditionally, so riscv64 emulates SSE2/SSSE3 with the header-only SIMDe (pinned commit).
+      cibw-before-all-linux: |
+        (command -v apk >/dev/null && apk add --no-cache clang-dev git || dnf install -y clang-devel git)
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+        mkdir -p /opt/simde-src /opt/simde-shim
+        cd /opt/simde-src
+        git init -q
+        git fetch -q --depth 1 https://github.com/simd-everywhere/simde.git 71814ef81bb2ea6b20e6d69d5874beafb34b3ae6
+        git checkout -q FETCH_HEAD
+        for h in immintrin emmintrin tmmintrin xmmintrin smmintrin pmmintrin x86intrin; do
+          printf '#define SIMDE_ENABLE_NATIVE_ALIASES\n#include <simde/x86/sse2.h>\n#include <simde/x86/ssse3.h>\n' > "/opt/simde-shim/$h.h"
+        done
+      # The om-file-format git dependency (TurboPFor) has no riscv64 branch in conf.h (`#error "unknown cpu"`)
+      # and its scalar bitdienc32/bitzenc32 fallbacks use undeclared variables. Its 64-bit vertical pack
+      # reads two vectors through `ip++` in one call; clang orders them unlike gcc and corrupts float64 data.
+      cibw-before-build-linux: |
+        cargo fetch --locked --manifest-path {package}/Cargo.toml
+        c=$(echo "$HOME"/.cargo/git/checkouts/om-file-format-*/*/c)
+        sed -i 's/^  #elif defined(__ARM_ARCH_7__)/  #elif defined(__riscv) || defined(__ARM_ARCH_7__)/' "$c/include/conf.h"
+        sed -i 's/uint32_t b = 0,\*op = out, x, \*_ip;/uint32_t b = 0,*op = out, o, x, u, *_ip;/; s/BITDE(uint32_t, in, n, mindelta, b |= x; \*op++ = x);/BITDE(uint32_t, in, n, mindelta, b |= u; *op++ = u);/; s/uint32_t b = 0, \*op = out,x;/uint32_t b = 0, *op = out, o, x, u;/; s/BITZENC(uint32_t, int32_t, 32,in, n, b |= x; \*op++ = x);/BITZENC(uint32_t, int32_t, 32,in, n, b |= u; *op++ = u);/' "$c/src/bitutil.c"
+        sed -i 's/^#define IP32(_ip_, i, iv)  *_mm_or_si128(.*/#define IP32(_ip_, i, iv) ({ __m128i _a = _mm_loadu_si128(_ip_++), _b = _mm_loadu_si128(_ip_++); _mm_or_si128(_mm_shuffle_epi32(_b, _MM_SHUFFLE(2, 0, 3, 1)), _mm_shuffle_epi32(_a, _MM_SHUFFLE(3, 1, 2, 0))); })/' "$c/src/bitpack.c"
+        grep -q '_b = _mm_loadu_si128(_ip_++)' "$c/src/bitpack.c"
+        grep -q 'defined(__riscv)' "$c/include/conf.h"
+        test "$(grep -c 'b |= u; \*op++ = u' "$c/src/bitutil.c")" = 2
+      # build.rs adds its own -O3 only when CFLAGS is unset, so keep an optimization level here.
+      # SIMDe rejects non-constant shift counts under clang, and the TurboPFor shifts take runtime counts.
+      # With vector extensions, clang gives SIMDe's TurboPFor unpackers stack frames of 50-100 kB on rv64gc,
+      # which overflows musl's 128 kB thread stacks and corrupts data; SIMDe's scalar loops avoid that.
+      # The musl-hosted rustc stalls for hours on the final python-omfiles crate with parallel codegen,
+      # so musllinux compiles it with one codegen unit.
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${{ matrix.platform == 'musllinux' && '1' || '16' }}
+        MATURIN_PEP517_ARGS="--locked"
+        CFLAGS="-O2 -D__SSE2__ -D__SSSE3__ -DSIMDE_NO_CHECK_IMMEDIATE_CONSTANT -DSIMDE_NO_VECTOR -DSIMDE_NO_CONVERT_VECTOR -DSIMDE_NO_SHUFFLE_VECTOR -isystem /opt/simde-shim -isystem /opt/simde-src"
+      cibw-test-environment: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # Upstream's test group is omfiles[all] plus pytest, pytest-asyncio and psutil.
+      cibw-test-extras: all
+      cibw-test-requires: "pytest>=8.0 pytest-asyncio>=1.1.0 psutil>=6.0.0"
+      cibw-test-sources: "tests pyproject.toml"
+      # Deselected: four tests that read a rolling chunk file (a week old) from the public
+      # openmeteo S3 bucket. That object (dwd_icon_d2 chunk_4126) is absent from the bucket,
+      # so they raise FileNotFoundError independent of the architecture. Every other test runs.
+      cibw-test-command: >
+        python -c "import omfiles._rust as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd omfiles &&
+        python -m pytest tests -v
+        --deselect tests/test_fsspec.py::test_s3_read
+        --deselect tests/test_fsspec.py::test_s3_read_with_cache
+        --deselect tests/test_fsspec.py::test_s3_read_async
+        --deselect tests/test_fsspec.py::test_s3_xarray
+      post-build: |
+        python3 - <<'PY'
+        import glob
+        import zipfile
+
+        wheels = glob.glob("../wheelhouse/*.whl")
+        assert len(wheels) == 1, wheels
+        name = wheels[0].rsplit("/", 1)[1]
+        assert "-${{ matrix.wheel-tag }}-" in name, name
+        with zipfile.ZipFile(wheels[0]) as wheel:
+            names = wheel.namelist()
+        assert any(n.startswith("omfiles/_rust.abi3") and n.endswith(".so") for n in names), names
+        assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+        print(name)
+        PY
+
+  publish:
+    name: Publish omfiles ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: omfiles
+      version: ${{ matrix.version }}

@@ -1,0 +1,16 @@
+Upstream-Status: Inappropriate [RISE distributes no wheel older than the CPython 3.11 limited API floor]
+
+Build the abi3 extension against the CPython 3.11 limited API so the emitted cp311-abi3 wheel tag is genuine.
+diff --git a/Cargo.toml b/Cargo.toml
+index 4ce1455..2ef3411 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -17,7 +17,7 @@ path = "src/bin/stub_gen.rs"
+ doc = true
+ 
+ [dependencies]
+-pyo3 = { version = "0.28", features = ["abi3-py310", "experimental-async"] }
++pyo3 = { version = "0.28", features = ["abi3-py311", "experimental-async"] }
+ pyo3-async-runtimes = { version = "0.28", features = ["async-std-runtime"] }
+ pyo3-stub-gen = "0.22"
+ async-lock = "3.4"

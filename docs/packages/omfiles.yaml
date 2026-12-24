@@ -1,0 +1,8 @@
+package-name: omfiles
+source-code: https://github.com/open-meteo/python-omfiles
+license: GPL-2.0-only
+versions:
+- version: 1.2.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
