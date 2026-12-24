@@ -58,8 +58,9 @@ never assume that an earlier result still describes the package.
 - All package, repository and GitHub work belongs to fresh subagents. The
   package agents started by the workflows own dispatching builds, reserving
   runner capacity, diagnosing failures, writing patches, pushing
-  `package/<pkg>` branches, opening and updating PRs, rerunning flaky jobs, and
-  answering review comments. Use a focused subagent for prerequisite work that
+  `<pkg>: fix build` commits to `main`, pushing `package/<pkg>` branches,
+  updating and closing PRs, rerunning flaky jobs, and addressing review
+  comments. Use a focused subagent for prerequisite work that
   must happen before a backfill, including adding a required version to an
   existing dependency package YAML.
 - Never do repository, dependency, build, queue, PR or dispatch work yourself.
@@ -71,10 +72,14 @@ never assume that an earlier result still describes the package.
   or ask another subagent to work around the denial. Report it and let the
   maintainer decide.
 - Never let an agent remove a Python version, target slot or wheel (including a `cpXY`, `cpXYt` or `musllinux` slot) from `docs/packages/<pkg>.yaml` or a build workflow to make a build, test or publish pass. If a dependency is missing for a given Python version (for example torch has no cp311 riscv64 wheel, scipy no cp315, pydantic-core no cp315 musllinux), the dependent keeps that version: delegate building/backfilling the dependency for that version first (declare its slot, dispatch under the runner-load gate), then the dependent, and report the dependent as blocked on that dependency until it is published. The only floor is the central CPython 3.11 policy in `ci_scripts/pending_versions.py`; never edit it per package.
-- Never merge a PR and never push to `main`, except an upgrade push by the package agent (see Version upgrades). The maintainer merges.
+- Never merge a PR and never push to `main` yourself. Only package agents push
+  to `main`, and only version upgrades (see Version upgrades) and build fixes
+  (see Build fixes). The maintainer merges.
 - Change the backfill machinery (workflow script, worker prompt, helper
   scripts, AGENTS.md, build workflows) only when the maintainer asks. Each
-  requested change is its own branch and its own PR, one concern per PR.
+  requested change is its own branch and its own PR, one concern per PR. A
+  package agent's `<pkg>: fix build` repair of its own package is not a
+  machinery change.
 
 ## Choosing the next package
 
@@ -132,13 +137,14 @@ A package is ready to launch only when all three conditions hold.
    - It is not already in a running backfill. Never run two backfills, or two
      agents, on the same package.
    - It has no run of its own stuck on a runner, and no open package PR
-     waiting only on the maintainer to merge. Runs of a workflow on the same
+     waiting only on the maintainer (a green `add versions` PR, or a green
+     `fix build` PR with a maintainer review or comment). Runs of a workflow on the same
      ref queue behind each other, and agents never dispatch while their
      package has an active run on that ref, so one stuck run (such as a job
      sitting for hours in "Build wheels") blocks the whole package until the
      maintainer cancels it.
    - The change it needs is on `main`. Agents look for pending versions on
-     `main` and only work on `package/<pkg>`; a version or target added on any
+     `main` and on an open `package/<pkg>` PR; a version or target added on any
      other branch gets no backfill until that branch is merged.
    - Its blocker from an earlier run (recorded in the controller
      `results.jsonl`) has been resolved.
@@ -192,11 +198,10 @@ Declaring new upstream versions in `docs/packages/<pkg>.yaml` no longer goes
 through a pull request. Launch the same one-package backfill workflow with the
 optional `versions` arg (`packages: ["<pkg>"]`, `versions: ["<ver>", ...]`).
 Its package agent declares the versions and pushes the commit straight to
-`main`, the maintainer's explicit decision and the only case where a subagent
-pushes to `main`. You still never edit package YAML, push or open PRs
-yourself. The agent then monitors the `push` run on `main` and repairs a
-deterministic failure through the existing flow (`package/<pkg>`, draft
-`<pkg>: fix build` PR). Do not open version-declaration PRs any more.
+`main`, the maintainer's explicit decision. You still never edit package YAML,
+push or open PRs yourself. The agent then monitors the `push` run on `main` and
+repairs a deterministic failure as described under Build fixes. Do not open
+version-declaration PRs any more.
 
 - The upgrade workflow counts against the 12-workflow cap.
 - The runner gate applies before the push (running below 40 and running plus
@@ -211,6 +216,20 @@ deterministic failure through the existing flow (`package/<pkg>`, draft
 Before launching, clean the package list: map typos to the real workflow name
 (`grcpio` is `grpcio`), drop duplicates, and leave out packages that are
 already in a running backfill; they get their turn in that backfill.
+
+## Build fixes
+
+A `<pkg>: fix build` commit goes straight to `main`, with no PR, the
+maintainer's explicit decision. The package agent's gate is a local QEMU check
+(a green branch run, without a PR, only when QEMU cannot exercise the changed
+path). The main run is the first CI test. The worker prompt has the procedure.
+
+A job timeout needs neither check: the agent raises `timeout-minutes` one rung
+(1h, 2h, 3h, 6h, 12h, 24h, 48h) per timeout and pushes straight to `main`.
+
+Open `<pkg>: fix build` PRs are pushed to `main` the same way and then closed,
+so launch a backfill for each such package. A PR with a maintainer review or
+comment other than a plain approval stays open for the maintainer.
 
 ## Running a backfill
 

@@ -1,10 +1,10 @@
 export const meta = {
   name: 'backfill-pending-versions',
-  description: 'Run fresh native package agents that backfill pending riscv64 versions and prepare repair PRs',
+  description: 'Run fresh native package agents that backfill pending riscv64 versions and push build fixes to main',
   whenToUse: 'Invoked by the project backfill-pending-versions command with args {root, runId, packages} where packages holds exactly one slug. One workflow handles one package; run one workflow per package.',
   phases: [
     { title: 'Backfill', detail: 'dispatch and observe package workflows under the shared riscv64 runner budget' },
-    { title: 'Repair', detail: 'reproduce failures locally under QEMU, repair package workflows, and validate PRs' },
+    { title: 'Repair', detail: 'reproduce failures locally under QEMU, repair package workflows, and push the fixes to main' },
     { title: 'Cleanup', detail: 'remove every completed iteration worktree, scratch tree, and owned Docker resource' },
   ],
 }
