@@ -3,6 +3,8 @@ source-code: https://github.com/jefftriplett/django-rusty-templates-agentic
 license: BSD-3-Clause
 versions:
 - version: 2026.12.2
+  comment: Carries a patch so that garbage collection cannot inspect an Engine before
+    it is initialised, which segfaults on CPython 3.11.
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux

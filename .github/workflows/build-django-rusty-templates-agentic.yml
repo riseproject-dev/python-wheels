@@ -23,11 +23,13 @@ on:
     paths:
       - '.github/workflows/build-django-rusty-templates-agentic.yml'
       - 'docs/packages/django-rusty-templates-agentic.yaml'
+      - 'patches/django-rusty-templates-agentic/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-django-rusty-templates-agentic.yml'
       - 'docs/packages/django-rusty-templates-agentic.yaml'
+      - 'patches/django-rusty-templates-agentic/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -66,6 +68,19 @@ jobs:
           repository: jefftriplett/django-rusty-templates-agentic
           ref: ${{ env.DRT_VERSION }}
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/django-rusty-templates-agentic
+          persist-credentials: false
+
+      # Removed afterwards, so neither the build nor pytest sees it.
+      - name: Apply patches
+        run: |
+          git apply -v python-wheels/patches/django-rusty-templates-agentic/${{ env.DRT_VERSION }}/*.patch
+          rm -rf python-wheels
 
       - name: Set swap space
         uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
