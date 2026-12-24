@@ -3,5 +3,10 @@ source-code: https://github.com/microsoft/onnxruntime
 license: MIT
 versions:
 - version: 0.6.0
+  tag: onnxruntime-ep-webgpu-v0.6.0-20261224224241
   files:
   - python: 3.11:manylinux
+    filename: onnxruntime_ep_webgpu-0.6.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b18308d8cc709573c88ac36ee6878825a8f3113018ef78909268f4e418582c7b
+    platform: manylinux
+    requires-python: '>=3.11'
