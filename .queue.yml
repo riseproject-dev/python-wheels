@@ -1973,9 +1973,9 @@ packages:
   version: 1.2.0
   home: https://open-meteo.github.io/python-omfiles/
   repo: https://github.com/open-meteo/python-omfiles
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5401
-  notes: "PR 5401 ready for review (2026-12-24) on head 60a3bc06: run 51523231667 green, cp311-abi3 manylinux and musllinux wheels, 110 passed and 4 deselected on each (rolling public S3 object missing), publish dry run green, PR verification green, no maintainer comments or reviews. Live PyPI 1.2.0 has no riscv64 wheel; RISE /simple/omfiles/ 404. Build takes about 2.5 h on manylinux and 4.3 h on musllinux. Next: maintainer review and merge (delete the footer appended to the PR body first); after merge set publishing, verify the main push run and release, then set published."
+  notes: "Verified 2026-12-24: PR 5401 merged (84264d63); push run 51575343985 built cp311-abi3 manylinux and musllinux and its publish job succeeded; release omfiles-v1.2.0-20261224163045; both riscv64 wheels listed on pypi.riseproject.dev/simple/omfiles/."
 - pkg: rdflib-turbo
   version: 0.2.24
   home: https://pypi.org/project/rdflib-turbo/
