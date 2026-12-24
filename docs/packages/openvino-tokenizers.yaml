@@ -4,9 +4,30 @@ license: Apache-2.0
 versions:
 - version: 2026.3.1.0
   patched: true
+  tag: openvino-tokenizers-v2026.3.1.0-20261224222701
   files:
   - python: 3.11:manylinux
+    filename: openvino_tokenizers-2026.3.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 911485e4e5ef6ddf6082dc577de9c808f9727d400f9ea41b3857afdb2d247f80
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: openvino_tokenizers-2026.3.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 911485e4e5ef6ddf6082dc577de9c808f9727d400f9ea41b3857afdb2d247f80
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: openvino_tokenizers-2026.3.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 911485e4e5ef6ddf6082dc577de9c808f9727d400f9ea41b3857afdb2d247f80
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: openvino_tokenizers-2026.3.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 911485e4e5ef6ddf6082dc577de9c808f9727d400f9ea41b3857afdb2d247f80
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: openvino_tokenizers-2026.3.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 911485e4e5ef6ddf6082dc577de9c808f9727d400f9ea41b3857afdb2d247f80
+    platform: manylinux
+    requires-python: '>=3.10'
