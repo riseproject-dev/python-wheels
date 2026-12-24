@@ -27,7 +27,7 @@ index 7cb34c5..c6045f6 100644
 @@ -2,7 +2,8 @@
  name = "amazon-ion"
  readme = "README.md"
- requires-python = ">=3.9"
+ requires-python = ">=3.10"
 -license = { "file" = "LICENSE" }
 +license = "Apache-2.0"
 +license-files = ["LICENSE", "NOTICE", "src/ion-c/LICENSE", "src/ion-c/NOTICE", "src/ion-c/decNumber/ICU-license.html"]
