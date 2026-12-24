@@ -2248,7 +2248,7 @@ packages:
   repo: https://github.com/utelle/apsw-sqlite3mc
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,405 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: local validation (2026-12-24). Triage passed: live PyPI 3.54.1.1 ships compiled cp311-cp315, cp314t, cp315t manylinux/musllinux wheels, none riscv64; RISE registry returns 404; no runtime dependencies, build needs only setuptools; license any-OSI (APSW) and MIT (SQLite3 Multiple Ciphers). Workflow mirrors upstream build-pypi.yml at tag mc-3.54.1.1. Next: emulated riscv64 wheel build and test, then draft PR.'
 - pkg: hotcoco
   version: 1.6.1
   home: https://derekallman.github.io/hotcoco/
