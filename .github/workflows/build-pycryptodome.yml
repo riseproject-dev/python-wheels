@@ -35,15 +35,6 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
-  # SelfTest refuses to run without pytest ("The self-tests require pytest").
-  # The pycryptodome-test-vectors pin is taken per version from the checked-out
-  # requirements-test.txt (see the "Pin the test vectors" step): without it SelfTest
-  # skips its Wycheproof vectors, and a mismatched release has an incompatible
-  # layout (KeyError: 'publicKey' at collection).
-  TEST_COMMAND: python -m Crypto.SelfTest --skip-slow-tests
-
 jobs:
   setup:
     uses: $/.github/workflows/_setup.yml
@@ -51,95 +42,57 @@ jobs:
       package: pycryptodome
       version: ${{ inputs.version }}
 
-  build_abi3:
+  build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
+    name: Build pycryptodome ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build pycryptodome ${{ matrix.version }} cp37-abi3-manylinux_riscv64
-    runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 180
-
-    env:
-      PYCRYPTODOME_VERSION: ${{ matrix.version }}
-
-    steps:
-      - name: Checkout pycryptodome v${{ env.PYCRYPTODOME_VERSION }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          repository: Legrandin/pycryptodome
-          ref: v${{ env.PYCRYPTODOME_VERSION }}
-          persist-credentials: false
-
-      - name: Pin the test vectors to upstream's requirements-test.txt
-        run: |
-          pin=$(grep -E '^pycryptodome-test-vectors==' requirements-test.txt)
-          test -n "$pin"
-          echo "TEST_REQUIRES=pytest $pin" >> "$GITHUB_ENV"
-
-      - uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
-        env:
-          CIBW_ARCHS: riscv64
-          CIBW_BUILD: cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64
-          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
-          CIBW_TEST_REQUIRES: ${{ env.TEST_REQUIRES }}
-          CIBW_TEST_COMMAND: ${{ env.TEST_COMMAND }}
-
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        with:
-          name: pycryptodome-${{ env.PYCRYPTODOME_VERSION }}-cp37-abi3-manylinux_riscv64
-          path: ./wheelhouse/*.whl
-          if-no-files-found: error
-
-  # Free-threaded builds get no abi3 wheel (setup.py skips py_limited_api under
-  # Py_GIL_DISABLED); cp314t is the only free-threaded interpreter in the image.
-  build_freethreaded:
-    needs: [setup]
-    if: needs.setup.outputs.versions != '[]'
-    strategy:
-      fail-fast: ${{ github.event_name == 'pull_request' }}
-      matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build pycryptodome ${{ matrix.version }} cp314t-manylinux_riscv64
-    runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 180
-
-    env:
-      PYCRYPTODOME_VERSION: ${{ matrix.version }}
-
-    steps:
-      - name: Checkout pycryptodome v${{ env.PYCRYPTODOME_VERSION }}
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          repository: Legrandin/pycryptodome
-          ref: v${{ env.PYCRYPTODOME_VERSION }}
-          persist-credentials: false
-
-      - name: Pin the test vectors to upstream's requirements-test.txt
-        run: |
-          pin=$(grep -E '^pycryptodome-test-vectors==' requirements-test.txt)
-          test -n "$pin"
-          echo "TEST_REQUIRES=pytest $pin" >> "$GITHUB_ENV"
-
-      - uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
-        env:
-          CIBW_ARCHS: riscv64
-          CIBW_BUILD: cp314t-manylinux_riscv64
-          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
-          CIBW_TEST_REQUIRES: ${{ env.TEST_REQUIRES }}
-          CIBW_TEST_COMMAND: ${{ env.TEST_COMMAND }}
-
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
-        with:
-          name: pycryptodome-${{ env.PYCRYPTODOME_VERSION }}-cp314t-manylinux_riscv64
-          path: ./wheelhouse/*.whl
-          if-no-files-found: error
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pycryptodome
+      version: ${{ matrix.version }}
+      repository: Legrandin/pycryptodome
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-manylinux-riscv64-image: quay.io/pypa/manylinux_2_39_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # setup.py hardcodes the abi3 floor (cp37, cp39 from 4.0.0) through
+      # options={'bdist_wheel': {'py_limited_api': ...}} and drops it under Py_GIL_DISABLED.
+      # The RISE floor is 3.11: override it on the command line, which wins over setup.py.
+      # The C sources never include Python.h on Linux (the extensions are ctypes-loaded
+      # shared objects), so the 3.11 stable ABI is the whole of the wheel's CPython surface.
+      # The free-threaded legs carry no abi3 floor and keep upstream's per-interpreter tag.
+      cibw-config-settings: ${{ matrix['abi3-floor'] && format('--build-option=--py-limited-api={0}', matrix.python) || '' }}
+      # SelfTest refuses to run without pytest, and the pycryptodome-test-vectors pin comes
+      # per version from the checked-out requirements-test.txt: without it SelfTest skips its
+      # Wycheproof vectors, and a mismatched release has an incompatible layout.
+      cibw-before-test-linux: >-
+        python -m pip install pytest
+        $(grep -E '^pycryptodome-test-vectors==' {project}/requirements-test.txt)
+      # Upstream's test_shared_objects.py (Cipher and Hash) deliberately hammers one object
+      # from 8 threads, a usage its own docstring calls unsupported and undefined. The
+      # free-threaded legs of 4.7.0 abort or segfault right after these tests (SIGABRT in
+      # Hash/test_shared_objects.py, SIGSEGV on the next module after the Cipher one), on
+      # manylinux and musllinux, on cp314t and cp315t. Deselect only those two stress tests
+      # there (md4 independence and the ctypes state checks keep running) and keep them on
+      # every GIL-enabled interpreter.
+      cibw-test-command: >-
+        python -m Crypto.SelfTest --skip-slow-tests
+        ${{ endsWith(matrix.python, 't') && '-k "not test_shared_object_does_not_crash and not test_shared_cipher_does_not_crash"' || '' }}
+      post-build: |
+        tag='${{ matrix.wheel-tag }}'
+        case "$tag" in *abi3) want="$tag" ;; *) want="${tag%t}-$tag" ;; esac
+        wheels=("$GITHUB_WORKSPACE"/wheelhouse/pycryptodome-${{ matrix.version }}-"$want"-*riscv64.whl)
+        test "${#wheels[@]}" -eq 1 && test -f "${wheels[0]}" || { ls "$GITHUB_WORKSPACE"/wheelhouse; exit 1; }
 
   publish:
     name: Publish pycryptodome ${{ matrix.version }}
-    needs: [setup, build_abi3, build_freethreaded]
+    needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
