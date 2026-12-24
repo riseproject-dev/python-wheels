@@ -195,7 +195,12 @@ jobs:
           mkdir -p "${PYTORCH_FINAL_PACKAGE_DIR}"
           echo "PYTORCH_FINAL_PACKAGE_DIR=${PYTORCH_FINAL_PACKAGE_DIR}" >> "${GITHUB_ENV}"
 
-          bash .ci/pytorch/binary_populate_env.sh
+          # pytorch 2.11 keeps the script under .circleci/scripts.
+          if [ -f .ci/pytorch/binary_populate_env.sh ]; then
+            bash .ci/pytorch/binary_populate_env.sh
+          else
+            bash .circleci/scripts/binary_populate_env.sh
+          fi
 
       - name: Build
         id: build
@@ -204,11 +209,18 @@ jobs:
           # shellcheck disable=SC1091
           source "${BINARY_ENV_FILE}"
           # pytorch 2.15 moved the manylinux wheel scripts from .ci/manywheel to
-          # .ci/wheel/linux and supports cpu-riscv64 there natively.
+          # .ci/wheel/linux and supports cpu-riscv64 there natively. pytorch 2.11
+          # has no build_all.sh: its build.sh builds the one DESIRED_PYTHON and
+          # writes the wheel straight into PYTORCH_FINAL_PACKAGE_DIR.
           if [ -d .ci/wheel/linux ]; then
             bash .ci/wheel/linux/build_all.sh
-          else
+          elif [ -f .ci/manywheel/build_all.sh ]; then
             bash .ci/manywheel/build_all.sh
+          else
+            py="${{ matrix.python-version }}"
+            export DESIRED_PYTHON="${py}"
+            export PYTORCH_FINAL_PACKAGE_DIR="${PYTORCH_FINAL_PACKAGE_DIR}/${BUILD_NAME_PREFIX}${py//./_}${BUILD_NAME_SUFFIX}"
+            bash .ci/manywheel/build.sh
           fi
 
       # The artifact name follows the python-wheels convention
