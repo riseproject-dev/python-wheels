@@ -2141,9 +2141,9 @@ packages:
   version: 1.15.0
   home: https://pypi.org/project/bmdwire/
   repo: https://github.com/lucas-romanenko/bmdwire
-  status: publishing
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5451
-  notes: 'PR 5425 merged (a75cdf1a0cde), but main publish run 51276933646 (attempts 1 and 2) failed on intermittent tools/test_netmatrix.py::test_cell cells. PR 5451 deselects the three seen failing (vpn-profile_restore, hwcut-cable_pull, lan-two_clients) and merged 2026-12-24 (d89e8cadd2fa). Its PR run 51665403298 and main push run 51666797520 selected no version and built nothing, so the change has not run on riscv64 and 1.15.0 is not published (pypi.riseproject.dev /simple/bmdwire/ returns 404 as of 2026-12-24). Next: a maintainer-approved build-bmdwire.yml dispatch on main with version 1.15.0.'
+  notes: 'Verified 2026-12-24: 1.15.0 riscv64 wheels (cp311, cp312, cp313, cp314) are on pypi.riseproject.dev /simple/bmdwire/, published by build-bmdwire.yml run 51677328396 after PR 5451 deselected three intermittent tools/test_netmatrix.py::test_cell cells.'
 - pkg: pysdl2-dll
   version: 2.32.10
   home: https://github.com/a-hurst/pysdl2-dll
