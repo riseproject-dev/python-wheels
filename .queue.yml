@@ -2148,9 +2148,9 @@ packages:
   version: 2.32.10
   home: https://github.com/a-hurst/pysdl2-dll
   repo: https://github.com/a-hurst/pysdl2-dll
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5434
-  notes: 'PyPI 2.32.10 (rechecked 2026-12-23). PR 5434 is ready for review (head bdcd2e11723e): run 51326855229 attempt 2 green for build (12 passed, 1 skipped) and publish dry run, all PR checks green, no review comments. Not yet on pypi.riseproject.dev. Next: maintainer review and merge; then verify the main publish run and release and set published.'
+  notes: 'Verified 2026-12-24: 2.32.10 riscv64 wheels (py2.py3-none-manylinux_2_39_riscv64) are on pypi.riseproject.dev /simple/pysdl2-dll/.'
 - pkg: msdrg
   version: 1.2.0
   home: https://github.com/Bedrock-Billing/mz-drg
