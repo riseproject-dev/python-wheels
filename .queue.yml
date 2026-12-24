@@ -2208,12 +2208,12 @@ packages:
   pr: null
   notes: 'Parked 2026-12-23 (gotcha 581, same verdict as ai-edge-litert-nightly): a discontinued dev-dated snapshot, not a portable release. Live PyPI latest is 2.20.0.dev20250409, last upload 2025-04-10; upstream nightlies continue under ai-edge-litert-nightly. Its wheels are cp39/cp310/cp311 for manylinux x86_64, aarch64 and armv7l, with no sdist, and tensorflow/tensorflow has no dev or nightly tags (refs/heads/nightly is force-moved), so the source of the build cannot be identified. No riscv64 wheel on PyPI or pypi.riseproject.dev; no package PR, branch, workflow or docs entry. Stable siblings are already on the RISE registry: tflite-runtime 2.14.0 (cp311) and its successor ai-edge-litert 2.2.0 (cp311-cp314). Reconsider only if upstream resumes this distribution with a tagged, non-dev release.'
 - pkg: ezsnmp-data-logger
-  version: 2026.11.29
+  version: 2026.12.20
   home: https://carlkidcrypto.github.io/ezsnmp_data_logger/
   repo: https://github.com/carlkidcrypto/ezsnmp_data_logger
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,732 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-24 against live PyPI 2026.12.20 (tag v2026.12.20, MIT, requires-python >=3.11). Genuine gap: compiled SWIG/C++ extension, cp311-cp315, cp314t and cp315t wheels for macOS, manylinux/musllinux x86_64 and Windows; no riscv64 on PyPI or pypi.riseproject.dev. Blocked on mandatory runtime dependency ezsnmp>=2026.12.19 (compiled, latest 2026.12.19): no riscv64 wheel on PyPI or pypi.riseproject.dev, no PR or workflow here; the ezsnmp entry is still queued and untriaged. Port note: the 2026.12.20 sdist lacks tools/ (imported by setup.py), so build from the tag checkout. Unblock when pypi.riseproject.dev serves ezsnmp >=2026.12.19 riscv64 wheels for every target; port ezsnmp first, then re-triage this package. No package worktree or PR created.'
 - pkg: onnxruntime-ep-webgpu
   version: 0.6.0
   home: https://onnxruntime.ai
