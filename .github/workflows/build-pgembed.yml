@@ -78,6 +78,8 @@ jobs:
           else
             yum install -y flex bison perl openssl-devel llvm-devel clang-devel pkg-config
             export IS_MUSL=0 LIBCLANG_PATH=/usr/lib64
+            # pgvectorscale ships no Cargo.lock: keep its crates within the toolchain's rustc.
+            export CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.88.0
             cargo install cargo-pgrx --version 0.16.1 --locked
             make
