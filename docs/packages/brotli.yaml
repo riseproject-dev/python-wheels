@@ -30,23 +30,35 @@ versions:
     filename: brotli-1.2.0-cp314-cp314-musllinux_1_2_riscv64.whl
     sha256: 266f475d7e548d0a4ac21e5e5dc13825b21243cca9291a815562cdb80c66915f
 - version: 1.2.1
-  tag: brotli-v1.2.1-20261105131634
+  tag: brotli-v1.2.1-20261224041554
   files:
   - python: 3.11:manylinux
+    filename: brotli-1.2.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fb26e85bcedb0f9b114db29804afff273208ba7f0929eb493612997dc43b3f4a
   - python: 3.11:musllinux
+    filename: brotli-1.2.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 9a600b6ee0abd7b045865ec62f403e002408d7f1c8fd972a8729b0114ae27d6c
   - python: 3.12:manylinux
     filename: brotli-1.2.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c0516b276b0577228118089c8a269b3a391722ea07c4af5dff10e83d18240191
+    sha256: af1fdc23c7e70879d18c10969f53d1523e98ce761aa1608fc3180280a49b264e
   - python: 3.12:musllinux
+    filename: brotli-1.2.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 37ec16660e13b1e51d162bcbeb5ffce14e27a687e08bf7009907ac530928a51c
   - python: 3.13:manylinux
     filename: brotli-1.2.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0098b44573f159bd201f56fef981a847628e75543b28ad8a2536582ec18cb013
+    sha256: e64326e5730c53e5b074f0ae512ce1084e3735b3ca0bfa834d7460f96aa7f3ba
   - python: 3.13:musllinux
+    filename: brotli-1.2.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 2394b6ecbc9bceb7d18189fb5c004a9d32f50369ec57f9a32ac4b3e65ad05ac9
   - python: 3.14:manylinux
     filename: brotli-1.2.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f02c2bbd05a9da46fbdf009b60f1ddac69ea8f0e5733601e392f0144c06bd7df
+    sha256: 11305a223c779f05f819fb2205168f86dcdb461149354fbae91b7c8c9c21da53
   - python: 3.14:musllinux
+    filename: brotli-1.2.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 65cdf5971aaec3ddd0a51849ece244619d9d09bd7381d4c017cc0d3cb4c2daeb
   - python: 3.15:manylinux
     filename: brotli-1.2.1-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9d4db615e17baf6ebd9f8316a28a051f882b0229f8e08f5fc50434a86b639238
+    sha256: 23d1076452a42d60ffb4189a185a2ce46546557cc20795df8ce9e3050b70e71b
   - python: 3.15:musllinux
+    filename: brotli-1.2.1-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: cc46744db0307e8f545c69c942126f43e84c900836bc9ff97aec3081fe1961e9
