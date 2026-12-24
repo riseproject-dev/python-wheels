@@ -139,25 +139,40 @@ versions:
     sha256: 32a5756d3369c8803afeb91faff90444be89ac6bc190dfb139125251e1c844d4
     requires-python: '>=3.9'
 - version: 1.78.0
-  tag: grpcio-v1.78.0-20260902125649
+  tag: grpcio-v1.78.0-20261224103024
   files:
   - python: 3.11:manylinux
+    filename: grpcio-1.78.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 6fa262ae541379ffa898182fc1b0d9808c8c6651c25e7934e2c7f288695f74c3
+    requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: grpcio-1.78.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 079e82805581cf32017272ae260609bdc1ffb04f8545f880052e588b36a60282
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: grpcio-1.78.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: fc8bdab21dfb17028f9c61c31853af6352ac7a808a7c078815c3eea788a71f41
+    sha256: f76dee78aae0cd0fbeebd935237a28d92f8d5b3d09d9b479f62ec2dc8ac28500
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: grpcio-1.78.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 516cdbba48aa91ef0ab72b7d5df34eaab17f2acd9d2a3d8a2762f415cb4bdf09
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: grpcio-1.78.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: b0d436f7a1a6cdda0c3f052f7693869657ecdfba0f714b7fcc0833a14b64d42c
+    sha256: b3256e64ebc2468839eb73fa912bb120b565fe4eb726ffd4045e999bef37c2c4
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: grpcio-1.78.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a7356adc05936688e1ee4b8e4ab6097b7fb2eee377e36cb55d75de8a110ae174
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: grpcio-1.78.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: c0d1d139c19284c8af161708d80e76f60acf275617cfb07d3f996ae7e98c149c
+    sha256: b682019464bb496e15c463f122129164dc3b3e7d201fe511c5b460c4610e8661
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: grpcio-1.78.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: b225c49a3149768433c1d674bdbf6b9f7cdfca73d3227c79983c98b68ca740cd
+    requires-python: '>=3.9'
 - version: 1.81.1
   patched: true
   license: Apache-2.0
