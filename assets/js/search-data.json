@@ -17270,7 +17270,7 @@
   },"2467": {
     "doc": "bottleneck",
     "title": "bottleneck",
-    "content": "Source code: https://github.com/pydata/bottleneck . Select version: 1.6.0 (latest) pip install bottleneck --index-url https://pypi.riseproject.dev/simple/ . License: BSD 2-Clause “Simplified” . Download files: bottleneck-v1.6.0-20260902125649 . ",
+    "content": "Source code: https://github.com/pydata/bottleneck . Select version: 1.6.0 (latest) pip install bottleneck --index-url https://pypi.riseproject.dev/simple/ . License: BSD 2-Clause “Simplified” . Download files: bottleneck-v1.6.0-20261224165301 . ",
     "url": "/project/bottleneck/#bottleneck",
     
     "relUrl": "/project/bottleneck/#bottleneck"
