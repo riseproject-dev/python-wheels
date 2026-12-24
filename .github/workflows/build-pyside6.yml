@@ -1,0 +1,217 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on: https://code.qt.io/cgit/pyside/pyside-setup.git/tree/create_wheels.py?h=6.11.2
+name: Build pyside6 wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyside6.yaml not released yet'
+        required: false
+        default: ''
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyside6.yml'
+      - 'docs/packages/pyside6.yaml'
+      - 'patches/pyside6/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyside6.yml'
+      - 'docs/packages/pyside6.yaml'
+      - 'patches/pyside6/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # Rocky 10's riscv64 repos ship no patchelf package (gotcha 95), and pip installing
+  # the `patchelf` PyPI package builds NixOS/patchelf from source, which runs its own
+  # `make check` and fails 8/48 tests on riscv64. pyside-setup's build_patchelf() just
+  # needs the binary on PATH, so fetch NixOS/patchelf's own riscv64 release instead.
+  PATCHELF_VERSION: '0.17.2'
+  PATCHELF_SHA256: '4b28f7bc890c42076b2955be2229ac1607aa9a6d4ee40e33d69517ef0c403a56'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyside6
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build pyside6 ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+
+    env:
+      PYSIDE_VERSION: ${{ matrix.version }}
+      PW_PYTAG: ${{ matrix.python }}-${{ matrix.python }}
+      PW_WHEEL_TAG: ${{ matrix.wheel-tag }}
+
+    steps:
+      - name: Checkout pyside-setup ${{ env.PYSIDE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: pyside/pyside-setup
+          ref: v${{ env.PYSIDE_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply python-wheels/patches/pyside6/${{ env.PYSIDE_VERSION }}/*.patch
+
+      - name: Pull manylinux_riscv64 image
+        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
+
+      # The PySide6 meta-wheel (type stubs and package files) is not a build target:
+      # create_wheels.py carves it out of the tree the whole --build-type=pyside6 build
+      # accumulates, so the generator, shiboken6 and every PySide6 module are built here.
+      - name: Write build and test scripts
+        run: |
+          cat > pw-build.sh <<'EOF'
+          set -euxo pipefail
+          dnf -y install clang-devel llvm-devel "qt6-qt*-devel" \
+            libxcb-devel libX11-devel libxkbcommon-devel fontconfig-devel gtk3-devel
+          curl -fsSL -o /tmp/patchelf.tar.gz \
+            "https://github.com/NixOS/patchelf/releases/download/${PATCHELF_VERSION}/patchelf-${PATCHELF_VERSION}-riscv64.tar.gz"
+          echo "${PATCHELF_SHA256}  /tmp/patchelf.tar.gz" | sha256sum -c -
+          tar xzf /tmp/patchelf.tar.gz -C /usr/local
+          rm -f /tmp/patchelf.tar.gz
+          pybin=/opt/python/${PW_PYTAG}/bin
+          export PATH="$pybin:$PATH"
+          "$pybin/pip" install -q \
+            "setuptools==78.1.0" "packaging==24.2" "build==1.2.2.post1" \
+            "wheel==0.46.3" "distro==1.9.0" "ninja==1.13.2" "pyproject_hooks==1.2.0"
+          tar xJf /opt/_internal/static-libs-for-embedding-only.tar.xz -C /opt/_internal
+          "$pybin/python3" setup.py bdist_wheel \
+            --build-type=shiboken6-generator \
+            --qtpaths=/usr/bin/qtpaths6 \
+            --cmake=/usr/bin/cmake \
+            --parallel="$(nproc)" \
+            --skip-docs \
+            --limited-api=yes
+          "$pybin/pip" install -q --no-deps dist/shiboken6_generator-*.whl
+          "$pybin/python3" setup.py bdist_wheel \
+            --build-type=shiboken6 \
+            --qtpaths=/usr/bin/qtpaths6 \
+            --cmake=/usr/bin/cmake \
+            --parallel="$(nproc)" \
+            --skip-docs \
+            --limited-api=yes
+          "$pybin/pip" install -q dist/shiboken6-*.whl
+          # libclang's builtin headers live in /usr/lib/clang/<ver>/include on Rocky 10,
+          # but shiboken derives the path from `llvm-config --libdir`; point it at /usr.
+          # --no-qt-tools: --standalone otherwise tries to bundle assistant/designer/
+          # linguist, which the qt6-qt*-devel packages do not install.
+          LLVM_INSTALL_DIR=/usr \
+          "$pybin/python3" setup.py bdist_wheel \
+            --build-type=pyside6 \
+            --standalone \
+            --qtpaths=/usr/bin/qtpaths6 \
+            --cmake=/usr/bin/cmake \
+            --parallel="$(nproc)" \
+            --skip-docs \
+            --limited-api=yes \
+            --no-qt-tools
+          "$pybin/python3" create_wheels.py --no-examples
+          # The meta-wheel holds no ELF file, so there is nothing for auditwheel to repair.
+          find dist -name '*.whl' ! -name 'pyside6-*' -delete
+          ls -l dist
+          EOF
+          cat > pw-test.sh <<'EOF'
+          set -euxo pipefail
+          wheel=$(ls dist/pyside6-*-${PW_WHEEL_TAG}-manylinux_2_39_riscv64.whl)
+          /opt/python/${PW_PYTAG}/bin/python -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q --prefer-binary "$wheel"
+          /tmp/venv/bin/pip check
+          for dep in shiboken6 pyside6-essentials pyside6-addons; do
+            /tmp/venv/bin/pip show "$dep" | grep -x "Version: ${PYSIDE_VERSION}"
+          done
+          QT_QPA_PLATFORM=offscreen /tmp/venv/bin/python /work/pw-smoke.py "$wheel"
+          EOF
+          cat > pw-smoke.py <<'EOF'
+          import importlib, pathlib, re, sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert not [n for n in names if n.endswith(".so")], names
+          assert {"PySide6/__init__.py", "PySide6/_config.py", "PySide6/py.typed"} <= set(names)
+          stubs = {m[1] for n in names if (m := re.fullmatch(r"PySide6/(Qt\w+)\.pyi", n))}
+          import PySide6
+          from PySide6 import _config
+          shipped = {p.name.split(".")[0] for p in pathlib.Path(PySide6.__path__[0]).glob("Qt*.abi3.so")}
+          assert stubs == shipped, (sorted(stubs - shipped), sorted(shipped - stubs))
+          assert {"Qt" + m for m in _config.built_modules} == shipped, _config.built_modules
+          assert PySide6.__version__ == _config.version
+          from PySide6 import QtCore, QtWidgets
+          app = QtWidgets.QApplication([])
+          for name in sorted(shipped):
+              importlib.import_module("PySide6." + name)
+              print(name, "OK")
+          label = QtWidgets.QLabel("riscv64")
+          assert label.text() == "riscv64" and QtCore.qVersion().startswith("6.")
+          print("PySide6 OK", len(shipped), "modules", sys.version_info[:2])
+          EOF
+      - name: Build shiboken6-generator, shiboken6 and pyside6, then carve out the meta-wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
+            -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
+            -e PW_PYTAG="${PW_PYTAG}" \
+            -e PW_WHEEL_TAG="${PW_WHEEL_TAG}" \
+            -e PATCHELF_VERSION="${PATCHELF_VERSION}" \
+            -e PATCHELF_SHA256="${PATCHELF_SHA256}" \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/pw-build.sh
+
+      - name: Test the meta-wheel against the published shiboken6, Essentials and Addons wheels
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
+            -e PYSIDE_VERSION="${PYSIDE_VERSION}" \
+            -e PW_PYTAG="${PW_PYTAG}" \
+            -e PW_WHEEL_TAG="${PW_WHEEL_TAG}" \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/pw-test.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyside6-${{ env.PYSIDE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/pyside6-*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish pyside6 ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pyside6
+      version: ${{ matrix.version }}

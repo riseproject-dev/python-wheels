@@ -1,0 +1,11 @@
+package-name: pyside6
+source-code: https://code.qt.io/cgit/pyside/pyside-setup.git/
+license: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+warning: The riscv64 build omits 10 upstream extension modules (QtCanvasPainter, QtGraphs,
+  QtGraphsWidgets, QtHttpServer, QtPdf, QtPdfWidgets, QtWebEngineCore, QtWebEngineQuick,
+  QtWebEngineWidgets, QtWebView) because the Qt 6.10.1 packages in the build image do
+  not provide them; importing them raises ImportError.
+versions:
+- version: 6.11.2
+  files:
+  - python: 3.11-abi3:manylinux
