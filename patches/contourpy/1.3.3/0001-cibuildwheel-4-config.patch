@@ -1,0 +1,18 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] drop the cpython-freethreading enable group
+
+cibuildwheel 4 removed the cpython-freethreading enable group and rejects the unknown name. cp314t builds are selected by default.
+
+Upstream-Status: Backport [https://github.com/contourpy/contourpy/blob/v1.4.0/pyproject.toml]
+---
+--- a/pyproject.toml	2026-12-24 21:18:55.893000717 +0000
++++ b/pyproject.toml	2026-12-24 21:18:55.896424734 +0000
+@@ -90,7 +90,7 @@
+ 
+ [tool.cibuildwheel]
+ build = "cp{311,312,313,313t,314,314t}-* pp311-*"
+-enable = ["cpython-freethreading", "pypy", "cpython-prerelease"]
++enable = ["pypy", "cpython-prerelease"]
+ skip = "*-musllinux_{ppc64le,s390x}"
+ test-requires = "pytest"
+ test-command = [

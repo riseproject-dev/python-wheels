@@ -1,0 +1,17 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] drop the free-threaded-support option
+
+cibuildwheel 4 rejects the free-threaded-support option. No free-threaded wheel is built for this version.
+
+Upstream-Status: Backport [https://github.com/contourpy/contourpy/blob/v1.4.0/pyproject.toml]
+---
+--- a/pyproject.toml	2026-12-24 21:18:55.847485748 +0000
++++ b/pyproject.toml	2026-12-24 21:18:55.851382877 +0000
+@@ -98,7 +98,6 @@
+ ]
+ # Only test combinations for which a numpy wheel exists to avoid compiling numpy from source.
+ test-skip = "*_{ppc64le,s390x} cp313-*_aarch64"
+-free-threaded-support = true
+ 
+ [[tool.cibuildwheel.overrides]]
+ # See https://github.com/contourpy/contourpy/issues/424

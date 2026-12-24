@@ -55,11 +55,19 @@ jobs:
       version: ${{ matrix.version }}
       repository: contourpy/contourpy
       ref: v${{ matrix.version }}
+      # cibuildwheel 4 rejects options in the 1.3.x pyproject.toml; 1.4.0 needs no patch.
+      patches: true
+      patches-required: false
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # numpy has no riscv64 wheel on public PyPI; PIP_ONLY_BINARY keeps the
       # test env from source-building it when the registry is slow to resolve.
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy"
+      # This replaces the reusable workflow's CIBW_ENVIRONMENT, so the RISE
+      # index has to be repeated here.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy"
+      # Upstream 1.4.0 also skips musllinux riscv64 and cp315 riscv64 for lack
+      # of numpy wheels, which the RISE index provides.
+      cibw-skip: "*-musllinux_{ppc64le,s390x}"
       timeout-minutes: 90
 
   publish:
