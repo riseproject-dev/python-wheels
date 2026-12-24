@@ -8,11 +8,13 @@ Subject: [PATCH] ae.nimble: build the FFmpeg stack on riscv64 manylinux
 - Do not request NVENC: FFmpeg's configure disables ffnvcodec on riscv64.
 - Build x264 and x265 without RVV: both enable it whenever HWCAP reports V,
   which RVV 0.7.1 hardware does too, and then die with SIGILL.
+- Build FFmpeg with --disable-rv: GCC hoists its non-volatile Zbb asm above
+  the runtime check, so encoding dies with SIGILL on CPUs without Zbb.
 
 Upstream-Status: Inappropriate [riscv64 manylinux build for the RISE registry]
 ---
 diff --git a/ae.nimble b/ae.nimble
-index 8a2ea00..47b237c 100644
+index 8a2ea00..0707bc8 100644
 --- a/ae.nimble
 +++ b/ae.nimble
 @@ -456,6 +456,8 @@ proc cmakeBuild(package: Package, buildPath: string, kind: CrossKind) =
@@ -66,7 +68,7 @@ index 8a2ea00..47b237c 100644
        enableEncoders.add "av1_nvenc,h264_nvenc,hevc_nvenc"
      if packages.anyIt(it.name == "libvpl"):
        enableEncoders.add "av1_qsv,hevc_qsv,mjpeg_qsv,mpeg2_qsv,vc1_qsv,vp8_qsv,vp9_qsv,vvc_qsv"
-@@ -1147,7 +1161,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
+@@ -1147,10 +1161,14 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
        elif isLinux:
          commonFlags &= "  --enable-alsa \\\n"
          commonFlags &= "  --enable-indev=alsa \\\n"
@@ -74,4 +76,11 @@ index 8a2ea00..47b237c 100644
 +      if kind != armv7 and kind != winArm and not defined(riscv64):
          commonFlags &= "  --enable-nvenc \\\n"
          commonFlags &= "  --enable-ffnvcodec \\\n"
+ 
++  # GCC hoists FFmpeg's non-volatile Zbb asm above its runtime check (SIGILL).
++  when defined(riscv64):
++    commonFlags &= "  --disable-rv \\\n"
++
+   commonFlags &= "--disable-autodetect"
+   return commonFlags
  
