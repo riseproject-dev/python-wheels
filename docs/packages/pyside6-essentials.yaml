@@ -10,13 +10,16 @@ versions:
     sha256: afd2e426c230db5eba7afb1e709a6ec7970c282e4192e57745fbcede0a9c1c6f
     requires-python: <3.15,>=3.11
 - version: 6.11.2
-  tag: pyside6-essentials-v6.11.2-20261119015953
+  tag: pyside6-essentials-v6.11.2-20261224141615
   files:
-  - python: 3.10-abi3:manylinux
-    filename: pyside6_essentials-6.11.2-cp310-abi3-manylinux_2_39_riscv64.whl
-    sha256: aa78d6102c78911c65df779a09a1a71e861105f61f86c05c39c2ff798a8f70fa
-    requires-python: <3.15,>=3.10
   - python: 3.11-abi3:manylinux
+    filename: pyside6_essentials-6.11.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: d742892b4decc346077e8d371b89464595d2c7eaeea9818f8a11de1bccc419b5
+    requires-python: <3.15,>=3.11
+  - python: 3.11-abi3:manylinux
+    filename: pyside6_essentials-6.11.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: d742892b4decc346077e8d371b89464595d2c7eaeea9818f8a11de1bccc419b5
+    requires-python: <3.15,>=3.11
 - version: 6.12.0
   tag: pyside6-essentials-v6.12.0-20261214224032
   files:
