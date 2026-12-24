@@ -49,36 +49,22 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
+    name: Build ctranslate2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build ctranslate2 ${{ matrix.version }} manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "ctranslate2"
       version: "${{ matrix.version }}"
       repository: "OpenNMT/CTranslate2"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "cibw-wheels-manylinux_riscv64"
-      # 180 was cut to within seconds of the wall by a deselect that didn't actually
-      # match (parametrized nodeids need the [..] suffix) and ran all 3 whisper_align
-      # cases for real; raised for headroom now that they're properly excluded. 240 was
-      # also not enough once deselect was fixed for real (gotcha 14): cibuildwheel runs
-      # the full CIBW_TEST_COMMAND once per built/tested interpreter (cp312/cp313/cp314),
-      # each a from-scratch HF Hub model download+conversion+inference pass over
-      # translation/generation/whisper/wav2vec2 models - confirmed on real riscv64 CI
-      # (run 33916551244): cp312's pass took 1h50m (cold HF cache) and cp313's took 53m
-      # (warm cache), for a measured ~4.5h total end-to-end before hitting the 240m wall
-      # mid-cp314. Raised well past that measured total for real margin against a slow
-      # HF Hub or a cold cache - still far below this repo's own budget for comparably
-      # large multi-target builds (torch's own build_wheels job: 1440).
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # One interpreter per job, but the test suite downloads, converts and runs
+      # several HF Hub models: a cold-cache pass has taken close to two hours.
       timeout-minutes: 480
-
-
-      # Ruy's pinned cpuinfo commit predates cpuinfo recognizing riscv64, so it never
-      # defines _GNU_SOURCE for this arch even though src/api.c calls syscall()
-      # unconditionally on __linux__ - see the patch for the long version.
+      # Ruy's pinned cpuinfo does not define _GNU_SOURCE on riscv64; see the patch.
       patches: true
       pre-build: |-
         # Only the CPU backend's own deps: cxxopts (BUILD_CLI), cpu_features (x86-only),
@@ -119,11 +105,16 @@ jobs:
         cmake --build build-release -j"$(nproc)" --target install
         ldconfig
       cibw-before-build: "pip install -r python/install_requirements.txt"
-      cibw-build: "cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64 cp314t-manylinux_riscv64"
-      cibw-environment-linux: "CMAKE_BUILD_PARALLEL_LEVEL=8"
-      # cp314t is built but not tested: our registry's tokenizers/safetensors are
-      # cp38/cp39-abi3 wheels, which cp314t (no stable ABI for free-threading) can't use.
-      cibw-test-skip: "cp314t-*"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # This replaces the reusable workflow's CIBW_ENVIRONMENT, so the index is
+      # repeated; prefer its wheels over newer sdists on PyPI.
+      cibw-environment-linux: >-
+        CMAKE_BUILD_PARALLEL_LEVEL=8
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=1
+      # Free-threaded wheels are built but not tested: our registry's tokenizers/safetensors
+      # are cp38/cp39-abi3 wheels, which they (no stable ABI for free-threading) can't use.
+      cibw-test-skip: "cp314t-* cp315t-*"
       cibw-test-requires: "pytest wurlitzer sentencepiece protobuf transformers torch"
       # test-python-wheels' own command minus the legacy fairseq/opennmt converter tests
       # (separate job upstream, needs torch/tensorflow pins our registry doesn't carry)
