@@ -1,0 +1,56 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] bootstrap_wheel_deps: add the Linux riscv64 dependency target
+
+Select the OpenSSL linux64-riscv64 target and Boost.Context's riscv sysv ELF
+assembly for riscv64 hosts, mirroring the existing x86_64 and aarch64 cases.
+Build whisper.cpp's ggml for the generic rv64gc baseline on riscv64: its default
+-march adds V, Zfh and Zvfh, which the manylinux binutils cannot assemble and
+which a portable wheel must not assume. Configure OpenSSL with no-asm on
+riscv64: its AES assembly object is out of JAL range of the final link.
+
+Upstream-Status: To upstream [upstream publishes no riscv64 wheel and its cibuildwheel matrix lists only x86_64 and aarch64]
+---
+--- a/scripts/bootstrap_wheel_deps.sh
++++ b/scripts/bootstrap_wheel_deps.sh
+@@ -228,6 +228,17 @@
+                      cxxflags=-fPIC cflags=-fPIC)
+     openssl_target=linux-aarch64
+     ;;
++  Linux:riscv64)
++    boost_arch_args=(toolset=gcc target-os=linux
++                     architecture=riscv address-model=64 abi=sysv
++                     binary-format=elf
++                     "define=${fiber_spinlock}"
++                     cxxflags=-fPIC cflags=-fPIC)
++    openssl_target=linux64-riscv64
++    # OpenSSL's riscv64 AES assembly is reached with a JAL that cannot span
++    # the final shared-object link; use the portable C implementation.
++    openssl_configure_extra=no-asm
++    ;;
+   *)
+     echo "Unsupported wheel dependency target: ${host_os} ${arch}" >&2
+     exit 2
+@@ -283,7 +294,7 @@
+   openssl.tar.gz
+ (
+   cd "${work}/openssl-3.5.2"
+-  ./Configure "${openssl_target}" no-shared no-tests no-module \
++  ./Configure "${openssl_target}" ${openssl_configure_extra:-} no-shared no-tests no-module \
+     --prefix="${prefix}" --libdir=lib
+   make -j "${jobs}"
+   make install_sw
+@@ -496,6 +507,14 @@
+     -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON
+     -DGGML_METAL_NDEBUG=ON)
+ fi
++if [[ "${host_os}" == Linux && "${arch}" == riscv64 ]]; then
++  # Build ggml for the generic rv64gc baseline: the default -march adds
++  # V, Zfh and Zvfh, which the manylinux binutils rejects and which a
++  # portable wheel cannot assume.
++  whisper_platform_args+=(
++    -DGGML_RVV=OFF -DGGML_RV_ZFH=OFF -DGGML_RV_ZVFH=OFF
++    -DGGML_RV_ZICBOP=OFF -DGGML_RV_ZIHINTPAUSE=OFF)
++fi
+ download_and_extract \
+   "https://github.com/ggml-org/whisper.cpp/archive/refs/tags/v1.9.2.tar.gz" \
+   whisper.tar.gz
