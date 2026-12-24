@@ -2206,14 +2206,7 @@ packages:
   repo: https://github.com/opensim-org/opensim-core
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5437
-  notes: 'Stage: draft PR 5437 open at head 4c59d4b; run 51522005318 in progress (dispatched 2026-12-24).
-    The push adds the test data copy into the installed opensim/tests, which fixes the errors of failed run
-    51377810884 (cp311 built, test step then hit 14 errors and a "corrupted double-linked list" abort in
-    test_moco test_expression_based_parameter_goal). Local checks with that cp311 wheel under QEMU: 79/79
-    tests pass twice with the data copied in. The abort did not reproduce and x86_64 valgrind on the
-    upstream wheel showed no invalid writes, so treat it as nondeterministic unless it recurs; if it does,
-    diagnose it rather than rerun. Next: when all builds and the publish dry run are green, add test counts
-    to the PR description and mark it ready.'
+  notes: 'Stage: PR 5437 green at head 4c59d4b and marked ready for review on 2026-12-24. Run 51522005318 passed: cp311, cp312 and cp313 manylinux_2_39 wheels (79 upstream unittests passed on each), GPL sources and publish dry run; no review comments. The earlier test_moco abort did not recur. The PR description carries the integration attribution footer. Next: maintainer deletes the footer and merges; then set publishing and verify the main run and pypi.riseproject.dev/simple/opensim/.'
 - pkg: tflite-runtime-nightly
   version: 2.20.0.dev20250409
   home: https://www.tensorflow.org/lite/
