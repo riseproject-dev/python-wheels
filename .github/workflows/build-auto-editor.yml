@@ -231,6 +231,15 @@ jobs:
           persist-credentials: false
           path: sources/auto-editor
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git -C sources/auto-editor apply -v "$GITHUB_WORKSPACE"/python-wheels/patches/auto-editor/${{ env.AUTO_EDITOR_VERSION }}/*.patch
+
       # ae.nimble pins every statically linked library by URL and SHA-256.
       - name: Download the statically linked libraries' sources
         run: |

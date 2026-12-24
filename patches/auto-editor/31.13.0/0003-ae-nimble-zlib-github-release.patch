@@ -1,0 +1,21 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] ae.nimble: fetch zlib from its GitHub release
+
+zlib.net answers with a "suspended account" page, so the download fails its
+checksum. The GitHub release tarball has the same SHA-256.
+
+Upstream-Status: To upstream [zlib.net download is unavailable]
+---
+diff --git a/ae.nimble b/ae.nimble
+index 0707bc8..99aa151 100644
+--- a/ae.nimble
++++ b/ae.nimble
+@@ -248,7 +248,7 @@ let x265 = Package(
+ )
+ let zlib = Package(
+   name: "zlib",
+-  sourceUrl: "https://zlib.net/fossils/zlib-1.4.tar.gz",
++  sourceUrl: "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+   sha256: "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584",
+   ffFlag: "--enable-zlib",
+ )
