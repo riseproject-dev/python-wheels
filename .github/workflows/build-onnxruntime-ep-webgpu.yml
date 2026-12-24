@@ -1,0 +1,206 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on https://github.com/microsoft/onnxruntime/blob/plugin-ep-webgpu/v0.6.0/tools/ci_build/github/azure-pipelines/stages/plugin-linux-webgpu-stage.yml
+# and plugin-linux-webgpu-test-stage.yml next to it.
+name: Build onnxruntime-ep-webgpu wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/onnxruntime-ep-webgpu.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-onnxruntime-ep-webgpu.yml'
+      - 'docs/packages/onnxruntime-ep-webgpu.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-onnxruntime-ep-webgpu.yml'
+      - 'docs/packages/onnxruntime-ep-webgpu.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # Upstream's AzureCR build image isn't public; manylinux is the closest equivalent.
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: onnxruntime-ep-webgpu
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build onnxruntime-ep-webgpu ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      ONNXRUNTIME_EP_WEBGPU_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout onnxruntime plugin-ep-webgpu/v${{ env.ONNXRUNTIME_EP_WEBGPU_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: microsoft/onnxruntime
+          ref: plugin-ep-webgpu/v${{ env.ONNXRUNTIME_EP_WEBGPU_VERSION }}
+          submodules: none
+          persist-credentials: false
+
+      - name: Write container script
+        run: |
+          mkdir -p build
+          cat > riscv64-build-and-test.sh <<'EOF'
+          #!/bin/bash
+          set -e -x
+
+          case "$1" in
+          build)
+            # Several FetchContent'ed deps predate CMake 4; 3.31 matches upstream's build images.
+            for i in 1 2 3; do dnf install -y cmake && break || sleep 30; done
+
+            # Some dependency CMakeLists invoke a bare `python3`.
+            export PATH="/opt/python/cp312-cp312/bin:${PATH}"
+
+            # Upstream's flags minus --use_vcpkg* (MS-internal asset cache), --enable_lto
+            # (link memory/time on the riscv runner) and --enable_onnx_tests; only the plugin is built.
+            python /onnxruntime_src/tools/ci_build/build.py \
+              --build_dir /build \
+              --config Release \
+              --update \
+              --build \
+              --allow_running_as_root \
+              --skip_submodule_sync \
+              --parallel \
+              --use_binskim_compliant_compile_flags \
+              --use_webgpu shared_lib \
+              --wgsl_template static \
+              --disable_rtti \
+              --compile_no_warning_as_error \
+              --cmake_path /usr/bin/cmake \
+              --targets onnxruntime_providers_webgpu \
+              --cmake_extra_defines onnxruntime_BUILD_UNIT_TESTS=OFF \
+                "onnxruntime_PLUGIN_EP_VERSION=${ONNXRUNTIME_EP_WEBGPU_VERSION}"
+
+            python -m pip install -r /onnxruntime_src/plugin-ep-webgpu/python/requirements-build-wheel.txt
+            python /onnxruntime_src/plugin-ep-webgpu/python/build_wheel.py \
+              --binary_dir /build/Release \
+              --version "${ONNXRUNTIME_EP_WEBGPU_VERSION}" \
+              --output_dir /build/dist
+            ;;
+          test)
+            # Mesa's lavapipe stands in for the SwiftShader ICD upstream builds for its test image.
+            for i in 1 2 3; do dnf install -y vulkan-loader mesa-vulkan-drivers && break || sleep 30; done
+            icd=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json)
+            export VK_ICD_FILENAMES="${icd}" VK_DRIVER_FILES="${icd}"
+            export ORT_WEBGPU_EP_ALLOW_SOFTWARE_ADAPTER=1 ORT_WEBGPU_TEST_REQUIRE_EP_DEVICE=1 ORT_TEST_VERBOSE=1
+            wheel=$(ls /build/dist/onnxruntime_ep_webgpu-*.whl)
+            cd /tmp
+
+            /opt/python/cp311-cp311/bin/python -m venv venv311
+            venv311/bin/pip install --no-deps "${wheel}"
+            venv311/bin/python -c "
+          import ctypes, onnxruntime_ep_webgpu as ep
+          ctypes.CDLL(ep.get_library_path())
+          assert ep.get_ep_names() == ['WebGpuExecutionProvider']"
+
+            # cp312 is the oldest interpreter with a riscv64 onnxruntime wheel.
+            /opt/python/cp312-cp312/bin/python -m venv venv312
+            min_ort=$(tr -d '\r\n' < /onnxruntime_src/plugin-ep-webgpu/MIN_ONNXRUNTIME_VERSION)
+            venv312/bin/pip install --only-binary onnxruntime onnx "onnxruntime>=${min_ort}" numpy
+            venv312/bin/pip install "${wheel}"
+            venv312/bin/python -u /onnxruntime_src/plugin-ep-webgpu/python/test/test_webgpu_plugin_ep.py
+            ;;
+          *)
+            echo "usage: $0 <build|test>" >&2
+            exit 1
+            ;;
+          esac
+          EOF
+
+      - name: Build wheel
+        run: |
+          podman run -t \
+            --log-driver=none \
+            --network=host \
+            -v "${PWD}":/onnxruntime_src \
+            -v "${PWD}/build":/build \
+            --workdir /onnxruntime_src \
+            -e ONNXRUNTIME_EP_WEBGPU_VERSION \
+            --pull=newer \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash /onnxruntime_src/riscv64-build-and-test.sh build
+
+      - name: Check the built library and licences made it into the wheel
+        run: |
+          python3 - build/dist/*.whl <<'EOF'
+          import sys, zipfile
+          whl = sys.argv[1]
+          assert "-py3-none-manylinux" in whl and whl.endswith("riscv64.whl"), whl
+          with zipfile.ZipFile(whl) as z:
+              names = z.namelist()
+              lib = z.read("onnxruntime_ep_webgpu/libonnxruntime_providers_webgpu.so")
+          assert lib[:4] == b"\x7fELF" and lib[18:20] == b"\xf3\x00", "not a riscv64 ELF"
+          for licence in ("LICENSE", "ThirdPartyNotices.txt"):
+              assert any(n.endswith(f"dist-info/licenses/{licence}") for n in names), licence
+          print(whl, "ok")
+          EOF
+
+      - name: Test wheel
+        run: |
+          podman run -t \
+            --log-driver=none \
+            --network=host \
+            -v "${PWD}":/onnxruntime_src \
+            -v "${PWD}/build":/build \
+            --workdir /onnxruntime_src \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash /onnxruntime_src/riscv64-build-and-test.sh test
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: onnxruntime-ep-webgpu-${{ env.ONNXRUNTIME_EP_WEBGPU_VERSION }}-py3-none-manylinux_riscv64
+          path: build/dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish onnxruntime-ep-webgpu ${{ matrix.version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: onnxruntime-ep-webgpu
+      version: ${{ matrix.version }}
