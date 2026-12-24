@@ -46,31 +46,61 @@ versions:
     sha256: 735668f962e36214efa255e132988bea389f4607a7dee5501f639c04bab2fdb0
     requires-python: '>=3.9'
 - version: 1.9.0
-  tag: libcst-v1.9.0-20260923222758
+  tag: libcst-v1.9.0-20261224210032
   files:
   - python: 3.11:manylinux
+    filename: libcst-1.9.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6edda494c7a8bf89c749e1aa933859d9cc72762970279a5f6ae90cf9aeae0da6
+    requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: libcst-1.9.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 913a34a7883c5926b2c131f2846d0567598454cbe15079eab78f1f784f22d574
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: libcst-1.9.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 2cd315ba1b721857fcfe1e7a6f529b94cbd156524f2d4baf8245d745fcb1b3d2
+    sha256: c4673b266e2b080edcdb05402aa774bf4a5b9f9abc79fe9e9c879e6623910ce6
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: libcst-1.9.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 8b559e8f92025f02c6294a0c0f037ed8025289cdafe0a72aef50174f150c108d
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: libcst-1.9.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 51e142598bff57a4af043e052e26fedef14f24d253c730d77c911da159c1f70d
+    sha256: 9eb291bbf14d46e51ee10c166793be0e10b40080768ac4c32ae32e260caa9b12
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: libcst-1.9.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: cedd2638da78bfd01016b0ac89eb68f0a450c35bee4f542221bfda0f309df47b
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: libcst-1.9.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4636744ed1d601df220c1858c3dbd9948a88262e7973e9752397d97b5840c982
+    sha256: a8083df3eaaa87ea084e5893e211eee350705ebbae7defaa81b81ebd8b7cc8c7
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: libcst-1.9.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 74447d9da1a6ca9d0344023232e4f790eb3e18ed65e9c38ba841eeca1294ea2d
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: libcst-1.9.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b6ffeece6b92ed9c65c3bec27f187662e9822f4d210ed568fa1e67368f0607c7
+    sha256: cd19ea3a988564feee77fa8290cf61bc747d83fe3922c00dbf10b98e35107806
     requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: libcst-1.9.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: d1bdd6dd40997d4d4ae6f43d0ec9dabc2efd9270cfa827c7faf2e515fbaaece6
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: libcst-1.9.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 68b4433ecbe9c2786c8e23fa18a7d804ce2c4c4bc0f33278b1191c195fbd8941
+    requires-python: '>=3.9'
   - python: 3.15:musllinux
+    filename: libcst-1.9.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 37682c395be2af82e291c2c879f58a6c03a643c51d21d3b25cf57d530fb4ddac
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: libcst-1.9.0-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ca9fd2f4543758db9922f5f8a315525abf9d01a67b189c875832afe6b3bd773a
+    requires-python: '>=3.9'
   - python: 3.15t:musllinux
+    filename: libcst-1.9.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: c56d3b454bd0c3cd4bfc0f919c8a3d1f5262dd53a3bbb91bd3d38a07f99dd7be
+    requires-python: '>=3.9'
