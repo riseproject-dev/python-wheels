@@ -118,6 +118,35 @@ jobs:
             git -C {package} -c user.name=ci -c user.email=ci@localhost commit -am "cibw before-build" &&
             git -C {package} tag -f v${{ env.PANDAS_VERSION }};
             fi
+          # riscv64 musllinux CPython 3.15 is built without
+          # _Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP, so it takes the ~128 KiB of
+          # main-thread stack musl reports as its limit and `import pandas`
+          # raises RecursionError. Restore the rlimit-sized stack for the tests.
+          # CIBW_BEFORE_TEST replaces pandas's musllinux before-test.
+          CIBW_BEFORE_TEST: |
+            if command -v apk; then
+            apk update && apk add musl-locales &&
+            cat > "$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/sitecustomize.py" <<'EOF'
+            import sys, sysconfig
+
+            if sys.version_info[:2] == (3, 15) and not sysconfig.get_config_var("_Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP"):
+                import ctypes, resource
+
+                libc, api = ctypes.CDLL(None), ctypes.pythonapi
+                libc.pthread_self.restype = api.PyThreadState_Get.restype = ctypes.c_void_p
+                attr = ctypes.create_string_buffer(256)
+                addr, size = ctypes.c_void_p(), ctypes.c_size_t()
+                libc.pthread_getattr_np(ctypes.c_void_p(libc.pthread_self()), attr)
+                libc.pthread_attr_getstack(attr, ctypes.byref(addr), ctypes.byref(size))
+                limit = resource.getrlimit(resource.RLIMIT_STACK)[0]
+                if not 0 < limit <= 1 << 30:
+                    limit = 8 << 20
+                top = addr.value + size.value
+                api.PyUnstable_ThreadState_SetStackProtection(
+                    ctypes.c_void_p(api.PyThreadState_Get()), ctypes.c_void_p(top - limit), ctypes.c_size_t(limit)
+                )
+            EOF
+            fi
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
