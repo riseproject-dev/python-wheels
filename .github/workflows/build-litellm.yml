@@ -88,7 +88,7 @@ jobs:
           grep -n '"maturin==' pyproject.toml
         fi
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      timeout-minutes: 240
+      timeout-minutes: 360
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
