@@ -73,11 +73,33 @@ versions:
     requires-python: '>=3.8'
   - python: 3.14t:manylinux
 - version: 2.16.2
+  tag: confluent-kafka-v2.16.2-20261224202030
   files:
   - python: 3.11:manylinux
+    filename: confluent_kafka-2.16.2-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 766721c48ae31036947725a6fc920949db54f05accdad898688aedec88eb425e
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: confluent_kafka-2.16.2-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 597893654e73123dd1f562d4d29a1d531adb8940d5c9dc4e3376b606116e1353
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: confluent_kafka-2.16.2-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: daee690db525d738d38c0325350e1da49f9442cf9859ad93e160c06378c1f28a
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: confluent_kafka-2.16.2-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fca051a1869ee41fbf5a54f7ae01f093765e7664e888935e7f8ba8679399b389
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: confluent_kafka-2.16.2-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4e325835117b971c54338b340789df262d751b91ce19f34af9e96521c13442dd
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: confluent_kafka-2.16.2-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 494d87b0ecc45df152beffb9713b685e57c2631dfc1230972e33c14f4eea27aa
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: confluent_kafka-2.16.2-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b531a47f2fa18290fa8ab5e91a96adce2002851d4a013be9d2cff9085e09fb7e
+    requires-python: '>=3.9'
