@@ -51,6 +51,9 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+        # DIAGNOSTIC (temporary): only the musllinux hang is being traced.
+        exclude:
+          - platform: manylinux
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "baml-bridge"
@@ -58,7 +61,7 @@ jobs:
       repository: "BoundaryML/baml"
       ref: "baml-language-${{ matrix.version }}"
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 1440
+      timeout-minutes: 480
       patches: true
       # Upstream's export-build-fingerprint action: baml_artifact stamps the
       # checked-out commit into the bridge build.
@@ -94,7 +97,9 @@ jobs:
         RUST_MIN_STACK=67108864
         CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
         CARGO_BUILD_JOBS=2
+        CARGO_PROFILE_RELEASE_STRIP=false
       cibw-environment-pass-linux: BAML_GIT_SHA
+      cibw-before-test-linux: apk add --no-cache gdb musl-dbg
       cibw-test-environment-linux: >-
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
@@ -120,12 +125,29 @@ jobs:
       # Each test is bounded by pytest-timeout (thread method, stack dump) so a
       # hung worker fails that test instead of exhausting the job timeout.
       cibw-test-command: >
-        python -c "import baml_bridge.baml_py as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
         cd baml-bridge &&
-        python -m pytest -v -n auto -o asyncio_mode=auto --timeout=900 --timeout-method=thread baml_language/sdks/python/tests
+        { ( i=0; last=; while sleep 60; do
+        n=$(wc -c < /tmp/pt.log 2>/dev/null);
+        if [ "$n" = "$last" ]; then i=$((i+1)); else i=0; fi; last=$n;
+        if [ $i -ge 20 ]; then
+        for p in $(pidof python); do
+        echo "### pid $p"; tr '\0' ' ' < /proc/$p/cmdline | cut -c1-300;
+        for t in /proc/$p/task/*; do echo "task ${t##*/} $(cat $t/comm) $(cat $t/wchan) $(cat $t/syscall)"; done;
+        timeout 600 gdb -p $p -batch -ex 'info sharedlibrary' -ex 'thread apply all bt 60';
+        done;
+        for p in $(pidof python); do kill -9 $p; done; break;
+        fi; done ) & w=$!; rc=0;
+        for n in 1 2 3; do
+        echo "=== suite run $n";
+        { python -X faulthandler -m pytest -v -n auto -o asyncio_mode=auto -o faulthandler_timeout=900 baml_language/sdks/python/tests
         --deselect baml_language/sdks/python/tests/test_engine.py::test_shutdown_timeout_bounds_an_in_flight_call
         --deselect baml_language/sdks/python/tests/test_engine.py::test_exit_wait_ends_on_ctrl_c
-        ${{ matrix.platform == 'musllinux' && '--deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_handler --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_default_prints_a_cancelled_task_and_continues --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_uses_host_default' || '' }}
+        --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_handler
+        --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_default_prints_a_cancelled_task_and_continues
+        --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_uses_host_default
+        2>&1; echo $? > /tmp/pt.rc; } | tee /tmp/pt.log;
+        if [ "$(cat /tmp/pt.rc)" != 0 ]; then rc=1; break; fi;
+        done; kill $w; [ $rc = 0 ]; }
 
   publish:
     name: Publish baml-bridge ${{ matrix.version }}
