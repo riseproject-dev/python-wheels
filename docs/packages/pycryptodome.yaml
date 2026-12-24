@@ -31,21 +31,33 @@ versions:
   - python: 3.14t:musllinux
 - version: 3.24.1
   license: BSD, Public Domain
-  tag: pycryptodome-v3.24.1-20261012195608
+  tag: pycryptodome-v3.24.1-20261224214226
   files:
-  - python: 3.7-abi3:manylinux
-    filename: pycryptodome-3.24.1-cp37-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 8275a78206397f3e60c95b22026a0f78167db3cf4df2f4d3b097539939edfac9
+  - python: 3.11-abi3:manylinux
+    filename: pycryptodome-3.24.1-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3b98dad91fc76a97a8e8ee505761b2b6614725104ff8796d1a5c9b80d443e5c5
     requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
       !=3.6.*'
   - python: 3.11-abi3:manylinux
+    filename: pycryptodome-3.24.1-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3b98dad91fc76a97a8e8ee505761b2b6614725104ff8796d1a5c9b80d443e5c5
+    requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
+      !=3.6.*'
   - python: 3.11-abi3:musllinux
+    filename: pycryptodome-3.24.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: b9917e953eef43bdc8b10d42e3711e65f21201ed9f2226adb95ae1922ee23f69
+    requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
+      !=3.6.*'
   - python: 3.14t:manylinux
     filename: pycryptodome-3.24.1-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9d0499c4bf3a666f6b97934cfa1648ae51809e7c3f9bc35af5f8066e45565a96
+    sha256: 4601c506500e81c93d9ad6a5cfaf65c6dce9cb05a350e2d65fa10f12bff034d4
     requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
       !=3.6.*'
   - python: 3.14t:musllinux
+    filename: pycryptodome-3.24.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: fb049b61b1642a2d6e6a6196e1bde776cccf9e0dd7b2d886be658d60dd9f30f6
+    requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
+      !=3.6.*'
 - version: 4.0.0
   license: BSD-2-Clause AND Unlicense
   tag: pycryptodome-v4.0.0-20261031142445
