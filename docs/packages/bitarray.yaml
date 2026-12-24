@@ -210,34 +210,64 @@ versions:
     sha256: c5eae8d7c7840eb0d20f4b88ceea214c8a38625d73eea4cc83b925afe6108ce7
     requires-python: '>=3.7'
 - version: 3.12.2
-  tag: bitarray-v3.12.2-20261016181438
+  tag: bitarray-v3.12.2-20261224035543
   files:
   - python: 3.11:manylinux
+    filename: bitarray-3.12.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9f5d09a6ae14336a3ea620242c56a9b0420c64b63acacf6ed72cb54f57a9e067
+    requires-python: '>=3.7'
   - python: 3.11:musllinux
+    filename: bitarray-3.12.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 10d6e2d116a8b7274d096fe6e8c8535d22b44251aee3c37c4b691a8131147760
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
     filename: bitarray-3.12.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 18a0e5a33bd4a83a8c6cc0e40e46edc7954ef430799a5212603f8ac3c59f5c5e
+    sha256: 6dbfe0fe6bef1443eefd3c7596eef159d82c98676fe62d879a8028318926456e
     requires-python: '>=3.7'
   - python: 3.12:musllinux
+    filename: bitarray-3.12.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 943bc55d000e243e081c0c594d711e5e8347b8777ef12c647ea36454dc3ecd67
+    requires-python: '>=3.7'
   - python: 3.13:manylinux
     filename: bitarray-3.12.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b04707e55b4db279225674d2cb6d6d3eea625482f1cc19e4ee2640518ce6d9fb
+    sha256: c07438afe3a4ea3ccfc9160aafe0411599d3ae19b46c3d92bdbb5d5a4e560e01
     requires-python: '>=3.7'
   - python: 3.13:musllinux
+    filename: bitarray-3.12.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 66553c2f4668d4a7024b8d3c92657545cbf9be6d2365e4938ceb96a24dbfd874
+    requires-python: '>=3.7'
   - python: 3.14:manylinux
     filename: bitarray-3.12.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 33dc68ff79ba57ff74e2a38209aee0383d3988eb739bc1ef968c66d90ccdf035
+    sha256: aaff7715a06ecbb5c9613ca84b914910c6f80e8d9ec937b13a64ce00cf97e198
     requires-python: '>=3.7'
   - python: 3.14:musllinux
+    filename: bitarray-3.12.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 743452663b67d44027883a174a2480364e8c94fa70b85bef9b0f0b334e526e87
+    requires-python: '>=3.7'
   - python: 3.14t:manylinux
     filename: bitarray-3.12.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4e16987192a9c0a143ccce01d9535570a56bf973f4174e618674a010766f4828
+    sha256: 529f2195092312e960bf90c39e68db1d6f9ea48c21600b6b65b93dcc8badd7b8
     requires-python: '>=3.7'
   - python: 3.14t:musllinux
+    filename: bitarray-3.12.2-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: ac118d050ac1a95befb326b27a667212ac4594494abeccd8b9c71a54c9088487
+    requires-python: '>=3.7'
   - python: 3.15:manylinux
+    filename: bitarray-3.12.2-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2be54943741964e17722854a39bde5ca46949877a813b9e0d1e4068b5dd75697
+    requires-python: '>=3.7'
   - python: 3.15:musllinux
+    filename: bitarray-3.12.2-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 5253c3003a9a12b84cd3465a2498ef9bc18e7e792fa5dd0bc2160ea979740206
+    requires-python: '>=3.7'
   - python: 3.15t:manylinux
+    filename: bitarray-3.12.2-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 63e00ec6f9fc1e1a8e324c788f6d8b121e12884d0b6372803e706ed65a9f2022
+    requires-python: '>=3.7'
   - python: 3.15t:musllinux
+    filename: bitarray-3.12.2-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 3559bf6e33653c732ba1251cf350dc3c6c1349ef3a93431363c9b1a23be17483
+    requires-python: '>=3.7'
 - version: 3.12.3
   tag: bitarray-v3.12.3-20261223021206
   files:
