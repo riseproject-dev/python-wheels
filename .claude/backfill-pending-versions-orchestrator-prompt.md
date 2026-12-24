@@ -42,10 +42,10 @@ never assume that an earlier result still describes the package.
    The dependency-unblocking exception below applies only to starting a local
    worker.
 4. When a package needs an unavailable dependency version, make that exact
-   dependency version the priority. Have a subagent declare the version in the
-   dependency's existing `docs/packages/<dependency>.yaml` when needed, then
-   launch its backfill after the maintainer merges the declaration. Return to
-   every package blocked on it once publication completes.
+   dependency version the priority. When the dependency's existing
+   `docs/packages/<dependency>.yaml` lacks it, launch the dependency's backfill
+   with the `versions` arg (see Version upgrades). Return to every package
+   blocked on it once publication completes.
 5. Keep at most 12 package workflows active, fill slots as they become free,
    and continue until every tracked package is complete or has an exact
    maintainer-visible blocker.
@@ -58,11 +58,10 @@ never assume that an earlier result still describes the package.
 - All package, repository and GitHub work belongs to fresh subagents. The
   package agents started by the workflows own dispatching builds, reserving
   runner capacity, diagnosing failures, writing patches, pushing
-  `<pkg>: fix build` commits to `main`, pushing `package/<pkg>` branches,
-  updating and closing PRs, rerunning flaky jobs, and addressing review
-  comments. Use a focused subagent for prerequisite work that
-  must happen before a backfill, including adding a required version to an
-  existing dependency package YAML.
+  `<pkg>: add versions` and `<pkg>: fix build` commits to `main`, updating and
+  closing existing PRs, deleting `package/<pkg>` branches, rerunning flaky
+  jobs, and addressing review comments. Use a focused subagent for other
+  prerequisite work that must happen before a backfill.
 - Never do repository, dependency, build, queue, PR or dispatch work yourself.
   Do not edit package YAML, dispatch a build, cancel or rerun a run, push a
   branch, or open or update a PR, even when it looks faster or an agent is
@@ -73,8 +72,11 @@ never assume that an earlier result still describes the package.
   maintainer decide.
 - Never let an agent remove a Python version, target slot or wheel (including a `cpXY`, `cpXYt` or `musllinux` slot) from `docs/packages/<pkg>.yaml` or a build workflow to make a build, test or publish pass. If a dependency is missing for a given Python version (for example torch has no cp311 riscv64 wheel, scipy no cp315, pydantic-core no cp315 musllinux), the dependent keeps that version: delegate building/backfilling the dependency for that version first (declare its slot, dispatch under the runner-load gate), then the dependent, and report the dependent as blocked on that dependency until it is published. The only floor is the central CPython 3.11 policy in `ci_scripts/pending_versions.py`; never edit it per package.
 - Never merge a PR and never push to `main` yourself. Only package agents push
-  to `main`, and only version upgrades (see Version upgrades) and build fixes
+  to `main`, and only version additions (see Version upgrades) and build fixes
   (see Build fixes). The maintainer merges.
+- The backfill opens no PRs and leaves no `package/<pkg>` branches behind. A
+  branch is only ever temporary, for the worker prompt's branch-dispatch
+  fallback, or belongs to an existing PR left for the maintainer.
 - Change the backfill machinery (workflow script, worker prompt, helper
   scripts, AGENTS.md, build workflows) only when the maintainer asks. Each
   requested change is its own branch and its own PR, one concern per PR. A
@@ -105,15 +107,13 @@ A package is ready to launch only when all three conditions hold.
      `/backfill-pending-versions <dependency>` for it before the blocked
      package.
    - If the dependency is tracked but the required version or target is not
-     declared in its `docs/packages/<dependency>.yaml`, immediately have a
-     fresh subagent add it on a package branch and open or update the PR. Do
-     not ask the maintainer for permission before making the declaration; the
-     maintainer's only required action is merging the finished PR.
-   - As soon as the declaration is on `main`, launch a new
-     `/backfill-pending-versions <dependency>` worker for it. Do not reuse the
-     blocked package's worker for the dependency backfill. Do not add a
-     previously untracked dependency package as part of this mission; report
-     that as a new-package blocker.
+     declared in its `docs/packages/<dependency>.yaml`, immediately launch a
+     new `/backfill-pending-versions <dependency> versions=<ver>` worker. Its
+     agent adds the declaration on `main` and backfills it. Do not ask the
+     maintainer for permission before making the declaration, and open no PR.
+     Do not reuse the blocked package's worker for the dependency backfill. Do
+     not add a previously untracked dependency package as part of this
+     mission; report that as a new-package blocker.
    - When a dependency's backfill completes, re-check every package that was
      blocked on it (for example relaunch `grpcio-tools` once `grpcio` is
      published).
@@ -137,8 +137,8 @@ A package is ready to launch only when all three conditions hold.
    - It is not already in a running backfill. Never run two backfills, or two
      agents, on the same package.
    - It has no run of its own stuck on a runner, and no open package PR
-     waiting only on the maintainer (a green `add versions` PR, or a green
-     `fix build` PR with a maintainer review or comment). Runs of a workflow on the same
+     waiting only on the maintainer (a green `add versions` or `fix build` PR
+     with a maintainer review or comment). Runs of a workflow on the same
      ref queue behind each other, and agents never dispatch while their
      package has an active run on that ref, so one stuck run (such as a job
      sitting for hours in "Build wheels") blocks the whole package until the
@@ -194,14 +194,15 @@ the maintainer merges it and that main backfill has finished.
 
 ## Version upgrades
 
-Declaring new upstream versions in `docs/packages/<pkg>.yaml` no longer goes
-through a pull request. Launch the same one-package backfill workflow with the
-optional `versions` arg (`packages: ["<pkg>"]`, `versions: ["<ver>", ...]`).
-Its package agent declares the versions and pushes the commit straight to
-`main`, the maintainer's explicit decision. You still never edit package YAML,
-push or open PRs yourself. The agent then monitors the `push` run on `main` and
-repairs a deterministic failure as described under Build fixes. Do not open
-version-declaration PRs any more.
+Declaring new upstream versions in `docs/packages/<pkg>.yaml` does not go
+through a pull request, with or without patches or licensing files. Launch the
+same one-package backfill workflow with the optional `versions` arg
+(`packages: ["<pkg>"]`, `versions: ["<ver>", ...]`). Its package agent
+declares the versions, checks them locally under QEMU (the same gate as a
+build fix) and pushes the commit straight to `main`, the maintainer's explicit
+decision. You still never edit package YAML, push or open PRs yourself. The
+agent then monitors the `push` run on `main` and repairs a deterministic
+failure as described under Build fixes. Do not open version-declaration PRs.
 
 - The upgrade workflow counts against the 12-workflow cap.
 - The runner gate applies before the push (running below 40 and running plus
@@ -227,9 +228,10 @@ path). The main run is the first CI test. The worker prompt has the procedure.
 A job timeout needs neither check: the agent raises `timeout-minutes` one rung
 (1h, 2h, 3h, 6h, 12h, 24h, 48h) per timeout and pushes straight to `main`.
 
-Open `<pkg>: fix build` PRs are pushed to `main` the same way and then closed,
-so launch a backfill for each such package. A PR with a maintainer review or
-comment other than a plain approval stays open for the maintainer.
+Open `<pkg>: fix build` and `<pkg>: add versions` PRs are pushed to `main` the
+same way, then closed and their branches deleted, so launch a backfill for each
+such package. A PR with a maintainer review or comment other than a plain
+approval stays open for the maintainer.
 
 ## Running a backfill
 
@@ -331,6 +333,8 @@ nothing uses it.
 - Keep reports short: a table with one row per package, giving its state, its
   PR, and the run it is waiting on, then only what needs the maintainer's
   attention.
+- List every `package/<pkg>` branch an agent could not delete (for example
+  refused with HTTP 403) for the maintainer to delete. Try no other route.
 - Say plainly who did what: what you did as the orchestrator and what a
   package agent did.
 - Group finished packages as `complete`, `pr-ready`, `blocked` (with the exact

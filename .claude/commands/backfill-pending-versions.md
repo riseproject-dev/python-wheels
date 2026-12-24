@@ -13,7 +13,7 @@ below `cp311-abi3`.
 1. Read `AGENTS.md`, `skills/python-project-porting/SKILL.md`, `.claude/workflows/backfill-pending-versions/worker-prompt.md`, and `.claude/workflows/backfill-pending-versions.js`.
 2. From the repository root, verify `gh auth status`, Docker, QEMU binfmt with the `F` flag, the scheduler usage endpoint, and the cleanup script. Do not discard unrelated working-tree changes.
 3. Build the package list:
-   - If `$ARGUMENTS` names packages, validate each with `uv run ci_scripts/queue-pending-versions.py --package <slug> --dry-run`. A package with no pending versions and no open `<slug>: fix build` PR is already complete.
+   - If `$ARGUMENTS` names packages, validate each with `uv run ci_scripts/queue-pending-versions.py --package <slug> --dry-run`. A package with no pending versions and no open `<slug>: fix build` or `<slug>: add versions` PR is already complete.
    - With no arguments, run `uv run ci_scripts/queue-pending-versions.py` and use every printed slug.
 4. Create one safe run ID and retain it for every continuation, for example `backfill-YYYYMMDDTHHMMSSZ`. Save only the compact controller queue/results under `.git/pw-scratch/backfill/<runId>/controller/`. Package agents own and clean their iteration directories.
 5. Invoke one project workflow per package by script path, with the absolute
@@ -34,10 +34,11 @@ Workflow({
 
 A version upgrade adds the optional `versions` arg to the singleton workflow
 (`versions: ["<exact-version>", ...]`, one package only). The package agent
-declares those versions and pushes the declaration straight to main, then
-monitors and repairs through the usual flow. Without `versions` nothing changes.
+declares those versions, with any patches or licensing files they need, and pushes
+the `<pkg>: add versions` commit straight to main, with no PR, after the same
+local QEMU check as a repair, then monitors and repairs through the usual flow.
 
-A package agent pushes a `<pkg>: fix build` repair straight to main, with no PR, after a local QEMU check; a job timeout is raised one rung and pushed with no check (see the worker prompt). It also pushes and closes an open `fix build` PR that meets that check and has no maintainer review or comment other than a plain approval, so include a package named for that reason even when nothing is pending.
+A package agent pushes a `<pkg>: fix build` repair straight to main, with no PR, after a local QEMU check; a job timeout is raised one rung and pushed with no check (see the worker prompt). It also pushes an open `fix build` or `add versions` PR that meets that check and has no maintainer review or comment other than a plain approval, closes it and deletes its branch, so include a package named for that reason even when nothing is pending. The backfill opens no PRs and leaves no `package/<pkg>` branches behind; report any branch whose deletion was refused.
 
 For `/backfill-pending-versions pkg1 pkg2 pkg3`, launch three workflow calls,
 one per package. Run at most 12 package workflows concurrently. If more
@@ -65,8 +66,8 @@ is a new `agent()` call.
 
 Report terminal groups separately:
 - `complete`: publication succeeded on main and no buildable pending version remains;
-- `pr-ready`: a package PR left for the maintainer (reviewed `fix build`, or `add versions`) and all its branch dry runs are green, but it needs a merge before a later main backfill pass;
+- `pr-ready`: a package PR left for the maintainer (a `fix build` or `add versions` PR with a review or comment, or touching other files) and all its branch dry runs are green, but it needs a merge before a later main backfill pass;
 - `blocked`: include the exact blocker;
 - `failed`: include the last run and PR URLs.
 
-Never merge PRs, push directly to main (except the package agent's version-upgrade and `fix build` pushes), bypass runner reservations, delete resources not owned by this run, or dispatch when scheduler data cannot be read.
+Never merge PRs, push directly to main (except the package agent's `add versions` and `fix build` pushes), bypass runner reservations, delete resources not owned by this run, or dispatch when scheduler data cannot be read.

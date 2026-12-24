@@ -1,6 +1,6 @@
 export const meta = {
   name: 'backfill-pending-versions',
-  description: 'Run fresh native package agents that backfill pending riscv64 versions and push build fixes to main',
+  description: 'Run fresh native package agents that backfill pending riscv64 versions and push version additions and build fixes to main',
   whenToUse: 'Invoked by the project backfill-pending-versions command with args {root, runId, packages} where packages holds exactly one slug. One workflow handles one package; run one workflow per package.',
   phases: [
     { title: 'Backfill', detail: 'dispatch and observe package workflows under the shared riscv64 runner budget' },
