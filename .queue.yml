@@ -2113,9 +2113,9 @@ packages:
   version: 3.3.6
   home: https://ccl.readthedocs.io/en/latest/
   repo: https://github.com/LSSTDESC/CCL
-  status: ci-running
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5415
-  notes: 'PR 5415 marked ready for review 2026-12-22 (head 6113fedfcd77). Run 51157490070 attempt 2 green: cp311-cp314 manylinux builds (815 passed, 11 deselected, plus 332 benchmarks), GPL sources and publish dry run; all PR checks green, no review comments. Attempt 1 had one cp312 segfault in camb calc_transfers (test_cells.py::test_fkem_warn_bad_params) on a real runner that did not recur on the single rerun; cause not diagnosed. RISE registry /simple/pyccl/ returns 404 until merge. Next: maintainer review and merge (delete the attribution footer in the PR description first), then verify the main publish run and the index.'
+  notes: 'PR 5415 marked ready for review 2026-12-22 (head 6113fedfcd77). Run 51157490070 attempt 2 green: cp311-cp314 manylinux builds (815 passed, 11 deselected, plus 332 benchmarks), GPL sources and publish dry run; all PR checks green, no review comments. Attempt 1 had one cp312 segfault in camb calc_transfers (test_cells.py::test_fkem_warn_bad_params) on a real runner that did not recur on the single rerun; cause not diagnosed. RISE registry /simple/pyccl/ returns 404 until merge. Next: maintainer review and merge (delete the attribution footer in the PR description first), then verify the main publish run and the index. Verified 2026-12-24: 3.3.6 cp311-cp314 manylinux riscv64 wheels are on pypi.riseproject.dev /simple/pyccl/ after rerunning the failed job of main publish run 51196764286 (the first attempt hit a glibc mutex assertion on the runner).'
 - pkg: pgembed
   version: 0.2.0
   home: https://pypi.org/project/pgembed/
