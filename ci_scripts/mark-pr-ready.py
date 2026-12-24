@@ -16,8 +16,9 @@ A PR is marked ready if and only if every latest workflow run completed with a
 ``success`` or ``skipped`` conclusion.  It is converted to draft for every
 other state, including queued/running workflows, failures, and no workflows.
 
-With ``--merge``, passing PRs are marked ready and squash-merged.  GitHub still
-enforces branch protection, required reviews, and mergeability.
+With ``--merge``, passing PRs are marked ready, and those whose head is a
+``package/`` branch of this repository (not of a fork) are also squash-merged.
+GitHub still enforces branch protection, required reviews, and mergeability.
 
 With ``--author``, PRs from any other author are left untouched (never marked
 ready, converted to draft, or merged).
@@ -44,6 +45,7 @@ from github.Repository import Repository
 from github.WorkflowRun import WorkflowRun
 
 REPOSITORY = "riseproject-dev/python-wheels"
+MERGE_BRANCH_PREFIX = "package/"
 PASSING_CONCLUSIONS = {"success", "skipped"}
 MERGE_REJECTED_STATUSES = {403, 405, 409, 422}
 MERGEABLE_WAIT_SECONDS = 30
@@ -133,6 +135,16 @@ def wait_for_mergeable(pr: PullRequest) -> bool | None:
     return mergeable
 
 
+def is_mergeable_branch(pr: PullRequest) -> bool:
+    """Whether ``--merge`` may merge the PR: a package/ branch of this repo."""
+    # head.repo is None once the fork a PR came from has been deleted.
+    return (
+        pr.head.repo is not None
+        and pr.head.repo.full_name == REPOSITORY
+        and pr.head.ref.startswith(MERGE_BRANCH_PREFIX)
+    )
+
+
 def sync_pull_request(
     repo: Repository, pr: PullRequest, dry_run: bool, merge: bool, token: str
 ) -> str:
@@ -153,7 +165,7 @@ def sync_pull_request(
             actions.append("mark ready")
             if not dry_run:
                 pr.mark_ready_for_review()
-        if merge:
+        if merge and is_mergeable_branch(pr):
             mergeable = wait_for_mergeable(pr)
             if mergeable is None:
                 actions.append("merge deferred: mergeability still being computed")
@@ -233,7 +245,8 @@ def parse_args():
     parser.add_argument(
         "--merge",
         action="store_true",
-        help="squash-merge PRs whose latest workflows all passed or skipped",
+        help="squash-merge PRs from a package/ branch of this repository "
+        "whose latest workflows all passed or skipped",
     )
     parser.add_argument(
         "--dry-run", action="store_true", help="report changes without applying them"
