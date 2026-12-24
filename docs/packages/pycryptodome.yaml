@@ -3,15 +3,23 @@ source-code: https://github.com/Legrandin/pycryptodome/
 license: BSD 2-Clause
 versions:
 - version: 3.23.0
-  tag: pycryptodome-v3.23.0-20260902125649
+  tag: pycryptodome-v3.23.0-20261224214253
   files:
-  - python: 3.7-abi3:manylinux
-    filename: pycryptodome-3.23.0-cp37-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ef6ea415c58d5aef093f6a524ab18c830bdfc6adadc98f94306bda149d8eb91f
+  - python: 3.11-abi3:manylinux
+    filename: pycryptodome-3.23.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 13c2cd877483f1c5cc133b790540d324fdb2577bf154eda274af7dcd02eae366
     requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
       !=3.6.*'
   - python: 3.11-abi3:manylinux
+    filename: pycryptodome-3.23.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 13c2cd877483f1c5cc133b790540d324fdb2577bf154eda274af7dcd02eae366
+    requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
+      !=3.6.*'
   - python: 3.11-abi3:musllinux
+    filename: pycryptodome-3.23.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 9559f5d0da29478b2a0773dc789e13b5b7850760c900082616b8a1f299029575
+    requires-python: '>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*,
+      !=3.6.*'
 - version: 3.24.0
   license: BSD, Public Domain
   tag: pycryptodome-v3.24.0-20261008170723
