@@ -6,16 +6,18 @@ Subject: [PATCH 2/2] [CI] Add cpu-riscv64 support to manywheel scripts
 Accept GPU_ARCH_TYPE=cpu-riscv64, build against OpenBLAS without oneDNN,
 handle the Rocky Linux based manylinux_2_39 image, install a numpy that
 has riscv64 wheels, bundle libgfortran and OpenBLAS and tag the wheel
-manylinux_2_39_riscv64.
+manylinux_2_39_riscv64. Build gloo without OpenSSL, as upstream 2.13 does:
+its TLS transport requires OpenSSL 1.1.
 
 Upstream-Status: Inappropriate [backport: pytorch 2.15 builds riscv64 wheels natively]
 
 Signed-off-by: RISE Project CI <ci@riseproject.dev>
 ---
- .ci/manywheel/build.sh        |  2 +-
- .ci/manywheel/build_common.sh | 19 ++++++++++++++++++-
- .ci/manywheel/build_cpu.sh    | 24 +++++++++++++++++++++++-
- 3 files changed, 42 insertions(+), 3 deletions(-)
+ .ci/manywheel/build.sh                   |  2 +-
+ .ci/manywheel/build_common.sh            | 19 ++++++++++++++++++-
+ .ci/manywheel/build_cpu.sh               | 24 +++++++++++++++++++++++-
+ .circleci/scripts/binary_populate_env.sh |  4 ++++
+ 4 files changed, 46 insertions(+), 3 deletions(-)
 
 diff --git a/.ci/manywheel/build.sh b/.ci/manywheel/build.sh
 index 61beb47..e84941d 100755
@@ -130,6 +132,21 @@ index 9a6b14c..cab78d8 100755
  rm -rf /usr/local/cuda*
  
  SOURCE_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null && pwd )"
+diff --git a/.circleci/scripts/binary_populate_env.sh b/.circleci/scripts/binary_populate_env.sh
+index 74ad225..b92a815 100755
+--- a/.circleci/scripts/binary_populate_env.sh
++++ b/.circleci/scripts/binary_populate_env.sh
+@@ -116,6 +116,10 @@ if [[ "$GPU_ARCH_TYPE" =~ .*aarch64.* ]]; then
+   USE_GLOO_WITH_OPENSSL="OFF"
+   USE_GOLD_LINKER="OFF"
+ fi
++# gloo's TLS transport requires OpenSSL 1.1, manylinux_2_39 ships OpenSSL 3
++if [[ "$GPU_ARCH_TYPE" =~ .*riscv64.* ]]; then
++  USE_GLOO_WITH_OPENSSL="OFF"
++fi
+ 
+ cat >"$envfile" <<EOL
+ # =================== The following code will be executed inside Docker container ===================
 -- 
 2.43.0
 
