@@ -134,7 +134,8 @@ jobs:
             --no-qt-tools
           "$pybin/python3" create_wheels.py --no-examples
           # The meta-wheel holds no ELF file, so there is nothing for auditwheel to repair.
-          find dist -name '*.whl' ! -name 'pyside6-*' -delete
+          # setup.py also leaves a monolithic pyside6 linux_riscv64 wheel that must not be published.
+          find dist -name '*.whl' ! -name 'pyside6-*-manylinux_2_39_riscv64.whl' -delete
           ls -l dist
           EOF
           cat > pw-test.sh <<'EOF'
