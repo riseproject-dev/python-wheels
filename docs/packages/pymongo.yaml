@@ -69,24 +69,27 @@ versions:
     sha256: 18051719d632692d5b2060122ae7f4feb70c024b3b6e06764ddf87e015ea7867
     requires-python: '>=3.9'
 - version: 4.18.2
-  tag: pymongo-v4.18.2-20260925090412
+  tag: pymongo-v4.18.2-20261224145547
   files:
   - python: 3.11:manylinux
+    filename: pymongo-4.18.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 20d383a89b1209c61dc00b823a4ac28a3580a2d344b8b2136b93afbf2833a1f0
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: pymongo-4.18.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 09840518c79fb5a2280af8213fa46ab44d8cca80cd90340a756f7c38dfe50f59
+    sha256: 36a9943fff7bb21685fee27771495a4993b18e0461e3ed34d46a13cc86ea36b0
     requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: pymongo-4.18.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0b892db946de4ba3697486944243ace0b915fbcbcf497eca8b8eb19153840b43
+    sha256: 21cc39e6eb9b51a129f44f02b5617ed9c162ea99cd1d0f8bdaa402b607f360c7
     requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: pymongo-4.18.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d2532d5eaa4cd6899becd99e4b3fc386175e5c5c09164331a99a8003a0b0c08c
+    sha256: 88ade6b139527accb09eaba919aa4cea2e3dc37c56b7d2063c88d1eb9af1d657
     requires-python: '>=3.9'
   - python: 3.14t:manylinux
     filename: pymongo-4.18.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: de3335f53c1140088fe96af833b804e8154c6e6119825daf7b2cb4b3120c02cb
+    sha256: 03467adbfb0056477730a27ec2cf1f33b66303113033e434ec4218d6779f3ac2
     requires-python: '>=3.9'
 - version: 4.18.3
   tag: pymongo-v4.18.3-20261012124659
