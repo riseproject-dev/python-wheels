@@ -2206,18 +2206,14 @@ packages:
   repo: https://github.com/opensim-org/opensim-core
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5437
-  notes: 'Stage: draft PR 5437 open at head bf7cd1d; repair known, not yet pushed (runner load over the
-    limit on 2026-12-24). Run 51377810884 failed: cp311 built and its wheel was uploaded, then the test
-    step aborted (exit 134, "corrupted double-linked list") in test_moco test_expression_based_parameter_goal,
-    after 14 errors; cp312 and cp313 were cancelled by fail-fast. The errors are a workflow defect: the
-    wheel ships no test data and the tests read it from opensim/tests in the installed package. Fix, in
-    the Test the wheel step right after the pip install of /output/opensim-*.whl: copy /output/tests to
-    <installed opensim dir>/tests (dir from /tmp/venv/bin/python -c os.path.dirname(opensim.__file__)).
-    Local checks with that run cp311 riscv64 wheel under QEMU: 79/79 tests pass twice with the data copied
-    in; without it 30 errors and no abort. The abort did not reproduce and x86_64 valgrind on the upstream
-    wheel showed no invalid writes, so treat it as nondeterministic unless it recurs; if it does, diagnose
-    it rather than rerun again. Next: under the runner gate, push the fix to package/opensim; when all builds
-    are green, add test counts to the PR description and mark it ready.'
+  notes: 'Stage: draft PR 5437 open at head 4c59d4b; run 51522005318 in progress (dispatched 2026-12-24).
+    The push adds the test data copy into the installed opensim/tests, which fixes the errors of failed run
+    51377810884 (cp311 built, test step then hit 14 errors and a "corrupted double-linked list" abort in
+    test_moco test_expression_based_parameter_goal). Local checks with that cp311 wheel under QEMU: 79/79
+    tests pass twice with the data copied in. The abort did not reproduce and x86_64 valgrind on the
+    upstream wheel showed no invalid writes, so treat it as nondeterministic unless it recurs; if it does,
+    diagnose it rather than rerun. Next: when all builds and the publish dry run are green, add test counts
+    to the PR description and mark it ready.'
 - pkg: tflite-runtime-nightly
   version: 2.20.0.dev20250409
   home: https://www.tensorflow.org/lite/
