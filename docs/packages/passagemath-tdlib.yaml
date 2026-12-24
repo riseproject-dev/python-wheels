@@ -3,10 +3,32 @@ source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-
 license: GPL-2.0-or-later
 versions:
 - version: 10.8.13
+  tag: passagemath-tdlib-v10.8.13-20261224140051
   files:
   - python: 3.11:manylinux
+    filename: passagemath_tdlib-10.8.13-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 05b809da33e8ecb42f4a6343e582149217d634c10ffbaf47a23cdea0c3d304b4
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_tdlib-10.8.13-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 0343c79bf6ead13164f39a94719bfa6b031f25d00e2199a6ef8431c56a2f527b
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:manylinux
+    filename: passagemath_tdlib-10.8.13-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: a266ed073f6b638f3e83261a8482cd925fe52e062f92943090a1637478847596
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_tdlib-10.8.13-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 9646fbe3a4302cc87f4454598f1add1b3a1b84efe643b9d7d5a2d1c336cb39be
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_tdlib-10.8.13-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: fcf73f69a64b71652985fe97575834b89513467bd87dbff90cce492bd0620f9b
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_tdlib-10.8.13-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: e8210c2fae97356d117a5041c94e7692a6cfc707fb043d998b8d44ee6a207bb7
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: treedec
