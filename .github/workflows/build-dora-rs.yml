@@ -57,7 +57,8 @@ jobs:
       repository: "dora-rs/dora"
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 360
+      # the musllinux leg was still linking the extension when a 360 minute limit ended it
+      timeout-minutes: 720
       cibw-package-dir: apis/python/node
       # pyarrow has no cp311 manylinux and no musllinux riscv64 wheel, so manylinux
       # tests the abi3 wheel on cp312 and musllinux skips the dependency and the
