@@ -2220,7 +2220,7 @@ packages:
   repo: https://github.com/microsoft/onnxruntime
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,610 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-24 (stage: triage in progress). Live PyPI 0.6.0 ships py3-none platform wheels for manylinux_2_28 x86_64/aarch64, macOS and Windows; no riscv64 on PyPI or pypi.riseproject.dev. Next: audit the upstream plugin-EP build (Dawn) and runtime dependencies.'
 - pkg: najaeda
   version: 0.8.6
   home: https://github.com/keplertech/naja
