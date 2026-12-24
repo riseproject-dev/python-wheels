@@ -2199,7 +2199,18 @@ packages:
   repo: https://github.com/opensim-org/opensim-core
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5437
-  notes: 'Stage: draft PR 5437 open at head bf7cd1d, waiting on CI. Run 51377810884 (3 build jobs cp311-cp313 and GPL source collection) is queued as of 2026-12-23; earlier run 51336274321 was cancelled with no failed step when the newer head started. PR verification checks pass; no maintainer comments or reviews. Live PyPI 4.6 ships cp311-cp313 manylinux x86_64, macOS and Windows wheels, no riscv64, no sdist. All native deps build from source per upstream build_all_wheels.yml; numpy 2.4.2 is on the RISE registry. Emulated riscv64 checks: dnf packages, SWIG 4.1.1, METIS, MUMPS and Ipopt build, licence paths exist; CasADi, Simbody and opensim-core not built locally (too large for QEMU). Next: check run 51377810884; when green, add test counts to the PR description and mark it ready.'
+  notes: 'Stage: draft PR 5437 open at head bf7cd1d; repair known, not yet pushed (runner load over the
+    limit on 2026-12-24). Run 51377810884 failed: cp311 built and its wheel was uploaded, then the test
+    step aborted (exit 134, "corrupted double-linked list") in test_moco test_expression_based_parameter_goal,
+    after 14 errors; cp312 and cp313 were cancelled by fail-fast. The errors are a workflow defect: the
+    wheel ships no test data and the tests read it from opensim/tests in the installed package. Fix, in
+    the Test the wheel step right after the pip install of /output/opensim-*.whl: copy /output/tests to
+    <installed opensim dir>/tests (dir from /tmp/venv/bin/python -c os.path.dirname(opensim.__file__)).
+    Local checks with that run cp311 riscv64 wheel under QEMU: 79/79 tests pass twice with the data copied
+    in; without it 30 errors and no abort. The abort did not reproduce and x86_64 valgrind on the upstream
+    wheel showed no invalid writes, so treat it as nondeterministic unless it recurs; if it does, diagnose
+    it rather than rerun again. Next: under the runner gate, push the fix to package/opensim; when all builds
+    are green, add test counts to the PR description and mark it ready.'
 - pkg: tflite-runtime-nightly
   version: 2.20.0.dev20250409
   home: https://www.tensorflow.org/lite/
