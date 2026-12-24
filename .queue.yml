@@ -12608,7 +12608,7 @@ packages:
   repo: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-rankwidth
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5443
-  notes: '2026-12-24: draft PR 5443 opened (head 1b1aaba667e4); run 51523285180 has setup and GPL sources green, 6 riscv64 build legs queued (cp311, cp312-abi3, cp314t; manylinux and musllinux). Local QEMU cp312 manylinux build, auditwheel repair and Petersen rank-width test had passed. Next: watch the run and the publish dry run, repair any failure, mark the PR ready when every check is green. 10.8.13 is targeted because 10.8.17 needs passagemath-graphs ~=10.8.17.0, which is not published for riscv64 (10.8.13 is). sagemath-repl (test extra) has no riscv64 wheel.'
+  notes: '2026-12-24: PR 5443 marked ready for review (head 1b1aaba667e4). Run 51523285180 green: setup, GPL sources, all 6 riscv64 build and test legs (cp311, cp312-abi3, cp314t; manylinux and musllinux) and the publish dry run; PR checks green, no review comments. Next: maintainer review and merge (the appended attribution footer in the PR description should be deleted first), then verify the main publish run and the RISE index. 10.8.13 is targeted because 10.8.17 needs passagemath-graphs ~=10.8.17.0, which is not published for riscv64 (10.8.13 is). sagemath-repl (test extra) has no riscv64 wheel.'
 - pkg: distributed-ucxx-cu12
   version: 0.51.1
   home: https://github.com/rapidsai/ucxx
