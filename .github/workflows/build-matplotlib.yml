@@ -83,11 +83,13 @@ jobs:
           activate-environment: true
           enable-cache: false
 
-      # We need to patch the matplotlib source to increase a threading test
-      # timeout for the native runners
+      # Some versions need patches, e.g. to increase a threading test timeout
+      # for the native runners
       - name: patch matplotlib source
         run: |
-          git apply python-wheels/patches/matplotlib/${{ env.MPL_VERSION }}/00*.patch
+          if [ -d "python-wheels/patches/matplotlib/$MPL_VERSION" ]; then
+            git apply "python-wheels/patches/matplotlib/$MPL_VERSION"/00*.patch
+          fi
 
       # Something changed somewhere that prevents the downloaded-at-build-time
       # licenses from being included in built wheels, so pre-download them so
@@ -122,8 +124,8 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build matplotlib ${{ matrix.version }} manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build matplotlib ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     permissions:
       contents: read
     runs-on: ubuntu-24.04-riscv
@@ -132,12 +134,6 @@ jobs:
       MPL_VERSION: ${{ matrix.version }}
 
     steps:
-      - name: Checkout python-wheels
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          path: python-wheels
-          persist-credentials: false
-
       - name: Download sdist
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
@@ -147,54 +143,22 @@ jobs:
       - id: sdist_path
         run: echo "path=$(echo dist/*.tar.gz)" >> "$GITHUB_OUTPUT"
 
-      - name: Build wheels for CPython 3.14
+      - name: Build wheels
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
         with:
           package-dir: ${{ steps.sdist_path.outputs.path }}
         env:
-          CIBW_BUILD: "cp314-* cp314t-*"
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
           CIBW_ARCHS: "riscv64"
-          # Skip musllinux: upstream matplotlib isn't building it either
-          CIBW_SKIP: "*-musllinux_*"
           CIBW_BUILD_FRONTEND: "build[uv]"
           CIBW_ENVIRONMENT: >-
-            UV_EXTRA_INDEX_URL=https://gitlab.com/api/v4/projects/riseproject%2Fpython%2Fwheel_builder/packages/pypi/simple
-            UV_INDEX_STRATEGY=unsafe-best-match
-            UV_ONLY_BINARY=:all:
-
-      - name: Build wheels for CPython 3.13
-        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
-        with:
-          package-dir: ${{ steps.sdist_path.outputs.path }}
-        env:
-          CIBW_BUILD: "cp313-*"
-          CIBW_ARCHS: "riscv64"
-          # Skip musllinux: upstream matplotlib isn't building it either
-          CIBW_SKIP: "*-musllinux_*"
-          CIBW_BUILD_FRONTEND: "build[uv]"
-          CIBW_ENVIRONMENT: >-
-            UV_EXTRA_INDEX_URL=https://gitlab.com/api/v4/projects/riseproject%2Fpython%2Fwheel_builder/packages/pypi/simple
-            UV_INDEX_STRATEGY=unsafe-best-match
-            UV_ONLY_BINARY=:all:
-
-      - name: Build wheels for CPython 3.12
-        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
-        with:
-          package-dir: ${{ steps.sdist_path.outputs.path }}
-        env:
-          CIBW_BUILD: "cp312-*"
-          CIBW_ARCHS: "riscv64"
-          # Skip musllinux: upstream matplotlib isn't building it either
-          CIBW_SKIP: "*-musllinux_*"
-          CIBW_BUILD_FRONTEND: "build[uv]"
-          CIBW_ENVIRONMENT: >-
-            UV_EXTRA_INDEX_URL=https://gitlab.com/api/v4/projects/riseproject%2Fpython%2Fwheel_builder/packages/pypi/simple
+            UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
             UV_INDEX_STRATEGY=unsafe-best-match
             UV_ONLY_BINARY=:all:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: matplotlib-${{ env.MPL_VERSION }}-cibw-wheels-manylinux_riscv64
+          name: matplotlib-${{ env.MPL_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: ./wheelhouse/*.whl
           if-no-files-found: error
 
@@ -242,11 +206,13 @@ jobs:
           activate-environment: true
           enable-cache: false
 
-      # We need to patch the matplotlib source to increase a threading test
-      # timeout for the native runners
+      # Some versions need patches, e.g. to increase a threading test timeout
+      # for the native runners
       - name: patch matplotlib source
         run: |
-          git apply python-wheels/patches/matplotlib/${{ env.MPL_VERSION }}/00*.patch
+          if [ -d "python-wheels/patches/matplotlib/$MPL_VERSION" ]; then
+            git apply "python-wheels/patches/matplotlib/$MPL_VERSION"/00*.patch
+          fi
 
       # add python3-tk to system install to avoid "No module named 'tkinter'"
       # failures when testing matplotlib backends
@@ -333,8 +299,20 @@ jobs:
 
           # Install dependencies from PyPI.
           # Preinstall build requirements to enable no-build-isolation builds.
-          uv pip install --upgrade --only-binary :all: \
-            --group build --group test
+          if grep -q '^\[dependency-groups\]' pyproject.toml; then
+            uv pip install --upgrade --only-binary :all: \
+              --group build --group test
+          else
+            # Releases before 3.11 declare no dependency groups; this is the
+            # list their tests.yml installs. pytest 9.1 rejects the class
+            # scoped fixtures of these releases (matplotlib#31897).
+            uv pip install --upgrade --only-binary :all: \
+              'contourpy>=1.0.1' cycler fonttools kiwisolver importlib_resources \
+              numpy packaging pillow 'pyparsing!=3.1.0' python-dateutil \
+              setuptools-scm 'meson-python>=0.13.1,<0.17.0' \
+              'pybind11>=2.13.2,!=2.13.3' \
+              -r requirements/testing/all.txt 'pytest<9.1'
+          fi
 
           # Install optional dependencies from PyPI.
           # Sphinx is needed to run sphinxext tests
