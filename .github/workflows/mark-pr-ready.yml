@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       merge:
-        description: Also squash-merge PRs whose latest workflows all passed
+        description: Also squash-merge package/ branch PRs whose latest workflows all passed
         type: boolean
         default: false
       author:
