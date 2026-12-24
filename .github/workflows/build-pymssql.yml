@@ -64,9 +64,27 @@ jobs:
       patches: true
 
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # Restates upstream's [tool.cibuildwheel.linux] environment, which CIBW_ENVIRONMENT
-      # replaces wholesale; the patch above leaves the tree dirty, so pin the version.
-      cibw-environment-linux: "PYMSSQL_FREETDS=./deps LD_LIBRARY_PATH=./deps/lib CFLAGS=-Wno-incompatible-pointer-types SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYMSSQL=${{ matrix.version }}"
+      # The action runs from the checkout parent, so upstream's relative before-all
+      # misses the checkout. Repeat it from {package}.
+      cibw-before-all-linux: >-
+        ${{ matrix.platform == 'manylinux'
+        && 'yum install -y openssl-devel krb5-devel glibc-gconv-extra'
+        || 'apk add openssl-dev krb5-dev gnu-libiconv-dev' }}
+        && cd {package}
+        && python3 ./dev/build.py --prefix=./deps --enable-krb5 --static-freetds
+      # Restates upstream's [tool.cibuildwheel.linux] environment and musllinux override, which
+      # CIBW_ENVIRONMENT_LINUX replaces wholesale; the patch above leaves the tree dirty, so pin
+      # the version.
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PYMSSQL_FREETDS=./deps
+        LD_LIBRARY_PATH=./deps/lib
+        CFLAGS=-Wno-incompatible-pointer-types
+        SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYMSSQL=${{ matrix.version }}
+        ${{ matrix.platform == 'musllinux'
+        && 'CPPFLAGS=-I/usr/include/gnu-libiconv LIBS="-liconv -lcharset" LDFLAGS="-Wl,--no-as-needed -L/usr/lib -liconv -lcharset"'
+        || '' }}
       # Upstream's before-test installs dev/requirements-test.txt, whose gevent has no
       # riscv64 wheel anywhere; test_green.py importorskips it, so drop just that one.
       cibw-before-test: "pip install pytest-subtests pytest-timeout \"psutil<7.2.3\" sqlalchemy"
