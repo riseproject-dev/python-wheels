@@ -152,11 +152,24 @@ versions:
     sha256: fc84a2837ebdd004475328f1238e9d18cf458d51291dd045e4b27306beece75e
     requires-python: '>=3.9'
 - version: 4.6.0
+  tag: pycryptodome-v4.6.0-20261224174011
   files:
   - python: 3.11-abi3:manylinux
+    filename: pycryptodome-4.6.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1ad4c9c45a3a6dfb0c0a273a1edced3867c230da65c80a386bea2985e1d47057
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: pycryptodome-4.6.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 82ee9c12e062fe5179c6bd10ec5dd4b243aa9c06f0fbfd9307a15bbf1b6e9c14
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: pycryptodome-4.6.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2f598acd9af778c9b46d26db7c15c7d05a2d5718b666808271136890c81a0f52
+    requires-python: '>=3.9'
   - python: 3.15t:musllinux
+    filename: pycryptodome-4.6.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 9000600f6771bc8b98d0a7b23f4701be0b1070bd1301495bbfcb31000a07debc
+    requires-python: '>=3.9'
 - version: 4.7.0
   tag: pycryptodome-v4.7.0-20261224173916
   files:
