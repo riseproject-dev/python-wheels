@@ -1,0 +1,158 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-tdlib is split out of the passagemath/passagemath monorepo (a
+# SageMath fork) at pkgs/sagemath-tdlib, tagged passagemath-<version>.
+name: Build passagemath-tdlib wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-tdlib.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-tdlib.yml'
+      - 'docs/packages/passagemath-tdlib.yaml'
+      - 'patches/passagemath-tdlib/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-tdlib.yml'
+      - 'docs/packages/passagemath-tdlib.yaml'
+      - 'patches/passagemath-tdlib/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/tdlib's own pin (checksums.ini). The library is header-only, so
+  # its GPL code is compiled into the extension module.
+  TREEDEC_VERSION: '0.9.3'
+  TREEDEC_SHA256: 16f9683af4c33e3e79fe36439cb4bb4b63216ad88d59f5dc00dd3fb9256aa4ae
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-tdlib
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-tdlib ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fetch pinned treedec source
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o "treedec-${TREEDEC_VERSION}.tar.gz" "https://mirrors.mit.edu/sage/spkg/upstream/tdlib/treedec-${TREEDEC_VERSION}.tar.gz"
+          echo "${TREEDEC_SHA256}  treedec-${TREEDEC_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar "treedec-${TREEDEC_VERSION}.tar.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-tdlib-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-tdlib ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # The treedec headers are installed before the build. Upstream's test extra
+    # pulls passagemath-repl, which needs Sage's doctester, so call
+    # treedecomposition_exact directly. musllinux builds passagemath-categories
+    # from sdist for the test, which takes close to two hours.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-tdlib
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 240
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/graphs/graph_decompositions/tdlib.") and n.endswith(".so") for n in names), whl
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: |-
+        set -e
+        if command -v apk >/dev/null; then
+        apk add --no-cache boost-dev gmp-dev mpfr-dev mpc1-dev curl
+        else
+        dnf install -y --setopt=install_weak_deps=False boost-devel gmp-devel mpfr-devel libmpc-devel
+        fi
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/treedec.tar.gz https://mirrors.mit.edu/sage/spkg/upstream/tdlib/treedec-0.9.3.tar.gz
+        echo "16f9683af4c33e3e79fe36439cb4bb4b63216ad88d59f5dc00dd3fb9256aa4ae  /tmp/treedec.tar.gz" | sha256sum -c -
+        mkdir /tmp/treedec
+        tar xzf /tmp/treedec.tar.gz -C /tmp/treedec --strip-components=1
+        cd /tmp/treedec
+        ./configure --prefix=/usr/local --with-python=no
+        make -j"$(nproc)"
+        make -j1 install
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-requires: passagemath-graphs~=${{ matrix.version }}.0
+      cibw-test-command: >
+        python -c "from sage.graphs.graph import Graph;
+        from sage.graphs.graph_decompositions.tdlib import treedecomposition_exact, get_width;
+        E=[(i,(i+1)%5) for i in range(5)]+[(i,i+5) for i in range(5)]+[(5+i,5+(i+2)%5) for i in range(5)];
+        T=treedecomposition_exact(Graph(E));
+        assert get_width(T)==4, get_width(T);
+        assert T.is_tree();
+        assert all(any(u in b and v in b for b in T) for u,v in E);
+        assert get_width(treedecomposition_exact(Graph([(i,(i+1)%6) for i in range(6)])))==2;
+        print('tdlib ok')"
+
+  publish:
+    name: Publish passagemath-tdlib ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-tdlib
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-tdlib-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: treedec
