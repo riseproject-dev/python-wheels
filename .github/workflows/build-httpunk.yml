@@ -138,14 +138,14 @@ jobs:
         run: |
           uv pip install httpunk --no-index --no-deps --find-links dist --force-reinstall
           # trustme needs cryptography, which has no cp315t riscv64 wheel, so
-          # that leg builds it and cffi from their sdists.
+          # that leg builds it from its sdist.
           source_builds=()
           if [ "${{ matrix.python }}" = cp315t ]; then
             sudo apt-get update
-            sudo apt-get install -y --no-install-recommends libssl-dev libffi-dev
+            sudo apt-get install -y --no-install-recommends libssl-dev
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
             . "$HOME/.cargo/env"
-            source_builds=(--no-binary cryptography --no-binary cffi)
+            source_builds=(--no-binary cryptography)
           fi
           uv pip install --only-binary :all: "${source_builds[@]}" 'pytest~=8.3' 'pytest-asyncio~=0.24' 'trustme~=1.1'
           cd "$RUNNER_TEMP/httpunk-tests"
