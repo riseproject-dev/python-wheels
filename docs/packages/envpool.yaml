@@ -1,0 +1,9 @@
+package-name: envpool
+source-code: https://github.com/sail-sg/envpool
+license: Apache-2.0
+versions:
+- version: 1.3.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

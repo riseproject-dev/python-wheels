@@ -1,0 +1,259 @@
+Upstream-Status: Inappropriate [riscv64 wheel availability of the pinned lock files]
+
+The lock files pin exact versions without hashes, and Bazel resolves each hub
+against the RISE registry first and pypi.org second, taking the first index that
+lists a package. Public PyPI has no riscv64 wheels, so pins that the registry
+does not carry make Bazel fall back to building sdists inside the repository
+rule. Move each pin without a riscv64 wheel to the nearest version the registry
+carries for the target interpreters. Drop jaxlib, which no index publishes for
+riscv64 (jax imports stay lazy and the XLA environments cannot run there), and
+bcrypt, which only the torchrunx remote-launch path imports. wandb 0.28 and tensordict
+0.14 declare opentelemetry-api and pyvers>=0.2, so the mjlab lock pins those too.
+---
+diff --git a/third_party/craftax/oracle_requirements.txt b/third_party/craftax/oracle_requirements.txt
+index 26b023b..4115d50 100644
+--- a/third_party/craftax/oracle_requirements.txt
++++ b/third_party/craftax/oracle_requirements.txt
+@@ -6,11 +6,10 @@ fsspec==2026.7.0
+ humanize==4.16.0
+ imageio==2.37.4
+ jax==0.11.1
+-jaxlib==0.11.1
+ markdown-it-py==4.2.0
+ mdurl==0.1.2
+ ml-dtypes==0.6.0
+-msgpack==1.2.1
++msgpack==1.1.2
+ nest-asyncio==1.6.0 ; sys_platform == 'win32'
+ numpy==2.5.5
+ opt-einsum==3.4.0
+diff --git a/third_party/jumanji/oracle_requirements.txt b/third_party/jumanji/oracle_requirements.txt
+index 8d3066d..7795811 100644
+--- a/third_party/jumanji/oracle_requirements.txt
++++ b/third_party/jumanji/oracle_requirements.txt
+@@ -2,7 +2,7 @@ absl-py==2.5.0
+ anyio==4.14.2
+ attrs==26.1.0
+ certifi==2026.7.22
+-charset-normalizer==3.5.1
++charset-normalizer==3.4.2
+ chex==0.1.92
+ click==8.4.2
+ cloudpickle==3.1.2
+@@ -25,9 +25,8 @@ huggingface-hub==1.28.0
+ idna==3.19
+ jax==0.11.1
+ jax-tqdm==0.4.0
+-jaxlib==0.11.1
+ jumanji==1.1.2
+-kiwisolver==1.5.0
++kiwisolver==1.4.9
+ matplotlib==3.11.1
+ ml-dtypes==0.6.0
+ numpy==2.5.2
+@@ -44,4 +43,4 @@ toolz==1.1.0
+ tqdm==4.70.0
+ typing-extensions==4.16.0
+ urllib3==2.7.0
+-wrapt==2.3.0
++wrapt==1.17.3
+diff --git a/third_party/mjlab/oracle_requirements.txt b/third_party/mjlab/oracle_requirements.txt
+index 95fce72..0b26d5e 100644
+--- a/third_party/mjlab/oracle_requirements.txt
++++ b/third_party/mjlab/oracle_requirements.txt
+@@ -5,17 +5,16 @@ annotated-types==0.7.0
+ anyio==4.11.0
+ asttokens==3.0.0
+ attrs==25.4.0
+-bcrypt==5.0.0
+ certifi==2025.10.5
+ cffi==2.0.0 ; platform_python_implementation != 'PyPy'
+-charset-normalizer==3.4.4
++charset-normalizer==3.4.2
+ click==8.3.0
+ cloudpickle==3.1.1
+ colorama==0.4.6 ; sys_platform == 'win32'
+ colorlog==6.10.1
+ contourpy==1.3.2 ; python_full_version < '3.11'
+ contourpy==1.3.3 ; python_full_version >= '3.11'
+-cryptography==50.0.0
++cryptography==49.0.0
+ cycler==0.12.1
+ decorator==5.2.1
+ deprecated==1.3.1
+@@ -26,11 +25,11 @@ exceptiongroup==1.3.0 ; python_full_version < '3.11'
+ executing==2.2.1
+ fabric==3.2.2
+ filelock==3.25.2
+-fonttools==4.61.1
++fonttools==4.63.0
+ fsspec==2025.9.0
+ gitdb==4.0.12
+ gitpython==3.1.58
+-glfw==2.10.0
++glfw==2.10.2
+ grpcio==1.76.0
+ h11==0.16.0
+ httpcore==1.0.9
+@@ -49,12 +48,12 @@ jinja2==3.1.6
+ jsonschema==4.25.1
+ jsonschema-specifications==2025.9.1
+ kiwisolver==1.4.9
+-lxml==6.1.0
+-manifold3d==3.2.1
+-mapbox-earcut==1.0.3
++lxml==5.3.0
++manifold3d==3.5.2
++mapbox-earcut==2.0.0
+ markdown==3.9
+ markdown-it-py==3.0.0
+-markupsafe==3.0.3
++markupsafe==3.0.2
+ matplotlib==3.10.8
+ matplotlib-inline==0.1.7
+ mdurl==0.1.2
+@@ -63,7 +62,7 @@ mjviser==0.0.14
+ ml-dtypes==0.5.4
+ mpmath==1.3.0
+ msgspec==0.19.0
+-mujoco==3.11.0
++mujoco==3.12.0
+ mujoco-warp==3.11.0
+ networkx==3.4.2 ; python_full_version < '3.11'
+ networkx==3.5 ; python_full_version >= '3.11'
+@@ -73,6 +72,7 @@ numpy==2.5.1 ; python_full_version >= '3.12'
+ onnx==1.22.0
+ onnx-ir==0.1.11
+ onnxscript==0.5.4
++opentelemetry-api==1.46.2
+ orjson==3.11.8 ; python_full_version < '3.13'
+ packaging==25.0
+ paramiko==5.0.0
+@@ -82,7 +82,7 @@ pillow==12.3.0
+ platformdirs==4.5.0
+ prettytable==3.16.0
+ prompt-toolkit==3.0.52
+-protobuf==6.33.6
++protobuf==7.35.1
+ ptyprocess==0.7.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
+ pure-eval==0.2.3
+ pycollada==0.9.2
+@@ -90,20 +90,20 @@ pycparser==2.23 ; implementation_name != 'PyPy' and platform_python_implementati
+ pydantic==2.12.3
+ pydantic-core==2.41.4
+ pygments==2.20.0
+-pynacl==1.6.2
++pynacl==1.5.0
+ pyopengl==3.1.10
+ pyparsing==3.3.2
+ python-dateutil==2.9.0.post0
+-pyvers==0.1.0
++pyvers==0.2.3
+ pyyaml==6.0.3
+ referencing==0.37.0
+ requests==2.33.1
+ rich==14.2.0
+-rpds-py==0.27.1
++rpds-py==0.22.3
+ rsl-rl-lib==5.5.0
+ rtree==1.4.1
+ scipy==1.15.3 ; python_full_version < '3.11'
+-scipy==1.16.2 ; python_full_version >= '3.11'
++scipy==1.17.1 ; python_full_version >= '3.11'
+ sentry-sdk==2.42.1
+ setuptools==83.0.0
+ shapely==2.1.2
+@@ -115,9 +115,9 @@ svg-path==7.0
+ sympy==1.14.0
+ tensorboard==2.20.0
+ tensorboard-data-server==0.7.2
+-tensordict==0.10.0
++tensordict==0.14.0
+ torch==2.9.0 ; sys_platform == 'darwin'
+-torch==2.9.0+cpu ; sys_platform != 'darwin'
++torch==2.13.0+cpu ; sys_platform != 'darwin'
+ torchrunx==0.3.4
+ tqdm==4.67.1
+ traitlets==5.14.3
+@@ -127,15 +127,15 @@ typing-extensions==4.15.0
+ typing-inspection==0.4.2
+ tyro==1.0.1
+ urllib3==2.7.0
+-vhacdx==0.0.8.post2
++vhacdx==0.0.10
+ viser==1.0.27
+-wandb==0.22.3
+-warp-lang==1.14.0 ; sys_platform != 'darwin'
++wandb==0.28.2
++warp-lang==1.16.0 ; sys_platform != 'darwin'
+ warp-lang==1.14.0 ; sys_platform == 'darwin'
+-wcwidth==0.2.14
++wcwidth==0.9.6
+ websockets==15.0.1
+ werkzeug==3.1.7
+-wrapt==2.0.1
++wrapt==1.17.3
+ xxhash==3.6.0
+ yourdfpy==0.0.58
+ zipp==3.23.0
+diff --git a/third_party/myosuite/oracle_requirements.txt b/third_party/myosuite/oracle_requirements.txt
+index 2447cab..2e9736a 100644
+--- a/third_party/myosuite/oracle_requirements.txt
++++ b/third_party/myosuite/oracle_requirements.txt
+@@ -1,7 +1,7 @@
+ absl-py==2.5.0
+ attrs==26.1.0
+ certifi==2026.7.22
+-charset-normalizer==3.5.1
++charset-normalizer==3.4.2
+ click==8.4.2
+ cloudpickle==3.1.2
+ colorama==0.4.6 ; sys_platform == 'win32'
+@@ -20,8 +20,8 @@ h5py==3.16.0
+ idna==3.19
+ imageio==2.37.4
+ labmaze==1.0.6
+-lxml==6.1.2
+-mujoco==3.11.0
++lxml==5.3.0
++mujoco==3.12.0
+ numpy==2.5.2
+ packaging==26.3
+ pillow==12.3.0
+@@ -38,5 +38,5 @@ termcolor==3.3.0
+ tqdm==4.70.0
+ typing-extensions==4.16.0
+ urllib3==2.7.0
+-wrapt==2.3.0
++wrapt==1.17.3
+ zipp==4.1.0
+diff --git a/third_party/pip_requirements/requirements-release-lock.txt b/third_party/pip_requirements/requirements-release-lock.txt
+index d85a115..f756743 100644
+--- a/third_party/pip_requirements/requirements-release-lock.txt
++++ b/third_party/pip_requirements/requirements-release-lock.txt
+@@ -13,13 +13,12 @@ glfw==2.10.2
+ gymnasium==1.4.0
+ imageio==2.37.4
+ immutabledict==4.3.1
+-jax[cpu]==0.11.1
+-jaxlib==0.11.1
+-kiwisolver==1.5.1
+-matplotlib==3.11.2
++jax==0.11.1
++kiwisolver==1.4.9
++matplotlib==3.11.1
+ ml-collections==1.1.0
+ ml-dtypes==0.6.0
+-mujoco==3.11.0 ; python_full_version < '3.13'
++mujoco==3.12.0 ; python_full_version < '3.13'
+ networkx==3.6.1
+ numpy==2.5.5
+ opt-einsum==3.4.0
+@@ -35,6 +34,6 @@ setuptools==84.0.0
+ six==1.17.0
+ typing-extensions==4.16.0
+ wheel==0.48.0
+-wrapt==2.3.0 ; python_full_version < '3.13'
++wrapt==1.17.3 ; python_full_version < '3.13'
+ xmltodict==1.0.3
+ zipp==4.1.0 ; python_full_version < '3.13'
