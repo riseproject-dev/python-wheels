@@ -3,7 +3,17 @@ source-code: https://github.com/opensim-org/opensim-core
 license: Apache-2.0
 versions:
 - version: '4.6'
+  tag: opensim-v4.6-20261225020233
   files:
   - python: 3.11:manylinux
+    filename: opensim-4.6-1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 32c5121f84d3282b97c916fcef03c3dde87a5e0de0f15130e3f9ce02fa4b8655
   - python: 3.12:manylinux
+    filename: opensim-4.6-1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: f177894e1c0940745b2eb22b118e632519262a296b0f371b71bf69063aeef703
   - python: 3.13:manylinux
+    filename: opensim-4.6-1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 62d40f36e1b8ded670556ac02da91924ccd321ce812a5399be7eb152d6e579c3
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
