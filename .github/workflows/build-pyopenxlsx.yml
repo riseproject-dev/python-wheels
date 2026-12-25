@@ -85,7 +85,8 @@ jobs:
       cibw-build-frontend: "build"
       # Upstream's test-extras pull numpy and pillow; without PIP_ONLY_BINARY pip takes
       # PyPI's newer sdists over our wheels and Pillow's fails on missing jpeg (gotchas 30/67).
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,pillow SKBUILD_WHEEL_LICENSE_FILES=\"LICENSE;LICENSE.*\""
+      # This input replaces the shared CIBW_ENVIRONMENT, so the extra index is repeated here.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,pillow SKBUILD_WHEEL_LICENSE_FILES=\"LICENSE;LICENSE.*\""
   verify_wheels:
     name: Test pyopenxlsx ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
