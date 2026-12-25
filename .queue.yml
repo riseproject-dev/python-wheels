@@ -2222,12 +2222,12 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/5442
   notes: 'Port PR 5442 open, marked ready for review 2026-12-24, stage: awaiting maintainer merge. Head fe1e9bbe45d18056b51a8394afca28198225f445: run 51507688202 green (build about 8h, upstream WebGPU test on cp312 with lavapipe passed, cp311 install/load passed, publish dry run passed) and PR verification checks 51507688602 green; no review comments. 2026-12-24 triage: live PyPI 0.6.0 ships py3-none manylinux x86_64/aarch64 wheels with a compiled WebGPU provider, none riscv64 on PyPI or pypi.riseproject.dev. onnxruntime>=1.24.4 is a runtime need published for cp312-cp314 (no cp311 riscv64 onnxruntime yet). Next: after merge, set publishing, verify the main push run and the registry wheel, then set published. Verified 2026-12-24: PR 5442 merged; main push run 51606360263 built and published 0.6.0, and onnxruntime_ep_webgpu-0.6.0-py3-none-manylinux_2_39_riscv64.whl is on pypi.riseproject.dev /simple/onnxruntime-ep-webgpu/.'
 - pkg: najaeda
-  version: 0.8.6
+  version: 0.8.12
   home: https://github.com/keplertech/naja
   repo: https://github.com/keplertech/naja
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,535 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: triage in progress (2026-12-25). Live PyPI latest is 0.8.12; no riscv64 wheel on PyPI or pypi.riseproject.dev and no earlier PR. Next: audit build and test dependencies, then port.'
 - pkg: llm-runtime-metrics
   version: 0.0.26
   home: https://github.com/basetenlabs/dynamo
