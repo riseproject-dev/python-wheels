@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Tue, 15 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Disable linker relaxation in the CPU JIT on riscv64
+
+The RISC-V backend emits an R_RISCV_RELAX relocation next to every call and
+PC-relative pair while linker relaxation is on. The CPU JIT links objects in
+memory with RuntimeDyld, which has no handler for it, so qd.init(arch=qd.cpu)
+aborts with "Unimplemented reloc type: 51". Turn the "relax" subtarget feature
+off for the JIT target machine and rewrite "+relax" to "-relax" in the
+"target-features" attribute of every function in the runtime bitcode, which is
+built by clang and otherwise overrides the target machine features. Nothing
+relaxes JIT output anyway.
+
+LLVM host detection also reports no extensions on riscv64, so JIT-compiled
+kernels were built for bare rv64i with the soft-float ABI: they referenced
+__muldi3, __divdi3, __addsf3 and similar helpers that the JIT cannot resolve,
+and calls into the lp64d runtime bitcode crashed. Pin the JIT target machine
+to the riscv64 Linux baseline, RV64GC with the lp64d ABI.
+
+The default small code model also addresses globals and constants with absolute
+lui/addi pairs that only reach the low 2 GiB, while the JIT maps code and data
+far above that, so kernels that touch a constant or global crash. Use the medium
+code model, which addresses them PC-relative.
+
+Upstream-Status: To upstream [blocked on no upstream riscv64 CI to test against]
+Signed-off-by: RISE Project CI <ci@riseproject.dev>
+---
+ quadrants/runtime/cpu/jit_cpu.cpp | 32 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+diff --git a/quadrants/runtime/cpu/jit_cpu.cpp b/quadrants/runtime/cpu/jit_cpu.cpp
+index 4531f50..1d9d82a 100644
+--- a/quadrants/runtime/cpu/jit_cpu.cpp
++++ b/quadrants/runtime/cpu/jit_cpu.cpp
+@@ -73,6 +73,20 @@ std::pair<JITTargetMachineBuilder, llvm::DataLayout> get_host_target_info() {
+   if (!expected_jtmb)
+     QD_ERROR("LLVM TargetMachineBuilder has failed.");
+   auto jtmb = *expected_jtmb;
++#if defined(__riscv)
++  // RuntimeDyld has no handler for R_RISCV_RELAX (reloc type 51), which the backend attaches to every
++  // call and PC-relative pair when linker relaxation is on. The JIT links in memory and never relaxes.
++  jtmb.getFeatures().AddFeature("-relax");
++  // Host feature detection reports no extensions on riscv64, so kernels would be compiled for bare rv64i
++  // and call libgcc helpers (__muldi3, __divdi3, __addsf3) the JIT cannot resolve, with the soft-float ABI
++  // the clang-built runtime bitcode does not use. Target the riscv64 Linux baseline (RV64GC, lp64d) instead.
++  for (const char *ext : {"+m", "+a", "+f", "+d", "+c"})
++    jtmb.getFeatures().AddFeature(ext);
++  jtmb.getOptions().MCOptions.ABIName = "lp64d";
++  // The default small code model addresses globals and constants with absolute lui/addi pairs that only reach
++  // the low 2 GiB, but JIT memory is mapped far above that. The medium model uses PC-relative addressing.
++  jtmb.setCodeModel(CodeModel::Medium);
++#endif
+   auto expected_data_layout = jtmb.getDefaultDataLayoutForTarget();
+   if (!expected_data_layout) {
+     QD_ERROR("LLVM TargetMachineBuilder has failed when getting data layout.");
+@@ -223,6 +237,24 @@ class JITSessionCPU : public JITSession {
+   JITModule *add_module(std::unique_ptr<llvm::Module> M, int max_reg, bool /*cache*/ = false) override {
+     QD_ASSERT(max_reg == 0);  // No need to specify max_reg on CPUs
+     QD_ASSERT(M);
++#if defined(__riscv)
++    // The runtime bitcode is built by clang on riscv64, so every function carries its own "target-features"
++    // attribute with "+relax", which overrides the target machine features. Rewrite it so the backend does
++    // not emit R_RISCV_RELAX relocations that RuntimeDyld cannot handle.
++    for (auto &F : *M) {
++      if (!F.hasFnAttribute("target-features"))
++        continue;
++      std::string features = F.getFnAttribute("target-features").getValueAsString().str();
++      size_t pos = 0;
++      bool changed = false;
++      while ((pos = features.find("+relax", pos)) != std::string::npos) {
++        features[pos] = '-';
++        changed = true;
++      }
++      if (changed)
++        F.addFnAttr("target-features", features);
++    }
++#endif
+     std::lock_guard<std::mutex> _(mut_);
+     auto dylib_expect = execution_session_.createJITDylib(fmt::format("{}", module_counter_));
+     QD_ASSERT(dylib_expect);
