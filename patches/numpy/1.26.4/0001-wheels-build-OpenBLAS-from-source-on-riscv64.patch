@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 25 Dec 2026 05:00:00 +0000
+Subject: [PATCH] BLD: build OpenBLAS from source for riscv64 wheels
+
+openblas_support.py has no riscv64 platform and OpenBLAS publishes no riscv64
+tarball for this release, so the cibuildwheel before-build fails. Build the
+pinned OpenBLAS commit from source with the ILP64 symbol suffix the wheel
+configuration expects.
+
+Upstream-Status: Inappropriate [numpy 2.0 moved to scipy-openblas wheels; 1.26.x is not rebuilt upstream]
+---
+ tools/openblas_support.py         |  1 +
+ tools/wheels/cibw_before_build.sh | 11 ++++++++++-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/tools/openblas_support.py b/tools/openblas_support.py
+index 170c194..85d1e61 100644
+--- a/tools/openblas_support.py
++++ b/tools/openblas_support.py
+@@ -24,6 +24,7 @@
+     'musllinux-x86_64',
+     'linux-i686',
+     'linux-ppc64le',
++    'linux-riscv64',
+     'linux-s390x',
+     'win-amd64',
+     'win-32',
+diff --git a/tools/wheels/cibw_before_build.sh b/tools/wheels/cibw_before_build.sh
+index 3217ce4..46ceaa6 100644
+--- a/tools/wheels/cibw_before_build.sh
++++ b/tools/wheels/cibw_before_build.sh
+@@ -17,7 +17,16 @@ elif [[ $RUNNER_OS == "Windows" ]]; then
+ fi
+ 
+ # Install Openblas
+-if [[ $RUNNER_OS == "Linux" || $RUNNER_OS == "macOS" ]] ; then
++if [[ $PLATFORM == "linux-riscv64" ]] ; then
++    # No prebuilt OpenBLAS tarball exists for riscv64: build the same commit
++    # as openblas_support.py's OPENBLAS_LONG from source.
++    curl -fsSL -o /tmp/openblas.tar.gz https://github.com/OpenMathLib/OpenBLAS/archive/c2f4bdbbb43a1d20a7342f40122e18e573ce436a.tar.gz
++    mkdir -p /tmp/openblas-src
++    tar -xzf /tmp/openblas.tar.gz -C /tmp/openblas-src --strip-components 1
++    openblas_make=(env -u CFLAGS -u CXXFLAGS -u LDFLAGS make -C /tmp/openblas-src BINARY=64 INTERFACE64=1 SYMBOLSUFFIX=64_ TARGET=RISCV64_GENERIC NUM_THREADS=64)
++    "${openblas_make[@]}" -j"$(nproc)" libs netlib shared
++    "${openblas_make[@]}" PREFIX=/usr/local install
++elif [[ $RUNNER_OS == "Linux" || $RUNNER_OS == "macOS" ]] ; then
+     basedir=$(python tools/openblas_support.py)
+     if [[ $RUNNER_OS == "macOS" && $PLATFORM == "macosx-arm64" ]]; then
+         # /usr/local/lib doesn't exist on cirrus-ci runners
+-- 
+2.43.0
+
