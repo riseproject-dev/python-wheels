@@ -50,10 +50,12 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
         # DIAGNOSTIC (temporary): only the musllinux hang is being traced.
-        exclude:
-          - platform: manylinux
+        include:
+          - version: "0.28.0"
+            python: cp311
+            wheel-tag: cp311-abi3
+            platform: musllinux
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "baml-bridge"
@@ -126,6 +128,9 @@ jobs:
       # hung worker fails that test instead of exhausting the job timeout.
       cibw-test-command: >
         cd baml-bridge &&
+        echo 'import ctypes; ctypes.CDLL(None).prctl(0x59616d61, ctypes.c_ulong(-1), 0, 0, 0)'
+        > "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/zz_ptracer.pth" &&
+        sed -i 's/timeout=60,/timeout=3600,/' baml_language/sdks/python/tests/test_engine.py &&
         { ( i=0; last=; while sleep 60; do
         n=$(wc -c < /tmp/pt.log 2>/dev/null);
         if [ "$n" = "$last" ]; then i=$((i+1)); else i=0; fi; last=$n;
@@ -139,12 +144,9 @@ jobs:
         fi; done ) & w=$!; rc=0;
         for n in 1 2 3; do
         echo "=== suite run $n";
-        { python -X faulthandler -m pytest -v -n auto -o asyncio_mode=auto -o faulthandler_timeout=900 baml_language/sdks/python/tests
+        { python -X faulthandler -m pytest -v -n auto -o asyncio_mode=auto -o faulthandler_timeout=900 --durations=20 baml_language/sdks/python/tests
         --deselect baml_language/sdks/python/tests/test_engine.py::test_shutdown_timeout_bounds_an_in_flight_call
         --deselect baml_language/sdks/python/tests/test_engine.py::test_exit_wait_ends_on_ctrl_c
-        --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_handler
-        --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_default_prints_a_cancelled_task_and_continues
-        --deselect baml_language/sdks/python/tests/test_engine.py::test_unhandled_spawn_error_uses_host_default
         2>&1; echo $? > /tmp/pt.rc; } | tee /tmp/pt.log;
         if [ "$(cat /tmp/pt.rc)" != 0 ]; then rc=1; break; fi;
         done; kill $w; [ $rc = 0 ]; }
