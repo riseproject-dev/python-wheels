@@ -3,9 +3,28 @@ source-code: https://github.com/run-ai/runai-model-streamer
 license: Apache-2.0 AND MIT AND curl AND Zlib
 versions:
 - version: 0.16.1
+  tag: runai-model-streamer-azure-v0.16.1-20261225043729
   files:
   - python: 3.11:manylinux
+    filename: runai_model_streamer_azure-0.16.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f477cc602034d006e4bbe6d160ba6ebec7b3fd49ce992567b8a65a87709c2282
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: runai_model_streamer_azure-0.16.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f477cc602034d006e4bbe6d160ba6ebec7b3fd49ce992567b8a65a87709c2282
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: runai_model_streamer_azure-0.16.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f477cc602034d006e4bbe6d160ba6ebec7b3fd49ce992567b8a65a87709c2282
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: runai_model_streamer_azure-0.16.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f477cc602034d006e4bbe6d160ba6ebec7b3fd49ce992567b8a65a87709c2282
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: runai_model_streamer_azure-0.16.1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f477cc602034d006e4bbe6d160ba6ebec7b3fd49ce992567b8a65a87709c2282
+    platform: manylinux
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
