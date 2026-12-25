@@ -54,6 +54,7 @@ jobs:
 
     env:
       BEST_DRIVER_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
 
     steps:
       - name: Checkout best-driver ${{ env.BEST_DRIVER_VERSION }}
@@ -67,10 +68,12 @@ jobs:
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-gnu
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
           working-directory: best-driver
           args: --release --out dist -i python${{ matrix.python-version }}
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
 
       - name: Check wheel tag
         working-directory: best-driver
@@ -80,16 +83,33 @@ jobs:
           wheels = sys.argv[1:]
           assert len(wheels) == 1, wheels
           tag = "${{ matrix.wheel-tag }}"
-          expected = f"-{tag.removesuffix('t')}-{tag}-manylinux_"
+          expected = f"-{tag.removesuffix('t')}-{tag}-${{ matrix.platform }}_"
           assert expected in wheels[0], (expected, wheels[0])
           EOF2
 
+      - name: Test wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD/best-driver:/src:ro" -w /src "$IMAGE" sh -euc '
+            python${{ matrix.python-version }} -m venv /venv
+            /venv/bin/python -m pip install dist/*.whl pytest
+            /venv/bin/python - <<EOF2
+          import best_driver
+          from best_driver import best_driver as native
+          assert native.__file__.endswith(".so"), native.__file__
+          for name in ("Browser", "BrowserContext", "Element", "Tab", "connect", "start"):
+              assert hasattr(best_driver, name), name
+          EOF2
+            /venv/bin/python -m pytest -p no:cacheprovider -v tests/test_regressions.py -k "proxy_creds or extract_profile_dir"'
+
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        if: matrix.platform == 'manylinux'
         with:
           enable-cache: false
 
       # The E2E tests drive a real Chromium, which riscv64 does not provide, so only the browser-independent tests run.
-      - name: Test wheel
+      - name: Test wheel (manylinux)
+        if: matrix.platform == 'manylinux'
         working-directory: best-driver
         run: |
           venv="$RUNNER_TEMP/venv"
