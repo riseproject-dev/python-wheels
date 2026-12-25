@@ -19916,7 +19916,7 @@
   },"2845": {
     "doc": "amazon-ion",
     "title": "amazon-ion",
-    "content": "Select version: 0.15.0 (latest) 0.14.6 pip install amazon-ion --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: amazon-ion-v0.15.0-20261225210636 . pip install amazon-ion==0.14.6 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: amazon-ion-v0.14.6-20260902125649 . ",
+    "content": "Select version: 0.16.1 (latest) 0.16.0 0.15.0 0.14.6 pip install amazon-ion --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: amazon-ion-v0.16.1-20261225210728 . pip install amazon-ion==0.16.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: amazon-ion-v0.16.0-20261225210703 . pip install amazon-ion==0.15.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: amazon-ion-v0.15.0-20261225210636 . pip install amazon-ion==0.14.6 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: amazon-ion-v0.14.6-20261225210757 . ",
     "url": "/project/amazon-ion/#amazon-ion",
     
     "relUrl": "/project/amazon-ion/#amazon-ion"
