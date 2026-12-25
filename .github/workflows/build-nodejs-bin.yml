@@ -144,26 +144,22 @@ jobs:
           chmod +x w/nodejs/bin/node
           node=$PWD/w/nodejs/bin/node
           npm=$PWD/w/nodejs/lib/node_modules/npm/bin
-          # The same binary with the FLAG_concurrent_marking default cleared.
+          # The same binary with the FLAG_parallel_scavenge default restored.
           python3 - "$node" <<'PY'
           import sys
           d = bytearray(open(sys.argv[1], 'rb').read())
-          assert d[0x3eae6be] == 1
-          d[0x3eae6be] = 0
-          open(sys.argv[1] + '.nocm', 'wb').write(d)
+          assert d[0x3eae6a8] == 0
+          d[0x3eae6a8] = 1
+          open(sys.argv[1] + '.orig', 'wb').write(d)
           PY
-          chmod +x "$node.nocm"
+          chmod +x "$node.orig"
           declare -A run fail
-          names="base noconcmark nocmbin stgc noparscav"
-          end=$(( $(date +%s) + 2400 ))
+          end=$(( $(date +%s) + 1500 ))
           while [ "$(date +%s)" -lt "$end" ]; do
-            for v in $names; do
+            for v in wheel orig; do
               case $v in
-                base) cmd="$node" ;;
-                noconcmark) cmd="$node --no-concurrent-marking" ;;
-                nocmbin) cmd="$node.nocm" ;;
-                stgc) cmd="$node --single-threaded-gc" ;;
-                noparscav) cmd="$node --no-parallel-scavenge" ;;
+                wheel) cmd="$node" ;;
+                orig) cmd="$node.orig" ;;
               esac
               rc=0; $cmd $npm/npx-cli.js --version >out.log 2>&1 || rc=$?
               run[$v]=$(( ${run[$v]:-0} + 1 ))
@@ -173,18 +169,5 @@ jobs:
               fi
             done
           done
-          for v in $names; do echo "RESULT $v ${fail[$v]:-0}/${run[$v]}"; done
+          for v in wheel orig; do echo "RESULT $v ${fail[$v]:-0}/${run[$v]}"; done
 
-      - name: Backtrace
-        if: always()
-        run: |
-          sudo apt-get install -y gdb >/dev/null 2>&1 || { sudo apt-get update >/dev/null && sudo apt-get install -y gdb >/dev/null; }
-          end=$(( $(date +%s) + 600 ))
-          while [ "$(date +%s)" -lt "$end" ]; do
-            gdb -batch -ex run -ex 'echo CRASHINFO\n' -ex bt -ex 'x/8i $pc-16' -ex 'info registers' -ex 'info threads' \
-              --args w/nodejs/bin/node --no-concurrent-marking w/nodejs/lib/node_modules/npm/bin/npx-cli.js --version >gdb.log 2>&1 || true
-            if grep -qE 'received signal SIG(SEGV|TRAP|ILL|BUS|ABRT)' gdb.log; then
-              tail -120 gdb.log
-              break
-            fi
-          done

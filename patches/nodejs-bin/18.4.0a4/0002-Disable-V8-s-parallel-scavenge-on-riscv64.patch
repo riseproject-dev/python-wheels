@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 25 Dec 2026 20:00:00 +0000
+Subject: [PATCH] Disable V8's parallel scavenge on riscv64
+
+Upstream-Status: Inappropriate [workaround applied to the prebuilt Node.js 18.4.0 riscv64 binary]
+
+On riscv64 hardware (T-Head TH1520), node from Node.js 18.4.0 crashes in
+about 4% of "npx --version" runs, with SIGSEGV, a V8 fatal error or a
+module that cannot be found. Pinned to one hart, or run with
+--no-parallel-scavenge or --single-threaded-gc, it did not crash.
+
+This wheel repackages a prebuilt binary, so clear the default of V8's
+FLAG_parallel_scavenge in it. The young generation is then collected by
+one thread. The build fails if the binary is not the expected one.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ make_wheels.py | 21 +++++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+
+diff --git a/make_wheels.py b/make_wheels.py
+index a7c9c82..41418e1 100644
+--- a/make_wheels.py
++++ b/make_wheels.py
+@@ -59,6 +59,24 @@ if _mismatched_versions:
+     raise Exception(f"A version mismatch occurred. Check the usage of {_mismatched_versions}")
+ 
+ 
++# bin/node of node-v18.4.0-linux-riscv64 from unofficial-builds.nodejs.org, and
++# the file offset in it of v8::internal::FLAG_parallel_scavenge (1 byte, .sdata).
++RISCV64_NODE_SHA256 = '2c8527abaecd248d6860f55e0b38c0f377d59a64631ff282ef3d6061757952dc'
++RISCV64_PARALLEL_SCAVENGE_OFFSET = 0x3eae6a8
++
++
++def disable_parallel_scavenge(node_binary):
++    # V8's parallel scavenger corrupts the heap on riscv64 hardware, so clear
++    # the flag's default. It applies to every node process, including those
++    # that npm and npx spawn without going through the Python wrappers.
++    if hashlib.sha256(node_binary).hexdigest() != RISCV64_NODE_SHA256:
++        raise ValueError("unexpected riscv64 node binary")
++    patched = bytearray(node_binary)
++    assert patched[RISCV64_PARALLEL_SCAVENGE_OFFSET] == 1
++    patched[RISCV64_PARALLEL_SCAVENGE_OFFSET] = 0
++    return bytes(patched)
++
++
+ class ReproducibleWheelFile(WheelFile):
+     def writestr(self, zinfo, *args, **kwargs):
+         if not isinstance(zinfo, ZipInfo):
+@@ -139,6 +157,9 @@ def write_nodejs_wheel(out_dir, *, node_version, version, platform, archive):
+             zip_info.external_attr = (entry.mode & 0xFFFF) << 16
+             contents[zip_info] = b''.join(entry.get_blocks())
+ 
++            if entry_name == 'bin/node' and platform.endswith('_riscv64'):
++                contents[zip_info] = disable_parallel_scavenge(contents[zip_info])
++
+             if entry_name in NODE_BINS:
+                 # entry_points['node'] = 'nodejs.node:main'
+                 init_imports.append('from . import node as node')
+-- 
+2.43.0
