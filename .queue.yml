@@ -2278,7 +2278,7 @@ packages:
   repo: https://github.com/sharkdp/hyperfine
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,242 downloads/month). Not triaged yet (stage: not started).'
+  notes: '2026-12-25, stage: local implementation. Triage passed: Astral publishes py3-none wheels for linux x86_64/aarch64, macOS and Windows only (2.0.0, no sdist), RISE registry 404, no open or closed PR or branch. Maturin bin build of sharkdp/hyperfine v2.0.0 (MIT OR Apache-2.0), no runtime dependencies. Next: build and test in riscv64 QEMU, then open a draft PR.'
 - pkg: bed-reader
   version: 1.3.0
   home: https://fastlmm.github.io/
