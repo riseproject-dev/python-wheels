@@ -52,7 +52,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build confluent-kafka ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 360
+    timeout-minutes: 720
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
