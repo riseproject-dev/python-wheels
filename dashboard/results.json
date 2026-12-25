@@ -16987,10 +16987,10 @@
   {
    "downloads": 70299,
    "name": "pyramids-core",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 70190,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 25 December 2026, 07:29:10 UTC"
+ "last_update": "Friday, 25 December 2026, 07:34:15 UTC"
 }
