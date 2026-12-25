@@ -3,9 +3,25 @@ source-code: https://github.com/vmprof/vmprof-python
 license: MIT
 versions:
 - version: 0.6.0
+  tag: vmprof-v0.6.0-20261225044706
   files:
   - python: 3.11:manylinux
+    filename: vmprof-0.6.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6bf577c7608017fbf51ebf2e998363cf31283c2642eb43237cf03b50d03ebead
+    requires-python: <3.16,>=3.10
   - python: 3.12:manylinux
+    filename: vmprof-0.6.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: aed00327fe3e697696482cebfc39d3d8f4de98a70192ed4a198158292cc4ccb3
+    requires-python: <3.16,>=3.10
   - python: 3.13:manylinux
+    filename: vmprof-0.6.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ff8bd8fcdc1f375bcc0a60d584edea7b5c31e0369ff6490683c6fae0642b734e
+    requires-python: <3.16,>=3.10
   - python: 3.14:manylinux
+    filename: vmprof-0.6.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0b89537e168f418467a610286c1b2838ee68d18164f1415bc65ed7a05d71e775
+    requires-python: <3.16,>=3.10
   - python: 3.15:manylinux
+    filename: vmprof-0.6.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 43ff5d0489f95828e7dd66c8fb49e266098460d444956b0e0caa97415617c37c
+    requires-python: <3.16,>=3.10
