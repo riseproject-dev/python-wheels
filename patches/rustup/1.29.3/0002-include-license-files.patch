@@ -1,0 +1,40 @@
+Ship the rustup license files in the wheel
+
+The sdist has no license file, so LICENSE-APACHE and LICENSE-MIT are read
+from the project root, where the build places the ones of rustup.
+
+Upstream-Status: To upstream [not yet submitted]
+
+diff --git a/src/rustup/_build_wheel.py b/src/rustup/_build_wheel.py
+index 5ed1abf..33b882f 100644
+--- a/src/rustup/_build_wheel.py
++++ b/src/rustup/_build_wheel.py
+@@ -17,6 +17,7 @@ except ModuleNotFoundError:
+ 
+ 
+ name = "rustup"
++license_files = ("LICENSE-APACHE", "LICENSE-MIT")
+ rustup_targets = {
+     "aarch64-apple-darwin": "63752a1919a3a4793173ec70f8f212621a7ce38ba6a246095984482f4de20f9f",
+     "aarch64-linux-android": "d0efb9baf38d860790ae73883348ac0e0a07ff31ade8066a3f0dbdfc5058b20a",
+@@ -169,6 +170,7 @@ def write_metadata(
+         ("Project-URL", "Source Code, https://github.com/konstin/rustup-pypi"),
+         # Captures both the Python code and rustup
+         ("License-Expression", "MIT OR Apache-2.0"),
++        ("License-File", list(license_files)),
+     ]
+     metadata = make_message(
+         metadata, Path(__file__).parent.parent.parent.joinpath("Readme.md").read_text()
+@@ -212,6 +214,12 @@ def write_wheel(
+         )
+ 
+         dist_info_dir = get_dist_info_dir()
++        for license_file in license_files:
++            text = Path(__file__).parent.parent.parent.joinpath(license_file).read_bytes()
++            path = f"{dist_info_dir}/licenses/{license_file}"
++            fp.writestr(path, text)
++            record.append((path, f"sha256={hashlib.sha256(text).hexdigest()}", len(text)))
++
+         metadata, wheel, entry_points = write_metadata(fp.writestr, tag)
+         record += [
+             (
