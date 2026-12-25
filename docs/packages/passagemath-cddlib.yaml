@@ -3,10 +3,23 @@ source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-
 license: GPL-2.0-or-later
 versions:
 - version: 10.8.13
+  tag: passagemath-cddlib-v10.8.13-20261225045139
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12-abi3:manylinux
+    filename: passagemath_cddlib-10.8.13-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4371ec31bb5415f58cf2458795acc08a0c366187f5f76ee075e71fee369708d6
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_cddlib-10.8.13-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: fb315e7b29b0720e955a572cbca574985da1ad7667295621da5698423a595b0d
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_cddlib-10.8.13-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 72a0e8bfe6864f37ab973c2931e5a8b4da2ae4cdc7307a0aba3d5fb24e574253
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_cddlib-10.8.13-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 8c3cc4c30aa3af0c0e8912ae92c744e3b52e993f2e732285f4e06922e16673ac
+    requires-python: <3.15,>=3.11
