@@ -94,11 +94,36 @@ versions:
     filename: gpl-sources.tar
     description: eigen (MPL-2.0)
 - version: 0.7.0
+  tag: ml-dtypes-v0.7.0-20261225074233
   files:
   - python: 3.11:manylinux
+    filename: ml_dtypes-0.7.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7688591d87fa60ae02fafed25d7074c8855c63ea3278a113129777d2698ea059
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: ml_dtypes-0.7.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7d874e728f2a436f9dea4ece9f0160a8697b2c41c5a740cc937bf3f51eecab56
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: ml_dtypes-0.7.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 313ff9a29702373c34f184678dc364951783918a033e724eed9fd39c91e508f1
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: ml_dtypes-0.7.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ee4234e3d41065c776d6b8533f4fd95ca156cdbd78bf7b0c82b0b4a8c3f7cbc0
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: ml_dtypes-0.7.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 391d3f0ae9f74c3aff260cf5fb601b82e574e641b46c07375bb7c16d449b638b
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: ml_dtypes-0.7.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 60d7ac1de0cfc3c1fd4755e091ff8a2481c190c898b1b287719c47c15a3c4021
+    requires-python: '>=3.10'
   - python: 3.15t:manylinux
+    filename: ml_dtypes-0.7.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a4111e0806ded29950b06884b1911b35331b4861209ac22f613b2663c92e7b7e
+    requires-python: '>=3.10'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: eigen (MPL-2.0)
