@@ -17,9 +17,30 @@ comment: 'Ships a prebuilt libtensorflowlite_c.so per platform (ctypes-loaded, n
   '
 versions:
 - version: 1.1.0
+  tag: pyopen-wakeword-v1.1.0-20261225043659
   files:
   - python: 3.11:manylinux
+    filename: pyopen_wakeword-1.1.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 15cfc890a28cfef6370c91f8d5301d7e9cfab8edaaa76da8f90d429869e5362a
+    platform: manylinux
+    requires-python: '>=3.9.0'
   - python: 3.12:manylinux
+    filename: pyopen_wakeword-1.1.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 15cfc890a28cfef6370c91f8d5301d7e9cfab8edaaa76da8f90d429869e5362a
+    platform: manylinux
+    requires-python: '>=3.9.0'
   - python: 3.13:manylinux
+    filename: pyopen_wakeword-1.1.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 15cfc890a28cfef6370c91f8d5301d7e9cfab8edaaa76da8f90d429869e5362a
+    platform: manylinux
+    requires-python: '>=3.9.0'
   - python: 3.14:manylinux
+    filename: pyopen_wakeword-1.1.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 15cfc890a28cfef6370c91f8d5301d7e9cfab8edaaa76da8f90d429869e5362a
+    platform: manylinux
+    requires-python: '>=3.9.0'
   - python: 3.15:manylinux
+    filename: pyopen_wakeword-1.1.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 15cfc890a28cfef6370c91f8d5301d7e9cfab8edaaa76da8f90d429869e5362a
+    platform: manylinux
+    requires-python: '>=3.9.0'
