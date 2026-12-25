@@ -2241,7 +2241,7 @@ packages:
   repo: https://github.com/utelle/apsw-sqlite3mc
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5449
-  notes: 'Stage: CI repair (2026-12-24). Draft PR 5449 open (head 8c04788e4dc6). Run 51610549066 attempt 1 failed only from runner infrastructure: cp315-manylinux could not connect to the Docker daemon, and fail-fast cancelled the other 13 builds; no package defect observed. A one-time rerun of failed jobs (14 jobs) is pending riscv64 capacity (riseproject-dev stayed at or above the dispatch limits). Upstream ships no riscv64 wheel. Local emulated cp314 manylinux_2_39 build and test: 245 passed. Next: rerun failed jobs under the runner gate, check build, test and publish dry-run results, then mark the PR ready.'
+  notes: 'Stage: CI repair (2026-12-25). Draft PR 5449 open (head 8c04788e4dc6). Run 51610549066 attempt 1 failed only from runner infrastructure (cp315-manylinux could not connect to the Docker daemon; fail-fast cancelled the other 13 builds). The one-time rerun of the 14 failed or cancelled jobs was dispatched on 2026-12-25 (attempt 2); if the same job fails the same way again, treat it as deterministic. Upstream ships no riscv64 wheel. Local emulated cp314 manylinux_2_39 build and test: 245 passed. Next: check build, test and publish dry-run results of attempt 2, then mark the PR ready.'
 - pkg: hotcoco
   version: 1.6.1
   home: https://derekallman.github.io/hotcoco/
