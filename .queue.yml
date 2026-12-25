@@ -2236,7 +2236,7 @@ packages:
   repo: https://github.com/basetenlabs/dynamo
   status: queued
   pr: null
-  notes: 'Stage: implementation (2026-12-25). Triage of live PyPI 0.0.26 passed: genuine gap (22 wheels, cp310-abi3 and cp314t for x86_64/aarch64/armv7l/ppc64le/i686/macOS/Windows, plus sdist; none riscv64; RISE registry 404; no prior PR or branch). Rust/pyo3 maturin extension; only runtime dependency is pure-Python prometheus-client. The declared repository basetenlabs/dynamo returns 404, so the build uses the PyPI sdist (full Rust sources and Cargo.lock, Apache-2.0, no LICENSE file).'
+  notes: 'Stage: locally validated, PR pending runner capacity (2026-12-25). Live PyPI 0.0.26: genuine gap, no prior PR or branch; only runtime dependency is pure-Python prometheus-client; declared repository basetenlabs/dynamo is not public, so the build uses the PyPI sdist. Native x86_64 musllinux_1_2 build of the patched sdist: cp311-abi3 and cp314t wheels, 59 tests passed each. riscv64 emulation not run (the run''s qemu lock stayed contended for over an hour). Next: open the draft PR for package/llm-runtime-metrics when riseproject-dev load allows.'
 - pkg: apsw-sqlite3mc
   version: 3.54.1.1
   home: https://github.com/utelle/apsw-sqlite3mc
