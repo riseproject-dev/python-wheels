@@ -3,9 +3,30 @@ source-code: https://github.com/samwillis/nodejs-pypi
 license: MIT
 versions:
 - version: 18.4.0a4
+  tag: nodejs-bin-v18.4.0a4-20261225213033
   files:
   - python: 3.11:manylinux
+    filename: nodejs_bin-18.4.0a4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b517f1cd9de23afe236f81bcd7643c8cfe9a68b4b86041190df10642c3a6cca6
+    platform: manylinux
+    requires-python: ~=3.5
   - python: 3.12:manylinux
+    filename: nodejs_bin-18.4.0a4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b517f1cd9de23afe236f81bcd7643c8cfe9a68b4b86041190df10642c3a6cca6
+    platform: manylinux
+    requires-python: ~=3.5
   - python: 3.13:manylinux
+    filename: nodejs_bin-18.4.0a4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b517f1cd9de23afe236f81bcd7643c8cfe9a68b4b86041190df10642c3a6cca6
+    platform: manylinux
+    requires-python: ~=3.5
   - python: 3.14:manylinux
+    filename: nodejs_bin-18.4.0a4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b517f1cd9de23afe236f81bcd7643c8cfe9a68b4b86041190df10642c3a6cca6
+    platform: manylinux
+    requires-python: ~=3.5
   - python: 3.15:manylinux
+    filename: nodejs_bin-18.4.0a4-py3-none-manylinux_2_39_riscv64.whl
+    sha256: b517f1cd9de23afe236f81bcd7643c8cfe9a68b4b86041190df10642c3a6cca6
+    platform: manylinux
+    requires-python: ~=3.5
