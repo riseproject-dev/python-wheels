@@ -4,9 +4,25 @@ license: Apache-2.0
 versions:
 - version: 0.24.2
   patched: true
+  tag: vineyard-bdist-v0.24.2-20261225102116
   files:
   - python: 3.11:manylinux
+    filename: vineyard_bdist-0.24.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: e39177b0cf954e52c34c32de3f26d31fbc546eba63e95d1c3171f38ff1445116
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: vineyard_bdist-0.24.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: e39177b0cf954e52c34c32de3f26d31fbc546eba63e95d1c3171f38ff1445116
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: vineyard_bdist-0.24.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: e39177b0cf954e52c34c32de3f26d31fbc546eba63e95d1c3171f38ff1445116
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: vineyard_bdist-0.24.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: e39177b0cf954e52c34c32de3f26d31fbc546eba63e95d1c3171f38ff1445116
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: vineyard_bdist-0.24.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: e39177b0cf954e52c34c32de3f26d31fbc546eba63e95d1c3171f38ff1445116
+    platform: manylinux
