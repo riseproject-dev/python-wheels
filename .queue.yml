@@ -2122,7 +2122,7 @@ packages:
   repo: https://github.com/Ladybug-Memory/pgembed
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5435
-  notes: '2026-12-25: run 51521560037 (head a7442a181f2a) failed manylinux at pgvectorscale: bindgen 0.71.1 (pinned by pgrx 0.16.1) emits opaque structs with the image''s clang 22 (only clang available on Rocky 10); musllinux PostgreSQL job passed. Fix NOT pushed (runner gate: 40 running + 37-56 pending for 40 min). Next gated iteration: in build-pgembed.yml manylinux branch, after yum install, run /opt/python/cp312-cp312/bin/pip install --only-binary=:all: --index-url https://pypi.riseproject.dev/simple --target /opt/libclang libclang==18.1.1, then export IS_MUSL=0 LIBCLANG_PATH=/opt/libclang/clang/native and BINDGEN_EXTRA_CLANG_ARGS="-isystem $(gcc -print-file-name=include)" (one why comment), convert nothing (PR 5435 is already draft), add a PR Differs bullet about libclang 18, push. Local riscv64 QEMU validation with that env: pgvectorscale 0.9.0 cargo build --release --features pg17 succeeded (48 min); pg_search 0.21.14 (rust-toolchain 1.90.0) cargo check reached about 318 crates without error before the time limit (not finished). After push check server-start tests and licences of grafted libraries.'
+  notes: '2026-12-25 iteration 6 (gated): applying the manylinux libclang 18 fix for run 51521560037 (head a7442a181f2a); push waits for runner capacity. Fix: pip install libclang==18.1.1 from pypi.riseproject.dev into /opt/libclang, export LIBCLANG_PATH=/opt/libclang/clang/native and BINDGEN_EXTRA_CLANG_ARGS with gcc include dir.'
 - pkg: randomgen
   version: 2.5.1
   home: https://bashtage.github.io/randomgen/
