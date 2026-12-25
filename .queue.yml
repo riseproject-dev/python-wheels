@@ -2234,9 +2234,9 @@ packages:
   version: 0.0.26
   home: https://github.com/basetenlabs/dynamo
   repo: https://github.com/basetenlabs/dynamo
-  status: queued
-  pr: null
-  notes: 'Stage: locally validated, PR pending runner capacity (2026-12-25). Live PyPI 0.0.26: genuine gap, no prior PR or branch; only runtime dependency is pure-Python prometheus-client; declared repository basetenlabs/dynamo is not public, so the build uses the PyPI sdist. Native x86_64 musllinux_1_2 build of the patched sdist: cp311-abi3 and cp314t wheels, 59 tests passed each. riscv64 emulation not run (the run''s qemu lock stayed contended for over an hour). Next: open the draft PR for package/llm-runtime-metrics when riseproject-dev load allows.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5454
+  notes: 'Stage: draft PR open, awaiting first build (2026-12-25). PR 5454 head d4af91b70fb5. Run 51741367237 was cancelled by the porting process before any riscv64 job queued, because riseproject-dev load was over the dispatch limit; it must be rerun under the runner gate. Genuine gap; declared repository is not public, so the build uses the PyPI sdist. Native x86_64 musllinux build of the patched sdist: cp311-abi3 and cp314t, 59 tests passed each; riscv64 emulation not run. Next: rerun run 51741367237, check 4 builds and publish dry run, then mark ready.'
 - pkg: apsw-sqlite3mc
   version: 3.54.1.1
   home: https://github.com/utelle/apsw-sqlite3mc
