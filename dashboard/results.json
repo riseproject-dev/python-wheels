@@ -17219,10 +17219,10 @@
   {
    "downloads": 68168,
    "name": "auto-editor",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 68139,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 25 December 2026, 06:51:05 UTC"
+ "last_update": "Friday, 25 December 2026, 07:29:10 UTC"
 }
