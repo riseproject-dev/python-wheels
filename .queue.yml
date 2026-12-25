@@ -2269,7 +2269,7 @@ packages:
   repo: https://github.com/carlkidcrypto/ezsnmp
   status: queued
   pr: null
-  notes: '2026-12-25, stage: local validation. Triage passed: genuine gap (compiled SWIG/C++ extension, manylinux/musllinux x86_64 wheels only, none riscv64), swig==4.5.1 has riscv64 wheels on PyPI, no runtime deps, Net-SNMP 5.10.rc2 built from the upstream submodule. Implementation (build-ezsnmp.yml, docs entry, license patch) drafted; QEMU build and test in progress. Next: push branch package/ezsnmp and open a draft PR once local validation passes and the runner gate is open.'
+  notes: '2026-12-25, stage: implemented and validated locally, PR not opened (riscv64 runner gate closed). Branch package/ezsnmp pushed (711c4568ff9e: build-ezsnmp.yml, docs entry for 2026.12.19 cp311-cp315t manylinux and musllinux, patches 0001 bundled net-snmp/OpenSSL licenses and 0002 DES test skip on Rocky 10). QEMU riscv64: manylinux cp312 build and tests 742 passed 6 skipped, musllinux cp315t build and tests 792 passed 14 skipped. No runtime deps; swig==4.5.1 has riscv64 wheels on PyPI. Next: when the runner gate is open, rebase the branch and open the draft PR (title ezsnmp: add riscv64 build workflow), then watch the 14 builds and publish dry run; no need to repeat local validation unless upstream or the branch changed. ezsnmp-data-logger depends on this.'
 - pkg: astral-dev-toolchain-hyperfine
   version: 2.0.0
   home: https://github.com/sharkdp/hyperfine
