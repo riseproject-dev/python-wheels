@@ -1,0 +1,104 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# llm-runtime-metrics declares https://github.com/basetenlabs/dynamo as its
+# repository, but that repository is not public, so there is no upstream
+# workflow to follow and the PyPI sdist is the source. The build is upstream's
+# maturin/PyO3 packaging: a limited-API wheel plus a free-threaded one.
+name: Build llm-runtime-metrics wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/llm-runtime-metrics.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-llm-runtime-metrics.yml'
+      - 'docs/packages/llm-runtime-metrics.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-llm-runtime-metrics.yml'
+      - 'docs/packages/llm-runtime-metrics.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: llm-runtime-metrics
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build llm-runtime-metrics ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: llm-runtime-metrics
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Neither riscv64 image ships Rust.
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin" MATURIN_PEP517_ARGS="--locked"
+      # pyarrow is optional in the tests and has no riscv64 wheel for musllinux
+      # or CPython 3.11.
+      cibw-test-requires: >-
+        pytest numpy
+        ${{ matrix.platform == 'manylinux' && matrix.python != 'cp311' && 'pyarrow' || '' }}
+      cibw-test-environment: PIP_ONLY_BINARY=numpy,pyarrow
+      cibw-test-command: >
+        python -c "import llm_runtime_metrics._core as m; assert m.__file__.endswith('.so'), m.__file__" &&
+        python -m pytest -v {package}/bindings/python/tests
+      post-build: |-
+        ls -l ../wheelhouse
+        wheel="$(ls ../wheelhouse/*.whl)"
+        case "$wheel" in
+          *-${{ matrix.wheel-tag }}-${{ matrix.platform }}*_riscv64.whl) ;;
+          *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+        esac
+        unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+
+  publish:
+    name: Publish llm-runtime-metrics ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: llm-runtime-metrics
+      version: ${{ matrix.version }}

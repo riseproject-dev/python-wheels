@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 25 Dec 2026 04:49:11 +0000
+Subject: [PATCH 1/2] Raise the pyo3 limited-API floor to CPython 3.11
+
+Wheels published by this distribution support CPython 3.11 and newer, so
+build the extension against the 3.11 limited API and tag it cp311-abi3.
+
+Upstream-Status: Inappropriate [distribution-specific CPython floor]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 616b334..3208623 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -20,7 +20,7 @@ rand = "0.9"
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+ tokio = { version = "1", features = ["rt", "sync", "rt-multi-thread", "signal"] }
+-pyo3 = { version = "0.25", default-features = false, features = ["macros", "extension-module", "abi3-py310"] }
++pyo3 = { version = "0.25", default-features = false, features = ["macros", "extension-module", "abi3-py311"] }
+ numpy = "0.25"
+ tokenizers = "0.22.2"
+ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
