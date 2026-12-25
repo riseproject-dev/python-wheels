@@ -59,6 +59,7 @@ jobs:
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 360
       checkout-submodules: "true"
+      patches: true
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # The AlmaLinux mirror override is dropped for the Rocky riscv64 image; flex and bison
       # replace upstream's separate parser generation job.
