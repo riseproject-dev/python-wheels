@@ -2227,9 +2227,9 @@ packages:
   version: 0.8.12
   home: https://github.com/keplertech/naja
   repo: https://github.com/keplertech/naja
-  status: queued
-  pr: null
-  notes: 'Stage: local validation (2026-12-25). Triage passed: C++20 CMake build (slang, TBB 2022.1.0, Cap''n Proto 1.1.0 from source as upstream), no runtime dependencies, optional naja-schematic extra not required. Workflow and docs entry drafted for 0.8.12 (cp311-cp315 and cp314t). Running emulated riscv64 targeted build and an x86_64 rehearsal. Next: open draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5453
+  notes: 'Stage: CI (2026-12-25). Draft PR 5453 open (head f58481e6be88), run 51741311918 building cp311-cp315 and cp314t. Local: x86_64 cp314 rehearsal of the workflow commands built the wheel, 259 passed, 7 skipped, examples passed; emulated riscv64 oneTBB and Cap''n Proto build passed, full riscv64 build left to CI. Next: check build, test and publish dry-run results, update the PR test-count line, then mark ready.'
 - pkg: llm-runtime-metrics
   version: 0.0.26
   home: https://github.com/basetenlabs/dynamo
