@@ -11576,7 +11576,19 @@ packages:
     Next: watch run 51376420424 (dependency stack about 21 h); do not push to package/bpy while it runs;
     confirm the harvest cache was saved (its key hashes patches/bpy, and a very large tree may exceed
     the Actions cache limit); repair the next Blender stage failure; mark ready only when build and
-    publish dry run are green.'
+    publish dry run are green.
+
+    Iteration 4 of run port-20261211T104252Z (2026-12-25 05:16Z): live PyPI latest still 5.3.1 (cp313
+    only, no riscv64); RISE registry /simple/bpy/ still 404. Run 51376420424 (07e1bf6) built the
+    dependency stack and saved the harvest cache (290 MB, key hashes patches/bpy), then failed in Build
+    bpy at Blender cmake configure: Could NOT find Embree, because the workflow passes the nonexistent
+    option WITH_CYCLES_EMBREE. Fix not pushed: in build-bpy.yml replace -DWITH_CYCLES_EMBREE=OFF with
+    -DWITH_EMBREE=OFF (workflow only, so the cached harvest is reused; do not touch patches/bpy). Static
+    check against the harvest contents found no other missing configure dependency. Not pushed because
+    runner load stayed at or above the limit (running plus pending 50 to 72) for about 30 minutes. PR
+    5106 open draft, no reviews or comments. Next: behind the runner gate, apply that one-line edit on
+    package/bpy (rebase on main), push once and watch; the cache expires after 7 days without access, so
+    do this before 2026-12-31.'
 - pkg: imgui
   version: 2.0.0
   home: https://github.com/pyimgui/pyimgui
