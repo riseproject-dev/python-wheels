@@ -63,7 +63,7 @@ jobs:
     env:
       OPENVINO_VERSION: ${{ matrix.version }}
       # Upstream builds the runtime once, then loops the interpreters over src/bindings/python.
-      PYTHON_TAGS: cp312 cp313 cp314 cp314t
+      PYTHON_TAGS: cp311 cp312 cp313 cp314 cp314t
 
     steps:
       - name: Checkout openvino ${{ matrix.version }}
