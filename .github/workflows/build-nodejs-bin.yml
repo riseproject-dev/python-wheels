@@ -123,77 +123,70 @@ jobs:
           if-no-files-found: error
 
   test_wheel:
-    name: Test nodejs-bin ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    name: Diagnose ${{ matrix.shard }}
     needs: [setup, build_wheel]
-    if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 30
-    env:
-      NODEJS_BIN_VERSION: ${{ matrix.version }}
-      # Without this uv would reuse the runner image's system CPython for 3.12
-      # and download a standalone build for the others.
-      UV_PYTHON_PREFERENCE: only-managed
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
-      - name: Checkout samwillis/nodejs-pypi (tests)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          repository: samwillis/nodejs-pypi
-          ref: ${{ env.NODEJS_PYPI_REF }}
-          persist-credentials: false
-
-      - name: Download wheel
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
-        with:
-          name: nodejs-bin-${{ env.NODEJS_BIN_VERSION }}-py3-none-manylinux_riscv64
+          name: nodejs-bin-18.4.0a4-py3-none-manylinux_riscv64
           path: dist
 
-      - name: Install Python
-        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
-        with:
-          python-version: ${{ matrix.python-version }}
-          activate-environment: true
-          enable-cache: false
-
-      - name: Install Package
+      - name: Crash rates
         run: |
-          uv pip install --reinstall --no-index --find-links dist --prerelease=allow nodejs-bin
-          uv pip install pytest
+          uname -a; nproc; grep -m4 -E 'isa|mmu|uarch|mvendorid' /proc/cpuinfo
+          python3 -m zipfile -e dist/*.whl w
+          chmod +x w/nodejs/bin/node
+          node=$PWD/w/nodejs/bin/node
+          npm=$PWD/w/nodejs/lib/node_modules/npm/bin
+          # The same binary with the original flush flag.
+          python3 - "$node" <<'PY'
+          import sys
+          d = open(sys.argv[1], 'rb').read()
+          new = bytes.fromhex('3306b5008146aa8513053010')
+          assert d.count(new) == 1
+          open(sys.argv[1] + '.orig', 'wb').write(d.replace(new, bytes.fromhex('3306b5008546aa8513053010')))
+          PY
+          chmod +x "$node.orig"
+          declare -A run fail
+          names="orig patched pinned jitless noopt single npm"
+          end=$(( $(date +%s) + 1500 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            for v in $names; do
+              case $v in
+                orig) cmd="$node.orig $npm/npx-cli.js" ;;
+                patched) cmd="$node $npm/npx-cli.js" ;;
+                pinned) cmd="taskset -c 0 $node $npm/npx-cli.js" ;;
+                jitless) cmd="$node --jitless $npm/npx-cli.js" ;;
+                noopt) cmd="$node --no-opt $npm/npx-cli.js" ;;
+                single) cmd="$node --single-threaded $npm/npx-cli.js" ;;
+                npm) cmd="$node $npm/npm-cli.js" ;;
+              esac
+              rc=0; $cmd --version >out.log 2>&1 || rc=$?
+              run[$v]=$(( ${run[$v]:-0} + 1 ))
+              if [ $rc -ne 0 ]; then
+                fail[$v]=$(( ${fail[$v]:-0} + 1 ))
+                echo "FAIL $v rc=$rc"; head -20 out.log
+              fi
+            done
+          done
+          for v in $names; do echo "RESULT $v ${fail[$v]:-0}/${run[$v]}"; done
 
-      - name: Test Package
-        env:
-          # test_npm.py/test_comand_line.py's test_install_package does a real
-          # `npm install is-even` against registry.npmjs.org. Its Cloudflare
-          # front times out over IPv6 on this runner fleet (confirmed in the
-          # real cp3.12 CI log: "connect ETIMEDOUT 2606:4700::6810:322:443",
-          # a Cloudflare address) - force Node's DNS resolver to prefer IPv4
-          # for this step, on the hypothesis that IPv4 egress is unaffected.
-          NODE_OPTIONS: --dns-result-order=ipv4first
+      - name: Backtrace
+        if: always()
         run: |
-          python -W error -m nodejs --version
-          python -W error -m nodejs.npm --version
-          python -W error -m nodejs.npx --version
-          python -W error -m nodejs.corepack --version
-          python -m pytest tests -v
-
-  publish:
-    name: Publish nodejs-bin ${{ matrix.version }}
-    needs: [setup, build_wheel, test_wheel]
-    if: needs.setup.outputs.versions != '[]'
-    strategy:
-      fail-fast: false
-      matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: $/.github/workflows/_publish-wheel.yml
-    secrets:
-      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
-    with:
-      matrix: ${{ needs.setup.outputs.matrix }}
-      package: nodejs-bin
-      version: ${{ matrix.version }}
+          sudo apt-get install -y gdb >/dev/null 2>&1 || { sudo apt-get update >/dev/null && sudo apt-get install -y gdb >/dev/null; }
+          end=$(( $(date +%s) + 600 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            gdb -batch -ex run -ex 'echo CRASHINFO\n' -ex bt -ex 'x/8i $pc-16' -ex 'info registers' -ex 'info threads' \
+              --args w/nodejs/bin/node w/nodejs/lib/node_modules/npm/bin/npx-cli.js --version >gdb.log 2>&1 || true
+            if grep -qE 'received signal SIG(SEGV|TRAP|ILL|BUS|ABRT)' gdb.log; then
+              tail -120 gdb.log
+              break
+            fi
+          done
