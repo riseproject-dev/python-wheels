@@ -19362,9 +19362,9 @@ packages:
   version: 0.24.2
   home: https://v6d.io
   repo: https://github.com/v6d-io/v6d
-  status: publishing
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5121
-  notes: 'Verified 2026-12-22: PR merged 2026-12-13. Newest main push run 49086677035 completed failure (jobs: 5 success, 4 failure, 1 skipped); the 4 failed jobs are Test vineyard-bdist 0.24.2 on Python 3.11, 3.12, 3.13 and 3.14 (steps Set up job, and Run astral-sh/setup-uv for 3.12). Registry: pypi.riseproject.dev /simple/vineyard-bdist/ returns 404 (no riscv64 wheels). Upstream latest is 0.24.2. Not yet published. Re-checked 2026-12-24: Not published: a test job failed, so it needs a fix (or a maintainer-approved rerun or dispatch). /simple/vineyard-bdist/ returns 404 and no main run has built it since the one recorded above (later push runs built nothing).'
+  notes: 'Verified 2026-12-22: PR merged 2026-12-13. Newest main push run 49086677035 completed failure (jobs: 5 success, 4 failure, 1 skipped); the 4 failed jobs are Test vineyard-bdist 0.24.2 on Python 3.11, 3.12, 3.13 and 3.14 (steps Set up job, and Run astral-sh/setup-uv for 3.12). Registry: pypi.riseproject.dev /simple/vineyard-bdist/ returns 404 (no riscv64 wheels). Upstream latest is 0.24.2. Not yet published. Re-checked 2026-12-24: Not published: a test job failed, so it needs a fix (or a maintainer-approved rerun or dispatch). /simple/vineyard-bdist/ returns 404 and no main run has built it since the one recorded above (later push runs built nothing). Verified 2026-12-25 (stage: published): build-vineyard-bdist.yml run 51681806767 on main passed the builds, the tests on Python 3.11-3.15 and publish; pypi.riseproject.dev /simple/vineyard-bdist/ serves vineyard_bdist-0.24.2-py3-none-manylinux_2_39_riscv64.whl (sha256 matches docs/packages/vineyard-bdist.yaml) with riscv64 vineyardd and vineyardctl and the LICENSE and NOTICE files, as PR 5121 described.'
 - pkg: wolfxl
   version: 2.0.36
   home: https://wolfxl.com
