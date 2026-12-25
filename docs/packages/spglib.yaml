@@ -23,24 +23,33 @@ versions:
     sha256: a62ccca38be8c866dcde3788ac5c87b9c09fb8e90b8687d32605c9f973ad18a3
     requires-python: '>=3.9'
 - version: 2.8.0
-  tag: spglib-v2.8.0-20261013005620
+  tag: spglib-v2.8.0-20261225213730
   files:
   - python: 3.11:manylinux
+    filename: spglib-2.8.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: a20bdf7edfd5cab62d14378df706871446bd266380babcae5117d4d0cb9e32a7
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: spglib-2.8.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 5e19070e7d1b65a1bb179e2102da5d2abd3f1344ccced30811e624765415dce0
+    sha256: a473253944433231e2eaec1d4694fc52ca931e71e6938f717dbff5eab560cecc
     requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: spglib-2.8.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: cc6eaf81aee2b805f29a214bcd2a1342019fd8cf7b3cbcfa5cb94737cc303e75
+    sha256: 7dc9a3879c12e28533b003664d9d1fb75c53beaf3fb89c111d7b6a4023065583
     requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: spglib-2.8.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 84404ae318fc5afaf85ef3d6ead81ce6d486c4cafa1f540f3bc227f9b0952fdb
+    sha256: 6e0430f90b07ea2fe31aff09d1082e417a9d8bd0c3bc9113e50b930aa5935a6d
     requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: spglib-2.8.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: a998ad4b9907fa40da239aef6c0eea371e42ee2d3bd498d1535f5cb5b482afc0
+    sha256: c44a38fea58ba0bad2a9fed097f8649ebe1290dc3488d612d6f2e742f2af9c79
     requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: spglib-2.8.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 285612730de9f7225556c56b80a75f25aed308bae93792c69fc64ac99d392808
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: spglib-2.8.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 1f8307ffc6448544434f39ca242d21f61d12b1a0f07c1221be978d6cc236e6ff
+    requires-python: '>=3.11'
