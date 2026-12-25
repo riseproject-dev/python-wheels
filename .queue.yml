@@ -2276,7 +2276,7 @@ packages:
   repo: https://github.com/sharkdp/hyperfine
   status: queued
   pr: null
-  notes: '2026-12-25, stage: local implementation. Triage passed: Astral publishes py3-none wheels for linux x86_64/aarch64, macOS and Windows only (2.0.0, no sdist), RISE registry 404, no open or closed PR or branch. Maturin bin build of sharkdp/hyperfine v2.0.0 (MIT OR Apache-2.0), no runtime dependencies. Next: build and test in riscv64 QEMU, then open a draft PR.'
+  notes: '2026-12-25, stage: waiting for runner capacity to push. Triage passed (Astral ships py3-none wheels for linux x86_64/aarch64, macOS and Windows only, no sdist, RISE registry 404). Implementation committed in the local branch package/astral-dev-toolchain-hyperfine (f887325685ad, not pushed): build-astral-dev-toolchain-hyperfine.yml (maturin bin build of sharkdp/hyperfine v2.0.0, manylinux_2_39; tests run upstream cargo test with the wheel binary) and docs/packages yaml (one 3.11:manylinux slot). Validated on x86_64: maturin wheel with both license files, 56+18+58 upstream tests pass with the wheel binary, port scope check passes, actionlint reports only the repo-wide reusable-workflow and runner-label notices. Crates are permissive or MPL-2.0, no GPL. riscv64 QEMU build not run: qemu.lock stayed held by another package. Gate closed (running 40, pending 53). Next: rebase the branch, push, open the draft PR when the runner gate is open.'
 - pkg: bed-reader
   version: 1.3.0
   home: https://fastlmm.github.io/
