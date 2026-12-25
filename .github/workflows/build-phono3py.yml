@@ -83,7 +83,9 @@ jobs:
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
       # The patched tree is dirty, which setuptools_scm would turn into a
       # post-release version (gotcha 31); pin it instead.
-      cibw-environment-linux: "PATH=$HOME/.cargo/bin:$PATH SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PHONO3PY=${{ matrix.version }} PIP_ONLY_BINARY=numpy,scipy,h5py,matplotlib,contourpy,kiwisolver,pillow,spglib,pyyaml,phonopy"
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so carry
+      # our index here: PyPI has no riscv64 numpy wheel.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PATH=$HOME/.cargo/bin:$PATH SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PHONO3PY=${{ matrix.version }} PIP_ONLY_BINARY=numpy,scipy,h5py,matplotlib,contourpy,kiwisolver,pillow,spglib,pyyaml,phonopy"
       cibw-test-requires: "pytest"
       cibw-test-sources: "test"
       cibw-test-command: "python -m pytest -v test"
