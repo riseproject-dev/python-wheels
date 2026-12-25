@@ -11810,7 +11810,7 @@
   },"1687": {
     "doc": "pymupdf",
     "title": "pymupdf",
-    "content": "Source code: https://github.com/pymupdf/pymupdf . Select version: 1.28.2 (latest) pip install pymupdf --index-url https://pypi.riseproject.dev/simple/ . License: Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License . Download files: pymupdf-v1.28.2-20260902125649 . ",
+    "content": "Source code: https://github.com/pymupdf/pymupdf . Select version: 1.28.2 (latest) pip install pymupdf --index-url https://pypi.riseproject.dev/simple/ . License: Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License . Download files: pymupdf-v1.28.2-20261225141636 . ",
     "url": "/project/pymupdf/#pymupdf",
     
     "relUrl": "/project/pymupdf/#pymupdf"
