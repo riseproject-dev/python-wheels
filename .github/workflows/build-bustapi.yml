@@ -64,7 +64,10 @@ jobs:
       patches: true
       # Upstream builds with maturin-action, which has no riscv64 musllinux image.
       cibw-build: "cp311-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64"
-      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+      # The tests call pkill, which the manylinux image lacks.
+      cibw-before-all-linux: >-
+        (command -v pkill || dnf -y install procps-ng) &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
       # --no-default-features drops mimalloc, as upstream's aarch64 legs do.
       cibw-environment-linux: >-
         PATH="$PATH:$HOME/.cargo/bin"
