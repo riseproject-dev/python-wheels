@@ -22,17 +22,23 @@ versions:
     sha256: e6c0a90c9ce44ab3f60cde1e548cdcfc87f2cb5fdf6418a07955ce6b547b3e50
     requires-python: '>=3.6'
 - version: 43.0.1
-  tag: cryptography-v43.0.1-20260902125649
   comment: Built using latest OpenSSL available in Ubuntu 22.04 (3.0.2-0ubuntu1.18)
     and so not affected by CVE-2024-12797. The cp311-abi3 wheels are built with a
     patch raising upstream's hard-coded abi3-py37 PyO3 feature to abi3-py311.
+  tag: cryptography-v43.0.1-20261225153242
   files:
-  - python: 3.9-abi3:manylinux
-    filename: cryptography-43.0.1-cp39-abi3-manylinux_2_35_riscv64.whl
-    sha256: f931e4ee69d7eb798960436b597c4e98c09d42bcf1cc99e8fdfeb45e527de7b6
+  - python: 3.11-abi3:manylinux
+    filename: cryptography-43.0.1-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1a16c6756c97a359622c48dcd88cbfe7bfc74411c4a2fe8a801737eea8e316cc
     requires-python: '>=3.7'
   - python: 3.11-abi3:manylinux
+    filename: cryptography-43.0.1-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1a16c6756c97a359622c48dcd88cbfe7bfc74411c4a2fe8a801737eea8e316cc
+    requires-python: '>=3.7'
   - python: 3.11-abi3:musllinux
+    filename: cryptography-43.0.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 50ddc2c8fc310a86e5d5b8964c70bb65135568fcdae81ac9176b9a3c9522aeff
+    requires-python: '>=3.7'
 - version: 45.0.4
   tag: cryptography-v45.0.4-20260902125649
   files:
