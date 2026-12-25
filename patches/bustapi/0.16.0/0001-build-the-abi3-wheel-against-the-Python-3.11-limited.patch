@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 25 Dec 2026 00:00:00 +0000
+Subject: bustapi: build the abi3 wheel against the Python 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the abi3 floor is raised from 3.10 to 3.11]
+
+pyo3's abi3-py310 feature compiles against the Python 3.10 limited API and
+tags the wheel cp310-abi3. Compile against the 3.11 limited API so the wheel
+is tagged cp311-abi3.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 5600c1a..7e178d2 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -18,7 +18,7 @@ rustls-pemfile = "2.1"
+ rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ 
+ # PyO3 with latest version for Python 3.14 support
+-pyo3 = { version = "0.28", features = ["extension-module", "abi3-py310"] }
++pyo3 = { version = "0.28", features = ["extension-module", "abi3-py311"] }
+ # Use pyo3-async-runtimes (compatible with pyo3 0.28)
+ pyo3-async-runtimes = { version = "0.28", features = ["tokio-runtime"] }
+ 
+-- 
+2.43.0
