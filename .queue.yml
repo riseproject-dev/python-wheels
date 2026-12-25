@@ -2171,9 +2171,7 @@ packages:
   repo: https://github.com/WyattBlue/auto-editor
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5433
-  notes: '2026-12-25, stage: CI running on repair commit a8b1ad313024 (patch 0002: --disable-rv-zicbop and an HAVE_RVV guard in cpu.c). Run 51726506565 queued after the push; all three patches apply to
-    tag 31.13.0 and patches/ffmpeg.patch applies to FFmpeg 9.1. No maintainer comments or reviews. PR 5433 stays draft; its description carries the integration attribution footer, which the maintainer should
-    delete before merging. Next: check run 51726506565 and the publish dry run; if green mark the PR ready.'
+  notes: '2026-12-25, stage: green PR awaiting maintainer merge, marked ready for review. Live PyPI latest is 31.13.0; RISE registry has no auto-editor yet. Upstream ships no riscv64 wheel. Run 51726506565 on head a8b1ad313024 is green: build, GPL sources, installed CLI test on 3.11 and publish dry run (auto_editor-31.13.0-py3-none-manylinux_2_38_riscv64.whl); all PR checks pass, no maintainer comments or reviews. The PR description carries the integration attribution footer, which the maintainer should delete before merging. Next: after merge set publishing, verify the main run and release, then published once the wheel is on pypi.riseproject.dev.'
 - pkg: fasttext-predict-v2
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
