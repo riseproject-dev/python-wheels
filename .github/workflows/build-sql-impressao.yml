@@ -58,7 +58,7 @@ jobs:
       repository: "adamchainz/sql-impressao"
       ref: "${{ matrix.version }}"
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 360
+      timeout-minutes: 720
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # rust-toolchain.toml pins a channel that rustup 1.28+ no longer installs on demand.
       cibw-before-all-linux: >
