@@ -47,27 +47,26 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build wolfxl ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build wolfxl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
+      # No abi3 (pyo3 has no abi3-pyNN feature here), so one wheel per interpreter.
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # No abi3 (pyo3 has no abi3-pyNN feature here), so one wheel per interpreter.
-        python: ['cp312', 'cp313', 'cp314', 'cp314t']
-        include:
-          # gotcha 711: the RLIMIT_AS-headroom OOM test is defeated by cp314t's own
-          # allocator (confirmed off riscv64, off wolfxl's code, with a pure-stdlib
-          # repro) -- not a build or porting bug. Deselect it for cp314t only; the
-          # other three legs keep the full suite.
-          - python: 'cp314t'
-            test_deselect: >-
-              --deselect=tests/test_streaming_oom_error.py::test_allocation_failure_raises_memory_error_not_panic
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     env:
       WOLFXL_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
       UV_PYTHON_PREFERENCE: only-managed
+      # gotcha 711: the RLIMIT_AS-headroom OOM test is defeated by the free-threaded
+      # interpreters' own allocator (confirmed off riscv64, off wolfxl's code, with a
+      # pure-stdlib repro) -- not a build or porting bug. Deselected on the
+      # free-threaded legs only; the others keep the full suite.
+      TEST_DESELECT: >-
+        ${{ endsWith(matrix.python, 't') &&
+        '--deselect=tests/test_streaming_oom_error.py::test_allocation_failure_raises_memory_error_not_panic' || '' }}
 
     steps:
       - name: Checkout wolfxl-oss v${{ env.WOLFXL_VERSION }}
@@ -92,63 +91,48 @@ jobs:
           v="${{ matrix.python }}"
           v="${v#cp}"
           echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+          echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
 
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-gnu
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
           args: --release --locked --out dist -i ${{ steps.interp.outputs.value }}
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
 
-      - name: Install Python
-        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
-        with:
-          python-version: ${{ steps.interp.outputs.value }}
-          activate-environment: true
-          enable-cache: false
-
-      - name: Install wolfxl and test dependencies
+      - name: Check wheel
         run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+
+      # One script for both platforms: manylinux runs it on the runner,
+      # musllinux inside the musllinux image.
+      - name: Write test script
+        run: |
+          cat > run-tests.sh <<'EOF'
+          set -euxo pipefail
           # No --no-index: wolfxl declares a runtime dependency on defusedxml, which
           # has no wheel in dist/ (only wolfxl's own riscv64 wheel lives there) and
           # must come from PyPI. --only-binary pins wolfxl itself to a wheel so it
           # can't fall back to building the sdist, and --find-links dist plus the
           # exact version makes the local riscv64 wheel the only match for wolfxl.
-          uv pip install --only-binary wolfxl --find-links dist "wolfxl==${WOLFXL_VERSION}" --force-reinstall
+          $PIP_INSTALL --only-binary wolfxl --find-links dist "wolfxl==${WOLFXL_VERSION}" --force-reinstall
           # gotcha 30: pypi.riseproject.dev only hosts riscv64 Pillow wheels up to
           # 12.3.0, while PyPI's latest is 13.0.0 (no riscv64 wheel there at all).
           # --extra-index-url alone would still resolve to 13.0.0 from PyPI and hit
           # the same "no jpeg headers" sdist-build failure, so Pillow is pinned to
           # the version our registry actually ships.
-          uv pip install --extra-index-url https://pypi.riseproject.dev/simple/ \
+          $PIP_INSTALL --extra-index-url https://pypi.riseproject.dev/simple/ \
             pytest pytest-xdist openpyxl "Pillow==12.3.0"
-
-      - name: Test import
-        run: |
           python -c "import wolfxl._rust as m; assert m.__file__.endswith('.so'), m.__file__; print('Import successful')"
-
-      - name: Run offline workbook editing study tests
-        run: python -m unittest discover -s study/agent-edit -p 'test_*.py' -v
-
-      - name: Pre-build wolfxl-cli (avoid xdist cold-compile contention)
-        env:
-          # test_classifier_parity.py's _cli_schema() shells out to a bare
-          # `cargo run --release -p wolfxl-cli`, a cold compile of wolfxl-cli
-          # and its deps (clap, tiktoken-rs) that the test job is otherwise
-          # the first to touch (the "Build wheel" step above only compiles
-          # the cdylib via maturin-action, a different target dir). The
-          # workspace root Cargo.toml's [profile.release] sets lto = "fat" +
-          # codegen-units = 1 for the *shipped* cdylib; that profile applies
-          # workspace-wide, so the ad hoc wolfxl-cli compile would otherwise
-          # pay the same fat-LTO cost even though nothing it produces ships.
-          # Override it the same way gotcha 141/188 do for a shipped
-          # workflow / local rehearsal (env vars, not editing Cargo.toml, so
-          # an unrelated `release` profile name stays valid everywhere): this
-          # never touches the wheel already built above.
-          CARGO_PROFILE_RELEASE_LTO: 'off'
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
-          CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
-        run: |
+          python -m unittest discover -s study/agent-edit -p 'test_*.py' -v
           # Doing the compile here, serially and before pytest's `-n auto`
           # starts, is the fix 300s-of-timeout (and then dropping fat LTO)
           # didn't get to: `pytest -n auto --dist worksteal` spreads tests
@@ -170,21 +154,6 @@ jobs:
           # `cargo run` during the actual test suite just checks nothing
           # changed and launches the already-built binary.
           cargo build --release --locked -p wolfxl-cli
-
-      - name: Run Python tests
-        env:
-          # Must match the "Pre-build wolfxl-cli" step's profile overrides
-          # exactly: _cli_schema()'s `cargo run --release -p wolfxl-cli`
-          # inherits this step's env (test patch passes
-          # env={**os.environ, ...}), and cargo's fingerprint includes the
-          # effective profile. A mismatch here would invalidate the
-          # pre-build's cache and trigger a full recompile under this
-          # step's own (and xdist's) time pressure -- exactly what the
-          # pre-build step exists to avoid.
-          CARGO_PROFILE_RELEASE_LTO: 'off'
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
-          CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
-        run: |
           pytest tests -q -n auto --dist worksteal \
             --ignore=tests/vendored_openpyxl \
             --ignore-glob='tests/test_ooxml_*.py' \
@@ -198,7 +167,47 @@ jobs:
             --ignore=tests/test_openpyxl_compat_oracle.py \
             --ignore=tests/test_openpyxl_corpus_runner_summary.py \
             --deselect=tests/test_calc_functions.py::TestWhitelist::test_public_formula_counts_match_whitelist \
-            ${{ matrix.test_deselect }}
+            $TEST_DESELECT
+          EOF
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ steps.interp.outputs.value }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        env:
+          PIP_INSTALL: uv pip install
+          # test_classifier_parity.py's _cli_schema() runs `cargo run --release
+          # -p wolfxl-cli`. The workspace's release profile sets fat LTO and one
+          # codegen unit for the shipped cdylib; the test-only CLI does not need
+          # them (gotcha 141/188). run-tests.sh builds it before pytest with the
+          # same overrides, so cargo reuses that build.
+          CARGO_PROFILE_RELEASE_LTO: 'off'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
+        run: bash run-tests.sh
+
+      - name: Test wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e WOLFXL_VERSION -e TEST_DESELECT \
+            -e CARGO_PROFILE_RELEASE_LTO=off \
+            -e CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
+            -e CARGO_PROFILE_RELEASE_OPT_LEVEL=1 \
+            -e CARGO_TARGET_DIR=/tmp/target \
+            "$IMAGE" bash -ec '
+              curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+              . "$HOME/.cargo/env"
+              ${{ steps.interp.outputs.prefix }}/bin/python -m venv /tmp/venv
+              . /tmp/venv/bin/activate
+              PIP_INSTALL="python -m pip install" bash run-tests.sh
+            '
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
