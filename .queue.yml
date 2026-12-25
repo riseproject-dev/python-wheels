@@ -2227,7 +2227,7 @@ packages:
   repo: https://github.com/keplertech/naja
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5453
-  notes: 'Stage: CI (2026-12-25). Draft PR 5453 open (head f58481e6be88), run 51741311918 building cp311-cp315 and cp314t. Local: x86_64 cp314 rehearsal of the workflow commands built the wheel, 259 passed, 7 skipped, examples passed; emulated riscv64 oneTBB and Cap''n Proto build passed, full riscv64 build left to CI. Next: check build, test and publish dry-run results, update the PR test-count line, then mark ready.'
+  notes: 'Stage: CI repair (2026-12-25). Draft PR 5453 (head f58481e6be88), run 51741311918: cp315 built the wheel and passed 259 tests (7 skipped), then src/najaeda/examples/dle/najaeda_dle.py exceeded the 3 minute per-example limit of run_regress.py; fail-fast cancelled the other 5 builds. Measured on x86_64 the slowest examples take 16s and 32s, so riscv64 needs several minutes. Fix: patches/najaeda/0.8.12 raises the limit to 20 minutes (applies cleanly to v0.8.12). Next: push under the runner gate, check build, test and publish dry-run results, update the PR description, then mark ready.'
 - pkg: llm-runtime-metrics
   version: 0.0.26
   home: https://github.com/basetenlabs/dynamo
