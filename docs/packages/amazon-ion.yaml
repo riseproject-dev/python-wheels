@@ -2,21 +2,33 @@ package-name: amazon-ion
 license: Apache-2.0
 versions:
 - version: 0.14.6
-  tag: amazon-ion-v0.14.6-20260902125649
   patched: true
+  tag: amazon-ion-v0.14.6-20261225210757
   files:
   - python: 3.11:manylinux
+    filename: amazon_ion-0.14.6-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b472a33269be4757225c5c9015479549544adc8ef274d9178b6f1b03326cfcce
+    requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: amazon_ion-0.14.6-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: af12cad6c690714abbae98ef5a1b30d8917e554a950dadeaa111deeef7c1d3ba
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: amazon_ion-0.14.6-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b77f9576337fc724246c900fdf08835b78d277e7e19b46972dc107cbc0042c9a
+    sha256: e6769dc94149f7e0dcbccf951d774e46e4535180ce18591e773af5027fd24969
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: amazon_ion-0.14.6-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: efc8629ea4f475afd82665998a8b9693fd2122f759f3ee4ee3bf7899f11dadf7
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: amazon_ion-0.14.6-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 04319744685474cb9b77837127d16ff1fc33625183607d7e00020f307fc08b92
+    sha256: b575c0c21607d895da56d02966863ac2deb11f2b2bd6d956fe1632d0ff8bdd6c
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: amazon_ion-0.14.6-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 125b69ce0467df8db71d439d8b53d2d5caac51237bac8b6df543ceeb377e9023
+    requires-python: '>=3.9'
 - version: 0.15.0
   patched: true
   tag: amazon-ion-v0.15.0-20261225210636
