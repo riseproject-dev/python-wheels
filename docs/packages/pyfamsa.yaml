@@ -3,5 +3,9 @@ source-code: https://github.com/althonos/pyfamsa
 license: GPL-3.0-or-later
 versions:
 - version: 0.7.0
+  tag: pyfamsa-v0.7.0-20261225023241
   files:
   - python: 3.11-abi3:manylinux
+    filename: pyfamsa-0.7.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 4f8164a11621c7a91c635860d6f550652589c080f0168933757abbbfb902c4b7
+    requires-python: '>=3.8'
