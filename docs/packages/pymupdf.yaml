@@ -3,13 +3,19 @@ source-code: https://github.com/pymupdf/pymupdf
 license: Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License
 versions:
 - version: 1.28.2
-  tag: pymupdf-v1.28.2-20260902125649
+  tag: pymupdf-v1.28.2-20261225141636
   files:
   - python: 3.11-abi3:manylinux
+    filename: pymupdf-1.28.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 4670c81469ad51a5ae63f732584053dbd571e016f9937945ed5f65351be414e4
+    requires-python: '>=3.10'
   - python: 3.11-abi3:musllinux
+    filename: pymupdf-1.28.2-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: aa1b80437f0bc4a516f142d4fc71baad89eb906bdb6682ad4e12f914fbf3a000
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: pymupdf-1.28.2-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 61fd148275207197d27acb4b874baf20be02b915ecd882000249bc568a91809d
+    sha256: 4e5b3da3caf3183d42a6039ea1f27435d786998c485997f55984028faf9c334b
     requires-python: '>=3.10'
 - version: '2.0'
   files:
