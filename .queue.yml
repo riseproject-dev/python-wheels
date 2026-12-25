@@ -2234,7 +2234,7 @@ packages:
   repo: https://github.com/basetenlabs/dynamo
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5454
-  notes: 'Stage: draft PR open, awaiting first build (2026-12-25). PR 5454 head d4af91b70fb5. Run 51741367237 was cancelled by the porting process before any riscv64 job queued, because riseproject-dev load was over the dispatch limit; it must be rerun under the runner gate. Genuine gap; declared repository is not public, so the build uses the PyPI sdist. Native x86_64 musllinux build of the patched sdist: cp311-abi3 and cp314t, 59 tests passed each; riscv64 emulation not run. Next: rerun run 51741367237, check 4 builds and publish dry run, then mark ready.'
+  notes: 'Stage: first build running (2026-12-25). Draft PR 5454 head d4af91b70fb5. Run 51741367237, earlier cancelled for runner load before any build, was rerun under the runner gate (attempt 2): 4 riscv64 builds queued or in progress. Genuine gap, live PyPI 0.0.26 ships no riscv64 wheel; declared repository is not public, so the build uses the PyPI sdist. Native x86_64 musllinux build of the patched sdist: cp311-abi3 and cp314t, 59 tests passed each; riscv64 emulation not run. Next: check the 4 builds and publish dry run, then mark ready.'
 - pkg: apsw-sqlite3mc
   version: 3.54.1.1
   home: https://github.com/utelle/apsw-sqlite3mc
