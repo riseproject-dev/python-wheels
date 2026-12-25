@@ -144,30 +144,28 @@ jobs:
           chmod +x w/nodejs/bin/node
           node=$PWD/w/nodejs/bin/node
           npm=$PWD/w/nodejs/lib/node_modules/npm/bin
-          # The same binary with the original flush flag.
+          # The same binary with the FLAG_concurrent_marking default cleared.
           python3 - "$node" <<'PY'
           import sys
-          d = open(sys.argv[1], 'rb').read()
-          new = bytes.fromhex('3306b5008146aa8513053010')
-          assert d.count(new) == 1
-          open(sys.argv[1] + '.orig', 'wb').write(d.replace(new, bytes.fromhex('3306b5008546aa8513053010')))
+          d = bytearray(open(sys.argv[1], 'rb').read())
+          assert d[0x3eae6be] == 1
+          d[0x3eae6be] = 0
+          open(sys.argv[1] + '.nocm', 'wb').write(d)
           PY
-          chmod +x "$node.orig"
+          chmod +x "$node.nocm"
           declare -A run fail
-          names="orig patched pinned jitless noopt single npm"
-          end=$(( $(date +%s) + 1500 ))
+          names="base noconcmark nocmbin stgc noparscav"
+          end=$(( $(date +%s) + 2400 ))
           while [ "$(date +%s)" -lt "$end" ]; do
             for v in $names; do
               case $v in
-                orig) cmd="$node.orig $npm/npx-cli.js" ;;
-                patched) cmd="$node $npm/npx-cli.js" ;;
-                pinned) cmd="taskset -c 0 $node $npm/npx-cli.js" ;;
-                jitless) cmd="$node --jitless $npm/npx-cli.js" ;;
-                noopt) cmd="$node --no-opt $npm/npx-cli.js" ;;
-                single) cmd="$node --single-threaded $npm/npx-cli.js" ;;
-                npm) cmd="$node $npm/npm-cli.js" ;;
+                base) cmd="$node" ;;
+                noconcmark) cmd="$node --no-concurrent-marking" ;;
+                nocmbin) cmd="$node.nocm" ;;
+                stgc) cmd="$node --single-threaded-gc" ;;
+                noparscav) cmd="$node --no-parallel-scavenge" ;;
               esac
-              rc=0; $cmd --version >out.log 2>&1 || rc=$?
+              rc=0; $cmd $npm/npx-cli.js --version >out.log 2>&1 || rc=$?
               run[$v]=$(( ${run[$v]:-0} + 1 ))
               if [ $rc -ne 0 ]; then
                 fail[$v]=$(( ${fail[$v]:-0} + 1 ))
@@ -184,7 +182,7 @@ jobs:
           end=$(( $(date +%s) + 600 ))
           while [ "$(date +%s)" -lt "$end" ]; do
             gdb -batch -ex run -ex 'echo CRASHINFO\n' -ex bt -ex 'x/8i $pc-16' -ex 'info registers' -ex 'info threads' \
-              --args w/nodejs/bin/node w/nodejs/lib/node_modules/npm/bin/npx-cli.js --version >gdb.log 2>&1 || true
+              --args w/nodejs/bin/node --no-concurrent-marking w/nodejs/lib/node_modules/npm/bin/npx-cli.js --version >gdb.log 2>&1 || true
             if grep -qE 'received signal SIG(SEGV|TRAP|ILL|BUS|ABRT)' gdb.log; then
               tail -120 gdb.log
               break
