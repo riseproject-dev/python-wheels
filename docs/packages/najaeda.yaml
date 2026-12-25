@@ -1,0 +1,12 @@
+package-name: najaeda
+source-code: https://github.com/keplertech/naja
+license: Apache-2.0
+versions:
+- version: 0.8.12
+  files:
+  - python: '3.11:manylinux'
+  - python: '3.12:manylinux'
+  - python: '3.13:manylinux'
+  - python: '3.14:manylinux'
+  - python: '3.14t:manylinux'
+  - python: '3.15:manylinux'

@@ -1,0 +1,21 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] Raise the per-example timeout
+
+The interpreted netlist examples are CPU bound and take several minutes on
+riscv64, past the 3 minute per-example limit.
+
+Upstream-Status: Inappropriate [riscv64 CI runners are slower than the upstream ones]
+---
+diff --git a/src/najaeda/examples/run_regress.py b/src/najaeda/examples/run_regress.py
+index 354bcc53175c..47bb55c410e2 100644
+--- a/src/najaeda/examples/run_regress.py
++++ b/src/najaeda/examples/run_regress.py
+@@ -9,7 +9,7 @@ import subprocess
+ import logging
+ 
+ root_dir = os.getcwd()
+-timeout_seconds = 3 * 60  # Set timeout duration in seconds
++timeout_seconds = 20 * 60  # Set timeout duration in seconds
+ logging.basicConfig(level=logging.INFO)
+ 
+ # Iterate only through the immediate subdirectories
