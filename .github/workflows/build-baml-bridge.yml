@@ -50,12 +50,7 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        # DIAGNOSTIC (temporary): only the musllinux hang is being traced.
-        include:
-          - version: "0.28.0"
-            python: cp311
-            wheel-tag: cp311-abi3
-            platform: musllinux
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "baml-bridge"
@@ -99,9 +94,7 @@ jobs:
         RUST_MIN_STACK=67108864
         CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
         CARGO_BUILD_JOBS=2
-        CARGO_PROFILE_RELEASE_STRIP=false
       cibw-environment-pass-linux: BAML_GIT_SHA
-      cibw-before-test-linux: apk add --no-cache gdb musl-dbg
       cibw-test-environment-linux: >-
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
@@ -117,39 +110,14 @@ jobs:
       # when a daemon thread blocked in call_function_sync is torn down.
       # test_exit_wait_ends_on_ctrl_c is deselected for the same exit-time
       # class: its subprocess does not end within 10 s of SIGINT.
-      # On musllinux the seven test_engine.py subprocess tests that call
-      # shutdown_runtime() and then raise SystemExit (the unhandled spawn error
-      # handler tests) each ran into their 60 s subprocess timeout, so the
-      # process does not exit there; they pass on manylinux. They are deselected
-      # on musllinux only, the same exit-time class as the two deselects above.
-      # test_unhandled_spawn_error_uses_host_default is the same there, but sets
-      # no subprocess timeout, so it hung until pytest-timeout ended the worker.
       # Each test is bounded by pytest-timeout (thread method, stack dump) so a
       # hung worker fails that test instead of exhausting the job timeout.
       cibw-test-command: >
+        python -c "import baml_bridge.baml_py as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
         cd baml-bridge &&
-        echo 'import ctypes; ctypes.CDLL(None).prctl(0x59616d61, ctypes.c_ulong(-1), 0, 0, 0)'
-        > "$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/zz_ptracer.pth" &&
-        sed -i 's/timeout=60,/timeout=3600,/' baml_language/sdks/python/tests/test_engine.py &&
-        { ( i=0; last=; while sleep 60; do
-        n=$(wc -c < /tmp/pt.log 2>/dev/null);
-        if [ "$n" = "$last" ]; then i=$((i+1)); else i=0; fi; last=$n;
-        if [ $i -ge 20 ]; then
-        for p in $(pidof python); do
-        echo "### pid $p"; tr '\0' ' ' < /proc/$p/cmdline | cut -c1-300;
-        for t in /proc/$p/task/*; do echo "task ${t##*/} $(cat $t/comm) $(cat $t/wchan) $(cat $t/syscall)"; done;
-        timeout 600 gdb -p $p -batch -ex 'info sharedlibrary' -ex 'thread apply all bt 60';
-        done;
-        for p in $(pidof python); do kill -9 $p; done; break;
-        fi; done ) & w=$!; rc=0;
-        for n in 1 2 3; do
-        echo "=== suite run $n";
-        { python -X faulthandler -m pytest -v -n auto -o asyncio_mode=auto -o faulthandler_timeout=900 --durations=20 baml_language/sdks/python/tests
+        python -m pytest -v -n auto -o asyncio_mode=auto --timeout=900 --timeout-method=thread baml_language/sdks/python/tests
         --deselect baml_language/sdks/python/tests/test_engine.py::test_shutdown_timeout_bounds_an_in_flight_call
         --deselect baml_language/sdks/python/tests/test_engine.py::test_exit_wait_ends_on_ctrl_c
-        2>&1; echo $? > /tmp/pt.rc; } | tee /tmp/pt.log;
-        if [ "$(cat /tmp/pt.rc)" != 0 ]; then rc=1; break; fi;
-        done; kill $w; [ $rc = 0 ]; }
 
   publish:
     name: Publish baml-bridge ${{ matrix.version }}

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 25 Dec 2026 00:00:00 +0000
+Subject: [PATCH] tests: give the child processes 600 s on slow riscv64 hosts
+
+Each child compiles a BAML project while the other pytest-xdist workers do
+the same. On a riscv64 musllinux runner the one such test without a
+subprocess timeout took about 90 s, past the 60 s the others allow.
+
+Upstream-Status: Inappropriate [the 60 s bound suits upstream's faster hosts]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/baml_language/sdks/python/tests/test_engine.py b/baml_language/sdks/python/tests/test_engine.py
+index e8d2f34..feeabae 100644
+--- a/baml_language/sdks/python/tests/test_engine.py
++++ b/baml_language/sdks/python/tests/test_engine.py
+@@ -213,7 +213,7 @@ def run_unhandled_spawn_script(body: str) -> subprocess.CompletedProcess:
+         capture_output=True,
+         text=True,
+         check=False,
+-        timeout=60,
++        timeout=600,
+     )
+ 
+ 
+@@ -387,7 +387,7 @@ print(f"shutdown took {time.monotonic() - started:.1f}s")
+         capture_output=True,
+         text=True,
+         check=False,
+-        timeout=60,
++        timeout=600,
+     )
+ 
+     assert result.returncode == 0, result.stderr
