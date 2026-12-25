@@ -1,0 +1,379 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+#
+# This workflow is based on:
+# https://github.com/google-ai-edge/model-explorer/blob/main/.github/workflows/build_release_adapters.yml
+---
+name: Build ai-edge-model-explorer-adapter wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ai-edge-model-explorer-adapter.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ai-edge-model-explorer-adapter.yml'
+      - 'docs/packages/ai-edge-model-explorer-adapter.yaml'
+      - 'patches/ai-edge-model-explorer-adapter/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ai-edge-model-explorer-adapter.yml'
+      - 'docs/packages/ai-edge-model-explorer-adapter.yaml'
+      - 'patches/ai-edge-model-explorer-adapter/**'
+
+run-name: build-ai-edge-model-explorer-adapter ${{ inputs.version && format('- {0}', inputs.version) || '' }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # Upstream's .bazelversion; it pins the same rules_python and rules_java as 7.5.0 and bootstraps from source
+  BAZEL_VERSION: '7.6.1'
+  RULES_PYTHON_VERSION: '0.33.2'
+  RULES_JAVA_VERSION: '7.6.5'
+  # upstream hermetic interpreter (.bazelrc); the wheel is py3-none, so one interpreter builds it
+  BUILD_PYTHON: '3.13'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ai-edge-model-explorer-adapter
+      version: ${{ inputs.version }}
+
+  bazel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Bootstrap bazel (riscv64)
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+
+    steps:
+      - name: Restore bazel binary
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: bazel-bin
+          key: bazel-${{ env.BAZEL_VERSION }}-manylinux_riscv64
+
+      - name: Bootstrap bazel ${{ env.BAZEL_VERSION }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p bazel-bin
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e BAZEL_VERSION \
+            -e RULES_PYTHON_VERSION \
+            -e RULES_JAVA_VERSION \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT'
+          set -eux
+
+          dnf install -y --setopt=install_weak_deps=False java-21-openjdk-devel zip unzip
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          export JAVA_HOME
+
+          # rules_python 0.33.2's PLATFORMS has no riscv64 entry, aborting the bootstrap
+          # (bazelbuild/bazel#23018). Any linux entry is a safe stand-in: the toolchain it names
+          # is never selected on a riscv64 host. Fixed in bazel 8.2.0; the 7.x backport is open.
+          mkdir -p /tmp/rules_python
+          curl -fsSLo /tmp/rules_python.tar.gz "https://github.com/bazel-contrib/rules_python/releases/download/${RULES_PYTHON_VERSION}/rules_python-${RULES_PYTHON_VERSION}.tar.gz"
+          tar -xzf /tmp/rules_python.tar.gz -C /tmp/rules_python --strip-components=1
+          sed -i 's|fail("No platform declared for host OS {} on arch {}".format(os_name, arch))|return "x86_64-unknown-linux-gnu"|' \
+            /tmp/rules_python/python/private/toolchains_repo.bzl
+
+          # rules_java 7.x maps riscv64 to a stray-colon include path, so a JNI library
+          # can't find jni_md.h. Fixed in rules_java 8.x, never backported.
+          mkdir -p /tmp/rules_java
+          curl -fsSLo /tmp/rules_java.tar.gz "https://github.com/bazelbuild/rules_java/releases/download/${RULES_JAVA_VERSION}/rules_java-${RULES_JAVA_VERSION}.tar.gz"
+          tar -xzf /tmp/rules_java.tar.gz -C /tmp/rules_java
+          sed -i 's|\[":include/linux"\]|["include/linux"]|g' /tmp/rules_java/toolchains/BUILD
+
+          mkdir -p /tmp/bazel-src
+          cd /tmp/bazel-src
+          curl -fsSLo dist.zip "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-dist.zip"
+          unzip -q dist.zip
+
+          EXTRA_BAZEL_ARGS="--tool_java_runtime_version=local_jdk \
+            --override_module=rules_python=/tmp/rules_python \
+            --override_module=rules_java=/tmp/rules_java" \
+            bash ./compile.sh
+          install -m 0755 output/bazel /work/bazel-bin/bazel
+          SCRIPT
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: bazel-${{ env.BAZEL_VERSION }}-riscv64
+          path: bazel-bin/bazel
+          if-no-files-found: error
+
+  build_wheel:
+    name: Build ai-edge-model-explorer-adapter ${{ matrix.version }} manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 2880  # 48h: a from-scratch TF/MLIR bazel build was cancelled by the 12h limit at [11115/12578]
+    needs: [setup, bazel]
+    if: needs.setup.outputs.versions != '[]'
+
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout google-ai-edge/model-explorer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: google-ai-edge/model-explorer
+          path: model-explorer
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Select the source commit of the version
+        run: |
+          set -euo pipefail
+          # upstream tags no adapter release: use the commit that set version.bzl to this version
+          git -C model-explorer fetch -q --filter=blob:none origin main
+          SRC_COMMIT="$(git -C model-explorer log --format=%H --reverse -S"VERSION = \"${AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION}\"" origin/main -- src/builtin-adapter/version.bzl | head -n1)"
+          test -n "${SRC_COMMIT}"
+          git -C model-explorer checkout -q "${SRC_COMMIT}"
+          echo "SRC_COMMIT=${SRC_COMMIT}" >> "${GITHUB_ENV}"
+
+      - name: Apply patches
+        working-directory: model-explorer
+        run: git apply -v ../python-wheels/patches/ai-edge-model-explorer-adapter/${{ env.AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION }}/*.patch
+
+      - name: Download bazel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: bazel-${{ env.BAZEL_VERSION }}-riscv64
+          path: bazel-bin
+
+      - name: Build wheel
+        run: |
+          mkdir -p wheelhouse
+          set -o pipefail
+          docker run --rm -i --network=host \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e BUILD_PYTHON \
+            -e AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT' 2>&1 | tee build.log
+          set -eux
+
+          dnf install -y --setopt=install_weak_deps=False java-21-openjdk-devel zip unzip patch git clang lld
+          JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          export JAVA_HOME
+          install -m 0755 /work/bazel-bin/bazel /usr/local/bin/bazel
+
+          PYTAG="cp${BUILD_PYTHON/./}"
+          export PYTHON_BIN="/opt/python/${PYTAG}-${PYTAG}/bin/python"
+          export PATH="/opt/python/${PYTAG}-${PYTAG}/bin:${PATH}"
+          "${PYTHON_BIN}" -m pip install -q -U pip setuptools wheel auditwheel
+          ln -sf "${PYTHON_BIN}" /usr/local/bin/python3
+
+          cd /work/model-explorer/src/builtin-adapter
+
+          test "$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' version.bzl)" = "${AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION}"
+
+          # The hermetic pip resolves TensorFlow's hash-pinned requirements lock, which pins
+          # a numpy PyPI has no riscv64 wheel for; HERMETIC_REQUIREMENTS_LOCK swaps in ours.
+          mkdir -p /work/deps
+          "${PYTHON_BIN}" -m pip download --only-binary=:all: --no-deps -d /work/deps \
+            --index-url https://pypi.riseproject.dev/simple/ numpy
+          TF_COMMIT="$(sed -n 's/^TENSORFLOW_COMMIT = "\(.*\)"$/\1/p' WORKSPACE)"
+          curl -fsSLo /work/requirements_lock.txt \
+            "https://raw.githubusercontent.com/tensorflow/tensorflow/${TF_COMMIT}/requirements_lock_${BUILD_PYTHON/./_}.txt"
+          "${PYTHON_BIN}" - <<'PY'
+          import glob
+
+          wheel = glob.glob("/work/deps/numpy-*.whl")[0]
+          path = "/work/requirements_lock.txt"
+          out, dropping = [], False
+          for line in open(path).read().splitlines():
+              if line.startswith("numpy=="):
+                  marker = line.split(";", 1)[1].rstrip(" \\") if ";" in line else ""
+                  out.append("numpy @ file://%s%s" % (wheel, " ;" + marker if marker else ""))
+                  dropping = line.rstrip().endswith("\\")
+                  continue
+              if dropping:
+                  dropping = line.rstrip().endswith("\\")
+                  continue
+              out.append(line)
+          assert any(l.startswith("numpy @ ") for l in out)
+          open(path, "w").write("\n".join(out) + "\n")
+          PY
+
+          {
+            # No remote JDK is published for riscv64.
+            echo "build --java_runtime_version=local_jdk"
+            echo "build --tool_java_runtime_version=local_jdk"
+            # XNNPACK's rvvfp16arith kernels need zvfh, which the image's binutils 2.41 assembler rejects.
+            echo "build --define=xnn_enable_riscv_fp16_vector=false"
+            echo "common --curses=no --show_progress_rate_limit=60"
+          } >> .bazelrc
+
+          export HERMETIC_PYTHON_VERSION="${BUILD_PYTHON}"
+          export PYTHON_BIN_PATH="${PYTHON_BIN}"
+
+          bazel build -c opt \
+            --repo_env=HERMETIC_PYTHON_VERSION="${BUILD_PYTHON}" \
+            --repo_env=HERMETIC_REQUIREMENTS_LOCK=/work/requirements_lock.txt \
+            --action_env=HERMETIC_PYTHON_VERSION="${BUILD_PYTHON}" \
+            //python/ai_edge_model_explorer_adapter:wheel
+
+          WHEEL="$(ls bazel-bin/python/ai_edge_model_explorer_adapter/*.whl)"
+          test "$(basename "${WHEEL}")" = "ai_edge_model_explorer_adapter-${AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION}-py3-none-manylinux_2_39_riscv64.whl"
+          # the payload is dlopen()ed through ctypes, so auditwheel cannot vendor it; check the policy only
+          auditwheel show "${WHEEL}"
+
+          # the Bazel wheel ships no license: add upstream's and those of the compiled third-party repos
+          "${PYTHON_BIN}" -m wheel unpack -d /tmp/unpacked "${WHEEL}"
+          DIST="$(echo /tmp/unpacked/*/*.dist-info)"
+          install -D -m 0644 ../../LICENSE "${DIST}/licenses/LICENSE"
+          EXTERNAL="$(bazel info output_base)/external"
+          # eigen is header-only, so it has no directory under bazel-bin
+          for repo in bazel-bin/external/* "${EXTERNAL}/eigen_archive"; do
+            name="$(basename "${repo}")"
+            test -d "${EXTERNAL}/${name}" || continue
+            find -L "${EXTERNAL}/${name}" -maxdepth 2 -type f \( -iname 'LICENSE*' -o -iname 'COPYING*' -o -iname 'NOTICE*' \) |
+              while read -r file; do
+                install -D -m 0644 "${file}" "${DIST}/licenses/third_party/${name}/${file#"${EXTERNAL}/${name}/"}"
+              done
+          done
+          "${PYTHON_BIN}" -m wheel pack -d /work/wheelhouse "$(dirname "${DIST}")"
+          SCRIPT
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: ai-edge-model-explorer-adapter-${{ env.AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION }}-build-log
+          path: build.log
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: ai-edge-model-explorer-adapter-${{ env.AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION }}-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test ai-edge-model-explorer-adapter ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout google-ai-edge/model-explorer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: google-ai-edge/model-explorer
+          path: model-explorer
+          fetch-depth: 1
+          sparse-checkout: |
+            src/builtin-adapter/version.bzl
+            test/test_models
+          persist-credentials: false
+
+      - name: Select the source commit of the version
+        run: |
+          set -euo pipefail
+          # upstream tags no adapter release: use the commit that set version.bzl to this version
+          git -C model-explorer fetch -q --filter=blob:none origin main
+          SRC_COMMIT="$(git -C model-explorer log --format=%H --reverse -S"VERSION = \"${AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION}\"" origin/main -- src/builtin-adapter/version.bzl | head -n1)"
+          test -n "${SRC_COMMIT}"
+          git -C model-explorer checkout -q "${SRC_COMMIT}"
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: ai-edge-model-explorer-adapter-${{ env.AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install --reinstall --no-index --find-links wheelhouse ai-edge-model-explorer-adapter
+
+      # upstream's CI only imports the package; also convert its own test models through the real library
+      - name: Test wheel
+        working-directory: model-explorer/test/test_models
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          import ai_edge_model_explorer_adapter as adapter
+
+          assert adapter.__version__ == os.environ["AI_EDGE_MODEL_EXPLORER_ADAPTER_VERSION"]
+          assert adapter._ffi.get_lib()._name.endswith(".so"), adapter._ffi.get_lib()._name
+
+          config = adapter.VisualizeConfig()
+          for convert, model in [
+              (adapter.ConvertFlatbufferToJson, "fully_connected.tflite"),
+              (adapter.ConvertFlatbufferDirectlyToJson, "fully_connected.tflite"),
+              (adapter.ConvertMlirToJson, "stablehlo_sin.mlir"),
+              (adapter.ConvertGraphDefDirectlyToJson, "graphdef_foo.pbtxt"),
+          ]:
+              graphs = json.loads(convert(config, os.path.abspath(model)))
+              nodes = [n for g in graphs for sg in g["subgraphs"] for n in sg["nodes"]]
+              assert nodes, (convert.__name__, model)
+              print(convert.__name__, model, "ok")
+          PY
+
+  publish:
+    name: Publish ai-edge-model-explorer-adapter ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: ai-edge-model-explorer-adapter
+      version: ${{ matrix.version }}
