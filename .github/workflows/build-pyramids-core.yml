@@ -227,12 +227,15 @@ jobs:
           CIBW_TEST_ENVIRONMENT: 'PIP_ONLY_BINARY=:all:'
           # the tests run from the checkout, as upstream's do: tests/guards reads .github, docs
           # and other repository files; the src layout keeps the installed wheel imported
+          # the in-tree build leaves vendored packages in src/, which tests/guards reads as source packages
+          # reads that take seconds on x86_64 outrun upstream's 60s test timeout here
           # the two vsi tests need userfaultfd, which this runner's kernel denies regardless
           # of container seccomp/capabilities (gotcha 665)
           CIBW_TEST_COMMAND: >-
             cd {project} &&
+            rm -rf src/pyramids/_vendor src/pyramids/_data src/pyramids/_licenses &&
             python ci/verify-wheel.py &&
-            pytest -vvv -o "pythonpath=" --timeout=60 --timeout-method=thread -m "core and not vfs and not slow and not live" tests/
+            pytest -vvv -o "pythonpath=" --timeout=900 --timeout-method=thread -m "core and not vfs and not slow and not live" tests/
             --deselect "tests/netcdf/io/test_netcdf_archive.py::TestNetCDFReadFileArchiveLinux::test_open_zipped_nc_via_vsi_auto"
             --deselect "tests/netcdf/io/test_netcdf_archive.py::TestNetCDFReadFileArchiveLinux::test_open_zipped_nc_via_vsi_zip"
 
