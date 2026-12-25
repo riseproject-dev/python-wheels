@@ -2236,7 +2236,7 @@ packages:
   repo: https://github.com/basetenlabs/dynamo
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,501 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Stage: implementation (2026-12-25). Triage of live PyPI 0.0.26 passed: genuine gap (22 wheels, cp310-abi3 and cp314t for x86_64/aarch64/armv7l/ppc64le/i686/macOS/Windows, plus sdist; none riscv64; RISE registry 404; no prior PR or branch). Rust/pyo3 maturin extension; only runtime dependency is pure-Python prometheus-client. The declared repository basetenlabs/dynamo returns 404, so the build uses the PyPI sdist (full Rust sources and Cargo.lock, Apache-2.0, no LICENSE file).'
 - pkg: apsw-sqlite3mc
   version: 3.54.1.1
   home: https://github.com/utelle/apsw-sqlite3mc
