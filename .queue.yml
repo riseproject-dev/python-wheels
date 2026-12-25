@@ -2271,7 +2271,7 @@ packages:
   repo: https://github.com/carlkidcrypto/ezsnmp
   status: queued
   pr: null
-  notes: 'Claimed 2026-12-25, stage: triage of live PyPI 2026.12.19 (BSD-3-Clause, requires-python >=3.11,<3.16). No riscv64 wheel on PyPI or pypi.riseproject.dev, no PR or branch here. Next: inspect upstream build and test recipe, then implement.'
+  notes: '2026-12-25, stage: local validation. Triage passed: genuine gap (compiled SWIG/C++ extension, manylinux/musllinux x86_64 wheels only, none riscv64), swig==4.5.1 has riscv64 wheels on PyPI, no runtime deps, Net-SNMP 5.10.rc2 built from the upstream submodule. Implementation (build-ezsnmp.yml, docs entry, license patch) drafted; QEMU build and test in progress. Next: push branch package/ezsnmp and open a draft PR once local validation passes and the runner gate is open.'
 - pkg: astral-dev-toolchain-hyperfine
   version: 2.0.0
   home: https://github.com/sharkdp/hyperfine
