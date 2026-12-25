@@ -3,6 +3,16 @@ source-code: https://github.com/RUSTxPY/BustAPI
 license: MIT
 versions:
 - version: 0.16.0
+  tag: bustapi-v0.16.0-20261225192422
   files:
   - python: 3.11-abi3:manylinux
+    filename: bustapi-0.16.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1ddfaf4ecee0b6ad9738f52daf1169c95fd4d209035188982a5c99e779965e3f
+    requires-python: '>=3.10'
   - python: 3.11-abi3:musllinux
+    filename: bustapi-0.16.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 41a53b1f2bb2facf8988ccf8e3edc2029a974302ff5d5f0eb4c6c41b7243966f
+    requires-python: '>=3.10'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
