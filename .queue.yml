@@ -2286,11 +2286,11 @@ packages:
   notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,236 downloads/month). Not triaged yet (stage: not started).'
 - pkg: rustup
   version: 1.29.3
-  home: https://pypi.org/project/rustup/
+  home: https://github.com/konstin/rustup-pypi
   repo: https://github.com/konstin/rustup-pypi
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,112 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-25 (stage: triage passed, implementing). Genuine gap: live PyPI latest 1.29.3 ships py3-none wheels for Linux x86_64, aarch64, armv7l, armv6l, i686, ppc64, ppc64le, s390x, musllinux, macOS and Windows, none for riscv64; the sdist cannot build on riscv64 because upstream''s target tables lack riscv64gc (KeyError). RISE /simple/rustup/ is 404; no PR, branch or workflow. rust-lang publishes official riscv64gc rustup-init 1.29.3 (gnu and musl), so upstream''s repackaging recipe (ziglang shape) applies. Runtime deps httpx and tqdm are pure Python; uv_build has riscv64 wheels. MIT OR Apache-2.0. Next: local validation, then draft PR under the runner-load gate.'
 - pkg: numba-cuda-mlir
   version: 0.6.1
   home: https://github.com/NVIDIA/numba-cuda-mlir
