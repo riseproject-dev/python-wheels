@@ -1,0 +1,27 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] tests: skip DES on Rocky Linux 10
+
+Rocky Linux 10's snmpd, like AlmaLinux 10's, is built without DES and
+rejects the DES user in configs/snmpd.conf. The riscv64 manylinux image is
+Rocky based, so extend the existing AlmaLinux skip to it.
+
+Upstream-Status: To upstream [submit once the RISE port is merged]
+---
+diff --git a/python_tests/platform_compat.py b/python_tests/platform_compat.py
+index d788644..0e9dde0 100644
+--- a/python_tests/platform_compat.py
++++ b/python_tests/platform_compat.py
+@@ -1,11 +1,11 @@
+ def is_des_supported() -> bool:
+     """
+     Check if DES is supported on the current platform.
+-    DES is not supported on AlmaLinux 10 and later versions."""
++    DES is not supported on AlmaLinux and Rocky Linux 10 and later versions."""
+     try:
+         with open("/etc/os-release", "r") as f:
+             os_info = f.read().lower()
+-            if "almalinux" in os_info:
++            if "almalinux" in os_info or "rocky" in os_info:
+                 for line in os_info.split("\n"):
+                     if line.startswith("version_id="):
+                         version = line.split("=")[1].strip("\"'")
