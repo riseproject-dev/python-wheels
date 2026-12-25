@@ -66,7 +66,7 @@ jobs:
       patches: true
       patches-required: ${{ matrix.version != '0.20.3' }}
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 360
+      timeout-minutes: 720
       cibw-package-dir: "bindings/python"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # bindings/python has no LICENSE of its own, so maturin would ship none.
@@ -81,9 +81,13 @@ jobs:
         head -100 bindings/python/data/big.txt > bindings/python/data/small.txt
         curl -fsSL https://huggingface.co/roberta-large/raw/main/tokenizer.json -o bindings/python/data/roberta.json
       # tokenizers ships no [tool.cibuildwheel], so the Rust toolchain its
-      # maturin backend needs is installed in-container.
-      cibw-before-all-linux: >
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      # maturin backend needs is installed in-container. rustup's musl-hosted
+      # rustc intermittently segfaults or hangs compiling it on riscv64, so
+      # musllinux uses Alpine's rustc instead.
+      cibw-before-all-linux: >-
+        ${{ matrix.platform == 'musllinux'
+        && 'apk add cargo'
+        || 'curl --proto ''=https'' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y' }}
       # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so the
       # RISE index is repeated here for the test dependencies (numpy).
       cibw-environment-linux: 'PATH="$PATH:$HOME/.cargo/bin" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple'
