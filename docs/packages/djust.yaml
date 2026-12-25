@@ -3,9 +3,25 @@ source-code: https://github.com/djust-org/djust
 license: MIT
 versions:
 - version: 1.3.7
+  tag: djust-v1.3.7-20261225062214
   files:
   - python: 3.11:manylinux
+    filename: djust-1.3.7-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: f4e348b140f0d07d5c98fa9e6649725a8bef4d54ef4f8a62ec96caa47e444a6c
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: djust-1.3.7-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 45253e84b95a997ee77639c16221975ea53d15d0260eb17ca2b5ad988710896b
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: djust-1.3.7-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 13e060bacf97c1762189b18a7e176739ea396120c4d5f0edea2bd010dacfd5bc
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: djust-1.3.7-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: f6a5388e10ad70a295503b93d609f55c1edbc846fc4ac11f858b81486a132687
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: djust-1.3.7-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: aa564df0d882491984ae0902778e6af074fe0f6221a0c10f852b0983f657c77b
+    requires-python: '>=3.11'
