@@ -49,7 +49,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build wolfxl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       # No abi3 (pyo3 has no abi3-pyNN feature here), so one wheel per interpreter.
