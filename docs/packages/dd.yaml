@@ -3,7 +3,17 @@ source-code: https://github.com/tulip-control/dd
 license: BSD-3-Clause
 versions:
 - version: 0.6.0
+  tag: dd-v0.6.0-20261225015442
   files:
   - python: 3.11:manylinux
+    filename: dd-0.6.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e99e757c6468fd8e62baad64ff1303cfa957f9032d9bfee1d97e5b9c143b3184
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: dd-0.6.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 90eb4368461b39423e4e06168d9a859a18c8af58c483975c14dbb893979421fc
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: dd-0.6.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cc6b824f9248a2323a1f01067512b824d2d4973ec17f2d53cc2424c65fa83433
+    requires-python: '>=3.11'
