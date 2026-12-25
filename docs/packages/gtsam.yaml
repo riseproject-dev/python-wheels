@@ -3,8 +3,17 @@ source-code: https://github.com/borglab/gtsam
 license: BSD-3-Clause
 versions:
 - version: 4.3.0
+  tag: gtsam-v4.3.0-20261225183222
   files:
   - python: 3.11:manylinux
+    filename: gtsam-4.3.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: e9be649a531b7bfb27f366ce0d4fc3726b3e267ea076f072ba730b5dee391b09
   - python: 3.12:manylinux
+    filename: gtsam-4.3.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: b71180ac1c48644197615a5354ec27883234430e9b1ebf61d6856d7fca61d762
   - python: 3.13:manylinux
+    filename: gtsam-4.3.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 3a115fd214d7c9016b4348cc482264597611decb2c24177e7535bea337d8c97d
   - python: 3.14:manylinux
+    filename: gtsam-4.3.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: c0b03826ff24fb518cca847dc8d307212147ae1c478744317e1a02265ff5cd09
