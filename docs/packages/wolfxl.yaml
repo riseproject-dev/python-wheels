@@ -3,16 +3,53 @@ source-code: https://github.com/SynthGL/wolfxl-oss
 license: MIT
 versions:
 - version: 2.0.36
+  tag: wolfxl-v2.0.36-20261225193313
   files:
   - python: 3.11:manylinux
+    filename: wolfxl-2.0.36-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 32d9698ea96051c119d02ed3c04e181b46da4d1034effff7f66ee3288bda7726
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.11:musllinux
+    filename: wolfxl-2.0.36-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 0d7b7205ff5cf9ac5b6b15b69593860b1bf4d66960dae4704563215e819869f5
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.12:manylinux
+    filename: wolfxl-2.0.36-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 4d1ffba007079f87d7b8e3f2887ad5b99aa24e4a022febcd682a82f1a9601b1d
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.12:musllinux
+    filename: wolfxl-2.0.36-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 802e414dcdab8cc6c23d088199654228773ad565a1d96b03f2c1ba5cc9e04e95
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.13:manylinux
+    filename: wolfxl-2.0.36-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: eb06c24dac02007dfe7ef09a57cb5fbe4fbb0e4026e03676f411cd5f278eda9a
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.13:musllinux
+    filename: wolfxl-2.0.36-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: e5eb06f2b495211e39750c3463001e216c83041d3e7fa242812ff3057756d094
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.14:manylinux
+    filename: wolfxl-2.0.36-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: d29cbf72fe6e2965264fc46c45fa293cf06d0f86cd95771cbcae6aa1cdfc246d
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.14:musllinux
+    filename: wolfxl-2.0.36-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 7e127573161f74c8ad0e9407874f4df9bc86661b60609a3e14f47d06c17b46bd
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.14t:manylinux
+    filename: wolfxl-2.0.36-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: d0239d557282fe56311b96c41cee89ce88947b377ce6296cb20fed1483663d8c
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.14t:musllinux
+    filename: wolfxl-2.0.36-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: c91f4bcfe3a394b5d8c79ee68ff1f7cc5c0afff3f35faecc56464919ef3dfdc7
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.15:manylinux
+    filename: wolfxl-2.0.36-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 4729f76bd6e03ca979a59576d277d81b0a1cfabaf04b17057fdfa2880889f10f
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.15t:manylinux
+    filename: wolfxl-2.0.36-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 449e6b319ea1f9848a979c591c470ffa5eb04286ecdeb48ad9274d6fe03581b5
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
