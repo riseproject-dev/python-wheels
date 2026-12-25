@@ -5,9 +5,28 @@ versions:
 - version: 0.90.0
   patched: true
   license: GPL-3.0-only
+  tag: pyramids-core-v0.90.0-20261225183008
   files:
   - python: 3.11:manylinux
+    filename: pyramids_core-0.90.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 127ea220f277931f173fe3603fca196bfd3cff0c0043abec5a6d50da1856346d
+    requires-python: <4,>=3.11
   - python: 3.12:manylinux
+    filename: pyramids_core-0.90.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: c18aa2aa4f436e47d0b0d082a89a8a36e7914f482806c2638d946075237a6b74
+    requires-python: <4,>=3.11
   - python: 3.13:manylinux
+    filename: pyramids_core-0.90.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 7f49ea903788c3b8ddd02843d42431f01349654350d4becd6c4ec7bc0bbd3795
+    requires-python: <4,>=3.11
   - python: 3.14:manylinux
+    filename: pyramids_core-0.90.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: dec47104da48790f63009cd4ed5c34c5b117148fae73a15a8980310ba2de71e9
+    requires-python: <4,>=3.11
   - python: 3.15:manylinux
+    filename: pyramids_core-0.90.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 456bb577a3625a50fff2e88e66192568ca9c8f27a60edea0dbb3d07bb4d11319
+    requires-python: <4,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
