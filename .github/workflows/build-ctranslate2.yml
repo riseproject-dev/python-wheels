@@ -91,10 +91,12 @@ jobs:
       # dispatch is on, leaving it undefined - and every call site a hard error - on any
       # third architecture; disabling it falls through to the single-ISA GENERIC
       # definition, which is all riscv64 needs since there is nothing to dispatch between.
+      # cibuildwheel runs these from the workspace, above the checkout, so every path
+      # goes through {project}, which the reusable workflow points at the checkout.
       cibw-before-all-linux: |
         set -ex
         dnf install -y cmake unzip
-        cmake -S . -B build-release \
+        cmake -S {project} -B {project}/build-release \
           -D CMAKE_POLICY_VERSION_MINIMUM=3.5 \
           -D CMAKE_BUILD_TYPE=Release \
           -D BUILD_CLI=OFF \
@@ -102,9 +104,9 @@ jobs:
           -D OPENMP_RUNTIME=COMP \
           -D WITH_RUY=ON \
           -D ENABLE_CPU_DISPATCH=OFF
-        cmake --build build-release -j"$(nproc)" --target install
+        cmake --build {project}/build-release -j"$(nproc)" --target install
         ldconfig
-      cibw-before-build: "pip install -r python/install_requirements.txt"
+      cibw-before-build: "pip install -r {project}/python/install_requirements.txt"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # This replaces the reusable workflow's CIBW_ENVIRONMENT, so the index is
       # repeated; prefer its wheels over newer sdists on PyPI.
