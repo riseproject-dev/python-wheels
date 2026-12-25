@@ -2229,7 +2229,7 @@ packages:
   repo: https://github.com/keplertech/naja
   status: queued
   pr: null
-  notes: 'Stage: triage in progress (2026-12-25). Live PyPI latest is 0.8.12; no riscv64 wheel on PyPI or pypi.riseproject.dev and no earlier PR. Next: audit build and test dependencies, then port.'
+  notes: 'Stage: local validation (2026-12-25). Triage passed: C++20 CMake build (slang, TBB 2022.1.0, Cap''n Proto 1.1.0 from source as upstream), no runtime dependencies, optional naja-schematic extra not required. Workflow and docs entry drafted for 0.8.12 (cp311-cp315 and cp314t). Running emulated riscv64 targeted build and an x86_64 rehearsal. Next: open draft PR.'
 - pkg: llm-runtime-metrics
   version: 0.0.26
   home: https://github.com/basetenlabs/dynamo
