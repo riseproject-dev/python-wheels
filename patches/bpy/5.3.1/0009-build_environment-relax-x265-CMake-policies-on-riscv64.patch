@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 18 Dec 2026 08:50:00 +0000
+Subject: [PATCH] build_environment: set x265 CMake policies to NEW on riscv64
+
+x265 4.1 sets CMP0025 and CMP0054 to OLD in its top-level CMakeLists.txt.
+CMake 4 no longer supports OLD behavior for either policy and aborts the
+configure step with "Policy CMP0025 may not be set to OLD behavior". Rewrite
+both to NEW in each of the three extracted x265 source trees (8, 10 and 12 bit)
+before they are configured.
+
+Upstream-Status: Inappropriate [riscv64 is not a Blender-supported platform for the deps build]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/build_files/build_environment/cmake/x265.cmake b/build_files/build_environment/cmake/x265.cmake
+index 47ad423..c1068ff 100644
+--- a/build_files/build_environment/cmake/x265.cmake
++++ b/build_files/build_environment/cmake/x265.cmake
+@@ -34,6 +34,16 @@ else()
+   set(X265_PATCH_COMMAND "")
+ endif()
+ 
++if(BLENDER_PLATFORM_RISCV64)
++  # x265 4.1 sets CMP0025 and CMP0054 to OLD, which CMake 4 rejects as an error.
++  # Switch them to NEW in each source tree before it is configured.
++  set(X265_POLICY_FIX_COMMAND COMMAND sed -i -e "/cmake_policy(SET CMP0025 OLD)/s/OLD/NEW/" -e "/cmake_policy(SET CMP0054 OLD)/s/OLD/NEW/")
++  set(X265_12_PATCH_COMMAND ${X265_12_PATCH_COMMAND} ${X265_POLICY_FIX_COMMAND} ${BUILD_DIR}/x265_12/src/external_x265_12/source/CMakeLists.txt)
++  set(X265_10_PATCH_COMMAND ${X265_10_PATCH_COMMAND} ${X265_POLICY_FIX_COMMAND} ${BUILD_DIR}/x265_10/src/external_x265_10/source/CMakeLists.txt)
++  set(X265_PATCH_COMMAND ${X265_PATCH_COMMAND} ${X265_POLICY_FIX_COMMAND} ${BUILD_DIR}/x265/src/external_x265/source/CMakeLists.txt)
++  unset(X265_POLICY_FIX_COMMAND)
++endif()
++
+ # 12 bit build flags
+ set(X265_12_EXTRA_ARGS
+   -DHIGH_BIT_DEPTH=ON
