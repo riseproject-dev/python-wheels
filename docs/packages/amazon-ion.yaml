@@ -46,15 +46,40 @@ versions:
     sha256: 8c64aa7d73b8c8cd8c5ad1da71181d5f49423563729ed17ab8ae33b06a63ba8e
     requires-python: '>=3.9'
 - version: 0.16.0
+  tag: amazon-ion-v0.16.0-20261225210703
   files:
   - python: 3.11:manylinux
+    filename: amazon_ion-0.16.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7651acbe90c6d2bec5f71ee2f3e7bf6f12c7185f8329c2a76efaf1415037adac
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: amazon_ion-0.16.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e816f079fbf53527a77be0135832268dcbcbda49b9705f458d0874a9af344f17
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: amazon_ion-0.16.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bdd498390860239f090e0e508f971d4f918569ad7eb12281fe9817f678694691
+    requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: amazon_ion-0.16.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 0a9f960b02a84e345500f755bb375604a3e6ba2fa9f98779afb4262a5c26240b
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: amazon_ion-0.16.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 066ef285acc0f5dabd5c91d125f6a632263444962fea29343855635e40971598
+    requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: amazon_ion-0.16.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 70291dc9b1ac96a4a323a8034ba5976881c3153f72ed2dc23ff4878ae7583647
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: amazon_ion-0.16.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ec036aaf8a642f56c7f4d14dc26e72f51692009bee4a3fcbfe494be5c8ae0af8
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: amazon_ion-0.16.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 1b441ddf8ce179cfd4c34b0eb2b10325b1f8f4e8543d0fc4cdc00e87f6cda6af
+    requires-python: '>=3.10'
 - version: 0.16.1
   files:
   - python: 3.11:manylinux
