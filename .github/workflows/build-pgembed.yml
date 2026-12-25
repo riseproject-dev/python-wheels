@@ -77,7 +77,11 @@ jobs:
             make
           else
             yum install -y flex bison perl openssl-devel llvm-devel clang-devel pkg-config
-            export IS_MUSL=0 LIBCLANG_PATH=/usr/lib64
+            # The bindgen pinned by pgrx 0.16.1 emits opaque structs with the image's clang 22.
+            /opt/python/cp312-cp312/bin/pip install --only-binary=:all: \
+              --index-url https://pypi.riseproject.dev/simple --target /opt/libclang libclang==18.1.1
+            export IS_MUSL=0 LIBCLANG_PATH=/opt/libclang/clang/native
+            export BINDGEN_EXTRA_CLANG_ARGS="-isystem $(gcc -print-file-name=include)"
             # pgvectorscale ships no Cargo.lock: keep its crates within the toolchain's rustc.
             export CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.88.0
