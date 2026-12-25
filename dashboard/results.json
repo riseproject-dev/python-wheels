@@ -12267,10 +12267,10 @@
   {
    "downloads": 137783,
    "name": "quadrants",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 137770,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 25 December 2026, 10:23:25 UTC"
+ "last_update": "Friday, 25 December 2026, 13:34:41 UTC"
 }
