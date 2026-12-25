@@ -3,8 +3,21 @@ source-code: https://github.com/hpnkv/a11
 license: Apache-2.0
 versions:
 - version: 0.10.1
+  tag: a11-kit-v0.10.1-20261225003803
   files:
   - python: 3.11:manylinux
+    filename: a11_kit-0.10.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: ffdd12ec383fad7cc26ae4125bd47aff7e8e78f5d78df37ce0c2227e8b25f1e7
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: a11_kit-0.10.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 2a21a1f783472c5f5ad1455d677ed3350f31aa0ae308e1087444caf322b7e265
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: a11_kit-0.10.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 63b96b1e3b11e1c0f28838f2c2a4654d3c22e770557e8cb59945dae670865612
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: a11_kit-0.10.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 326d5137c873ab13be5c349d734ce1849fa17aecaa918aa076b5eb733d9f7889
+    requires-python: '>=3.11'
