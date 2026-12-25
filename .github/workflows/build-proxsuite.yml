@@ -58,7 +58,7 @@ jobs:
       package: "proxsuite"
       version: "${{ matrix.version }}"
       repository: "cmake-wheel/proxsuite"
-      ref: "v${{ matrix.version }}.c2"
+      ref: "v${{ matrix.version }}.${{ matrix.version == '0.7.3' && 'c2' || 'c0' }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 240
       pre-build: |-
@@ -76,10 +76,12 @@ jobs:
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # numpy's newest release has no riscv64 wheel; the registry's must win over its sdist.
-      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_OPENMP_SUPPORT=ON\" PIP_ONLY_BINARY=numpy,scipy"
+      # BUILD_TESTING=OFF: CMEEL_RUN_TESTS is false, so the C++ test executables would be compiled and never run.
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_OPENMP_SUPPORT=ON -DBUILD_TESTING=OFF\" PIP_ONLY_BINARY=numpy,scipy PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
       cibw-repair-wheel-command: ''
-      cibw-test-command: "cd {project}/test/src && for t in dense_qp_solve dense_qp_wrapper sparse_qp_solve sparse_qp_wrapper parallel_qp_solve serialization cvxpy; do echo \"$t.py\" && python \"$t.py\" || exit 1; done"
+      # The unittest scripts live in test/src up to 0.7.3 and test/python afterwards.
+      cibw-test-command: "cd {project}/test && if [ -d python ]; then cd python; else cd src; fi && for t in *.py; do echo \"$t\" && python \"$t\" || exit 1; done"
 
   verify_wheels:
     name: Test proxsuite ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
