@@ -1,0 +1,109 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] ae.nimble: build the FFmpeg stack on riscv64 manylinux
+
+- Build whisper.cpp for baseline rv64gc: ggml enables RVV, Zfh, Zvfh, Zicbop
+  and Zihintpause by default, and binutils 2.41 rejects Zvfh.
+- Install CMake dependencies into lib/: mesonBuild only searches
+  lib/pkgconfig, so libass misses a FreeType installed under lib64/.
+- Do not request NVENC: FFmpeg's configure disables ffnvcodec on riscv64.
+- Build x264 and x265 without RVV: both enable it whenever HWCAP reports V,
+  which RVV 0.7.1 hardware does too, and then die with SIGILL.
+- Build FFmpeg with --disable-rv: GCC hoists its non-volatile Zbb asm above
+  the runtime check, so encoding dies with SIGILL on CPUs without Zbb. It
+  also needs --disable-rv-zicbop, or videodsp fails to link, and a guard in
+  cpu.c, which otherwise calls the RVV-only ff_get_rv_vlenb().
+
+Upstream-Status: Inappropriate [riscv64 manylinux build for the RISE registry]
+---
+diff --git a/ae.nimble b/ae.nimble
+index 8a2ea00..616c57a 100644
+--- a/ae.nimble
++++ b/ae.nimble
+@@ -456,6 +456,8 @@ proc cmakeBuild(package: Package, buildPath: string, kind: CrossKind) =
+   var cmakeArgs = @[
+     &"-DCMAKE_INSTALL_PREFIX={buildPath}",
+     "-DCMAKE_BUILD_TYPE=Release",
++    # meson's pkg_config_path below only searches lib/, not lib64/.
++    "-DCMAKE_INSTALL_LIBDIR=lib",
+     "-DBUILD_SHARED_LIBS=OFF",
+     "-DBUILD_STATIC_LIBS=ON",
+   ] & package.buildArguments
+@@ -469,6 +471,11 @@ proc cmakeBuild(package: Package, buildPath: string, kind: CrossKind) =
+     cmakeArgs.add("-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF")
+     cmakeArgs.add("-DSVT_AV1_LTO=OFF")
+ 
++  if package.name == "whisper" and defined(riscv64):
++    # ggml's defaults require the V extension and a binutils that knows Zvfh.
++    cmakeArgs.add(["-DGGML_RVV=OFF", "-DGGML_RV_ZFH=OFF", "-DGGML_RV_ZVFH=OFF",
++      "-DGGML_RV_ZICBOP=OFF", "-DGGML_RV_ZIHINTPAUSE=OFF"])
++
+   let sourceDir = absolutePath(".")
+   if package.name == "libsvtav1" or package.name == "whisper":
+     cmakeArgs.add(&"-DCMAKE_C_FLAGS=-ffile-prefix-map={sourceDir}/=")
+@@ -742,6 +749,10 @@ proc x265Build(buildPath: string, kind: CrossKind) =
+     let toolchainFile = buildPath.parentDir / "scripts" / "x86_64-w64-mingw32.cmake"
+     commonArgs.add(&"-DCMAKE_TOOLCHAIN_FILE={toolchainFile}")
+ 
++  # x265 enables RVV 1.0 from HWCAP alone, which also reports RVV 0.7.1.
++  when defined(riscv64):
++    commonArgs.add(["-DENABLE_ASSEMBLY=OFF", "-DENABLE_RVV=OFF"])
++
+   echo "Building x265 10-bit..."
+   var cmake10Args = @["-S", sourceDir, "-B", dir10bit] & highBitDepthArgs & commonArgs
+   # Not applied for size: "-DENABLE_HDR10_PLUS=ON"
+@@ -1036,6 +1047,9 @@ proc ffmpegSetup(buildPath: string): seq[Package] =
+                   args.add "--uname=Linux"
+                 if package.name != "x264":
+                   args.add "--disable-shared"
++                elif defined(riscv64):
++                  # x264 enables RVV 1.0 from HWCAP alone, which also reports RVV 0.7.1.
++                  args.add "--disable-asm"
+                 let cmd = &"{envPrefix}{sourceDir}/configure --prefix=\"{buildPath}\" --enable-static " & args.join(" ")
+                 echo "RUN: ", cmd
+                 exec cmd
+@@ -1087,7 +1101,7 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
+   if not isCrossWasm:
+     if isMacNative:
+       enableEncoders.add "aac_at,alac_at,h264_videotoolbox,hevc_videotoolbox,prores_videotoolbox".split(",")
+-    elif kind != armv7 and kind != winArm:
++    elif kind != armv7 and kind != winArm and not defined(riscv64):
+       enableEncoders.add "av1_nvenc,h264_nvenc,hevc_nvenc"
+     if packages.anyIt(it.name == "libvpl"):
+       enableEncoders.add "av1_qsv,hevc_qsv,mjpeg_qsv,mpeg2_qsv,vc1_qsv,vp8_qsv,vp9_qsv,vvc_qsv"
+@@ -1147,10 +1161,16 @@ proc setupCommonFlags(packages: seq[Package], kind: CrossKind = native): string
+       elif isLinux:
+         commonFlags &= "  --enable-alsa \\\n"
+         commonFlags &= "  --enable-indev=alsa \\\n"
+-      if kind != armv7 and kind != winArm:
++      if kind != armv7 and kind != winArm and not defined(riscv64):
+         commonFlags &= "  --enable-nvenc \\\n"
+         commonFlags &= "  --enable-ffnvcodec \\\n"
+ 
++  # GCC hoists FFmpeg's non-volatile Zbb asm above its runtime check (SIGILL).
++  # Zicbop does not depend on rv in configure, so it needs its own switch.
++  when defined(riscv64):
++    commonFlags &= "  --disable-rv \\\n"
++    commonFlags &= "  --disable-rv-zicbop \\\n"
++
+   commonFlags &= "--disable-autodetect"
+   return commonFlags
+ 
+diff --git a/patches/ffmpeg.patch b/patches/ffmpeg.patch
+index be0561b..bd32337 100644
+--- a/patches/ffmpeg.patch
++++ b/patches/ffmpeg.patch
+@@ -733,3 +733,14 @@ index 14abb61..1bf7a1a 100644
+                  pkt->flags |= AV_PKT_FLAG_KEY;
+              pkt->pts = AV_NOPTS_VALUE;
+              pkt->dts = AV_NOPTS_VALUE;
++--- a/libavutil/riscv/cpu.c
+++++ b/libavutil/riscv/cpu.c
++@@ -66,7 +66,7 @@
++         if (pairs[1].value & RISCV_HWPROBE_IMA_V)
++             ret |= AV_CPU_FLAG_RVV_I32 | AV_CPU_FLAG_RVV_I64
++                  | AV_CPU_FLAG_RVV_F32 | AV_CPU_FLAG_RVV_F64;
++-#ifdef RISCV_HWPROBE_EXT_ZVE32X
+++#if defined(RISCV_HWPROBE_EXT_ZVE32X) && HAVE_RVV
++         else if ((pairs[1].value & RISCV_HWPROBE_EXT_ZVE32X) &&
++                  ff_get_rv_vlenb() >= 16) { // runtime detect assumes 128+ bits
++             ret |= AV_CPU_FLAG_RVV_I32;

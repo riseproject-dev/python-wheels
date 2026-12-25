@@ -1,0 +1,34 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] wheel.py: tag riscv64 binaries and ship third-party licences
+
+elf_tag() rejects the riscv64 ELF machine. The wheel also only carries
+auto-editor's own licence while the binary statically links GPL and other
+third-party libraries, so include any texts staged in third-party-licenses/.
+
+Upstream-Status: Inappropriate [riscv64 packaging for the RISE registry]
+---
+diff --git a/scripts/wheel.py b/scripts/wheel.py
+index 64d33cd..c68af6b 100644
+--- a/scripts/wheel.py
++++ b/scripts/wheel.py
+@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
+ def elf_tag(data: bytes) -> str:
+     wide = data[4] == 2
+     end = "<" if data[5] == 1 else ">"
+-    arch = {62: "x86_64", 183: "aarch64", 40: "armv7l"}.get(
++    arch = {62: "x86_64", 183: "aarch64", 40: "armv7l", 243: "riscv64"}.get(
+         struct.unpack_from(end + "H", data, 18)[0]
+     )
+     if arch is None:
+@@ -137,6 +137,11 @@ def build(binary: Path, version: str, out: Path) -> Path:
+         (f"{name}.dist-info/WHEEL", wheel, 0o644),
+         (f"{name}.dist-info/LICENSE", (ROOT / "LICENSE").read_bytes(), 0o644),
+     ]
++    # Licence texts of the statically linked libraries, staged by the build.
++    for notice in sorted((ROOT / "third-party-licenses").glob("*")):
++        files.append(
++            (f"{name}.dist-info/licenses/{notice.name}", notice.read_bytes(), 0o644)
++        )
+     record = ""
+     for path, body, _ in files:
+         digest = base64.urlsafe_b64encode(hashlib.sha256(body).digest())
