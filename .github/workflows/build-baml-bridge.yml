@@ -58,7 +58,9 @@ jobs:
       repository: "BoundaryML/baml"
       ref: "baml-language-${{ matrix.version }}"
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 480
+      # A deadlocked test run does not end on its own. Green jobs took at most
+      # 3 h 11 m on musllinux and 3 h 56 m on manylinux.
+      timeout-minutes: ${{ matrix.platform == 'musllinux' && 270 || 330 }}
       patches: true
       # Upstream's export-build-fingerprint action: baml_artifact stamps the
       # checked-out commit into the bridge build.
