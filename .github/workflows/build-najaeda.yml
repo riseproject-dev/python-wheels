@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/keplertech/naja/blob/v0.8.12/.github/workflows/wheels.yml
+name: Build najaeda wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/najaeda.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-najaeda.yml'
+      - 'docs/packages/najaeda.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-najaeda.yml'
+      - 'docs/packages/najaeda.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: najaeda
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build najaeda ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "najaeda"
+      version: "${{ matrix.version }}"
+      repository: "keplertech/naja"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      checkout-submodules: "true"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The AlmaLinux mirror override is dropped for the Rocky riscv64 image; flex and bison
+      # replace upstream's separate parser generation job.
+      cibw-before-all-linux: |
+        set -euo pipefail
+        dnf -y install boost-devel zlib-devel flex bison
+
+        curl --retry 5 --retry-delay 5 -fsSLo v2022.1.0.tar.gz https://github.com/oneapi-src/oneTBB/archive/refs/tags/v2022.1.0.tar.gz
+        tar -xzf v2022.1.0.tar.gz
+        cmake -S oneTBB-2022.1.0 -B TBB_build -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_BUILD_TYPE=Release -DTBB_TEST=OFF
+        cmake --build TBB_build -j$(nproc)
+        cmake --install TBB_build
+        cp oneTBB-2022.1.0/LICENSE.txt {package}/LICENSE.onetbb
+
+        curl --retry 5 --retry-delay 5 -fsSLo capnproto-c++-1.1.0.tar.gz https://capnproto.org/capnproto-c++-1.1.0.tar.gz
+        tar -xzf capnproto-c++-1.1.0.tar.gz
+        cd capnproto-c++-1.1.0
+        ./configure
+        make -j$(nproc)
+        make install
+        cp LICENSE.txt {package}/LICENSE.capnproto
+        cp {package}/thirdparty/slang/LICENSE {package}/LICENSE.slang
+      cibw-config-settings: "build-dir=build/wheel cmake.define.BUILD_NAJA_SERIALIZATION_TESTS=ON"
+      cibw-test-requires: "pytest"
+      cibw-test-command: |
+        bash -c '
+          set -ex
+          export PYTHONPATH=""
+          python {project}/ci/check_wheel_import.py
+
+          export VERILOG_BENCHMARKS_PATH="{project}/test/nl/formats/verilog/benchmarks"
+          export SYSTEMVERILOG_BENCHMARKS_PATH="{project}/test/nl/formats/systemverilog/benchmarks"
+          export LIBERTY_BENCHMARKS_PATH="{project}/test/nl/formats/liberty/benchmarks"
+          export NAJAEDA_TEST_PATH="{project}/test/najaeda"
+          export NAJAEDA_SOURCE_TEST_PATH="{project}/test/najaeda"
+          export NAJA_DB0_AUDIT_BINARY="$(cat "{project}/build/wheel/db0_audit_binary_Release.txt")"
+          test -x "$NAJA_DB0_AUDIT_BINARY"
+
+          python -m pytest {project}/test/najaeda
+
+          cd {project}/src/najaeda/examples
+          python run_regress.py > run_regress.log || { cat run_regress.log; exit 1; }
+
+          cd {project}/src/najaeda/native_examples
+          python run_regress.py > run_native_regress.log || { cat run_native_regress.log; exit 1; }
+        '
+
+  publish:
+    name: Publish najaeda ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: najaeda
+      version: ${{ matrix.version }}
