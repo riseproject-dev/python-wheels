@@ -2171,7 +2171,9 @@ packages:
   repo: https://github.com/WyattBlue/auto-editor
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5433
-  notes: '2026-12-24, stage: repair committed locally, push waiting on runner capacity. Run 51521866832 on e4d829f3 failed in the build: with --disable-rv, FFmpeg 9.1 libavutil/riscv/cpu.c calls the RVV-only ff_get_rv_vlenb(), and videodsp then fails to link (rv_zicbop does not depend on rv in configure). Fix, commit a8b1ad313024 (local ref refs/pw/auto-editor-repair), edits only patch 0002: add --disable-rv-zicbop in ae.nimble and append a cpu.c hunk guarding that block with HAVE_RVV to upstream patches/ffmpeg.patch. A riscv64 cross-compile of FFmpeg 9.1 with these changes built and linked ffmpeg. Not pushed: scheduler stayed over the 50-job limit. No maintainer comments or reviews. PR 5433 stays draft; its description carries the integration attribution footer, which the maintainer should delete before merging. Next: push the commit to package/auto-editor under the runner gate (recreate it if the ref is gone), then check the run and publish dry run.'
+  notes: '2026-12-25, stage: CI running on repair commit a8b1ad313024 (patch 0002: --disable-rv-zicbop and an HAVE_RVV guard in cpu.c). Run 51726506565 queued after the push; all three patches apply to
+    tag 31.13.0 and patches/ffmpeg.patch applies to FFmpeg 9.1. No maintainer comments or reviews. PR 5433 stays draft; its description carries the integration attribution footer, which the maintainer should
+    delete before merging. Next: check run 51726506565 and the publish dry run; if green mark the PR ready.'
 - pkg: fasttext-predict-v2
   version: 1.1.0
   home: https://pypi.org/project/fasttext-predict-v2/
