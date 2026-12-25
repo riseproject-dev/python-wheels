@@ -92,6 +92,11 @@ jobs:
           CIBW_ENVIRONMENT: >-
             UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
             UV_INDEX_STRATEGY=unsafe-best-match
+          # cryptography (a runtime dependency) has no riscv64 wheel for most interpreters here, so the test venv
+          # compiles its sdist, and maturin cannot fetch a riscv64 toolchain from rustup; use the distribution's.
+          CIBW_BEFORE_TEST_LINUX: >-
+            if command -v apk >/dev/null; then apk add --no-cache cargo openssl-dev pkgconf;
+            else dnf install -y cargo openssl-devel pkgconf; fi
 
       # auditwheel repair adds a bare `.dist-info/licenses/` directory entry; the trailing `.` skips it.
       - name: Check wheel licences
