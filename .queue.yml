@@ -2266,12 +2266,12 @@ packages:
   pr: null
   notes: 'No-gap, triaged 2026-12-24 against live PyPI 1.0.147 (BSL-1.1, Requires-Python >=3.12): the release is a py3-none-any wheel plus an sdist. The downloaded wheel is Root-Is-Purelib with only .py files and dist-info, no compiled payload, so riscv64 users install the same wheel as every other architecture. Mandatory deps resolve: elaraai-east-py 1.0.147 cp312/cp313 riscv64 wheels are on pypi.riseproject.dev (queue entry elaraai-east-py, published) and numpy is covered; torch, ortools, xgboost and the rest are optional extras and separate packages. No PR, branch or workflow exists; RISE /simple/elaraai-east-py-datascience/ returns 404. Reconsider only if upstream starts shipping platform wheels or adds compiled code.'
 - pkg: ezsnmp
-  version: 2026.11.28
+  version: 2026.12.19
   home: https://github.com/carlkidcrypto/ezsnmp
   repo: https://github.com/carlkidcrypto/ezsnmp
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,297 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-25, stage: triage of live PyPI 2026.12.19 (BSD-3-Clause, requires-python >=3.11,<3.16). No riscv64 wheel on PyPI or pypi.riseproject.dev, no PR or branch here. Next: inspect upstream build and test recipe, then implement.'
 - pkg: astral-dev-toolchain-hyperfine
   version: 2.0.0
   home: https://github.com/sharkdp/hyperfine
