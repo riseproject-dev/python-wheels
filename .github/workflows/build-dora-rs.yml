@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` and `musllinux` jobs of
+# https://github.com/dora-rs/dora/blob/v1.2.0/.github/workflows/pip-release.yml
+name: Build dora-rs wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/dora-rs.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dora-rs.yml'
+      - 'docs/packages/dora-rs.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-dora-rs.yml'
+      - 'docs/packages/dora-rs.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: dora-rs
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build dora-rs ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "dora-rs"
+      version: "${{ matrix.version }}"
+      repository: "dora-rs/dora"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      # the musllinux leg was still linking the extension when a 360 minute limit ended it
+      timeout-minutes: 720
+      cibw-package-dir: apis/python/node
+      # pyarrow has no cp311 manylinux and no musllinux riscv64 wheel, so manylinux
+      # tests the abi3 wheel on cp312 and musllinux skips the dependency and the
+      # tests that import pyarrow.
+      cibw-build: >-
+        ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+        ${{ matrix.platform == 'manylinux' && 'cp312-manylinux_riscv64' || '' }}
+      cibw-test-skip: "cp311-manylinux_*"
+      # glibc images pin the toolchain of upstream's release job; the pinned
+      # 1.97.1 channel has no riscv64 musl host rustc or cargo, so musllinux
+      # uses the stable channel. perl-core (apk perl on musllinux) is for the
+      # vendored OpenSSL that git2 builds, and the workspace LICENSE and
+      # NOTICE.md are copied next to pyproject.toml so maturin packages them
+      # in the wheel's dist-info.
+      cibw-before-all-linux: >
+        (command -v dnf >/dev/null && dnf -y install perl-core || apk add --no-cache perl linux-headers) &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$(command -v dnf >/dev/null && echo 1.97.1 || echo stable)" &&
+        cp {project}/LICENSE {project}/NOTICE.md {project}/apis/python/node/
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        ${{ matrix.platform == 'musllinux' && 'PIP_NO_DEPS=1' || '' }}
+      cibw-before-test-linux: >-
+        ${{ matrix.platform == 'musllinux' && 'PIP_NO_DEPS=0 pip install pyyaml numpy "pytest>=7.1.1"' || '' }}
+      cibw-test-requires: "${{ matrix.platform == 'manylinux' && 'pytest>=7.1.1' || '' }}"
+      cibw-test-sources: "apis/python/node/tests"
+      # The unit tests of the `dora` package that upstream's contract-tests job
+      # runs with `make qa-test-python-node`.
+      cibw-test-command: >
+        python -c "import dora.dora as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd dora-rs &&
+        python -m pytest -v
+        ${{ matrix.platform == 'manylinux' && 'apis/python/node/tests' || 'apis/python/node/tests/test_builder.py apis/python/node/tests/test_dora_compat.py' }}
+
+  publish:
+    name: Publish dora-rs ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: dora-rs
+      version: ${{ matrix.version }}

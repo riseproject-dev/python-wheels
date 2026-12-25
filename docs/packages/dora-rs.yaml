@@ -1,0 +1,8 @@
+package-name: dora-rs
+source-code: https://github.com/dora-rs/dora
+license: Apache-2.0
+versions:
+- version: 1.2.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
