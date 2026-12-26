@@ -42,14 +42,36 @@ versions:
     sha256: ea34297be938e6e9e9516c0d5785184b5930cf10d7ca8d55f920da495d1d9e03
     requires-python: '>=3.8'
 - version: 3.3.1
+  tag: cython-v3.3.1-20261226153706
   files:
   - python: 3.11:manylinux
+    filename: cython-3.3.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2f7110a6c8ea6e4ce14aa602637118e113db6651e264690c2016fedf332da3cc
+    requires-python: '>=3.9'
   - python: 3.11-abi3:manylinux
+    filename: cython-3.3.1-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 72a22cda140ae10868694959bfe2318e500115c1c7540b1181aca1c0ce6e9166
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: cython-3.3.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 3d4db581c2fbf4be789210dc37f862cc36084ca954b33f3e8290fd50e8ce8dc8
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: cython-3.3.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 71b1e191c81d8930dea3335ab17459f7225bb3908751849072132415eeae1eed
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: cython-3.3.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fa2cd0cedcf5bfceef8429cbb99f27392a6083a1b346be483a5f4f1fb8a017b7
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: cython-3.3.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4c2d1de7d664758ad561cfa8f64410ac68a4ca63402dd0362514ca038f42bebf
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: cython-3.3.1-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4e697c88692ecb79947fba4349d48a354ab6bf6427d75111dbd1ac945e68993d
+    requires-python: '>=3.9'
 - version: 3.3.2
   tag: cython-v3.3.2-20261226153634
   files:
