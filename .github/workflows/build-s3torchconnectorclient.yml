@@ -82,6 +82,7 @@ jobs:
         repo_root="$(dirname "$project")"
         cp "$repo_root/LICENSE" "$project/LICENSE"
         cp "$repo_root/NOTICE" "$project/NOTICE"
+        cp "$repo_root/README.md" "$project/README.md"
         cargo fetch --manifest-path "$project/Cargo.toml"
         crt_sys_src="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -mindepth 2 -maxdepth 2 -type d -name 'mountpoint-s3-crt-sys-*' | head -1)"
         for lib in aws-lc s2n-tls aws-c-common aws-c-cal aws-c-io aws-c-compression aws-c-http aws-c-sdkutils aws-c-auth aws-checksums aws-c-s3; do
@@ -99,22 +100,26 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # The image ships no Rust toolchain for the setuptools-rust/pyo3 extension; rustup
       # provisions a native riscv64gc-unknown-linux-gnu one (gotcha 10). fuse/fuse-devel and
-      # clang/clang-devel (libclang for mountpoint-s3-crt-sys's bindgen) match upstream's own
-      # manylinux_2_28 before-all, minus its gcc-toolset, which this image's own gcc replaces.
-      cibw-before-all-linux: "dnf -y install fuse fuse-devel clang clang-devel && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
-      cibw-before-build: "bash collect-crt-licenses.sh {project}/s3torchconnectorclient"
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # clang/clang-devel match upstream's own manylinux_2_28 before-all, minus its gcc-toolset,
+      # which this image's own gcc replaces. The bindgen 0.71 in mountpoint-s3-crt-sys turns
+      # the CRT structs opaque with the image's libclang 22, so it gets the riscv64 libclang 18
+      # wheel from the RISE registry instead.
+      cibw-before-all-linux: "dnf -y install fuse fuse-devel clang clang-devel && /opt/python/cp312-cp312/bin/pip install --index-url https://pypi.riseproject.dev/simple --target /opt/libclang libclang==18.1.1 && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
+      cibw-before-build: "bash {project}/s3torchconnectorclient/collect-crt-licenses.sh {project}/s3torchconnectorclient/s3torchconnectorclient"
+      # This replaces the shared CIBW_ENVIRONMENT, so repeat its index: the test dependencies
+      # include torch, which only the RISE registry has for riscv64.
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple LIBCLANG_PATH=/opt/libclang/clang/native"
       # Drops the four CI_*-prefixed integration/e2e commands from upstream's own
       # test-command list: they need real AWS S3 buckets this CI has no credentials for.
       # The client's own unit tests and the connector's own exercise the "mock" S3 client
       # feature instead, so neither needs network access.
-      cibw-test-requires: "./s3torchconnector[test]"
+      cibw-test-requires: "./s3torchconnectorclient/s3torchconnector[test]"
       # PyPI's newest Pillow (the client's own test extra) is sdist-only on riscv64, so take
       # the registry's wheel. The container does not inherit the runner's CI variable, so set
       # it to get Hypothesis' built-in ci profile (no per-example deadline) on slow runners.
       cibw-test-environment: "PIP_ONLY_BINARY=pillow CI=true"
       cibw-test-sources: "s3torchconnectorclient/python/tst s3torchconnector"
-      cibw-test-command: "pytest -v s3torchconnectorclient/python/tst/unit && pytest -v s3torchconnector/tst/unit --ignore s3torchconnector/tst/unit/lightning --ignore s3torchconnector/tst/unit/dcp"
+      cibw-test-command: "pytest -v s3torchconnectorclient/s3torchconnectorclient/python/tst/unit && pytest -v s3torchconnectorclient/s3torchconnector/tst/unit --ignore s3torchconnectorclient/s3torchconnector/tst/unit/lightning --ignore s3torchconnectorclient/s3torchconnector/tst/unit/dcp"
 
   verify_wheels:
     name: Test s3torchconnectorclient ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
