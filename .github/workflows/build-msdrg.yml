@@ -35,8 +35,8 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
   ZIGLANG_VERSION: '0.17.1'
+  AUDITWHEEL_VERSION: '6.8.2'
   LMDB_LICENSE_SHA256: 310fe25c858a9515fc8c8d7d1f24a67c9496f84a91e0a0e41ea9975b1371e569
 
 jobs:
@@ -54,8 +54,9 @@ jobs:
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
     name: Build msdrg ${{ matrix.version }} py3-none-manylinux_riscv64
-    runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 120
+    # Cross-compiled as upstream does; native `zig build` segfaults on the riscv64 runners.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     env:
       MSDRG_VERSION: ${{ matrix.version }}
@@ -81,14 +82,14 @@ jobs:
 
       - name: Build the wheel
         run: |
-          cat > build-riscv64.sh <<'SH'
           set -euxo pipefail
-          /opt/python/cp311-cp311/bin/python -m venv /opt/buildenv
-          /opt/buildenv/bin/pip install "ziglang==${ZIGLANG_VERSION}" wheel
-          export PATH="$(/opt/buildenv/bin/python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent)'):$PATH"
+          python3 -m venv "$RUNNER_TEMP/buildenv"
+          . "$RUNNER_TEMP/buildenv/bin/activate"
+          pip install "ziglang==${ZIGLANG_VERSION}" "auditwheel==${AUDITWHEEL_VERSION}" patchelf wheel
+          export PATH="$(python -c 'import pathlib, ziglang; print(pathlib.Path(ziglang.__file__).parent)'):$PATH"
 
           cd src
-          /opt/buildenv/bin/python - <<'PY'
+          python - <<'PY'
           import sys
           sys.path.insert(0, "scripts")
           import build_wheels
@@ -98,22 +99,15 @@ jobs:
           PY
 
           # Upstream's script leaves the license texts out of the wheel.
-          /opt/buildenv/bin/wheel unpack -d unpacked dist/*.whl
+          wheel unpack -d unpacked dist/*.whl
           licenses=$(echo unpacked/*/*.dist-info)/licenses
           mkdir "$licenses"
           cp LICENSE "$licenses/LICENSE"
           cp ../LICENSE.lmdb "$licenses/LICENSE.lmdb"
           rm dist/*.whl
-          /opt/buildenv/bin/wheel pack -d dist unpacked/*
+          wheel pack -d dist unpacked/*
 
-          auditwheel repair --plat manylinux_2_31_riscv64 --only-plat -w ../wheelhouse dist/*.whl
-          SH
-          docker run --rm \
-            -v "$(pwd)":/workspace \
-            --workdir /workspace \
-            -e ZIGLANG_VERSION \
-            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
-            bash build-riscv64.sh
+          auditwheel repair --plat auto --only-plat -w ../wheelhouse dist/*.whl
 
       - name: Verify the wheel tag, library and licenses
         run: |
