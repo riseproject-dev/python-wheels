@@ -2318,7 +2318,7 @@ packages:
   repo: https://github.com/AmirShokry/openrsxl
   status: queued
   pr: null
-  notes: 'Run port-20261211T104252Z iteration 1, stage: implemented and locally validated, waiting for riscv64 runner capacity to push (riseproject-dev stayed at 39-40 running and 49-102 running plus pending). Commit 01cf1eca855f on the local branch package/openrsxl adds build-openrsxl.yml and docs/packages/openrsxl.yaml (10 jobs: cp311-cp314 and cp314t, manylinux and musllinux). QEMU: cp314 manylinux_2_39 wheel built, installed and imported with the Rust engine; a partial tests/ run with OPENRSXL_FUZZ_EXAMPLES=3 reached 28% with no failure. Not exercised locally: rest of tests/, tests/upstream, musllinux, free-threaded. No PR or remote branch yet. Next: rebase the local branch (or recreate the two files) on origin/main, push, open the draft PR.'
+  notes: 'Run port-20261211T104252Z iteration 2, stage: live state rechecked (PyPI 0.5.1, no RISE wheel, no PR or remote branch); local commit rebased on origin/main, 10-row matrix and riscv64 test dependency wheels confirmed. Next: push and open the draft PR once riseproject-dev runner capacity allows.'
 - pkg: pyqrack
   version: 2.35.1
   home: https://github.com/vm6502q/pyqrack
