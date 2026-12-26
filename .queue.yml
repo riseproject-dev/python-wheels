@@ -2122,7 +2122,7 @@ packages:
   repo: https://github.com/Ladybug-Memory/pgembed
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5435
-  notes: '2026-12-26 iteration 7: wheel timeouts of run 51832178753 caused by (a) SQLAlchemy 2.1 defaulting to psycopg 3 while the 0.2.0 test extra installs psycopg2, leaving a multiprocessing test blocked, and (b) manylinux non-PIE PostgreSQL binaries broken by auditwheel patchelf (gotcha 595). Pushing fix (sqlalchemy<2.1, Ttext-segment LDFLAGS). QEMU check of server tests and extension smoke not run: shared qemu.lock busy over an hour.'
+  notes: '2026-12-26 iteration 7: pushed sqlalchemy<2.1 test pin and manylinux Ttext-segment LDFLAGS (head de1c045366d8); run 51912714497 queued, takes about 6 h or more (PostgreSQL build jobs rebuild). Previous cause: run 51832178753 wheel jobs timed out (SQLAlchemy 2.1 psycopg default leaving a multiprocessing test blocked; non-PIE binaries broken by auditwheel, gotcha 595). Extension smoke test (pgvectorscale, pg_textsearch, pg_search) has not yet run anywhere. Next: check wheel tests, licences of grafted libraries and publish dry run; PR 5435 stays draft until all green.'
 - pkg: randomgen
   version: 2.5.1
   home: https://bashtage.github.io/randomgen/
