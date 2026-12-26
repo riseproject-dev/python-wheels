@@ -15107,7 +15107,7 @@ packages:
   version: 1.6.0
   home: https://github.com/Genesis-Embodied-AI/quadrants
   repo: https://github.com/Genesis-Embodied-AI/quadrants
-  status: publishing
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5107
   notes: 'Iteration 1 (2026-12-12): live PyPI latest is 1.5.0 (requires-python >=3.12,<3.15; cp312-cp314 manylinux
     x86_64/aarch64, macOS arm64, win_amd64, no riscv64; pypi.riseproject.dev/simple/quadrants/ -> 404). Prior PR #3270
@@ -15388,7 +15388,7 @@ packages:
     The test passed in PR run 51376447002, so treated as runner flakiness: reran failed jobs once (attempt 2, 1 riscv64
     job) under the load gate (running 39, pending 8). Next: watch attempt 2 and set published once 1.5.0 is live on
     the RISE registry; if the same test fails the same way again, treat it as deterministic and fix it in a repair
-    PR (the LLVM artifact expires 2026-12-27T05:21Z). 1.6.0 still needs a later version update.'
+    PR (the LLVM artifact expires 2026-12-27T05:21Z). 1.6.0 still needs a later version update. Run port-20261211T104252Z iteration 3 (2026-12-26): published. Main run 51792972834 attempt 2 succeeded (all wheel legs and publish); 1.5.0 cp312, cp313 and cp314 manylinux riscv64 wheels are live on pypi.riseproject.dev/simple/quadrants/ (release quadrants-v1.5.0-20261226153135, asset digests match docs/packages/quadrants.yaml, gpl-sources.tar attached). The port is complete. Live PyPI latest is 1.6.0, which needs an ordinary version update (patches 0001-0007 applied cleanly to v1.6.0 when checked earlier).'
 - pkg: dipy
   version: 1.12.1
   home: https://dipy.org
