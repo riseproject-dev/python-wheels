@@ -3,11 +3,33 @@ source-code: https://github.com/metatensor/featomic
 license: BSD-3-Clause
 versions:
 - version: 0.6.7
-  comment: The tests are patched to allow for rounding noise in one neighbor list comparison.
+  comment: The tests are patched to allow for rounding noise in one neighbor list
+    comparison.
   patched: true
+  tag: featomic-v0.6.7-20261226155946
   files:
   - python: 3.11:manylinux
+    filename: featomic-0.6.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 039065977e14182c39898d035e493e19329df6e9b8e22f817f7f77e757eb55fc
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: featomic-0.6.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 039065977e14182c39898d035e493e19329df6e9b8e22f817f7f77e757eb55fc
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: featomic-0.6.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 039065977e14182c39898d035e493e19329df6e9b8e22f817f7f77e757eb55fc
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: featomic-0.6.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 039065977e14182c39898d035e493e19329df6e9b8e22f817f7f77e757eb55fc
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: featomic-0.6.7-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 039065977e14182c39898d035e493e19329df6e9b8e22f817f7f77e757eb55fc
+    platform: manylinux
+    requires-python: '>=3.10'
