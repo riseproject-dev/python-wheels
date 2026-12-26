@@ -157,15 +157,24 @@ versions:
   - python: 3.14t:musllinux
 - version: 50.0.1
   license: Apache-2.0 OR BSD-3-Clause
-  tag: cryptography-v50.0.1-20260902212703
+  tag: cryptography-v50.0.1-20261226111609
   files:
   - python: 3.11-abi3:manylinux
+    filename: cryptography-50.0.1-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2270d98438d32e3eccb289c5e03b2097f88dee4426bf03ba73c88ecf79d21ab3
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.11-abi3:musllinux
+    filename: cryptography-50.0.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 75737260ea07c841aa1757e1673e0c5fee34cf94dc246b2458c967db9421d10c
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.14t:manylinux
     filename: cryptography-50.0.1-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 184b383d635bc378153a1545b6e0ab0fe140d9a2b8688434343e00ec8ae986ec
+    sha256: e67009bdb71d293a57e91d94198e0f601d2d185555ef6ead4f69852c86a7734a
     requires-python: '>=3.9, !=3.9.0, !=3.9.1'
   - python: 3.14t:musllinux
+    filename: cryptography-50.0.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 4e9ee3d4117472502f0258d7fcfdb7c259a51d8c12a0836da43e9522baa3412a
+    requires-python: '>=3.9, !=3.9.0, !=3.9.1'
 - version: 50.0.2
   license: Apache-2.0 OR BSD-3-Clause
   tag: cryptography-v50.0.2-20261001144411
