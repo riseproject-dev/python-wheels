@@ -64,24 +64,28 @@ jobs:
       timeout-minutes: 180
       checkout-fetch-depth: 0
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      # phonors (a runtime dependency) has no riscv64 wheel; its sdist needs cargo,
+      # phonors (a runtime dependency) may resolve to its sdist, which needs cargo,
       # as upstream's test job also builds it from source.
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
-      cibw-environment-linux: "PATH=$HOME/.cargo/bin:$PATH PIP_ONLY_BINARY=numpy,scipy,h5py,matplotlib,contourpy,kiwisolver,pillow,spglib,pyyaml"
-      # phonopy 4.4.0 declares an unbounded `phonors>=0.3.0` but calls
-      # `phonors.grid_index_from_address`, which phonors 0.5.0 replaced with
-      # `grid_indices_from_addresses` (phonopy 4.7.0 moved to the new API and
-      # raised its floor to `phonors>=0.5.0`). Install the last compatible phonors
-      # before the wheel so its unbounded requirement is already satisfied.
-      cibw-before-test: "pip install \"phonors>=0.3.0,<0.5\""
+      # This value replaces the shared CIBW_ENVIRONMENT, so the RISE index is repeated here.
+      cibw-environment-linux: "PATH=$HOME/.cargo/bin:$PATH PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,scipy,h5py,matplotlib,contourpy,kiwisolver,pillow,spglib,pyyaml"
+      # phonopy declares no upper bound on phonors, whose API keeps changing:
+      # 0.5.0 replaced `grid_index_from_address`, which phonopy 4.4.0-4.6.0 call,
+      # and 0.10.0 breaks the calls of later releases ("dimensionality mismatch
+      # ... while processing 'born'"). symfc 1.9.0 raises on the singular fit in
+      # test_symfc_auto_fallback_to_full_fc_on_primitive_mismatch. Install
+      # compatible releases before the wheel so its unbounded requirements are
+      # already satisfied.
+      cibw-before-test: "pip install --prefer-binary \"symfc<1.9\" \"phonors${{ contains(fromJSON('[\"4.4.0\", \"4.5.0\", \"4.6.0\"]'), matrix.version) && '>=0.3.0,<0.5' || '>=0.5.0,<0.10' }}\""
       cibw-test-requires: "pytest ase"
       cibw-test-sources: "test"
+      # The shared workflow stages the test sources under phonopy/.
       # 4.8.3's C-vs-Rust thermal-properties test compares at rtol=1e-10, but the C
       # path's zero-point energy counts every mode with f > 0 while the Rust path
       # counts only f > cutoff (1e-5 THz). The Gamma acoustic modes are eigenvalue
       # noise (~1e-7 THz) that lands between the two, so the gap depends on that
       # noise: 5.6e-11 with upstream's x86_64 wheel, 1.2e-10 on riscv64.
-      cibw-test-command: "python -m pytest test --deselect test/phonon/test_thermal_properties.py::test_thermal_properties_at_low_temperature_c_matches_python"
+      cibw-test-command: "cd phonopy && python -m pytest test --deselect test/phonon/test_thermal_properties.py::test_thermal_properties_at_low_temperature_c_matches_python"
 
   verify_wheels:
     name: Test phonopy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
