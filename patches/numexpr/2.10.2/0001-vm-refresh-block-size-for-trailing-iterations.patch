@@ -1,0 +1,30 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] vm: refresh the block size for every trailing iteration
+
+The loop handling the chunks left after the full blocks keeps the size of the
+first chunk. NumPy 2.3 and newer can hand out several chunks of different
+sizes there, so the interpreter runs past the end of the buffers: wrong
+results for in-place evaluation and heap corruption in numexpr.test().
+
+Upstream-Status: Backport [https://github.com/pydata/numexpr/commit/33ee71b0c6f13224f3031cd8b42921c748ce9ede, released in 2.11.0]
+---
+diff --git a/numexpr/interpreter.cpp b/numexpr/interpreter.cpp
+index edebd71..f080698 100644
+--- a/numexpr/interpreter.cpp
++++ b/numexpr/interpreter.cpp
+@@ -652,6 +652,7 @@ int vm_engine_iter_task(NpyIter *iter, npy_intp *memsteps,
+ 
+     /* Then finish off the rest */
+     if (block_size > 0) do {
++        block_size = *size_ptr;
+ #define REDUCTION_INNER_LOOP
+ #define BLOCK_SIZE block_size
+ #include "interp_body.cpp"
+@@ -698,6 +699,7 @@ vm_engine_iter_outer_reduce_task(NpyIter *iter, npy_intp *memsteps,
+ 
+     /* Then finish off the rest */
+     if (block_size > 0) do {
++        block_size = *size_ptr;
+ #define BLOCK_SIZE block_size
+ #define NO_OUTPUT_BUFFERING // Because it's a reduction
+ #include "interp_body.cpp"
