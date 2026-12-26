@@ -2246,9 +2246,9 @@ packages:
   version: 1.7.0
   home: https://derekallman.github.io/hotcoco/
   repo: https://github.com/derekallman/hotcoco
-  status: queued
-  pr: null
-  notes: 'Claimed 2026-12-26, stage: local riscv64 validation. Live PyPI 1.7.0 ships cp310-abi3 wheels for macOS, Windows, manylinux2014 x86_64/aarch64 and an sdist, none for riscv64; pypi.riseproject.dev /simple/hotcoco/ returns 404. Port implemented locally on package/hotcoco (build-hotcoco.yml, docs YAML, abi3-py311 patch); emulated build and test running, then draft PR.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5459
+  notes: 'PR 5459 opened 2026-12-26 (draft), run 51911337397 queued. Gap: 1.7.0 ships no riscv64 wheel on PyPI or pypi.riseproject.dev. One cp311-abi3 manylinux slot; patch raises pyo3 abi3-py310 to abi3-py311. Local: x86_64 manylinux rehearsal of the build and test command passed (4910 passed, 46 skipped, cp311-abi3 wheel); riscv64 QEMU compiled the hotcoco core crate only, the full build was not finished because emulation was busy. Test dep pycocotools has no cp311 riscv64 wheel (docs/packages/pycocotools.yaml 3.11 slot pending) and builds from sdist. Next: watch the run; when every check is green, put the riscv64 test counts in the PR description and mark it ready.'
 - pkg: modelly-abm
   version: 1.5.2
   home: https://remipelloux.github.io/Modelly/
