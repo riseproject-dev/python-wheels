@@ -5,9 +5,30 @@ versions:
 - version: 0.2.2
   patched: true
   license: Apache 2.0
+  tag: ai-edge-model-explorer-adapter-v0.2.2-20261226085345
   files:
   - python: 3.11:manylinux
+    filename: ai_edge_model_explorer_adapter-0.2.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5a29e480082bd796f86335ed7190fee55f91e2d636ba7df60a5444798f3e01d1
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: ai_edge_model_explorer_adapter-0.2.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5a29e480082bd796f86335ed7190fee55f91e2d636ba7df60a5444798f3e01d1
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: ai_edge_model_explorer_adapter-0.2.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5a29e480082bd796f86335ed7190fee55f91e2d636ba7df60a5444798f3e01d1
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: ai_edge_model_explorer_adapter-0.2.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5a29e480082bd796f86335ed7190fee55f91e2d636ba7df60a5444798f3e01d1
+    platform: manylinux
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: ai_edge_model_explorer_adapter-0.2.2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 5a29e480082bd796f86335ed7190fee55f91e2d636ba7df60a5444798f3e01d1
+    platform: manylinux
+    requires-python: '>=3.9'
