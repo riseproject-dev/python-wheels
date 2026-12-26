@@ -87,18 +87,24 @@ versions:
     sha256: 5644a177c70d0e779246e12c224ad8afadc72851f1cbe8a4c41eadef12314dd2
     requires-python: '>=3.8, !=3.9.0, !=3.9.1'
 - version: 46.0.7
-  tag: cryptography-v46.0.7-20260902125649
+  tag: cryptography-v46.0.7-20261226111842
   files:
   - python: 3.11-abi3:manylinux
     filename: cryptography-46.0.7-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 45491c51b53148aea3d278a95bba24a08f2a66073647807563b0a85c73b5a2d3
+    sha256: 268ef1a34f644481e1456fe7c7c1abba4d2483720c6ef48d655eac8c1c0657dd
     requires-python: '>=3.8, !=3.9.0, !=3.9.1'
   - python: 3.11-abi3:musllinux
+    filename: cryptography-46.0.7-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: c2de20de1f4d54b1e7c68b267f7c5a6c90e600ec15cb7674689b92c1070cc393
+    requires-python: '>=3.8, !=3.9.0, !=3.9.1'
   - python: 3.14t:manylinux
     filename: cryptography-46.0.7-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 698daa4740c69fdefd7fc126b691203dd2ffd9abecfa19a9d3119a8080e1b7f4
+    sha256: a6069af7fe9ddbd6b4a8e1762049007124536e337c2fb284188c9ab557619755
     requires-python: '>=3.8, !=3.9.0, !=3.9.1'
   - python: 3.14t:musllinux
+    filename: cryptography-46.0.7-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 82e54ba09c861c098cf35c76e1b6bf8a54961d8a37dcf61f03945fb273a3e8be
+    requires-python: '>=3.8, !=3.9.0, !=3.9.1'
 - version: 47.0.0
   tag: cryptography-v47.0.0-20260902125649
   files:
