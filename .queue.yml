@@ -2248,7 +2248,7 @@ packages:
   repo: https://github.com/derekallman/hotcoco
   status: queued
   pr: null
-  notes: 'Claimed 2026-12-26, stage: triage and local implementation. Live PyPI 1.7.0 ships cp310-abi3 wheels for macOS, Windows, manylinux2014 x86_64/aarch64 and an sdist, none for riscv64; pypi.riseproject.dev /simple/hotcoco/ returns 404; no prior PR or workflow.'
+  notes: 'Claimed 2026-12-26, stage: local riscv64 validation. Live PyPI 1.7.0 ships cp310-abi3 wheels for macOS, Windows, manylinux2014 x86_64/aarch64 and an sdist, none for riscv64; pypi.riseproject.dev /simple/hotcoco/ returns 404. Port implemented locally on package/hotcoco (build-hotcoco.yml, docs YAML, abi3-py311 patch); emulated build and test running, then draft PR.'
 - pkg: modelly-abm
   version: 1.5.2
   home: https://remipelloux.github.io/Modelly/
