@@ -3,6 +3,13 @@ source-code: https://github.com/konstin/rustup-pypi
 license: MIT OR Apache-2.0
 versions:
 - version: 1.29.3
+  tag: rustup-v1.29.3-20261226110129
   files:
   - python: 3.11:manylinux
+    filename: rustup-1.29.3-py3-none-manylinux_2_31_riscv64.whl
+    sha256: 940563b0b98bcd7c6fcb6c409600270fc3919953b108fdcc8b7d273df0870244
+    platform: manylinux
   - python: 3.11:musllinux
+    filename: rustup-1.29.3-py3-none-musllinux_1_2_riscv64.whl
+    sha256: 8f04a599a8a4b8e5a90b3ef8bef716f4e2a380aa19b7b7985b136956d62ff94f
+    platform: musllinux
