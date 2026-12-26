@@ -1,0 +1,10 @@
+package-name: llm-runtime-metrics
+source-code: https://pypi.org/project/llm-runtime-metrics/#files
+license: Apache-2.0
+versions:
+- version: 0.0.26
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
