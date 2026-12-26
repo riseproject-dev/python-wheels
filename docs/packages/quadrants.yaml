@@ -3,7 +3,20 @@ source-code: https://github.com/Genesis-Embodied-AI/quadrants
 license: Apache-2.0
 versions:
 - version: 1.5.0
+  tag: quadrants-v1.5.0-20261226153135
   files:
   - python: 3.12:manylinux
+    filename: quadrants-1.5.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7259e655a461a679d70d10f5b6d5c98b63de274319450a05a776c327ff7c4ec8
+    requires-python: <3.15,>=3.12
   - python: 3.13:manylinux
+    filename: quadrants-1.5.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1fc52ecc7806e8860317b9bc8a72eeb5941795c6b4f741f6d9fdeed20162a6fb
+    requires-python: <3.15,>=3.12
   - python: 3.14:manylinux
+    filename: quadrants-1.5.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2c6ea3da3bd0723f3e2f263f698c9c554bc564fc4aaf1787b01c3e14cc711ac9
+    requires-python: <3.15,>=3.12
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
