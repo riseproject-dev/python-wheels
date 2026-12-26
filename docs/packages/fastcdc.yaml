@@ -3,6 +3,13 @@ source-code: https://github.com/iscc/fastcdc-py
 license: MIT
 versions:
 - version: 1.7.0
+  tag: fastcdc-v1.7.0-20261226075309
   files:
   - python: 3.11:manylinux
+    filename: fastcdc-1.7.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c802b558ec1120670ea238b2f24773023978d705d4bafa074373c409eed8eb32
+    requires-python: '>=3.7.2,<4.0'
   - python: 3.12:manylinux
+    filename: fastcdc-1.7.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: dd3ce89011f4117882fa906491e68bb0a7fb2bbef1fa62ed3f5b190e4f78702e
+    requires-python: '>=3.7.2,<4.0'
