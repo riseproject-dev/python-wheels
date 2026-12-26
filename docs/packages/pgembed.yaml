@@ -3,10 +3,32 @@ source-code: https://github.com/Ladybug-Memory/pgembed
 license: Apache-2.0 AND PostgreSQL AND AGPL-3.0-only
 versions:
 - version: 0.2.0
+  tag: pgembed-v0.2.0-20261226233311
   files:
   - python: 3.12:manylinux
+    filename: pgembed-0.2.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 14dbf24063086a48afe1009fd074668861911bbd94bd56e3be7bee33ad116884
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: pgembed-0.2.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ed81153f638463de32dc7e095345b2d6679a9ac6263614afac13d8cbeba475d5
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: pgembed-0.2.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 968a09bf51ebe2ddbe2c109ada5f9fe33aa283cd6ca84361fe1f276e0d34f53c
+    requires-python: '>=3.12'
   - python: 3.12:musllinux
+    filename: pgembed-0.2.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: e50c6c7efb7f04dcfba61762bf35aa52f15e70a26c56136a5256905e51ac2a14
+    requires-python: '>=3.12'
   - python: 3.13:musllinux
+    filename: pgembed-0.2.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 2beecac9dcbb4ca191565970bee730407e6e4c19c4c96bbf45affda95a2f8f56
+    requires-python: '>=3.12'
   - python: 3.14:musllinux
+    filename: pgembed-0.2.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 91e6255081d3173ab911b54516e9d6d0131d84289896059e89b2ea35ad0c6078
+    requires-python: '>=3.12'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: pg_search and its Rust crates
