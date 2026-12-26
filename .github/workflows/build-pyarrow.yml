@@ -92,12 +92,31 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      # exceptions cannot unwind out of std::call_once on musl riscv64
+      - name: Patch bundled ORC
+        if: matrix.platform == 'musllinux'
+        run: |
+          . <(grep -E '^ARROW_ORC_BUILD_(VERSION|SHA256_CHECKSUM)=' arrow/cpp/thirdparty/versions.txt)
+          curl -fsSL --retry 5 --retry-all-errors -o orc.tar.gz \
+              "https://archive.apache.org/dist/orc/orc-$ARROW_ORC_BUILD_VERSION/orc-$ARROW_ORC_BUILD_VERSION.tar.gz"
+          echo "$ARROW_ORC_BUILD_SHA256_CHECKSUM  orc.tar.gz" | sha256sum -c
+          rm -rf orc && mkdir orc
+          tar xzf orc.tar.gz -C orc --strip-components=1
+          GIT_CEILING_DIRECTORIES="$PWD" git -C orc apply -v "$PWD/python-wheels/patches/pyarrow/$PYARROW_VERSION"/*.patch
+
       - name: Build Arrow C++ and pyarrow wheel
         run: |
-          mkdir -p output "$HOME/.cache/pyarrow-ccache"
+          mkdir -p output orc "$HOME/.cache/pyarrow-ccache"
           docker run -i --rm \
             -v "$PWD/arrow:/arrow" \
             -v "$PWD/output:/output" \
+            -v "$PWD/orc:/orc" \
             -v "$HOME/.cache/pyarrow-ccache:/ccache" \
             -e CCACHE_DIR=/ccache \
             -e ARROW_VERSION="$PYARROW_VERSION" \
@@ -144,11 +163,14 @@ jobs:
           # reaches every nested cmake invocation this build makes (gotcha 257).
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
+          ORC_CMAKE_ARGS=()
+
           # ninja and OpenSSL headers aren't in the base image (Alpine's ninja is samurai)
           if [ -f /etc/alpine-release ]; then
               apk add --no-cache ninja openssl-dev linux-headers
               # musl's <sys/syscall.h> predates hwprobe, which bundled mimalloc needs
               export CFLAGS="-D__NR_riscv_hwprobe=258"
+              ORC_CMAKE_ARGS=(-DFETCHCONTENT_SOURCE_DIR_ORC=/orc)
           else
               dnf install -y --setopt=install_weak_deps=False ninja-build openssl-devel
           fi
@@ -212,6 +234,7 @@ jobs:
               -DCMAKE_UNITY_BUILD=OFF \
               -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
               -Dxsimd_SOURCE=BUNDLED \
+              "${ORC_CMAKE_ARGS[@]}" \
               -G Ninja \
               "$ARROW_SRC/cpp"
           cmake --build . --target install -j "$(nproc)"
