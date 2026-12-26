@@ -2225,9 +2225,9 @@ packages:
   version: 0.8.12
   home: https://github.com/keplertech/naja
   repo: https://github.com/keplertech/naja
-  status: publishing
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5453
-  notes: 'PR 5453 merged 2026-12-25. Main publish run 51843300239 failed, nothing published: cp311, cp312, cp313, cp314t and cp315 wheels built, but cp314 failed in under 2 minutes because the Docker daemon was not running on the runner (cibuildwheel: Cannot connect to the Docker daemon, job 160278937051, runner rise-riscv-runner-vf88pqf6f); the publish job was skipped. Checked 2026-12-26: pypi.riseproject.dev /simple/najaeda/ returns 404. Next: rerun the failed job or the workflow on main, then verify the registry before setting published.'
+  notes: 'PR 5453 merged 2026-12-25. Main publish run 51843300239 failed, nothing published: cp311, cp312, cp313, cp314t and cp315 wheels built, but cp314 failed in under 2 minutes because the Docker daemon was not running on the runner (cibuildwheel: Cannot connect to the Docker daemon, job 160278937051, runner rise-riscv-runner-vf88pqf6f); the publish job was skipped. Checked 2026-12-26: pypi.riseproject.dev /simple/najaeda/ returns 404. Next: rerun the failed job or the workflow on main, then verify the registry before setting published. Verified 2026-12-26: rerun of the failed job (run 51843300239 attempt 2) built cp314 and published 0.8.12; the cp311, cp312, cp313, cp314, cp314t and cp315 manylinux_2_39_riscv64 wheels are on pypi.riseproject.dev /simple/najaeda/.'
 - pkg: llm-runtime-metrics
   version: 0.0.26
   home: https://github.com/basetenlabs/dynamo
