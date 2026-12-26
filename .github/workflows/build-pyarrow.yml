@@ -70,7 +70,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build pyarrow ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 1440  # 24h — Arrow C++ + all deps built from source on riscv64
+    timeout-minutes: 2880  # Arrow C++ + all deps built from source on riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       # one job per interpreter so a single failure doesn't block the rest; ccache warms across them
@@ -147,6 +147,8 @@ jobs:
           # ninja and OpenSSL headers aren't in the base image (Alpine's ninja is samurai)
           if [ -f /etc/alpine-release ]; then
               apk add --no-cache ninja openssl-dev linux-headers
+              # musl's <sys/syscall.h> predates hwprobe, which bundled mimalloc needs
+              export CFLAGS="-D__NR_riscv_hwprobe=258"
           else
               dnf install -y --setopt=install_weak_deps=False ninja-build openssl-devel
           fi
@@ -323,6 +325,12 @@ jobs:
           ARROW_GANDIVA="${ARROW_GANDIVA:-OFF}"
 
           ARROW_SRC=/arrow
+
+          # as upstream's python-wheel-musllinux-test.dockerfile
+          if [ -f /etc/alpine-release ]; then
+              export TZDIR=/usr/share/zoneinfo
+              cp /usr/share/zoneinfo/Etc/UTC /etc/localtime
+          fi
 
           export PYARROW_TEST_ACERO="${ARROW_ACERO}"
           export PYARROW_TEST_DATASET="${ARROW_DATASET}"
