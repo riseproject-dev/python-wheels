@@ -10522,7 +10522,7 @@
   },"1503": {
     "doc": "openvino",
     "title": "openvino",
-    "content": "Source code: https://github.com/openvinotoolkit/openvino . Select version: 2026.3.1 (latest) pip install openvino --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: openvino-v2026.3.1-20260929110634 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/openvino/2026.3.1 . ",
+    "content": "Source code: https://github.com/openvinotoolkit/openvino . Select version: 2026.3.1 (latest) pip install openvino --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: openvino-v2026.3.1-20261226123106 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/openvino/2026.3.1 . ",
     "url": "/project/openvino/#openvino",
     
     "relUrl": "/project/openvino/#openvino"
