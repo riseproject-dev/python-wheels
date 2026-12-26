@@ -2304,7 +2304,7 @@ packages:
   repo: https://github.com/Genesis-Embodied-AI/real-time-monitor
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5462
-  notes: 'Iteration 2 (run port-20261211T104252Z, 2026-12-26), stage: draft PR 5462 open (head c96b004), CI run 51927115076 (two riscv64 build jobs, cp311 and cp312-abi3 manylinux). Live PyPI 1.1.0 ships no riscv64 wheel and no sdist; RISE 404. Emulated riscv64 cp312-abi3 build, smoke test and abi3audit passed; cp311 was validated on x86_64 only. Next: check the run; repair failures, or mark ready once both builds and the publish dry run are green.'
+  notes: 'Iteration 3 (run port-20261211T104252Z, 2026-12-26), stage: pr-ready. All checks on PR 5462 head c96b004 are green, including both riscv64 builds and the publish dry run (cp311 and cp312-abi3 manylinux_2_39 wheels); no maintainer comments; PR marked ready for review. Next: maintainer review and merge (delete the appended footer from the PR description first), then verify publication and set published.'
 - pkg: featomic
   version: 0.6.7
   home: https://metatensor.github.io/featomic/latest/
