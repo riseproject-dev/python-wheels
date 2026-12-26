@@ -62,7 +62,8 @@ jobs:
           key: ${{ steps.dashboard-requests-cache.outputs.cache-primary-key }}
 
   # A package is officially available once deploy has published /simple/, so
-  # we can now move the issue Status to "Available in RISE PyPI".
+  # we can now update the issue Status ("Available Upstream", "Available in
+  # RISE PyPI" or "Todo").
   # Compares docs/packages with the project rather than diffing this push,
   # so pushes the concurrency queue skipped are caught up.
   sync-project-status:
@@ -86,7 +87,7 @@ jobs:
             ci_scripts
             docs/packages
 
-      - name: Mark published packages in the Python Wheels project
+      - name: Sync issue statuses in the Python Wheels project
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: python3 ci_scripts/sync_project_status.py

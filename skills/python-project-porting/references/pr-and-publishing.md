@@ -23,13 +23,13 @@ builds and publishes it — **do not dispatch anything**. Four steps remain, all
    Development panel uses: `addCloseIssueReferences(input:{issueId:..., pullRequestIds:[...]})`.
    Read it back via the PR's `closingIssuesReferences`. Never put a closing keyword in the PR
    body: the issue must stay open, only a deprecation closes it.
-4. **Project**: automatic. Once the package PR is merged and the site deployed, `website.yml`'s
-   `sync-project-status` job (`ci_scripts/sync_project_status.py`) adds the issue to
-   Projects > *Python Wheels* (`PVT_kwDOCRlTBM4BbcwJ`) and sets **Status**
-   (`PVTSSF_lADOCRlTBM4BbcwJzhWNMvs`) to *Available in RISE PyPI* (option `47fc9ee4`; the
-   others are *Todo* `f75ad846` and *Available Upstream* `98236657`). Do not set it by hand
-   before the package is on `/simple/`; `ci_scripts/sync_project_status.py --dry-run` shows
-   what the next run will change.
+4. **Project**: automatic. After each site deploy, `website.yml`'s `sync-project-status` job
+   (`ci_scripts/sync_project_status.py`) adds the issue to Projects > *Python Wheels*
+   (`PVT_kwDOCRlTBM4BbcwJ`) and sets **Status** (`PVTSSF_lADOCRlTBM4BbcwJzhWNMvs`), first match
+   wins: latest version on pypi.org has a riscv64 wheel -> *Available Upstream* (`98236657`);
+   `docs/packages/<pkg>.yaml` exists -> *Available in RISE PyPI* (`47fc9ee4`); otherwise *Todo*
+   (`f75ad846`). Do not set it by hand, the next run overwrites it;
+   `ci_scripts/sync_project_status.py --dry-run` shows what that run will change.
 
 Needs `project` scope on the gh token (`gh auth refresh -h github.com -s project`) on top of
 `repo`/`workflow`. PR #390 <-> issue #405 is the reference pair to diff a new one against.

@@ -40,7 +40,7 @@ query($owner: String!, $repo: String!, $cursor: String) {
     issues(first: 100, after: $cursor, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title url state
+        number title url state body
         %s
       }
     }

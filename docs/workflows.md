@@ -298,10 +298,10 @@ version is no longer pending. That push has two effects:
 - `website.yml` regenerates package pages and the static PEP 503/691 Simple API,
   builds the Jekyll site, and deploys it to `pypi.riseproject.dev`. Its
   `sync-project-status` job then runs `ci_scripts/sync_project_status.py`, which
-  moves the open `<pkg> riscv64 support` issue of every active package in
-  `docs/packages/*.yaml` to *Available in RISE PyPI* in the Python Wheels
-  project, unless it already says *Available in RISE PyPI* or *Available Upstream*.
-  The issue stays open; only a deprecation closes it.
+  sets the Python Wheels project Status of each open `<pkg> riscv64 support` issue:
+  *Available Upstream* when the latest version on pypi.org has a riscv64 wheel,
+  else *Available in RISE PyPI* when `docs/packages/<pkg>.yaml` exists, else
+  *Todo*. The issue stays open; only a deprecation closes it.
 
 The GitHub Release exists before this push, but pip cannot discover it through
 the RISE index until the website deployment completes. Publication is therefore
