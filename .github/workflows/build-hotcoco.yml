@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's release and test workflows:
+# https://github.com/derekallman/hotcoco/blob/v1.7.0/.github/workflows/release.yml
+# https://github.com/derekallman/hotcoco/blob/v1.7.0/.github/workflows/ci.yml
+name: Build hotcoco wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/hotcoco.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hotcoco.yml'
+      - 'docs/packages/hotcoco.yaml'
+      - 'patches/hotcoco/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hotcoco.yml'
+      - 'docs/packages/hotcoco.yaml'
+      - 'patches/hotcoco/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: hotcoco
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build hotcoco ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "hotcoco"
+      version: "${{ matrix.version }}"
+      repository: "derekallman/hotcoco"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 180
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # maturin-action brings rustup on upstream's runners; rust-toolchain.toml
+      # then selects the pinned toolchain.
+      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none"
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" MATURIN_PEP517_ARGS=--locked PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-extras: "plot,browse"
+      cibw-test-requires: "pytest pycocotools lvis Pillow panopticapi@git+https://github.com/cocodataset/panopticapi.git@7bb4655548f98f3fedc07bf37e9040a992b054b0"
+      # The mask parity tests compare against pycocotools bit for bit. GCC fuses
+      # multiply-adds by default on riscv64, which moves polygon vertices by a
+      # pixel, so build the reference from sdist without contraction to match
+      # upstream's x86_64 results.
+      cibw-test-environment: "CFLAGS=-ffp-contract=off PIP_NO_BINARY=pycocotools"
+      # test_python_floor.py checks that upstream's source files all name 3.10,
+      # which the abi3-py311 patch changes on purpose.
+      cibw-test-command: >
+        python -c "import hotcoco.hotcoco as m; assert m.__file__.endswith('.abi3.so'), m.__file__"
+        && cd {project}
+        && pytest -v --ignore=tests/test_python_floor.py
+
+  publish:
+    name: Publish hotcoco ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: hotcoco
+      version: ${{ matrix.version }}

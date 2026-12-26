@@ -1,0 +1,8 @@
+package-name: hotcoco
+source-code: https://github.com/derekallman/hotcoco
+license: MIT
+versions:
+- version: 1.7.0
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux
