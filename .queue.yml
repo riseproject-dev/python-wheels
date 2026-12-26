@@ -2316,9 +2316,9 @@ packages:
   version: 0.5.1
   home: https://github.com/AmirShokry/openrsxl
   repo: https://github.com/AmirShokry/openrsxl
-  status: queued
-  pr: null
-  notes: 'Run port-20261211T104252Z iteration 2, stage: live state rechecked (PyPI 0.5.1, no RISE wheel, no PR or remote branch); local commit rebased on origin/main, 10-row matrix and riscv64 test dependency wheels confirmed. Next: push and open the draft PR once riseproject-dev runner capacity allows.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5463
+  notes: 'Run port-20261211T104252Z iteration 2, stage: CI. Draft PR 5463 opened for openrsxl 0.5.1 (MIT, Rust engine): 10 jobs, cp311-cp314 and cp314t, manylinux and musllinux; run 51944262994. Earlier QEMU check: cp314 manylinux_2_39 wheel built, installed and imported with the Rust engine; full test suite, musllinux and free-threaded not exercised locally. Next: check the run and publish dry run; when all checks are green, add test counts to the last line of the PR description and mark ready.'
 - pkg: pyqrack
   version: 2.35.2
   home: https://github.com/vm6502q/pyqrack
