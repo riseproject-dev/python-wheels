@@ -2234,7 +2234,7 @@ packages:
   repo: https://github.com/basetenlabs/dynamo
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5454
-  notes: 'Stage: CI running after a test-dependency repair (checked 2026-12-26). Draft PR 5454 head 45748bab4884. Previous run 51741367237 failed because cp311-abi3 manylinux could not resolve the numpy test dependency (the other 3 builds were cancelled by fail-fast); the workflow now adds the RISE index through PIP_EXTRA_INDEX_URL. Run 51894916760: setup green, 4 riscv64 builds in progress; other PR checks green; no review comments. Genuine gap, live PyPI 0.0.26 ships no riscv64 wheel; declared repository is not public, so the build uses the PyPI sdist. Next: check the 4 builds and publish dry run, then mark ready.'
+  notes: 'Stage: diagnosing a musllinux test failure (2026-12-26). Draft PR 5454 head 45748bab4884, run 51894916760 attempt 1: cp311-abi3 manylinux green (57 passed); cp311-abi3 musllinux failed 4 S3 request-log tests (rustls upload to the local Python HTTPS server ends in ssl.SSLError record layer failure), which cancelled both cp314t legs. The upstream x86_64 musllinux wheel passes the same tests (57 passed, 2 skipped). Failed jobs rerun once as attempt 2. Next: if the musllinux legs fail the same way, treat as deterministic and reproduce in the musllinux_1_2_riscv64 image; if all green, mark ready.'
 - pkg: apsw-sqlite3mc
   version: 3.54.1.1
   home: https://github.com/utelle/apsw-sqlite3mc
