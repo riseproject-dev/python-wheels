@@ -3,8 +3,21 @@ source-code: https://github.com/twn39/pyopenxlsx
 license: BSD-3-Clause
 versions:
 - version: 1.5.0
+  tag: pyopenxlsx-v1.5.0-20261226051649
   files:
   - python: 3.11:manylinux
+    filename: pyopenxlsx-1.5.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 53b8fe68820c6e6d94034605b583ce97da91738b26d152f0863802e55d1a8b12
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: pyopenxlsx-1.5.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 43bf22dbfb03943d4cf4aae69d039397649ae6eb5ce6eee4db03c32a957b4137
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: pyopenxlsx-1.5.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 01a1b3fecd93bd45270237028e6fdf22cb7c2c2f2dfb4768e641e56f6c177aa8
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: pyopenxlsx-1.5.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: a2066839ab88a8a33a0043c1068ba55d5f664d7813c1d47d21d24267579c6852
+    requires-python: '>=3.11'
