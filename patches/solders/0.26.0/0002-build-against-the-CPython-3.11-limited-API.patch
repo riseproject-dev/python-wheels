@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 26 Dec 2026 00:00:00 +0000
+Subject: [PATCH] build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [CPython 3.11 is the floor of this wheel distribution; upstream supports older interpreters]
+
+The published wheels target CPython 3.11 and newer, so compile against the
+3.11 limited API (pyo3 abi3-py311) and tag the wheel cp311-abi3.
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 28fcfa9..85a9805 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -16,7 +16,7 @@ crate-type = ["cdylib", "rlib"]
+ [dependencies]
+ bincode = { workspace = true }
+ derive_more = { workspace = true }
+-pyo3 = { workspace = true, features = ["macros", "extension-module", "abi3-py37"] }
++pyo3 = { workspace = true, features = ["macros", "extension-module", "abi3-py311"] }
+ serde = { workspace = true }
+ solana-address-lookup-table-interface = { workspace = true }
+ solana-sdk-ids = { workspace = true }
+--
+2.43.0
