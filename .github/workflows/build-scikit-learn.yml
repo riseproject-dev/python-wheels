@@ -77,7 +77,8 @@ jobs:
       # check_license.py in test_wheels.sh asserts on the notice cibw_before_build.sh adds.
       cibw-environment-pass-linux: "RUNNER_OS"
       cibw-before-build: "bash {project}/build_tools/wheels/cibw_before_build.sh {project}"
-      cibw-test-requires: "pytest pytest-xdist scipy ${{ case(matrix.python == 'cp312', 'pandas', matrix.python == 'cp313', 'pandas', matrix.python == 'cp314', 'pandas', '') }}"
+      # fetch_openml in 1.9.x breaks on pandas 3.1, fixed upstream in 1.10.0.
+      cibw-test-requires: "pytest pytest-xdist scipy ${{ case(matrix.python != 'cp312' && matrix.python != 'cp313' && matrix.python != 'cp314', '', startsWith(matrix.version, '1.9.'), 'pandas<3.1', 'pandas') }}"
       cibw-test-environment: "${{ case(matrix.python == 'cp314', true, endsWith(matrix.python, 't'), true, '') && 'PYTEST_ADDOPTS=''-k \"not (test_kdtree_picklable_with_joblib or (test_knn_forcing_backend and loky) or (test_function_no_callback_support and processes))\"''' || '' }}"
       cibw-test-command: "bash {project}/build_tools/wheels/test_wheels.sh {project}"
 
