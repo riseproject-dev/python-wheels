@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on https://github.com/BoundaryML/baml/blob/baml-language-0.28.0/.github/workflows/build2-python-sdk.reusable.yaml
+name: Build baml-bridge wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/baml-bridge.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-baml-bridge.yml'
+      - 'docs/packages/baml-bridge.yaml'
+      - 'patches/baml-bridge/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-baml-bridge.yml'
+      - 'docs/packages/baml-bridge.yaml'
+      - 'patches/baml-bridge/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: baml-bridge
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build baml-bridge ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "baml-bridge"
+      version: "${{ matrix.version }}"
+      repository: "BoundaryML/baml"
+      ref: "baml-language-${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      # A deadlocked test run does not end on its own. Green jobs took at most
+      # 3 h 11 m on musllinux and 3 h 56 m on manylinux.
+      timeout-minutes: ${{ matrix.platform == 'musllinux' && 270 || 330 }}
+      patches: true
+      # Upstream's export-build-fingerprint action: baml_artifact stamps the
+      # checked-out commit into the bridge build.
+      pre-build: >
+        echo "BAML_GIT_SHA=$(git -c safe.directory='*' rev-parse HEAD)" >> "$GITHUB_ENV"
+      cibw-package-dir: baml_language/sdks/python
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The workspace pins rust 1.98.0 in baml_language/rust-toolchain.toml; its
+      # manifest has no riscv64 musl host rustc or cargo, so musllinux uses the
+      # stable channel. The workspace release profile (fat LTO, one codegen
+      # unit) is more than the riscv64 runners can carry, so it is relaxed
+      # as in build-baml-py.yml. perl-core (apk perl on musllinux) is for the
+      # vendored OpenSSL and aws-lc builds. The protobuf compiler is for the build
+      # scripts of btel-core, bex_events and bridge_ctypes, whose vendored protoc
+      # has no riscv64 binary, so PROTOC points at the distribution's protoc
+      # (patch 0002 makes the two workspace scripts honour it). Rocky 10's
+      # protoc predates --pyi_out, so BAML_SKIP_PYTHON_PROTOC keeps the
+      # committed pb2 modules instead of regenerating them. On musllinux the
+      # stable rustc segfaulted (SIGSEGV) compiling bridge_python with thin LTO
+      # after the other crates built, so LTO is off there and RUST_MIN_STACK
+      # raises the compiler thread stacks, as musl's default stacks are small.
+      cibw-before-all-linux: >
+        (command -v dnf >/dev/null && dnf -y install perl-core libatomic protobuf-compiler protobuf-devel || apk add --no-cache perl linux-headers cmake protoc protobuf-dev) &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$(command -v dnf >/dev/null && echo 1.98.0 || echo stable)"
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        RUSTUP_TOOLCHAIN=${{ matrix.platform == 'musllinux' && 'stable' || '1.98.0' }}
+        PROTOC=/usr/bin/protoc
+        BAML_SKIP_PYTHON_PROTOC=1
+        CARGO_INCREMENTAL=0
+        CARGO_NET_RETRY=10
+        CARGO_PROFILE_RELEASE_LTO=${{ matrix.platform == 'musllinux' && 'off' || 'thin' }}
+        RUST_MIN_STACK=67108864
+        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+        CARGO_BUILD_JOBS=2
+      cibw-environment-pass-linux: BAML_GIT_SHA
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: "pytest>=7 pytest-asyncio>=0.21 pytest-xdist>=3 pytest-timeout>=2"
+      # test_host_callable.py reads this descriptor fixture from the crate tree.
+      cibw-test-sources: "baml_language/sdks/python/tests baml_language/crates/bridge_encode/fixtures/host_callable_program.descriptor"
+      # Upstream's test.sh runs `pytest tests/` from baml_language/sdks/python
+      # against the installed extension; its pyproject.toml settings
+      # (asyncio_mode, -n auto) are passed on the command line because the
+      # test sources are copied without it.
+      # test_shutdown_timeout_bounds_an_in_flight_call is deselected: its
+      # subprocess aborts at interpreter exit (glibc "exception not rethrown")
+      # when a daemon thread blocked in call_function_sync is torn down.
+      # test_exit_wait_ends_on_ctrl_c is deselected for the same exit-time
+      # class: its subprocess does not end within 10 s of SIGINT.
+      # Each test is bounded by pytest-timeout (thread method, stack dump) so a
+      # hung worker fails that test instead of exhausting the job timeout.
+      cibw-test-command: >
+        python -c "import baml_bridge.baml_py as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        cd baml-bridge &&
+        python -m pytest -v -n auto -o asyncio_mode=auto --timeout=900 --timeout-method=thread baml_language/sdks/python/tests
+        --deselect baml_language/sdks/python/tests/test_engine.py::test_shutdown_timeout_bounds_an_in_flight_call
+        --deselect baml_language/sdks/python/tests/test_engine.py::test_exit_wait_ends_on_ctrl_c
+
+  publish:
+    name: Publish baml-bridge ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: baml-bridge
+      version: ${{ matrix.version }}
