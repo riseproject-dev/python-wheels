@@ -2299,12 +2299,12 @@ packages:
   pr: null
   notes: 'Iteration 1 (2026-12-25), triage: live PyPI latest 0.7.0 (NVIDIA/numba-cuda-mlir v0.7.0, b6e1141, Apache-2.0, requires-python >=3.11) ships x86_64/aarch64 manylinux and Windows wheels, no sdist, no riscv64; pypi.riseproject.dev/simple/numba-cuda-mlir/ 404; no PR or branch. Genuine gap (compiled MLIR/LLVM extensions). Blocked on mandatory runtime dependencies cuda-bindings (<14,>=12.9.1; latest 13.5.1) and cuda-core (>=0.5.1,<2; latest 1.3.1): no riscv64 wheel or sdist on PyPI, 404 on the RISE registry, both only queued here; numba_cuda/__init__.py requires cuda.bindings at import, so the wheel cannot even be imported. NVIDIA redist manifests 13.5.0 and 13.5.1 list no linux riscv64 platform, so there is also no CUDA toolkit or driver for the dependencies or GPU tests (upstream tests need a GPU). cuda-pathfinder is pure Python and numpy is on the registry. Unblock when riscv64 wheels of cuda-bindings and cuda-core are on PyPI or pypi.riseproject.dev (needs a riscv64 CUDA toolkit); then re-triage the LLVM 7 and MLIR build from ci/build-llvm7.sh and ci/build-llvm-modern.sh. No worktree, workflow or local build created.'
 - pkg: real-time-monitor
-  version: 1.0.1
+  version: 1.1.0
   home: https://pypi.org/project/real-time-monitor/
-  repo: null
+  repo: https://github.com/Genesis-Embodied-AI/real-time-monitor
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,078 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-26 (run port-20261211T104252Z iteration 1), stage: implementing. Live PyPI 1.1.0 ships cp310, cp311 and cp312-abi3 wheels for manylinux_2_28 x86_64/aarch64 and macOS universal2, no sdist, no universal wheel; they hold a compiled nanobind module plus rtm_gui and rtm_recorder binaries, so riscv64 has a genuine gap. No runtime dependencies. Build: scikit-build-core, nanobind, conan (imgui, argparse built from source) and GLFW 3.4 fetched by CMake. RISE /simple/real-time-monitor/ 404, no PR. CeCILL-C. Next: port from upstream tag v1.1.0, validate under QEMU, open draft PR.'
 - pkg: featomic
   version: 0.6.7
   home: https://metatensor.github.io/featomic/latest/
