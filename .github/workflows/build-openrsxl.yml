@@ -107,13 +107,14 @@ jobs:
           # out there until its ported openpyxl suite needs it.
           lxml=lxml
           if [ "$free_threaded" = 1 ]; then lxml=; fi
-          $PIP_INSTALL --only-binary :all: pytest hypothesis "openpyxl==3.1.5" psutil pillow numpy pandas $lxml
+          $PIP_INSTALL --only-binary :all: pytest hypothesis "openpyxl==3.1.5" pytest-xdist pillow numpy pandas $lxml
           # make sure the tests import the installed wheel, not the source tree
           rm -rf python
           python -c "import openrsxl, openrsxl._native as n; print(openrsxl.__file__); assert n.ENABLED"
-          python -m pytest -q tests
-          OPENPYXL_LXML=False python -m pytest -q tests/test_reader_edge_cases.py tests/test_writer_edge_cases.py tests/test_extended.py tests/test_security.py
-          OPENRSXL_PURE_PYTHON=1 python -m pytest -q tests/test_extended.py tests/smoke
+          # The suites take hours when run serially on riscv64.
+          python -m pytest -q -n auto tests
+          OPENPYXL_LXML=False python -m pytest -q -n auto tests/test_reader_edge_cases.py tests/test_writer_edge_cases.py tests/test_extended.py tests/test_security.py
+          OPENRSXL_PURE_PYTHON=1 python -m pytest -q -n auto tests/test_extended.py tests/smoke
           cd tests/upstream
           if [ "$free_threaded" = 1 ]; then
             $PIP_INSTALL --only-binary :all: lxml
@@ -144,6 +145,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
             -e OPENRSXL_VERSION \
+            -e PYTHONUNBUFFERED=1 \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
             -e PIP_PREFER_BINARY=true \
             "$IMAGE" bash -ec '
