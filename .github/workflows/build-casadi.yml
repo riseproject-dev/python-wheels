@@ -6,9 +6,8 @@
 # platform upstream ships). Upstream cross-compiles from dockcross images it maintains
 # at ghcr.io/jgillis/<target> (no riscv64 target exists there); this workflow instead
 # builds natively in the riscv64 manylinux image with the same flags. It also follows
-# upstream's own single-wheel-per-release-line approach: casadi builds one abi3 wheel
-# (WITH_PYTHON_LIMITED_API) against its oldest supported interpreter and tests it on
-# every newer one, rather than a per-interpreter matrix.
+# upstream's abi3 approach (WITH_PYTHON_LIMITED_API): one wheel per abi3 floor declared in
+# docs/packages/casadi.yaml, built against that floor's interpreter.
 name: Build casadi wheels (riscv64)
 
 on:
@@ -55,12 +54,12 @@ jobs:
 
   build_wheels:
     needs: [setup]
-    if: needs.setup.outputs.versions != '[]'
+    if: needs.setup.outputs.matrix != '[]'
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build casadi ${{ matrix.version }} cp312-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build casadi ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     # 24h: the 12h timeout was hit mid-suite (still passing tests, not hung) on the
     # contended riscv64 runner - see gotcha 307's overload-dispatch deselections for
@@ -68,6 +67,11 @@ jobs:
     timeout-minutes: 1440
     env:
       CASADI_VERSION: ${{ matrix.version }}
+      PYTHON_TAG: ${{ matrix.python }}
+      ABI3_FLOOR: ${{ matrix.abi3-floor }}
+      WHEEL_TAG: ${{ matrix.wheel-tag }}
+      # The cp312-abi3 wheel shadows the cp311-abi3 one on 3.12+.
+      TEST_PYTHONS: ${{ matrix.python == 'cp311' && 'cp311' || 'cp312 cp313 cp314' }}
 
     steps:
       - name: Checkout casadi/casadi ${{ env.CASADI_VERSION }}
@@ -93,19 +97,19 @@ jobs:
             git -C casadi apply "$patches"/*.patch
           fi
 
-      - name: Build casadi core and cp312-abi3 wheel
+      - name: Build casadi core and ${{ matrix.wheel-tag }} wheel
         run: |
           mkdir -p output
           docker run -i --rm \
             -v "$PWD/casadi:/casadi" \
             -v "$PWD/output:/output" \
-            -e CASADI_VERSION \
+            -e CASADI_VERSION -e PYTHON_TAG -e ABI3_FLOOR -e WHEEL_TAG \
             "$MANYLINUX_RISCV64_IMAGE" bash -s <<'CASADI_BUILD_EOF'
           #!/usr/bin/env bash
           set -euxo pipefail
 
           CASADI_VERSION="${CASADI_VERSION:?must be set, e.g. 3.8.0}"
-          PY=/opt/python/cp312-cp312/bin/python
+          PY="/opt/python/$PYTHON_TAG-$PYTHON_TAG/bin/python"
 
           # swig ships preinstalled at /usr/local/bin in this image; only these are missing.
           # wget: CasADi's metis-external ExternalProject_Add patch step shells out to wget
@@ -131,14 +135,15 @@ jobs:
             -DWITH_SELFCONTAINED=ON -DWITH_BUILD_REQUIRED=ON -DWITH_THREAD=ON -DWITH_THREADSAFE_SYMBOLICS=ON \
             -DWITH_PYTHON_GIL_RELEASE=ON \
             -DWITH_PYTHON=ON -DPython3_EXECUTABLE="$PY" -DPYTHON_EXECUTABLE="$PY" \
-            -DWITH_PYTHON_LIMITED_API=ON -DPYTHON_LIMITED_API_TARGET=3.12 \
+            -DWITH_PYTHON_LIMITED_API=ON -DPYTHON_LIMITED_API_TARGET="$ABI3_FLOOR" \
             -DWITH_IPOPT=ON -DWITH_BUILD_IPOPT=ON \
             -DWITH_MUMPS=ON -DWITH_BUILD_MUMPS=ON -DWITH_BUILD_METIS=ON \
             -DWITH_LAPACK=ON -DWITH_QPOASES=ON \
             -H.
           cmake --build build --target install -j "$(nproc)"
 
-          wheel=$("$PY" misc/create_wheel_local.py "$CASADI_VERSION" 312 linux 64 manylinux_2_39-riscv64 /tmp/install --abi3)
+          wheel=$("$PY" misc/create_wheel_local.py "$CASADI_VERSION" "${PYTHON_TAG#cp}" linux 64 manylinux_2_39-riscv64 /tmp/install --abi3)
+          [[ "$wheel" == *-"$WHEEL_TAG"-* ]]
           mv "$wheel" /output/
 
           "$PY" -m pip install -q abi3audit
@@ -148,7 +153,7 @@ jobs:
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: casadi-${{ env.CASADI_VERSION }}-cp312-abi3-manylinux_riscv64
+          name: casadi-${{ env.CASADI_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: output/*.whl
           if-no-files-found: error
 
@@ -157,14 +162,15 @@ jobs:
           docker run -i --rm \
             -v "$PWD/casadi:/casadi" \
             -v "$PWD/output:/output" \
+            -e TEST_PYTHONS \
             "$MANYLINUX_RISCV64_IMAGE" bash -s <<'CASADI_TEST_EOF'
           #!/usr/bin/env bash
           set -euxo pipefail
 
           # abi3: same wheel installs on every interpreter its tag claims (upstream's own
           # test-python job reuses one build across cp311/cp313/cp314 the same way).
-          for tag in cp312-cp312 cp313-cp313 cp314-cp314; do
-            PY="/opt/python/$tag/bin/python"
+          for tag in $TEST_PYTHONS; do
+            PY="/opt/python/$tag-$tag/bin/python"
             "$PY" -m pip install --extra-index-url https://pypi.riseproject.dev/simple/ \
               --only-binary=numpy,scipy,pandas numpy scipy pandas looseversion
             "$PY" -m pip install /output/casadi-*.whl
