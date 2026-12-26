@@ -11827,7 +11827,16 @@ packages:
     Recheck of run port-20261211T104252Z (2026-12-26 05:00Z): live PyPI latest still 5.3.1 (cp313 only,
     no riscv64); RISE registry /simple/bpy/ still 404. Run 51831789639 (060d5bb) in progress, about 10
     h into the dependency stack step (about 21 h expected); PR 5106 open draft, no reviews or comments.
-    No push or dispatch. Next: unchanged, watch run 51831789639.'
+    No push or dispatch. Next: unchanged, watch run 51831789639.
+
+    Iteration 2 of run port-20261211T104252Z (2026-12-26 16:30Z): live PyPI latest still 5.3.1 (cp313 only,
+    no riscv64); RISE registry /simple/bpy/ still 404. Run 51831789639 (060d5bb) failed after about 16 h in the
+    dependency stack step (USD, 75%) with runner annotation Fatal glibc error pthread_mutex_lock.c:130 and no
+    compile error (same runner-level hang signature as iteration 13): treated as a flake, one rerun of failed
+    jobs is allowed and not yet used. No harvest cache was saved. Not rerun: runner load stayed at 39-40 running
+    and 20-28 pending for about 30 minutes of polling. PR 5106 open draft, no reviews or comments. Next: behind
+    the runner gate, rerun failed jobs of run 51831789639 once (run_attempt must still be 1); no code change
+    is needed. If it hangs the same way again, treat as deterministic and repair.'
 - pkg: imgui
   version: 2.0.0
   home: https://github.com/pyimgui/pyimgui
