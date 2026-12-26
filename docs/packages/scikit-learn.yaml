@@ -26,27 +26,36 @@ versions:
     filename: gpl-sources.tar
     description: gcc
 - version: 1.9.1
-  tag: scikit-learn-v1.9.1-20260918231049
+  tag: scikit-learn-v1.9.1-20261226215625
   files:
   - python: 3.11:manylinux
+    filename: scikit_learn-1.9.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cc2b62bb7df459a51256ecb74b12409a88e882670ece9b7387218e60ced30fce
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: scikit_learn-1.9.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: e20cc9b5451781201fb53ac7544bdf351b1f8983be3022c7b8d24d454834b0cd
+    sha256: 72794924e97ace46dea6e7ce4028cb70bbe9ac798dde2e3cc1cdc34f4e76b592
     requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: scikit_learn-1.9.1-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 8195109705d9bf6054d9da01b8e7a05f774bdb3f71ce34855b6920424579e209
+    sha256: e76be46dac3d7606c37a76433d2e1398beccdf2dc87fb29d2fd5e528901243ed
     requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: scikit_learn-1.9.1-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a3afb3478143346aef07881bedf8a2a263e27460d72e0dc03cb658106fd61ccb
+    sha256: 6f3c91c2f1413e2e8ceb96f76dd3dbe68b6d27b4cec2a8fd3c558a0669d5eef2
     requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: scikit_learn-1.9.1-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 147e35ea76f85d53cae4416be4d4a3fa34b6f262eef4a0cd9fc2c5b0e7bbe48b
+    sha256: 346b07e3f13823100656e268e3df1ec6a246b66e9d5c73ed414960be5478d323
     requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: scikit_learn-1.9.1-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 87cd4290865ea57fa38c0a896efa162701643af9683b8a21dfbc529cf7c1f594
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: scikit_learn-1.9.1-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b50808330d87f3723fff147df5c86bf86be096f1f1b8a7cd75a162f7f3fc642b
+    requires-python: '>=3.11'
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
