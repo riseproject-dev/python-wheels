@@ -1,0 +1,160 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel build at this tag (the build-wheels job of
+# .github/workflows/build-wheels.yml, which runs cibuildwheel on python/featomic in a manylinux
+# image with Rust added) and the all-deps environment of tox.ini:
+#   https://github.com/metatensor/featomic/blob/featomic-v0.6.7/.github/workflows/build-wheels.yml
+# This narrows that to Linux riscv64: the manylinux_2_39_riscv64 image gets the same Rust
+# toolchain from rustup instead of upstream's local Dockerfile, and since the wheel is py3-none
+# (a Rust cdylib loaded through ctypes) the image is driven directly instead of through
+# cibuildwheel.
+name: Build featomic wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/featomic.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-featomic.yml'
+      - 'docs/packages/featomic.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-featomic.yml'
+      - 'docs/packages/featomic.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: featomic
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build featomic ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+
+    env:
+      FEATOMIC_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout metatensor/featomic featomic-v${{ env.FEATOMIC_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: metatensor/featomic
+          ref: featomic-v${{ env.FEATOMIC_VERSION }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Write the build script
+        run: |
+          cat > build.sh <<'BUILD_SCRIPT'
+          set -euo pipefail
+
+          git config --global --add safe.directory /workspace
+
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.89
+          export PATH="$HOME/.cargo/bin:$PATH"
+
+          # Upstream ships no Cargo.lock, and metatensor-sys 0.2.3+ moved to a dlpk release that
+          # the metatensor 0.3 crate does not compile against.
+          cargo update -p metatensor-sys --precise 0.2.2
+
+          PY=/opt/python/cp312-cp312/bin
+          # metatensor-core has no riscv64 wheel on PyPI
+          PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true "$PY"/pip install -q \
+            auditwheel "setuptools>=77" "packaging>=26" cmake wheel "metatensor-core>=0.2.2,<0.3"
+
+          FEATOMIC_NO_LOCAL_DEPS=1 "$PY"/pip wheel python/featomic --no-deps --no-build-isolation -w dist
+          "$PY"/python -m auditwheel repair --exclude libmetatensor.so dist/*.whl -w /workspace/wheelhouse --plat manylinux_2_39_riscv64
+          BUILD_SCRIPT
+
+      - name: Build the wheel
+        run: |
+          docker run --rm \
+            -v "$(pwd)":/workspace \
+            --workdir /workspace \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash build.sh
+
+      - name: Verify the wheel tag and payload
+        run: |
+          set -euo pipefail
+          ls wheelhouse
+          python3 - <<'PY'
+          import glob, zipfile
+          (wheel,) = glob.glob("wheelhouse/*.whl")
+          assert "-py3-none-manylinux_" in wheel and wheel.endswith("riscv64.whl"), wheel
+          names = zipfile.ZipFile(wheel).namelist()
+          assert "featomic/lib/libfeatomic.so" in names, names
+          assert not any("libmetatensor" in n for n in names), names
+          assert any(n.endswith("LICENSE") for n in names), names
+          PY
+
+      - name: Install the wheel and run the test suite
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -q --upgrade pip
+          # upstream's all-deps tox environment without chemfiles, which has no riscv64 wheel
+          PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true pip install -q \
+            wheelhouse/*.whl ase pyscf pytest scipy sympy torch
+
+          python -c "import featomic; print(featomic.__version__)"
+          # --import-mode=append keeps the installed wheel authoritative over the checkout.
+          cd python/featomic
+          pytest --import-mode=append -rs
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: featomic-${{ env.FEATOMIC_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish featomic ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: featomic
+      version: ${{ matrix.version }}
