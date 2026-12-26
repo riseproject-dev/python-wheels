@@ -1,0 +1,144 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/Genesis-Embodied-AI/real-time-monitor/blob/v1.1.0/.github/workflows/python-wheels.yml
+name: Build real-time-monitor wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/real-time-monitor.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-real-time-monitor.yml'
+      - 'docs/packages/real-time-monitor.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-real-time-monitor.yml'
+      - 'docs/packages/real-time-monitor.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: real-time-monitor
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build real-time-monitor ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "real-time-monitor"
+      version: "${{ matrix.version }}"
+      repository: "Genesis-Embodied-AI/real-time-monitor"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's wheel only ships its own LICENSE; add those of the statically linked
+      # libraries and embedded fonts, at the versions conan and CMake fetch.
+      pre-build: |
+        sed -i 's/^version = "0\.0\.0"$/version = "${{ matrix.version }}"/' pyproject.toml
+        grep -qx 'version = "${{ matrix.version }}"' pyproject.toml
+        cp monitor/implot/LICENSE LICENSE.implot
+        fetch() { curl -fsSL --retry 3 "https://raw.githubusercontent.com/$2" -o "LICENSE.$1"; }
+        fetch DejaVu dejavu-fonts/dejavu-fonts/version_2_37/LICENSE
+        fetch imgui ocornut/imgui/v1.92.4/LICENSE.txt
+        fetch argparse p-ranav/argparse/v3.2/LICENSE
+        fetch glfw glfw/glfw/3.4/LICENSE.md
+        fetch nanobind wjakob/nanobind/v2.11.0/LICENSE
+        fetch robin-map Tessil/robin-map/v1.4.0/LICENSE
+        cat > rtm_smoke.py <<'PY'
+        import glob
+        import os
+        import shutil
+        import signal
+        import subprocess
+        import tempfile
+        import time
+
+        import real_time_monitor
+        from real_time_monitor import Parser, Probe
+
+        assert real_time_monitor.__file__.endswith(".so"), real_time_monitor.__file__
+        subprocess.run([shutil.which("rtm_gui"), "--help"], check=True)
+
+        out = tempfile.mkdtemp()
+        sock = os.path.join(out, "rtm.sock")
+        recorder = subprocess.Popen([shutil.which("rtm_recorder"), out, "-l", sock])
+        try:
+            for _ in range(100):
+                if os.path.exists(sock):
+                    break
+                time.sleep(0.1)
+            probe = Probe()
+            assert probe.init(process="python", task="smoke", period_ms=1, priority=42, listening_path=sock)
+            for _ in range(500):
+                with probe:
+                    time.sleep(0.001)
+            time.sleep(2)
+            del probe
+            time.sleep(2)
+        finally:
+            recorder.send_signal(signal.SIGINT)
+            recorder.wait(timeout=60)
+        assert recorder.returncode == 0, recorder.returncode
+
+        recordings = glob.glob(os.path.join(out, "*.tick"))
+        assert len(recordings) == 1, os.listdir(out)
+        parsed = Parser(recordings[0])
+        assert parsed.process == "python", parsed.process
+        assert len(parsed.samples()) == 1000, len(parsed.samples())
+        PY
+      # Upstream's before-all with AlmaLinux 8 package names replaced by Rocky 10 ones.
+      cibw-before-all-linux: >
+        dnf install -y libX11-devel libXrandr-devel libXinerama-devel libXcursor-devel libXi-devel
+        wayland-devel libxkbcommon-devel libglvnd-devel mesa-libGL-devel &&
+        cd {project} &&
+        pipx install conan &&
+        ./setup_build.sh /tmp/rtm_build_config
+      cibw-test-command: "python {project}/rtm_smoke.py"
+
+  publish:
+    name: Publish real-time-monitor ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: real-time-monitor
+      version: ${{ matrix.version }}
