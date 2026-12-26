@@ -75,10 +75,14 @@ jobs:
       # add them to PIP_ONLY_BINARY so pip uses this registry's riscv64 wheels
       # instead of reaching for a newer sdist-only PyPI release (tables needs
       # HDF5 headers, pillow needs libjpeg headers, neither on this image).
+      # matplotlib, contourpy, blosc2 (needed by tables) and pyyaml are pinned
+      # too so that pip does not compile their newest sdists.
       # GITHUB_ACTIONS=true repeats upstream's [tool.cibuildwheel] environment,
       # which CIBW_ENVIRONMENT replaces (gotcha 107); tests/test_testing.py keys
       # its xfail on it.
-      cibw-environment-linux: "GITHUB_ACTIONS=true SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ZIPLINE_RELOADED=${{ matrix.version }} PIP_ONLY_BINARY=numpy,scipy,pandas,tables,pillow,h5py"
+      # This also replaces the shared CIBW_ENVIRONMENT, so PIP_EXTRA_INDEX_URL
+      # has to be repeated or the wheel-only pins above find no riscv64 wheels.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple GITHUB_ACTIONS=true SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ZIPLINE_RELOADED=${{ matrix.version }} PIP_ONLY_BINARY=numpy,scipy,pandas,tables,pillow,h5py,matplotlib,contourpy,blosc2,pyyaml"
       # 3.1.1's tests predate numpy 2.4 and empyrical-reloaded 0.7. numpy 2.4
       # expired the 1.25 deprecation of ndim>0 array -> Python scalar
       # conversion (now TypeError "only 0-dimensional arrays can be
