@@ -61,7 +61,7 @@ jobs:
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       cibw-environment-linux: "APSW_HEAVY_DURATION=2"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      cibw-before-build: "python -c \"import shutil ; shutil.copyfile('tools/setup-pypi.cfg','setup.apsw')\""
+      cibw-before-build: "cd {package} && python -c \"import shutil ; shutil.copyfile('tools/setup-pypi.cfg','setup.apsw')\""
       cibw-test-command: "python -X faulthandler -m apsw.tests -v"
 
   publish:
