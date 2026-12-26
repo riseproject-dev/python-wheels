@@ -5,7 +5,7 @@ package-name: pyqrack
 source-code: https://github.com/vm6502q/pyqrack
 license: 'MIT, Third Party: LGPL-3.0-or-later (Qrack), BSD-3-Clause (OpenBLAS), Apache-2.0 (CLBlast), BSD-2-Clause (ocl-icd), GPL-3.0-or-later WITH GCC-exception-3.1 (libgfortran)'
 versions:
-- version: 2.35.1
+- version: 2.35.2
   patched: true
   license: MIT
   files:
