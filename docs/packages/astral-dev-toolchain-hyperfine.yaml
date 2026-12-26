@@ -3,5 +3,9 @@ source-code: https://github.com/sharkdp/hyperfine
 license: MIT OR Apache-2.0
 versions:
 - version: 2.0.0
+  tag: astral-dev-toolchain-hyperfine-v2.0.0-20261226104511
   files:
   - python: 3.11:manylinux
+    filename: astral_dev_toolchain_hyperfine-2.0.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 6b587ebeecfb075c6c8fff9d2dcee150e6cfba3546a9629676de6fa53aa24867
+    platform: manylinux
