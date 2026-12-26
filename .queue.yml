@@ -2274,9 +2274,9 @@ packages:
   version: 2.0.0
   home: https://github.com/sharkdp/hyperfine
   repo: https://github.com/sharkdp/hyperfine
-  status: queued
-  pr: null
-  notes: '2026-12-25 (iteration 2), stage: implemented and validated, waiting for runner capacity to open the PR. Branch package/astral-dev-toolchain-hyperfine pushed (head 2dc45d0d2af5), no PR, no run. Live PyPI 2.0.0, RISE registry 404. QEMU riscv64 (manylinux_2_39 image): maturin wheel manylinux_2_39_riscv64 with licenses verified; smoke test fixed for the schema_version 2 JSON export; cargo test with the wheel binary: 131 passed, 1 failed, the failure being fails_for_unknown_command_without_shell, a QEMU user-mode artifact (posix_spawn of a missing program exits 127 instead of raising; reproduced with Python) that passed natively on x86_64. Gate closed (running 40, pending 45) after polling. Next: under the runner gate, rebase, open the draft PR titled ''astral-dev-toolchain-hyperfine: add riscv64 build workflow'' (1 build job then 1 test job), set ci-running; no local revalidation needed; put the CI test counts in the PR counts line.'
+  status: ci-running
+  pr: https://github.com/riseproject-dev/python-wheels/pull/5456
+  notes: '2026-12-26 (iteration 3), stage: draft PR 5456 open (head 3185a781a820), first run 51895467897 (1 build job, 1 test job, publish dry run) in progress. Live PyPI 2.0.0, RISE registry 404. Earlier local QEMU riscv64 validation: wheel manylinux_2_39_riscv64 with licenses verified; cargo test 131 passed, 1 failed (fails_for_unknown_command_without_shell, a QEMU user-mode artifact that passed natively on x86_64). Next: check the run; if green, put the CI test counts in the PR counts line and mark the PR ready.'
 - pkg: bed-reader
   version: 1.3.0
   home: https://fastlmm.github.io/
