@@ -103,11 +103,36 @@ versions:
   - python: 3.15:manylinux
   - python: 3.15t:manylinux
 - version: 4.9.3
+  tag: ctranslate2-v4.9.3-20261226014129
   files:
   - python: 3.11:manylinux
+    filename: ctranslate2-4.9.3-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 160442e17ea30af672cf6ba2a67396c0da541067c1533c65073d2c82eb4107ae
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: ctranslate2-4.9.3-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 7f3c3f0b584ac4b74ba2291576a462d8ccdf69b282f0790d2ad266c84ff6fb53
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: ctranslate2-4.9.3-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: e76f2b880abb3463ffdc7a990d9090d3b3bb05744cf1966f87640a6fd4045520
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: ctranslate2-4.9.3-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 8bd9186a14fccd4e84b02c5cdf56d0a06e7b3eb35d173a6a83b5f051cf77361d
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: ctranslate2-4.9.3-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: b8fda6542888c562bd18cdb4b84e5254988153c81a8dfa672a5d12ed0e669f0d
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: ctranslate2-4.9.3-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 22fadac78406ee33df782fa19f17fb17550f463b040c9367d9b8e4f6cc8227db
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: ctranslate2-4.9.3-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 1310f0c6c23350db67513166c75bcf01436e889a0072af4d7babeaaa9f2ac43e
+    requires-python: '>=3.9'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
