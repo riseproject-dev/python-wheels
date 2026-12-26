@@ -2311,7 +2311,7 @@ packages:
   repo: https://github.com/metatensor/featomic
   status: queued
   pr: null
-  notes: 'Claimed 2026-12-26 (run port-20261211T104252Z iteration 1), stage: implementing. Live PyPI 0.6.7: only py3-none macOS, manylinux x86_64/aarch64, win_amd64 wheels and sdist (Rust cdylib plus ctypes), so a genuine riscv64 gap. Runtime deps available: metatensor-core 0.2.7 and wigners 0.4.1 on pypi.riseproject.dev, metatensor-operations 0.5.1 universal on PyPI. featomic-torch is an optional extra and a separate distribution. No PR or workflow exists. Next: local QEMU validation, then draft PR.'
+  notes: '2026-12-26 (run port-20261211T104252Z iteration 1), stage: implemented and validated, PR not yet opened because riscv64 runners stayed at 40 running jobs. Live PyPI 0.6.7: no riscv64 wheel on PyPI or pypi.riseproject.dev. Branch origin/package/featomic holds the port commit (build-featomic.yml, docs/packages/featomic.yaml). Upstream ships no Cargo.lock and a fresh resolve fails (metatensor-sys 0.2.7 uses dlpk 0.4, metatensor 0.3.0 needs 0.3), so the build pins metatensor-sys 0.2.2. Local: the riscv64 manylinux build reproduced that failure; with the pin the same build script and tests pass on x86_64 (140 passed, 1 skipped, chemfiles absent); riscv64 test dependencies all resolve to wheels; the pinned riscv64 build itself is left to PR CI. No open PR, no active run. Next: under the runner gate, open a draft PR titled "featomic: add riscv64 build workflow" from that branch and watch CI.'
 - pkg: openrsxl
   version: 0.5.1
   home: https://github.com/AmirShokry/openrsxl
