@@ -2234,7 +2234,7 @@ packages:
   repo: https://github.com/basetenlabs/dynamo
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5454
-  notes: 'Stage: first build running (2026-12-25). Draft PR 5454 head d4af91b70fb5. Run 51741367237, earlier cancelled for runner load before any build, was rerun under the runner gate (attempt 2): 4 riscv64 builds queued or in progress. Genuine gap, live PyPI 0.0.26 ships no riscv64 wheel; declared repository is not public, so the build uses the PyPI sdist. Native x86_64 musllinux build of the patched sdist: cp311-abi3 and cp314t, 59 tests passed each; riscv64 emulation not run. Next: check the 4 builds and publish dry run, then mark ready.'
+  notes: 'Stage: CI repair pushed (2026-12-26). Draft PR 5454 head 45748bab4884. Run 51741367237 attempt 2 built the cp311-abi3 manylinux wheel (abi3audit clean) but failed installing numpy for the tests: cibw-environment-linux replaced the default PIP_EXTRA_INDEX_URL (gotcha 107); the other 3 builds were cancelled by fail-fast. Fixed by setting it again; numpy, pytest and prometheus-client resolve under riscv64 emulation for cp311 and cp314t, manylinux and musllinux. Tests not yet run on riscv64. Run 51894916760 (4 builds) dispatched under the runner gate. Next: check builds and publish dry run, then mark ready.'
 - pkg: apsw-sqlite3mc
   version: 3.54.1.1
   home: https://github.com/utelle/apsw-sqlite3mc
