@@ -2241,7 +2241,7 @@ packages:
   repo: https://github.com/utelle/apsw-sqlite3mc
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5449
-  notes: 'Stage: build running (2026-12-26). Draft PR 5449 head 9f399b13c93d (sets fail-fast: false on build_wheels); run 51900095898 queued, PR verification checks green. Earlier run 51610549066 failed twice from runner infrastructure only (Docker daemon unreachable, different jobs and runners). Upstream ships no riscv64 wheel (live PyPI 3.54.1.1). Local emulated cp314 manylinux_2_39 build and test: 245 passed. Next: check the 14 builds and publish dry run of run 51900095898, then mark the PR ready.'
+  notes: 'Stage: CI repair (2026-12-26). Draft PR 5449 head 9f399b13c93d, run 51900095898: all 14 builds failed in before-build (tools/setup-pypi.cfg not found) because cibuildwheel runs it from the workspace root while the source is checked out in a subdirectory. Upstream ships no riscv64 wheel (live PyPI 3.54.1.1). Next: change into the package directory in before-build, reproduce with cibuildwheel under QEMU in the CI layout, push.'
 - pkg: hotcoco
   version: 1.7.0
   home: https://derekallman.github.io/hotcoco/
