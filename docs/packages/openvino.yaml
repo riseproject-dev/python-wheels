@@ -4,24 +4,27 @@ license: Apache-2.0
 versions:
 - version: 2026.3.1
   patched: true
-  tag: openvino-v2026.3.1-20260929110634
+  tag: openvino-v2026.3.1-20261226123106
   files:
   - python: 3.11:manylinux
+    filename: openvino-2026.3.1-1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: edea90f0c64d7f540ce1749517fa0cf484c406529862e5d590c1ee51472ad996
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: openvino-2026.3.1-1-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 77c6d569f31f68bc4f25f93a19e1c2cfa5a2edc716509ddb10d957d303c4cd62
+    sha256: 0bac010e904ea3d1d8ebe44405e162d66905fb71ad503ad7e94533d88eba9059
     requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: openvino-2026.3.1-1-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 763582ae7357d74c5aff87415fdeb8e1ee23966a88401bad0508f9d6cc9027c1
+    sha256: 29842713701873aa37d5dc35953efdd9ff5f272f3b4b82193f1e41ca530be6d4
     requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: openvino-2026.3.1-1-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 6a387e70330c7fd26f730adffe2a8d86fe0b3348a4a72a5e525d7e79b61b1e18
+    sha256: 5dd4b887f4cd626ca81161e412682105e22302f217d86e9210a01ac73c0e0d05
     requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: openvino-2026.3.1-1-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 98aef13ec9747ac540f29b6177d0ba9dea117aac8b5deead6a935d1723f722db
+    sha256: f6bede576c252aadc7d25a31427f88acc6af692ff096f6b1063c83c326488bf0
     requires-python: '>=3.10'
 - version: 2026.4.0
   files:
