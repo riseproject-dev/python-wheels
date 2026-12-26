@@ -1,0 +1,200 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/vm6502q/pyqrack/blob/v2.35.1/.github/workflows/build.yml
+name: Build pyqrack wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pyqrack.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyqrack.yml'
+      - 'docs/packages/pyqrack.yaml'
+      - 'patches/pyqrack/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pyqrack.yml'
+      - 'docs/packages/pyqrack.yaml'
+      - 'patches/pyqrack/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pyqrack
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build pyqrack ${{ matrix.version }} py3-none-manylinux_riscv64
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "pyqrack"
+      version: "${{ matrix.version }}"
+      repository: "vm6502q/pyqrack"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "py3-none-manylinux_riscv64"
+      timeout-minutes: 120
+      patches: true
+      cibw-build: "cp312-manylinux_riscv64"
+      # Upstream installs Boost, OpenBLAS, CLBlast and the OpenCL loader with
+      # apt. Rocky 10 has no CLBlast for riscv64, so it comes from a pinned
+      # source tarball. The LICENSE.* copies end up in dist-info.
+      cibw-before-all-linux: >-
+        dnf -y install boost-devel openblas-devel ocl-icd-devel opencl-headers xxd &&
+        curl -fsSL -o /tmp/clblast.tar.gz https://github.com/CNugteren/CLBlast/archive/refs/tags/1.7.0.tar.gz &&
+        echo "cac83330a6110214f2b7efc8e46062536f40ba96122f3b2a074a51497d8ca9e7  /tmp/clblast.tar.gz" | sha256sum -c - &&
+        tar xzf /tmp/clblast.tar.gz -C /tmp &&
+        cmake -S /tmp/CLBlast-1.7.0 -B /tmp/clblast-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr &&
+        cmake --build /tmp/clblast-build -j"$(nproc)" &&
+        cmake --install /tmp/clblast-build &&
+        cp /tmp/CLBlast-1.7.0/LICENSE {project}/LICENSE.clblast &&
+        cp /usr/share/licenses/openblas/LICENSE {project}/LICENSE.openblas &&
+        cp /usr/share/licenses/ocl-icd/COPYING {project}/LICENSE.ocl-icd &&
+        cp /usr/share/licenses/libgcc/COPYING.RUNTIME {project}/LICENSE.libgfortran
+      # setup.py declares no ext_modules, so bdist_wheel would tag the wheel
+      # py3-none-any; the placeholder forces a platform tag that auditwheel
+      # then turns into manylinux_riscv64.
+      cibw-build-frontend: "build; args: -C--build-option=--plat-name=linux_riscv64"
+      cibw-test-requires: "pytest numpy"
+      cibw-test-sources: "pyqrack/tests"
+      cibw-test-command: "python -m pytest {project}/pyqrack/tests"
+
+  verify_wheels:
+    name: Test pyqrack ${{ matrix.version }} py3-none-manylinux_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      PYQRACK_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Checkout pyqrack tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: vm6502q/pyqrack
+          ref: v${{ env.PYQRACK_VERSION }}
+          sparse-checkout: pyqrack/tests
+          path: pyqrack-src
+          persist-credentials: false
+
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pyqrack-${{ env.PYQRACK_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel carries libqrack_pinvoke and the licences
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import sys, zipfile
+
+          for whl in sys.argv[1:]:
+              names = zipfile.ZipFile(whl).namelist()
+              assert any(n.endswith("qrack_lib/libqrack_pinvoke.so") for n in names), whl
+              assert any(n.endswith("qrack_lib/QRACK-LICENSE.md") for n in names), whl
+              for lib in ("libOpenCL", "libclblast", "libopenblas"):
+                  assert any(n.rsplit("/", 1)[-1].startswith(lib) for n in names), (whl, lib)
+              licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n}
+              assert licences >= {"LICENSE", "LICENSE.clblast", "LICENSE.openblas",
+                                  "LICENSE.ocl-icd", "LICENSE.libgfortran"}, (whl, licences)
+              print(whl, "ok")
+          EOF
+
+      # PoCL gives the runner a CPU OpenCL device, which exercises the OpenCL
+      # engine that the deviceless tests of the build job cannot reach.
+      - name: Install a CPU OpenCL device
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-venv pocl-opencl-icd
+
+      - name: Test the wheel against the OpenCL device
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install --extra-index-url https://pypi.riseproject.dev/simple/ --only-binary=:all: wheelhouse/*.whl pytest numpy
+          # Run outside the checkout so its pyqrack/ cannot shadow the wheel.
+          cp -r pyqrack-src/pyqrack/tests "${RUNNER_TEMP}/tests"
+          cd "${RUNNER_TEMP}"
+          "${GITHUB_WORKSPACE}/venv/bin/python" -m pytest tests -s 2>&1 | tee pytest.log
+          grep -q "Device #0" pytest.log
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for pyqrack ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # OpenBLAS is compiled with gfortran, so auditwheel vendors the image's
+      # libgfortran.
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc
+          output: gpl-sources.tar
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pyqrack-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish pyqrack ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pyqrack
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: pyqrack-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
