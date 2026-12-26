@@ -204,30 +204,54 @@ versions:
     requires-python: '>=3.12'
   - python: 3.14t:musllinux
 - version: 1.18.1
-  tag: scipy-v1.18.1-20260902125649
   patched: true
+  tag: scipy-v1.18.1-20261226143547
   files:
   - python: 3.12:manylinux
     filename: scipy-1.18.1-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 521a24e6cfc22e4e91cd5c3309e33d4a90bf33704a70d2effb6aa320e0877194
+    sha256: 53e91eab4f0ebe3d28f9d6600b0301c5185a102e91660b88a6be895b1b6c3611
     requires-python: '>=3.12'
   - python: 3.12:musllinux
+    filename: scipy-1.18.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 52a053c074941129fcee2452fbdb72dc174a8e40dabe7a413e113c88a1074407
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
     filename: scipy-1.18.1-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 5f3f4265f58abbf320850128dfbc2aa4018ed3de6ad8849cc27f44c92eaea37b
+    sha256: aa35c3d650d7458b31ab77a9e21660607f7911bc0fd2c6a564e52015e2eb8e2e
     requires-python: '>=3.12'
   - python: 3.13:musllinux
+    filename: scipy-1.18.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 2aa6b2a72caedf3a95580cb280d64f5defbe61c0aab861a8cf79397340760e7c
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
     filename: scipy-1.18.1-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: b654ad0dfd1f7df8819618786b2fd0665d5e034ff18f77da522afd266048b2c1
+    sha256: c4cf5aec8f54b30125150455cc3b7101897f40b8ed5c875af81eb916a59dae1a
     requires-python: '>=3.12'
   - python: 3.14:musllinux
+    filename: scipy-1.18.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: c68743df4c9d6caceceecf292184e732ae55ed2f5a01e35e21dd99142c9f0ec4
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
     filename: scipy-1.18.1-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 4abf7bb50d12f472977ccc40c26f7fe2928b60c05062a163b4b8942529dbc74e
+    sha256: f81a06667104f88edfecfa438baaf09361b27f7978ad92273b7710367914b90b
     requires-python: '>=3.12'
   - python: 3.14t:musllinux
+    filename: scipy-1.18.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: a6f2467ccf8248f478e4ca6a6554d7e9b6db54f37f1fda386eaa6afbd6fc2f9c
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: scipy-1.18.1-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 6563d833b06c66a750f8cbdc5e772e3aff0635046e097f13f0132988e697f7e8
+    requires-python: '>=3.12'
   - python: 3.15:musllinux
+    filename: scipy-1.18.1-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 25e3220425f20cb9628881b4b2d774c4d2dda2cbf826123f53e76ba5dac531a9
+    requires-python: '>=3.12'
   - python: 3.15t:manylinux
+    filename: scipy-1.18.1-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 88f67fa4934f9d4a995413407d666318e457bc8ee556ef039f4b66e21b73dc96
+    requires-python: '>=3.12'
   - python: 3.15t:musllinux
+    filename: scipy-1.18.1-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 965ca82ad8a9c77160dcee7b4bc7669c89b54edf2e92fb795469ec2728e43b09
+    requires-python: '>=3.12'
