@@ -83,6 +83,11 @@ jobs:
       # This also replaces the shared CIBW_ENVIRONMENT, so PIP_EXTRA_INDEX_URL
       # has to be repeated or the wheel-only pins above find no riscv64 wheels.
       cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple GITHUB_ACTIONS=true SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ZIPLINE_RELOADED=${{ matrix.version }} PIP_ONLY_BINARY=numpy,scipy,pandas,tables,pillow,h5py,matplotlib,contourpy,blosc2,pyyaml"
+      # Upstream's pyproject.toml runs {project}/tests, but the source is checked out in a
+      # subdirectory here; the shared workflow only rewrites {project} in cibw-* inputs.
+      cibw-test-command: >-
+        pytest -n auto --reruns 5 --dist=loadgroup --strict-markers --disable-warnings -q
+        {project}/tests
       # 3.1.1's tests predate numpy 2.4 and empyrical-reloaded 0.7. numpy 2.4
       # expired the 1.25 deprecation of ndim>0 array -> Python scalar
       # conversion (now TypeError "only 0-dimensional arrays can be
@@ -91,7 +96,9 @@ jobs:
       # only warns. empyrical-reloaded 0.7 turned zero-dispersion sharpe
       # from inf into None. These are installed after <wheel>[test], so
       # pip downgrades the numpy/empyrical that install pulled in.
-      cibw-test-requires: numpy<2.4 empyrical-reloaded<0.7
+      # exchange-calendars 4.13.3 changes the CMES calendar such that
+      # test_bar_data's test_can_trade_delisted fails, on x86_64 too.
+      cibw-test-requires: numpy<2.4 empyrical-reloaded<0.7 exchange-calendars<4.13.3
       # h5py, a hard runtime dependency, has no riscv64 wheel for cp310/cp311
       # on PyPI or our registry (gotcha 149).
       cibw-test-skip: cp310-* cp311-*
