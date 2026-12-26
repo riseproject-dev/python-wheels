@@ -2320,12 +2320,12 @@ packages:
   pr: null
   notes: 'Run port-20261211T104252Z iteration 2, stage: live state rechecked (PyPI 0.5.1, no RISE wheel, no PR or remote branch); local commit rebased on origin/main, 10-row matrix and riscv64 test dependency wheels confirmed. Next: push and open the draft PR once riseproject-dev runner capacity allows.'
 - pkg: pyqrack
-  version: 2.35.1
+  version: 2.35.2
   home: https://github.com/vm6502q/pyqrack
   repo: https://github.com/vm6502q/pyqrack
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5461
-  notes: 'Run port-20261211T104252Z iteration 1, stage: CI. Draft PR 5461 (head 8d80283), run 51912371661. Builds 2.35.1 with OpenCL, OpenBLAS and CLBlast 1.7.0 (from source; absent from Rocky 10 riscv64). Recipe validated on Rocky 10 x86_64: 32 upstream tests pass without a device and on PoCL; no riscv64 emulation run (qemu lock held by other builds). Next: check run; when all green, update the PR description last line with test counts and mark ready.'
+  notes: 'Run port-20261211T104252Z iteration 2, stage: CI repair pushed. Draft PR 5461 (head f842b02), run 51943103232. Run 51912371661 built the 2.35.1 riscv64 wheel but the cibuildwheel test command pointed at /project/pyqrack/tests; now runs the staged pyqrack/pyqrack/tests (32 passed on x86_64 with PoCL against upstream 2.35.2). Also moved to latest upstream 2.35.2. Next: check run; when all green, update the PR description last line with test counts and mark ready.'
 - pkg: datagrunt
   version: 5.8.2
   home: https://www.datagrunt.io/
