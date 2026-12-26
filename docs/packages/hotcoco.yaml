@@ -4,5 +4,9 @@ license: MIT
 versions:
 - version: 1.7.0
   patched: true
+  tag: hotcoco-v1.7.0-20261226150800
   files:
   - python: 3.11-abi3:manylinux
+    filename: hotcoco-1.7.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ca74fed7bad8d04a328ba6fa0111dd15e8f36869359e8eb59ff34cc94a13252f
+    requires-python: '>=3.10'
