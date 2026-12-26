@@ -2122,7 +2122,7 @@ packages:
   repo: https://github.com/Ladybug-Memory/pgembed
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5435
-  notes: '2026-12-26 iteration 7: run 51832178753 ended cancelled; both PostgreSQL build jobs succeeded, all six wheel jobs hit the 120 min job timeout with several pytest server-start tests FAILED and then hung. Now: reproducing under QEMU with the run pginstall artifacts. PR 5435 draft.'
+  notes: '2026-12-26 iteration 7: wheel timeouts of run 51832178753 caused by (a) SQLAlchemy 2.1 defaulting to psycopg 3 while the 0.2.0 test extra installs psycopg2, leaving a multiprocessing test blocked, and (b) manylinux non-PIE PostgreSQL binaries broken by auditwheel patchelf (gotcha 595). Pushing fix (sqlalchemy<2.1, Ttext-segment LDFLAGS). QEMU check of server tests and extension smoke not run: shared qemu.lock busy over an hour.'
 - pkg: randomgen
   version: 2.5.1
   home: https://bashtage.github.io/randomgen/
