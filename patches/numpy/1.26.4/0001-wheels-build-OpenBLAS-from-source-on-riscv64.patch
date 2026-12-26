@@ -42,7 +42,7 @@ index 3217ce4..46ceaa6 100644
 +    mkdir -p /tmp/openblas-src
 +    tar -xzf /tmp/openblas.tar.gz -C /tmp/openblas-src --strip-components 1
 +    openblas_make=(env -u CFLAGS -u CXXFLAGS -u LDFLAGS make -C /tmp/openblas-src BINARY=64 INTERFACE64=1 SYMBOLSUFFIX=64_ TARGET=RISCV64_GENERIC NUM_THREADS=64)
-+    "${openblas_make[@]}" -j"$(nproc)" libs netlib shared
++    "${openblas_make[@]}" -j"$(nproc)" shared
 +    "${openblas_make[@]}" PREFIX=/usr/local install
 +elif [[ $RUNNER_OS == "Linux" || $RUNNER_OS == "macOS" ]] ; then
      basedir=$(python tools/openblas_support.py)
