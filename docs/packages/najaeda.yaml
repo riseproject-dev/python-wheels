@@ -3,10 +3,29 @@ source-code: https://github.com/keplertech/naja
 license: Apache-2.0
 versions:
 - version: 0.8.12
+  tag: najaeda-v0.8.12-20261226075228
   files:
-  - python: '3.11:manylinux'
-  - python: '3.12:manylinux'
-  - python: '3.13:manylinux'
-  - python: '3.14:manylinux'
-  - python: '3.14t:manylinux'
-  - python: '3.15:manylinux'
+  - python: 3.11:manylinux
+    filename: najaeda-0.8.12-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 99d0952460a4c66febdbdb6b2698b905e8712072971326b8b5754003aa005ae5
+    requires-python: '>=3.10'
+  - python: 3.12:manylinux
+    filename: najaeda-0.8.12-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 0dfd4ca14456cb18b621f1332bf47dff6c85325b0482046e917b3a188a76c113
+    requires-python: '>=3.10'
+  - python: 3.13:manylinux
+    filename: najaeda-0.8.12-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 2015b79c3d4306c616f8f6578313f4fff015b41a1a1b6e56b886994a9fabef42
+    requires-python: '>=3.10'
+  - python: 3.14:manylinux
+    filename: najaeda-0.8.12-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 3c6716c5b2ccfe0eb26d4c0e85b556f8aa821eccddea75869d24e793a1715a4c
+    requires-python: '>=3.10'
+  - python: 3.14t:manylinux
+    filename: najaeda-0.8.12-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: d82e627ba04379dc01919dfa8501dd9798dbb4a3f5bae77b66138f3ed068ae4a
+    requires-python: '>=3.10'
+  - python: 3.15:manylinux
+    filename: najaeda-0.8.12-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 980aee6611b2e4b75c3606bba3f2d5b5612503be66983636806d96441ad870ea
+    requires-python: '>=3.10'
