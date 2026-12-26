@@ -2318,7 +2318,7 @@ packages:
   repo: https://github.com/AmirShokry/openrsxl
   status: queued
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~66,922 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Claimed 2026-12-26 (run port-20261211T104252Z iteration 1), stage: implementing. Live PyPI 0.5.1 ships per-interpreter cp310-cp314 and cp314t wheels for manylinux and musllinux (PyO3 Rust extension) but no riscv64; RISE registry has none. Only runtime dep et-xmlfile is universal; test deps have riscv64 or universal wheels. MIT. No PR or workflow exists. Next: local QEMU validation, then draft PR.'
 - pkg: pyqrack
   version: 2.33.3
   home: https://github.com/vm6502q/pyqrack
