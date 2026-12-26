@@ -119,6 +119,16 @@ jobs:
           assert any(n.endswith("LICENSE") for n in names), names
           PY
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      # after the build: a modified tree would change the wheel's version
+      - name: Apply test patches
+        run: git apply -v python-wheels/patches/featomic/"${FEATOMIC_VERSION}"/*.patch
+
       - name: Install the wheel and run the test suite
         run: |
           set -euo pipefail
