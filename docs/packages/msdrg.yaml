@@ -3,5 +3,10 @@ source-code: https://pypi.org/project/msdrg/#files
 license: MIT AND OLDAP-2.8
 versions:
 - version: 1.2.0
+  tag: msdrg-v1.2.0-20261226143629
   files:
   - python: 3.11:manylinux
+    filename: msdrg-1.2.0-py3-none-manylinux_2_31_riscv64.whl
+    sha256: 2d0c54e8288bde4ac9dd0cac7ba0d4727bd65cc8330767fd239c9d2bc674226f
+    platform: manylinux
+    requires-python: '>=3.11'
