@@ -63,10 +63,32 @@ versions:
     filename: gpl-sources.tar
     description: gcc
 - version: 1.10.0
+  tag: scikit-learn-v1.10.0-20261226215747
   files:
   - python: 3.12:manylinux
+    filename: scikit_learn-1.10.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 503ca6d956ccef171d205de27d4b7b7c6ee6261091a156eb90cebfb8fef0fd39
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: scikit_learn-1.10.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 430680a4aa5bb446193d6570a7418768963fa52f70a1faf15664601a6b5dc2f5
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: scikit_learn-1.10.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c5986232310f421b6a87c6c044e9589ae8ccf056a7131a16bca1988e492f551c
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
+    filename: scikit_learn-1.10.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b4fff0f3b4780141f2ce9530a0a4328766fa65eb5e7afb34116f9c84a6237f2d
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: scikit_learn-1.10.0-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 95f7e122b538f6620992835d132266832203da949f2657df153e21cd61783044
+    requires-python: '>=3.12'
   - python: 3.15t:manylinux
+    filename: scikit_learn-1.10.0-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a02c047c2aec90d227d489bc9ba4dd5a58f1f515e63037829d23773c7d4d201e
+    requires-python: '>=3.12'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
