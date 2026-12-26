@@ -1,0 +1,25 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] Ship the licenses of the bundled libraries
+
+The Linux wheels bundle libnetsnmp and OpenSSL but carry only the ezsnmp
+license. List the net-snmp and OpenSSL license texts, which the build
+places next to setup.cfg, so they land in the wheel.
+
+Upstream-Status: To upstream [submit once the RISE port is merged]
+---
+diff --git a/setup.cfg b/setup.cfg
+index 8e4ebbb..3f3da99 100644
+--- a/setup.cfg
++++ b/setup.cfg
+@@ -59,7 +59,10 @@ long_description_content_type = text/x-rst
+ long_description = file: README.rst
+ description_file = README.rst
+ license = BSD-3-Clause
+-license_files = LICENSE
++license_files =
++    LICENSE
++    LICENSE.net-snmp
++    LICENSE.openssl
+ classifiers =
+     Development Status :: 5 - Production/Stable
+     Intended Audience :: Developers
