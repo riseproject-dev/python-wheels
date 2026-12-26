@@ -2318,7 +2318,7 @@ packages:
   repo: https://github.com/AmirShokry/openrsxl
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5463
-  notes: 'Run port-20261211T104252Z iteration 3, stage: CI repair. Run 51944262994 failed: the test suites take hours serially on riscv64 (main suite alone 2.5h, 180 min timeout), and cp314t musllinux has no psutil wheel (only the benchmark tools use it). Fix committed locally: pytest-xdist -n auto and no psutil. Full suite passes under xdist on x86_64; all targets resolve their test dependencies. Next: push to package/openrsxl once runners have capacity and check the run.'
+  notes: 'Run port-20261211T104252Z iteration 3, stage: CI repair, not pushed (riscv64 runners at capacity). Run 51944262994 failed: the suites take hours serially on riscv64 (main suite 2.5h, 180 min timeout), and cp314t musllinux has no psutil wheel. Apply to build-openrsxl.yml on package/openrsxl (head 01860a06): in run-tests.sh replace psutil with pytest-xdist on the pip line (only benchmark tools use psutil); add -n auto to the tests, OPENPYXL_LXML=False and OPENRSXL_PURE_PYTHON=1 pytest runs, not tests/upstream; pass -e PYTHONUNBUFFERED=1 to the musllinux docker run. Checked: all suites run here pass under xdist on x86_64 and test dependencies resolve for the sampled targets; QEMU check did not run (qemu lock busy). Then push under the runner gate, keep PR 5463 draft, and add to its Differs from upstream list: tests run in parallel with pytest-xdist, psutil not installed.'
 - pkg: pyqrack
   version: 2.35.2
   home: https://github.com/vm6502q/pyqrack
