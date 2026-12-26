@@ -21425,3 +21425,10 @@ Wrote build-packingsolver.yml (single cp312-abi3-manylinux_riscv64 job, no pytho
   status: queued
   pr: null
   notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+- pkg: numkong
+  version: 7.8.7
+  home: https://github.com/ashvardanian/NumKong
+  repo: https://github.com/ashvardanian/NumKong
+  status: queued
+  pr: null
+  notes: 'Claimed; stage: implementation. Scope is musllinux riscv64 only: PyPI 7.8.7 already ships manylinux riscv64 wheels for cp310-cp314t, and musllinux wheels for x86_64, aarch64, ppc64le and s390x, but upstream pyproject.toml skips *-musllinux_riscv64 (Alpine clang 20 cannot see RVV intrinsics behind per-function target("arch=+v")). No numkong PR or workflow exists and the RISE registry /simple/numkong/ is 404 (2026-12-26). No runtime or build dependencies beyond setuptools. Next: build cp311-cp314t musllinux wheels and open the PR.'
