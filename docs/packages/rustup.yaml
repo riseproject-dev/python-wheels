@@ -1,0 +1,8 @@
+package-name: rustup
+source-code: https://github.com/konstin/rustup-pypi
+license: MIT OR Apache-2.0
+versions:
+- version: 1.29.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux

@@ -1,0 +1,198 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on https://github.com/konstin/rustup-pypi/blob/main/.github/workflows/publish.yml and ci.yml:
+# rustup.build_rustup_wheels repackages the official rustup-init binaries into py3-none-<platform> wheels.
+name: Build rustup wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/rustup.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rustup.yml'
+      - 'docs/packages/rustup.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-rustup.yml'
+      - 'docs/packages/rustup.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: rustup
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build rustup ${{ matrix.version }} py3-none riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+
+    env:
+      RUSTUP_PYPI_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Download the upstream sdist and the rustup licenses
+        run: |
+          curl -fsSL "https://files.pythonhosted.org/packages/source/r/rustup/rustup-${RUSTUP_PYPI_VERSION}.tar.gz" | tar xz
+          # Post-releases of the PyPI package add a fourth version component
+          rustup_version="$(echo "${RUSTUP_PYPI_VERSION}" | cut -d. -f1-3)"
+          for license in LICENSE-APACHE LICENSE-MIT; do
+            curl -fsSL "https://raw.githubusercontent.com/rust-lang/rustup/${rustup_version}/${license}" \
+              -o "rustup-${RUSTUP_PYPI_VERSION}/${license}"
+          done
+
+      - name: Apply patches
+        working-directory: rustup-${{ matrix.version }}
+        run: |
+          for patch in ../python-wheels/patches/rustup/"${RUSTUP_PYPI_VERSION}"/00*.patch; do
+            patch -p1 < "$patch"
+          done
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      - name: Build wheels
+        working-directory: rustup-${{ matrix.version }}/src
+        run: |
+          uv run --no-project --python 3.12 --with 'httpx>=0.28.1,<0.29.0' --with 'tqdm>=4.67.1,<5.0.0' python - <<'EOF'
+          import asyncio
+          import sys
+
+          from rustup._build_wheel import pypi_targets
+          from rustup.build_rustup_wheels import main
+
+          for target in list(pypi_targets):
+              if not target.startswith("riscv64"):
+                  del pypi_targets[target]
+          sys.argv += ["--binary-dir", "../../binaries", "--out-dir", "../../dist"]
+          asyncio.run(main())
+          EOF
+
+      - name: Check the wheels ship the official riscv64 rustup binaries
+        working-directory: rustup-${{ matrix.version }}/src
+        run: |
+          uv run --no-project --python 3.12 --with 'httpx>=0.28.1,<0.29.0' python - <<'EOF'
+          import hashlib
+          import os
+          import zipfile
+          from pathlib import Path
+
+          from rustup._build_wheel import rustup_targets
+
+          version = os.environ["RUSTUP_PYPI_VERSION"]
+          expected = {
+              "manylinux_2_31_riscv64": rustup_targets["riscv64gc-unknown-linux-gnu"],
+              "musllinux_1_2_riscv64": rustup_targets["riscv64gc-unknown-linux-musl"],
+          }
+          wheels = sorted(path.name for path in Path("../../dist").glob("*.whl"))
+          assert wheels == [f"rustup-{version}-py3-none-{tag}.whl" for tag in expected], wheels
+          for tag, sha256 in expected.items():
+              with zipfile.ZipFile(f"../../dist/rustup-{version}-py3-none-{tag}.whl") as wheel:
+                  binary = wheel.read(f"rustup-{version}.data/scripts/rustup")
+                  assert hashlib.sha256(binary).hexdigest() == sha256, tag
+                  for license in ("LICENSE-APACHE", "LICENSE-MIT"):
+                      wheel.getinfo(f"rustup-{version}.dist-info/licenses/{license}")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: rustup-${{ matrix.version }}-py3-none-manylinux_riscv64
+          path: dist/*manylinux*.whl
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: rustup-${{ matrix.version }}-py3-none-musllinux_riscv64
+          path: dist/*musllinux*.whl
+          if-no-files-found: error
+
+  test_wheels:
+    name: Test rustup ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: rustup-${{ matrix.version }}-py3-none-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - name: Install a toolchain and build a test package
+        env:
+          IMAGE: quay.io/pypa/${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}_riscv64
+          PYTHON: /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python
+        run: |
+          docker run --rm -i -v "$PWD/dist:/dist:ro" -e PYTHON "$IMAGE" bash -s <<'EOF'
+          set -euxo pipefail
+          "$PYTHON" -m venv /venv
+          /venv/bin/pip install --no-index --only-binary=:all: --find-links /dist rustup
+          /venv/bin/rustup --help
+          /venv/bin/rustup default stable
+          /venv/bin/cargo --help
+          cd /root
+          /venv/bin/cargo new foo
+          cd foo
+          /venv/bin/cargo run
+          /venv/bin/rustup -vV
+          /venv/bin/cargo -vV
+          /venv/bin/rustc -vV | grep '^host: riscv64gc-unknown-linux-'
+          EOF
+
+  publish:
+    name: Publish rustup ${{ matrix.version }}
+    needs: [setup, build_wheels, test_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: rustup
+      version: ${{ matrix.version }}

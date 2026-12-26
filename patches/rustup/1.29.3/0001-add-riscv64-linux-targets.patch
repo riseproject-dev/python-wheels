@@ -1,0 +1,29 @@
+Add the riscv64 Linux targets
+
+rust-lang publishes rustup-init for riscv64gc glibc and musl. The glibc
+binary needs GLIBC_2.29, so it is tagged manylinux_2_31.
+
+Upstream-Status: To upstream [not yet submitted]
+
+diff --git a/src/rustup/_build_wheel.py b/src/rustup/_build_wheel.py
+index 77f25d7..5ed1abf 100644
+--- a/src/rustup/_build_wheel.py
++++ b/src/rustup/_build_wheel.py
+@@ -43,6 +43,8 @@ rustup_targets = {
+     "powerpc64-unknown-linux-gnu": "455438300b07ae7b623bd32f8c4785160438ae3d82579c158807ec491217ba9b",
+     "powerpc64le-unknown-linux-gnu": "d5b321db031525fbee38b736846f07a16df22b354a1964bbb79ff83495dbc0c9",
+     "powerpc64le-unknown-linux-musl": "334e1e79626a20a31f5cbc4d16e0386b280cc77e46da90bf5db68045b2012a74",
++    "riscv64gc-unknown-linux-gnu": "e4a960952692ac3dfb5fa4f74e593517241b83e43a93fbdcf2213c811748f1ae",
++    "riscv64gc-unknown-linux-musl": "3d87288288b166938b770e86a96f412b21413465b093ebee1efa71c6b9efd294",
+     "s390x-unknown-linux-gnu": "df1762614062280a326ac988019ed1f8ceebeafa5fac95164a7201ff10e31d4b",
+     "x86_64-apple-darwin": "bc107f1fb0228de7fa32413c89c1b305cea9cd256e94b01150cd054128145429",
+     "x86_64-linux-android": "fc98a8c0dc910fcd0f462e55a1827203a5c416860113dd62d42b94e0297bea0b",
+@@ -72,6 +74,8 @@ pypi_targets = {
+     "powerpc64-unknown-linux-gnu": "manylinux_2_17_ppc64",
+     "powerpc64le-unknown-linux-gnu": "manylinux_2_17_ppc64le",
+     "powerpc64le-unknown-linux-musl": "musllinux_1_1_ppc64le",
++    "riscv64gc-unknown-linux-gnu": "manylinux_2_31_riscv64",
++    "riscv64gc-unknown-linux-musl": "musllinux_1_2_riscv64",
+     "s390x-unknown-linux-gnu": "manylinux_2_17_s390x",
+     "x86_64-apple-darwin": "macosx_10_12_x86_64",
+     "x86_64-pc-windows-msvc": "win_amd64",
