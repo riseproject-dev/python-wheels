@@ -2330,9 +2330,9 @@ packages:
   version: 5.8.2
   home: https://www.datagrunt.io/
   repo: https://github.com/pmgraham/datagrunt
-  status: queued
+  status: blocked-on-dependency
   pr: null
-  notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~66,593 downloads/month). Not triaged yet (stage: not started).'
+  notes: 'Triaged 2026-12-26 against live PyPI 5.8.2 (MIT, Requires-Python >=3.11, source pmgraham/datagrunt). Genuine gap: upstream ships one cp311-abi3 wheel (maturin, rust/datagrunt-python) for manylinux x86_64/aarch64, macOS arm64 and win_amd64 plus an sdist; no riscv64 on PyPI, pypi.riseproject.dev (404) and no PR, branch, workflow or docs entry. Target: one cp311-abi3 manylinux row, tested on cp311. Blocker: runtime dependency pyarrow>=24.0.0 has no cp311 riscv64 wheel on PyPI or pypi.riseproject.dev (registry has 24+ only for cp312 and newer). duckdb (cp311), polars-runtime-32 (cp311-abi3), fastexcel 0.21.0 (cp310-abi3) and xlsxwriter (universal) resolve. pyarrow 3.11 slots are already declared; build-pyarrow run 51741289604 (in progress) built the cp311 manylinux wheels for 25.0.1, 26.0.0 and 26.0.1, but its musllinux legs failed and the publish job needs every build leg to succeed, so that run will not publish them. Unblock when pypi.riseproject.dev/simple/pyarrow/ lists a cp311 manylinux riscv64 wheel >=24.0.0; this needs the pyarrow musllinux failures repaired (or a successful publish) under the pyarrow package. No datagrunt worktree or branch was opened for the port.'
 - pkg: pennylane-lightning
   version: 0.45.0
   home: https://docs.pennylane.ai/projects/lightning
