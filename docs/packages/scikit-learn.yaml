@@ -3,24 +3,27 @@ source-code: https://github.com/scikit-learn/scikit-learn
 license: BSD-3-Clause
 versions:
 - version: 1.9.0
-  tag: scikit-learn-v1.9.0-20260902125649
+  tag: scikit-learn-v1.9.0-20261226215704
   files:
   - python: 3.11:manylinux
+    filename: scikit_learn-1.9.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 647d52bb77d518bcbea061755461616f0cbfe12de7ab9ec457182346d43ec5d6
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: scikit_learn-1.9.0-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 914ea25dee68b04c90085c680554782612c87c2dfa63ece52bbfbe1d49aea69e
+    sha256: b544e12da9c8d9bfffd4df6a9a706d6905b952f8a2f8ca0fc5042d39301b4a62
     requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: scikit_learn-1.9.0-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 64a4c9433a2005d557c3b09e97645f1e6f4fb5198d271a3e48cc4d9f6f74f753
+    sha256: 0db7707ffb4496a94797b99a760798313b3ad7062e48b6dab46c5ecb99648d08
     requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: scikit_learn-1.9.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 029775dbf1ec3e63e8b6c6ecd6a71cb342d9978bc5b461a887130ae7e65db6c9
+    sha256: 5726b50af9e587d740f7a13798ff59cf54bda80476bcdaeb2126245465b03c7d
     requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: scikit_learn-1.9.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 0e3f11b7f694bcdb7f98b78183b3114130efc58f9ef57c43bcd7dc685b3ab54d
+    sha256: cefd3b4291b6d436fb205a068dd0157e31c7dca906e037472c9c425a45063ed3
     requires-python: '>=3.11'
   gpl-sources:
     filename: gpl-sources.tar
