@@ -60,6 +60,8 @@ jobs:
       ref: "mc-${{ matrix.version }}"
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       cibw-environment-linux: "APSW_HEAVY_DURATION=2"
+      # The pinned musllinux image has CPython 3.15.0rc1, where `python -m apsw.fts5` fails on lazy imports
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-before-build: "cd {package} && python -c \"import shutil ; shutil.copyfile('tools/setup-pypi.cfg','setup.apsw')\""
       cibw-test-command: "python -X faulthandler -m apsw.tests -v"
