@@ -1,0 +1,23 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] tests: allow for rounding noise in the native/ASE comparison
+
+test_same_spherical_expansion compares two summation orders of the same terms
+with atol=1e-16, below the rounding error of those sums (up to 1.8e-15 with the
+released x86_64 wheel). Elements close to zero then depend on which way the last
+bit rounds, and one of them exceeds rtol=1e-9 on riscv64.
+
+Upstream-Status: To upstream [not yet submitted; upstream publishes and tests no riscv64 wheel]
+---
+diff --git a/python/featomic/tests/systems/ase.py b/python/featomic/tests/systems/ase.py
+index bda3288b..ac5308d8 100644
+--- a/python/featomic/tests/systems/ase.py
++++ b/python/featomic/tests/systems/ase.py
+@@ -195,7 +195,7 @@ def test_same_spherical_expansion():
+ 
+         assert ase_block.samples == block.samples
+         # Since the pairs are in a different order, the values are slightly different
+-        assert np.allclose(ase_block.values, block.values, atol=1e-16, rtol=1e-9)
++        assert np.allclose(ase_block.values, block.values, atol=1e-14, rtol=1e-9)
+ 
+         for parameter in ["positions", "strain"]:
+             gradient = block.gradient(parameter)
