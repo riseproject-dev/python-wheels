@@ -1,0 +1,253 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/Ladybug-Memory/pgembed/blob/0.2.0/.github/workflows/build-and-test.yml
+name: Build pgembed wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pgembed.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pgembed.yml'
+      - 'docs/packages/pgembed.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pgembed.yml'
+      - 'docs/packages/pgembed.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pgembed
+      version: ${{ inputs.version }}
+
+  # PostgreSQL and its extensions do not depend on the Python version, so they are built once per libc.
+  build_pginstall:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build PostgreSQL for pgembed ${{ matrix.version }} ${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        platform: [manylinux, musllinux]
+
+    steps:
+      - name: Checkout pgembed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Ladybug-Memory/pgembed
+          ref: ${{ matrix.version }}
+          persist-credentials: false
+
+      - name: Write the build script
+        run: |
+          cat > "$RUNNER_TEMP/build-pginstall.sh" <<'EOF'
+          set -euxo pipefail
+          export PATH="/project/src/pgembed/pginstall/bin:$HOME/.cargo/bin:$PATH"
+          if [ -e /etc/alpine-release ]; then
+            apk add --no-cache flex bison
+            export IS_MUSL=1
+            make
+          else
+            # auditwheel's patchelf moves a non-PIE riscv64 executable below mmap_min_addr (gotcha 595).
+            export LDFLAGS=-Wl,-Ttext-segment=0x200000
+            yum install -y flex bison perl openssl-devel llvm-devel clang-devel pkg-config
+            # The bindgen pinned by pgrx 0.16.1 emits opaque structs with the image's clang 22.
+            /opt/python/cp312-cp312/bin/pip install --only-binary=:all: \
+              --index-url https://pypi.riseproject.dev/simple --target /opt/libclang libclang==18.1.1
+            export IS_MUSL=0 LIBCLANG_PATH=/opt/libclang/clang/native
+            export BINDGEN_EXTRA_CLANG_ARGS="-isystem $(gcc -print-file-name=include)"
+            # pgvectorscale ships no Cargo.lock: keep its crates within the toolchain's rustc.
+            export CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.88.0
+            cargo install cargo-pgrx --version 0.16.1 --locked
+            make
+            make EXTENSIONS=pg_search
+          fi
+
+          licenses=src/pgembed/pginstall/licenses
+          mkdir -p "$licenses"
+          cp pgbuild/REL_17_STABLE/COPYRIGHT "$licenses/postgresql-COPYRIGHT"
+          cp pgbuild/pgvector-*/LICENSE "$licenses/pgvector-LICENSE"
+          if [ "$IS_MUSL" = 0 ]; then
+            cp pgbuild/pgvectorscale-*/LICENSE "$licenses/pgvectorscale-LICENSE"
+            cp pgbuild/pgvectorscale-*/NOTICE "$licenses/pgvectorscale-NOTICE"
+            cp pgbuild/pgtextsearch-*/LICENSE "$licenses/pg_textsearch-LICENSE"
+            cp pgbuild/pgtextsearch-*/NOTICE "$licenses/pg_textsearch-NOTICE"
+            cp pgbuild/paradedb-v*/LICENSE "$licenses/pg_search-LICENSE"
+
+            # pg_search is AGPL-3.0: keep its source and the crates linked into it.
+            mkdir gpl-sources
+            cp pgbuild/paradedb-v*.tar.gz gpl-sources/
+            (cd pgbuild/paradedb-v*/pg_search && cargo vendor --locked /project/vendor > /project/gpl-sources/cargo-config.toml)
+            tar czf gpl-sources/pg_search-crates.tar.gz vendor
+            tar cf gpl-sources.tar -C gpl-sources .
+          fi
+          tar czf pginstall.tar.gz -C src/pgembed pginstall
+          EOF
+
+      - name: Build PostgreSQL and extensions
+        env:
+          IMAGE: ${{ matrix.platform == 'musllinux' && env.MUSLLINUX_RISCV64_IMAGE || env.MANYLINUX_RISCV64_IMAGE }}
+        run: |
+          docker run --rm -v "$PWD:/project" -v "$RUNNER_TEMP/build-pginstall.sh:/build-pginstall.sh:ro" \
+            -w /project "$IMAGE" bash /build-pginstall.sh
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pgembed-${{ matrix.version }}-pginstall-${{ matrix.platform }}
+          path: pginstall.tar.gz
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        if: matrix.platform == 'manylinux'
+        with:
+          name: pgembed-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_pginstall]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pgembed ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout pgembed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Ladybug-Memory/pgembed
+          ref: ${{ matrix.version }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pgembed-${{ matrix.version }}-pginstall-${{ matrix.platform }}
+
+      - name: Unpack PostgreSQL
+        run: |
+          tar xzf pginstall.tar.gz -C src/pgembed
+          rm pginstall.tar.gz
+
+      # Upstream's tests only load pgvector.
+      - name: Write the extension smoke test
+        run: |
+          cat > smoke_extensions.py <<'EOF'
+          import sys
+          import tempfile
+
+          import pgembed
+
+          SQL = r"""
+          \set ON_ERROR_STOP on
+          CREATE DATABASE vectorscale;
+          \c vectorscale
+          CREATE EXTENSION vectorscale CASCADE;
+          CREATE TABLE t (id int, e vector(3));
+          INSERT INTO t VALUES (1, '[1,0,0]'), (2, '[0,1,0]');
+          CREATE INDEX ON t USING diskann (e vector_cosine_ops);
+          SET enable_seqscan = off;
+          SELECT 'vectorscale=' || id FROM t ORDER BY e <=> '[0,1,0]' LIMIT 1;
+          CREATE DATABASE textsearch;
+          \c textsearch
+          CREATE EXTENSION pg_textsearch;
+          CREATE TABLE d (id int, body text);
+          INSERT INTO d VALUES (1, 'a quick brown fox'), (2, 'an embedded database');
+          CREATE INDEX d_idx ON d USING bm25 (body) WITH (text_config='english');
+          SELECT 'textsearch=' || id FROM d ORDER BY body <@> 'database' LIMIT 1;
+          CREATE DATABASE search;
+          \c search
+          CREATE EXTENSION pg_search;
+          CREATE TABLE s (id int PRIMARY KEY, body text);
+          INSERT INTO s VALUES (1, 'a plain mouse'), (2, 'a mechanical keyboard');
+          CREATE INDEX s_idx ON s USING bm25 (id, body) WITH (key_field='id');
+          SELECT 'search=' || id FROM s WHERE body @@@ 'keyboard';
+          """
+
+          if sys.argv[1] == "manylinux":
+              with tempfile.TemporaryDirectory() as data:
+                  with pgembed.get_server(data):
+                      pass
+                  with open(f"{data}/postgresql.conf", "a") as conf:
+                      conf.write("shared_preload_libraries = 'pg_textsearch,pg_search'\n")
+                  with pgembed.get_server(data) as server:
+                      output = server.psql(SQL)
+              print(output)
+              for expected in ("vectorscale=2", "textsearch=2", "search=2"):
+                  assert expected in output, expected
+          EOF
+
+      - name: Build and test wheel
+        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
+        env:
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          CIBW_ARCHS: riscv64
+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
+          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+          # SQLAlchemy 2.1 defaults postgresql:// to psycopg 3, but the test extra installs psycopg2.
+          CIBW_TEST_REQUIRES: sqlalchemy<2.1
+          # pgembed creates its server user with useradd when the tests run as root.
+          CIBW_BEFORE_TEST: command -v useradd || apk add --no-cache shadow
+          CIBW_TEST_SOURCES: tests smoke_extensions.py
+          # Upstream skips the tests on Linux.
+          CIBW_TEST_COMMAND: pytest -v tests && python smoke_extensions.py ${{ matrix.platform }}
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pgembed-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish pgembed ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pgembed
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: pgembed-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: pg_search and its Rust crates
