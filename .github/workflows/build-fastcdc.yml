@@ -66,9 +66,11 @@ jobs:
       # passes `-hf xxh64`, which is only a valid choice when xxhash is importable.
       cibw-test-requires: pytest pytest-benchmark xxhash
       # README.md: test_iter_files lists the regular files of the test cwd and needs one.
+      # The test sources land under fastcdc/ (the checkout path), hence the `cd`.
       cibw-test-sources: tests README.md
       cibw-test-command: >-
         python -c "import fastcdc.fastcdc_cy as m; assert m.__file__.endswith('.so'), m.__file__" &&
+        cd fastcdc &&
         python -m pytest tests -v
       timeout-minutes: 60
 
