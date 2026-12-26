@@ -2325,7 +2325,12 @@ packages:
   repo: https://github.com/vm6502q/pyqrack
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5461
-  notes: 'Run port-20261211T104252Z iteration 2, stage: CI repair pushed. Draft PR 5461 (head f842b02), run 51943103232. Run 51912371661 built the 2.35.1 riscv64 wheel but the cibuildwheel test command pointed at /project/pyqrack/tests; now runs the staged pyqrack/pyqrack/tests (32 passed on x86_64 with PoCL against upstream 2.35.2). Also moved to latest upstream 2.35.2. Next: check run; when all green, update the PR description last line with test counts and mark ready.'
+  notes: 'Run port-20261211T104252Z iteration 3, stage: CI repair diagnosed, push waiting on runner capacity (running 39-40, pending 19-25). PR 5461 head f842b02, run 51943103232: build green (32 passed),
+    verify job failed. Fix for package/pyqrack (.github/workflows/build-pyqrack.yml, OpenCL test step): add `shell: bash` (pipefail; pytest | tee hides failures), `venv/bin/pip install --upgrade pip` (Ubuntu
+    24.04 pip 24.0 rejects manylinux riscv64), and pytest -v. Under QEMU the run then aborts in test_gate_alu.py (6th test): PoCL 5.0 (24.04) and 6.0 (26.04) fail to load the updatenorm kernel (undefined
+    __ltsf2; compiled without the D extension, POCL_LLVM_CPU_NAME=sifive-u74 does not help); Mesa rusticl llvmpipe (24.04) aborts with realloc() corruption in test_mixin_modn[None] out_ket. Next: push the
+    fix to see whether real riscv64 hardware behaves the same; if so, find whether the fault is in Qrack''s OpenCL engine or the OpenCL runtime before changing the OpenCL coverage, then update the PR Testing
+    bullet.'
 - pkg: datagrunt
   version: 5.8.2
   home: https://www.datagrunt.io/
