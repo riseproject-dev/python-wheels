@@ -64,6 +64,16 @@ jobs:
         cp third_party/net-snmp/COPYING LICENSE.net-snmp
         cp /usr/share/common-licenses/Apache-2.0 LICENSE.openssl
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # CIBW_ENVIRONMENT from the reusable workflow hides pyproject.toml's Linux environment, so repeat it.
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        EZSNMP_BUILD_JOBS=auto
+        PATH=/usr/local/bin:$PATH
+        LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+      # The checkout is not cibuildwheel's project directory, so pyproject.toml's before-all needs a cd.
+      cibw-before-all-linux: >-
+        if command -v apk; then apk add openssl; fi &&
+        cd {package} && bash tools/prepare_linux_netsnmp.sh
       cibw-before-test-linux: >-
         if command -v apk; then apk add net-snmp net-snmp-tools;
         else dnf install -y net-snmp net-snmp-utils; fi
@@ -72,6 +82,7 @@ jobs:
       cibw-test-requires: pytest==9.2.0 pytest-timeout==2.4.0 setuptools==84.2.1
       # The same agent, MIB settings and pytest run as upstream's tests_native.yml.
       cibw-test-command: >-
+        cd ezsnmp &&
         snmpd -C -c configs/snmpd.conf -r -Le -M +/usr/share/snmp/mibs -m ALL &&
         MIBS=+ALL MIBDIRS=/usr/share/snmp/mibs pytest -v --timeout=300 python_tests
 
