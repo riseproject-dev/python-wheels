@@ -70,6 +70,11 @@ jobs:
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" MATURIN_PEP517_ARGS=--locked PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       cibw-test-extras: "plot,browse"
       cibw-test-requires: "pytest pycocotools lvis Pillow panopticapi@git+https://github.com/cocodataset/panopticapi.git@7bb4655548f98f3fedc07bf37e9040a992b054b0"
+      # The mask parity tests compare against pycocotools bit for bit. GCC fuses
+      # multiply-adds by default on riscv64, which moves polygon vertices by a
+      # pixel, so build the reference from sdist without contraction to match
+      # upstream's x86_64 results.
+      cibw-test-environment: "CFLAGS=-ffp-contract=off PIP_NO_BINARY=pycocotools"
       # test_python_floor.py checks that upstream's source files all name 3.10,
       # which the abi3-py311 patch changes on purpose.
       cibw-test-command: >
