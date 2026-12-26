@@ -2311,7 +2311,7 @@ packages:
   repo: https://github.com/metatensor/featomic
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5460
-  notes: '2026-12-26 (run port-20261211T104252Z iteration 2), stage: draft PR open, CI running (run 51911378273, one riscv64 build job). Live PyPI 0.6.7 has no riscv64 wheel; RISE registry has none. Build pins metatensor-sys 0.2.2 (upstream ships no Cargo.lock). Next: check the run; repair failures, or add the riscv64 test counts to the PR description and mark ready once build and publish dry run are green.'
+  notes: '2026-12-26 (run port-20261211T104252Z iteration 3), stage: CI after repair. Run 51911378273 built the wheel and failed one test of 141, tests/systems/ase.py::test_same_spherical_expansion: its atol=1e-16 is below the rounding noise of the compared sums (x86_64 released wheel max diff 1.8e-15 at 0.42 of the allowance; riscv64 1.35). Head e120254 adds a test-only patch (atol 1e-14); QEMU riscv64 (manylinux_2_39, cp312) tests/systems/ase.py 7 passed. Draft PR 5460, run 51948934917 queued. Next: check the run; when build and publish dry run are green, add the test counts as the last line of the PR description and mark ready.'
 - pkg: openrsxl
   version: 0.5.1
   home: https://github.com/AmirShokry/openrsxl
