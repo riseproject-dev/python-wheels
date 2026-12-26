@@ -48,7 +48,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build apsw-sqlite3mc ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
-      fail-fast: ${{ github.event_name == 'pull_request' }}
+      fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
