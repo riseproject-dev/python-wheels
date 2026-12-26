@@ -3,7 +3,17 @@ source-code: https://github.com/stefan-jansen/zipline-reloaded
 license: Apache-2.0
 versions:
 - version: 3.1.1
+  tag: zipline-reloaded-v3.1.1-20261226130823
   files:
   - python: 3.11:manylinux
+    filename: zipline_reloaded-3.1.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bf3bfac4359f3c1b2f8998efbe06feb399b506d11d82ab75bee66d72e9adfb11
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: zipline_reloaded-3.1.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 99f2e92873f55ee2c04fc511ff0db15392e3a5ebc62ba5a17385d30f1358baf9
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: zipline_reloaded-3.1.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 530f74373c09553f78ba5b98a7f1a23c57edbcf62077a1d98adf3eb79284fe4f
+    requires-python: '>=3.10'
