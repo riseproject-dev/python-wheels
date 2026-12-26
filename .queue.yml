@@ -2304,7 +2304,7 @@ packages:
   repo: https://github.com/Genesis-Embodied-AI/real-time-monitor
   status: publishing
   pr: https://github.com/riseproject-dev/python-wheels/pull/5462
-  notes: 'Run port-20261211T104252Z (2026-12-26), stage: publishing, repair of main run. PR 5462 merged as f0a67a9. Main push run 51931899333: cp312-abi3 riscv64 build green, cp311 failed in before-all with dnf ''needs more space on the / filesystem'' on runner rise-riscv-runner-118lw219v (runner disk flake; the same build passed on the PR run), so publish was skipped. Next: rerun failed jobs once under the runner gate, then verify release and pypi.riseproject.dev.'
+  notes: 'Run port-20261211T104252Z (2026-12-26), stage: publishing. PR 5462 merged as f0a67a9. Main push run 51931899333 attempt 1: cp312-abi3 build green, cp311 failed with no space on the runner / filesystem during dnf (flake; same build passed on the PR run). Failed jobs rerun once (attempt 2, queued). Next: check run 51931899333, then verify release and pypi.riseproject.dev and set published; do not rerun again, a repeat of the same failure needs diagnosis.'
 - pkg: featomic
   version: 0.6.7
   home: https://metatensor.github.io/featomic/latest/
