@@ -1,0 +1,178 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build`, `test` and `test-wheels` jobs of
+# https://github.com/AmirShokry/openrsxl/blob/v0.5.1/.github/workflows/CI.yml
+name: Build openrsxl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/openrsxl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-openrsxl.yml'
+      - 'docs/packages/openrsxl.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-openrsxl.yml'
+      - 'docs/packages/openrsxl.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: openrsxl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build openrsxl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      OPENRSXL_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout openrsxl v${{ env.OPENRSXL_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: AmirShokry/openrsxl
+          ref: v${{ env.OPENRSXL_VERSION }}
+          persist-credentials: false
+
+      - name: Determine target interpreter
+        id: interp
+        run: |
+          v="${{ matrix.python }}"
+          v="${v#cp}"
+          echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+          echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --release --out dist --interpreter ${{ steps.interp.outputs.value }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+          rust-toolchain: stable
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+
+      # One script for both platforms: manylinux runs it on the runner,
+      # musllinux inside the musllinux image.
+      - name: Write test script
+        run: |
+          cat > run-tests.sh <<'EOF'
+          set -euxo pipefail
+          free_threaded="$(python -c 'import sysconfig; print(sysconfig.get_config_var("Py_GIL_DISABLED") or 0)')"
+          $PIP_INSTALL et_xmlfile
+          $PIP_INSTALL --only-binary :all: --no-index --find-links dist "openrsxl==${OPENRSXL_VERSION}"
+          # lxml re-enables the GIL on free-threaded Python, so upstream leaves it
+          # out there until its ported openpyxl suite needs it.
+          lxml=lxml
+          if [ "$free_threaded" = 1 ]; then lxml=; fi
+          $PIP_INSTALL --only-binary :all: pytest hypothesis "openpyxl==3.1.5" psutil pillow numpy pandas $lxml
+          # make sure the tests import the installed wheel, not the source tree
+          rm -rf python
+          python -c "import openrsxl, openrsxl._native as n; print(openrsxl.__file__); assert n.ENABLED"
+          python -m pytest -q tests
+          OPENPYXL_LXML=False python -m pytest -q tests/test_reader_edge_cases.py tests/test_writer_edge_cases.py tests/test_extended.py tests/test_security.py
+          OPENRSXL_PURE_PYTHON=1 python -m pytest -q tests/test_extended.py tests/smoke
+          cd tests/upstream
+          if [ "$free_threaded" = 1 ]; then
+            $PIP_INSTALL --only-binary :all: lxml
+            python -X gil=0 -m pytest -q
+          else
+            python -m pytest -q
+          fi
+          EOF
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ steps.interp.outputs.value }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        env:
+          PIP_INSTALL: uv pip install
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: bash run-tests.sh
+
+      - name: Test wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e OPENRSXL_VERSION \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
+            "$IMAGE" bash -ec '
+              ${{ steps.interp.outputs.prefix }}/bin/python -m venv /tmp/venv
+              . /tmp/venv/bin/activate
+              PIP_INSTALL="python -m pip install" bash run-tests.sh
+            '
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: openrsxl-${{ env.OPENRSXL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish openrsxl ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: openrsxl
+      version: ${{ matrix.version }}
