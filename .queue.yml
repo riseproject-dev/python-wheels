@@ -2122,7 +2122,7 @@ packages:
   repo: https://github.com/Ladybug-Memory/pgembed
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5435
-  notes: '2026-12-25 iteration 6: pushed libclang 18 fix (head d54a57b2d2e6); run 51832178753 queued/in progress. Next: check pginstall manylinux (pgvectorscale, pg_search; job takes hours) and musllinux, then wheel server-start tests, smoke_extensions.py, licences of grafted libraries and publish dry run; PR 5435 stays draft until all green.'
+  notes: '2026-12-26 iteration 7: run 51832178753 ended cancelled; both PostgreSQL build jobs succeeded, all six wheel jobs hit the 120 min job timeout with several pytest server-start tests FAILED and then hung. Now: reproducing under QEMU with the run pginstall artifacts. PR 5435 draft.'
 - pkg: randomgen
   version: 2.5.1
   home: https://bashtage.github.io/randomgen/
