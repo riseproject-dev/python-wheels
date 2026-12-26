@@ -65,7 +65,9 @@ jobs:
       # Neither riscv64 image ships Rust.
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-      cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin" MATURIN_PEP517_ARGS="--locked"
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin" MATURIN_PEP517_ARGS="--locked"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
       # pyarrow is optional in the tests and has no riscv64 wheel for musllinux
       # or CPython 3.11.
       cibw-test-requires: >-
