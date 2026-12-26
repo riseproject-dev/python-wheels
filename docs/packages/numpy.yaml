@@ -3,24 +3,30 @@ source-code: https://github.com/numpy/numpy
 license: BSD-3-Clause
 versions:
 - version: 1.26.4
-  tag: numpy-v1.26.4-20260902125649
   comment: '`Link <https://gitlab.com/riseproject/python/numpy/-/jobs/6709113306/artifacts/browse/wheelhouse/>`__  to
 
     sources of bundled GPL libraries
 
     '
   patched: true
+  tag: numpy-v1.26.4-20261226171521
   files:
   - python: 3.11:manylinux
-    filename: numpy-1.26.4-cp311-cp311-linux_riscv64.whl
-    sha256: b26e3e23356cd49836c8808178c82be782319602026bf8a976b6e467e52885f4
+    filename: numpy-1.26.4-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b92d6ea35cd07e67a5c3aca31c61f1899df3f48564a21bc4e8880845be66130
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: numpy-1.26.4-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 7e7305380afe7fcbe70c8a1c3c79ba66a14d931020717107f8a76bf6a976310c
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: numpy-1.26.4-cp312-cp312-linux_riscv64.whl
-    sha256: bc46e962cac10eefc78cc5371d213ad1d0168a84ddebd242f91b098e6ea2f03e
+    filename: numpy-1.26.4-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4c4aa20140564fee9ae205ebe2728dd5281c64bae61313dd14c5dc6075b0fc24
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: numpy-1.26.4-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 27f0a776d271b4902eb8a4b78da3ef02ca282a1193f738fb24541c08bdc9caf6
+    requires-python: '>=3.9'
 - version: 2.0.0
   comment: Links to sources of bundled GPL libraries are here ( `linux <https://gitlab.com/riseproject/python/numpy/-/jobs/7154261612/artifacts/file/openblas-libs/gpl-sources64.tar>`_,
     `manylinux_2_35 <https://gitlab.com/riseproject/python/numpy/-/jobs/7200185627/artifacts/file/openblas-libs/gpl-sources64.tar>`_
