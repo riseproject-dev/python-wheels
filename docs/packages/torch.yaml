@@ -4,12 +4,28 @@ license: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-
   AND BSL-1.0 AND MIT
 versions:
 - version: 2.11.0+cpu
+  tag: torch-v2.11.0+cpu-20261226092457
   files:
   - python: 3.11:manylinux
+    filename: torch-2.11.0+cpu-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: cfbd88d7e6c0e38b7f7b1ae57066303cafe99c51488619fe58a2abec9ac9b566
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: torch-2.11.0+cpu-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 3affa6ac96918a1e0e0ab7af0d246ec6e02b6335f50590055ce8583099b653e7
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: torch-2.11.0+cpu-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 9393e3804364a4d149c54774a7f8641a1ed64ab426e1226d0cf5551a5765d0a1
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: torch-2.11.0+cpu-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: f6386ae7d76aa918a4607e4925ad0a42436db52696cb69d62aeddd669d3ed099
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: torch-2.11.0+cpu-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 6f7b11efd3c2b3de1773140870401010ffb0c43d0bd89d5741960fd565f29a65
+    requires-python: '>=3.10'
 - version: 2.13.0+cpu
   comment: 'We include patches to support building and using container images
 
