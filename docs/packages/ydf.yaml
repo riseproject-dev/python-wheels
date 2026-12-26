@@ -4,11 +4,17 @@ license: Apache-2.0
 versions:
 - version: 0.16.1
   license: Apache 2.0
-  tag: ydf-v0.16.1-20260929130912
+  tag: ydf-v0.16.1-20261226013549
   files:
   - python: 3.11:manylinux
+    filename: ydf-0.16.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 381d032167cd68d7ae806e0baa003d83a6e9597be3f1e999ca47072196e8a731
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: ydf-0.16.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 20796f9e256d38c89688efdd1aeaedae3e150e2adc96f714a10fc96f5f867fc3
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: ydf-0.16.1-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 5fbb2054aea4fdc858811477a8f1396c7650c6d6ec1232ccfbfee9dbb0dca7fc
+    sha256: 618444c913b277268a7a3acb46df18dd1df9944082a5b0f8434e186be659e47b
     requires-python: '>=3.9'
