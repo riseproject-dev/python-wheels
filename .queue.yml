@@ -2304,7 +2304,7 @@ packages:
   repo: https://github.com/Genesis-Embodied-AI/real-time-monitor
   status: queued
   pr: null
-  notes: 'Claimed 2026-12-26 (run port-20261211T104252Z iteration 1), stage: implementing. Live PyPI 1.1.0 ships cp310, cp311 and cp312-abi3 wheels for manylinux_2_28 x86_64/aarch64 and macOS universal2, no sdist, no universal wheel; they hold a compiled nanobind module plus rtm_gui and rtm_recorder binaries, so riscv64 has a genuine gap. No runtime dependencies. Build: scikit-build-core, nanobind, conan (imgui, argparse built from source) and GLFW 3.4 fetched by CMake. RISE /simple/real-time-monitor/ 404, no PR. CeCILL-C. Next: port from upstream tag v1.1.0, validate under QEMU, open draft PR.'
+  notes: 'Iteration 1 (run port-20261211T104252Z, 2026-12-26), stage: implemented and locally validated, waiting for runner capacity to open the draft PR. Commit c96b004 is on branch package/real-time-monitor (no PR yet, no CI run). Live PyPI 1.1.0: cp310, cp311, cp312-abi3 manylinux x86_64/aarch64 and macOS wheels, no sdist; genuine riscv64 gap; RISE 404. Workflow builds upstream tag v1.1.0 for cp311 and cp312-abi3 manylinux, adds third-party license texts and an end-to-end probe/recorder smoke test. Emulated riscv64 (manylinux_2_39 digest 3353598473): cp312-abi3 build, auditwheel, smoke test and abi3audit passed; cp311 passed the same on x86_64 manylinux_2_28 (riscv64 cp311 not run to completion). PR was held because riseproject-dev had 40 running and 42+ pending jobs. Next: when under the gate (2 jobs), open the draft PR titled "real-time-monitor: add riscv64 build workflow" and watch both builds and the publish dry run.'
 - pkg: featomic
   version: 0.6.7
   home: https://metatensor.github.io/featomic/latest/
