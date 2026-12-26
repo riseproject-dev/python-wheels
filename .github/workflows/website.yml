@@ -90,4 +90,5 @@ jobs:
       - name: Sync issue statuses in the Python Wheels project
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PYTHONUNBUFFERED: "1"  # show each update as it happens
         run: python3 ci_scripts/sync_project_status.py
