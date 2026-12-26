@@ -141,14 +141,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends python3-venv pocl-opencl-icd
 
+      # bash adds pipefail, without which tee hides a pytest failure.
       - name: Test the wheel against the OpenCL device
+        shell: bash
         run: |
           python3 -m venv venv
+          # The pip of Ubuntu 24.04 rejects manylinux riscv64 wheels.
+          venv/bin/pip install --upgrade pip
           venv/bin/pip install --extra-index-url https://pypi.riseproject.dev/simple/ --only-binary=:all: wheelhouse/*.whl pytest numpy
           # Run outside the checkout so its pyqrack/ cannot shadow the wheel.
           cp -r pyqrack-src/pyqrack/tests "${RUNNER_TEMP}/tests"
           cd "${RUNNER_TEMP}"
-          "${GITHUB_WORKSPACE}/venv/bin/python" -m pytest tests -s 2>&1 | tee pytest.log
+          "${GITHUB_WORKSPACE}/venv/bin/python" -m pytest tests -v -s 2>&1 | tee pytest.log
           grep -q "Device #0" pytest.log
 
   gpl_sources:
