@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
 ---
-# This workflow is based on: https://github.com/vm6502q/pyqrack/blob/v2.35.1/.github/workflows/build.yml
+# This workflow is based on: https://github.com/vm6502q/pyqrack/blob/v2.35.2/.github/workflows/build.yml
 name: Build pyqrack wheels (riscv64)
 
 on:
@@ -84,8 +84,10 @@ jobs:
       # then turns into manylinux_riscv64.
       cibw-build-frontend: "build; args: -C--build-option=--plat-name=linux_riscv64"
       cibw-test-requires: "pytest numpy"
+      # The sources are staged under the checkout directory name inside the
+      # test directory, and importing from there cannot shadow the wheel.
       cibw-test-sources: "pyqrack/tests"
-      cibw-test-command: "python -m pytest {project}/pyqrack/tests"
+      cibw-test-command: "python -m pytest pyqrack/pyqrack/tests"
 
   verify_wheels:
     name: Test pyqrack ${{ matrix.version }} py3-none-manylinux_riscv64
