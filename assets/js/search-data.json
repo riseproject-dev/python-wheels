@@ -19916,7 +19916,7 @@
   },"2845": {
     "doc": "shapely",
     "title": "shapely",
-    "content": "Source code: https://github.com/shapely/shapely . Select version: 2.2.0 (latest) 2.1.2 pip install shapely --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: shapely-v2.2.0-20261012152104 . pip install shapely==2.1.2 --index-url https://pypi.riseproject.dev/simple/ . License: BSD 3-Clause . Download files: shapely-v2.1.2-20260902125649 . ",
+    "content": "Source code: https://github.com/shapely/shapely . Select version: 2.2.0 (latest) 2.1.2 pip install shapely --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: shapely-v2.2.0-20261227000359 . pip install shapely==2.1.2 --index-url https://pypi.riseproject.dev/simple/ . License: BSD 3-Clause . Download files: shapely-v2.1.2-20260902125649 . ",
     "url": "/project/shapely/#shapely",
     
     "relUrl": "/project/shapely/#shapely"
