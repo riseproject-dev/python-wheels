@@ -7246,7 +7246,7 @@
   },"1035": {
     "doc": "faster-eth-utils",
     "title": "faster-eth-utils",
-    "content": "Source code: https://github.com/BobTheBuidler/faster-eth-utils . Select version: 5.3.30 (latest) 5.3.29 pip install faster-eth-utils --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-utils-v5.3.30-20261030184203 . pip install faster-eth-utils==5.3.29 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-utils-v5.3.29-20261017085058 . ",
+    "content": "Source code: https://github.com/BobTheBuidler/faster-eth-utils . Select version: 5.3.30 (latest) 5.3.29 pip install faster-eth-utils --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-utils-v5.3.30-20261030184203 . pip install faster-eth-utils==5.3.29 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: faster-eth-utils-v5.3.29-20261227095119 . ",
     "url": "/project/faster-eth-utils/#faster-eth-utils",
     
     "relUrl": "/project/faster-eth-utils/#faster-eth-utils"
