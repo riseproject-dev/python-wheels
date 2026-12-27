@@ -22,26 +22,35 @@ versions:
     sha256: abf4dd99442b1b88c209d53e4af8e1e26a1d400b7957a4bf39f4d7dd4bd6d5ee
     requires-python: '>= 3.10'
 - version: 1.87.0.1
-  tag: cmeel-boost-v1.87.0.1-20261221134948
+  tag: cmeel-boost-v1.87.0.1-20261227204450
   files:
   - python: 3.11:manylinux
     filename: cmeel_boost-1.87.0.1-0-cp311-cp311-manylinux_2_39_riscv64.whl
-    sha256: 82a73d40de5e7f92223e14d9a6e137d9e8b79f143faa6b6aa705ac94c059dc4a
+    sha256: 1a64bac26749d486334ce44762924c5d263042e99a299bcb377ef3e74c3f31bd
     requires-python: '>= 3.8'
   - python: 3.11:musllinux
+    filename: cmeel_boost-1.87.0.1-0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 844f21dc0e2578f5afb1e945275c9a139fb6ebc8ca49de8fb9ddf51f55831159
+    requires-python: '>= 3.8'
   - python: 3.12:manylinux
     filename: cmeel_boost-1.87.0.1-0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 9bf1693b297a82ca97afffbfa9acda29275b2cc611e04cb32c27bbd707bfc2b5
+    sha256: 150417837427761a141609a063b294af1b81f6046cd8de236d065bc486784f8e
     requires-python: '>= 3.8'
   - python: 3.12:musllinux
+    filename: cmeel_boost-1.87.0.1-0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 2624afe82f859fc56d07421f110fbbac8ff961dd4f08b47607d885fb670bf5ea
+    requires-python: '>= 3.8'
   - python: 3.13:manylinux
     filename: cmeel_boost-1.87.0.1-0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: f180c5ff688eb64d6e90d91e1ce555d533207b006875b3264252fbdf3976df4d
+    sha256: b775b1d468d3689afb0382a35e3816972b25d25c9e955346b9b46aacc8ee1e51
     requires-python: '>= 3.8'
   - python: 3.13:musllinux
+    filename: cmeel_boost-1.87.0.1-0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a450532f1ef16161b1100bfceea5a5369b4ff63de48f2487d3bdf8bb79e4de68
+    requires-python: '>= 3.8'
   - python: 3.14:manylinux
     filename: cmeel_boost-1.87.0.1-0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 96eca2dbff8c30ec055633726cc6df3746193309f9baaacc1aad397895847bb3
+    sha256: ace2a1fcf255ab89d41cf8f232d51f52caec76bc3ae7f3b1a2a079794a75e7fa
     requires-python: '>= 3.8'
 - version: 1.83.0
   tag: cmeel-boost-v1.83.0-20261227204357
