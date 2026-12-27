@@ -90,7 +90,7 @@ jobs:
           bot_id: ${{ steps.identity.outputs.id }}
           # With allowed_bots the action denies every command no rule allows,
           # unless auto mode is asked for.
-          claude_args: --permission-mode auto --model claude-sonnet-5-5
+          claude_args: --permission-mode auto --model claude-sonnet-5-6
           show_full_output: true
           prompt: /triage-package ${{ inputs.package }}
 
