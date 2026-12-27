@@ -91,6 +91,12 @@ Settle the current state first, then do exactly one phase.
    - Inspect `origin/main`, the pull requests on `package/<package>` in every
      state, the newest relevant Actions runs and
      `https://pypi.riseproject.dev/simple/<package>/`.
+   - Run `git fetch origin package/<package>`: the checkout holds only `main`.
+     When the branch exists, check it out and work on top of its commits,
+     whoever wrote them. Never start an existing branch again from `main`.
+     Create it from the current `origin/main` only when it does not exist.
+   - Rebase an existing branch on `main` only when its base is stale, and push
+     it with `--force-with-lease`. Never use a plain force push.
    - Read the conversation comments, submitted reviews and inline comments of
      the pull request. Every unresolved maintainer request is required unless it
      conflicts with a hard repository rule. Do not reply on GitHub.
@@ -113,8 +119,7 @@ Settle the current state first, then do exactly one phase.
      Otherwise continue with the next phase in this session.
 
 3. **Implement**, when triage passed and no pull request is open.
-   - Create or resume `package/<package>` from the current `origin/main`.
-     Follow the porting skill and upstream's own build and release recipe.
+   - Follow the porting skill and upstream's own build and release recipe.
    - A port adds files only under `.github/workflows/build-<package>.yml`,
      `docs/packages/<package>.yaml` and `patches/<package>/<version>/`. Never
      add a helper script, Dockerfile, fixture or new top-level path. Write
