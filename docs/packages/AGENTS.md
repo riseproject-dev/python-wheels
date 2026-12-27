@@ -38,6 +38,10 @@ file paths.
   riscv64 or as pure Python, or that has no target at or above the CPython
   floor. A backfill worker uses it for a version that another package waits
   for.
+- `--no-upgrades`: reports a new version without declaring it, with or
+  without `--declare`, and writes no per-package report for it. A package with
+  a new version to declare is not deprecated either. Deprecations and yanked
+  versions are handled as usual. The nightly passes it while upgrades are off.
 - `--since DATE|Nd|Nm`: also treats every stable release uploaded since then
   and missing from the YAML as an upgrade. This includes point releases on
   older lines, and it is not capped at the latest version.
