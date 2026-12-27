@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, abandoned upstream. Real PyPI JSON for the latest (and seemingly final) release, 2.12, shows cp27/cp35/cp36/cp37-only wheels (manylinux1_x86_64 + macOS + Windows) - no release since this py2.7/3.5-3.7-era cut, no cp38+ wheel ever published, x86_64 only even back then. A riscv64 wheel would serve no currently-supported CPython and no other arch has one either; this is a dead project, not an architecture gap. No worktree/branch/PR created.

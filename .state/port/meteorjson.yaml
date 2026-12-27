@@ -1,0 +1,2 @@
+status: porting
+notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry hoglint (its note names meteorjson[orjson]>=3.13.0 as a compiled dependency without riscv64 wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 3.13.0, 65 wheels (x86_64/aarch64/i686/armv7 and macOS/Windows) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/meteorjson/ returns 404. Real gap (compiled). MPL-2.0 AND (Apache-2.0 OR MIT). Requires-Python >=3.10: build only cp311+. Stage: queued, not yet triaged.'

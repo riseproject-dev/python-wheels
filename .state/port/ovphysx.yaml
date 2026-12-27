@@ -1,0 +1,2 @@
+status: blocked
+notes: 'Blocked, triaged 2026-12-16 against live PyPI 0.8.1.45833638316. Proprietary binary-only: py3-none wheels (manylinux_2_35 x86_64/aarch64, win_amd64), no sdist, no riscv64 build, license LicenseRef-NVIDIA-Omniverse. Hard pin Requires-Dist ovstage==0.4.0.1794520352, which is also proprietary binary-only (see ovstage entry), so there is nothing to build from source here. Same disposition as cudensitymat-cu13. Reconsider only if NVIDIA publishes source or riscv64 wheels.'

@@ -1,0 +1,2 @@
+status: parked
+notes: 'Not feasible / no gap, same shape as cairocffi above. Verified real PyPI JSON: pangocffi 0.14.1 publishes only a sdist, no bdist wheel for any platform, ever. Inspected the real sdist: no ext_modules in setup.py, and ffi_build.py drives cffi in ABI mode (dlopen of the system libpango at runtime via c_definitions_*.txt), so the package has no compiled extension to build on any architecture - pip install is pure-Python everywhere already, riscv64 included. No riscv64-specific gap exists. No worktree/branch/PR created.'

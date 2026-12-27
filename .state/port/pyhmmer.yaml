@@ -1,0 +1,2 @@
+status: parked
+notes: 'p7_MSVFilter produces incorrect scores on riscv64/GCC 14.3.1 specifically (not arm64, not other SSE-emulated filters in the same file) - root cause not isolated despite ruling out optimization level, SSVFilter fast-path interaction, and every individual SIMD primitive in isolation; likely a subtle full-loop state-accumulation effect under SIMDe''s SSE emulation. Needs a real riscv64 GCC debugger session or upstream HMMER/SIMDe maintainer input to resolve further. See PR #1497 for the full investigation.'

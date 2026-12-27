@@ -1,0 +1,2 @@
+status: parked
+notes: 'Parked: transitively CUDA-blocked. PyPI METADATA Requires-Dist (0.51.1) pins `ucxx-cu12==0.52.*` unconditionally, which is itself already parked in this file (hard-depends on rmm-cu12, which hard-requires the CUDA toolkit and a real NVIDIA driver at runtime). Same RAPIDS UCX-distributed chain investigated for raft-dask-cu12/ucxx-cu12 in this same pass. Revisit only once rmm-cu12/ucxx-cu12 are unparked.'

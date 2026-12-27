@@ -1,0 +1,2 @@
+status: blocked-on-dependency
+notes: 'Not in .queue.yml at all; found in the same untracked-pool sweep as cmeel-libomp. requires_dist (live PyPI JSON, build extras): cmeel, cmeel-autoconf, cmeel-gklib, cmeel-hwloc, cmeel-metis, cmeel-openblas, meson, ninja - cmeel-gklib is published and cmeel-metis is now ci-running (this cycle), but cmeel-autoconf (parked GPL-3.0) and cmeel-hwloc/cmeel-openblas (both parked for complexity/risk a prior cycle) are not. Blocked until those land; revisit cmeel-metis''s own dependency once it publishes.'

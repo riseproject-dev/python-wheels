@@ -1,0 +1,2 @@
+status: parked
+notes: 'Parked at maintainer request. XLA genrule fails: embed_bitcode links every LLVM backend except RISC-V. xla/codegen/intrinsic/cpp/BUILD uses if_llvm_aarch32/hexagon/powerpc/system_z/x86_available but never if_llvm_riscv_available, and embed_bitcode.cc has no RISC-V #if arm. Needs two hunks upstream; bazel bootstrap and clang selection already work. Full diagnosis in the PR comment.'

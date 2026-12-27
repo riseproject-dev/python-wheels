@@ -1,0 +1,2 @@
+status: blocked
+notes: 'Blocked, reclassified 2026-12-16 from parked, same disposition as cudensitymat-cu13. Proprietary binary-only: py3-none wheels (manylinux_2_35 x86_64/aarch64, win_amd64), no sdist, no riscv64 build, license LicenseRef-NvidiaProprietary; the GitHub repo holds only headers, bindings and docs, no library source. pypi.riseproject.dev/simple/ovstage/ returns 404. ovphysx hard-pins ovstage==0.4.0.1794520352 and is blocked on it. Reconsider only if NVIDIA publishes source or riscv64 wheels.'

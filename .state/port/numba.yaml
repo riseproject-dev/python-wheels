@@ -1,0 +1,2 @@
+status: parked
+notes: Depends on llvmlite, which pins to conda-distributed LLVM builds; conda riscv64 support is being handled elsewhere. Parked until that lands. No worktree/branch/PR created.

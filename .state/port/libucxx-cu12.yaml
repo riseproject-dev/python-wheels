@@ -1,0 +1,2 @@
+status: parked
+notes: 'Parked: transitively CUDA-blocked. PyPI METADATA Requires-Dist (0.51.1) pins `librmm-cu12==26.10.*` unconditionally (plus `libucx-cu12>=1.19.0,<1.22`, which IS CPU-portable and already published - PR #2954 - but that doesn''t help here). librmm-cu12 is already parked in this file: CUDAToolkit REQUIRED at build time, cudart_static + libcuda.so.1 dlopen at runtime, no riscv64 anywhere in NVIDIA''s redistrib manifests. Same wall ucxx-cu12 (its own consumer, also parked in this pass) hits one level up. Revisit only once librmm-cu12 is unparked.'

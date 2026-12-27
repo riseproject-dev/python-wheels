@@ -1,0 +1,2 @@
+status: parked
+notes: 'Unnecessary for this repo''s cp312+ target: PyPI 0.2.1 ships wheels only for cp36/cp37/cp38 (verified via PyPI JSON, requires_python >=3.6 with no cp39+ builds ever released) because this is CPython''s own backport of stdlib zoneinfo (added in 3.9). Upstream''s own README states support for 3.9+ is minimal and "if you do not support anything earlier than Python 3.9, you do not need this library" -- consumers are meant to depend on it via python_version<"3.9" markers. No worktree/branch/PR created.'

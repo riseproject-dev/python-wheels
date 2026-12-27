@@ -1,0 +1,2 @@
+status: parked
+notes: 'Draft. Maintainer hold, unconditional: hard-requires cuda-python>=13.0 and cuda-tile, neither of which exists for riscv64 anywhere, so the wheel is buildable but not installable. Do not push to the branch - pull_request: paths restarts a ~1.5h-per-interpreter build on the shared runners.'

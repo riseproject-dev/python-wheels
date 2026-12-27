@@ -1,0 +1,2 @@
+status: porting
+notes: 'Added 2026-12-15 from the coordinator''s missing-dependency list; no queue note names it, so which blocked entry needs it is unverified. It was not in the queue. Live check 2026-12-15: PyPI latest 2.1, 71 wheels (cp310+ per-interpreter, manylinux x86_64/i686/aarch64, macOS) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/lrcalc/ returns 404. Real gap (compiled Cython bindings). GPL-3.0. Repo URL is an assumption (PyPI lists only the Rutgers homepage); verify from the sdist. Stage: queued, not yet triaged.'

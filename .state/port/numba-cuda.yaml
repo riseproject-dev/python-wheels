@@ -1,0 +1,2 @@
+status: parked
+notes: 'Parked: Numba''s CUDA target/toolchain is fundamentally NVIDIA-GPU-only (links the CUDA 12/13 toolkit''s runtime/driver libraries at build and/or import time). NVIDIA does not ship a CUDA toolkit for riscv64 at all today (see the onnxruntime-gpu/cupy-cuda12x/cuda-tile entries for the same finding), so there is no toolchain to build this against and no driver for a resulting wheel to load on riscv64 hardware even if it did build. Revisit if/when NVIDIA ships a riscv64 CUDA toolkit.'

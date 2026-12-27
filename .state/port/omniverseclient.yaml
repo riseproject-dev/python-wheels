@@ -1,0 +1,2 @@
+status: parked
+notes: 'Parked: closed-source NVIDIA proprietary binary, same shape as the already-parked ovstage entry. PyPI license field is ''NVIDIA Proprietary Software'' (NVIDIA Software License Agreement). Zero sdist for any release; wheels ship only manylinux_2_35 aarch64/x86_64 and win_amd64 - no riscv64, no source. Revisit only if NVIDIA open-sources this client or publishes a riscv64 binary.'

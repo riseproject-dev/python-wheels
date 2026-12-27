@@ -1,0 +1,2 @@
+status: no-gap
+notes: No gap - upstream already publishes riscv64 wheels. Confirmed via real PyPI JSON that ncnn 1.0.20260526 ships per-interpreter cp310-cp314 wheels tagged manylinux_2_39_riscv64 and musllinux_1_2_riscv64 (alongside its x86_64/aarch64/armv7l/i686 wheels), compiled with ncnn's own RISC-V Vector (RVV) extension support. Nothing for this repo to build or host. No worktree/branch/PR created.

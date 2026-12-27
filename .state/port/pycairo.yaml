@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, no gap to close (gotcha 27/50 shape, feasibility-and-triage.md). Confirmed live via PyPI JSON that pycairo 1.29.2 ships wheels only for Windows (cp310-cp315, win32/win_amd64/win_arm64) - zero Linux or macOS wheels at all, on any architecture including x86_64. Linux installs (all arches) always build from the sdist via meson, linking the system libcairo via pkg-config, by upstream design (no bundled/vendored cairo). riscv64 is in exactly the same position as x86_64 on Linux today. No worktree/branch/PR created - none needed.

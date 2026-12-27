@@ -1,0 +1,2 @@
+status: no-gap
+notes: 'No-gap (gotcha 27/50/126 shape). Marine-navigation NMEA2000 message-parsing candidate considered under the fish-finder/sonar/marine-navigation sweep. Verified not already tracked: no docs/packages/nmea2000.yaml, no `pkg: nmea2000` in .queue.yml. Confirmed via real PyPI JSON (nmea2000 2026.10.0): ships only a py3-none-any wheel plus sdist, zero compiled extensions - pure-Python PGN/NMEA2000 frame decoder. No riscv64-specific gap exists; installs cleanly on riscv64 today via the sdist/py3-none-any wheel. No worktree/branch/PR created.'

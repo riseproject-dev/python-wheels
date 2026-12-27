@@ -1,0 +1,2 @@
+status: parked
+notes: 'Parked: same closed-source vendored-binary shape already confirmed for the sibling geode-conversion entry. PyPI license field is the literal string ''Proprietary''; no home_page/project_urls. The Geode-solutions org publishes its conversion/explicit/implicit modeling modules under a commercial license with example-only public repos (the real source lives in a private GitHub mirror, confirmed for geode-conversion); geode-explicit matches the same org/distribution pattern. Revisit only if Geode-solutions publishes real open source for this module.'

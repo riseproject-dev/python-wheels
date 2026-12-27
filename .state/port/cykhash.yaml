@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, no gap to close (gotcha 50 shape, feasibility-and-triage.md). Confirmed live via PyPI JSON that cykhash has published 4 releases total (0.0.x-2.0.1) and NONE of them ever shipped a bdist_wheel for any platform or architecture - sdist only, every release, including the current 2.0.1. Every user on every arch, x86_64 included, already builds this Cython hash-table library from source. No worktree/branch/PR created - none needed.

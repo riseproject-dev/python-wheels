@@ -1,0 +1,2 @@
+status: not-applicable
+notes: 'Not a port candidate: the published PyPI wheel (cmeel_urdfdom_headers-3.0.0-0-py3-none-any.whl) is a true py3-none-any wheel - header-only, zero compiled code. Already installs and works on riscv64 via the public-PyPI fallback with no action from this repo.'
