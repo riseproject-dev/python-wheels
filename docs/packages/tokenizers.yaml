@@ -24,13 +24,16 @@ versions:
   - python: 3.13:manylinux
   - python: 3.13:musllinux
 - version: 0.21.0
-  tag: tokenizers-v0.21.0-20260902125649
+  tag: tokenizers-v0.21.0-20261227103631
   files:
-  - python: 3.9-abi3:manylinux
-    filename: tokenizers-0.21.0-cp39-abi3-manylinux_2_35_riscv64.whl
-    sha256: 6c0048984d8b7967d239ba9d5904428ba17cb17785c330d61b6ccadd0936bf29
+  - python: 3.11-abi3:manylinux
+    filename: tokenizers-0.21.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8bd42e414d884ae2a14716a1028cb8274bebedcd6a8356f4c38447c044af73b4
     requires-python: '>=3.7'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:musllinux
+    filename: tokenizers-0.21.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: d31f7f10673e61c6e2ed85c329e40510121d7ce81d11097cb333fadd408dd4f9
+    requires-python: '>=3.7'
 - version: 0.21.1
   tag: tokenizers-v0.21.1-20260902125649
   files:
