@@ -1,2 +1,8 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: no-gap
+notes: |
+  sparse 0.19.3 (PyPI latest, requires-python >=3.11) publishes only a universal
+  pure-Python wheel (sparse-0.19.3-py2.py3-none-any.whl) plus an sdist. riscv64
+  users already install it from PyPI. No build-sparse.yml on main and nothing on
+  pypi.riseproject.dev (not needed). Its dependencies (numpy, numba) are
+  separate packages; numba/llvmlite availability is tracked on their own
+  entries. Would change only if upstream began shipping compiled extensions.
