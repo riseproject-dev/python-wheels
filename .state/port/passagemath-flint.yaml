@@ -1,2 +1,19 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-ntl
+- passagemath-modules
+notes: |
+  Triage 2026-12-27. PyPI latest 10.8.17: sdist plus cp311-cp314/cp314t wheels for manylinux
+  x86_64/aarch64, musllinux and macOS only; no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-flint/
+  returns 404; no build workflow on main, no package/passagemath-flint branch. Real gap (compiled
+  FLINT bindings). GPL-2.0-or-later (per earlier note, not re-verified in source).
+  Blockers, from the 10.8.17 sdist pyproject.toml:
+  - Build requires and runtime requires passagemath-ntl~=10.8.17.0: not on pypi.riseproject.dev (404),
+    no port yet (state queued).
+  - Build requires passagemath-modules~=10.8.17.0: not on RISE (its own state is blocked-on-dependency).
+  - Already on RISE: passagemath-categories, passagemath-objects. passagemath-environment is on PyPI
+    only (404 on RISE); check whether it is a universal wheel. Also build-requires passagemath-setup
+    and passagemath-conf (check their wheels too), numpy>=2.1, cython>=3.1,<3.4.
+  Once ntl and modules are available, re-triage: write the package file with check_versions.py
+  --python-targets and port from the passagemath monorepo (pkgs/sagemath-flint), the same way as the
+  ported siblings (cddlib, bliss). Test extra needs passagemath-repl and -modules.
