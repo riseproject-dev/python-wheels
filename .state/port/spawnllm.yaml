@@ -1,2 +1,10 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~134,773 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27 against PyPI latest 0.18.2 (requires Python >=3.13). Release files:
+  spawnllm-0.18.2-py3-none-any.whl (344 KB, universal), a py3-none-macosx_26_0_arm64.whl
+  (macOS-only variant) and the sdist. The universal py3-none-any wheel installs on riscv64
+  Linux, so users already have equivalent support. Runtime deps (click, httpx, loguru,
+  pydantic, wasmtime) are ordinary dependencies resolved separately; the mlx extra is
+  macOS arm64 only. No RISE wheel is needed.
+  Would change if: upstream stops publishing the py3-none-any wheel or ships a compiled
+  Linux payload.
