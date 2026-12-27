@@ -3,12 +3,14 @@ source-code: https://github.com/casadi/casadi
 license: GNU Lesser General Public License v3 or later (LGPLv3+)
 versions:
 - version: 3.8.0
-  tag: casadi-v3.8.0-20260908131336
+  tag: casadi-v3.8.0-20261227105324
   files:
   - python: 3.11-abi3:manylinux
+    filename: casadi-3.8.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: e4527f8f2a341b9e6875c8f68d52c8ee539ca704b1d9f64f70f6e51da115c860
   - python: 3.12-abi3:manylinux
     filename: casadi-3.8.0-cp312-abi3-manylinux_2_39_riscv64.whl
-    sha256: cd6e31d008099910f9e27af90e4a64c45f72c930b35503c09d9fdadc2513b54f
+    sha256: d9c88a601f19a7db0149813648dbcc7756e0976f5fd560c190ca1e8a54048849
 - version: 3.8.1
   patched: true
   tag: casadi-v3.8.1-20260924091816
