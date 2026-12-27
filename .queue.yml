@@ -2318,7 +2318,7 @@ packages:
   repo: https://github.com/AmirShokry/openrsxl
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5463
-  notes: 'Run port-20261211T104252Z iteration 4: pushed parallel-test repair (head 6eedd99b) to draft PR 5463 (tests under pytest-xdist -n auto, psutil dropped, unbuffered musllinux log); PR description updated. Previous run 51944262994 hit the 180 min timeout serially. QEMU musllinux cp314t checked dependency install and xdist startup only (no wheel built). Next: watch run 52018719971 (10 build jobs + publish dry run); mark PR ready when all checks pass.'
+  notes: 'Run port-20261211T104252Z iteration 1 (resumed), stage: CI repair pushed, waiting on run. PR 5463 (draft) head e50a1642, rebased on main (also clears the stale-base check_patches failure). Run 52018719971: cp312 manylinux had 3792 passed, 1 failed (temp-file test race under xdist), other legs cancelled by fail-fast. Repair runs the two temp-file tests serially. Validated natively on x86_64 with the 0.5.1 wheel: all later test steps pass; QEMU not used (no riscv64 wheel to reuse and the suites are too slow emulated). Next: watch run 52094976267 (10 build jobs + publish dry run); mark PR ready when all checks pass.'
 - pkg: pyqrack
   version: 2.35.2
   home: https://github.com/vm6502q/pyqrack
