@@ -1,2 +1,7 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~170,681 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27 against PyPI serialx 1.15.1 (latest). Linux riscv64 users already have equivalent support.
+  Release files: py3-none-any wheel plus cp310-abi3 wheels for macOS and Windows only; no Linux compiled wheel on any architecture.
+  Upstream pyproject.toml requires setuptools-rust only when sys_platform is win32 or darwin, and upstream's publish workflow builds the Rust extension only for Windows and macOS targets. On Linux the library uses its pure-Python termios/udev backends, which the py3-none-any wheel ships (no .so/.pyd inside).
+  Runtime dependencies: typing-extensions (pure Python); async-timeout only below Python 3.11.
+  Nothing was built locally; no pull request or branch exists. Would change if upstream starts shipping a Linux compiled extension (a Linux-only .so in a new release).
