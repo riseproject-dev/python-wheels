@@ -138,7 +138,7 @@ jobs:
       # the deviceless tests of the build job cannot reach. The PoCL 5.0 of
       # Ubuntu 24.04 cannot load Qrack's kernels on riscv64, hence the Debian
       # container with PoCL 7.1. PoCL 7.1 still emits a call to the soft-float
-      # __subsf3 in the kernel behind the deselected tests, which the build job
+      # builtins in the kernels behind the deselected tests, which the build job
       # runs without a device.
       - name: Test the wheel against the OpenCL device
         env:
@@ -159,6 +159,8 @@ jobs:
                 --deselect tests/test_gate_alu.py::test_mixin_modn \
                 --deselect "tests/test_gate_alu.py::test_mixin_pown[ancilla1]" \
                 --deselect tests/test_gate_alu.py::test_bridge_cross_patch \
+                --deselect tests/test_gate_alu.py::test_bridge_in_patch_leaves_bonds \
+                --deselect "tests/test_gate_alu.py::test_bridge_multi_qubit_gates[3-True]" \
                 2>&1 | tee pytest.log
               grep -q "Device #0" pytest.log
             '
