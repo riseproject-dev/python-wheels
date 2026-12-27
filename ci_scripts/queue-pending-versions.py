@@ -18,7 +18,7 @@ version input selects all pending versions. Packages whose build-<package>.yml
 workflow is absent are listed but cannot be dispatched.
 
 The orchestrator (pipeline/orchestrator.py) backfills the pending versions, one
-version of a package at a time and within the runner-load limits. Use this
+version of a package at a time and at most 12 versions in flight. Use this
 command to list the pending packages by hand. Its dispatch options bypass the
 limits of the orchestrator: the caller checks the runner load.
 

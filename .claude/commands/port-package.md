@@ -10,10 +10,10 @@ iteration on the package above, on a fresh GitHub Actions runner. Work alone:
 start no other session and delegate nothing.
 
 You never wait for CI, never mark a pull request ready, never merge and never
-check the runner load. The orchestrator (`pipeline/orchestrator.py`) checks the
-load before it launches you and reads GitHub on its next tick. It launches a
-new worker when the checks of the pull request are red or a maintainer left
-feedback, and it merges when the checks are green.
+check the runner load. The orchestrator (`pipeline/orchestrator.py`) reads
+GitHub on its next tick. It launches a new worker when the checks of the pull
+request are red or a maintainer left feedback, and it merges when the checks
+are green.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim

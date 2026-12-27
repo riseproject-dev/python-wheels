@@ -47,8 +47,8 @@ long-lived session.
   and pushes nothing.
 - `.state/` is the only stored state. A package is named by its normalized PyPI
   name, and a version exactly as `docs/packages/<pkg>.yaml` writes it. Pull
-  requests, checks, build runs, running workers, pending versions, the backlog
-  and runner load are read live.
+  requests, checks, build runs, running workers, pending versions and the
+  backlog are read live.
 - A state commit contains only `.state/` files and goes straight to `main`
   (`ci_scripts/safe_push_main.sh`). It never shares a commit with port files
   or with a build fix.
@@ -67,10 +67,10 @@ long-lived session.
 A port adds a package that `main` does not have.
 
 - The tick marks ready and squash-merges the bot's green pull requests on
-  `package/<pkg>` branches. It launches port workers within the runner-load
-  limits below; the worker does not check the load. Once a day it returns a
-  `blocked-on-dependency` package to `porting` when every `blocked_on` entry is
-  available.
+  `package/<pkg>` branches. It launches a port worker for every pull request
+  with red checks or new feedback, and for new packages up to the limit of
+  packages in flight. Once a day it returns a `blocked-on-dependency` package
+  to `porting` when every `blocked_on` entry is available.
 - `.state/port/<pkg>.yaml` holds `status`, `blocked_on` (only with
   `blocked-on-dependency`) and `notes`.
 - `status` is `porting`, `needs-maintainer`, `blocked-on-dependency`, `blocked`,
@@ -92,10 +92,9 @@ A backfill builds and publishes one pending version of a package that is on
   records the run. A backfill needs no session until its run fails: the worker
   then makes one repair. The three `polars-runtime-*` packages share
   `build-polars-runtime.yml` and count as one package, `polars-runtime`.
-- The orchestrator queues every backfill build and every rerun, each one only
-  while the runner gate below is open. A backfill worker queues no riscv64
-  job: it pushes nothing, reruns nothing and dispatches nothing. Backfill
-  workers are therefore launched whatever the runner load.
+- The orchestrator queues every backfill build and every rerun. A backfill
+  worker queues no riscv64 job: it pushes nothing, reruns nothing and
+  dispatches nothing.
 - `.state/backfill/<pkg>/<version>.yaml` holds `status`, `run` (the last build
   run dispatched for the version), `rerun` (`true` when the worker judged that
   run a runner flake), `blocked_on` (only with `blocked-on-dependency`) and
@@ -128,8 +127,8 @@ A backfill builds and publishes one pending version of a package that is on
   build. Deleting a file re-queues the version from scratch; `parked` excludes
   it. Creating a file with `status: backfilling` starts that version on the
   next tick, ahead of the order.
-- A build dispatched by hand skips the gate and the limits. The orchestrator
-  sees the active run and leaves the package alone until it ends.
+- A build dispatched by hand skips the limits. The orchestrator sees the
+  active run and leaves the package alone until it ends.
   `ci_scripts/queue-pending-versions.py` lists the pending packages; its
   dispatch options bypass the limits of the orchestrator in the same way.
 
@@ -194,6 +193,9 @@ checking while it runs:
 
 Count the entries of `jobs[]` whose `entity_name` is `riseproject-dev`. These
 include jobs from every repository of the organization, not only this one.
+
+The orchestrator is the exception: it does not read the runner load. The
+packages and versions in flight are its only limits.
 
 - Do not schedule a new package when `pending` + `running` jobs for
   `riseproject-dev` is already 50 or more.

@@ -13,11 +13,10 @@ Actions runner. Work alone: start no other session and delegate nothing.
 
 You push nothing, rerun nothing and dispatch nothing, and you never wait for
 CI or check the runner load. The orchestrator (`pipeline/orchestrator.py`)
-queues every build and every rerun under the runner gate. You leave a fix as
-one local commit and your conclusion in the state file. The last step of the
-run checks the commit in code, pushes it to `main` and commits the state file.
-The orchestrator then dispatches the version again, and launches a new worker
-if that run fails too.
+queues every build and every rerun. You leave a fix as one local commit and
+your conclusion in the state file. The last step of the run checks the commit
+in code, pushes it to `main` and commits the state file. The orchestrator then
+dispatches the version again, and launches a new worker if that run fails too.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim

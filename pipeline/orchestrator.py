@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: MIT
 """One tick of the package porting pipeline.
 
-A tick observes GitHub, the runner scheduler, the dashboard and the versions
-that main declares. It then merges the green package pull requests of the bot,
+A tick observes GitHub, the dashboard and the versions that main declares. It then merges the green package pull requests of the bot,
 follows the build of every version being backfilled, clears the dependency
 blocks that are resolved, launches workers, queues backfill builds, pushes the
 state changes and reports. It keeps nothing between runs: what is not in
@@ -42,11 +41,7 @@ BACKFILL_WORKFLOW = "backfill-worker.yml"
 # Port packages in flight, and (package, version) pairs being backfilled.
 MAX_PORTS = 12
 MAX_BACKFILLS = 12
-# Runner load limits of AGENTS.md, in riseproject-dev jobs.
-MAX_RUNNING = 40
-MAX_ACTIVE = 50
 COVERAGE_TARGET = 80
-USAGE_URL = "https://riseriscvrunnerappqdvknz9s-scheduler.functions.fnc.fr-par.scw.cloud/usage.json"
 DASHBOARD_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/gh-pages/dashboard/results.json"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
 # Packages that one workflow builds together. They count as one package, named
@@ -187,18 +182,6 @@ def pending_on_main(pkg, version):
             ):
                 return True
     return False
-
-
-def runner_load():
-    """(running, pending) riseproject-dev jobs of every repository, or None when unreadable."""
-    try:
-        jobs = json.loads(fetch(USAGE_URL))["jobs"]
-        statuses = [
-            job["status"] for job in jobs if job["entity_name"] == "riseproject-dev"
-        ]
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
-    return statuses.count("running"), statuses.count("pending")
 
 
 def active_workers():
@@ -391,18 +374,9 @@ def rerun_failed_jobs(run):
     gh("--method", "POST", f"repos/{REPO}/actions/runs/{run}/rerun-failed-jobs")
 
 
-def failed_jobs(run):
-    """How many jobs a rerun of the failed jobs of that run queues."""
-    jobs = gh_list(
-        f"repos/{REPO}/actions/runs/{run}/jobs?filter=latest&per_page=100", "jobs"
-    )
-    return sum(job["conclusion"] not in ("success", "skipped") for job in jobs)
-
-
 def tick(push, unblock):
     """Run one tick and return its report. Without push, change nothing."""
     # 1. Observe
-    load = runner_load()
     workers = active_workers()
     prs = bot_prs()
     ports = state.read_ports()
@@ -417,14 +391,6 @@ def tick(push, unblock):
     fixes = []  # versions that want a worker
     reruns = []  # versions that want a rerun of the failed jobs of their run
     dispatches = []  # versions that want a dispatch of their build
-    queued = 0  # riscv64 jobs this tick queued, which the scheduler does not show yet
-
-    def gate_open():
-        return (
-            load is not None
-            and load[0] < MAX_RUNNING
-            and sum(load) + queued < MAX_ACTIVE
-        )
 
     def save(key, entry):
         backfills[key] = entry
@@ -453,7 +419,6 @@ def tick(push, unblock):
         file then has no `run`, so a later tick dispatches the version again
         once no build run of the package is active on main.
         """
-        nonlocal queued
         entry = {"status": "backfilling"} | backfills.get(key, {})
         entry.pop("rerun", None)
         actions[key] = "build dispatched" if push else "would dispatch the build"
@@ -469,7 +434,6 @@ def tick(push, unblock):
                 entry["run"] = run
             save(key, entry)
         backfills[key] = entry
-        queued += pending[key[0]][key[1]]
         return True
 
     def follow(key, entry):
@@ -604,48 +568,41 @@ def tick(push, unblock):
                 tier = 2
             return tier, dashboard_order(pkg), list(pending[pkg]).index(version)
 
-        # 6. Launch workers. A repair queues no riscv64 job, so the versions get
-        # theirs whatever the runner load.
+        # 6. Launch workers
         for key in fixes:
             launch(*key)
-        if gate_open():
-            for pkg in repairs:
-                launch(pkg)
-            in_flight = {
-                pkg
-                for pkg, run in workers.items()
-                if run["version"] is None and is_port(pkg)
-            } | {
-                pkg
-                for pkg in prs
-                if is_port(pkg)
-                and ports.get(pkg, {}).get("status", "porting") == "porting"
-            }
-            uncovered = [
-                state.normalize(package["name"])
-                for package in dashboard
-                if not package["riscv64_wheel"]
-                and not package["rise_registry"]
-                and package["css_class"] != "pure-py"
-            ]
-            candidates = {
-                pkg for pkg, entry in ports.items() if entry["status"] == "porting"
-            } | {pkg for pkg in uncovered if pkg not in ports}
-            for pkg in sorted(candidates, key=port_order):
-                if len(in_flight) >= MAX_PORTS:
-                    break
-                if pkg in prs or pkg in workers or not is_port(pkg):
-                    continue
-                launch(pkg)
-                in_flight.add(pkg)
-
-        # 7. Queue backfill builds, each one only while the gate is open
-        for key in reruns:
-            if not gate_open():
-                actions[key] = "rerun waits for the runners"
+        for pkg in repairs:
+            launch(pkg)
+        in_flight = {
+            pkg
+            for pkg, run in workers.items()
+            if run["version"] is None and is_port(pkg)
+        } | {
+            pkg
+            for pkg in prs
+            if is_port(pkg) and ports.get(pkg, {}).get("status", "porting") == "porting"
+        }
+        uncovered = [
+            state.normalize(package["name"])
+            for package in dashboard
+            if not package["riscv64_wheel"]
+            and not package["rise_registry"]
+            and package["css_class"] != "pure-py"
+        ]
+        candidates = {
+            pkg for pkg, entry in ports.items() if entry["status"] == "porting"
+        } | {pkg for pkg in uncovered if pkg not in ports}
+        for pkg in sorted(candidates, key=port_order):
+            if len(in_flight) >= MAX_PORTS:
+                break
+            if pkg in prs or pkg in workers or not is_port(pkg):
                 continue
+            launch(pkg)
+            in_flight.add(pkg)
+
+        # 7. Queue backfill builds
+        for key in reruns:
             entry = dict(backfills[key])
-            jobs = failed_jobs(entry["run"])
             if push:
                 try:
                     rerun_failed_jobs(entry["run"])
@@ -657,12 +614,9 @@ def tick(push, unblock):
             actions[key] = (
                 "failed jobs rerun" if push else "would rerun the failed jobs"
             )
-            queued += jobs
         for key in sorted(dispatches, key=backfill_order):
-            if not gate_open():
-                actions[key] = "build waits for the runners"
             # A build someone dispatched by hand: wait for it to end.
-            elif build_active(key[0]):
+            if build_active(key[0]):
                 actions[key] = "build waits for the run active on main"
             else:
                 start(key)
@@ -684,7 +638,7 @@ def tick(push, unblock):
             if jobs and (pkg, version) not in backfills
         ]
         for key in sorted(candidates, key=backfill_order):
-            if in_flight >= MAX_BACKFILLS or not gate_open():
+            if in_flight >= MAX_BACKFILLS:
                 break
             if key[0] in held:
                 continue
@@ -698,7 +652,6 @@ def tick(push, unblock):
         if push:
             state.push("state: orchestrator tick")
     return report(
-        load=load,
         workers=workers,
         prs=prs,
         ports=ports,
@@ -735,7 +688,6 @@ def counts(entries):
 
 
 def report(
-    load,
     workers,
     prs,
     ports,
@@ -756,18 +708,10 @@ def report(
         or package["css_class"] == "pure-py"
     )
     percent = 100 * covered / len(dashboard)
-    if load is None:
-        load_line = (
-            "Runner load: unreadable, no port worker launched and no build queued."
-        )
-    else:
-        load_line = f"Runner load: {load[0]} running, {load[1]} pending."
     lines = [
         "## Port pipeline",
         "",
         f"Coverage: {covered} of {len(dashboard)} packages ({percent:.1f} %, target {COVERAGE_TARGET} %).",
-        "",
-        load_line,
         "",
         f"State files: {counts(ports.values())}.",
         "",
