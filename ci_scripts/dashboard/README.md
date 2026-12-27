@@ -64,6 +64,10 @@ So `in_rise_registry()` is gone, along with `RISE_REGISTRY_URL`, and
 `annotate_wheels(packages, registry)` takes the set of normalised names that
 `build.py` collected and tests membership directly.
 
+A package is in that set once at least one of its versions has a release `tag`.
+A file whose versions are all untagged, such as one the triage stage just
+pushed, only declares work to do and does not count.
+
 ## Resyncing from upstream
 
 ```bash
