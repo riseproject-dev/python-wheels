@@ -1,5 +1,0 @@
-status: porting
-notes: |
-  scrapli 2026.12.26 is upstream's calver release of the scrapli2 codebase (tag v2.0.5, libscrapli 0.0.10), renamed to scrapli. Ported from build-scrapli2.yml with a tag lookup by release date, name/version stamping as upstream's publish-legacy job, and gnu plus musl riscv64 builds.
-  Local: built libscrapli 0.0.10 with ziglang 0.17.1 for both triples; in manylinux_2_39 and musllinux_1_2 riscv64 containers (cp311) pip wheel, auditwheel repair and the LibScrapliMapping load test passed. Under 15 minutes total. Not run locally: cibuildwheel itself, the publish job.
-  Draft PR opened on package/scrapli. Next: let CI run; repair on red checks. The scrapli2 versions 2.0.3 to 2.0.5 are separate backfill work.
