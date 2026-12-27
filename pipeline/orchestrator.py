@@ -970,8 +970,9 @@ def unblocked(entry):
 
 
 def counts(entries):
+    """The number of entries of each status, from the most to the least common."""
     by_status = Counter(entry["status"] for entry in entries).most_common()
-    return ", ".join(f"{count} {status}" for status, count in by_status) or "none"
+    return [f"{count} {status}" for status, count in by_status] or ["none"]
 
 
 def package_link(pkg, version=None):
@@ -1025,9 +1026,9 @@ def report(
     lines = [
         "## Pipeline",
         "",
-        f"Coverage: {covered} of {len(dashboard)} packages ({percent:.1f} %, target {COVERAGE_TARGET} %).",
+        f"Port: {covered} of {len(dashboard)} packages ({percent:.1f} %, target {COVERAGE_TARGET} %).",
         "",
-        f"Completion: {versions - unpublished} of {versions} declared versions published ({done:.1f} %).",
+        f"Backfill: {versions - unpublished} of {versions} declared versions published ({done:.1f} %).",
         "",
         f"Pending: {sum(map(len, pending.values()))} versions of {len(pending)} packages, which would queue {pending_jobs} riscv64 jobs.",
         "",
@@ -1036,9 +1037,9 @@ def report(
         f"- Ports: {len(in_flight)} packages, for a limit of {MAX_PORTS}, with {sum(map(jobs, in_flight))} riscv64 jobs.",
         f"- Backfills: {len(backfilling)} versions, for a limit of {MAX_BACKFILLS}, with {backfill_jobs} riscv64 jobs. The version of a port that was just merged is backfilled whatever the limits.",
         "",
-        f"Port state files: {counts(ports.values())}.",
+        "Port state files:",
         "",
-        f"Backfill state files: {counts(backfills.values())}.",
+        *(f"- {count}" for count in counts(ports.values())),
         "",
         "| Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |",
         "| --- | --- | --- | --- | --- | --- | --- |",
