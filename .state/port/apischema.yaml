@@ -1,2 +1,3 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~158,653 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27 against PyPI 0.19.0. The release ships a py3-none-any wheel and an sdist beside Cython-compiled cpXY wheels for x86_64, i686, macOS arm64 and Windows. No Linux aarch64 compiled wheel exists either, so the compiled modules are an optional accelerator and the pure-Python wheel is the supported fallback. Requires-Python is >=3.9. Runtime dependencies are none (graphql-core and the rest are extras only). riscv64 users therefore get a working install from the universal wheel, with only the optional Cython speedups absent. No branch or pull request was created and nothing was built locally. Revisit only if the compiled extension becomes mandatory or the universal wheel disappears.
