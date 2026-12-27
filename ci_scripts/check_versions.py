@@ -658,6 +658,7 @@ def check_package(
     since: Optional[datetime] = None,
     declare: bool = False,
     base_file: Optional[Path] = None,
+    upgrades: bool = True,
 ) -> Dict[str, any]:
     """
     Check a single package against PyPI and optionally apply the outcome to
@@ -668,7 +669,8 @@ def check_package(
     registry. With `declare`, the upgrade, deprecation or yanked marking is
     written to docs/packages/<pkg>.yaml for
     the caller to commit. Versions yanked upstream are reported in the
-    result's `yanked` alongside the upgrade/deprecation status.
+    result's `yanked` alongside the upgrade/deprecation status. Without
+    `upgrades`, a new version is reported and never declared.
     """
 
     package_data = load_package_yaml(package)
@@ -693,7 +695,7 @@ def check_package(
             marked = mark_yanked(package_yaml(package), yanked)
             print(f"    [+] marked {', '.join(f'v{v}' for v in marked)} yanked in {package_yaml(package).relative_to(ROOT_DIR)}")
 
-    result = check_upgrade(package, package_data, pypi_info, registry_version, since, declare, base_file)
+    result = check_upgrade(package, package_data, pypi_info, registry_version, since, declare, base_file, upgrades)
     result["yanked"] = yanked
     return result
 
@@ -706,8 +708,16 @@ def check_upgrade(
     since: Optional[datetime],
     declare: bool,
     base_file: Optional[Path] = None,
+    upgrades: bool = True,
 ) -> Dict[str, any]:
-    """Classify the package as up to date, deprecatable or upgradable, and act on it."""
+    """
+    Classify the package as up to date, deprecatable or upgradable, and act on it.
+
+    Without `upgrades`, a package with a new version to declare gets the
+    status `upgrade_off` and nothing is written for it. It is not deprecated
+    either: the versions before the first one upstream ships for riscv64 are
+    still to build.
+    """
     pypi_version = get_pypi_latest_version(pypi_info)
     pypi_package_url = get_pypi_package_url(pypi_info)
 
@@ -737,6 +747,17 @@ def check_upgrade(
     if upstream:
         print(f"    [=] {package}: skipping {', '.join(f'v{v}' for v in upstream)}, "
               "already riscv64 (full or partial) or pure Python upstream")
+
+    if new_versions and not upgrades:
+        print(f"[^] {package} can be upgraded: v{registry_version} -> {', '.join(f'v{v}' for v in new_versions)} "
+              "(not declared, upgrades are off)")
+        return {
+            "status": "upgrade_off",
+            "package": package,
+            "registry_version": registry_version,
+            "pypi_version": pypi_version,
+            "new_versions": new_versions,
+        }
 
     if new_versions:
         print(f"[^] {package} can be upgraded: v{registry_version} -> {', '.join(f'v{v}' for v in new_versions)}")
@@ -813,13 +834,14 @@ def deprecation_result(package: str, registry_version: str, pypi_version: str, r
 
 def print_summary(results: List[Dict[str, any]]):
     """Print a formatted summary of all results."""
-    up_to_date, can_deprecate, need_upgrade, errors = [], [], [], []
+    up_to_date, can_deprecate, need_upgrade, upgrade_off, errors = [], [], [], [], []
 
     for result in results:
         {
             "up_to_date": up_to_date,
             "can_deprecate": can_deprecate,
             "need_upgrade": need_upgrade,
+            "upgrade_off": upgrade_off,
             "error": errors,
         }.get(result["status"], []).append(result)
 
@@ -857,6 +879,13 @@ def print_summary(results: List[Dict[str, any]]):
     else:
         print("    (none)")
 
+    if upgrade_off:
+        print(f"\n[^] UPGRADES NOT DECLARED, UPGRADES ARE OFF ({len(upgrade_off)} packages):")
+        max_name_len = max(len(r["package"]) for r in upgrade_off)
+        for result in sorted(upgrade_off, key=lambda x: x["package"]):
+            versions = ", ".join(f"v{v}" for v in result["new_versions"])
+            print(f"    {result['package']:<{max_name_len}} v{result['registry_version']} -> {versions}")
+
     yanked = [r for r in results if r.get("yanked")]
     if yanked:
         print(f"\n[!] YANKED UPSTREAM ({len(yanked)} packages):")
@@ -876,6 +905,7 @@ def print_summary(results: List[Dict[str, any]]):
 def write_report(results: List[Dict[str, any]], path: Path):
     """Markdown summary of the whole run, used as the nightly job summary."""
     upgrades = sorted((r for r in results if r["status"] == "need_upgrade"), key=lambda r: r["package"])
+    off = sorted((r for r in results if r["status"] == "upgrade_off"), key=lambda r: r["package"])
     deprecations = sorted((r for r in results if r["status"] == "can_deprecate"), key=lambda r: r["package"])
     yanked = sorted((r for r in results if r.get("yanked")), key=lambda r: r["package"])
     errors = sorted((r for r in results if r["status"] == "error"), key=lambda r: r["package"])
@@ -900,6 +930,12 @@ def write_report(results: List[Dict[str, any]], path: Path):
     if yanked:
         lines += [f"## Yanked upstream ({len(yanked)})", ""]
         lines += [f"- **{r['package']}** " + ", ".join(f"v{v}" for v in r["yanked"]) for r in yanked]
+        lines.append("")
+    if off:
+        lines += [f"## Upgrades not declared ({len(off)})", "",
+                  "Upgrades are off: these versions get no pull request.", ""]
+        lines += [f"- **{r['package']}** v{r['registry_version']} -> "
+                  + ", ".join(f"v{v}" for v in r["new_versions"]) for r in off]
         lines.append("")
     if errors:
         lines += [f"## Errors ({len(errors)})", ""]
@@ -1116,6 +1152,17 @@ def _self_test():
     assert package_title(upgrade) == "PyYAML: Add versions 6.0.1, 6.0.2"
     assert package_title({**upgrade, "new_versions": ["6.0.1"]}) == "PyYAML: Add version 6.0.1"
     assert package_title({"status": "can_deprecate", "package": "citiespy"}) == "citiespy: deprecate our wheel"
+    # With upgrades off, a new version gets no report of its own, and a yanked one still does.
+    off = {"status": "upgrade_off", "package": "PyYAML", "registry_version": "6.0",
+           "pypi_version": "6.1", "new_versions": ["6.1"]}
+    with tempfile.TemporaryDirectory() as tmp:
+        assert write_reports([off], Path(tmp)) == []
+        manifest = write_reports([dict(off, yanked=["5.9"])], Path(tmp))
+        assert [(m["status"], m["title"]) for m in manifest] == \
+            [("upgrade_off", "PyYAML: mark v5.9 yanked upstream")]
+        assert "6.1" not in (Path(tmp) / "pyyaml.md").read_text()
+        write_report([off], Path(tmp) / "report.md")
+        assert "## Upgrades not declared (1)" in (Path(tmp) / "report.md").read_text()
     assert package_title({"status": "up_to_date", "package": "arch", "yanked": ["1.0"]}) == \
         "arch: mark v1.0 yanked upstream"
     # The body names the package YAML by its normalized name, not PyPI's spelling.
@@ -1168,6 +1215,9 @@ def main():
     parser.add_argument("--declare", action="store_true",
                         help="Apply the outcome to the working tree: declare new versions and mark yanked ones in "
                              "docs/packages/<pkg>.yaml, and deprecate packages in the YAML")
+    parser.add_argument("--no-upgrades", action="store_true",
+                        help="Report a new version without declaring it, and without a per-package report for it. "
+                             "Deprecations and yanked versions are handled as usual")
     parser.add_argument("--version", metavar="VERSION",
                         help="With --declare and one package: declare exactly this version, which need not be "
                              "the newest, and do nothing else")
@@ -1229,7 +1279,8 @@ def main():
     results = []
     for package in packages:
         try:
-            results.append(check_package(package, since=args.since, declare=args.declare, base_file=args.base_file))
+            results.append(check_package(package, since=args.since, declare=args.declare,
+                                         base_file=args.base_file, upgrades=not args.no_upgrades))
         except KeyboardInterrupt:
             print("\n[!] Interrupted by user")
             sys.exit(1)
