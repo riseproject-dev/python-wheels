@@ -1,0 +1,31 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Subject: [PATCH] drop the fipsonly import that needs GOEXPERIMENT=boringcrypto
+
+Upstream-Status: Inappropriate [upstream's FIPS-only TLS build needs GOEXPERIMENT=boringcrypto, which Go does not support on riscv64]
+
+cmd/wave/main.go blank-imports crypto/tls/fipsonly, which only builds
+with GOEXPERIMENT=boringcrypto. That experiment exists for amd64 and
+arm64 only, so on riscv64 the go build fails with "build constraints
+exclude all Go files". Drop the import so waved builds with the standard
+crypto library.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/cmd/wave/main.go b/cmd/wave/main.go
+index 6868c33..8516d00 100644
+--- a/cmd/wave/main.go
++++ b/cmd/wave/main.go
+@@ -29,13 +29,6 @@ import (
+ 	"strings"
+ 	"time"
+ 
+-	// Blank import of "crypto/tls/fipsonly" enforces that only FIPS-approved algorithms
+-	// are used for TLS.
+-	// Package is only available only when GOEXPERIMENT=boringcrypto is set.
+-	// We do not hide the import behind a build tag so that we enforce that the binary is built with
+-	// the boring crypto experiment enabled.
+-	_ "crypto/tls/fipsonly"
+-
+ 	"github.com/h2oai/goconfig"
+ 	_ "github.com/h2oai/goconfig/env"
+ 	"github.com/h2oai/wave"
