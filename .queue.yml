@@ -2211,9 +2211,9 @@ packages:
   version: 2026.12.20
   home: https://carlkidcrypto.github.io/ezsnmp_data_logger/
   repo: https://github.com/carlkidcrypto/ezsnmp_data_logger
-  status: blocked-on-dependency
+  status: queued
   pr: null
-  notes: 'Triaged 2026-12-24 against live PyPI 2026.12.20 (tag v2026.12.20, MIT, requires-python >=3.11). Genuine gap: compiled SWIG/C++ extension, cp311-cp315, cp314t and cp315t wheels for macOS, manylinux/musllinux x86_64 and Windows; no riscv64 on PyPI or pypi.riseproject.dev. Blocked on mandatory runtime dependency ezsnmp>=2026.12.19 (compiled, latest 2026.12.19): no riscv64 wheel on PyPI or pypi.riseproject.dev, no PR or workflow here; the ezsnmp entry is still queued and untriaged. Port note: the 2026.12.20 sdist lacks tools/ (imported by setup.py), so build from the tag checkout. Unblock when pypi.riseproject.dev serves ezsnmp >=2026.12.19 riscv64 wheels for every target; port ezsnmp first, then re-triage this package. No package worktree or PR created.'
+  notes: '2026-12-27, stage: claimed, implementing. The ezsnmp dependency is published (2026.12.19, 14 riscv64 wheels on pypi.riseproject.dev). Live PyPI ezsnmp-data-logger still 2026.12.20, RISE registry 404, no PR. Earlier: Triaged 2026-12-24 against live PyPI 2026.12.20 (tag v2026.12.20, MIT, requires-python >=3.11). Genuine gap: compiled SWIG/C++ extension, cp311-cp315, cp314t and cp315t wheels for macOS, manylinux/musllinux x86_64 and Windows; no riscv64 on PyPI or pypi.riseproject.dev. Blocked on mandatory runtime dependency ezsnmp>=2026.12.19 (compiled, latest 2026.12.19): no riscv64 wheel on PyPI or pypi.riseproject.dev, no PR or workflow here; the ezsnmp entry is still queued and untriaged. Port note: the 2026.12.20 sdist lacks tools/ (imported by setup.py), so build from the tag checkout. Unblock when pypi.riseproject.dev serves ezsnmp >=2026.12.19 riscv64 wheels for every target; port ezsnmp first, then re-triage this package. No package worktree or PR created.'
 - pkg: onnxruntime-ep-webgpu
   version: 0.6.0
   home: https://onnxruntime.ai
