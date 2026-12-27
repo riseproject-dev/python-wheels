@@ -1,2 +1,15 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,680 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged against PyPI 8.22.0 (live info.version, requires_python >=3.9, GPL-3.0-only).
+  Release files: py3-none-any, py3-none-macosx_10_9_universal2,
+  py3-none-manylinux_2_28_x86_64, sdist. No riscv64 wheel on PyPI.
+  The py3-none-any wheel installs on riscv64 and holds the whole product: pure Python
+  plus the Java jars (Typechecker.jar, ASTExtraction.jar). Compared with the x86_64
+  wheel, the only extra file is certora_bins/gambit (2 MB prebuilt x86 executable of
+  the optional Solidity mutation tool used by certoraMutate). All runtime dependencies
+  are pure Python (click, json5, pycryptodome, requests, rich, sly, tabulate, tqdm,
+  StrEnum, jinja2, wcmatch, typing_extensions, urllib3).
+  riscv64 users get an equivalent installable package from the universal wheel, so
+  there is no distinct compiled payload to port. Nothing was built locally.
+  Would change if: upstream makes a compiled component mandatory for the core
+  workflow, or a maintainer wants the optional gambit binary built for riscv64.
