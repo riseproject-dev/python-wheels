@@ -27,36 +27,106 @@ the number-to-file table in
 `grep -n '^N\. ' skills/python-project-porting/references/gotchas/<file>` or
 search the entire `gotchas/` directory.
 
-## Port pipeline and `.state/`
+## Port and backfill pipeline and `.state/`
 
-New packages are ported by two GitHub workflows, not by a long-lived session.
+New packages are ported, and the pending versions of the packages on `main`
+are built, by two GitHub workflows, not by a long-lived session.
 
 - `.github/workflows/orchestrator.yml` runs `python -m pipeline tick --push` on
-  a schedule. The tick is plain code (`pipeline/orchestrator.py`): it marks
-  ready and squash-merges the bot's green pull requests on `package/<pkg>`
-  branches, launches port workers within the runner-load limits below, and
-  returns a `blocked-on-dependency` package to `porting` once every `blocked_on`
-  entry is available. Without `--push` it only prints its report.
-- `.github/workflows/port-worker.yml` runs one session for one iteration on one
-  package: the `/port-package <pkg>` command
-  (`.claude/commands/port-package.md`). The orchestrator checks the runner load
-  before it launches a worker; the worker does not check it. Dispatch the
-  workflow by hand with a `package` input to launch a package yourself.
-  Dispatched on another branch than `main`, it is a trial run: it uses that
-  branch's command and pipeline code, and pushes nothing.
-- `.state/port/<pkg>.yaml` is the only stored state, one file per package, named
-  by the normalized PyPI name. It holds `status`, `blocked_on` (only with
-  `blocked-on-dependency`) and `notes`. Pull requests, checks, running workers,
-  the backlog and runner load are read live.
+  a schedule. The tick is plain code (`pipeline/orchestrator.py`). Without
+  `--push` it only prints its report.
+- `.github/workflows/port-worker.yml` runs one session for one iteration. With
+  a `package` input it ports that package: the `/port-package <pkg>` command
+  (`.claude/commands/port-package.md`). With a `version` input as well it
+  repairs the failed build of that version: `/backfill-version <pkg> <version>`
+  (`.claude/commands/backfill-version.md`). Dispatch the workflow by hand to
+  launch a package or a version yourself. Dispatched on another branch than
+  `main`, it is a trial run: it uses that branch's command and pipeline code,
+  and pushes nothing.
+- `.state/` is the only stored state. A package is named by its normalized PyPI
+  name, and a version exactly as `docs/packages/<pkg>.yaml` writes it. Pull
+  requests, checks, build runs, running workers, pending versions, the backlog
+  and runner load are read live.
+- A state commit contains only `.state/` files and goes straight to `main`
+  (`ci_scripts/safe_push_main.sh`). It never shares a commit with port files
+  or with a build fix.
+- A worker writes only the state file of its own package or of its own version.
+  The orchestrator writes a file only when no worker runs for that package.
+- Ports come before backfills. A tick launches port workers before it queues
+  backfill builds. At most 12 packages are in flight in the port flow, and at
+  most 12 (package, version) pairs in the backfill flow.
+- Both queues start what a `blocked_on` list names first, then follow
+  `dashboard/results.json`, from the most to the least downloaded package.
+- Upgrades stay manual: the orchestrator never adds a version to
+  `docs/packages/`. A version that is pending on `main` is backfill work.
+
+### Port flow
+
+A port adds a package that `main` does not have.
+
+- The tick marks ready and squash-merges the bot's green pull requests on
+  `package/<pkg>` branches. It launches port workers within the runner-load
+  limits below; the worker does not check the load. Once a day it returns a
+  `blocked-on-dependency` package to `porting` when every `blocked_on` entry is
+  available.
+- `.state/port/<pkg>.yaml` holds `status`, `blocked_on` (only with
+  `blocked-on-dependency`) and `notes`.
 - `status` is `porting`, `needs-maintainer`, `blocked-on-dependency`, `blocked`,
   `no-gap`, `parked` or `not-applicable`. The orchestrator acts on `porting`
   and skips every other status. No file means the package was never touched.
-- A worker writes only the file of its own package. The orchestrator deletes
-  the file once `docs/packages/<pkg>.yaml` is on `main`. To answer a
-  `needs-maintainer` question, edit `notes` and set `porting`. Deleting a file
-  re-queues the package from scratch; `parked` excludes it.
-- A state commit contains only `.state/` files and goes straight to `main`
-  (`ci_scripts/safe_push_main.sh`). It never shares a commit with port files.
+- A port is in flight while it has a running worker, or an open pull request
+  of the bot and the status `porting`.
+- The orchestrator deletes the file once `docs/packages/<pkg>.yaml` is on
+  `main`. To answer a `needs-maintainer` question, edit `notes` and set
+  `porting`. Deleting a file re-queues the package from scratch; `parked`
+  excludes it.
+
+### Backfill flow
+
+A backfill builds and publishes one pending version of a package that is on
+`main`. It is always one version of one package.
+
+- The tick dispatches `build-<pkg>.yml` on `main` with that exact version and
+  records the run. A backfill needs no session until its run fails: the worker
+  then makes one repair. The three `polars-runtime-*` packages share
+  `build-polars-runtime.yml` and count as one package, `polars-runtime`.
+- The orchestrator queues every backfill build and every rerun, each one only
+  while the runner gate below is open. A backfill worker queues no riscv64
+  job: it pushes nothing, reruns nothing and dispatches nothing. Backfill
+  workers are therefore launched whatever the runner load.
+- `.state/backfill/<pkg>/<version>.yaml` holds `status`, `run` (the last build
+  run dispatched for the version), `rerun` (`true` when the worker judged that
+  run a runner flake), `blocked_on` (only with `blocked-on-dependency`) and
+  `notes`.
+- `status` is `backfilling`, `needs-maintainer`, `blocked-on-dependency`,
+  `blocked` or `parked`. The orchestrator acts on `backfilling` and skips every
+  other status. No file means the version is not being backfilled: it is a
+  candidate while it is pending on `main`.
+- Only `backfilling` holds one of the 12 places. One version per package is in
+  flight at a time. A package with a version in `needs-maintainer` or
+  `blocked-on-dependency`, a running worker, an open pull request of the bot or
+  a build run active on `main` gets no new version started.
+- A build repair is one `<pkg>: fix build` commit that goes straight to `main`,
+  with no pull request. The session leaves it as a local commit. The final
+  step of the worker run (`python -m pipeline record`) pushes it only when it
+  is one signed-off commit with that subject, touches only
+  `.github/workflows/build-<pkg>.yml`, `patches/<pkg>/` and
+  `docs/packages/<pkg>.yaml`, removes no version, target or published file,
+  adds no version and adds no `continue-on-error`. A commit that fails a check
+  is not pushed and the version becomes `needs-maintainer`. After a push the
+  step removes `run`, and the next tick dispatches the version again.
+- The orchestrator deletes the file once the version is no longer pending on
+  `main`. A green run that leaves the version pending makes it
+  `needs-maintainer`.
+- To answer a `needs-maintainer` question, edit `notes` and set `backfilling`.
+  Keep `run` to send a worker to that run again, or remove it to get a new
+  build. Deleting a file re-queues the version from scratch; `parked` excludes
+  it. Creating a file with `status: backfilling` starts that version on the
+  next tick, ahead of the order.
+- A build dispatched by hand skips the gate and the limits. The orchestrator
+  sees the active run and leaves the package alone until it ends.
+  `ci_scripts/queue-pending-versions.py` lists the pending packages; its
+  dispatch options bypass the limits of the orchestrator in the same way.
 
 ## Package YAML and `check_versions.py`
 
@@ -137,44 +207,7 @@ Rules that follow from this:
 - If `usage.json` is unreachable or cannot be parsed, stop dispatching. Never
   assume capacity is free.
 
-## CRITICAL: long-running agent disk discipline
-
-Bulk backfills and build-repair loops can run for weeks. The coordinating agent
-and every native Claude subagent **MUST** treat disk space as a bounded shared
-resource.
-
-- Launch a fresh native Claude subagent for every package iteration. An agent
-  that inspects one CI result or makes one repair must return; the next iteration
-  gets a new agent. Do not run Claude itself in Docker.
-- Give every writing agent a package-specific worktree under
-  `.claude/worktrees/backfill/<run>/<package>/<iteration>/`. Put every build
-  tree, wheel, downloaded archive, log, and cache for that iteration under
-  `.git/pw-scratch/backfill/<run>/<package>/<iteration>/`. Never use `/tmp`, the
-  home directory, an anonymous Docker volume, or an untracked cache elsewhere.
-- Record the worktree, scratch directory, Docker container names/IDs, image IDs,
-  and any named volumes in the iteration manifest before expensive work.
-  Cleanup must be idempotent and driven from manifests and backfill labels, not
-  from broad global prune commands.
-- Check free bytes, the sizes of backfill worktrees/scratch directories, and
-  `docker system df` before every agent wave and after every iteration. At 85%
-  filesystem use or more, **clean up instead of stopping**:
-  remove completed/stale backfill worktrees and scratch directories, stopped
-  labeled containers, run-owned volumes and derived images, then remeasure.
-  Lower concurrency and continue cleanup/retry until usage is below 85%.
-  Never delete resources not owned by the current backfill run.
-- On success, failure, cancellation, or timeout: remove the iteration's labeled
-  containers, named volumes and derived images, remove its worktree with
-  `git worktree remove --force`, run `git worktree prune`, then remove its scratch
-  directory. On startup and under disk pressure, reconcile stale resources from
-  this backfill run before launching more agents.
-- Shared input images are the exception to per-iteration deletion. Track their
-  immutable image IDs and reference counts in the run manifest. Delete a shared
-  image at final shutdown only if this run pulled it and no active iteration
-  uses it. Never run `docker system prune`, `docker image prune -a`, or an
-  equivalent host-wide cleanup.
-- Cap concurrent native subagents initially at 4. Lower the cap when measured
-  per-iteration peak usage would push the filesystem to 85%. Keep a
-  per-package peak byte count so later waves reserve realistic space.
+## Reproducing a workflow failure locally
 
 For a workflow repair, use
 `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest` under QEMU
@@ -185,5 +218,4 @@ Resolve and record the exact linux/riscv64 image digest, verify the
 `qemu-riscv64` binfmt `F` flag, and prefer a targeted configure, compile,
 failing test, or one-wheel reproduction over an unbounded full matrix. Do not
 spend GitHub runner capacity on syntax, dependency, compiler, or test mistakes
-that this image can catch locally. Clean its containers and package-specific
-artifacts at the end of every iteration.
+that this image can catch locally.
