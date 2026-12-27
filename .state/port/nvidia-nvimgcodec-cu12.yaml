@@ -1,2 +1,7 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: blocked
+notes: |
+  Triaged 2026-12-27 against live PyPI 0.10.1.12 (Apache-2.0, Requires-Python >=3.9,<3.16). main has no build-nvidia-nvimgcodec-cu12.yml, no package/nvidia-nvimgcodec-cu12 branch or PR exists, and pypi.riseproject.dev/simple/nvidia-nvimgcodec-cu12/ returns 404 (no RISE wheel).
+  Genuine gap, but not portable. PyPI ships only py3-none wheels (manylinux_2_28 x86_64 and aarch64, win_amd64), no sdist and no riscv64. The wheel is a prebuilt CUDA 12 payload: libnvimgcodec.so.0, nvimgcodec_impl.cpython-*-x86_64 extension modules, and decoder/encoder extensions (libnvjpeg_ext, libnvjpeg2k_ext, libnvtiff_ext, plus CPU libjpeg_turbo/libtiff/opencv ones). The `-cu12` suffix is a CUDA toolkit selector (gotcha 387). Source is open (https://github.com/NVIDIA/nvImageCodec) but its build requires the CUDA toolkit (nvcc, cudart), and NVIDIA ships no CUDA toolkit or driver for riscv64. Its optional extras (nvidia-nvjpeg-cu12, nvidia-nvjpeg2k-cu12, nvidia-nvtiff-cu12, nvidia-libnvcomp-cu12) are proprietary binary wheels for x86_64/aarch64/win_amd64 only.
+  It is the mandatory dependency (nvidia-nvimgcodec-cu12[all]) of nvidia-dali-cuda120, which is blocked on it (see .state/port/nvidia-dali-cuda120.yaml).
+  Reconsider only if NVIDIA publishes a riscv64 CUDA toolchain and riscv64 wheels of the nvjpeg/nvjpeg2k/nvtiff/nvcomp libraries, or upstream documents a CUDA-free, riscv64-buildable nvImageCodec (the CPU-only extensions are not a standalone build today).
+  No package file was written.
