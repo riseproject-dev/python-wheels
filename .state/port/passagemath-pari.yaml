@@ -1,2 +1,29 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-modules
+- passagemath-flint
+notes: |
+  Triage 2026-12-27. PyPI latest 10.8.17: sdist plus cp311-cp314 and cp314t wheels
+  for manylinux_2_28 and musllinux x86_64/aarch64 and macOS only; no riscv64 wheel.
+  pypi.riseproject.dev/simple/passagemath-pari/ returns 404; no build workflow on
+  main, no package/passagemath-pari branch. Real gap: compiled cypari2 and sage.libs.pari
+  extensions that bundle PARI/GP built from source. License GPL-2.0-or-later
+  (sdist pyproject.toml).
+  Source: passagemath monorepo, https://github.com/passagemath/passagemath
+  (pkgs/sagemath-pari), same split-sdist recipe as the ported passagemath-bliss and
+  passagemath-categories workflows. setup.py calls sage_setup with spkgs pari, gsl, givaro.
+  Blockers, from the 10.8.17 sdist pyproject.toml:
+  - [build-system] requires passagemath-modules~=10.8.17.0 and passagemath-flint~=10.8.17.0.
+    Neither is on RISE: modules is blocked-on-dependency; flint is blocked on
+    passagemath-ntl and passagemath-modules.
+  - Already available: passagemath-categories, cysignals and memory-allocator (ported, with
+    build workflows on main). passagemath-environment, -conf and -setup are pure
+    Python on PyPI (environment is py3-none-any); conway-polynomials 0.10 is py3-none-any.
+  - gsl (passagemath-gsl) and givaro (via linbox/spkg) are spkg inputs, so confirm they
+    are not needed as wheels when the port starts.
+  Runtime dependencies are cysignals, memory_allocator, passagemath-environment,
+  passagemath-categories and conway-polynomials, all available. Optional extras
+  (passagemath-pari-*data) are data wheels and out of scope.
+  Condition to change: once passagemath-modules and passagemath-flint are built and
+  published on RISE, re-triage. Then write docs/packages/passagemath-pari.yaml with
+  version 10.8.17 or later and targets from check_versions.py --python-targets.
