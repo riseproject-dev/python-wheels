@@ -1,2 +1,28 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-pari
+- passagemath-ntl
+- passagemath-flint
+- passagemath-modules
+- passagemath-categories==10.8.17
+notes: |
+  Triage 2026-12-27. PyPI latest 10.8.17 (GPL-2.0-or-later, requires-python >=3.11,<3.15): sdist plus
+  cp311-cp314 and cp314t wheels for manylinux_2_28 x86_64/aarch64, musllinux and macOS only; no riscv64
+  wheel. pypi.riseproject.dev has no passagemath-singular; no build workflow or package/passagemath-singular
+  branch or PR. Real gap: compiled Cython/C++ extension (PySingular.cpp) that bundles Singular, built
+  with setuptools; sdist at 10.8.17 ships repair_wheel.py.
+  Build requires (10.8.17): setuptools>=77, pkgconfig, passagemath-conf, -setup, -environment, -categories,
+  -ntl, -flint, -modules, -pari (all ~=10.8.17.0), cython>=3.1,<3.4, cysignals, memory_allocator<0.2.
+  Runtime requires: passagemath-pari, -conf, -environment, -categories, -modules, -flint, cysignals,
+  memory_allocator, pexpect.
+  Registry audit today: passagemath-pari, -ntl, -flint, -modules, -conf, -setup, -environment are absent from
+  pypi.riseproject.dev (-conf/-setup/-environment are probably pure Python and resolvable from PyPI, not
+  checked in depth); passagemath-categories has only 10.8.13 and 10.8.16 (not 10.8.17); passagemath-objects
+  has 10.8.17. The four compiled ones (pari, ntl, flint, modules) are queued or blocked in
+  .state/port/ themselves.
+  Unblock: passagemath-pari, -ntl, -flint, -modules and -categories 10.8.17 published for riscv64 (cp311-cp314,
+  cp314t) on pypi.riseproject.dev. Then re-triage at the then-latest version and write the package file;
+  check musllinux availability of gmpy2-style dependencies and the Singular/FLINT/NTL system-library handling
+  (upstream repo https://github.com/passagemath/passagemath, pkgs/sagemath-singular). Upstream test: the
+  package tests via passagemath-repl (extra "test"). Siblings published here (combinat, graphs, bliss, ...)
+  are the workflow templates.
