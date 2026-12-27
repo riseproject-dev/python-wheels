@@ -1,6 +1,5 @@
-status: needs-maintainer
+status: porting
 notes: |
   PyPI latest is 0.5.1 (no riscv64 wheel upstream; none on pypi.riseproject.dev). Genuine gap, Rust/maturin extension.
-  Draft PR #5463 (package/openrsxl, head e50a1642) was opened by luhenry, not by the bot, so the orchestrator neither repairs nor merges it. At the last check it had 15 successful checks, 2 cancelled and 1 skipped, and no reviews or comments. The 2 cancelled checks may be fail-fast leftovers from an earlier run; confirm that the latest run covers every matrix leg.
-  Nothing was pushed or rerun in this iteration.
-  Next action: a maintainer finishes #5463 by hand (check the cancelled legs, mark ready, merge). To have a worker take over instead, close #5463 and set `status: porting`.
+  Pull request #5463, opened by luhenry, was closed on 2026-12-27 so that a worker takes over. Its branch package/openrsxl (head e50a1642) is kept: fetch it, work on top of its commits and open a new pull request from it.
+  State of that branch: run 52018719971 had 3792 passed and 1 failed on cp312 manylinux (temp-file test race under xdist), other legs cancelled by fail-fast. The head commit runs the two temp-file tests serially. At the last check #5463 had 15 successful checks, 2 cancelled and 1 skipped; the cancelled ones may be fail-fast leftovers from an earlier run, so confirm that the latest run covers every matrix leg.
