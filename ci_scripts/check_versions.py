@@ -595,6 +595,55 @@ def mark_yanked(yaml_file: Path, yanked: List[str]) -> List[str]:
     return marked[::-1]
 
 
+def undeclarable(package_info: Dict, target: str) -> Optional[str]:
+    """Why RISE cannot declare the release `target` of a package, or None when it can."""
+    files = (package_info.get("releases") or {}).get(target)
+    if not files:
+        return f"PyPI has no release {target}"
+    if all(f.get("yanked") for f in files):
+        return f"{target} is yanked on PyPI"
+    if has_any_riscv64_wheel(package_info, target):
+        return f"{target} has riscv64 wheels on PyPI"
+    if is_pure_python_wheel(package_info, target):
+        return f"{target} is pure Python on PyPI"
+    if not upstream_python_versions(package_info, target):
+        return f"{target} has no target at or above the CPython floor"
+    return None
+
+
+def declare_version(package: str, target: str) -> Dict[str, any]:
+    """
+    Declare one exact version of a package in docs/packages/<pkg>.yaml,
+    whatever its place among the versions the file already declares.
+
+    This is for a version that another package waits for, which is not
+    always the newest release. The version gets the target slots upstream
+    builds it for, and the patches of the version declared just before it.
+    Nothing is written when `undeclarable()` gives a reason.
+    """
+    yaml_file = package_yaml(package)
+    package_data = load_package_yaml(package)
+    if package_data is None:
+        print(f"[X] No {yaml_file.relative_to(ROOT_DIR)}")
+        return {"status": "error", "package": package, "error": "No docs/packages YAML"}
+    declared = declared_versions(package_data)
+    if target in declared:
+        print(f"[+] {package} v{target} is already declared")
+        return {"status": "up_to_date", "package": package}
+    pypi_info = get_pypi_package_info(package)
+    if pypi_info is None:
+        print(f"[X] Could not get PyPI info for {package}")
+        return {"status": "error", "package": package, "error": "Could not get PyPI info"}
+    if reason := undeclarable(pypi_info, target):
+        print(f"[X] {package}: {reason}")
+        return {"status": "error", "package": package, "error": reason}
+    declare_versions(yaml_file, [target], pypi_info)
+    print(f"[+] declared {package} v{target} in {yaml_file.relative_to(ROOT_DIR)}")
+    for created in carry_over_patches(package, [target], declared):
+        print(f"    [+] copied the patches of the previous version to patches/{created}")
+    return {"status": "need_upgrade", "package": package}
+
+
 def compare_versions(registry_version: str, pypi_version: str) -> int:
     """Compare two version strings. Returns 0 if version matches, -1 otherwise."""
     reg_ver = version.parse(registry_version)
@@ -1092,6 +1141,19 @@ def _self_test():
         assert carry_over_patches("unpatched", ["1.0.0"], {"0.1"}, root) == []
         assert carry_over_patches("torch", ["2.14.0"], {"2.13.0"}, root) == ["torch/2.14.0+cpu"]
 
+    # A release that cannot be declared, and why.
+    def release(requires_python, *wheels, **extra):
+        return {"releases": {"1.0": [dict(f, **extra) for f in files(requires_python, *wheels)]}}
+
+    assert undeclarable({"releases": {}}, "1.0") == "PyPI has no release 1.0"
+    assert undeclarable(release(">=3.11", "cp312-cp312"), "1.0") is None
+    assert undeclarable(release(">=3.11", "cp312-cp312", yanked=True), "1.0") == "1.0 is yanked on PyPI"
+    assert undeclarable(release(">=3.11", "cp312-cp312-manylinux_2_34_riscv64"), "1.0") == \
+        "1.0 has riscv64 wheels on PyPI"
+    assert undeclarable(release(">=3.11", "py3-none-any"), "1.0") == "1.0 is pure Python on PyPI"
+    assert undeclarable(release(">=3.8", "cp39-cp39", "cp310-cp310"), "1.0") == \
+        "1.0 has no target at or above the CPython floor"
+
     print("[+] self-test passed")
 
 
@@ -1106,6 +1168,9 @@ def main():
     parser.add_argument("--declare", action="store_true",
                         help="Apply the outcome to the working tree: declare new versions and mark yanked ones in "
                              "docs/packages/<pkg>.yaml, and deprecate packages in the YAML")
+    parser.add_argument("--version", metavar="VERSION",
+                        help="With --declare and one package: declare exactly this version, which need not be "
+                             "the newest, and do nothing else")
     parser.add_argument("--base-file", type=Path, metavar="FILE",
                         help="Base branch copy of the package YAML (as for pending_versions.py): with --declare, "
                              "only versions it does not declare get the previous version's patches")
@@ -1144,6 +1209,13 @@ def main():
                       f"{', '.join(f'v{v}' for v in changed) or 'nothing'}")
         if failed:
             sys.exit(f"[X] Failed: {', '.join(failed)}")
+        return
+
+    if args.version:
+        if not args.declare or len(args.packages) != 1:
+            parser.error("--version needs --declare and exactly one package")
+        if declare_version(args.packages[0], args.version)["status"] == "error":
+            sys.exit(1)
         return
 
     if args.packages:
