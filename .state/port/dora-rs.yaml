@@ -1,6 +1,6 @@
-status: needs-maintainer
+status: blocked
 notes: |
   Draft PR 6581 'dora-rs: add riscv64 build workflow' (package/dora-rs rebased on current main, head 1370d8598), replacing closed PR 5344. Live PyPI latest 1.2.0, no riscv64 wheel. No local build this iteration: nothing changed in the workflow.
   Last CI at the old head 106613ef0 (run 51655460958, two attempts): manylinux cp311-abi3 built, passed abi3audit and 52 tests (green at 693bad45455b). The musllinux leg crashed twice with a riscv64 musl rustc SIGSEGV compiling the final cdylib dora-node-api-python (gotcha 639), and fail-fast cancelled manylinux. Rerun budget is spent; the failure looks deterministic.
-  QUESTION: drop the musllinux row (docs/packages/dora-rs.yaml and the workflow), as gotcha 639 prescribes, with a tracking issue? Dropping gives a manylinux-only port that can go green and merge. Keeping it leaves the PR red until a rustc fix lands. Rules forbid dropping a target without your agreement.
-  To continue: answer here, set status to porting. The PR path trigger runs CI on the next push; the rebase alone did not change the workflow.
+  DECISION (maintainer, 2026-12-27): keep the musllinux row. Do not drop it from docs/packages/dora-rs.yaml or from the workflow. The pull request stays red and unmerged until a rustc fix for the riscv64 musl SIGSEGV (gotcha 639) lands.
+  To continue once a fixed rustc is available: set status to porting. The PR path trigger runs CI on the next push.

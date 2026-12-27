@@ -1,5 +1,5 @@
-status: needs-maintainer
+status: queued
 notes: |
   Added 2026-12-15 as a dependency of blocked-on-dependency entry seisbench (its note names xinterp as an xdas dependency without riscv64 wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 0.2.1, 63 wheels (cp311+ for manylinux x86_64/aarch64/armv7l/ppc64le/s390x, macOS, Windows) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/xinterp/ returns 404. Real gap (Rust extension). License not stated in PyPI metadata; verify from the sdist. Requires-Python >=3.11. Stage: queued, not yet triaged.
 
-  The triage session left no decision: https://github.com/riseproject-dev/python-wheels/actions/runs/52158964136
+  Re-queued by the maintainer on 2026-12-27. The triage run https://github.com/riseproject-dev/python-wheels/actions/runs/52158964136 reached a verdict but recorded neither the state file nor the package file. Its findings, to verify again: real gap; maturin with pyo3 0.29 and rust-numpy 0.29, no abi3, no C dependencies; license GPL-3.0-or-later (pyproject.toml, Cargo.toml, LICENSE), so the workflow needs the gpl_sources handling; numpy is the only runtime dependency and is on the RISE registry; upstream pytest addopts force --cov-fail-under=100; 12 targets for 0.2.1.
