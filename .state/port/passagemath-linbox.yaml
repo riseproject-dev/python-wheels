@@ -1,2 +1,32 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-flint
+- passagemath-modules
+- passagemath-m4ri-m4rie
+- passagemath-iml
+notes: |
+  Triaged 2026-12-27 against PyPI latest 10.8.17 (sdist plus cp311-cp314 and
+  cp314t wheels for manylinux_2_28 x86_64/aarch64, musllinux and macOS; no
+  riscv64 wheel on PyPI). pypi.riseproject.dev/simple/passagemath-linbox/ is
+  404. No build-passagemath-linbox.yml on main, no package/passagemath-linbox
+  branch. Real gap. Source: https://github.com/passagemath/passagemath
+  (pkgs/sagemath-linbox), license GPL-2.0-or-later (pyproject), requires-python
+  >=3.11,<3.15. Setuptools + Cython extension build (Givaro, fflas-ffpack,
+  LinBox shipped in the wheel).
+
+  Blocked: none of the following is available on PyPI or the RISE registry for riscv64.
+  - Build requires passagemath-flint and passagemath-modules (plus
+    passagemath-categories, -environment, -conf, -setup, which are ported or
+    universal). Runtime requires passagemath-iml and passagemath-m4ri-m4rie.
+  - passagemath-flint: state queued, not ported.
+  - passagemath-modules: state blocked-on-dependency, not ported.
+  - passagemath-m4ri-m4rie: state blocked-on-dependency, not ported.
+  - passagemath-iml: no state file, no port; not yet triaged.
+  - passagemath-environment is a py3-none-any wheel; passagemath-conf and
+    -setup are universal/sdist, so they do not block.
+  - passagemath-categories has RISE riscv64 wheels.
+
+  Condition to change: every blocked_on entry has a riscv64 wheel. Then triage
+  again, write docs/packages/passagemath-linbox.yaml for 10.8.17 or the latest
+  release and port following build-passagemath-rankwidth.yml. Recheck the
+  wheel layout for the bundled native libraries at that time.
