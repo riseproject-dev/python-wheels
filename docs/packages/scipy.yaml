@@ -130,29 +130,38 @@ versions:
     requires-python: '>=3.10'
   - python: 3.13:musllinux
 - version: 1.15.2
-  tag: scipy-v1.15.2-20260902125649
   warning: "We disable the following tests as suggested in `#22839 <https://github.com/scipy/scipy/issues/22839>`_\n\
     \ - test_nan_inputs[sph_harm]\n - test_quad_vec_pool\n - test_quad_vec_pool_args\n\
     \ - test_19_parallelization\n - TestDifferentialEvolutionSolver::test_parallel\n\
     \ We also disable test_nan_inputs[sph_harm] as it is known to fail on riscv64\
     \ (see\n `#22753 <https://github.com/scipy/scipy/issues/22753>`_)\n"
   patched: true
+  tag: scipy-v1.15.2-20261227130411
   files:
   - python: 3.11:manylinux
-    filename: scipy-1.15.2-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 4de037f78fd3725e936f6ace821ddee61e2279e3b6bbd7a1d1b2e910b11173c4
+    filename: scipy-1.15.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 0fc5a7ad350fcd83406ba3d99221cdc4d5850d23594d8e73dfc60c1bb3745f61
     requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: scipy-1.15.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 9a54e590aa09b99c03ecea8ee465e19d47584e64340581f9da779b5332a60953
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
-    filename: scipy-1.15.2-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 087f474ebb345ea0b734a267bf2ad23a9cb135c9c9def7968deb28485b3d0ce2
+    filename: scipy-1.15.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 608fc6d9fdd36b03a2bd27aa2b0d297cd8e6cfdca700a06fdf4ed1b7aee9f242
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: scipy-1.15.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 65d4160bcf17f4fdd6ff4bcf231c124c0648c77e296e6609fc0732f691530f46
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
-    filename: scipy-1.15.2-cp313-cp313-manylinux_2_35_riscv64.whl
-    sha256: 7af290149854c1fe0332aa467d49db5edbe505c2eb26448a780889f7b42e1136
+    filename: scipy-1.15.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: b0b935b64a5e7010991d41d8ec9fc71df7b49f56b072637420a4659dec7dec81
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: scipy-1.15.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 7033adff733555e031ddab3db8fc2cc2aaf17b1142d97b7d4b1724c28986d078
+    requires-python: '>=3.10'
 - version: 1.17.1
   tag: scipy-v1.17.1-20260902125649
   patched: true
