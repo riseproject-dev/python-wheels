@@ -36,5 +36,9 @@ versions:
     sha256: fa03a2af5f2d3d4f833bdb55ceef789079062226ae0b0e74df5633f2bb04d896
     requires-python: '>=3.10'
 - version: 7.37.0
+  tag: protobuf-v7.37.0-20261227235026
   files:
   - python: 3.11-abi3:manylinux
+    filename: protobuf-7.37.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 78135cf6e43a8d072405be4507c7c49b14fa6e4e69ca46b6baf13ba536d1b5c6
+    requires-python: '>=3.10'
