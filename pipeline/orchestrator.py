@@ -109,14 +109,29 @@ def newest_first(versions):
     return sorted(versions, key=key, reverse=True)
 
 
+def buildable(entry):
+    """Whether a build can publish a file that a pending version waits for.
+
+    It cannot when every target without a published file is one that the
+    CPython floor excludes: no build has a job for such a target.
+    """
+    missing = [
+        item["python"] for item in entry.get("files") or [] if "filename" not in item
+    ]
+    return "tag" not in entry or any(
+        pending_versions.apply_floor(target) is not None for target in missing
+    )
+
+
 def tracked_versions():
     """What main declares for the packages that have a build workflow.
 
     Returns three values. `declared` maps a docs/packages name to its versions
     and whether each is pending. `pending` maps a package to its pending
     versions, from the newest to the oldest, and to the riscv64 jobs that a
-    build of each one queues. `unreadable` lists the docs/packages names that
-    pending_versions.py rejects; their packages are in neither mapping.
+    build of each one queues, which is 0 for a version no build can finish.
+    `unreadable` lists the docs/packages names that pending_versions.py
+    rejects; their packages are in neither mapping.
     """
     declared, jobs, unreadable = {}, {}, []
     for file in sorted(Path("docs/packages").glob("*.yaml")):
@@ -124,18 +139,24 @@ def tracked_versions():
         pkg = build_package(name)
         if not Path(f".github/workflows/build-{pkg}.yml").exists():
             continue
+        # load_versions exits on a file it rejects, and anything can raise on
+        # a file whose structure it does not expect.
         try:
             entries = pending_versions.load_versions(name)
-        except SystemExit:
+            versions = {
+                str(entry["version"]): pending_versions.is_pending(entry)
+                for entry in entries
+            }
+            selected = {version for version, waits in versions.items() if waits}
+            matrix, _ = pending_versions.python_matrix(name, entries, selected)
+            finishable = {
+                str(entry["version"]) for entry in entries if buildable(entry)
+            }
+        except (SystemExit, Exception):  # noqa: BLE001
             unreadable.append(name)
             continue
-        declared[name] = {
-            str(entry["version"]): pending_versions.is_pending(entry)
-            for entry in entries
-        }
-        selected = {version for version, waits in declared[name].items() if waits}
-        matrix, _ = pending_versions.python_matrix(name, entries, selected)
-        rows = Counter(row["version"] for row in matrix)
+        declared[name] = versions
+        rows = Counter(row["version"] for row in matrix if row["version"] in finishable)
         for version in selected:
             jobs.setdefault(pkg, Counter())[version] += rows[version]
     for name in unreadable:
@@ -328,8 +349,12 @@ def launch_worker(pkg, version=None):
 
 
 def dispatch_build(pkg, version):
-    """Dispatch the build of one exact version on main and return the id of the run."""
-    return gh(
+    """Dispatch the build of one exact version on main and return the id of the run.
+
+    Returns None when GitHub accepted the dispatch and its response has no run
+    id. GitHub answers with the id only when the request asks for it.
+    """
+    response = gh(
         "--method",
         "POST",
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/dispatches",
@@ -339,7 +364,11 @@ def dispatch_build(pkg, version):
         f"inputs[version]={version}",
         "-f",
         "inputs[cancel-in-progress]=false",
-    )["workflow_run_id"]
+        "-F",
+        "return_run_details=true",
+    )
+    run = response.get("workflow_run_id") if isinstance(response, dict) else None
+    return run if type(run) is int else None
 
 
 def build_run(run):
@@ -419,19 +448,27 @@ def tick(push, unblock):
         """Dispatch the build of a version and record the run in its state file.
 
         Returns False when GitHub refuses the dispatch; the next tick tries again.
+        A dispatch that GitHub accepted counts even when its response has no
+        run id: the version is in flight and its jobs are queued. Its state
+        file then has no `run`, so a later tick dispatches the version again
+        once no build run of the package is active on main.
         """
         nonlocal queued
         entry = {"status": "backfilling"} | backfills.get(key, {})
         entry.pop("rerun", None)
+        actions[key] = "build dispatched" if push else "would dispatch the build"
         if push:
             try:
-                entry["run"] = dispatch_build(*key)
-            except (subprocess.CalledProcessError, KeyError, TypeError):
+                run = dispatch_build(*key)
+            except subprocess.CalledProcessError:
                 actions[key] = "dispatch failed"
                 return False
+            if run is None:
+                actions[key] = "build dispatched, GitHub returned no run id"
+            else:
+                entry["run"] = run
             save(key, entry)
         backfills[key] = entry
-        actions[key] = "build dispatched" if push else "would dispatch the build"
         queued += pending[key[0]][key[1]]
         return True
 
@@ -808,6 +845,21 @@ def report(
     )
     if undeclared:
         lines += ["", "### Versions to declare", "", *undeclared]
+    jobless = [
+        f"- {pkg} {version}"
+        for pkg, versions in sorted(pending.items())
+        for version, jobs in versions.items()
+        if not jobs
+    ]
+    if jobless:
+        lines += [
+            "",
+            "### Pending versions that no build can finish",
+            "",
+            "Every target without a published file is below the CPython floor, or the build has no job.",
+            "",
+            *jobless,
+        ]
     if unreadable:
         lines += [
             "",

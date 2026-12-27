@@ -103,7 +103,9 @@ A backfill builds and publishes one pending version of a package that is on
 - `status` is `backfilling`, `needs-maintainer`, `blocked-on-dependency`,
   `blocked` or `parked`. The orchestrator acts on `backfilling` and skips every
   other status. No file means the version is not being backfilled: it is a
-  candidate while it is pending on `main`.
+  candidate while it is pending on `main`. A version whose only unpublished
+  targets are below the CPython floor is not a candidate: no build has a job
+  for them. The report lists it.
 - Only `backfilling` holds one of the 12 places. One version per package is in
   flight at a time. A package with a version in `needs-maintainer` or
   `blocked-on-dependency`, a running worker, an open pull request of the bot or
@@ -114,7 +116,8 @@ A backfill builds and publishes one pending version of a package that is on
   when it is one signed-off commit with that subject, touches only
   `.github/workflows/build-<pkg>.yml`, `patches/<pkg>/` and
   `docs/packages/<pkg>.yaml`, removes no version, target or published file,
-  adds no version and adds no `continue-on-error`. A commit that fails a check
+  adds no version, changes no `tag`, `filename` or `sha256`, keeps the workflow
+  and adds no `continue-on-error`. A commit that fails a check
   is not pushed and the version becomes `needs-maintainer`. After a push the
   step removes `run`, and the next tick dispatches the version again.
 - The orchestrator deletes the file once the version is no longer pending on

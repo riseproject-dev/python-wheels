@@ -22,6 +22,7 @@ pushed.
 import os
 import re
 import subprocess
+from pathlib import Path
 
 import yaml
 
@@ -54,22 +55,28 @@ def check_package_file(name, old, new):
     old, new = declared(old), declared(new)
     if added := sorted(new.keys() - old.keys()):
         raise Refused(f"it adds {name} {', '.join(added)}")
+
+    def published(entry):
+        """What only the publish job of a build writes, by target."""
+        return {
+            item["python"]: (item.get("filename"), item.get("sha256"))
+            for item in entry.get("files") or []
+            if "filename" in item or "sha256" in item
+        }
+
     for version, entry in old.items():
         if version not in new:
             raise Refused(f"it removes {name} {version}")
-        if "tag" in entry and entry["tag"] != new[version].get("tag"):
+        if entry.get("tag") != new[version].get("tag"):
             raise Refused(f"it changes the release tag of {name} {version}")
-        kept = {item["python"]: item for item in new[version]["files"]}
+        kept = {item["python"] for item in new[version].get("files") or []}
         for item in entry.get("files") or []:
-            target = item["python"]
-            if target not in kept:
-                raise Refused(f"it removes the target {target} of {name} {version}")
-            if "filename" in item and any(
-                item.get(key) != kept[target].get(key) for key in ("filename", "sha256")
-            ):
+            if item["python"] not in kept:
                 raise Refused(
-                    f"it removes the published file {item['filename']} of {name} {version}"
+                    f"it removes the target {item['python']} of {name} {version}"
                 )
+        if published(entry) != published(new[version]):
+            raise Refused(f"it changes the published files of {name} {version}")
 
 
 def check_fix(pkg):
@@ -82,6 +89,10 @@ def check_fix(pkg):
     if not re.search(r"^Signed-off-by: .+ <.+>$", message, re.MULTILINE):
         raise Refused("it is not signed off")
     identity = git("log", "-1", "--format=%an <%ae>%n%cn <%ce>")
+    names = orchestrator.members(pkg)
+    # The name of a package is not an attribution, whatever words it contains.
+    for name in sorted({pkg, *names}, key=len, reverse=True):
+        message = message.replace(name, "")
     for args, text in ((["-"], message), (["--identity", "-"], identity)):
         checked = subprocess.run(
             ["ci_scripts/check_no_ai_attribution.sh", *args],
@@ -92,7 +103,6 @@ def check_fix(pkg):
         if checked.returncode:
             raise Refused("it fails ci_scripts/check_no_ai_attribution.sh")
 
-    names = orchestrator.members(pkg)
     workflow = f".github/workflows/build-{pkg}.yml"
     files = {f"docs/packages/{name}.yaml": name for name in names}
     patches = tuple(f"patches/{name}/" for name in {pkg, *names})
@@ -119,9 +129,13 @@ def check_fix(pkg):
             try:
                 # Reads the checkout, which is at HEAD.
                 pending_versions.load_versions(name)
-            except (SystemExit, yaml.YAMLError) as error:
-                raise Refused(f"{file} is not valid: {error}") from None
+            # load_versions exits on a file it rejects, and anything can
+            # raise on a file whose structure it does not expect.
+            except (SystemExit, Exception) as error:  # noqa: BLE001
+                raise Refused(f"{file} is not valid: {error!r}") from None
             check_package_file(name, content("HEAD~", file), content("HEAD", file))
+    if not Path(workflow).is_file():
+        raise Refused("it removes the workflow")
     if content("HEAD", workflow).count("continue-on-error") > content(
         "HEAD~", workflow
     ).count("continue-on-error"):
@@ -176,16 +190,20 @@ def record(pkg, version, run_url, failed, dry_run):
             git("fetch", "--quiet", "origin", "main")
         try:
             fixed = fix_commit(pkg, dry_run)
-            if fixed and dry_run:
-                print("Fix commit that a run on main would push:")
-                print(git("show", "--stat", "HEAD"))
-            elif fixed:
-                subprocess.run(["ci_scripts/safe_push_main.sh"], check=True)
         except Refused as error:
-            fixed, refusal = False, str(error)
-        except subprocess.CalledProcessError:
-            subprocess.run(["git", "rebase", "--abort"], check=False)
-            fixed, refusal = False, "the push to main failed"
+            refusal = str(error)
+        # Whatever a check trips on, the commit is not pushed and the version
+        # goes to the maintainer instead of to another session.
+        except Exception as error:  # noqa: BLE001
+            refusal = f"a check of it failed with {error!r}"
+        if fixed and dry_run:
+            print("Fix commit that a run on main would push:")
+            print(git("show", "--stat", "HEAD"))
+        elif fixed:
+            pushed = subprocess.run(["ci_scripts/safe_push_main.sh"], check=False)
+            if pushed.returncode:
+                subprocess.run(["git", "rebase", "--abort"], check=False)
+                fixed, refusal = False, "the push to main failed"
 
     if not dry_run:
         # Leave whatever the session checked out and take the latest main.

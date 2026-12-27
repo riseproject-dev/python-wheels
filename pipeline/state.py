@@ -76,6 +76,15 @@ def read(pkg, version=None):
         return None
     if not isinstance(entry, dict):
         return None
+    # An empty `notes:` or `blocked_on:` is the same as none.
+    for field in ("notes", "blocked_on"):
+        if entry.get(field) is None:
+            entry.pop(field, None)
+    if not isinstance(entry.get("notes", ""), str) or not (
+        isinstance(entry.get("blocked_on", []), list)
+        and all(isinstance(item, str) for item in entry.get("blocked_on", []))
+    ):
+        return None
     if version is None:
         return entry if entry.get("status") in PORT_STATUSES else None
     if (

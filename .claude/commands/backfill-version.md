@@ -178,7 +178,9 @@ notes: |
   - it touches only the package's own files;
   - it removes no version, no target and no published file from the package
     YAML, and it adds no version;
-  - it adds no `continue-on-error` to the workflow;
+  - it leaves every `tag`, `filename` and `sha256` of the package YAML as it
+    is: only the publish job of a build writes them;
+  - it keeps the workflow and adds no `continue-on-error` to it;
   - it rebases on `main`.
 - A commit that fails a check is not pushed and the version becomes
   `needs-maintainer`. If the fix cannot meet these rules, do not commit it:
