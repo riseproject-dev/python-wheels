@@ -1,2 +1,14 @@
-status: queued
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~79,770 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Checked 2026-12-27. Latest PyPI release is 0.3.38 (MIT, source
+  https://github.com/trim21/bencode-py). No build-bencode2.yml on main, no
+  package/bencode2 pull request, and no bencode2 page on pypi.riseproject.dev.
+  PyPI publishes a universal py3-none-any wheel with a pure-Python
+  implementation (bencode2/__decoder.py, __encoder.py). It requires only
+  typing_extensions>=4.8.0 and Python >=3.10. The C++ extension (meson, built
+  by pdm_build.py "when possible") is an optional accelerator that ships only
+  in the cpXY wheels. riscv64 users install the universal wheel and get a
+  working package; they only lose the speedup.
+  Would change if: upstream drops the pure-Python wheel, or the maintainer
+  wants the native accelerator on riscv64 (then set triaged and write the
+  package file).
