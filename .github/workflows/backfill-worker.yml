@@ -17,7 +17,8 @@ on:
       version:
         description: >-
           Pending version whose failed build to repair, exactly as
-          docs/packages/<package>.yaml writes it
+          docs/packages/<package>.yaml writes it, or version to declare in
+          that file
         required: true
         type: string
 
@@ -85,10 +86,12 @@ jobs:
           echo "name=$(git config user.name)" >> "$GITHUB_OUTPUT"
           echo "id=$(git config user.email | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
 
-      # One session, one repair of the failed build of one version, as the
+      # One session, one repair of the failed build of one version, or the
+      # declaration of a version that main does not declare, as the
       # /backfill-version command describes
       # (.claude/commands/backfill-version.md). The session pushes nothing: it
-      # leaves its fix as one local commit and its state file in the checkout.
+      # leaves its fix or its declaration as one local commit and its state
+      # file in the checkout.
       # .claude/settings.json turns off the attribution the tool would add to
       # commits.
       - name: Run the repair session
@@ -115,12 +118,14 @@ jobs:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
 
-      # The session leaves its fix as one local commit and
+      # The session leaves its fix or its declaration as one local commit and
       # .state/backfill/<package>/<version>.yaml in the checkout. Check the
       # commit in code and push it to main, then commit the state file alone
-      # to main. Record needs-maintainer when the commit fails a check, or
-      # when the session failed or left no valid state file. git takes
-      # GH_TOKEN through the credential helper the session step configured.
+      # to main. The push of a declaration raises the build of the version,
+      # and that run goes in the state file. Record needs-maintainer when the
+      # commit fails a check, or when the session failed or left no valid
+      # state file. git takes GH_TOKEN through the credential helper the
+      # session step configured.
       # A run dispatched on another branch is a trial: it pushes nothing and
       # prints what a run on main would have pushed.
       - name: Push the fix commit and the state file
