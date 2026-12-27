@@ -7,7 +7,7 @@ Upstream-Status: To upstream [not yet submitted; same licence gap as passagemath
 
 passagemath-categories' pyproject.toml declares license = "GPL-2.0-or-later"
 (PEP 639) but ships no license-files entry and no LICENSE/COPYING file
-anywhere under pkgs/sagemath-categories/, so the official PyPI sdist and
+anywhere in the package, so the official PyPI sdist and
 wheel carry a licence expression with no accompanying licence text at
 all (same gap as passagemath-objects; see gotcha 123).
 
@@ -19,11 +19,11 @@ wheel's dist-info/licenses/ with no pyproject.toml change.
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
-diff --git a/pkgs/sagemath-categories/LICENSE b/pkgs/sagemath-categories/LICENSE
+diff --git a/LICENSE b/LICENSE
 new file mode 100644
 index 0000000..17cb286
 --- /dev/null
-+++ b/pkgs/sagemath-categories/LICENSE
++++ b/LICENSE
 @@ -0,0 +1,117 @@
 +GNU GENERAL PUBLIC LICENSE
 +Version 2, June 1991
