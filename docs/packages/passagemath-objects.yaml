@@ -3,17 +3,48 @@ source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-
 license: GPL-2.0-or-later
 versions:
 - version: 10.8.17
+  tag: passagemath-objects-v10.8.17-20261227105944
   files:
   - python: 3.11:manylinux
+    filename: passagemath_objects-10.8.17-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 026a11fbb405c9c859ed9bcdfb49ee7e910e46fd05a6927e93b021c1cfeed663
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_objects-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 09b3dcacededcf7c5126494c5f6de1de76f307eb028e14ff5ee56e1e9a8bd10d
+    requires-python: <3.15,>=3.11
   - python: 3.12:manylinux
+    filename: passagemath_objects-10.8.17-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 19acaa2a0e31b948f7980f16e833a355a555a467b893d19758eadf80c2c2e7fa
+    requires-python: <3.15,>=3.11
   - python: 3.12:musllinux
+    filename: passagemath_objects-10.8.17-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: cb7b985680f7427c87e4dc94b86d1e2f1a1392df595837e3e85f8e917f1115fc
+    requires-python: <3.15,>=3.11
   - python: 3.13:manylinux
+    filename: passagemath_objects-10.8.17-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 35916ceef0e9daa0d5239617098c981a27ab03600f56ab97ba00eb8fc3bf7ab0
+    requires-python: <3.15,>=3.11
   - python: 3.13:musllinux
+    filename: passagemath_objects-10.8.17-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 46a4e42daf8c8537c06598e2adb674e67d204fa3da1e9ee6110184e33754e671
+    requires-python: <3.15,>=3.11
   - python: 3.14:manylinux
+    filename: passagemath_objects-10.8.17-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 250446717805de058e606389eaa095709dc8b7018ff0cedd9c104e87a31d5b79
+    requires-python: <3.15,>=3.11
   - python: 3.14:musllinux
+    filename: passagemath_objects-10.8.17-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 0f4037b89ffc1f0a2272fccb5fd56154b39cab3c92ed018538aeba6030b93652
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_objects-10.8.17-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e52d9ecc6a79121e39613c6e6e11813b862b9161a702ae60963f88895a64993f
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_objects-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 7b9c6ee842ebac183a07fd49f9ae1986578ae13cc3407d9d358da9f72c711dd1
+    requires-python: <3.15,>=3.11
 - version: 10.8.16
   tag: passagemath-objects-v10.8.16-20261222203243
   files:
