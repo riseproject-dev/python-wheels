@@ -1,5 +1,4 @@
-status: needs-maintainer
+status: porting
 notes: |
+  Pull request #5461, opened by luhenry, was closed on 2026-12-27 so that a worker takes over. Its branch package/pyqrack (head b101f925bab) is kept: fetch it, work on top of its commits and open a new pull request from it.
   Run port-20261211T104252Z, stage: CI repair pushed, waiting on run. PR 5461 (draft) head b101f925, updated to 2.36.0; run 52103629297. Run 52017490990 aborted in the OpenCL step: PoCL 5.0 kernels miss soft-float __ltsf2. The fault is in the OpenCL runtime: under QEMU riscv64, PoCL 7.1 (Debian sid) passes 28 of 32 tests of 2.35.2, and the 4 others (test_mixin_modn x2, test_mixin_pown[ancilla1], test_bridge_cross_patch) miss __subsf3; all 32 pass on x86_64 with PoCL 7.1. The verify job now runs in a digest-pinned Debian sid container and deselects those 4, which the deviceless build job still runs. 2.36.0 adds tests not yet run against OpenCL. check_patches failed only on a numexpr patch from a stale PR base. Next: read run 52103629297, then mark the PR ready if green.
-
-  Pull request #5461 was opened by luhenry, not by the bot, so the orchestrator neither repairs nor merges it. Finish it by hand, or close it and set `status: porting` to have a worker open a new one.
