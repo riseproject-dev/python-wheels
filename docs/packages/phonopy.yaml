@@ -243,22 +243,25 @@ versions:
     sha256: 2169926e19c771ac43c292ed6cb321856b907921fffc60b5ed15d8488a04cfdf
     requires-python: '>=3.11'
 - version: 4.8.6
-  tag: phonopy-v4.8.6-20261028144128
+  tag: phonopy-v4.8.6-20261227125357
   files:
   - python: 3.11:manylinux
+    filename: phonopy-4.8.6-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 54970bc83c8bca992d7eae1f3eea01bdd349637a6fa2357a218cf4a51334f709
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: phonopy-4.8.6-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 8acecd7ad4dd9448dba6baaa0aea8b095f8f96a8175175fe80964ff52c74dce9
+    sha256: f04433c0c17443c7f9a4e474a28586ab024b209dcf566fd45caae5e3999965c1
     requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: phonopy-4.8.6-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 139f2ea26cc4d31e1609ca2f2cfa66ac141b1d88620f071cb7955781f5536664
+    sha256: c09a32bd441820a9a9445073ce98c7bec710c856df5f97d71cc4e47be69c0b8f
     requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: phonopy-4.8.6-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 03935a1dc5b342e461dc97af38edd540d4b9da215c0cb4de43593af33cd435f0
+    sha256: 8f3aed9f4be70eaaa82b7cc074a931bf1f3ccb0b7fb28ec794a98cfe13bdd4b9
     requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: phonopy-4.8.6-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 847c4b8903e359f4599cd0075bd83d340da243e8e8b89943e3a036f0d370de18
+    sha256: 18625c6a2d1f156941d49fdd12e05a0b830184dc2687dc145e8e6f5f2882b93e
     requires-python: '>=3.11'
