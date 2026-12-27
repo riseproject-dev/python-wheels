@@ -1,2 +1,14 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~140,598 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27 against cozy-runtime 0.49.0 (latest on PyPI).
+  Release files: cp312-abi3 manylinux_2_28 x86_64 and aarch64, cp312-abi3 win_amd64, a
+  py3-none-any pure wheel, and the sdist. The native wheels only add GPU kernels (CUDA
+  cubins, CUTLASS, FlashAttention-3, Triton, ggml) that no riscv64 build can use. The
+  pure wheel holds 287 files and no .so or cubin, so riscv64 users get the same
+  Python surface from it.
+  Dependencies for the pure wheel: tensorfs 0.28.0 (native) has no riscv64 wheel on
+  PyPI but pypi.riseproject.dev ships tensorfs-0.28.0-cp311-abi3-manylinux_2_39_riscv64,
+  which satisfies tensorfs>=0.28.0,<0.29. msgspec, numpy, packaging and pillow are the
+  usual ecosystem dependencies. The extras (torch, av, ...) are optional.
+  No pull request or branch exists. Change this if upstream stops publishing the pure
+  wheel, or if tensorfs leaves the riscv64 registry.
