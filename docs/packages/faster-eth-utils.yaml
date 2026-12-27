@@ -75,14 +75,45 @@ versions:
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux
 - version: 5.3.28
+  tag: faster-eth-utils-v5.3.28-20261227095145
   files:
   - python: 3.11:manylinux
+    filename: faster_eth_utils-5.3.28-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c4f322d36d1dd995acf2be09f4222730112b74683d876a7ca877b85b4c8e4ddd
+    requires-python: '>=3.10, <4'
   - python: 3.11:musllinux
+    filename: faster_eth_utils-5.3.28-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 46f91dcf502450bfe787f96607fc03296bf603d8ebead58d6dfc3ded862cc2d6
+    requires-python: '>=3.10, <4'
   - python: 3.12:manylinux
+    filename: faster_eth_utils-5.3.28-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c53ac18b415841fcf90ff0d2c9aa20afdbfcab6f895f6d920dd9be1717941637
+    requires-python: '>=3.10, <4'
   - python: 3.12:musllinux
+    filename: faster_eth_utils-5.3.28-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 942a6815bcce1d662ff256f1eb49986cfb78b47705c057d428e15ff1b7de8c36
+    requires-python: '>=3.10, <4'
   - python: 3.13:manylinux
+    filename: faster_eth_utils-5.3.28-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e3a9bdce10c1520da9159bfed41fc889cec79ddbd8261658b35bd60396972440
+    requires-python: '>=3.10, <4'
   - python: 3.13:musllinux
+    filename: faster_eth_utils-5.3.28-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 51b917eddd4541e8c3aee4dbd81ecb68451f651c770fb62d53709f29f010cc1c
+    requires-python: '>=3.10, <4'
   - python: 3.14:manylinux
+    filename: faster_eth_utils-5.3.28-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3e11c588905bfac5c7141d6db423232f9f1e807900ae0faf3042923fe58cc99f
+    requires-python: '>=3.10, <4'
   - python: 3.14:musllinux
+    filename: faster_eth_utils-5.3.28-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: d10528f3e66957301047a2fd6754eed9b77918cd4498c41dd0bbc277ce4e1624
+    requires-python: '>=3.10, <4'
   - python: 3.14t:manylinux
+    filename: faster_eth_utils-5.3.28-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 378c72897e2b5dc7c34420d073f8ce4aadda1a7729edb019bc3201ed7a790be2
+    requires-python: '>=3.10, <4'
   - python: 3.14t:musllinux
+    filename: faster_eth_utils-5.3.28-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 0c055d35535c8afdedb538bc2200480458c744ef3fb3c68da229edfb04dae67b
+    requires-python: '>=3.10, <4'
