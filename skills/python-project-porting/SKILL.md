@@ -110,8 +110,9 @@ Given a package to port, the loop is always the same (project-specific inputs â€
 name, repo, version, upstream build docs â€” come from the invoking prompt). In the pipeline
 the loop is split between two workers, and their commands take precedence over the steps
 below: a triage worker puts `docs/packages/<pkg>.yaml` on `main` first
-(`.claude/commands/triage-package.md`), then a port worker opens a PR with the workflow
-alone, whose build the orchestrator dispatches (`.claude/commands/port-package.md`).
+(`.claude/commands/triage-package.md`), then a port worker commits the workflow alone on
+a local `package/<pkg>`; the last step of its run pushes the branch and opens the PR, whose
+build the orchestrator dispatches (`.claude/commands/port-package.md`).
 
 1. Branch `<pkg>` from `origin/main` and work in a dedicated git worktree, created at
    **`.claude/worktrees/<pkg>`** inside this repo (locally ignored via `.git/info/exclude`).

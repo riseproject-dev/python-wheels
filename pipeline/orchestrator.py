@@ -320,8 +320,8 @@ def built(pkg, runs):
     )
 
 
-def check_state(runs):
-    """`green`, `red` or `running`, from the newest run of each workflow among the runs of a commit."""
+def checks_of(runs):
+    """The newest run of each workflow among the runs of a commit."""
     newest = {}
     for run in runs:
         previous = newest.get(run["workflow_id"])
@@ -329,17 +329,29 @@ def check_state(runs):
             newest[run["workflow_id"]] = run
     # GitHub records a failed run with no jobs for a workflow that does not
     # apply to the pull request. It is not a check.
-    runs = [
+    return [
         run
         for run in newest.values()
         if run["status"] != "completed"
         or gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=1")["total_count"]
     ]
-    if not runs or any(run["status"] != "completed" for run in runs):
+
+
+def failed_runs(checks):
+    """The runs that make those checks red."""
+    return [
+        run
+        for run in checks
+        if run["status"] == "completed"
+        and run["conclusion"] not in ("success", "skipped")
+    ]
+
+
+def check_state(checks):
+    """`green`, `red` or `running`, from the checks of a commit."""
+    if not checks or any(run["status"] != "completed" for run in checks):
         return "running"
-    if all(run["conclusion"] in ("success", "skipped") for run in runs):
-        return "green"
-    return "red"
+    return "red" if failed_runs(checks) else "green"
 
 
 def has_new_feedback(pr):
@@ -543,14 +555,21 @@ def tick(push, unblock):
             state.delete(*key)
 
     def launch(pkg, version=None, triage=False):
-        """Plan a worker. A port it handles is `porting` from now on."""
+        """Plan a worker. A port it handles is `porting` from now on, with no rerun asked."""
         worker = "triage worker" if triage else "worker"
         actions[(pkg, version) if version else pkg] = (
             f"{worker} launched" if push else f"would launch a {worker}"
         )
         launches.append((pkg, version, triage))
-        if version is None and not triage and status(pkg) != "porting":
-            ports[pkg] = ports.get(pkg, {}) | {"status": "porting"}
+        entry = ports.get(pkg, {})
+        if (
+            version is None
+            and not triage
+            and (status(pkg) != "porting" or "rerun" in entry)
+        ):
+            ports[pkg] = {
+                field: value for field, value in entry.items() if field != "rerun"
+            } | {"status": "porting"}
             if push:
                 state.write(pkg, ports[pkg])
 
@@ -638,9 +657,31 @@ def tick(push, unblock):
             if port and status(pkg) not in ACTIVE:
                 continue
             head = head_runs(pr["head"]["sha"])
-            checks[pkg] = check_state(head)
+            head_checks = checks_of(head)
+            checks[pkg] = check_state(head_checks)
             if checks[pkg] == "running":
                 continue
+            # A worker judged the red runs a runner flake. The failed jobs of
+            # those on their first attempt are rerun, and the request is spent.
+            if port and ports.get(pkg, {}).get("rerun"):
+                flaky = [
+                    run for run in failed_runs(head_checks) if run["run_attempt"] == 1
+                ]
+                if flaky and not push:
+                    actions[pkg] = "would rerun the failed jobs"
+                    continue
+                try:
+                    for run in flaky:
+                        rerun_failed_jobs(run["id"])
+                except subprocess.CalledProcessError:
+                    actions[pkg] = "rerun refused"
+                    continue
+                del ports[pkg]["rerun"]
+                if push:
+                    state.write(pkg, ports[pkg])
+                if flaky:
+                    actions[pkg] = "failed jobs rerun"
+                    continue
             if port and (checks[pkg] == "red" or has_new_feedback(pr)):
                 repairs.append(pkg)
             elif checks[pkg] != "green":

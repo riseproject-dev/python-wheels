@@ -48,6 +48,10 @@ long-lived session.
   launch a package or a version yourself. Dispatched on another branch than
   `main`, it is a trial run: it uses that branch's command and pipeline code,
   and pushes nothing.
+- No session pushes. A session leaves its work in the checkout, and the final
+  step of the worker run (`python -m pipeline record`) checks it in code and
+  pushes it, with a token of the App that is created once the session is
+  over. A token of the App lives one hour, which a session can outlast.
 - `.state/` is the only stored state. A package is named by its normalized PyPI
   name, and a version exactly as `docs/packages/<pkg>.yaml` writes it. Pull
   requests, checks, build runs, running workers, pending versions and the
@@ -81,7 +85,8 @@ The ports and the versions in flight are counted in riscv64 jobs.
 - Ports come before backfills. A tick gives places to packages before it
   queues backfill builds.
 - What is in flight is never held back: a repair worker, the build of a pull
-  request, and a new dispatch or a rerun of a version being backfilled.
+  request, a rerun of the runs of a pull request, and a new dispatch or a
+  rerun of a version being backfilled.
 - The version of a port that was just merged is backfilled whatever the
   limits. It counts afterwards, so the backfill flow can be above 12.
 - A tick launches at most 30 triage workers. Triage is outside the other
@@ -101,9 +106,12 @@ A port adds a package that `main` does not build. It has three stages.
    file that fails a check is not pushed and the package becomes
    `needs-maintainer`.
 2. **Port.** When the package gets a place, the orchestrator sets `porting` and
-   launches a port worker. The worker adds `.github/workflows/build-<pkg>.yml`
-   and its patches on `package/<pkg>` and opens a pull request. It adds no
-   version and no target to the package file.
+   launches a port worker. The session adds
+   `.github/workflows/build-<pkg>.yml` and its patches in commits on a local
+   `package/<pkg>`, and leaves the description of the pull request in a file.
+   It adds no version and no target to the package file. The final step of
+   the worker run (`python -m pipeline record`) pushes the branch and opens the
+   draft pull request: see "What the final step pushes" below.
 3. **Build and merge.** The run that the pull request raises builds nothing:
    `main` already declares the version. Once the checks are green, the tick
    dispatches `build-<pkg>.yml` on the branch of the pull request. It marks
@@ -114,12 +122,17 @@ A port adds a package that `main` does not build. It has three stages.
    version on `main`: see "Backfill flow".
 
 - The tick launches a port worker for every pull request with red checks, a
-  red build or new feedback. Once a day it clears a `blocked-on-dependency`
+  red build or new feedback. The session of a repair works like the first
+  one: it leaves commits on the local `package/<pkg>`, which the final step
+  pushes. When it judges the red runs a runner flake, it leaves `rerun: true`
+  instead, and the next tick reruns the failed jobs of the red runs that are
+  on their first attempt, once. Once a day it clears a `blocked-on-dependency`
   package when every `blocked_on` entry is available: it becomes `porting`
   with an open pull request, `triaged` with its package file on `main`, and
   `queued` otherwise.
-- `.state/port/<pkg>.yaml` holds `status`, `blocked_on` (only with
-  `blocked-on-dependency`) and `notes`.
+- `.state/port/<pkg>.yaml` holds `status`, `rerun` (`true` when the worker
+  judged the red runs of the pull request a runner flake), `blocked_on` (only
+  with `blocked-on-dependency`) and `notes`.
 - `status` is `queued`, `triaged`, `porting`, `needs-maintainer`,
   `blocked-on-dependency`, `blocked`, `no-gap`, `parked` or `not-applicable`.
   The orchestrator acts on `queued`, `triaged` and `porting` and skips every
@@ -151,6 +164,36 @@ A port adds a package that `main` does not build. It has three stages.
   `status: queued` and `notes` hands those notes to the triage worker.
 - Only the orchestrator tells the package file of a port from the others. No
   script in `ci_scripts/` does.
+
+What the final step pushes for a port:
+
+- It pushes only when the session succeeded and left the status `porting`.
+  With any other status, or after a failed session, it commits only the state
+  file and the local commits are lost.
+- It pushes `package/<pkg>` only when every new commit is signed off, is not a
+  merge, passes `ci_scripts/check_no_ai_attribution.sh` and touches only
+  `.github/workflows/build-<pkg>.yml`, `patches/<pkg>/` and
+  `docs/packages/<pkg>.yaml`. The branch must have the workflow, and a repair
+  adds no `continue-on-error` to it. The package file is neither added nor
+  removed, keeps every version and every target with no new one, and changes
+  no `tag`, `filename` or `sha256`.
+- The push never drops a commit that the session did not see. A branch that
+  no longer continues the one on GitHub, because the session rebased it, is
+  pushed only when it was rebased from the commit the session fetched, and
+  only while GitHub still has that commit.
+- It opens the draft pull request when none is open, with the title
+  `<pkg>: add riscv64 build workflow` and the description the session left. On
+  an open pull request of the bot it corrects the title, and the description
+  when the session left one. It never changes the draft state.
+- Commits that fail a check are not pushed and the package becomes
+  `needs-maintainer`, with the reason in `notes`. So does a package whose
+  push or pull request GitHub refused.
+- A session that leaves `porting` with neither a new commit nor `rerun: true`
+  makes the package `needs-maintainer`: the tick would launch a worker for it
+  again every time. So does `rerun: true` when no failed run of the pull
+  request is on its first attempt.
+- A trial run prints the commits, the description and the state file that a
+  run on `main` would have pushed.
 
 ### Backfill flow
 

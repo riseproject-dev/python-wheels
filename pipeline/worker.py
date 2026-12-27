@@ -13,12 +13,23 @@ This step checks that file in code and puts it alone in a commit on main,
 before the state file. A file that fails a check is not pushed, and the
 package becomes `needs-maintainer` with the reason.
 
-A port session pushes its own work to `package/<pkg>`. A backfill session
-pushes nothing: it leaves its fix as one commit on top of the checkout. This
+A port session pushes nothing either. It leaves its commits on a local
+`package/<pkg>` branch, the description of the pull request in a file, and the
+status `porting`. This step checks the commits in code, pushes the branch,
+and opens the draft pull request or corrects the title and the description of
+the open one. Commits that fail a check are not pushed, and the package
+becomes `needs-maintainer` with the reason. So does a package that the
+session left `porting` with neither a new commit nor a rerun to ask for: the
+orchestrator would launch a worker for it on every tick.
+
+A backfill session leaves its fix as one commit on top of the checkout. This
 step checks that commit in code, pushes it to main, and removes `run` from
 the state file so that the orchestrator dispatches the version again. A
 commit that fails a check is not pushed, and the version becomes
 `needs-maintainer` with the reason.
+
+The session holds a token that cannot write, and a token of the App lives one
+hour, which a session can outlast. This step gets a token of its own.
 
 A trial run, dispatched on another branch than main, pushes nothing: with
 `dry_run` this step prints what a run on main would have pushed.
@@ -27,6 +38,7 @@ A trial run, dispatched on another branch than main, pushes nothing: with
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 
 import yaml
@@ -39,7 +51,7 @@ PUSH_ATTEMPTS = 6
 
 
 class Refused(Exception):
-    """The fix commit or the package file fails a check. The message is the reason."""
+    """What the session left fails a check. The message is the reason."""
 
 
 def git(*args, check=True):
@@ -48,17 +60,41 @@ def git(*args, check=True):
     ).stdout
 
 
+def revision(name):
+    """The commit that name resolves to, or None."""
+    found = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}"],
+        check=False,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    return found.stdout.strip() or None
+
+
+def content(revision, file):
+    """The file at that revision, or nothing when the revision does not have it."""
+    shown = subprocess.run(
+        ["git", "show", f"{revision}:{file}"],
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    return shown.stdout if shown.returncode == 0 else ""
+
+
 def declared(text):
     """The versions entries of a package file, by version."""
     data = yaml.safe_load(text) or {}
     return {str(entry["version"]): entry for entry in data.get("versions") or []}
 
 
-def check_package_file(name, old, new):
+def check_package_file(name, old, new, fixed_targets=False):
     """Refuse a change of docs/packages/<name>.yaml that removes something or adds a version.
 
-    `old` and `new` are the text of the file before and after the commit, and
-    `new` is a file that pending_versions.py accepts.
+    `old` and `new` are the text of the file before and after the change, and
+    `new` is a file that pending_versions.py accepts. With `fixed_targets`, a
+    change that adds a target is refused too.
     """
     old, new = declared(old), declared(new)
     if added := sorted(new.keys() - old.keys()):
@@ -83,6 +119,11 @@ def check_package_file(name, old, new):
                 raise Refused(
                     f"it removes the target {item['python']} of {name} {version}"
                 )
+        added = kept - {item["python"] for item in entry.get("files") or []}
+        if fixed_targets and added:
+            raise Refused(
+                f"it adds the target {', '.join(sorted(added))} to {name} {version}"
+            )
         if published(entry) != published(new[version]):
             raise Refused(f"it changes the published files of {name} {version}")
 
@@ -130,67 +171,128 @@ def check_port_file(pkg):
     return versions[0]
 
 
-def check_fix(pkg):
-    """Refuse the commit at HEAD unless it is a valid `<pkg>: fix build` commit."""
-    if len(git("rev-list", "--parents", "-1", "HEAD").split()) != 2:
+def attributed(pkg, text, identity=False):
+    """Whether text, a message or the identities of a commit, says who or what wrote it."""
+    # The name of a package is not an attribution, whatever words it contains.
+    for name in sorted({pkg, *orchestrator.members(pkg)}, key=len, reverse=True):
+        text = text.replace(name, "")
+    checked = subprocess.run(
+        ["ci_scripts/check_no_ai_attribution.sh", *(["--identity"] * identity), "-"],
+        input=text,
+        text=True,
+        check=False,
+    )
+    return checked.returncode != 0
+
+
+def check_commit(pkg, commit):
+    """Refuse a commit that is a merge, is not signed off, says who or what wrote it, or touches a file of another package."""
+    if len(git("rev-list", "--parents", "-1", commit).split()) != 2:
         raise Refused("it is a merge commit")
-    message = git("log", "-1", "--format=%B")
-    if message.splitlines()[0] != f"{pkg}: fix build":
-        raise Refused(f"its subject is not `{pkg}: fix build`")
+    message = git("log", "-1", "--format=%B", commit)
     if not re.search(r"^Signed-off-by: .+ <.+>$", message, re.MULTILINE):
         raise Refused("it is not signed off")
-    identity = git("log", "-1", "--format=%an <%ae>%n%cn <%ce>")
-    names = orchestrator.members(pkg)
-    # The name of a package is not an attribution, whatever words it contains.
-    for name in sorted({pkg, *names}, key=len, reverse=True):
-        message = message.replace(name, "")
-    for args, text in ((["-"], message), (["--identity", "-"], identity)):
-        checked = subprocess.run(
-            ["ci_scripts/check_no_ai_attribution.sh", *args],
-            input=text,
-            text=True,
-            check=False,
-        )
-        if checked.returncode:
-            raise Refused("it fails ci_scripts/check_no_ai_attribution.sh")
-
-    workflow = f".github/workflows/build-{pkg}.yml"
-    files = {f"docs/packages/{name}.yaml": name for name in names}
-    patches = tuple(f"patches/{name}/" for name in {pkg, *names})
+    identity = git("log", "-1", "--format=%an <%ae>%n%cn <%ce>", commit)
+    if attributed(pkg, message) or attributed(pkg, identity, identity=True):
+        raise Refused("it fails ci_scripts/check_no_ai_attribution.sh")
+    workflow, files, patches = own_files(pkg)
     changed = git(
-        "diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", "HEAD"
+        "diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", commit
     ).splitlines()
     for file in changed:
         if file != workflow and file not in files and not file.startswith(patches):
             raise Refused(f"it touches {file}, which is not a file of {pkg}")
+    return changed
 
-    def content(revision, file):
-        """The file at that revision, or nothing when the revision does not have it."""
-        shown = subprocess.run(
-            ["git", "show", f"{revision}:{file}"],
-            check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
-        return shown.stdout if shown.returncode == 0 else ""
 
-    for file, name in files.items():
-        if file in changed:
-            try:
-                # Reads the checkout, which is at HEAD.
-                pending_versions.load_versions(name)
-            # load_versions exits on a file it rejects, and anything can
-            # raise on a file whose structure it does not expect.
-            except (SystemExit, Exception) as error:  # noqa: BLE001
-                raise Refused(f"{file} is not valid: {error!r}") from None
-            check_package_file(name, content("HEAD~", file), content("HEAD", file))
+def own_files(pkg):
+    """The build workflow of pkg, its docs/packages files by name, and the directories of its patches."""
+    names = orchestrator.members(pkg)
+    return (
+        f".github/workflows/build-{pkg}.yml",
+        {f"docs/packages/{name}.yaml": name for name in names},
+        tuple(f"patches/{name}/" for name in {pkg, *names}),
+    )
+
+
+def check_package_files(pkg, old, new, changed, fixed_targets=False):
+    """Refuse what the checkout, which is at `new`, changes in the docs/packages files of pkg since `old`.
+
+    `old` gives the text of a file before the change, and `changed` tells
+    whether a file is to be checked.
+    """
+    for file, name in own_files(pkg)[1].items():
+        if not changed(file):
+            continue
+        try:
+            # Reads the checkout.
+            pending_versions.load_versions(name)
+        # load_versions exits on a file it rejects, and anything can raise on
+        # a file whose structure it does not expect.
+        except (SystemExit, Exception) as error:  # noqa: BLE001
+            raise Refused(f"{file} is not valid: {error!r}") from None
+        check_package_file(name, old(file), content(new, file), fixed_targets)
+
+
+def check_fix(pkg):
+    """Refuse the commit at HEAD unless it is a valid `<pkg>: fix build` commit."""
+    changed = check_commit(pkg, "HEAD")
+    if git("log", "-1", "--format=%s").strip() != f"{pkg}: fix build":
+        raise Refused(f"its subject is not `{pkg}: fix build`")
+    workflow = own_files(pkg)[0]
+    check_package_files(
+        pkg, lambda file: content("HEAD~", file), "HEAD", changed.__contains__
+    )
     if not Path(workflow).is_file():
         raise Refused("it removes the workflow")
     if content("HEAD", workflow).count("continue-on-error") > content(
         "HEAD~", workflow
     ).count("continue-on-error"):
         raise Refused("it adds continue-on-error to the workflow")
+
+
+def check_branch(pkg, local, remote):
+    """Refuse the commits that a push of package/<pkg> adds unless they are a valid port.
+
+    `local` is the commit that the session left the branch on, and `remote`
+    the one that GitHub has for it, or None. The checkout is left on `local`.
+    """
+    known = ["origin/main", *([remote] if remote else [])]
+    for commit in git("rev-list", "--reverse", local, "--not", *known).split():
+        try:
+            check_commit(pkg, commit)
+        except Refused as error:
+            raise Refused(f"{error} (commit {commit[:10]})") from None
+    workflow = own_files(pkg)[0]
+    if not content(local, workflow):
+        raise Refused(f"it has no {workflow}")
+    pushed = content(remote, workflow) if remote else ""
+    if pushed and content(local, workflow).count("continue-on-error") > pushed.count(
+        "continue-on-error"
+    ):
+        raise Refused("it adds continue-on-error to the workflow")
+
+    # The package file is the one of main: the orchestrator counts the
+    # riscv64 jobs of the port from it. A pull request from before the triage
+    # stage brought its own, which the branch on GitHub then has.
+    base = git("merge-base", "origin/main", local).strip()
+
+    def old(file):
+        return content(base, file) or (content(remote, file) if remote else "")
+
+    for file in own_files(pkg)[1]:
+        if content(local, file) and not old(file):
+            raise Refused(f"it adds {file}, which a triage worker leaves on main")
+        if old(file) and not content(local, file):
+            raise Refused(f"it removes {file}")
+    git("checkout", "--quiet", "--force", "--detach", local)
+    check_package_files(
+        pkg,
+        old,
+        local,
+        lambda file: content(local, file) != old(file),
+        fixed_targets=True,
+    )
 
 
 def fix_commit(pkg, dry_run):
@@ -217,6 +319,141 @@ def fix_commit(pkg, dry_run):
     return True
 
 
+def push_branch(pkg, dry_run):
+    """Check and push the commits that the session left on its local package/<pkg>.
+
+    Returns the commit that GitHub has for the branch afterwards, or None when
+    it has no such branch, and whether this pushed. Raises Refused when what
+    the session left must not be pushed. In a dry run nothing is pushed, and
+    the result is what a run on main would return.
+    """
+    branch = f"package/{pkg}"
+    ref = f"refs/heads/{branch}"
+    # What the session fetched, read before the fetch below moves it.
+    seen = revision(f"refs/remotes/origin/{branch}")
+    listed = git("ls-remote", "origin", ref).split()
+    remote = listed[0] if listed else None
+    if remote:
+        git("fetch", "--quiet", "origin", ref)
+    git("fetch", "--quiet", "origin", "main")
+    local = revision(ref)
+    if local in (None, remote) or not git(
+        "rev-list", "--max-count=1", f"origin/main..{local}"
+    ):
+        return remote, False
+    # A branch that does not continue the one on GitHub was rebased. That is
+    # allowed only on the commit that the session fetched.
+    continues = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", remote or local, local], check=False
+    )
+    if continues.returncode and seen != remote:
+        raise Refused(f"it drops commits of {branch} that the session did not fetch")
+    check_branch(pkg, local, remote)
+    if dry_run:
+        print(f"Commits that a run on main would push to {branch}:")
+        known = ["origin/main", *([remote] if remote else [])]
+        print(git("log", "--stat", local, "--not", *known))
+        return local, True
+    # The branch must still be where this step found it: nothing, for a new one.
+    lease = f"--force-with-lease={ref}:{remote or ''}"
+    for attempt in range(3):
+        if attempt:
+            time.sleep(10)
+        pushed = subprocess.run(
+            ["git", "push", "--quiet", lease, "origin", f"{local}:{ref}"], check=False
+        )
+        if pushed.returncode == 0:
+            return local, True
+    raise Refused("the push failed")
+
+
+def open_pull_request(pkg):
+    """The open pull request of package/<pkg> against main, or None."""
+    owner = orchestrator.REPO.partition("/")[0]
+    found = orchestrator.gh(
+        f"repos/{orchestrator.REPO}/pulls?state=open&base=main&head={owner}:package/{pkg}"
+    )
+    return found[0] if found else None
+
+
+def pull_request(pkg, tip, description, dry_run):
+    """Open the draft pull request of package/<pkg>, or correct the open one, and return whether it opened one.
+
+    `tip` is the commit that GitHub has for the branch, and `description` the
+    file in which the session left the description. The title is fixed. A
+    session that leaves no description changes none. Only a pull request of
+    the bot is corrected, and its draft state is never changed.
+    """
+    if tip is None or not git("rev-list", "--max-count=1", f"origin/main..{tip}"):
+        return False
+    title = f"{pkg}: add riscv64 build workflow"
+    body = description.read_text().strip() if description.is_file() else ""
+    if attributed(pkg, body):
+        raise Refused("its description fails ci_scripts/check_no_ai_attribution.sh")
+    try:
+        pr = open_pull_request(pkg)
+        if pr is None:
+            if not body:
+                raise Refused("the session left no description for it")
+            if dry_run:
+                print(f"Draft pull request that a run on main would open, `{title}`:")
+                print(body)
+                return True
+            orchestrator.gh(
+                "--method",
+                "POST",
+                f"repos/{orchestrator.REPO}/pulls",
+                "-f",
+                f"title={title}",
+                "-f",
+                f"head=package/{pkg}",
+                "-f",
+                "base=main",
+                "-f",
+                f"body={body}",
+                "-F",
+                "draft=true",
+            )
+            return True
+        changes = {}
+        if pr["title"] != title:
+            changes["title"] = title
+        if body and body != (pr["body"] or "").replace("\r\n", "\n").strip():
+            changes["body"] = body
+        if not changes or pr["user"]["login"] != orchestrator.BOT:
+            return False
+        if dry_run:
+            print(
+                f"A run on main would change the {' and the '.join(changes)} "
+                f"of pull request #{pr['number']}, `{title}`:"
+            )
+            print(body)
+            return False
+        fields = [arg for item in changes.items() for arg in ("-f", "=".join(item))]
+        orchestrator.gh(
+            "--method",
+            "PATCH",
+            f"repos/{orchestrator.REPO}/pulls/{pr['number']}",
+            *fields,
+        )
+    # The error would quote the whole description.
+    except subprocess.CalledProcessError:
+        raise Refused("GitHub refused the request") from None
+    return False
+
+
+def can_rerun(pkg):
+    """Whether the pull request of pkg has a failed run that is on its first attempt."""
+    try:
+        pr = open_pull_request(pkg)
+        if pr is None:
+            return False
+        runs = orchestrator.checks_of(orchestrator.head_runs(pr["head"]["sha"]))
+    except subprocess.CalledProcessError:
+        return False
+    return any(run["run_attempt"] == 1 for run in orchestrator.failed_runs(runs))
+
+
 def needs_maintainer(entry, reason, run_url):
     """The state file with the status `needs-maintainer` and the reason in its notes.
 
@@ -229,9 +466,12 @@ def needs_maintainer(entry, reason, run_url):
     return {"status": "needs-maintainer", **kept, "notes": notes.lstrip()}
 
 
-def record(pkg, version, run_url, failed, dry_run, triage=False):
+def record(pkg, version, run_url, failed, dry_run, triage=False, description=None):
     entry = None if failed else state.read(pkg, version)
-    fixed, refusal = False, None
+    port = version is None and not triage
+    # Whether this pushed a fix commit, pushed the package branch, and opened
+    # a pull request, and why it pushed nothing when a check refused.
+    fixed, pushed, opened, refusal = False, False, False, None
     # The package file of a triaged package, and the version it declares.
     port_file, declared_version = None, None
 
@@ -240,7 +480,7 @@ def record(pkg, version, run_url, failed, dry_run, triage=False):
             declared_version = check_port_file(pkg)
             port_file = Path(f"docs/packages/{pkg}.yaml").read_text()
         except Refused as error:
-            refusal = str(error)
+            refusal = f"The package file was not pushed, {error}"
         if port_file is not None and dry_run:
             print(
                 f"Package file that a run on main would push to docs/packages/{pkg}.yaml:"
@@ -256,19 +496,46 @@ def record(pkg, version, run_url, failed, dry_run, triage=False):
         try:
             fixed = fix_commit(pkg, dry_run)
         except Refused as error:
-            refusal = str(error)
+            refusal = f"The fix commit was not pushed, {error}"
         # Whatever a check trips on, the commit is not pushed and the version
         # goes to the maintainer instead of to another session.
         except Exception as error:  # noqa: BLE001
-            refusal = f"a check of it failed with {error!r}"
+            refusal = (
+                f"The fix commit was not pushed, a check of it failed with {error!r}"
+            )
         if fixed and dry_run:
             print("Fix commit that a run on main would push:")
             print(git("show", "--stat", "HEAD"))
-        elif fixed:
-            pushed = subprocess.run(["ci_scripts/safe_push_main.sh"], check=False)
-            if pushed.returncode:
-                subprocess.run(["git", "rebase", "--abort"], check=False)
-                fixed, refusal = False, "the push to main failed"
+        elif (
+            fixed
+            and subprocess.run(["ci_scripts/safe_push_main.sh"], check=False).returncode
+        ):
+            subprocess.run(["git", "rebase", "--abort"], check=False)
+            fixed = False
+            refusal = "The fix commit was not pushed, the push to main failed"
+
+    if port and entry is not None and entry["status"] in ("queued", "triaged"):
+        # A port worker handled the package: it no longer waits for one.
+        entry = entry | {"status": "porting"}
+    if port and entry is not None and entry["status"] == "porting":
+        # Only a port that goes on is pushed. The state file edit is in `entry`.
+        tip = None
+        try:
+            tip, pushed = push_branch(pkg, dry_run)
+        except Refused as error:
+            refusal = f"The package branch was not pushed, {error}"
+        # Whatever a check trips on, the branch is not pushed and the package
+        # goes to the maintainer instead of to another session.
+        except Exception as error:  # noqa: BLE001
+            refusal = f"The package branch was not pushed, a check of it failed with {error!r}"
+        try:
+            opened = refusal is None and pull_request(
+                pkg, tip, Path(description or os.devnull), dry_run
+            )
+        except Refused as error:
+            refusal = f"The pull request was neither opened nor corrected, {error}"
+        except Exception as error:  # noqa: BLE001
+            refusal = f"The pull request was neither opened nor corrected, {error!r}"
 
     if not dry_run:
         # Leave whatever the session checked out and take the latest main.
@@ -289,7 +556,7 @@ def record(pkg, version, run_url, failed, dry_run, triage=False):
             git("commit", "--quiet", "--signoff", "--message", message)
             if not state.push_main(PUSH_ATTEMPTS):
                 git("reset", "--quiet", "--hard", "origin/main")
-                refusal = "the push to main failed"
+                refusal = "The package file was not pushed, the push to main failed"
 
     if entry is None:
         entry = needs_maintainer(
@@ -298,10 +565,7 @@ def record(pkg, version, run_url, failed, dry_run, triage=False):
             run_url,
         )
     elif refusal:
-        what = "package file" if triage else "fix commit"
-        entry = needs_maintainer(
-            entry, f"The {what} was not pushed, {refusal}", run_url
-        )
+        entry = needs_maintainer(entry, refusal, run_url)
     elif triage and entry["status"] in ("queued", "porting"):
         reason = "The triage session left no decision"
         entry = needs_maintainer(entry, reason, run_url)
@@ -310,9 +574,18 @@ def record(pkg, version, run_url, failed, dry_run, triage=False):
         entry = {
             key: value for key, value in entry.items() if key not in ("run", "rerun")
         }
-    elif version is None and not triage and entry["status"] in ("queued", "triaged"):
-        # A port worker handled the package: it no longer waits for one.
-        entry = entry | {"status": "porting"}
+    elif port and entry["status"] != "porting":
+        # Whatever the session asked for, nothing is rerun for such a status.
+        entry = {key: value for key, value in entry.items() if key != "rerun"}
+    elif port and (pushed or opened):
+        # The new commits get new runs, and the pull request its first ones.
+        entry = {key: value for key, value in entry.items() if key != "rerun"}
+    elif port and not entry.get("rerun"):
+        reason = "The session left `porting` with neither a new commit nor `rerun`"
+        entry = needs_maintainer(entry, reason, run_url)
+    elif port and not can_rerun(pkg):
+        reason = "The session asked for a rerun and no failed run of the pull request is on its first attempt"
+        entry = needs_maintainer(entry, reason, run_url)
     elif version is not None and entry["status"] == "backfilling":
         if not entry.get("rerun"):
             reason = (

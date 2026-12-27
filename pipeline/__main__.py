@@ -26,7 +26,7 @@ def main():
 
     record = commands.add_parser(
         "record",
-        help="push the package file or the fix commit, and the state file, that a worker session left",
+        help="push the package file, the package branch or the fix commit, and the state file, that a worker session left",
     )
     record.add_argument("package")
     record.add_argument(
@@ -36,6 +36,10 @@ def main():
     )
     record.add_argument(
         "--version", help="the version a backfill session repaired; none for a port"
+    )
+    record.add_argument(
+        "--description",
+        help="the file in which a port session left the description of the pull request",
     )
     record.add_argument("--run-url", required=True, help="link to the worker run")
     record.add_argument(
@@ -66,6 +70,7 @@ def main():
             args.failed,
             args.dry_run,
             args.triage,
+            args.description,
         )
     else:
         migrate.migrate()
