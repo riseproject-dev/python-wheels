@@ -1,2 +1,13 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: blocked
+notes: |
+  Checked 2026-12-27. PyPI latest is 6.1.0.15. Its only files are
+  py3-none wheels for manylinux aarch64, manylinux x86_64 and win_amd64.
+  They are repackaged proprietary NVIDIA binaries (nvCOMP, a CUDA
+  GPU compression library) under the "LICENSE AGREEMENT FOR NVIDIA SOFTWARE
+  DEVELOPMENT KITS". No source is available and the project is not open source.
+  NVIDIA ships no riscv64 build and no CUDA toolkit or driver exists for
+  riscv64, so the library can't be built or run there. The riscv64 wheel gap
+  is genuine, but the package can't be ported: no source, a proprietary
+  license, and a mandatory CUDA runtime.
+  No build-nvidia-libnvcomp-cu12.yml on main, no RISE index entry.
+  Revisit only if NVIDIA publishes riscv64 wheels or opens the source.
