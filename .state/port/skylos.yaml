@@ -1,2 +1,26 @@
 status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~99,385 downloads/month). Not triaged yet (stage: not started).'
+notes: |
+  Triage (2026-12-27): skylos 5.13.0 (PyPI latest, Apache-2.0, requires-python >=3.11) is pure Python, but upstream's Linux/macOS/Windows wheels
+  (py3-none-<platform>) bundle a static Go engine, skylos/engines/go/skylos-go. riscv64 pip gets only py3-none-any, with no Go analysis. That is a genuine gap.
+  No wheel on pypi.riseproject.dev. All runtime deps resolve on riscv64 from PyPI plus the RISE index (libcst, tree-sitter*, pyyaml, pydantic-core, rpds-py...).
+  Upstream recipe: .github/workflows/publish.yml runs tools/release/build_dist.py, which calls tools/release/build_go_wheels.py (go build with CGO_ENABLED=0, repack the pure wheel with the binary).
+  Go version comes from tools/release/go-version.txt (1.26.11, which has a linux-riscv64 tarball). build_go_wheels.py has no riscv64 target.
+  Design of the port (the commit was lost, the run's token expired before the push; redo it):
+  - docs/packages/skylos.yaml: version 5.13.0 with the one slot "3.11:manylinux" (check_versions.py --python-targets gives it).
+  - build-skylos.yml, modelled on build-dbmate-bin.yml: setup, build_wheel (per version, py3-none), test_wheel (matrix include), publish.
+  - build_wheel: checkout duriantaco/skylos at v<version>; setup-go with go-version-file tools/release/go-version.txt; uv python 3.12;
+    `python -m build --wheel` for the pure wheel; then a python heredoc imports build_go_wheels and does
+    `t=b.Target("linux","riscv64",("manylinux_2_39_riscv64",))`, `b.build_engine(<abs go source>, t, <ABSOLUTE out dir>)`, `b.make_platform_wheel(pure, binary, t, out)`.
+    The out dir must be absolute: build_engine runs go with cwd=engine dir.
+    Check the ELF e_machine is 0xF3, the engine member is executable, and a LICENSE is in dist-info/licenses.
+  - test_wheel: checkout skylos at the tag; setup-go; install the wheel (+ deps with UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ and UV_INDEX_STRATEGY=unsafe-best-match);
+    `skylos doctor --format json` must show checks.go_engine status available and configured_by bundled;
+    copy skylos/test and skylos/benchmarks/dead_code/fixtures into a scratch dir (so the checkout cannot shadow the install),
+    export SKYLOS_GO_BIN=<installed skylos/engines/go/skylos-go> (tests skip without it), run `python -m pytest -q -rs test/test_go_*.py`.
+    Without go on PATH, 9 tests fail (reachability); with go, fixtures and SKYLOS_GO_BIN, all pass.
+  Local validation (image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba under QEMU):
+  Go 1.26.11 riscv64 build + wheel pack took about 3 min; the wheel manylinux_2_39_riscv64 is 9.4 MB; installed with all deps (pip>=26, pip 24.0 does not know riscv64 manylinux tags);
+  `skylos doctor` reports the bundled engine available; test_go_*: 209 passed, 0 skipped (17 min under QEMU). The uv-based CI install was not run locally (uv has no riscv64 wheel here).
+  Blocker for this run: the GitHub token expired (git push: invalid token; gh: HTTP 401), so branch package/skylos and the PR were never pushed.
+  Next action: recreate the commit "skylos: add riscv64 build workflow" (files only .github/workflows/build-skylos.yml and docs/packages/skylos.yaml),
+  run ci_scripts/check_port_pr_scope.sh --branch, push package/skylos, open the draft PR titled "skylos: add riscv64 build workflow" per the template. Do not re-run the long local build.
