@@ -64,6 +64,9 @@ MAX_TRIAGES = 50
 COVERAGE_TARGET = 80
 DASHBOARD_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/gh-pages/dashboard/results.json"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
+# Tries after the first one of a request that failed for a reason that passes,
+# like the 503 of a CDN whose backend is full.
+RETRIES = 3
 # Packages that one workflow builds together. They count as one package, named
 # after the workflow: one dispatch covers the same version of all of them.
 SHARED_WORKFLOWS = {
@@ -104,13 +107,24 @@ def session():
     the server answers with no body when nothing changed. Only a successful
     response is kept: a package that an index does not have is asked for
     every time.
+
+    A request that gets no answer, or the answer of a server that is
+    overloaded, is made again a few times before it fails.
     """
     # Only a tick fetches: a worker run does not install requests-cache.
     import requests_cache
+    from requests.adapters import HTTPAdapter
+    from urllib3.util import Retry
 
     cached = requests_cache.CachedSession(
         "http-cache", cache_control=True, expire_after=requests_cache.EXPIRE_IMMEDIATELY
     )
+    # The second try is immediate, the next ones wait 4 and 8 seconds.
+    retries = Retry(
+        total=RETRIES, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504)
+    )
+    cached.mount("https://", HTTPAdapter(max_retries=retries))
+    cached.mount("http://", HTTPAdapter(max_retries=retries))
     # What no tick asked for in a month is dropped, so the file stays small.
     cached.cache.delete(older_than=dt.timedelta(days=30))
     return cached
