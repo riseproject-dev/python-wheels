@@ -1,2 +1,3 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~233,787 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27 against PyPI 11.6.26318. The release ships a py3-none-any wheel and an sdist beside the cpXY wheels for x86_64, aarch64, macOS and Windows. setup.py declares the only C code, mo_dots/_speedups.c, as Extension(optional=True) and honours MO_DOTS_NO_EXTENSIONS. mo_dots/__init__.py falls back to pure Python when _speedups is missing. riscv64 users therefore get a working install from the universal wheel, with only the optional accelerator absent. Runtime dependencies mo-future==7.689.26311 and mo-imports==7.689.26311 are both py3-none-any on PyPI. No branch or pull request was created and nothing was built locally. Revisit only if the accelerator becomes mandatory or the universal wheel disappears.
