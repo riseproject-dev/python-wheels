@@ -1,2 +1,31 @@
-status: queued
-notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry pyside6 (its note says the shiboken6-generator distribution is carved out of the shared pyside-setup build); it was not in the queue. Live check 2026-12-15: PyPI latest 6.12.1, 5 wheels (abi3 macOS universal2, manylinux_2_34 x86_64, manylinux_2_39 aarch64, win_amd64, win_arm64), no sdist, no riscv64 wheel; pypi.riseproject.dev/simple/shiboken6-generator/ returns 404. Real gap; source is pyside-setup at the matching tag (see published shiboken6 and pyside6-essentials entries: shiboken6-generator is already built, unpublished, as a build input there). LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only; bundles libclang. Stage: queued, not yet triaged.'
+status: triaged
+notes: |
+  Live check 2026-12-27: PyPI latest 6.12.1, 5 wheels (cp310-abi3 macOS universal2,
+  manylinux_2_34 x86_64, manylinux_2_39 aarch64, win_amd64, win_arm64), no sdist, no
+  riscv64 wheel. pypi.riseproject.dev has no shiboken6-generator. No build-shiboken6-generator.yml
+  on main, no package/shiboken6-generator PR. Real gap (compiled abi3 wheel with a bundled
+  libclang); target is 3.11-abi3:manylinux (upstream cp310-abi3 clamped to the floor).
+
+  Source: pyside-setup (https://code.qt.io/cgit/pyside/pyside-setup.git/) at tag v6.12.1;
+  the wheel is built with `setup.py bdist_wheel --build-type=shiboken6-generator
+  --qtpaths=/usr/bin/qtpaths6 --cmake=/usr/bin/cmake --skip-docs --limited-api=yes`.
+  The same build is already done, unpublished, as a build input in build-shiboken6.yml,
+  build-pyside6.yml, build-pyside6-essentials.yml and build-pyside6-addons.yml on main:
+  reuse their recipe (Rocky 10 manylinux riscv64 image, Qt6 + libclang from AppStream,
+  static libpython tarball /opt/_internal/static-libs-for-embedding-only.tar.xz restored
+  because the generator embeds CPython, auditwheel repair to manylinux_2_39_riscv64,
+  patchelf pin). Look at the patches those workflows apply (patches/shiboken6/).
+
+  Dependencies: runtime shiboken6==6.12.1 (the generator wheel declares the exact version);
+  shiboken6 6.12.1 is declared and published in docs/packages/shiboken6.yaml (riscv64
+  cp311-abi3 manylinux_2_39). Build deps: Qt6 (qtpaths6, Qt6Core), libclang, cmake, ninja,
+  setuptools, wheel, distro, packaging from the container/PyPI. Install shiboken6 with
+  --no-deps in the build/test env as needed (build-order cycle noted in build-shiboken6.yml).
+
+  License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only (as the sibling packages); the wheel
+  bundles libclang (Apache-2.0 WITH LLVM-exception), so check the gpl_sources / license
+  collection requirements. Test: upstream has no wheel test; smoke-test by running
+  `shiboken6-generator --version` / `import shiboken6_generator` and generating bindings
+  for a tiny header. Risks: wheel size (bundled libclang), auditwheel excludes for Qt/libclang,
+  dependents pyside6, pyside6-essentials and pyside6-addons stay blocked until the PySide6
+  wheels themselves are handled separately.
