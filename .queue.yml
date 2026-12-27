@@ -2302,9 +2302,9 @@ packages:
   version: 1.1.0
   home: https://pypi.org/project/real-time-monitor/
   repo: https://github.com/Genesis-Embodied-AI/real-time-monitor
-  status: publishing
+  status: published
   pr: https://github.com/riseproject-dev/python-wheels/pull/5462
-  notes: 'Run port-20261211T104252Z (2026-12-26), stage: publishing. PR 5462 merged as f0a67a9. Main push run 51931899333 attempt 1: cp312-abi3 build green, cp311 failed with no space on the runner / filesystem during dnf (flake; same build passed on the PR run). Failed jobs rerun once (attempt 2, queued). Next: check run 51931899333, then verify release and pypi.riseproject.dev and set published; do not rerun again, a repeat of the same failure needs diagnosis.'
+  notes: 'Verified 2026-12-27: PR 5462 merged as f0a67a9; main push run 51931899333 attempt 2 green including publish (attempt 1 cp311 failure was a runner no-space flake). 1.1.0 riscv64 wheels (cp311 and cp312-abi3, manylinux_2_39) are in release real-time-monitor-v1.1.0-20261226163549 and listed on pypi.riseproject.dev /simple/real-time-monitor/; docs/packages/real-time-monitor.yaml updated. Live PyPI latest is still 1.1.0.'
 - pkg: featomic
   version: 0.6.7
   home: https://metatensor.github.io/featomic/latest/
