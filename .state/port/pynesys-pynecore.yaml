@@ -1,2 +1,15 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,129 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27 at 6.18.2 (live PyPI latest). PyPI ships cp311-cp315 wheels for
+  manylinux/musllinux x86_64 and aarch64, macOS and Windows, plus a py3-none-any wheel
+  and an sdist. No riscv64 wheel on PyPI; pypi.riseproject.dev has no entry.
+  riscv64 users already get the py3-none-any wheel (requires-python >=3.11, no
+  runtime dependencies). The compiled parts are optional accelerators: setup.py builds
+  five Cython extensions (_native_math, _native_rolling_sum, _native_color,
+  _native_matrix, _native_profiler) and an optional setuptools-rust extension
+  (transformers/_native), and every one falls back to pure Python
+  (PYNE_BUILD_PURE=1 builds the pure wheel on purpose). Only the profiler has no
+  pure-Python twin, so profiling is unavailable in the universal wheel.
+  Apache-2.0, source on GitHub (pynesys/pynecore), actively maintained.
+  Would change if: a maintainer decides that accelerated wheels (or the profiler)
+  are worth publishing for riscv64; then set porting. Nothing was built locally.
