@@ -17508,7 +17508,7 @@
   },"2501": {
     "doc": "cmeel-boost",
     "title": "cmeel-boost",
-    "content": "Source code: https://github.com/cmake-wheel/cmeel-boost.git . Select version: 1.90.0 (latest) 1.87.0.1 1.83.0 pip install cmeel-boost --index-url https://pypi.riseproject.dev/simple/ . License: BSL-1.0 . Download files: cmeel-boost-v1.90.0-20261221134914 . pip install cmeel-boost==1.87.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSL-1.0 . Download files: cmeel-boost-v1.87.0.1-20261221134948 . pip install cmeel-boost==1.83.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSL-1.0 . Download files: cmeel-boost-v1.83.0-20261227204357 . ",
+    "content": "Source code: https://github.com/cmake-wheel/cmeel-boost.git . Select version: 1.90.0 (latest) 1.87.0.1 1.83.0 pip install cmeel-boost --index-url https://pypi.riseproject.dev/simple/ . License: BSL-1.0 . Download files: cmeel-boost-v1.90.0-20261221134914 . pip install cmeel-boost==1.87.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSL-1.0 . Download files: cmeel-boost-v1.87.0.1-20261227204450 . pip install cmeel-boost==1.83.0 --index-url https://pypi.riseproject.dev/simple/ . License: BSL-1.0 . Download files: cmeel-boost-v1.83.0-20261227204357 . ",
     "url": "/project/cmeel-boost/#cmeel-boost",
     
     "relUrl": "/project/cmeel-boost/#cmeel-boost"
