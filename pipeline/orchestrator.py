@@ -7,7 +7,8 @@ then builds and merges the package pull requests of the bot, follows the build
 of every version being backfilled, clears the dependency blocks that are
 resolved, launches workers, queues backfill builds, pushes the state changes
 and reports. It keeps nothing between runs: what is not in `.state/` is read
-live.
+live. What PyPI, the RISE registry and the dashboard answer goes through an
+HTTP cache, which the orchestrator workflow keeps from one tick to the next.
 
 There are two flows. A port adds a package that main does not build. A triage
 worker decides whether the package needs a port and, when it does, leaves
@@ -27,12 +28,12 @@ dispatch made with GITHUB_TOKEN raises no events, so CI and publishing would
 not start.
 """
 
+import datetime as dt
 import functools
 import json
 import re
 import subprocess
 import sys
-import urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -94,9 +95,32 @@ def gh_list(path, key=None):
     return [item for page in pages for item in (page[key] if key else page)]
 
 
+@functools.cache
+def session():
+    """The HTTP session of a tick, which keeps its responses in `http-cache.sqlite`.
+
+    A response is served from the file for as long as the Cache-Control header
+    of its server allows. After that it is asked for again with its ETag, and
+    the server answers with no body when nothing changed. Only a successful
+    response is kept: a package that an index does not have is asked for
+    every time.
+    """
+    # Only a tick fetches: a worker run does not install requests-cache.
+    import requests_cache
+
+    cached = requests_cache.CachedSession(
+        "http-cache", cache_control=True, expire_after=requests_cache.EXPIRE_IMMEDIATELY
+    )
+    # What no tick asked for in a month is dropped, so the file stays small.
+    cached.cache.delete(older_than=dt.timedelta(days=30))
+    return cached
+
+
 def fetch(url):
-    with urllib.request.urlopen(url, timeout=30) as response:
-        return response.read().decode()
+    """The body of url. A failed request or an error status raises an OSError."""
+    response = session().get(url, timeout=30)
+    response.raise_for_status()
+    return response.content.decode()
 
 
 def members(pkg):
