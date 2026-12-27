@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 # Enforce the hard rule that a package port (a workflow/docs/patches commit)
-# and repo bookkeeping (.queue.yml, skills/, ci_scripts/, everything else)
+# and repo bookkeeping (.state/, skills/, ci_scripts/, everything else)
 # never land in the same commit. The two go to different places - the port
 # to its own PR branch, bookkeeping straight to origin/main
 # (ci_scripts/safe_push_main.sh) - and mixing them in one commit means

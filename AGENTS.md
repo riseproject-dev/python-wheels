@@ -27,6 +27,33 @@ the number-to-file table in
 `grep -n '^N\. ' skills/python-project-porting/references/gotchas/<file>` or
 search the entire `gotchas/` directory.
 
+## Port pipeline and `.state/`
+
+New packages are ported by two GitHub workflows, not by a long-lived session.
+
+- `.github/workflows/orchestrator.yml` runs `python -m pipeline tick --push` on
+  a schedule. The tick is plain code (`pipeline/orchestrator.py`): it marks
+  ready and squash-merges the bot's green pull requests on `package/<pkg>`
+  branches, launches port workers within the runner-load limits below, and
+  returns a `blocked-on-dependency` package to `porting` once every `blocked_on`
+  entry is available. Without `--push` it only prints its report.
+- `.github/workflows/port-worker.yml` runs one session for one iteration on one
+  package, following `pipeline/worker-prompt.md`. Dispatch it by hand with a
+  `package` input to launch a package yourself.
+- `.state/port/<pkg>.yaml` is the only stored state, one file per package, named
+  by the normalized PyPI name. It holds `status`, `blocked_on` (only with
+  `blocked-on-dependency`) and `notes`. Pull requests, checks, running workers,
+  the backlog and runner load are read live.
+- `status` is `porting`, `needs-maintainer`, `blocked-on-dependency`, `blocked`,
+  `no-gap`, `parked` or `not-applicable`. The orchestrator acts on `porting`
+  and skips every other status. No file means the package was never touched.
+- A worker writes only the file of its own package. The orchestrator deletes
+  the file once `docs/packages/<pkg>.yaml` is on `main`. To answer a
+  `needs-maintainer` question, edit `notes` and set `porting`. Deleting a file
+  re-queues the package from scratch; `parked` excludes it.
+- A state commit contains only `.state/` files and goes straight to `main`
+  (`ci_scripts/safe_push_main.sh`). It never shares a commit with port files.
+
 ## Package YAML and `check_versions.py`
 
 Before editing `docs/packages/*.yaml` in bulk or running
@@ -46,7 +73,7 @@ harness, or session default that adds attribution.
   the configured maintainer identity only.
 - Pull requests, issues, reviews, and comments: no "Generated with/by" footers,
   no session links, no agent or model names in titles, bodies, or replies.
-- Code, workflows, patches, docs, `docs/packages/*.yaml`, `.queue.yml`, and
+- Code, workflows, patches, docs, `docs/packages/*.yaml`, `.state/`, and
   release notes: no mention of who or what wrote them.
 - Branch names, PR titles, and labels: no `claude/` or other agent prefixes.
 

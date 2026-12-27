@@ -895,7 +895,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/manylinux-image-and-to
       the ~10-nat divergence as real.
     - **When a bisection this thorough still can't isolate the exact line within a
       bounded budget, park the port rather than merging a function you can't explain
-      the wrongness of** — `.queue.yml` `status: parked` with a note naming the exact
+      the wrongness of** — `.state/port/` `status: parked` with a note naming the exact
       function, what was ruled out, and what remains (a real debugger session or
       upstream input), and leave the PR open (not draft, not deleted) with the
       investigation written up in its description, so the next attempt starts from
