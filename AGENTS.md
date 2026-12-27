@@ -132,8 +132,8 @@ A port adds a package that `main` does not build. It has three stages.
   red build or new feedback. The session of a repair works like the first
   one: it leaves commits on the local `package/<pkg>`, which the final step
   pushes. When it judges the red runs a runner flake, it leaves `rerun: true`
-  instead, and the next tick reruns the failed jobs of the red runs that are
-  on their first attempt, once. Every tick clears a `blocked-on-dependency`
+  instead, and the next tick reruns the failed jobs of the red runs, once. A
+  run is rerun three times at most. Every tick clears a `blocked-on-dependency`
   package when every `blocked_on` entry is available: it becomes `porting`
   with an open pull request, `triaged` with its package file on `main`, and
   `queued` otherwise.
@@ -197,8 +197,8 @@ What the final step pushes for a port:
   push or pull request GitHub refused.
 - A session that leaves `porting` with neither a new commit nor `rerun: true`
   makes the package `needs-maintainer`: the tick would launch a worker for it
-  again every time. So does `rerun: true` when no failed run of the pull
-  request is on its first attempt.
+  again every time. So does `rerun: true` when the pull request has no failed
+  run that was rerun less than three times.
 - A trial run prints the commits, the description and the state file that a
   run on `main` would have pushed.
 
@@ -217,7 +217,10 @@ A backfill builds and publishes one pending version of a package that is on
   that GitHub refuses is made again by the next tick.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
-  dispatches nothing.
+  dispatches nothing. When it judges the failed run a runner flake, it leaves
+  `rerun: true`, and the next tick reruns the failed jobs of that run, once.
+  A run is rerun three times at most: `rerun: true` for a run that was
+  already rerun three times makes the version `needs-maintainer`.
 - `.state/backfill/<pkg>/<version>.yaml` holds `status`, `run` (the last build
   run dispatched for the version), `rerun` (`true` when the worker judged that
   run a runner flake), `blocked_on` (only with `blocked-on-dependency`) and

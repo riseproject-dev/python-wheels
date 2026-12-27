@@ -442,8 +442,14 @@ def pull_request(pkg, tip, description, dry_run):
     return False
 
 
+def can_rerun_build(run):
+    """Whether the build run of a version can be read and can still be rerun."""
+    build = orchestrator.build_run(run)
+    return build is not None and build["run_attempt"] <= orchestrator.MAX_RERUNS
+
+
 def can_rerun(pkg):
-    """Whether the pull request of pkg has a failed run that is on its first attempt."""
+    """Whether the pull request of pkg has a failed run that can still be rerun."""
     try:
         pr = open_pull_request(pkg)
         if pr is None:
@@ -451,7 +457,10 @@ def can_rerun(pkg):
         runs = orchestrator.checks_of(orchestrator.head_runs(pr["head"]["sha"]))
     except subprocess.CalledProcessError:
         return False
-    return any(run["run_attempt"] == 1 for run in orchestrator.failed_runs(runs))
+    return any(
+        run["run_attempt"] <= orchestrator.MAX_RERUNS
+        for run in orchestrator.failed_runs(runs)
+    )
 
 
 def needs_maintainer(entry, reason, run_url):
@@ -584,7 +593,10 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         reason = "The session left `porting` with neither a new commit nor `rerun`"
         entry = needs_maintainer(entry, reason, run_url)
     elif port and not can_rerun(pkg):
-        reason = "The session asked for a rerun and no failed run of the pull request is on its first attempt"
+        reason = (
+            "The session asked for a rerun and the pull request has no failed run "
+            f"that was rerun less than {orchestrator.MAX_RERUNS} times"
+        )
         entry = needs_maintainer(entry, reason, run_url)
     elif version is not None and entry["status"] == "backfilling":
         if not entry.get("rerun"):
@@ -592,11 +604,11 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
                 "The session left `backfilling` with neither a fix commit nor `rerun`"
             )
             entry = needs_maintainer(entry, reason, run_url)
-        elif (
-            "run" not in entry
-            or (orchestrator.build_run(entry["run"]) or {}).get("run_attempt") != 1
-        ):
-            reason = "The session asked for a rerun of a run that was already rerun or cannot be read"
+        elif "run" not in entry or not can_rerun_build(entry["run"]):
+            reason = (
+                "The session asked for a rerun of a run that was already rerun "
+                f"{orchestrator.MAX_RERUNS} times or cannot be read"
+            )
             entry = needs_maintainer(entry, reason, run_url)
 
     if dry_run:

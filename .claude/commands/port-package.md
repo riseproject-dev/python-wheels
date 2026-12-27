@@ -94,8 +94,8 @@ notes: |
   file. Commits you left on the branch are lost: put what the next worker
   needs in `notes`.
 - `rerun: true` asks the orchestrator to rerun the failed jobs of the red runs
-  of the pull request, once. See "Repair". Remove a `rerun` that an earlier
-  worker left.
+  of the pull request, once. A run is rerun three times at most. See
+  "Repair". Remove a `rerun` that an earlier worker left.
 - `blocked_on` lists PyPI names, each with an optional `==version`. The
   orchestrator returns the package to the port flow once every entry is
   available. An entry `name==version` whose version is declared in
@@ -200,8 +200,9 @@ Settle the current state first, then do exactly one phase.
      `rerun: true` with `status: porting`. The orchestrator reruns the failed
      jobs of the red runs, once. A run whose `run_attempt` is above 1 was
      already rerun: if the same job fails the same way again, the failure is
-     deterministic. The last step accepts `rerun: true` only when a failed run
-     of the pull request is on its first attempt.
+     deterministic. A run is rerun three times at most: the last step accepts
+     `rerun: true` only when a failed run of the pull request has a
+     `run_attempt` of 3 or less.
    - A repair ends with a new commit on the branch, with `rerun: true`, or with
      `needs-maintainer`. With neither a commit nor a rerun, the orchestrator
      would launch a worker again on every tick: set `needs-maintainer` and say

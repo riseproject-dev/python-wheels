@@ -137,7 +137,7 @@ notes: |
    | Cause of the red run | What you do | What you leave |
    | --- | --- | --- |
    | A job stopped at its `timeout-minutes` | Raise the limit of that job one rung, as "Job timeouts" describes. No local check. | `backfilling` and a fix commit. At 2880 minutes: `needs-maintainer`. |
-   | Runner flake, on a run whose `run_attempt` is 1 | Nothing | `backfilling` and `rerun: true` |
+   | Runner flake, on a run whose `run_attempt` is 3 or less | Nothing | `backfilling` and `rerun: true` |
    | Deterministic failure | Reproduce it locally, fix the workflow or the patches, and see the step pass, as "Local check" describes | `backfilling` and a fix commit |
    | A dependency has no riscv64 wheel for a declared target | Keep the target | `blocked-on-dependency` with `blocked_on` |
    | The fix needs a file outside the package's own, a permission or a decision, or three fixes failed on the same problem | Revert your own fixes when they broke what used to build | `needs-maintainer` with the question |
@@ -149,7 +149,9 @@ notes: |
      A job that reached its `timeout-minutes` is not a flake. A run whose
      `run_attempt` is above 1 was already rerun: if the same job fails the same
      way again, the failure is deterministic. The orchestrator reruns the
-     failed jobs once when it finds `rerun: true`.
+     failed jobs once each time it finds `rerun: true`, and a run is rerun
+     three times at most: the last step refuses `rerun: true` for a run whose
+     `run_attempt` is 4.
    - **Deterministic failure.** Diagnose the log and fix the actual defect of
      the workflow or of the patches. Follow upstream's own build and release
      recipe and the porting skill. Do not weaken tests, drop supported targets

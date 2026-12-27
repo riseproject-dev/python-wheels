@@ -61,6 +61,9 @@ MAX_JOBS = 70
 # push to main, so a number for each tick would limit nothing. A triage holds
 # no place and no job.
 MAX_TRIAGES = 50
+# Reruns of the failed jobs of one run that a worker can ask for with
+# `rerun: true`. A run that was rerun that many times is no longer rerun.
+MAX_RERUNS = 3
 COVERAGE_TARGET = 80
 DASHBOARD_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/gh-pages/dashboard/results.json"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
@@ -693,7 +696,7 @@ def tick(push):
             runs[key] = run
         elif run["conclusion"] != "success":
             runs[key] = run
-            if entry.get("rerun") and run["run_attempt"] == 1:
+            if entry.get("rerun") and run["run_attempt"] <= MAX_RERUNS:
                 reruns.append(key)
             else:
                 fixes.append(key)
@@ -725,10 +728,12 @@ def tick(push):
             if checks == "running":
                 continue
             # A worker judged the red runs a runner flake. The failed jobs of
-            # those on their first attempt are rerun, and the request is spent.
+            # those that can still be rerun are rerun, and the request is spent.
             if port and ports.get(pkg, {}).get("rerun"):
                 flaky = [
-                    run for run in failed_runs(head_checks) if run["run_attempt"] == 1
+                    run
+                    for run in failed_runs(head_checks)
+                    if run["run_attempt"] <= MAX_RERUNS
                 ]
                 if flaky and not push:
                     actions[pkg] = "would rerun the failed jobs"
