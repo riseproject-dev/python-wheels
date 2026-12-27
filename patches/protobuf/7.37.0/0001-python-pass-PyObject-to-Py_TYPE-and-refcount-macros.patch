@@ -25,7 +25,8 @@ Signed-off-by: Ludovic Henry <git@ludovic.dev>
  python/descriptor_containers.c | 18 +++++++++++++++---
  python/map.c                   |  6 +++++-
  python/message.c               | 13 ++++++++++---
- 4 files changed, 36 insertions(+), 8 deletions(-)
+ python/descriptor_pool.c       |  2 +-
+ 5 files changed, 37 insertions(+), 9 deletions(-)
 
 diff --git a/python/descriptor.c b/python/descriptor.c
 index f36efa6..f1fbe64 100644
@@ -185,3 +186,16 @@ index 9a8ccbb..2e0e4c5 100644
      Py_INCREF(Py_NotImplemented);
      return Py_NotImplemented;
    }
+diff --git a/python/descriptor_pool.c b/python/descriptor_pool.c
+index 794a61c..8a8b288 100644
+--- a/python/descriptor_pool.c
++++ b/python/descriptor_pool.c
+@@ -79,7 +79,7 @@ static PyObject* PyUpb_DescriptorPool_DoCreateWithCache(
+   }
+   return self_obj;
+ err:
+-  Py_XDECREF(pool);
++  Py_XDECREF(pool ? &pool->ob_base : NULL);
+   return NULL;
+ }
+ 
