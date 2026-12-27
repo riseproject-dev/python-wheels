@@ -109,6 +109,10 @@ def collect_registry_packages(packages_dir):
     These are read from this repo's own docs/packages/*.yaml rather than probed
     over HTTP against pypi.riseproject.dev: the YAML is what the registry is
     generated from, so it is both authoritative and free.
+
+    A package counts once at least one of its versions has a release `tag`.
+    A file whose versions are all untagged only declares work to do: nothing
+    was released for it yet.
     """
     names = set()
     unreleased = 0
@@ -122,8 +126,7 @@ def collect_registry_packages(packages_dir):
         name = (data or {}).get("package-name")
         if not name:
             sys.exit(f"{path} has no `package-name`")
-        if not (data.get("versions") or []):
-            # Nothing published yet, so the registry serves no wheels for it.
+        if not any("tag" in version for version in data.get("versions") or []):
             unreleased += 1
             continue
         # Same normalisation as utils.normalize().

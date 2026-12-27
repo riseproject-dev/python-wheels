@@ -3,7 +3,6 @@ source-code: https://github.com/delta-io/delta-sharing
 license: Apache-2.0
 versions:
 - version: 0.3.3
-  tag: delta-kernel-rust-sharing-wrapper-v0.3.3-20261103192159
   files:
   - python: 3.11-abi3:manylinux
 - version: 0.3.4

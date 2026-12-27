@@ -4,7 +4,6 @@ license: Apache-2.0
 versions:
 - version: 0.0.12
   license: Unknown
-  tag: oss-harmony-v0.0.12-20261103012943
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
