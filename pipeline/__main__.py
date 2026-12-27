@@ -25,12 +25,22 @@ def main():
     )
 
     record = commands.add_parser(
-        "record", help="commit the state file a worker session left"
+        "record", help="push the fix commit and the state file a worker session left"
     )
     record.add_argument("package")
+    record.add_argument(
+        "--version",
+        default="",
+        help="the version a backfill session repaired; none or empty for a port",
+    )
     record.add_argument("--run-url", required=True, help="link to the worker run")
     record.add_argument(
         "--failed", action="store_true", help="the session did not succeed"
+    )
+    record.add_argument(
+        "--trial",
+        action="store_true",
+        help="push nothing and print what would be pushed",
     )
 
     commands.add_parser(
@@ -45,7 +55,9 @@ def main():
             with open(summary, "a") as stream:
                 stream.write(report)
     elif args.command == "record":
-        worker.record(args.package, args.run_url, args.failed)
+        worker.record(
+            args.package, args.version or None, args.run_url, args.failed, args.trial
+        )
     else:
         migrate.migrate()
 
