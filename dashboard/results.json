@@ -1907,10 +1907,10 @@
   {
    "downloads": 9219908,
    "name": "whenever",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 9072379,
@@ -3195,10 +3195,10 @@
   {
    "downloads": 3118276,
    "name": "mini-racer",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 3110534,
@@ -4851,10 +4851,10 @@
   {
    "downloads": 1378126,
    "name": "oss-harmony",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 1377472,
@@ -4899,10 +4899,10 @@
   {
    "downloads": 1347729,
    "name": "sentencex",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 1340282,
@@ -5435,10 +5435,10 @@
   {
    "downloads": 1075987,
    "name": "pyjpegls",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 1074801,
@@ -5475,10 +5475,10 @@
   {
    "downloads": 1056950,
    "name": "protoc-gen-connect-python",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 1054450,
@@ -5747,10 +5747,10 @@
   {
    "downloads": 929711,
    "name": "mjml-python",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 924821,
@@ -6627,10 +6627,10 @@
   {
    "downloads": 640233,
    "name": "delta-kernel-rust-sharing-wrapper",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 640113,
@@ -7027,10 +7027,10 @@
   {
    "downloads": 550693,
    "name": "indexed-zstd",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 550637,
@@ -7651,10 +7651,10 @@
   {
    "downloads": 441224,
    "name": "redislite",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 440234,
@@ -7715,10 +7715,10 @@
   {
    "downloads": 436718,
    "name": "evtx",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 436560,
@@ -7979,10 +7979,10 @@
   {
    "downloads": 400580,
    "name": "zuvloop",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 400270,
@@ -8091,10 +8091,10 @@
   {
    "downloads": 378689,
    "name": "qutip",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 378387,
@@ -8283,10 +8283,10 @@
   {
    "downloads": 352909,
    "name": "pytrilogy",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 351074,
@@ -8491,10 +8491,10 @@
   {
    "downloads": 328598,
    "name": "python-libsbml",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 328069,
@@ -8827,10 +8827,10 @@
   {
    "downloads": 294365,
    "name": "indexed-bzip2",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 293819,
@@ -8915,10 +8915,10 @@
   {
    "downloads": 289205,
    "name": "pysequoia",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 287288,
@@ -9267,18 +9267,18 @@
   {
    "downloads": 259231,
    "name": "diffq",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 259041,
    "name": "schema-salad",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 258637,
@@ -9555,10 +9555,10 @@
   {
    "downloads": 235301,
    "name": "pyroomacoustics",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 235204,
@@ -9579,10 +9579,10 @@
   {
    "downloads": 234043,
    "name": "mitsuba",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 233787,
@@ -9787,10 +9787,10 @@
   {
    "downloads": 223369,
    "name": "py-svg-hush",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 222586,
@@ -9931,10 +9931,10 @@
   {
    "downloads": 216389,
    "name": "pytket",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 215410,
@@ -10267,10 +10267,10 @@
   {
    "downloads": 202235,
    "name": "panda3d",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 202116,
@@ -10515,10 +10515,10 @@
   {
    "downloads": 195063,
    "name": "networkit",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 194674,
@@ -10827,18 +10827,18 @@
   {
    "downloads": 184028,
    "name": "pyclothoids",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 183783,
    "name": "tower",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 183754,
@@ -10851,18 +10851,18 @@
   {
    "downloads": 183562,
    "name": "opencolorio",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 183530,
    "name": "opendp",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 182321,
@@ -10883,10 +10883,10 @@
   {
    "downloads": 181627,
    "name": "matrix-synapse",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 181550,
@@ -10923,10 +10923,10 @@
   {
    "downloads": 180601,
    "name": "sxtwl",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 180461,
@@ -10955,10 +10955,10 @@
   {
    "downloads": 179395,
    "name": "pyopencl",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 179392,
@@ -11147,10 +11147,10 @@
   {
    "downloads": 174565,
    "name": "pupil-apriltags",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 174527,
@@ -11307,10 +11307,10 @@
   {
    "downloads": 170076,
    "name": "tetgen",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 169721,
@@ -11323,10 +11323,10 @@
   {
    "downloads": 169704,
    "name": "suitesparse-graphblas",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 168626,
@@ -11459,26 +11459,26 @@
   {
    "downloads": 165566,
    "name": "icsneopy",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 165243,
    "name": "h2o-wave",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 164550,
    "name": "autosar-data",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 164488,
@@ -11579,10 +11579,10 @@
   {
    "downloads": 159692,
    "name": "accesscontrol",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 159428,
@@ -11667,18 +11667,18 @@
   {
    "downloads": 156916,
    "name": "aliyun-log-fastpb",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 156728,
    "name": "openslide-bin",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 156487,
@@ -11691,10 +11691,10 @@
   {
    "downloads": 156413,
    "name": "libsql-experimental",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 156211,
@@ -11739,10 +11739,10 @@
   {
    "downloads": 154945,
    "name": "pycifrw",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 154820,
@@ -11979,10 +11979,10 @@
   {
    "downloads": 146166,
    "name": "tbb-devel",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 145429,
@@ -12099,10 +12099,10 @@
   {
    "downloads": 143286,
    "name": "cloudcheck",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 142877,
@@ -12147,10 +12147,10 @@
   {
    "downloads": 141820,
    "name": "threaded",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 141595,
@@ -12179,10 +12179,10 @@
   {
    "downloads": 140752,
    "name": "cocoindex",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 140598,
@@ -12203,10 +12203,10 @@
   {
    "downloads": 140204,
    "name": "scrapli",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 139988,
@@ -12339,10 +12339,10 @@
   {
    "downloads": 136207,
    "name": "pybedtools",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 136040,
@@ -12355,18 +12355,18 @@
   {
    "downloads": 135969,
    "name": "typecode-libmagic",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 135820,
    "name": "dotted-notation",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 135713,
@@ -12379,10 +12379,10 @@
   {
    "downloads": 135703,
    "name": "lcm",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 135414,
@@ -12395,10 +12395,10 @@
   {
    "downloads": 135324,
    "name": "hydride",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 134776,
@@ -12475,10 +12475,10 @@
   {
    "downloads": 133279,
    "name": "attoworld",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 133216,
@@ -12507,10 +12507,10 @@
   {
    "downloads": 132642,
    "name": "rnet",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 132634,
@@ -12691,10 +12691,10 @@
   {
    "downloads": 127775,
    "name": "kyrax",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 127473,
@@ -12715,10 +12715,10 @@
   {
    "downloads": 126892,
    "name": "crackle-codec",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 126874,
@@ -12771,10 +12771,10 @@
   {
    "downloads": 125552,
    "name": "arize-phoenix-sqlean",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 125537,
@@ -12819,10 +12819,10 @@
   {
    "downloads": 124624,
    "name": "pysoem",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 124522,
@@ -12835,10 +12835,10 @@
   {
    "downloads": 124322,
    "name": "transformations",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 124284,
@@ -12931,10 +12931,10 @@
   {
    "downloads": 122081,
    "name": "igwn-segments",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 121945,
@@ -12979,10 +12979,10 @@
   {
    "downloads": 121294,
    "name": "nmslib",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 121276,
@@ -12995,10 +12995,10 @@
   {
    "downloads": 121112,
    "name": "keeper-pam-webrtc-rs",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 121097,
@@ -13123,10 +13123,10 @@
   {
    "downloads": 119330,
    "name": "persistence",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 119312,
@@ -13203,10 +13203,10 @@
   {
    "downloads": 118422,
    "name": "envpool",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 118392,
@@ -13267,10 +13267,10 @@
   {
    "downloads": 117850,
    "name": "pymupdf-lite",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 117614,
@@ -13363,10 +13363,10 @@
   {
    "downloads": 115197,
    "name": "quantile-forest",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 115144,
@@ -13451,10 +13451,10 @@
   {
    "downloads": 113405,
    "name": "cyseq",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 113373,
@@ -13523,10 +13523,10 @@
   {
    "downloads": 112587,
    "name": "spatial-access",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 112321,
@@ -13731,10 +13731,10 @@
   {
    "downloads": 108847,
    "name": "basemap",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 108841,
@@ -13771,10 +13771,10 @@
   {
    "downloads": 108359,
    "name": "glean-sdk",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 108352,
@@ -14059,10 +14059,10 @@
   {
    "downloads": 103493,
    "name": "diffq-fixed",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 103483,
@@ -14099,10 +14099,10 @@
   {
    "downloads": 103379,
    "name": "symbolic",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 103262,
@@ -14195,10 +14195,10 @@
   {
    "downloads": 101977,
    "name": "igwn-ligolw",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 101959,
@@ -14283,10 +14283,10 @@
   {
    "downloads": 100089,
    "name": "ouster-sdk",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 100047,
@@ -14339,10 +14339,10 @@
   {
    "downloads": 99385,
    "name": "skylos",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 99357,
@@ -14403,10 +14403,10 @@
   {
    "downloads": 97836,
    "name": "tippecanoe",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 97485,
@@ -14427,10 +14427,10 @@
   {
    "downloads": 97262,
    "name": "pytetwild",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 97171,
@@ -14475,10 +14475,10 @@
   {
    "downloads": 96866,
    "name": "picows",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 96612,
@@ -14635,10 +14635,10 @@
   {
    "downloads": 94404,
    "name": "onnxruntime-openvino",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 94267,
@@ -14715,10 +14715,10 @@
   {
    "downloads": 93374,
    "name": "pymgclient",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 93225,
@@ -15147,10 +15147,10 @@
   {
    "downloads": 87980,
    "name": "smoldot-light",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 87940,
@@ -15211,10 +15211,10 @@
   {
    "downloads": 87295,
    "name": "pyvista-zstd",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 87262,
@@ -15355,18 +15355,18 @@
   {
    "downloads": 86023,
    "name": "finufft",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 85996,
    "name": "pyavd-utils",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 85990,
@@ -15811,10 +15811,10 @@
   {
    "downloads": 80885,
    "name": "theine-core",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 80858,
@@ -15835,10 +15835,10 @@
   {
    "downloads": 80626,
    "name": "torchmonarch",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 80548,
@@ -16003,10 +16003,10 @@
   {
    "downloads": 78203,
    "name": "blacksheep",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 78168,
@@ -16043,18 +16043,18 @@
   {
    "downloads": 77837,
    "name": "dora-rs",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 77822,
    "name": "baml-bridge",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 77692,
@@ -16147,10 +16147,10 @@
   {
    "downloads": 77272,
    "name": "infini-gram",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 77197,
@@ -16211,10 +16211,10 @@
   {
    "downloads": 76778,
    "name": "gstools-cython",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 76761,
@@ -16563,18 +16563,18 @@
   {
    "downloads": 73769,
    "name": "sumo-data",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "pure-py",
+   "icon": "\ud83d\udc0d",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 73740,
    "name": "libucx-cu12",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 73731,
@@ -16667,10 +16667,10 @@
   {
    "downloads": 72959,
    "name": "cf-units",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 72949,
@@ -16715,10 +16715,10 @@
   {
    "downloads": 72751,
    "name": "akquant",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 72631,
@@ -17003,10 +17003,10 @@
   {
    "downloads": 70102,
    "name": "optimaru",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 69990,
@@ -17035,10 +17035,10 @@
   {
    "downloads": 69812,
    "name": "pnnx",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 69804,
@@ -17139,10 +17139,10 @@
   {
    "downloads": 68647,
    "name": "pydivsufsort",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 68626,
@@ -17299,10 +17299,10 @@
   {
    "downloads": 67732,
    "name": "ezsnmp-data-logger",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 67713,
@@ -17491,26 +17491,26 @@
   {
    "downloads": 66922,
    "name": "openrsxl",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 66641,
    "name": "pyqrack",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 66599,
    "name": "mecab-ko",
-   "css_class": "rise",
-   "icon": "\ud83d\udce6",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
-   "rise_registry": true
+   "rise_registry": false
   },
   {
    "downloads": 66593,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Sunday, 27 December 2026, 19:27:17 UTC"
+ "last_update": "Sunday, 27 December 2026, 19:32:12 UTC"
 }
