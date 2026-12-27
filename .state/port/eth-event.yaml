@@ -1,2 +1,25 @@
-status: queued
-notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry eth-brownie (its note names eth-event==1.4.10 as a missing dependency); it was not in the queue. Live check 2026-12-15: PyPI latest 1.4.10, 37 wheels (cp310+ per-interpreter, manylinux x86_64/i686, musllinux, macOS) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/eth-event/ returns 404. Real gap (compiled). MIT. Requires-Python >=3.10,<4: build only cp311+. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- faster-hexbytes==1.3.8
+notes: |
+  Live check 2026-12-27: PyPI latest eth-event 1.4.10 (MIT, repo
+  https://github.com/iamdefinitelyahuman/eth-event, Requires-Python >=3.10,<4).
+  37 wheels (cp310-cp314 and cp314t per-interpreter, manylinux x86_64/i686,
+  musllinux x86_64, macOS arm64, Windows) plus sdist; no riscv64 wheel, and
+  pypi.riseproject.dev/simple/eth-event/ is 404. main has no build-eth-event.yml
+  and no package/eth-event pull request exists. Real gap: compiled wheels.
+  Only cp311+ would be built (RISE floor).
+  Runtime dependencies are exact pins: faster-eth-abi==5.2.30 (published on
+  pypi.riseproject.dev for cp311-cp314t, manylinux and musllinux),
+  faster-hexbytes==1.3.8 (mypyc-compiled; sdist only as non-wheel; no riscv64
+  wheel on PyPI, simple/faster-hexbytes/ is 404 on the RISE registry, no
+  workflow on main; it is itself queued in .state/port/faster-hexbytes.yaml),
+  and eth-hash[pycryptodome]>=0.2.0,<1 (eth-hash is py3-none-any;
+  pycryptodome 4.7.0 has riscv64 cp311-abi3 wheels on the RISE registry).
+  The exact pin on faster-hexbytes==1.3.8 means the port cannot be tested or
+  installed until a riscv64 wheel of that version exists; the port must wait.
+  Build/test dependencies at the 1.4.10 tag were not audited. Do that when the
+  package is triaged again, together with the build recipe (likely mypyc) and
+  the upstream test command.
+  Condition to change: faster-hexbytes 1.3.8 has a riscv64 wheel. The
+  orchestrator then re-queues the package for triage.
