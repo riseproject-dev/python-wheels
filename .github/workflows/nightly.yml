@@ -4,8 +4,8 @@
 name: Run nightly package version and status checks
 
 on:
-  # schedule:
-  #   - cron: '0 2 * * 1,4'
+  schedule:
+    - cron: '0 2 * * 1,4'
   workflow_dispatch:
   pull_request:
     paths:
@@ -21,6 +21,11 @@ permissions:
 
 env:
   PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+  # Upgrades are off for now: a new upstream version is listed in the summary
+  # and gets no pull request. A package that upstream now ships for riscv64,
+  # or as pure Python, is still deprecated, and a yanked version still marked.
+  # Empty this to declare new versions again.
+  UPGRADES: --no-upgrades
 
 jobs:
   check_versions:
@@ -59,11 +64,13 @@ jobs:
           SINCE: "2026-09-01"
         run: |
           uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py \
-            --summary --report "$RUNNER_TEMP/report.md" --report-dir "$RUNNER_TEMP/reports"
+            $UPGRADES --summary --report "$RUNNER_TEMP/report.md" --report-dir "$RUNNER_TEMP/reports"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
 
       # One PR per package, so each build-<pkg>.yml runs on its own PR and a
-      # single failing build no longer holds back every other upgrade.
+      # single failing build no longer holds back every other upgrade. The PR
+      # of a deprecation builds nothing. The orchestrator merges a PR of the
+      # bot on a package/<pkg> branch once its checks are green.
       - name: Open or update one PR per package
         if: github.event_name != 'pull_request'
         env:
@@ -99,7 +106,7 @@ jobs:
             git show "$base:docs/packages/$slug.yaml" > "$RUNNER_TEMP/base-$slug.yaml" 2>/dev/null \
               || : > "$RUNNER_TEMP/base-$slug.yaml"
             uv run --with-requirements ci_scripts/requirements.txt python3 \
-              ci_scripts/check_versions.py --declare --base-file "$RUNNER_TEMP/base-$slug.yaml" "$package" || return 1
+              ci_scripts/check_versions.py $UPGRADES --declare --base-file "$RUNNER_TEMP/base-$slug.yaml" "$package" || return 1
 
             if git diff --quiet -- docs/packages patches; then
               echo "$package: nothing to declare"
