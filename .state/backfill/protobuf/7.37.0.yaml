@@ -1,2 +1,12 @@
 status: backfilling
-run: 52144192379
+notes: |
+  Run 52144192379 (attempt 1): the sdist job failed at "apply patches"; the
+  patches/protobuf/7.37.0 patch (copied from 7.36.2) did not apply to tag
+  v37.0. No riscv64 job ran.
+  Fix commit "protobuf: fix build": patch regenerated against v37.0. Checked
+  with git apply on a fresh v37.0 checkout and a host gcc 15.2 syntax check
+  of the four patched C files from the 7.37.0 sdist with
+  -DPy_LIMITED_API=0x030B0000 -Werror=incompatible-pointer-types (clean;
+  unpatched fails). Not run in the riscv64 container (step is arch
+  independent). Next: the new build on main is the first CI test; if the
+  Bazel sdist or the cp311-abi3 build fails later, look there.
