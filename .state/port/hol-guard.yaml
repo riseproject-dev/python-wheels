@@ -1,10 +1,8 @@
-status: needs-maintainer
+status: queued
 notes: |
-  Authentication failure, not a technical block. The port is written and committed locally on
-  package/hol-guard, but the push failed: the GitHub token had expired (401 Bad credentials)
-  after the 120-minute local build. No branch or pull request exists, and the runner is
-  discarded, so the work is lost. Action: re-dispatch the port worker (set status porting).
-  It should push the branch early, before the long local build.
+  No branch, no pull request and no package file exist. An earlier port was written and
+  committed locally, and was lost with its runner before it was pushed. The package is triaged
+  again, then ported from the design below.
 
   Triage (hol-guard 3.63.0, Apache-2.0, https://github.com/hashgraph-online/hol-guard): a genuine
   gap. PyPI has py3-none-any plus py3-none platform wheels (manylinux_2_17_x86_64, macosx arm64,
@@ -14,7 +12,7 @@ notes: |
   aarch64-unknown-linux-musl and packs it with scripts/build_native_hol_guard_wheel.py
   (release-native-wheel.yml). The wheel builder accepts any platform tag.
 
-  Design that was written (a single py3-none build job, one 3.11:manylinux target, publish via
+  Design that was written and lost (a single py3-none build job, one 3.11:manylinux target, publish via
   _publish-wheel.yml): checkout v<version> of upstream; rustup 1.89.0 + target
   riscv64gc-unknown-linux-musl + musl-tools; cargo build --locked --release -p hol-guard-runtime
   -p guard-command (flags from scripts/verify_agent_network_release.py --cargo-feature); runtime
