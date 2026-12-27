@@ -1,2 +1,6 @@
 status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~259,041 downloads/month). Not triaged yet (stage: not started).'
+notes: |
+  Triage: PyPI 8.10.20261106141337 ships mypyc-compiled aarch64/x86_64 wheels and no riscv64 wheel; runtime deps (requests, ruamel.yaml, rdflib, mistune, CacheControl, mypy_extensions, rich-argparse) are pure Python or have wheels. Build requires mypy==2.4.1 (+black) via the hatch-mypyc "mypy" extra: RISE has mypy 2.4.1 and black wheels for cp312-cp314t only (no cp311, cp315, musllinux), so those rows source-build mypy; ast-serialize (mypy dependency) has no RISE wheel and needs a newer maturin than RISE's 1.9.1.
+  Opened draft PR #6589 on package/schema-salad (workflow + docs yaml, setup-matrix driven, HATCH_BUILD_HOOKS_ENABLE=1, upstream's pytest --pyargs test, test group + pycodegen extra).
+  Local: porting container (sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba) under QEMU, cp312 `python -m build` of the sdist. After ~80 min it was still installing build tools (mypy -> ast-serialize -> maturin compiled from source under QEMU), so the wheel was never built or tested locally. Everything is left to CI.
+  Next: when the PR run finishes, repair from the logs. Likely issues: musllinux/cp311/cp315 mypy and ast-serialize source builds (consider blocked-on-dependency for mypy wheels if they fail), SETUPTOOLS_SCM_PRETEND_VERSION with hatch-vcs, test failures.
