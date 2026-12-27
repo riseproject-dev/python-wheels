@@ -34,8 +34,13 @@ are built, by an orchestrator workflow and three worker workflows, not by a
 long-lived session.
 
 - `.github/workflows/orchestrator.yml` runs `python -m pipeline tick --push` on
-  a schedule. The tick is plain code (`pipeline/orchestrator.py`). Without
-  `--push` it only prints its report.
+  a schedule and on every push to `main`. The tick is plain code
+  (`pipeline/orchestrator.py`). Without `--push` it only prints its report.
+- One tick runs at a time and is never cancelled mid-run. A tick that has to
+  wait takes the place of an older one that is still waiting.
+- A tick that changes no state file pushes nothing to `main`. A tick raises
+  another one only with a push, so a chain of ticks ends with the first one
+  that has nothing to record.
 - A worker workflow runs one session for one iteration.
   `.github/workflows/triage-worker.yml` decides whether the package of its
   `package` input needs a port: the `/triage-package <pkg>` command

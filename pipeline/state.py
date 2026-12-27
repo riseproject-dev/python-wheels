@@ -176,7 +176,12 @@ def push_main(attempts=1):
 
 
 def push(message, attempts=1):
-    """Commit the .state changes alone and push the commit to main."""
+    """Commit the .state changes alone and push the commit to main.
+
+    Without a change there is no commit and no push. The orchestrator runs on
+    every push to main: a tick that pushed with nothing to record would raise
+    the next one forever.
+    """
     subprocess.run(["git", "add", "--all", ".state"], check=True)
     staged = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
     if staged.returncode == 0:
