@@ -1,2 +1,14 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~242,581 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27 against PyPI latest 8.6.3 (requires-python >=3.10).
+  Release files: streamlink-8.6.3-py3-none-any.whl, two Windows-tagged
+  py3-none wheels (win32, win_amd64) and the sdist. The universal py3-none-any
+  wheel is pure Python and installs on riscv64 as is; no compiled payload, so
+  no riscv64 wheel gap.
+  Runtime dependencies with native code (lxml, pycryptodome) are already
+  declared in docs/packages/ (lxml.yaml, pycryptodome.yaml); the rest are
+  pure Python (certifi, isodate, pycountry, PySocks, requests, trio,
+  trio-websocket, urllib3, websocket-client, typing-extensions). Optional
+  decompress extra uses urllib3[brotli,zstd]; brotli.yaml is also declared.
+  Nothing was built locally. Revisit only if upstream stops shipping the
+  py3-none-any wheel.
