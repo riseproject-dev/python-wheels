@@ -1,2 +1,19 @@
-status: queued
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~67,315 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Checked 2026-12-27 against PyPI (latest 1.5.2, requires-python >=3.12, Apache-2.0,
+  source https://github.com/RemiPelloux/Modelly). `main` has no build-modelly-abm.yml,
+  no package/modelly-abm pull request exists, and pypi.riseproject.dev has no entry.
+  No genuine riscv64 gap: the release publishes a universal
+  `modelly_abm-1.5.2-py3-none-any.whl` that riscv64 installs directly, next to
+  the sdist. The compiled wheels (cp312-cp315 and the free-threaded cp314t/cp315t,
+  manylinux and musllinux on x86_64/aarch64, plus macOS and Windows) only add the
+  five optional C modules in `modelly/_native` (fastrng, fastloop, fastcell,
+  fastset, fastevents). hatch_build.py states every module is optional with a
+  pure-Python fallback giving identical results, and MODELLY_PURE_PYTHON=1 yields
+  the pure wheel. riscv64 users get the same functionality, only slower.
+  Runtime dependencies are numpy, pandas, scipy and tqdm (the pythran marker is
+  darwin only); they are not a blocker.
+  Condition that would change this: upstream dropping the py3-none-any wheel or
+  making the native modules mandatory (MODELLY_REQUIRE_NATIVE for source builds
+  only). A maintainer who wants native speedups on riscv64 can set `queued`
+  to have it triaged again.
