@@ -1,5 +1,6 @@
 status: needs-maintainer
 notes: |
-  Run port-20261211T104252Z iteration 1 (resumed), stage: CI repair pushed, waiting on run. PR 5463 (draft) head e50a1642, rebased on main (also clears the stale-base check_patches failure). Run 52018719971: cp312 manylinux had 3792 passed, 1 failed (temp-file test race under xdist), other legs cancelled by fail-fast. Repair runs the two temp-file tests serially. Validated natively on x86_64 with the 0.5.1 wheel: all later test steps pass; QEMU not used (no riscv64 wheel to reuse and the suites are too slow emulated). Next: watch run 52094976267 (10 build jobs + publish dry run); mark PR ready when all checks pass.
-
-  Pull request #5463 was opened by luhenry, not by the bot, so the orchestrator neither repairs nor merges it. Finish it by hand, or close it and set `status: porting` to have a worker open a new one.
+  PyPI latest is 0.5.1 (no riscv64 wheel upstream; none on pypi.riseproject.dev). Genuine gap, Rust/maturin extension.
+  Draft PR #5463 (package/openrsxl, head e50a1642) was opened by luhenry, not by the bot, so the orchestrator neither repairs nor merges it. At the last check it had 15 successful checks, 2 cancelled and 1 skipped, and no reviews or comments. The 2 cancelled checks may be fail-fast leftovers from an earlier run; confirm that the latest run covers every matrix leg.
+  Nothing was pushed or rerun in this iteration.
+  Next action: a maintainer finishes #5463 by hand (check the cancelled legs, mark ready, merge). To have a worker take over instead, close #5463 and set `status: porting`.
