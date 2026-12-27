@@ -1,6 +1,5 @@
-status: blocked-on-dependency
-blocked_on:
-- matplotlib
-- contourpy
+status: porting
 notes: |
   2026-12-27: optree is no longer a blocker (public PyPI optree 0.20.0 has riscv64 wheels for cp310-cp315, and the branch resolves optree from pypi.org). The earlier cp315 drop (commit bf5ab8d8c) was reverted: the cp315 target stays in docs/packages/envpool.yaml and the setup matrix (cp312-cp315). scipy 1.18.1 now has cp315 riscv64 wheels on the RISE index, but matplotlib (latest 3.11.2) and contourpy (1.4.0) have no cp315 riscv64 wheel on PyPI or the RISE index, so the cp315 Bazel pip hub cannot resolve them without a source build. Branch package/envpool was rebased on main (12 commits) and force-pushed with lease; a new draft PR replaces closed #5250. No local build was run this iteration. cp312/cp313/cp314 CI results are pending the PR's first run; the earlier cp312 job ran 5h and failed in Build and test wheel with no retrievable log, so the next worker should read the fresh log. Next action: when matplotlib and contourpy publish cp315 riscv64 wheels, set porting; sooner, a worker may set porting to repair cp312-cp314 from the new run.
+
+  Unblocked by the orchestrator: matplotlib, contourpy now available.
