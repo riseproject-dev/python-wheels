@@ -3,30 +3,48 @@ source-code: https://github.com/BobTheBuidler/faster-eth-utils
 license: MIT
 versions:
 - version: 5.3.29
-  tag: faster-eth-utils-v5.3.29-20261017085058
+  tag: faster-eth-utils-v5.3.29-20261227095119
   files:
   - python: 3.11:manylinux
+    filename: faster_eth_utils-5.3.29-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2712eabc0eced2a41a697da4acb9201c946e9fbd4b2b964ee44754d27f087d31
+    requires-python: '>=3.10, <4'
   - python: 3.11:musllinux
+    filename: faster_eth_utils-5.3.29-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 1303e5f4044fa59280332ff859a6ceddabed4b54a5ccc874677897ce7b6bdca2
+    requires-python: '>=3.10, <4'
   - python: 3.12:manylinux
     filename: faster_eth_utils-5.3.29-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: f18008a802a4c1165ff43c4db43fe66666c06241b3c5baeedbe56bba1568718c
+    sha256: 4df8e764dd9d542ce6a022186ce70b32b239a665482ead304917085206281b92
     requires-python: '>=3.10, <4'
   - python: 3.12:musllinux
+    filename: faster_eth_utils-5.3.29-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: a286116da03fbde73827d5e3df5bd6393d2ddac51f8e4097c3519684b731f066
+    requires-python: '>=3.10, <4'
   - python: 3.13:manylinux
     filename: faster_eth_utils-5.3.29-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: bb6032ce82049166fbce9fa80d8c55111314fe2815066fd5edde9c11b9c2f818
+    sha256: 54ccc757294ef271a91afeaadd2f2f3a6207fdaa53270d888a9629d12cfca45c
     requires-python: '>=3.10, <4'
   - python: 3.13:musllinux
+    filename: faster_eth_utils-5.3.29-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 8a463d31b4d3433d5341cf1509572062f2dddd9afa6dbbbb00fdc6586ebf0b52
+    requires-python: '>=3.10, <4'
   - python: 3.14:manylinux
     filename: faster_eth_utils-5.3.29-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1b0ddc8c6fed88c31412b30748aa39ead43f2c42f60b48619b7099ee2c6ee6a9
+    sha256: d8bea1c3bfd4da1d9d3d73429a556cca0616e29029dc196ce49e4289785396bf
     requires-python: '>=3.10, <4'
   - python: 3.14:musllinux
+    filename: faster_eth_utils-5.3.29-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: de4b7694a490148b22398cd86218f7a084c5f08ec1f0f8057c33f70502b36be1
+    requires-python: '>=3.10, <4'
   - python: 3.14t:manylinux
     filename: faster_eth_utils-5.3.29-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9fcc1bcac640b474af0dc9bc6197886e044b7dea953d43ee5c0399ad2dc3b2a8
+    sha256: 53149654ef59ba55b7f64617def38cbeb190db2c4e1483a767a53034b8a66b7a
     requires-python: '>=3.10, <4'
   - python: 3.14t:musllinux
+    filename: faster_eth_utils-5.3.29-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 95e1516ef59f0c4532810293b2e72f1dcd77645d74a7796153fbacd291c632b9
+    requires-python: '>=3.10, <4'
 - version: 5.3.30
   tag: faster-eth-utils-v5.3.30-20261030184203
   files:
