@@ -1,2 +1,9 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~111,262 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Checked 2026-12-27. PyPI latest 0.134.12 (requires-python >=3.12) publishes
+  local_operator-0.134.12-py3-none-any.whl and a py3-none-macosx_11_0_universal2.whl.
+  The py3-none-any wheel is pure Python and installs on riscv64 as is, so riscv64
+  users already have equivalent support. No port was started: no branch, no pull request.
+  Dependencies were not audited for riscv64 wheels; compiled dependencies are their own
+  packages' gaps. Would change if a release ships a compiled platform-specific wheel
+  without a universal fallback.
