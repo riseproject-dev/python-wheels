@@ -22562,7 +22562,7 @@
   },"3223": {
     "doc": "navigator-auth",
     "title": "navigator-auth",
-    "content": "Source code: https://github.com/phenobarbital/navigator-auth . Select version: 0.28.7 (latest) pip install navigator-auth --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v0.28.7-20261016122812 . ",
+    "content": "Source code: https://github.com/phenobarbital/navigator-auth . Select version: 0.29.6 (latest) 0.28.7 pip install navigator-auth --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v0.29.6-20261227130943 . pip install navigator-auth==0.28.7 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: navigator-auth-v0.28.7-20261016122812 . ",
     "url": "/project/navigator-auth/#navigator-auth",
     
     "relUrl": "/project/navigator-auth/#navigator-auth"
