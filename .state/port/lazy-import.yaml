@@ -1,2 +1,10 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: no-gap
+notes: |
+  Checked 2026-12-27. PyPI latest is lazy-import 0.2.2 (GPL, https://github.com/mnmelo/lazy_import).
+  PyPI publishes only the sdist lazy_import-0.2.2.tar.gz, no wheel for any platform.
+  The sdist is pure Python (setup.py, lazy_import/__init__.py, test_lazy.py), with no C,
+  Cython or Rust sources. Every Linux architecture, riscv64 included, installs it from the
+  sdist, so a riscv64 wheel adds nothing. No build-lazy-import.yml on main, no
+  package/lazy-import pull request, and pypi.riseproject.dev has no entry.
+  Would change if: upstream adds compiled extensions, or a dependent package needs a wheel
+  rather than the sdist.
