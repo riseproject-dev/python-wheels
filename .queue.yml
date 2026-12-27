@@ -2241,7 +2241,7 @@ packages:
   repo: https://github.com/utelle/apsw-sqlite3mc
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5449
-  notes: 'Stage: infrastructure rerun in progress (2026-12-27). Draft PR 5449 head fbc5f5212b76, run 51992066964 attempt 2. Attempt 1 passed 13 of 14 riscv64 builds (cp314 manylinux: 245 tests OK); cp312 manylinux failed before building because the runner Docker daemon was not reachable. Failed jobs rerun once; if it fails the same way again, treat it as a runner problem to report. Publish dry run has not run yet. Next: check attempt 2; when the build and publish dry run are green, mark the PR ready. History: run 51927554164 led to the current-musllinux-image fix; run 51900095898 to running cibw-before-build from {package}.'
+  notes: 'Stage: green, PR marked ready for review (2026-12-27). PR 5449 head fbc5f5212b76: run 51992066964 attempt 2 passed all 14 riscv64 builds (cp311-cp315, cp314t, cp315t on manylinux and musllinux; 245 tests OK in each) and the publish dry run; all check runs on the head are green; no comments, reviews or review threads; live PyPI still 3.54.1.1; not on pypi.riseproject.dev yet. Next: maintainer review and merge (delete the footer appended to the PR description first), then verify the main publish run and registry. History: run 51992066964 attempt 1 hit an unreachable runner Docker daemon on cp312 manylinux (rerun passed); run 51927554164 led to the current-musllinux-image fix; run 51900095898 to running cibw-before-build from {package}.'
 - pkg: hotcoco
   version: 1.7.0
   home: https://derekallman.github.io/hotcoco/
