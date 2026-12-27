@@ -76,12 +76,15 @@ notes: |
   - `not-applicable`: not a distinct porting target, such as a demo, a
     placeholder or a non-package artifact.
 - `blocked_on` lists PyPI names, each with an optional `==version`. Once a day
-  the orchestrator returns the package to `porting` when every entry has a
-  riscv64 wheel on PyPI or on pypi.riseproject.dev: a bare name is checked
-  against the latest PyPI release and any RISE release, `name==version` against
-  that version. List only entries for which that is false today. Leave
-  `blocked_on` out when the missing piece cannot be written that way; the
-  maintainer then unblocks the package by hand.
+  the orchestrator returns the package to `porting` when every entry is
+  available. An entry `name==version` whose version is declared in
+  `docs/packages/<name>.yaml` is available once that version is no longer
+  pending, and it puts that version ahead in the backfill order. Any other
+  entry is available with a riscv64 wheel on PyPI or on pypi.riseproject.dev:
+  a bare name is checked against the latest PyPI release and any RISE release,
+  `name==version` against that version. List only entries that are not
+  available today. Leave `blocked_on` out when the missing piece cannot be
+  written that way; the maintainer then unblocks the package by hand.
 - Keep `notes` factual and current: the evidence for the status, the dependency
   and blocker checks, what was validated locally, the pull request and run you
   acted on, and the exact next action. Every status other than `porting` needs
