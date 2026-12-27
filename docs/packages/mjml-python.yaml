@@ -4,13 +4,11 @@ license: MIT
 versions:
 - version: 1.4.1
   patched: true
-  tag: mjml-python-v1.4.1-20260925114346
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
 - version: 1.4.2
   patched: true
-  tag: mjml-python-v1.4.2-20260927162611
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
