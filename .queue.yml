@@ -11836,7 +11836,12 @@ packages:
     jobs is allowed and not yet used. No harvest cache was saved. Not rerun: runner load stayed at 39-40 running
     and 20-28 pending for about 30 minutes of polling. PR 5106 open draft, no reviews or comments. Next: behind
     the runner gate, rerun failed jobs of run 51831789639 once (run_attempt must still be 1); no code change
-    is needed. If it hangs the same way again, treat as deterministic and repair.'
+    is needed. If it hangs the same way again, treat as deterministic and repair.
+
+    Iteration 1 of run port-20261211T104252Z (2026-12-27T09:36Z): live PyPI latest still 5.3.1 (cp313 only,
+    no riscv64); RISE registry /simple/bpy/ still 404. PR 5106 open draft at 060d5bb, no reviews or
+    comments. Run 51831789639 is at run_attempt 1 and the runner gate is open (28 running, 0 pending):
+    rerunning its failed jobs once.'
 - pkg: imgui
   version: 2.0.0
   home: https://github.com/pyimgui/pyimgui
