@@ -328,6 +328,14 @@ A release already supplied upstream as riscv64 or pure Python is not added as a
 new RISE build. Deprecation waits until all already-declared versions have been
 published, so a pending build is not silently abandoned.
 
+Upgrades are off for now: the `UPGRADES` variable of `nightly.yml` passes
+`--no-upgrades` to `check_versions.py`. A new upstream version is listed in
+the job summary under "Upgrades not declared" and gets no pull request.
+Deprecations and yanked versions are handled as described below. A package
+with a new version to declare is not deprecated, even when upstream now ships
+a later release for riscv64: the versions before that release are still to
+build. Empty `UPGRADES` to declare new versions again.
+
 When `--declare` adds a version of a package, it copies the patch directory of
 the version declared immediately before it to `patches/<pkg>/<new-version>/`
 (keeping a local suffix such as `+cpu`); several new versions chain in order.
