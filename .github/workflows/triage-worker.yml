@@ -21,11 +21,14 @@ permissions:
   pull-requests: read
   actions: read
 
-# One worker per package at a time. A package is triaged before it is ported,
-# so the port worker never runs for the same package.
+# One triage worker at a time, whatever its package. A run that has to wait is
+# never cancelled for a newer one: each waits for its turn. A package is
+# triaged before it is ported, so the port worker never runs for the same
+# package.
 concurrency:
-  group: triage-${{ inputs.package }}
+  group: triage-worker
   cancel-in-progress: false
+  queue: max
 
 env:
   PACKAGE: ${{ inputs.package }}
