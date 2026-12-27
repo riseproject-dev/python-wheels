@@ -28,6 +28,11 @@ the state file so that the orchestrator dispatches the version again. A
 commit that fails a check is not pushed, and the version becomes
 `needs-maintainer` with the reason.
 
+When main does not declare the version of a backfill session, the one commit
+declares it instead: it adds that version, and no other, to the package file,
+with the patches it needs. The push of that commit raises the build of the
+version on main, and this step records that run as `run`.
+
 The session holds a token that cannot write, and a token of the App lives one
 hour, which a session can outlast. This step gets a token of its own.
 
@@ -89,15 +94,16 @@ def declared(text):
     return {str(entry["version"]): entry for entry in data.get("versions") or []}
 
 
-def check_package_file(name, old, new, fixed_targets=False):
+def check_package_file(name, old, new, fixed_targets=False, adds=None):
     """Refuse a change of docs/packages/<name>.yaml that removes something or adds a version.
 
     `old` and `new` are the text of the file before and after the change, and
     `new` is a file that pending_versions.py accepts. With `fixed_targets`, a
-    change that adds a target is refused too.
+    change that adds a target is refused too. `adds` is the one version that
+    the change may add.
     """
     old, new = declared(old), declared(new)
-    if added := sorted(new.keys() - old.keys()):
+    if added := sorted(new.keys() - old.keys() - {adds}):
         raise Refused(f"it adds {name} {', '.join(added)}")
 
     def published(entry):
@@ -215,11 +221,12 @@ def own_files(pkg):
     )
 
 
-def check_package_files(pkg, old, new, changed, fixed_targets=False):
+def check_package_files(pkg, old, new, changed, fixed_targets=False, adds=None):
     """Refuse what the checkout, which is at `new`, changes in the docs/packages files of pkg since `old`.
 
     `old` gives the text of a file before the change, and `changed` tells
-    whether a file is to be checked.
+    whether a file is to be checked. `adds` is the one version that the
+    change may add.
     """
     for file, name in own_files(pkg)[1].items():
         if not changed(file):
@@ -231,24 +238,61 @@ def check_package_files(pkg, old, new, changed, fixed_targets=False):
         # a file whose structure it does not expect.
         except (SystemExit, Exception) as error:  # noqa: BLE001
             raise Refused(f"{file} is not valid: {error!r}") from None
-        check_package_file(name, old(file), content(new, file), fixed_targets)
+        check_package_file(name, old(file), content(new, file), fixed_targets, adds)
 
 
-def check_fix(pkg):
-    """Refuse the commit at HEAD unless it is a valid `<pkg>: fix build` commit."""
+def check_declaration(pkg, version):
+    """Refuse the checkout unless a docs/packages file of pkg declares version as a version to build."""
+    found = False
+    for file, name in own_files(pkg)[1].items():
+        entry = declared(content("HEAD", file)).get(version)
+        if entry is None:
+            continue
+        found = True
+        if "tag" in entry or any(
+            "filename" in item or "sha256" in item for item in entry.get("files") or []
+        ):
+            raise Refused(f"it declares {name} {version} as published")
+        # Reads the checkout, which check_package_files found valid.
+        entries = pending_versions.load_versions(name)
+        matrix, _ = pending_versions.python_matrix(name, entries, {version})
+        if not matrix:
+            raise Refused(f"no target of {name} {version} can be built for riscv64")
+    if not found:
+        raise Refused(f"it does not declare {pkg} {version}")
+
+
+def check_fix(pkg, version):
+    """Refuse the commit at HEAD unless it is a valid fix of the build of version, or a valid declaration of it.
+
+    When no docs/packages file of pkg declares the version before the commit,
+    the commit has to declare it: its subject is `<pkg>: add version
+    <version>`, and that version is the only one it adds. Otherwise its
+    subject is `<pkg>: fix build` and it adds no version. Returns whether the
+    commit declares the version.
+    """
     changed = check_commit(pkg, "HEAD")
-    if git("log", "-1", "--format=%s").strip() != f"{pkg}: fix build":
-        raise Refused(f"its subject is not `{pkg}: fix build`")
-    workflow = own_files(pkg)[0]
+    workflow, files, _ = own_files(pkg)
+    declares = not any(version in declared(content("HEAD~", file)) for file in files)
+    subject = f"{pkg}: add version {version}" if declares else f"{pkg}: fix build"
+    if git("log", "-1", "--format=%s").strip() != subject:
+        raise Refused(f"its subject is not `{subject}`")
     check_package_files(
-        pkg, lambda file: content("HEAD~", file), "HEAD", changed.__contains__
+        pkg,
+        lambda file: content("HEAD~", file),
+        "HEAD",
+        changed.__contains__,
+        adds=version if declares else None,
     )
+    if declares:
+        check_declaration(pkg, version)
     if not Path(workflow).is_file():
         raise Refused("it removes the workflow")
     if content("HEAD", workflow).count("continue-on-error") > content(
         "HEAD~", workflow
     ).count("continue-on-error"):
         raise Refused("it adds continue-on-error to the workflow")
+    return declares
 
 
 def check_branch(pkg, local, remote):
@@ -295,17 +339,18 @@ def check_branch(pkg, local, remote):
     )
 
 
-def fix_commit(pkg, dry_run):
+def fix_commit(pkg, version, dry_run):
     """Check the commit the session left on top of the checkout, and rebase it on main.
 
-    Returns False when the session left no commit, and raises Refused when what
-    it left must not be pushed. In a dry run the base is the commit the worker
-    run started on, and nothing is rebased.
+    Returns whether the session left a commit, and whether that commit
+    declares the version. Raises Refused when what the session left must not
+    be pushed. In a dry run the base is the commit the worker run started on,
+    and nothing is rebased.
     """
     base = os.environ["GITHUB_SHA"] if dry_run else "origin/main"
     commits = git("rev-list", f"{base}..HEAD").split()
     if not commits:
-        return False
+        return False, False
     if len(commits) > 1:
         raise Refused(f"the session left {len(commits)} commits instead of one")
     if not dry_run:
@@ -315,8 +360,29 @@ def fix_commit(pkg, dry_run):
         if rebased.returncode:
             subprocess.run(["git", "rebase", "--abort"], check=False)
             raise Refused("it does not rebase on main")
-    check_fix(pkg)
-    return True
+    return True, check_fix(pkg, version)
+
+
+def raised_build(pkg, commit, attempts=12, wait=10):
+    """The build run of pkg that the push of commit to main raised, or None.
+
+    GitHub creates the run a moment after the push, so this asks again until
+    it is there.
+    """
+    path = (
+        f"repos/{orchestrator.REPO}/actions/workflows/build-{pkg}.yml/runs"
+        f"?event=push&head_sha={commit}&per_page=1"
+    )
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(wait)
+        try:
+            runs = orchestrator.gh(path)["workflow_runs"]
+        except (subprocess.CalledProcessError, KeyError, TypeError):
+            continue
+        if runs:
+            return runs[0]["id"]
+    return None
 
 
 def push_branch(pkg, dry_run):
@@ -481,6 +547,9 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
     # Whether this pushed a fix commit, pushed the package branch, and opened
     # a pull request, and why it pushed nothing when a check refused.
     fixed, pushed, opened, refusal = False, False, False, None
+    # Whether the fix commit declares the version, and the build run that its
+    # push raised.
+    declares, build = False, None
     # The package file of a triaged package, and the version it declares.
     port_file, declared_version = None, None
 
@@ -503,17 +572,15 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         if not dry_run:
             git("fetch", "--quiet", "origin", "main")
         try:
-            fixed = fix_commit(pkg, dry_run)
+            fixed, declares = fix_commit(pkg, version, dry_run)
         except Refused as error:
-            refusal = f"The fix commit was not pushed, {error}"
+            refusal = f"The commit was not pushed, {error}"
         # Whatever a check trips on, the commit is not pushed and the version
         # goes to the maintainer instead of to another session.
         except Exception as error:  # noqa: BLE001
-            refusal = (
-                f"The fix commit was not pushed, a check of it failed with {error!r}"
-            )
+            refusal = f"The commit was not pushed, a check of it failed with {error!r}"
         if fixed and dry_run:
-            print("Fix commit that a run on main would push:")
+            print("Commit that a run on main would push:")
             print(git("show", "--stat", "HEAD"))
         elif (
             fixed
@@ -521,7 +588,10 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         ):
             subprocess.run(["git", "rebase", "--abort"], check=False)
             fixed = False
-            refusal = "The fix commit was not pushed, the push to main failed"
+            refusal = "The commit was not pushed, the push to main failed"
+        elif fixed and declares:
+            # The push of a version that main did not declare builds it.
+            build = raised_build(pkg, git("rev-parse", "HEAD").strip())
 
     if port and entry is not None and entry["status"] in ("queued", "triaged"):
         # A port worker handled the package: it no longer waits for one.
@@ -579,10 +649,13 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         reason = "The triage session left no decision"
         entry = needs_maintainer(entry, reason, run_url)
     elif fixed:
-        # No run: the orchestrator dispatches the version again.
+        # No run: the orchestrator dispatches the version again. The run that
+        # the push of a declaration raised is the build of the version.
         entry = {
             key: value for key, value in entry.items() if key not in ("run", "rerun")
         }
+        if build is not None:
+            entry["run"] = build
     elif port and entry["status"] != "porting":
         # Whatever the session asked for, nothing is rerun for such a status.
         entry = {key: value for key, value in entry.items() if key != "rerun"}
@@ -600,9 +673,7 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         entry = needs_maintainer(entry, reason, run_url)
     elif version is not None and entry["status"] == "backfilling":
         if not entry.get("rerun"):
-            reason = (
-                "The session left `backfilling` with neither a fix commit nor `rerun`"
-            )
+            reason = "The session left `backfilling` with neither a commit nor `rerun`"
             entry = needs_maintainer(entry, reason, run_url)
         elif "run" not in entry or not can_rerun_build(entry["run"]):
             reason = (

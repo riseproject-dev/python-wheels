@@ -104,8 +104,11 @@ notes: |
   entry is available with a riscv64 wheel on PyPI or on pypi.riseproject.dev:
   a bare name is checked against the latest PyPI release and any RISE release,
   `name==version` against that version. List only entries that are not
-  available today. Leave `blocked_on` out when the missing piece cannot be
-  written that way; the maintainer then unblocks the package by hand.
+  available today. When `main` builds `<name>` and its package file does not
+  declare the version you need, list it all the same: the orchestrator has a
+  backfill worker declare it, and builds it. Leave `blocked_on` out when the
+  missing piece cannot be written that way; the maintainer then unblocks the
+  package by hand.
 - Keep `notes` factual and current: the evidence for the status, the dependency
   and blocker checks, what was validated locally, the pull request and run you
   acted on, and the exact next action. Every status other than `porting` needs

@@ -1,22 +1,30 @@
 ---
-description: Run one repair iteration for one pending version of a package
+description: Run one iteration for one version of a package, to repair its failed build or to declare it
 argument-hint: <package> <version>
 ---
 
 Package and version: $ARGUMENTS
 
 You are a backfill worker for riseproject-dev/python-wheels. The package above
-is on `main`, the version above is declared in its `docs/packages/` file and
-is still pending, and the build run that the orchestrator dispatched for it
-failed. This session does one repair iteration on that run, on a fresh GitHub
-Actions runner. Work alone: start no other session and delegate nothing.
+is on `main`. This session does one iteration for the version above, on a
+fresh GitHub Actions runner. Work alone: start no other session and delegate
+nothing. Which iteration it is depends on the `docs/packages/` file of the
+package:
+
+- **It declares the version.** The version is still pending, and the build
+  run that the orchestrator dispatched for it failed. You make one repair of
+  that run, as "One iteration" describes.
+- **It does not declare the version.** Another package waits for that
+  version. You declare it, as "Declaring the version" describes.
 
 You push nothing, rerun nothing and dispatch nothing, and you never wait for
 CI or check the runner load. The orchestrator (`pipeline/orchestrator.py`)
-queues every build and every rerun. You leave a fix as one local commit and
-your conclusion in the state file. The last step of the run checks the commit
-in code, pushes it to `main` and commits the state file. The orchestrator then
-dispatches the version again, and launches a new worker if that run fails too.
+queues every build and every rerun. You leave a fix, or the declaration, as
+one local commit and your conclusion in the state file. The last step of the
+run checks the commit in code, pushes it to `main` and commits the state file.
+After a fix, the orchestrator dispatches the version again, and launches a new
+worker if that run fails too. After a declaration, the push itself raises the
+build of the version, and a worker repairs it if it fails.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim
@@ -81,8 +89,8 @@ notes: |
   which asks the orchestrator for a new build.
 - `status` is one of:
   - `backfilling`: the version stays in flight. It is valid only with a fix
-    commit or with `rerun: true`. With neither, the run records
-    `needs-maintainer`.
+    commit, with the commit that declares the version, or with `rerun: true`.
+    With none of them, the run records `needs-maintainer`.
   - `needs-maintainer`: you need a decision. Write the question and the
     consequence of each option in `notes`. Also use it for an authentication
     or permission failure, and for anything this package cannot repair with
@@ -100,9 +108,9 @@ notes: |
   entry is available with a riscv64 wheel on PyPI or on
   pypi.riseproject.dev: a bare name is checked against the latest PyPI release
   and any RISE release. List only entries that are not available today.
-  - When the version you need is not declared in `docs/packages/<name>.yaml`,
-    list it and say in `notes` that it has to be declared by hand: the
-    orchestrator never adds a version.
+  - When `main` builds `<name>` and `docs/packages/<name>.yaml` does not
+    declare the version you need, list it all the same. The orchestrator then
+    gives that version a place in the backfill flow, and a worker declares it.
   - Leave `blocked_on` out when the missing piece cannot be written that way,
     such as a target slot the dependency does not declare. Explain it in
     `notes`; the maintainer then unblocks the version by hand.
@@ -117,6 +125,9 @@ notes: |
   appending a log.
 
 ## One iteration
+
+This section is the repair of a failed build. When the package file does not
+declare the version, follow "Declaring the version" instead.
 
 1. **Read the failed run.**
    - `gh api repos/riseproject-dev/python-wheels/actions/runs/<run>` gives its
@@ -161,15 +172,60 @@ notes: |
      those fixes broke a version or a target that used to build, revert them
      in your one commit, and set `needs-maintainer`.
 
+## Declaring the version
+
+Follow this section when no `docs/packages/` file of the package declares the
+version. Nothing failed: the state file has no `run`. Another package is
+`blocked-on-dependency` on this exact version, and `main` builds a version
+only once its package file declares it.
+
+1. **Declare it.** Run
+   `uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py --declare --version <version> <package>`.
+   - It appends the `- version:` entry with the target slots that upstream
+     builds that release for, once the CPython floor is applied, and copies
+     the patches of the version declared just before it to
+     `patches/<package>/<version>/`.
+   - Do not write the entry by hand, and change no other version. Declare
+     this version only, even when PyPI has a newer release.
+   - For `polars-runtime`, run it for each of the three packages.
+   - When the command refuses the version, declare nothing and set `blocked`
+     with what it printed. It refuses a version that PyPI does not have, that
+     is yanked, that upstream ships for riscv64 or as pure Python, or that has
+     no target at or above the floor.
+2. **Check what the version needs.** Read its build and runtime requirements.
+   When one of them has no riscv64 wheel for a declared target, declare
+   nothing and set `blocked-on-dependency` with `blocked_on`.
+3. **Make the patches apply.** Get the source of the version the way the
+   workflow does and apply every patch of `patches/<package>/<version>/` to
+   it. Refresh a patch that no longer applies, and remove one that upstream
+   merged, as
+   `skills/python-project-porting/references/patching-and-licensing.md`
+   describes. Leave the patches of the other versions as they are.
+4. **Change the workflow only when this version needs it**, and keep every
+   other declared version building.
+5. **Check locally**, as "Local check" describes. Build one target of the
+   version in the container with the workflow's own steps, and run its tests.
+   No job failed, so read how long a build takes from the last green build run
+   of the package.
+6. **Commit**, as "Fix commit" describes, with the subject
+   `<package>: add version <version>`, and leave `backfilling`.
+
+When the package file already declares the version, there is nothing to
+declare: say so in `notes` and follow "One iteration".
+
 ## Fix commit
 
 - Leave exactly one commit on top of the checkout, and leave `HEAD` on it.
   Do not push it.
-- The subject is exactly `<package>: fix build`. The body says which failure
-  is fixed, with the URL of the failing run, and records the check: the image
-  digest, the commands run and what passed. For a timeout raise it gives the
-  old and the new limit. A revert uses the same subject and names the commits
-  it reverts.
+- The subject of a fix is exactly `<package>: fix build`. The body says which
+  failure is fixed, with the URL of the failing run, and records the check:
+  the image digest, the commands run and what passed. For a timeout raise it
+  gives the old and the new limit. A revert uses the same subject and names
+  the commits it reverts.
+- The subject of the commit that declares the version is exactly
+  `<package>: add version <version>`. The body says which package waits for
+  the version and what became of each patch, and records the check in the
+  same way.
 - Commit with `git commit -s`, and run `ci_scripts/check_no_ai_attribution.sh`
   on the message first.
 - The last step of the run pushes the commit only when all of this holds:
@@ -177,7 +233,10 @@ notes: |
     `ci_scripts/check_no_ai_attribution.sh`;
   - it touches only the package's own files;
   - it removes no version, no target and no published file from the package
-    YAML, and it adds no version;
+    YAML;
+  - a fix adds no version. A declaration adds the version of this session and
+    no other, with no `tag` and no published file, and with at least one
+    target that can be built;
   - it leaves every `tag`, `filename` and `sha256` of the package YAML as it
     is: only the publish job of a build writes them;
   - it keeps the workflow and adds no `continue-on-error` to it;
@@ -185,8 +244,10 @@ notes: |
 - A commit that fails a check is not pushed and the version becomes
   `needs-maintainer`. If the fix cannot meet these rules, do not commit it:
   set `needs-maintainer` and describe the change in `notes`.
-- The push queues no riscv64 job. The run that the orchestrator dispatches on
-  `main` afterwards is the first CI test of the fix.
+- The push of a fix queues no riscv64 job. The run that the orchestrator
+  dispatches on `main` afterwards is the first CI test of the fix.
+- The push of a declaration raises the build of the version on `main`. That
+  run is its first CI test, and the last step records it as `run`.
 
 ## CPython target policy
 
@@ -200,8 +261,8 @@ ABI3 tag.
 Never remove a Python version, target slot or wheel (a `cpXY`, `cpXYt` or
 `musllinux` slot included) from `docs/packages/<package>.yaml` or from the
 build workflow to make a build, test or publish pass. The backfill builds the
-targets `main` declares: do not add a version and do not refresh the targets
-from upstream. When a dependency has no riscv64 wheel for one of the targets,
+targets `main` declares: do not refresh the targets from upstream, and add no
+version other than the one "Declaring the version" asks for. When a dependency has no riscv64 wheel for one of the targets,
 keep the target, set `blocked-on-dependency` and name the missing dependency,
 versions and targets in `notes`.
 

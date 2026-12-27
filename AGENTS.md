@@ -69,7 +69,9 @@ long-lived session.
 - Both queues start what a `blocked_on` list names first, then follow
   `dashboard/results.json`, from the most to the least downloaded package.
 - Upgrades stay manual: the orchestrator never adds a version to
-  `docs/packages/`. A version that is pending on `main` is backfill work.
+  `docs/packages/`. A version that is pending on `main` is backfill work. The
+  one version that is declared without a maintainer is a version that a
+  blocked package waits for: see "Versions to declare".
 
 ### Limits
 
@@ -217,9 +219,10 @@ A backfill builds and publishes one pending version of a package that is on
   that GitHub refuses is made again by the next tick.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
-  dispatches nothing. When it judges the failed run a runner flake, it leaves
-  `rerun: true`, and the next tick reruns the failed jobs of that run, once.
-  A run is rerun three times at most: `rerun: true` for a run that was
+  dispatches nothing. The one exception is the push of a version it declares:
+  see "Versions to declare". When it judges the failed run a runner flake, it
+  leaves `rerun: true`, and the next tick reruns the failed jobs of that run,
+  once. A run is rerun three times at most: `rerun: true` for a run that was
   already rerun three times makes the version `needs-maintainer`.
 - `.state/backfill/<pkg>/<version>.yaml` holds `status`, `run` (the last build
   run dispatched for the version), `rerun` (`true` when the worker judged that
@@ -248,7 +251,8 @@ A backfill builds and publishes one pending version of a package that is on
   step removes `run`, and the next tick dispatches the version again.
 - The orchestrator deletes the file once the version is no longer pending on
   `main`. A green run that leaves the version pending makes it
-  `needs-maintainer`.
+  `needs-maintainer`. The file of a version that `main` does not declare is
+  deleted too, unless it is a version to declare.
 - To answer a `needs-maintainer` question, edit `notes` and set `backfilling`.
   Keep `run` to send a worker to that run again, or remove it to get a new
   build. Deleting a file re-queues the version from scratch; `parked` excludes
@@ -258,6 +262,42 @@ A backfill builds and publishes one pending version of a package that is on
   active run and leaves the package alone until it ends.
   `ci_scripts/queue-pending-versions.py` lists the pending packages; its
   dispatch options bypass the limits of the orchestrator in the same way.
+
+#### Versions to declare
+
+A package can wait for a version that `main` does not declare: its state file
+is `blocked-on-dependency`, and a `blocked_on` entry names `<name>==<version>`
+of a package that `main` builds. The backfill flow declares that version and
+builds it. No other version is declared without a maintainer.
+
+- A version is to declare while such an entry names it, no `docs/packages/`
+  file of its package declares it, and neither PyPI nor the RISE registry has
+  a riscv64 wheel of it.
+- The tick gives it a place in the backfill flow under the same limits as a
+  pending version, one version per package at a time, and not while a build
+  run of the package is active on `main`. It writes
+  `.state/backfill/<pkg>/<version>.yaml` with `backfilling` and launches a
+  backfill worker. Until it has a place, the report lists it under "Versions
+  to declare".
+- The session adds the version to the package file, with its target slots and
+  the patches it needs, and leaves one commit `<pkg>: add version <version>`.
+  `ci_scripts/check_versions.py --declare --version <version> <pkg>` writes
+  the entry and copies the patches of the version before it.
+- The final step pushes that commit under the rules of a build repair, with
+  two differences: the subject, and the version of the worker is the one
+  version the commit adds, and must add. That version has no `tag`, no
+  published file, and at least one target that can be built.
+- The push raises the build of the version on `main`: that run is the build
+  of the backfill, and the final step records it as `run`. From there the
+  version is followed like any other: a red run gets a repair worker.
+- The riscv64 jobs of the version count once `main` declares it. Until then
+  it holds one of the 12 places and no job.
+- While `main` does not declare the version, a tick launches a worker for its
+  `backfilling` file whenever none runs. A session that cannot declare it
+  leaves another status with the reason, and that file stays as long as the
+  version is to declare, so that it is not started again on every tick. A
+  `blocked-on-dependency` file returns to `backfilling`, and gets a worker,
+  once its own `blocked_on` entries are available.
 
 ## Package YAML and `check_versions.py`
 

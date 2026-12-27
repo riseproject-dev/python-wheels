@@ -18,7 +18,9 @@ by itself, because main already declares the version: the tick dispatches the
 build on the branch, and merges once that build is green. A backfill builds one
 pending version of a package that main builds: the tick dispatches its build
 workflow, and a worker session runs only when that build fails. The version of
-a port that was just merged is backfilled at once.
+a port that was just merged is backfilled at once. A version that a blocked
+package waits for, and that main does not declare, is backfilled too: a worker
+session declares it first.
 
 The ports and the versions in flight are counted in riscv64 jobs: one job per
 row of the setup matrix of a version, as `docs/packages/<pkg>.yaml` gives it.
@@ -476,6 +478,34 @@ def available(entry, declared):
     )
 
 
+def wanted_versions(entries, declared):
+    """The versions that main has to declare, with what each one blocks.
+
+    `entries` maps a name to a state file. A version is wanted when a
+    `blocked_on` entry of a `blocked-on-dependency` file names it exactly,
+    main builds its package, no docs/packages file of that package declares
+    it, and no riscv64 wheel of it is published. The result maps a (package,
+    version) pair to the sorted names of the state files that wait for it.
+    """
+    wanted = {}
+    for blocked, entry in entries:
+        if entry.get("status") != "blocked-on-dependency":
+            continue
+        for item in entry.get("blocked_on") or []:
+            name, version = requirement(item)
+            pkg = build_package(name)
+            if (
+                version
+                and name in declared
+                and not any(
+                    version in declared.get(member, {}) for member in members(pkg)
+                )
+                and not available(item, declared)
+            ):
+                wanted.setdefault((pkg, version), set()).add(blocked)
+    return {key: sorted(blocked) for key, blocked in wanted.items()}
+
+
 def launch_worker(pkg, version=None, triage=False):
     """Dispatch a worker: the triage or the port of pkg, or the repair of one of its versions."""
     workflow = TRIAGE_WORKFLOW if triage else PORT_WORKFLOW
@@ -596,6 +626,7 @@ def tick(push):
     merged = set()  # port packages whose pull request this tick merged
     published = set()  # versions whose backfill this tick started at a merge
     in_flight = set()  # port packages in flight
+    wanted = {}  # (package, version) that main has to declare -> what waits for it
     total = 0  # riscv64 jobs of the ports and of the versions in flight
 
     def status(pkg):
@@ -684,7 +715,12 @@ def tick(push):
     def follow(key, entry):
         """Step 4 for one backfill state file, first match wins."""
         pkg, version = key
-        if version not in pending.get(pkg, {}):
+        if key in wanted:
+            # Main does not declare the version yet: a worker declares it.
+            # Any other status says why the last worker did not.
+            if entry["status"] == "backfilling":
+                fixes.append(key)
+        elif version not in pending.get(pkg, {}):
             forget(key, "no longer pending, state file deleted")
         elif entry["status"] != "backfilling":
             pass
@@ -796,6 +832,15 @@ def tick(push):
 
         # 4. Backfill state files, first match wins
         unread = {build_package(name) for name in unreadable}
+        wanted.update(
+            wanted_versions(
+                [
+                    *ports.items(),
+                    *((" ".join(key), entry) for key, entry in backfills.items()),
+                ],
+                declared,
+            )
+        )
         for key, entry in list(backfills.items()):
             if key[0] not in workers and key[0] not in unread and key not in published:
                 follow(key, entry)
@@ -822,12 +867,13 @@ def tick(push):
                 entry["status"] == "blocked-on-dependency"
                 and entry.get("blocked_on")
                 and key[0] not in workers
-                and key[1] in pending.get(key[0], {})
+                and (key[1] in pending.get(key[0], {}) or key in wanted)
                 and all(available(item, declared) for item in entry["blocked_on"])
             ):
-                # No run: the version gets a new build.
+                # No run: the version gets a new build, or the worker that
+                # declares it when main does not declare it yet.
                 save(key, {"status": "backfilling", "notes": unblocked(entry)})
-                dispatches.append(key)
+                (fixes if key in wanted else dispatches).append(key)
 
         # The order of both queues: what a state file is blocked on, then the
         # dashboard, which lists packages from the most to the least downloaded.
@@ -931,8 +977,34 @@ def tick(push):
                 continue
             launch(pkg, triage=True)
             triages += 1
-        # `porting` is on main before a port worker starts. The last step of
-        # that worker writes the same file: it must come after this commit.
+        # A package gets no new version while one of its versions holds it, a
+        # worker runs for it or the bot has a pull request open for it.
+        held = (
+            {pkg for (pkg, _), entry in backfills.items() if entry["status"] in HOLDING}
+            | set(workers)
+            | {build_package(pkg) for pkg in prs}
+        )
+        backfilling = sum(
+            entry["status"] == "backfilling" for entry in backfills.values()
+        )
+        # A version that main has to declare gets a place in the backfill
+        # flow, and the worker that declares it. Its riscv64 jobs count once
+        # main declares it.
+        for key in sorted(wanted, key=lambda key: (dashboard_order(key[0]), key[1])):
+            if backfilling >= MAX_BACKFILLS or total >= MAX_JOBS:
+                break
+            # One version per package at a time, and none next to a build
+            # dispatched by hand.
+            if key in backfills or key[0] in held or build_active(key[0]):
+                continue
+            held.add(key[0])
+            save(key, {"status": "backfilling"})
+            launch(*key)
+            backfilling += 1
+        # `porting` is on main before a port worker starts, and so is the
+        # state file of a version to declare before its worker does. The last
+        # step of that worker writes the same file: it must come after this
+        # commit.
         if push:
             state.push("state: orchestrator tick")
             for launched in launches:
@@ -958,16 +1030,6 @@ def tick(push):
                 actions[key] = "build waits for the run active on main"
             else:
                 start(key)
-        # A package gets no new version while one of its versions holds it, a
-        # worker runs for it or the bot has a pull request open for it.
-        held = (
-            {pkg for (pkg, _), entry in backfills.items() if entry["status"] in HOLDING}
-            | set(workers)
-            | {build_package(pkg) for pkg in prs}
-        )
-        backfilling = sum(
-            entry["status"] == "backfilling" for entry in backfills.values()
-        )
         candidates = [
             (pkg, version)
             for pkg, versions in pending.items()
@@ -1004,6 +1066,7 @@ def tick(push):
         actions=actions,
         in_flight=in_flight,
         total=total,
+        wanted=wanted,
     )
 
 
@@ -1049,6 +1112,7 @@ def report(
     actions,
     in_flight,
     total,
+    wanted,
 ):
     covered = sum(
         1
@@ -1151,22 +1215,22 @@ def report(
         f"| {' | '.join(map(str, cells))} |"
         for _, cells in sorted(rows, key=lambda row: row[0])
     ]
-    # A blocked_on entry that names a version main does not declare asks for
-    # an upgrade, which is made by hand.
-    undeclared = sorted(
-        {
-            f"- `{item}`, which blocks {blocked}"
-            for blocked, entry in [
-                *ports.items(),
-                *((" ".join(key), entry) for key, entry in backfills.items()),
-            ]
-            for item in entry.get("blocked_on") or []
-            for name, version in [requirement(item)]
-            if version and name in declared and version not in declared[name]
-        }
-    )
+    # A version that main has to declare and that has no state file yet
+    # waits for a place in the backfill flow.
+    undeclared = [
+        f"- `{pkg}=={version}`, which blocks {', '.join(blocked)}"
+        for (pkg, version), blocked in sorted(wanted.items())
+        if (pkg, version) not in backfills
+    ]
     if undeclared:
-        lines += ["", "### Versions to declare", "", *undeclared]
+        lines += [
+            "",
+            "### Versions to declare",
+            "",
+            "Each one gets a backfill worker, which declares it, once it has a place.",
+            "",
+            *undeclared,
+        ]
     jobless = [
         f"- {pkg} {version}"
         for pkg, versions in sorted(pending.items())
