@@ -68,8 +68,8 @@ notes: |
   - `not-applicable`: not a distinct porting target, such as a demo, a
     placeholder or a non-package artifact.
 - Never leave `queued` or `porting`: the run then records `needs-maintainer`.
-- `blocked_on` lists PyPI names, each with an optional `==version`. Once a day
-  the orchestrator returns the package to the queue when every entry is
+- `blocked_on` lists PyPI names, each with an optional `==version`. The
+  orchestrator returns the package to the queue once every entry is
   available, and it is triaged again. An entry `name==version` whose version is
   declared in `docs/packages/<name>.yaml` is available once that version is no
   longer pending, and it puts that version ahead in the backfill order. Any

@@ -92,8 +92,8 @@ notes: |
   - `blocked`: this version cannot be built, for a reason that is not a
     dependency. Give the evidence.
   - `parked`: deliberately not backfilled. Give the reason.
-- `blocked_on` lists PyPI names, each with an optional `==version`. Once a day
-  the orchestrator returns the version to `backfilling` when every entry is
+- `blocked_on` lists PyPI names, each with an optional `==version`. The
+  orchestrator returns the version to `backfilling` once every entry is
   available. An entry `name==version` whose version is declared in
   `docs/packages/<name>.yaml` is available once that version is no longer
   pending, and it puts that version ahead in the backfill order. Any other

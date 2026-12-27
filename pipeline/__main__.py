@@ -20,9 +20,6 @@ def main():
         action="store_true",
         help="merge, launch workers and push state changes; without it, change nothing",
     )
-    tick.add_argument(
-        "--unblock", action="store_true", help="also run the daily unblock pass"
-    )
 
     record = commands.add_parser(
         "record",
@@ -57,7 +54,7 @@ def main():
 
     args = parser.parse_args()
     if args.command == "tick":
-        report = orchestrator.tick(args.push, args.unblock)
+        report = orchestrator.tick(args.push)
         print(report)
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(summary, "a") as stream:

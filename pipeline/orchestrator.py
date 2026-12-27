@@ -534,7 +534,7 @@ def rerun_failed_jobs(run):
     gh("--method", "POST", f"repos/{REPO}/actions/runs/{run}/rerun-failed-jobs")
 
 
-def tick(push, unblock):
+def tick(push):
     """Run one tick and return its report. Without push, change nothing."""
     # 1. Observe
     workers = active_workers()
@@ -758,34 +758,33 @@ def tick(push, unblock):
                 follow(key, entry)
 
         # 5. Unblock
-        if unblock:
-            for pkg, entry in ports.items():
-                if (
-                    entry["status"] == "blocked-on-dependency"
-                    and entry.get("blocked_on")
-                    and pkg not in workers
-                    and all(available(item, declared) for item in entry["blocked_on"])
-                ):
-                    # With a pull request the port goes on. With its package
-                    # file on main it waits for a place. Else it is triaged again.
-                    if pkg in prs:
-                        resumed = "porting"
-                    else:
-                        resumed = "triaged" if port_file(pkg) else "queued"
-                    ports[pkg] = {"status": resumed, "notes": unblocked(entry)}
-                    if push:
-                        state.write(pkg, ports[pkg])
-            for key, entry in backfills.items():
-                if (
-                    entry["status"] == "blocked-on-dependency"
-                    and entry.get("blocked_on")
-                    and key[0] not in workers
-                    and key[1] in pending.get(key[0], {})
-                    and all(available(item, declared) for item in entry["blocked_on"])
-                ):
-                    # No run: the version gets a new build.
-                    save(key, {"status": "backfilling", "notes": unblocked(entry)})
-                    dispatches.append(key)
+        for pkg, entry in ports.items():
+            if (
+                entry["status"] == "blocked-on-dependency"
+                and entry.get("blocked_on")
+                and pkg not in workers
+                and all(available(item, declared) for item in entry["blocked_on"])
+            ):
+                # With a pull request the port goes on. With its package
+                # file on main it waits for a place. Else it is triaged again.
+                if pkg in prs:
+                    resumed = "porting"
+                else:
+                    resumed = "triaged" if port_file(pkg) else "queued"
+                ports[pkg] = {"status": resumed, "notes": unblocked(entry)}
+                if push:
+                    state.write(pkg, ports[pkg])
+        for key, entry in backfills.items():
+            if (
+                entry["status"] == "blocked-on-dependency"
+                and entry.get("blocked_on")
+                and key[0] not in workers
+                and key[1] in pending.get(key[0], {})
+                and all(available(item, declared) for item in entry["blocked_on"])
+            ):
+                # No run: the version gets a new build.
+                save(key, {"status": "backfilling", "notes": unblocked(entry)})
+                dispatches.append(key)
 
         # The order of both queues: what a state file is blocked on, then the
         # dashboard, which lists packages from the most to the least downloaded.

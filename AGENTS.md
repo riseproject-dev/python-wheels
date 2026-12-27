@@ -133,7 +133,7 @@ A port adds a package that `main` does not build. It has three stages.
   one: it leaves commits on the local `package/<pkg>`, which the final step
   pushes. When it judges the red runs a runner flake, it leaves `rerun: true`
   instead, and the next tick reruns the failed jobs of the red runs that are
-  on their first attempt, once. Once a day it clears a `blocked-on-dependency`
+  on their first attempt, once. Every tick clears a `blocked-on-dependency`
   package when every `blocked_on` entry is available: it becomes `porting`
   with an open pull request, `triaged` with its package file on `main`, and
   `queued` otherwise.

@@ -96,8 +96,8 @@ notes: |
 - `rerun: true` asks the orchestrator to rerun the failed jobs of the red runs
   of the pull request, once. See "Repair". Remove a `rerun` that an earlier
   worker left.
-- `blocked_on` lists PyPI names, each with an optional `==version`. Once a day
-  the orchestrator returns the package to the port flow when every entry is
+- `blocked_on` lists PyPI names, each with an optional `==version`. The
+  orchestrator returns the package to the port flow once every entry is
   available. An entry `name==version` whose version is declared in
   `docs/packages/<name>.yaml` is available once that version is no longer
   pending, and it puts that version ahead in the backfill order. Any other
