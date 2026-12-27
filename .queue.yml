@@ -11841,7 +11841,13 @@ packages:
     Iteration 1 of run port-20261211T104252Z (2026-12-27T09:36Z): live PyPI latest still 5.3.1 (cp313 only,
     no riscv64); RISE registry /simple/bpy/ still 404. PR 5106 open draft at 060d5bb, no reviews or
     comments. Run 51831789639 is at run_attempt 1 and the runner gate is open (28 running, 0 pending):
-    rerunning its failed jobs once.'
+    rerunning its failed jobs once.
+
+    Rerun of failed jobs of run 51831789639 started behind the runner gate (run_attempt 2, build job on
+    rise-riscv-runner-3xjqwl9kw). No code change. The dependency step takes about 21 h before the Blender
+    stage. Next: watch run 51831789639 attempt 2 and do not push while it runs; if it hangs the same way
+    again, treat it as deterministic and repair; after the dependency step confirm the harvest cache was
+    saved; mark ready only when build and publish dry run are green.'
 - pkg: imgui
   version: 2.0.0
   home: https://github.com/pyimgui/pyimgui
