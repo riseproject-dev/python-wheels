@@ -37,7 +37,8 @@ import pending_versions
 
 REPO = "riseproject-dev/python-wheels"
 BOT = "riseproject-dev[bot]"
-WORKER_WORKFLOW = "port-worker.yml"
+PORT_WORKFLOW = "port-worker.yml"
+BACKFILL_WORKFLOW = "backfill-worker.yml"
 # Port packages in flight, and (package, version) pairs being backfilled.
 MAX_PORTS = 12
 MAX_BACKFILLS = 12
@@ -182,15 +183,16 @@ def runner_load():
 def active_workers():
     """The worker runs that have not completed, by package.
 
-    The run name is `<pkg>` for a port and `<pkg> <version>` for a backfill.
-    Each run gets a `version` key, which is None for a port.
+    The run name is `<pkg>` for a port worker and `<pkg> <version>` for a
+    backfill worker. Each run gets a `version` key, which is None for a port.
     """
-    runs = gh(f"repos/{REPO}/actions/workflows/{WORKER_WORKFLOW}/runs?per_page=100")
     workers = {}
-    for run in runs["workflow_runs"]:
-        if run["status"] != "completed":
-            pkg, _, version = run["display_title"].partition(" ")
-            workers[pkg] = {**run, "version": version or None}
+    for workflow in (PORT_WORKFLOW, BACKFILL_WORKFLOW):
+        runs = gh(f"repos/{REPO}/actions/workflows/{workflow}/runs?per_page=100")
+        for run in runs["workflow_runs"]:
+            if run["status"] != "completed":
+                pkg, _, version = run["display_title"].partition(" ")
+                workers[pkg] = {**run, "version": version or None}
     return workers
 
 
@@ -310,14 +312,15 @@ def available(entry, declared):
 
 
 def launch_worker(pkg, version=None):
-    """Dispatch the worker workflow: a port of pkg, or a repair of one of its versions."""
-    inputs = ["-f", f"inputs[package]={pkg}"]
+    """Dispatch a worker: the port of pkg, or the repair of one of its versions."""
+    workflow, inputs = PORT_WORKFLOW, ["-f", f"inputs[package]={pkg}"]
     if version:
+        workflow = BACKFILL_WORKFLOW
         inputs += ["-f", f"inputs[version]={version}"]
     gh(
         "--method",
         "POST",
-        f"repos/{REPO}/actions/workflows/{WORKER_WORKFLOW}/dispatches",
+        f"repos/{REPO}/actions/workflows/{workflow}/dispatches",
         "-f",
         "ref=main",
         *inputs,

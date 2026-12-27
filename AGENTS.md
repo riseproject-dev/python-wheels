@@ -30,16 +30,18 @@ search the entire `gotchas/` directory.
 ## Port and backfill pipeline and `.state/`
 
 New packages are ported, and the pending versions of the packages on `main`
-are built, by two GitHub workflows, not by a long-lived session.
+are built, by an orchestrator workflow and two worker workflows, not by a
+long-lived session.
 
 - `.github/workflows/orchestrator.yml` runs `python -m pipeline tick --push` on
   a schedule. The tick is plain code (`pipeline/orchestrator.py`). Without
   `--push` it only prints its report.
-- `.github/workflows/port-worker.yml` runs one session for one iteration. With
-  a `package` input it ports that package: the `/port-package <pkg>` command
-  (`.claude/commands/port-package.md`). With a `version` input as well it
-  repairs the failed build of that version: `/backfill-version <pkg> <version>`
-  (`.claude/commands/backfill-version.md`). Dispatch the workflow by hand to
+- A worker workflow runs one session for one iteration.
+  `.github/workflows/port-worker.yml` ports the package of its `package` input:
+  the `/port-package <pkg>` command (`.claude/commands/port-package.md`).
+  `.github/workflows/backfill-worker.yml` repairs the failed build of the
+  version of its `package` and `version` inputs: `/backfill-version <pkg>
+  <version>` (`.claude/commands/backfill-version.md`). Dispatch one by hand to
   launch a package or a version yourself. Dispatched on another branch than
   `main`, it is a trial run: it uses that branch's command and pipeline code,
   and pushes nothing.
@@ -108,8 +110,8 @@ A backfill builds and publishes one pending version of a package that is on
   a build run active on `main` gets no new version started.
 - A build repair is one `<pkg>: fix build` commit that goes straight to `main`,
   with no pull request. The session leaves it as a local commit. The final
-  step of the worker run (`python -m pipeline record`) pushes it only when it
-  is one signed-off commit with that subject, touches only
+  step of the worker run (`python -m pipeline record --version`) pushes it only
+  when it is one signed-off commit with that subject, touches only
   `.github/workflows/build-<pkg>.yml`, `patches/<pkg>/` and
   `docs/packages/<pkg>.yaml`, removes no version, target or published file,
   adds no version and adds no `continue-on-error`. A commit that fails a check

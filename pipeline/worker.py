@@ -15,7 +15,8 @@ commit that fails a check is not pushed, and the version becomes
 `needs-maintainer` with the reason.
 
 A trial run, dispatched on another branch than main, pushes neither the fix
-nor the state: this step prints what a run on main would have pushed.
+nor the state: with `dry_run` this step prints what a run on main would have
+pushed.
 """
 
 import os
@@ -127,20 +128,20 @@ def check_fix(pkg):
         raise Refused("it adds continue-on-error to the workflow")
 
 
-def fix_commit(pkg, trial):
+def fix_commit(pkg, dry_run):
     """Check the commit the session left on top of the checkout, and rebase it on main.
 
     Returns False when the session left no commit, and raises Refused when what
-    it left must not be pushed. In a trial run the base is the commit the run
-    started on, and nothing is rebased.
+    it left must not be pushed. In a dry run the base is the commit the worker
+    run started on, and nothing is rebased.
     """
-    base = os.environ["GITHUB_SHA"] if trial else "origin/main"
+    base = os.environ["GITHUB_SHA"] if dry_run else "origin/main"
     commits = git("rev-list", f"{base}..HEAD").split()
     if not commits:
         return False
     if len(commits) > 1:
         raise Refused(f"the session left {len(commits)} commits instead of one")
-    if not trial:
+    if not dry_run:
         rebased = subprocess.run(
             ["git", "rebase", "--quiet", "origin/main"], check=False
         )
@@ -163,7 +164,7 @@ def needs_maintainer(entry, reason, run_url):
     return {"status": "needs-maintainer", **kept, "notes": notes.lstrip()}
 
 
-def record(pkg, version, run_url, failed, trial):
+def record(pkg, version, run_url, failed, dry_run):
     entry = None if failed else state.read(pkg, version)
     fixed, refusal = False, None
 
@@ -171,11 +172,11 @@ def record(pkg, version, run_url, failed, trial):
         # Drop the state file edit, which is in `entry`, so that the commit
         # of the session can be rebased.
         git("reset", "--quiet", "--hard")
-        if not trial:
+        if not dry_run:
             git("fetch", "--quiet", "origin", "main")
         try:
-            fixed = fix_commit(pkg, trial)
-            if fixed and trial:
+            fixed = fix_commit(pkg, dry_run)
+            if fixed and dry_run:
                 print("Fix commit that a run on main would push:")
                 print(git("show", "--stat", "HEAD"))
             elif fixed:
@@ -186,7 +187,7 @@ def record(pkg, version, run_url, failed, trial):
             subprocess.run(["git", "rebase", "--abort"], check=False)
             fixed, refusal = False, "the push to main failed"
 
-    if not trial:
+    if not dry_run:
         # Leave whatever the session checked out and take the latest main.
         git("fetch", "--quiet", "origin", "main")
         git("checkout", "--quiet", "--force", "--detach", "origin/main")
@@ -220,7 +221,7 @@ def record(pkg, version, run_url, failed, trial):
             reason = "The session asked for a rerun of a run that was already rerun or cannot be read"
             entry = needs_maintainer(entry, reason, run_url)
 
-    if trial:
+    if dry_run:
         print(
             f"State file that a run on main would commit to {state.path(pkg, version)}:"
         )

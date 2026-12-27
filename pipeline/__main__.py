@@ -29,16 +29,14 @@ def main():
     )
     record.add_argument("package")
     record.add_argument(
-        "--version",
-        default="",
-        help="the version a backfill session repaired; none or empty for a port",
+        "--version", help="the version a backfill session repaired; none for a port"
     )
     record.add_argument("--run-url", required=True, help="link to the worker run")
     record.add_argument(
         "--failed", action="store_true", help="the session did not succeed"
     )
     record.add_argument(
-        "--trial",
+        "--dry-run",
         action="store_true",
         help="push nothing and print what would be pushed",
     )
@@ -56,7 +54,7 @@ def main():
                 stream.write(report)
     elif args.command == "record":
         worker.record(
-            args.package, args.version or None, args.run_url, args.failed, args.trial
+            args.package, args.version, args.run_url, args.failed, args.dry_run
         )
     else:
         migrate.migrate()
