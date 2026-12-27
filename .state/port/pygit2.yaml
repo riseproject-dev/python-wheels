@@ -1,0 +1,2 @@
+status: no-gap
+notes: No gap - upstream already publishes riscv64 wheels. Confirmed via real PyPI JSON that pygit2 1.20.1 ships per-interpreter cp311-cp314 wheels tagged both manylinux_2_38_riscv64.manylinux_2_39_riscv64 and musllinux_1_2_riscv64 (libgit2/libssh2/OpenSSL statically vendored via cibuildwheel, same shape as its x86_64/aarch64/ppc64le wheels). Nothing for this repo to build or host - users on riscv64 already get a real compiled wheel straight from PyPI. No worktree/branch/PR created.

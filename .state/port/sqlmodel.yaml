@@ -1,0 +1,2 @@
+status: no-gap
+notes: 'Reclassified 2026-12-11 (was parked): latest 0.0.50 py3-none-any (>=3.11); pure. Parked, no gap to close (gotcha 50/126, feasibility-and-triage.md): sqlmodel 0.0.48 ships only py3-none-any + sdist. Unconditional deps: SQLAlchemy (already on registry, same cp312/313/314-only caveat as alembic), pydantic (pure-Python chain, compiled pydantic-core already on registry), typing-extensions (pure Python). SQLAlchemy[asyncio] is behind the asyncio extra only. No worktree/branch/PR created - none needed.'

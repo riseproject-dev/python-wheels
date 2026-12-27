@@ -1,0 +1,2 @@
+status: no-gap
+notes: 'Reclassified 2026-12-11 (was parked): pypi.org 1.0.0 ships manylinux_2_28 + musllinux riscv64: cp311, cp312-abi3 (covers 3.12+), cp314t, cp315t. Parked, no gap to close: confirmed live via PyPI JSON that lief 1.0.0 already ships its own manylinux_2_28_riscv64 and musllinux_1_2_riscv64 wheels directly under the lief name, across cp39-cp315 including abi3. riscv64 users can already `pip install lief` straight from public PyPI today. No worktree/branch/PR created - none needed.'

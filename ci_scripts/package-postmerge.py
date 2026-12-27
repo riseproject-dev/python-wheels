@@ -34,9 +34,7 @@ an existing Development link or project item is left as is.
 
 PyGithub (the REST API) does the first three steps; PyGithub has no GraphQL
 client, so the Development link and the Project v2 item/field updates go
-straight to https://api.github.com/graphql over `requests`, the same way
-mark-pr-ready.py's convert_to_draft()/mark_ready_for_review() reach a REST
-route PyGithub does not cover.
+straight to https://api.github.com/graphql over `requests`.
 
 The token needs `repo` and `project` scopes -- `gh auth refresh -h github.com
 -s project` adds the latter to a `gh`-managed token if missing. Example:

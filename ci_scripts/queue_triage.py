@@ -3,17 +3,17 @@
 # SPDX-License-Identifier: MIT
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pyyaml", "packaging"]
+# dependencies = ["packaging"]
 # ///
 """
-First-pass feasibility triage of a queued package, from PyPI metadata alone.
+First-pass feasibility triage of a package, from PyPI metadata alone.
 
 Answers the two questions that open every port, before any wheel is
 downloaded or any YAML is written:
 
-1. **Is the version in `.queue.yml` still the latest, and does the latest
-   release still have the wheel shape the queue note describes?** A queue
-   entry is a research snapshot (gotcha 388): upstream can delete its
+1. **Which release is the latest, and does it still have the wheel shape the
+   state file's notes describe?** The notes of `.state/port/<pkg>.yaml` are
+   a research snapshot (gotcha 388): upstream can delete its
    arch-specific payload in a later release, turning a
    `py3-none-<platform>` wheel set into a single `py3-none-any` wheel and
    erasing the riscv64 gap entirely. The per-version table prints each
@@ -46,12 +46,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
-from pathlib import Path
 
-import yaml
-
-REPO_ROOT = Path(__file__).resolve().parent.parent
-QUEUE_PATH = REPO_ROOT / ".queue.yml"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
 
 # A wheel file installs on riscv64 if its platform tag is `any` or names
@@ -67,14 +62,6 @@ def fetch_json(url):
             return json.load(response)
     except urllib.error.HTTPError as error:
         raise SystemExit(f"{url}: HTTP {error.code}") from error
-
-
-def queue_entry(package):
-    data = yaml.safe_load(QUEUE_PATH.read_text()) or {}
-    for entry in data.get("packages") or []:
-        if entry.get("pkg") == package:
-            return entry
-    return None
 
 
 def platform_tags(filename):
@@ -105,7 +92,7 @@ def classify(files):
     return wheels, sdists, riscv
 
 
-def report_versions(package, data, entry, limit):
+def report_versions(package, data, limit):
     releases = data["releases"]
     from packaging.version import InvalidVersion, Version
 
@@ -123,14 +110,8 @@ def report_versions(package, data, entry, limit):
     order = sorted(releases, key=version_key)
 
     latest = data["info"]["version"]
-    queued = (entry or {}).get("version")
     print(f"package        : {package}")
     print(f"latest on PyPI : {latest}")
-    if entry is None:
-        print("queue entry    : (none)")
-    else:
-        flag = "" if queued == latest else "  <-- STALE, triage the latest"
-        print(f"queue entry    : {queued} (status {entry.get('status')}){flag}")
     print(f"requires_python: {data['info'].get('requires_python')}")
     print()
 
@@ -204,7 +185,7 @@ def main():
     args = parser.parse_args()
 
     data = fetch_json(f"https://pypi.org/pypi/{args.package}/json")
-    report_versions(args.package, data, queue_entry(args.package), args.releases)
+    report_versions(args.package, data, args.releases)
     if args.deps:
         report_deps(data)
     return 0

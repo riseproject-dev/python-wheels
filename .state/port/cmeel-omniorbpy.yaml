@@ -1,0 +1,2 @@
+status: blocked-on-dependency
+notes: Not in .queue.yml at all; found in the same untracked-pool sweep as cmeel-libomp. requires_dist is cmeel + cmeel-omniorb~=4.3.1 - cmeel-omniorb was already parked a prior cycle for an unclear wrapper build mechanism, so this is blocked transitively on that pass happening first.

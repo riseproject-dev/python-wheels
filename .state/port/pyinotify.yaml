@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, not feasible (gotcha 27 shape, feasibility-and-triage.md). Confirmed via real PyPI JSON that pyinotify ships sdist only, on every release. setup.py's own compile_ext_mod flag defaults to False and only compiles its native inotify-syscall extension as a fallback when no ctypes-based inotify interface is found; on Linux (the only platform it installs on) it always drives inotify via pure-Python ctypes, so no compiler, no .so and no arch-specific content is ever produced, on x86_64 or riscv64. No worktree/branch/PR created - none needed.

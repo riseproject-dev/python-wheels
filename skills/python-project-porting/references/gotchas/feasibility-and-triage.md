@@ -145,7 +145,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
   runs at *runtime* over arbitrary user input rather than at build time over fixed input, the
   "pre-generate the output on x86_64 and vendor it as a patch" escape hatch cannot exist at
   all (the httpstan/stanc3 case).
-- **470** — A `.queue.yml` note reading `abi: 0` is a wheel *build tag*, not an ABI tag — and
+- **470** — A `.state/port/` note reading `abi: 0` is a wheel *build tag*, not an ABI tag — and
   for a co-installed-prefix ecosystem one released wheel's `readelf -d` enumerates the whole
   chain of ports that must land first (the pin/pinocchio case).
 - **471** — A GPU package's architecture axis is bounded by its *accelerator vendor's* toolkit
@@ -900,7 +900,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
       merely degraded.** This mirrors sglang's `parked` disposition ("buildable but not
       installable") one layer up the stack: playwright's wheel would be *installable and
       importable* but not *usable* for the thing it exists to do, on every currently
-      supported interpreter, with no patch that changes that — record it in `queue.yml` as
+      supported interpreter, with no patch that changes that — record it in `.state/port/` as
       `parked` with the specific unreachable primitive named (here: no riscv64 browser
       binary, at any layer, official or unofficial), not as a generic "no riscv64 wheel yet".
 
@@ -1592,8 +1592,8 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
 338. **A package whose real PyPI wheels are produced by a *packaging fork*, not its own
     source repo, can hard-depend at runtime on a sibling package from that same packaging
     ecosystem — and that sibling can itself be the actual blocker (the eigenpy case).**
-    `.queue.yml`'s `home`/`repo` for eigenpy point at `cmake-wheel/eigenpy`, not
-    `stack-of-tasks/eigenpy` — that is correct, not a queue error: `gh api
+    The `home`/`repo` recorded for eigenpy point at `cmake-wheel/eigenpy`, not
+    `stack-of-tasks/eigenpy` — that is correct, not a recording error: `gh api
     repos/cmake-wheel/eigenpy` shows it is a fork whose parent is `stack-of-tasks/eigenpy`,
     and upstream's own checked-in `pyproject.toml` (at the released tag) carries no
     `[build-system]` at all — it is a plain CMake project consumed via conda/robotpkg/apt,
@@ -1615,7 +1615,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
       build on the order of this repo's largest to date (libclang's from-scratch LLVM/Clang
       compile, ~10h) — plausibly portable (no architectural riscv64 blocker; Boost is
       ordinary cross-platform C++), but a full dedicated port of its own, which is exactly
-      why `cmeel-boost` already carries its own separate `.queue.yml` entry rather than being
+      why `cmeel-boost` already carries its own separate `.state/port/` entry rather than being
       something to inline into a dependent package's build.
     - **Per gotcha 125, "no wheel anywhere" is not automatically a stop — but a pip-resolvable
       sdist is not automatically a *reasonable* one either.** `cmeel-boost` would very likely
@@ -1792,7 +1792,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     bootstrapping full TensorFlow core via Bazel for riscv64 — a separate, much larger effort
     than jaxlib (PR #526, parked), which shares the same XLA/TSL stack at a fraction of
     TF-core's size and is itself still blocked on an upstream RISC-V codegen gap. Parked
-    (`.queue.yml` `blocked-on-dependency`) rather than hand-rolling a synthetic stub `.so`
+    (`.state/port/` `blocked-on-dependency`) rather than hand-rolling a synthetic stub `.so`
     with fabricated symbols: that would diverge completely from upstream's own build and
     produce an artifact nothing on riscv64 can actually load or test. No worktree/branch
     opened.
@@ -1832,7 +1832,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     SSE/AVX-to-RVV translation shim covering the hundreds of intrinsics Embree's kernels use
     — a new engineering project for *upstream*, not a `patches/<pkg>/<version>/` fix — and it
     would not "closely mirror upstream's own CI, narrowed to riscv64" (goal 2: upstream has
-    no riscv64 CI or code path to narrow). Parked (`.queue.yml`); no worktree/branch/PR
+    no riscv64 CI or code path to narrow). Parked (`.state/port/`); no worktree/branch/PR
     created — resolved read-only from the real v4.4.0 `pyproject.toml`/`setup.py`/
     `package/fetch-embree.py`/`package/embree.json` (embreex) and the real
     `CMakeLists.txt`/`common/simd/*` (Embree).
@@ -1871,7 +1871,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     `manylinux2014_x86_64` wheel from `files.pythonhosted.org` and inspecting its contents
     directly (`unzip -l`, `file pyhdbcli.abi3.so`, the bundled `LICENSE` text) rather than
     trusting the PyPI classifier (`License :: Other/Proprietary License`) alone. Parked
-    (`.queue.yml`); no worktree/branch/PR created — there is no buildable artifact to stage a
+    (`.state/port/`); no worktree/branch/PR created — there is no buildable artifact to stage a
     workflow around.
     - **A generic vendor homepage (`https://<company>.com/`) in `home`/`repo` is itself a
       signal worth checking early** — a real open-source project's PyPI metadata almost
@@ -1903,14 +1903,14 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     escape hatch (gotcha 77 does not apply — there is nothing to build). Also unlike
     mssql-python-odbc/hdbcli (gotchas 342/372), the *binding* here has real, open, portable
     source; only the vendor runtime it dlopens at call time is the dead end. Parked
-    (`.queue.yml`); no worktree/branch/PR — confirmed read-only against the real 8.3.0 sdist
+    (`.state/port/`); no worktree/branch/PR — confirmed read-only against the real 8.3.0 sdist
     (`setup.py`, `odpi/src/dpiOci.c`, `LICENSE.txt`) and Oracle's live Instant Client
     download/documentation pages.
     - cx_Oracle 8.3.0 was itself Oracle's last release of this package before folding into
       `python-oracledb`, which added a pure-Python "thin mode" speaking the Oracle Net
       protocol directly and needing no Instant Client at all — a real riscv64 path exists
       in the ecosystem, just not in this legacy binding; that successor package is a
-      separate `.queue.yml` candidate, out of scope here.
+      separate `.state/port/` candidate, out of scope here.
 
 376. **A permissive `License:` field on the wrapper package says nothing about whether the
     payload it ships has any source at all — check the binary's own content, not the
@@ -1954,7 +1954,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
       Hyper because it uses LLVM to JIT-compile query plans, not evidence that Hyper runs
       on those host architectures. Grep for the vendor's *own* product code, not a vendored
       compiler toolchain's target list, before reading anything into a binary's strings.
-    - Parked (`.queue.yml`); no worktree/branch/PR created — diagnosed read-only against
+    - Parked (`.state/port/`); no worktree/branch/PR created — diagnosed read-only against
       the real 0.0.26359 wheel contents (`unzip -l`, `file`/`strings` on both native
       binaries) and Tableau's own installation/hardware-requirements documentation.
 
@@ -1991,7 +1991,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
      (the tokenspeed-triton case).** Nothing in a queue entry says a distribution is somebody
      else's rebuild of another project: `tokenspeed-triton`'s PyPI `Author`,
      `Author-email` and `Home-page` are copied verbatim from upstream triton (Philippe
-     Tillet, `phil@openai.com`, `github.com/triton-lang/triton/`), and `.queue.yml`'s
+     Tillet, `phil@openai.com`, `github.com/triton-lang/triton/`), and the recorded
      `home`/`repo` inherit them, so it reads as an ordinary triton port. Two metadata tells
      give it away, both free: the summary suffix — "A language and compiler for custom Deep
      Learning operations **(vendor release for TokenSpeed)**" — and a version that upstream
@@ -2351,7 +2351,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
       resolved at runtime (`cuda-pathfinder`, the `ctk` extra's
       `cuda-toolkit[...]==12.*`), not a vendored payload that could be swapped.
     - **One tree spread over several queue entries is one verdict, not several
-      triages.** `cupy-cuda12x` and `cupy-cuda13x` are separate `.queue.yml` rows for the
+      triages.** `cupy-cuda12x` and `cupy-cuda13x` are separate `.state/port/` rows for the
       same source tree differing only in the toolkit major; park each with the same
       evidence rather than re-deriving it (gotcha 150's sibling check used to save work
       rather than to sequence it).
@@ -2363,8 +2363,8 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
      the sharper version of the same hazard, where the *platform* half goes away too and the
      gap disappears with it. Gotchas 27/35/81/145/157 all reason about one *fixed* set of
      `py3-none-<platform>` wheels and ask what the platform half contains; they tacitly assume
-     the set you were handed is the set upstream still ships. It need not be: `.queue.yml`
-     records the wheel shape at the moment the queue was generated (here `2 Linux wheels
+     the set you were handed is the set upstream still ships. It need not be: the notes in `.state/port/`
+     record the wheel shape at the moment the entry was written (here `2 Linux wheels
      upstream (abi: py3)`, true of 0.2.5), and a later release can drop the payload and
      collapse to a single universal wheel — at which point riscv64 already installs exactly
      what x86_64 installs and there is nothing left to port, whatever the older version's
@@ -3489,7 +3489,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
       solve. Separate "this package needs a compiler at runtime" from "this package needs a
       *binary we cannot produce* at runtime"; only the second blocks.
 
-470. **A `.queue.yml` note reading `abi: 0` is a wheel *build tag*, not an ABI tag — and for a
+470. **A `.state/port/` note reading `abi: 0` is a wheel *build tag*, not an ABI tag — and for a
     co-installed-prefix ecosystem one released wheel's `readelf -d` enumerates the whole chain
     of ports that must land first (the pin/pinocchio case).** Two independent traps, both cheap
     to clear before reading a single build script.
@@ -3789,7 +3789,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     Ascend case).** Gotcha 471 is the same shape for NVIDIA, but every tell it teaches is absent
     here: the project is fully open (Mulan PSL v2), there is no vendored blob, no `libcuda.so.1`
     equivalent in `DT_NEEDED`, and the CMake even offers a CPU backend. Ascend is Huawei's NPU
-    line; CANN is its closed toolkit, and the family reaches five `.queue.yml` entries
+    line; CANN is its closed toolkit, and the family reaches five `.state/port/` entries
     (memfabric-hybrid, memfabric-zbal, memcache-hybrid, triton-ascend, torch-npu).
     - **`readelf -d` is clean; the vendor lives in `strings`.** All five `.so` in the x86_64
       wheel need only `libstdc++`/`libm`/`libgcc_s`/`libc`/`librt`/`libpthread`/`libdl` plus each
@@ -4849,7 +4849,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     third-party, bindings, examples and tests) is 814k+ lines across just
     `multibody/solvers/geometry/systems/math/common/planning`, on top of a from-source stack of
     15+ substantial native libraries (VTK — a trimmed internal build via
-    `tools/workspace/vtk_internal`, but this repo's own *standalone* VTK port (`.queue.yml`
+    `tools/workspace/vtk_internal`, but this repo's own *standalone* VTK port (`.state/port/`
     `pkg: vtk`) already needed "up to 24h/job" for a full VTK build on the 4-core riscv64
     self-hosted runners — plus SuiteSparse, IPOPT, NLopt, OSQP, SCS, oneTBB, Highway, FCL, CCD,
     gz_math/gz_utils, sdformat, tinygltf, qhull, meshcat, and a Rust toolchain +
@@ -5530,7 +5530,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     - **Check the licence before writing YAML for a "trivial" port** — the three reads are
       the SBOM/`METADATA` in the published wheel, the manifests' `license` keys, and
       `git ls-files | grep -iE 'licen|copying'` at the release tag.
-    - `parked` in `.queue.yml` with the unblock condition spelled out (upstream adds a licence →
+    - `parked` in `.state/port/` with the unblock condition spelled out (upstream adds a licence →
       re-queue; the build itself needs nothing special). No worktree/branch/PR.
 
 647. **In an accelerator-vendor family, the next sub-app can escalate from gotcha 480's
@@ -6503,7 +6503,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/feasibility-and-triage
     it only shows up as a `pip install passagemath-conf auditwheel` line buried inside
     `[tool.cibuildwheel.linux] repair-wheel-command`, a table `check_versions.py`-style
     dependency audits never look at. The instinct to treat this as unverified and patch it
-    out (matching the buckygen/benzene/plantri/kissat/glucose `.queue.yml` entries, parked
+    out (matching the buckygen/benzene/plantri/kissat/glucose `.state/port/` entries, parked
     for exactly this passagemath-conf/`SAGE_LOCAL` concern) turned out to be the wrong call
     once `build-passagemath-cddlib.yml` (merged, PR #4760) proved the identical
     passagemath-conf + `sage_setup()`'s `make(f"{spkg}-ensure")` + `repair_wheel.py` pipeline

@@ -1,0 +1,2 @@
+status: parked
+notes: 'Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. GPL-3.0-or-later (confirmed via the wrapper''s pyproject.toml). Build-time tool, declares cmeel-autoconf and cmeel-m4 as build deps (both parked GPL above). Re-scoped per cmeel-m4/cmeel-glpk''s finding: no special GPL procedure exists beyond the standard LICENSE-patch path. Genuinely blocked on cmeel-autoconf/cmeel-m4 porting first regardless (dependency order).'

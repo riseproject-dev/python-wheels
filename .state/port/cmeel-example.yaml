@@ -1,0 +1,2 @@
+status: not-applicable
+notes: Not in .queue.yml at all; found in the same untracked-pool sweep as cmeel-libomp. This is cmeel's own template/demo package for the cmeel build-backend itself (per its name and homepage), not a real library consumers would install - closes no real riscv64 gap. No worktree, branch or PR created.

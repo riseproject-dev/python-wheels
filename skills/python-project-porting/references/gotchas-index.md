@@ -263,7 +263,7 @@ The porting gotchas (566 of them) live in [`references/gotchas/`](gotchas/), spl
   can pass on a vendored library while no extension module is shipped at all; also, a
   `--platform linux/riscv64` container on an x86_64 host runs an x86_64 bundled binary
   *natively*, so it cannot demonstrate an arch mismatch (the httpstan/stanc3 case).
-- **470** — A `.queue.yml` note reading `abi: 0` is a wheel *build tag* (PEP 427's build
+- **470** — A `.state/port/` note reading `abi: 0` is a wheel *build tag* (PEP 427's build
   number, stamped by `Generator: cmeel`), not an ABI tag: the wheels are ordinary
   per-interpreter compiled ones. For a co-installed-prefix ecosystem like cmeel, `readelf -d`
   on one released wheel of any arch names every sibling distribution that needs its own port,
@@ -1974,10 +1974,9 @@ The porting gotchas (566 of them) live in [`references/gotchas/`](gotchas/), spl
 - **163** — A maintainer hold that *names* a condition is an instruction to come back and
 - **173** — `gh pr list --state open --head <pkg>` does not see a *merged* PR, so a finished
 - **208** — A fresh `main` publish dispatch finishing green does not mean
-- **370** — `.queue.yml` lives on `main` in a checkout shared by every concurrently
-  running agent — edit it from an ephemeral detached worktree off fresh `origin/main`
-  per state transition, and re-read the entry back after every push to catch a
-  concurrent stale-based commit reverting it.
+- **370** — A package's state file (`.state/port/<pkg>.yaml`) is committed to `main` alone,
+  never with port files, and a port worker never commits it itself — the last step of its
+  run does, with `ci_scripts/safe_push_main.sh`.
 - **380** — A project that splits every release into two independently-named PyPI
   packages from one build needs two `_publish-wheel.yml` calls with disjoint artifact
   patterns, not two patterns on one call — the reusable workflow asserts a single

@@ -1,0 +1,2 @@
+status: parked
+notes: Intel Simplified Software License (confirmed via PyPI classifier/metadata), same licensing family as oneccl and the onemkl-sycl-* entries (both already parked). 2022.1.2 ships one wheel, manylinux_2_28_x86_64 only, py2.py3-none (prebuilt binary, not a real abi tag). Zero sdist across all 32 releases on PyPI. No riscv64 anywhere, no buildable source published. No worktree/PR created.

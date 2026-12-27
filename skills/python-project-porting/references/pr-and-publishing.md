@@ -102,10 +102,12 @@ shape (it is in the diff), or any debugging history. Do not hard-wrap (see PR / 
 
 ## PR / CI conventions
 
-- **Never change a PR's draft status.** A draft is a deliberate hold — usually the port is
-  finished and green but depends on a package that is not on the registry yet. Green checks
-  are not a reason to mark it ready; the maintainer flips it when the dependency lands. Only
-  do it when explicitly asked for that PR.
+- **Never change a PR's draft status, and never merge.** The orchestrator
+  (`pipeline/orchestrator.py`) marks a bot PR on a `package/` branch ready and squash-merges
+  it as soon as all its checks are green; a PR stays draft until that tick. To hold a green
+  port, for example because it depends on a package that is not on the registry yet, set its
+  state file (`.state/port/<pkg>.yaml`) to a status other than `porting`: the orchestrator
+  then leaves the PR alone.
 
 - **Never hard-wrap a PR description.** Write each paragraph and each bullet as one long
   line and let the GitHub UI wrap it; manual line breaks reflow badly at any other width.

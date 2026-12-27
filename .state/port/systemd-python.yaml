@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, no gap to close (gotcha 126 shape, feasibility-and-triage.md). Confirmed via real PyPI JSON across all releases that systemd-python ships sdist only, never a wheel on any platform/arch including x86_64 - real C extension (_daemon, _journal, _reader) linking the system libsystemd, source-only by design. packages.ubuntu.com/noble/riscv64/libsystemd-dev returns 200, so the sdist build already works the same on riscv64 as on x86_64. No worktree/branch/PR created - none needed.

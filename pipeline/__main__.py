@@ -1,0 +1,54 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+"""Command line of the package porting pipeline. Run it from the repository root."""
+
+import argparse
+import os
+
+from . import migrate, orchestrator, worker
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="python -m pipeline", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    tick = commands.add_parser(
+        "tick", help="run one orchestrator tick and print its report"
+    )
+    tick.add_argument(
+        "--push",
+        action="store_true",
+        help="merge, launch workers and push state changes; without it, change nothing",
+    )
+    tick.add_argument(
+        "--unblock", action="store_true", help="also run the daily unblock pass"
+    )
+
+    record = commands.add_parser(
+        "record", help="commit the state file a worker session left"
+    )
+    record.add_argument("package")
+    record.add_argument("--run-url", required=True, help="link to the worker run")
+    record.add_argument(
+        "--failed", action="store_true", help="the session did not succeed"
+    )
+
+    commands.add_parser(
+        "migrate", help="one-time split of .queue.yml into .state/port/"
+    )
+
+    args = parser.parse_args()
+    if args.command == "tick":
+        report = orchestrator.tick(args.push, args.unblock)
+        print(report)
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(summary, "a") as stream:
+                stream.write(report)
+    elif args.command == "record":
+        worker.record(args.package, args.run_url, args.failed)
+    else:
+        migrate.migrate()
+
+
+if __name__ == "__main__":
+    main()

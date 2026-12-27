@@ -1,0 +1,2 @@
+status: no-gap
+notes: 'No-gap (gotcha 27/50/126 shape). Control-systems candidate (python-control: transfer functions, state-space, root-locus, etc). Verified real upstream (BSD-3-Clause). PyPI 0.10.2 ships exactly one `control-0.10.2-py3-none-any.whl` plus the sdist -- pure Python (numpy/scipy/matplotlib), no ext_modules, no compiled component at all. riscv64 already gets the identical pure wheel every other platform gets. No worktree/branch/PR created.'

@@ -19,7 +19,9 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
 - **208** — A fresh `main` publish run finishing green does not mean
 - **357** — A single combined-interpreter build job's artifact name needs to match the
 - **380** — A project that splits every release into two independently-named PyPI
-- **370** — `.queue.yml` lives on `main` in a checkout shared by every concurrently
+- **370** — A package's state file (`.state/port/<pkg>.yaml`) is committed to `main` alone,
+  never with port files, and a port worker never commits it itself — the last step of its
+  run does.
 - **413** — `git -C <dir> apply <glob>` hands git the *literal* glob — the shell expands
 - **458** — A failed job with no log at all and its steps still `in_progress` is a dead
 - **508** — A job is not hung because *you* think it has been long: compare its `started_at`
@@ -264,12 +266,11 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
       `_publish-wheel.yml` updates only on a run whose ref was `main`. Read the `push`
       run's conclusion and the package PR; the YAML on `main` lags the wheels by however
       long the maintainer takes.
-    - **The `.queue.yml` entry is the *other* direction of the same trap: its `status`/`notes`
-      are a pre-port research snapshot, not live state, so a fully published package can still
-      read `status: porting`, `pr: null` with a note asserting "no riscv64 on PyPI or
-      pypi.riseproject.dev".** Nothing rewrites an entry when the PR merges or the publish
-      lands — only an agent does, and one that stops early (or whose push got clobbered per
-      gotcha 370) leaves the entry contradicting `main` indefinitely. Never take the queue note
+    - **The state file's `notes` are the *other* direction of the same trap: they are a
+      research snapshot, not live state, so a note can still assert "no riscv64 on PyPI or
+      pypi.riseproject.dev" after that stopped being true.** The orchestrator deletes the
+      state file once `docs/packages/<pkg>.yaml` is on `main`, but nothing rewrites the notes
+      of a package that is still in flight. Never take a note
       as the current state of a port: settle it against `main` and the registry with 173's three
       calls first. py-ed25519-zebra-bindings 1.3.0 was already merged (#1241), released and live
       on the registry for twelve days while its entry still said `porting`; the whole "port"
@@ -309,32 +310,19 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
       multi-hour single-job build this means eating a full rebuild to re-validate just
       the artifact name.
 
-370. **`.queue.yml` lives on `main` in a checkout shared by every concurrently
-    running agent, so a plain `git add .queue.yml && git commit` can silently commit
-    (and thus attribute to your message) another agent's unrelated in-flight edit sitting
-    in the same working tree — or worse, a *stale* full-file write from another agent can
-    revert your own just-pushed change back to its old value the moment that agent's
-    commit lands (observed live: an xrootd `porting` update was clobbered back to `queued`
-    three commits later by a sibling agent that had started from a checkout predating the
-    push).** Editing the shared worktree in place is not safe for this file. Instead, edit
-    it from an ephemeral, isolated worktree checked out fresh from `origin/main` for each
-    state transition:
-    ```bash
-    git fetch origin main
-    git worktree add --detach .git/pw-scratch/<pkg>/queue-edit origin/main
-    # edit .git/pw-scratch/<pkg>/queue-edit/.queue.yml, validate parseability + count
-    git -C .git/pw-scratch/<pkg>/queue-edit commit -am "queue: mark <pkg> as <state>, ..."
-    git -C .git/pw-scratch/<pkg>/queue-edit push origin HEAD:main
-    git worktree remove .git/pw-scratch/<pkg>/queue-edit --force
-    ```
-    This guarantees the commit's tree is exactly `origin/main` plus your one-entry diff,
-    with nothing else riding along. It does not fully close the race — another agent can
-    still push between your fetch and your push (retry with a fresh fetch on rejection),
-    or land a stale-based commit of their own *after* yours that reverts it the same way
-    yours could have reverted theirs. **Re-read the entry back from `origin/main` after
-    every push in this same session** (not just trust the push exit code) so a collision
-    like the one above is caught and re-applied immediately rather than surfacing only
-    at the next periodic queue.yml audit.
+370. **A package's state file (`.state/port/<pkg>.yaml`) is committed to `main` alone,
+    never with port files, and a port worker never commits it itself.** The pipeline
+    keeps one small file per package (`status`, `blocked_on`, `notes`), so two writers
+    only collide when they touch the same package, and the worker workflow's concurrency
+    group allows one worker per package. A worker edits its file in the checkout and
+    leaves it uncommitted; the last step of the run (`python -m pipeline record`) takes
+    the latest `origin/main`, commits that one file and pushes it with
+    `ci_scripts/safe_push_main.sh`, which rebases and retries on a race. A maintainer
+    editing a state file by hand does the same: a commit that contains only `.state/`
+    files, pushed straight to `main`. This replaced the single `.queue.yml`, where a
+    stale full-file write from one agent could revert another agent's just-pushed entry
+    (observed live: an xrootd `porting` update was clobbered back to `queued` three
+    commits later).
 
 380. **A project that splits every release into two independently-named PyPI
     packages from one build needs two `_publish-wheel.yml` calls, not two artifact

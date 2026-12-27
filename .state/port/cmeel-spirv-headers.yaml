@@ -1,0 +1,2 @@
+status: not-applicable
+notes: 'Not a port candidate: the published PyPI wheel (cmeel_spirv_headers-1.4.335.0-1-py3-none-any.whl) is a true py3-none-any wheel - header-only, zero compiled code. Already installs and works on riscv64 via the public-PyPI fallback with no action from this repo. Recorded here so future mining cycles do not re-spend time re-discovering this, and so cmeel-spirv-tools/cmeel-glslang''s own entries above correctly treat it as a non-blocking build dependency.'

@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, no gap to close (gotcha 50/126, feasibility-and-triage.md). Confirmed via real PyPI JSON across all 4 releases (0.0.1-0.0.4) that pesq (a small Cython wrapper over the ITU-T P.862 PESQ reference C implementation) has only ever published an sdist, zero wheels on any platform or release (last release 0.0.4, 2022-05-17). Every Linux arch, x86_64 included, already builds this C wrapper from source via pip today. No arch-specific gap to close. No worktree/branch/PR created.

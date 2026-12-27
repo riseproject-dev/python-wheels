@@ -1,0 +1,2 @@
+status: parked
+notes: PR 5266 was closed unmerged by the maintainer because a -cu13 distribution built without CUDA support is not a meaningful port. Do not retry unless a CUDA-capable riscv64 build is possible.

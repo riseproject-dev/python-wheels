@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, no gap to close (gotcha 50 shape, feasibility-and-triage.md). Confirmed live via PyPI JSON that Polygon3 3.0.9.1 ships ZERO wheels on PyPI for any platform or architecture, x86_64 included - sdist only (a C++ extension wrapping a vendored gpc polygon-clipping library, built via plain setup.py). Every user already builds from source on every arch; riscv64 gets the identical from-source path. No worktree/branch/PR created - none needed.

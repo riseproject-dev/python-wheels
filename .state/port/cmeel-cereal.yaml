@@ -1,0 +1,2 @@
+status: not-applicable
+notes: 'Not a port candidate: the published PyPI wheel (cmeel_cereal-1.3.2-0-py3-none-any.whl) is a true py3-none-any wheel - cereal is a header-only C++ serialization library, zero compiled code. Already installs and works on riscv64 via the public-PyPI fallback with no action from this repo. Recorded so future mining cycles do not re-spend time re-discovering this.'

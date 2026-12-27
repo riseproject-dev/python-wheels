@@ -1,0 +1,2 @@
+status: no-gap
+notes: 'No-gap, added 2026-12-15 from the coordinator''s missing-dependency list (xdas is named in the seisbench note; the others are not named in any queue note). Live check 2026-12-15: PyPI latest 0.6.1 ships hachiko-0.6.1-py3-none-any.whl (pure Python, installs on riscv64 unchanged) plus sdist; pypi.riseproject.dev/simple/hachiko/ returns 404. A riscv64 build would produce the same bytes. License: MIT. Reconsider only if upstream drops the universal wheel or adds compiled code.'

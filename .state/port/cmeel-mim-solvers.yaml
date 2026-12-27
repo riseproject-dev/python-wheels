@@ -1,0 +1,2 @@
+status: blocked-on-dependency
+notes: 'Not in .queue.yml at all; found in the same untracked-pool sweep as cmeel-libomp. requires_dist (live PyPI JSON): cmeel, crocoddyl, proxsuite, cmeel-boost~=1.83.0 - none of crocoddyl/proxsuite/cmeel-boost are confirmed published on this registry yet. Genuinely blocked. Re-checked 2026-12-22: cmeel-boost 1.83.0 is now on RISE; crocoddyl and proxsuite are still missing. Still blocked.'

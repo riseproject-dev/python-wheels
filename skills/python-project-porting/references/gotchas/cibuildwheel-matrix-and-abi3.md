@@ -1142,7 +1142,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/cibuildwheel-matrix-an
 
 549. **A queue note's odd-looking interpreter tag is not evidence of scraped garbage — verify
     it against the live PyPI JSON and the extension crate's own dependency line before
-    discounting the matrix (the ignore-python case).** ignore-python 0.4.1's `.queue.yml` note
+    discounting the matrix (the ignore-python case).** ignore-python 0.4.1's `.state/port/` note
     listed `cp310,cp311,cp312,cp313,cp314,cp315,cp39,pp311` among 84 upstream Linux wheels;
     `cp315` (a CPython minor with no public stable release as of the queue date) and `pp311`
     read like a scraping artifact or a stale/duplicated tag, cheap to wave off before ever

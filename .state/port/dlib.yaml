@@ -1,0 +1,2 @@
+status: parked
+notes: Parked, no gap to close (gotcha 50/126 shape, feasibility-and-triage.md). Confirmed live via PyPI JSON that dlib 20.0.1 ships ZERO wheels on PyPI for any platform/architecture despite historically shipping real per-platform wheels - sdist only now. CMake-from-source is already the universal install path on every arch including x86_64, so riscv64 closes no gap. (Distinct from the already-tracked dlib-bin fork, which does ship real per-platform wheels under a different name.) No worktree/branch/PR created - none needed.

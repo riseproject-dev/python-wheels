@@ -1,0 +1,2 @@
+status: blocked-on-dependency
+notes: Depends on itk-core, which is blocked (the itk-core entry records why), so this cannot be ported until itk-core is published.

@@ -1,0 +1,102 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+
+name: Port worker
+
+# The orchestrator maps the runs of this workflow to packages by their name.
+run-name: ${{ inputs.package }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Normalized PyPI name of the package to port
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One worker per package at a time.
+concurrency:
+  group: port-${{ inputs.package }}
+  cancel-in-progress: false
+
+env:
+  PACKAGE: ${{ inputs.package }}
+
+jobs:
+  port:
+    runs-on: ubuntu-latest
+    steps:
+      # A push or a pull request made with GITHUB_TOKEN raises no events, so
+      # the package's CI would not start. Everything is done as the App.
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # For local reproduction in the riscv64 porting image.
+      - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a  # v4.3.0
+        with:
+          platforms: riscv64
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      - name: Set the commit identity
+        id: identity
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          ci_scripts/git-identity.sh
+          echo "name=$(git config user.name)" >> "$GITHUB_OUTPUT"
+          echo "id=$(git config user.email | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
+
+      # One session, one iteration on one package, as the /port-package
+      # command describes (.claude/commands/port-package.md). The session pushes the
+      # package branch and opens the pull request itself, as the App.
+      # .claude/settings.json turns off the attribution the tool would add to
+      # commits and pull requests.
+      - name: Run the porting session
+        id: session
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ steps.app-token.outputs.token }}
+          # The orchestrator dispatches this workflow as the App.
+          allowed_bots: ${{ steps.app-token.outputs.app-slug }}
+          bot_name: ${{ steps.identity.outputs.name }}
+          bot_id: ${{ steps.identity.outputs.id }}
+          # With allowed_bots the action denies every command no rule allows,
+          # unless auto mode is asked for.
+          claude_args: --permission-mode auto
+          prompt: /port-package ${{ inputs.package }}
+
+      # An App token lives one hour and the session may have outlived the first.
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
+        id: state-token
+        if: always()
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+
+      # The session leaves .state/port/<package>.yaml in the checkout. Commit
+      # it alone to main, or record needs-maintainer when the session failed
+      # or left no valid file. git takes GH_TOKEN through the credential helper
+      # the session step configured.
+      - name: Commit the state file
+        if: always()
+        env:
+          GH_TOKEN: ${{ steps.state-token.outputs.token }}
+          FAILED: ${{ steps.session.outcome != 'success' && '--failed' || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: uv run --with pyyaml python -m pipeline record "$PACKAGE" --run-url "$RUN_URL" $FAILED
