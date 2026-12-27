@@ -1,5 +1,6 @@
-status: porting
+status: triaged
 notes: |
+  Re-triaged 2026-12-27: no PR, no branch, no workflow on main; package file written (one target 3.11:manylinux, matrix 1 row). Earlier port attempt was lost.
   Triage (2026-12-27): skylos 5.13.0 (PyPI latest, Apache-2.0, requires-python >=3.11) is pure Python, but upstream's Linux/macOS/Windows wheels
   (py3-none-<platform>) bundle a static Go engine, skylos/engines/go/skylos-go. riscv64 pip gets only py3-none-any, with no Go analysis. That is a genuine gap.
   No wheel on pypi.riseproject.dev. All runtime deps resolve on riscv64 from PyPI plus the RISE index (libcst, tree-sitter*, pyyaml, pydantic-core, rpds-py...).
