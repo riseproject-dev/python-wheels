@@ -1,0 +1,131 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/carlkidcrypto/ezsnmp_data_logger/blob/v2026.12.20/.github/workflows/build_and_publish_to_pypi.yml
+name: Build ezsnmp-data-logger wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ezsnmp-data-logger.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ezsnmp-data-logger.yml'
+      - 'docs/packages/ezsnmp-data-logger.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ezsnmp-data-logger.yml'
+      - 'docs/packages/ezsnmp-data-logger.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ezsnmp-data-logger
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ezsnmp-data-logger ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: ezsnmp-data-logger
+      version: ${{ matrix.version }}
+      repository: carlkidcrypto/ezsnmp_data_logger
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      # The ezsnmp C++ sources are compiled from the third_party/ezsnmp submodule.
+      checkout-submodules: 'true'
+      pre-build: |
+        cp third_party/ezsnmp/LICENSE LICENSE.ezsnmp
+        cp /usr/share/common-licenses/Apache-2.0 LICENSE.openssl
+        curl -fsSL -o LICENSE.net-snmp https://raw.githubusercontent.com/net-snmp/net-snmp/v5.10.pre2/COPYING
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # CIBW_ENVIRONMENT from the reusable workflow hides pyproject.toml's Linux environment, so repeat it.
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        UV_INDEX=https://pypi.riseproject.dev/simple
+        UV_INDEX_STRATEGY=unsafe-best-match
+        EZSNMP_BUILD_JOBS=auto
+        PATH=/usr/local/bin:$PATH
+        LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+      # The checkout is not cibuildwheel's project directory, so pyproject.toml's before-all needs a cd.
+      cibw-before-all-linux: >-
+        if command -v apk; then apk add openssl git curl; fi &&
+        cd {package} && bash tools/prepare_linux_netsnmp.sh &&
+        python3 tools/prepare_sqlite3_amalgamation.py && python3 tools/prepare_ezsnmp_source.py
+      # Some tests read the build scripts, bindings and repository manifests from the checkout.
+      cibw-test-sources: >-
+        python_tests tools configs bindings interface include src .github .doxygen .gitignore
+        .gitmodules .sonarcloud.properties codecov.yml pyproject.toml setup.py meson.build
+        CMakeLists.txt sphinx_docs_build/source/conf.py ezsnmp_data_logger/entry_desktop.py
+        ezsnmp_data_logger/shortcuts.py ezsnmp_data_logger/gui/static
+      cibw-test-requires: pytest==9.2.0 swig==4.5.1
+      # Upstream tests an in-place build: LD_LIBRARY_PATH lets the bundling test find the libraries
+      # auditwheel vendored, and it cannot run on musl, whose ldd rejects a Python extension.
+      cibw-test-command: >-
+        cd ezsnmp-data-logger &&
+        python -c 'import ezsnmp_data_logger as m; assert m.has_ezsnmp_support()' &&
+        LD_LIBRARY_PATH=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')/ezsnmp_data_logger.libs:$LD_LIBRARY_PATH
+        pytest -v python_tests
+        ${{ matrix.platform == 'musllinux' && '--deselect=python_tests/test_swig_bindings.py::test_self_contained_native_extension_bundling' || '' }}
+
+  gpl_sources:
+    name: Collect GPL sources for ezsnmp-data-logger ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: ezsnmp-data-logger
+      version: ${{ matrix.version }}
+      # The musllinux wheels vendor the image's libstdc++ and libgcc_s.
+      packages: gcc
+
+  publish:
+    name: Publish ezsnmp-data-logger ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: ezsnmp-data-logger
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: ezsnmp-data-logger-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
