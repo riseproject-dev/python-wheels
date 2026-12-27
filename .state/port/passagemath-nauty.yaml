@@ -1,2 +1,22 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: triaged
+notes: |
+  Live check 2026-12-27: PyPI latest 10.8.17 (sdist + cp311, cp312-abi3, cp314t wheels
+  for manylinux/musllinux x86_64/aarch64 and macOS). No riscv64 wheel on PyPI, no
+  main workflow, no package/passagemath-nauty branch; pypi.riseproject.dev has no
+  project page. Genuine gap. License GPL-2.0-or-later (sdist pyproject.toml).
+  Source: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-nauty
+  (pyproject.toml.m4, setup.py, repair_wheel.py), same split layout as the already ported
+  passagemath-bliss / -cliquer / -mcqd / -graphs: copy build-passagemath-bliss.yml
+  and its patches/ as the model (see gotcha 722 on VERSION.txt, and the passagemath-conf
+  version pin note in build-tool-drift-and-pins.md).
+  Build requires: setuptools>=77, pkgconfig, passagemath-conf/-setup/-environment
+  ~=10.8.17.0, cython>=3.1,<3.4, cysignals>=1.11.2. Pin passagemath-conf to the matrix version.
+  Runtime deps: cysignals (ported, build-cysignals.yml on main), passagemath-environment
+  (py3-none-any universal), passagemath-graphs ~=10.8.17.0. RISK: main declares
+  passagemath-graphs only at 10.8.13 (published); a pip install of nauty 10.8.17 on
+  riscv64 needs graphs 10.8.17, so a graphs upgrade is needed for the install test
+  (the nauty wheel itself builds from sdist and bundles nauty C code, no system lib).
+  Targets (check_versions): 3.11, 3.12-abi3, 3.14t, each manylinux+musllinux (6 jobs).
+  Upstream wheels are built with cibuildwheel in the passagemath repo; test command:
+  sage-style doctests via passagemath-repl, or at minimum import sage.graphs.graph_generators_pyx
+  / geng wrapper smoke test.
