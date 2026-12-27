@@ -1,2 +1,5 @@
-status: queued
-notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry seisbench (its note names xinterp as an xdas dependency without riscv64 wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 0.2.1, 63 wheels (cp311+ for manylinux x86_64/aarch64/armv7l/ppc64le/s390x, macOS, Windows) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/xinterp/ returns 404. Real gap (Rust extension). License not stated in PyPI metadata; verify from the sdist. Requires-Python >=3.11. Stage: queued, not yet triaged.'
+status: needs-maintainer
+notes: |
+  Added 2026-12-15 as a dependency of blocked-on-dependency entry seisbench (its note names xinterp as an xdas dependency without riscv64 wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 0.2.1, 63 wheels (cp311+ for manylinux x86_64/aarch64/armv7l/ppc64le/s390x, macOS, Windows) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/xinterp/ returns 404. Real gap (Rust extension). License not stated in PyPI metadata; verify from the sdist. Requires-Python >=3.11. Stage: queued, not yet triaged.
+
+  The triage session left no decision: https://github.com/riseproject-dev/python-wheels/actions/runs/52158964136
