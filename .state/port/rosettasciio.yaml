@@ -1,2 +1,15 @@
-status: queued
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~79,633 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged against PyPI latest 0.16.0 (2026-11 release), source https://github.com/hyperspy/rosettasciio, GPL-3.0-or-later.
+  main has no build-rosettasciio.yml, no package file, and no package/rosettasciio PR. pypi.riseproject.dev has no rosettasciio.
+  Why no gap: PyPI publishes rosettasciio-0.16.0-py3-none-any.whl, a pure-Python wheel that upstream builds on purpose
+  (DISABLE_C_EXTENSIONS=1, release.yml job pure_python_wheel) and that installs on riscv64. The only compiled code is one
+  Cython extension, rsciio/bruker/unbcf_fast, an optional accelerator for Bruker .bcf reading. rsciio/bruker/_api.py wraps
+  the import in try/except ImportError and falls back to a slower pure-Python parser (fast_unbcf = False). Everything else
+  in the package is pure Python.
+  Runtime dependencies (dask[array], numpy, pint, python-box, pyyaml, python-dateutil) are all pure Python or already have
+  riscv64 wheels (numpy, pyyaml, python-box on the RISE registry). Optional extras are not required.
+  Would change if: upstream drops the pure-Python wheel or the fallback, or the maintainer wants the Cython accelerator
+  shipped for riscv64. A port would then be a cibuildwheel build of the sdist (setuptools + cython>=3.1, setuptools_scm),
+  with upstream tests run as `pytest --pyargs rsciio` with extra `tests` and CIBW_TEST_SOURCES=rsciio/tests/data,
+  CIBW_TEST_ENVIRONMENT=RSCIIO_TEST_DATA_SOURCE=rsciio/tests/data. Upstream's targets are cp311 to cp315 and cp314t/cp315t.
