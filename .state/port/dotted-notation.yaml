@@ -1,22 +1,11 @@
 status: porting
 notes: |
-  Triage (2026-12-27): genuine gap. dotted-notation 0.58.4 (MIT, pure-Python dep pyparsing>=3) ships
-  Cython-compiled wheels for cp311-cp315 on x86_64/aarch64/macOS/Windows plus a py3-none-any fallback;
-  no riscv64 wheel on PyPI or pypi.riseproject.dev. Build deps (setuptools, cython) are pure/available.
-  Upstream recipe: freywaid/dotted v0.58.4 .github/workflows/publish.yml + [tool.cibuildwheel] in pyproject.toml
-  (test-command asserts dotted.native.active() and runs pytest {project}/tests).
-  Local validation: porting image digest ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba under QEMU.
-  Built a cp312 wheel from the v0.58.4 checkout with pip wheel (18 min; wheel is compiled) and ran the upstream
-  tests against it: 2767 passed, 247 skipped (4 min).
-  NOT PUSHED: the GitHub token expired during the local build (push got 401), so the branch package/dotted-notation
-  does not exist on origin and no PR was opened. Next worker: recreate from origin/main:
-  - docs/packages/dotted-notation.yaml: package-name dotted-notation, source-code https://github.com/freywaid/dotted,
-    license MIT, one pending version 0.58.4, then fill slots with check_versions.py --python-targets dotted-notation
-    (gives cp311-cp315 manylinux+musllinux).
-  - .github/workflows/build-dotted-notation.yml: copy build-astral-yaml.yml shape (setup, build_wheels with
-    include: fromJSON(matrix), publish); repository freywaid/dotted, ref v${{ matrix.version }},
-    artifact-tag ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64, cibw-build
-    ${{ matrix.python }}-${{ matrix.platform }}_riscv64, no test overrides (pyproject's test-command is used),
-    header comment linking upstream publish.yml. No patches needed.
-  Then run check_port_pr_scope.sh --branch, push, open the draft PR "dotted-notation: add riscv64 build workflow".
-  Musllinux was not tried locally; left to CI.
+  Genuine gap: dotted-notation 0.58.4 (MIT) ships compiled wheels for cp311-cp315 on x86_64/aarch64/macOS/Windows
+  plus py3-none-any; no riscv64 wheel on PyPI or pypi.riseproject.dev. Deps: pyparsing (pure).
+  Draft PR opened from package/dotted-notation (workflow build-dotted-notation.yml, docs/packages/dotted-notation.yaml,
+  no patches). Workflow uses upstream's [tool.cibuildwheel] test-command unchanged; matrix from setup rows.
+  Local validation (earlier worker): porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU, cp312 wheel built via pip wheel (18 min, compiled), upstream tests 2767 passed, 247 skipped (4 min).
+  This session: validated the matrix with pending_versions.py and ran check_port_pr_scope.sh; no cibuildwheel run locally.
+  Musllinux and the other interpreters left to CI.
+  Next: wait for the PR checks; repair any red job.
