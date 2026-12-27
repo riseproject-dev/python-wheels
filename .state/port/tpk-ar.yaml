@@ -1,2 +1,13 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: no-gap
+notes: |
+  Checked 2026-12-27. PyPI latest is 0.2.4 and the only release file is the
+  sdist tpk_ar-0.2.4.tar.gz; no wheels exist for any platform.
+  The sdist is pure Python (setuptools, no C, C++, Cython or Rust sources).
+  Its only dependency is typing_extensions on Python below 3.11. brotli and
+  lz4 are optional extras. A source install builds and runs the same on riscv64
+  as on every other Linux architecture.
+  Not ported: no build-tpk-ar.yml on main and no package/tpk-ar pull request.
+  MIT license, source at https://github.com/K0lb3/tpk_ar.
+  Would change if upstream adds a compiled extension.
+  The optional extras brotli and lz4 are separate packages with their own
+  riscv64 status; they do not affect this package.
