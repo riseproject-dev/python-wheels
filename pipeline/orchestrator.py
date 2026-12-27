@@ -74,9 +74,6 @@ SHARED_WORKFLOWS = {
 # handled the package, `triaged` while it waits for a place in the port flow,
 # `porting` from then on.
 ACTIVE = ("queued", "triaged", "porting")
-# The port statuses that end a port. A package file that main got for such a
-# port is removed.
-ENDED = ("no-gap", "parked", "not-applicable", "blocked")
 # A package holds its other versions back while one of them has such a status.
 HOLDING = ("backfilling", "needs-maintainer", "blocked-on-dependency")
 
@@ -274,25 +271,16 @@ def active_workers():
     return workers
 
 
-def package_prs():
-    """The open pull requests on package/<pkg> branches of this repository.
-
-    Returns those of the bot, by package, and the packages of the others.
-    """
-    bot, others = {}, set()
-    for pr in gh_list(f"repos/{REPO}/pulls?state=open&per_page=100"):
-        ref = pr["head"]["ref"]
+def bot_prs():
+    """The open pull requests of the bot on package/<pkg> branches of this repository, by package."""
+    return {
+        pr["head"]["ref"].removeprefix("package/"): pr
+        for pr in gh_list(f"repos/{REPO}/pulls?state=open&per_page=100")
+        if pr["user"]["login"] == BOT
+        and pr["head"]["ref"].startswith("package/")
         # head.repo is null once the fork a pull request came from is deleted.
-        if (
-            not ref.startswith("package/")
-            or (pr["head"]["repo"] or {}).get("full_name") != REPO
-        ):
-            continue
-        if pr["user"]["login"] == BOT:
-            bot[ref.removeprefix("package/")] = pr
-        else:
-            others.add(ref.removeprefix("package/"))
-    return bot, others
+        and (pr["head"]["repo"] or {}).get("full_name") == REPO
+    }
 
 
 def head_runs(sha):
@@ -474,17 +462,6 @@ def dispatch_pr_build(pkg):
     )
 
 
-def remove_port_file(pkg):
-    """Commit the removal of docs/packages/<pkg>.yaml alone. The next state push takes it to main."""
-    file = f"docs/packages/{pkg}.yaml"
-    subprocess.run(["git", "rm", "--quiet", file], check=True)
-    message = f"{pkg}: remove the package file of a port that ended"
-    subprocess.run(
-        ["git", "commit", "--quiet", "--signoff", "--message", message, "--", file],
-        check=True,
-    )
-
-
 def build_run(run):
     """The build run with that id, or None when GitHub does not return it."""
     try:
@@ -509,7 +486,7 @@ def tick(push, unblock):
     """Run one tick and return its report. Without push, change nothing."""
     # 1. Observe
     workers = active_workers()
-    prs, foreign = package_prs()
+    prs = bot_prs()
     ports = state.read_ports()
     backfills = state.read_backfills()
     dashboard = json.loads(fetch(DASHBOARD_URL))["data"]
@@ -685,14 +662,6 @@ def tick(push, unblock):
                 actions[pkg] = "ported, state file deleted"
                 if push:
                     state.delete(pkg)
-            elif (
-                ports[pkg]["status"] in ENDED and port_file(pkg) and pkg not in foreign
-            ):
-                actions[pkg] = (
-                    "package file removed" if push else "would remove the package file"
-                )
-                if push:
-                    remove_port_file(pkg)
 
         # 4. Backfill state files, first match wins
         unread = {build_package(name) for name in unreadable}

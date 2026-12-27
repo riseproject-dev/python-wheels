@@ -31,7 +31,6 @@ from pending_versions import (
     RISCV64_PYTHONS,
     apply_floor_to_targets,
     base_versions,
-    declares_port,
 )
 from update_doc import version_blocks
 
@@ -47,16 +46,11 @@ TARGET_PYTHON_VERSIONS = [f"3.{tag[3:]}" for tag in RISCV64_PYTHONS]
 
 
 def read_packages() -> List[str]:
-    """
-    Read active package names from docs/packages/<pkg>.yaml files.
-
-    A package that is still being ported is left out: its file is on main
-    before its build workflow, and its version is not to be upgraded yet.
-    """
+    """Read active package names from docs/packages/<pkg>.yaml files."""
     packages = []
     for yaml_file in sorted(DOCS_DIR.glob("*.yaml")):
         package_data = yaml.safe_load(yaml_file.read_text()) or {}
-        if "deprecated" in package_data or declares_port(yaml_file.stem):
+        if "deprecated" in package_data:
             continue
         packages.append(yaml_file.stem)
     return packages

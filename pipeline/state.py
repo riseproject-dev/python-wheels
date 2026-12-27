@@ -173,25 +173,12 @@ def push_main(attempts=1):
     return False
 
 
-def unpushed():
-    """Whether HEAD has commits that main, as it was last fetched, does not have."""
-    count = subprocess.run(
-        ["git", "rev-list", "--count", "origin/main..HEAD"],
-        check=False,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        text=True,
-    ).stdout.strip()
-    return count not in ("", "0")
-
-
 def push(message, attempts=1):
-    """Commit the .state changes alone and push to main, with the commits that wait for it."""
+    """Commit the .state changes alone and push the commit to main."""
     subprocess.run(["git", "add", "--all", ".state"], check=True)
     staged = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
-    if staged.returncode:
-        subprocess.run(["git", "commit", "--signoff", "--message", message], check=True)
-    elif not unpushed():
+    if staged.returncode == 0:
         return
+    subprocess.run(["git", "commit", "--signoff", "--message", message], check=True)
     if not push_main(attempts):
         raise subprocess.CalledProcessError(1, "ci_scripts/safe_push_main.sh")
