@@ -478,8 +478,9 @@ def dispatch_pr_build(pkg):
 
     GitHub knows the workflow from the run that the pull request raised. A run
     on an older commit of the branch is of no use: this one cancels it.
+    Returns the id of the run, or None when the response of GitHub has none.
     """
-    gh(
+    response = gh(
         "--method",
         "POST",
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/dispatches",
@@ -487,7 +488,28 @@ def dispatch_pr_build(pkg):
         f"ref=package/{pkg}",
         "-f",
         "inputs[cancel-in-progress]=true",
+        "-F",
+        "return_run_details=true",
     )
+    run = response.get("workflow_run_id") if isinstance(response, dict) else None
+    return run if type(run) is int else None
+
+
+def pr_build(pkg, runs):
+    """The newest build run of pkg among the runs of the head commit of its pull request, or None.
+
+    It is a build that a tick dispatched on the branch. The run that the pull
+    request raised builds only when the pull request brings its own package
+    file.
+    """
+    event = "workflow_dispatch" if port_file(pkg) else "pull_request"
+    builds = [
+        run
+        for run in runs
+        if run["path"].partition("@")[0] == f".github/workflows/build-{pkg}.yml"
+        and run["event"] == event
+    ]
+    return max(builds, key=lambda run: run["id"], default=None)
 
 
 def build_run(run):
@@ -520,7 +542,7 @@ def tick(push, unblock):
     dashboard = json.loads(fetch(DASHBOARD_URL))["data"]
     declared, pending, unreadable = tracked_versions()
 
-    checks = {}  # package -> check state of its pull request, when it was read
+    builds = {}  # port package -> the build run of its pull request, for the report
     runs = {}  # (package, version) -> its build run, when it was read
     actions = {}  # package or (package, version) -> what this tick did, for the report
     repairs = []  # port packages in flight that want a worker
@@ -652,14 +674,15 @@ def tick(push, unblock):
         # 2. Pull requests, first match wins
         for pkg, pr in prs.items():
             port = is_port(pkg)
+            head = head_runs(pr["head"]["sha"])
+            builds[pkg] = pr_build(pkg, head)
             if build_package(pkg) in workers:
                 continue
             if port and status(pkg) not in ACTIVE:
                 continue
-            head = head_runs(pr["head"]["sha"])
             head_checks = checks_of(head)
-            checks[pkg] = check_state(head_checks)
-            if checks[pkg] == "running":
+            checks = check_state(head_checks)
+            if checks == "running":
                 continue
             # A worker judged the red runs a runner flake. The failed jobs of
             # those on their first attempt are rerun, and the request is spent.
@@ -682,9 +705,9 @@ def tick(push, unblock):
                 if flaky:
                     actions[pkg] = "failed jobs rerun"
                     continue
-            if port and (checks[pkg] == "red" or has_new_feedback(pr)):
+            if port and (checks == "red" or has_new_feedback(pr)):
                 repairs.append(pkg)
-            elif checks[pkg] != "green":
+            elif checks != "green":
                 continue
             # Main declares the version, so the checks built nothing: the
             # build is dispatched on the branch, and its run joins the checks.
@@ -693,10 +716,16 @@ def tick(push, unblock):
                     actions[pkg] = "would dispatch the build"
                     continue
                 try:
-                    dispatch_pr_build(pkg)
+                    run = dispatch_pr_build(pkg)
                     actions[pkg] = "build dispatched"
                 except subprocess.CalledProcessError:
                     actions[pkg] = "build dispatch failed"
+                    continue
+                if run is not None:
+                    builds[pkg] = {
+                        "status": "queued",
+                        "html_url": f"https://github.com/{REPO}/actions/runs/{run}",
+                    }
             elif not push:
                 actions[pkg] = "would merge"
             elif merge(pr):
@@ -925,7 +954,7 @@ def tick(push, unblock):
         declared=declared,
         pending=pending,
         unreadable=unreadable,
-        checks=checks,
+        builds=builds,
         runs=runs,
         actions=actions,
         in_flight=in_flight,
@@ -940,18 +969,24 @@ def unblocked(entry):
     return notes.lstrip()
 
 
-def questions(entries):
-    """One line per needs-maintainer state file, with its notes."""
-    return [
-        f"- **{name}**: {' '.join(entry.get('notes', '').split())}"
-        for name, entry in entries
-        if entry["status"] == "needs-maintainer"
-    ]
-
-
 def counts(entries):
     by_status = Counter(entry["status"] for entry in entries).most_common()
     return ", ".join(f"{count} {status}" for status, count in by_status) or "none"
+
+
+def package_link(pkg, version=None):
+    """`pkg:version`, or `pkg` alone, as a link to its docs/packages file when main has one."""
+    label = f"{pkg}:{version}" if version else pkg
+    for name in members(pkg):
+        if Path(f"docs/packages/{name}.yaml").exists():
+            return f"[{label}](https://github.com/{REPO}/blob/main/docs/packages/{name}.yaml)"
+    return label
+
+
+def worker_link(run):
+    """The kind of a worker run, as a link to it."""
+    kinds = {TRIAGE_WORKFLOW: "triage", PORT_WORKFLOW: "port"}
+    return f"[{kinds.get(run['workflow'], 'backfill')}]({run['html_url']})"
 
 
 def report(
@@ -963,7 +998,7 @@ def report(
     declared,
     pending,
     unreadable,
-    checks,
+    builds,
     runs,
     actions,
     in_flight,
@@ -977,54 +1012,6 @@ def report(
         or package["css_class"] == "pure-py"
     )
     percent = 100 * covered / len(dashboard)
-    lines = [
-        "## Pipeline",
-        "",
-        f"Coverage: {covered} of {len(dashboard)} packages ({percent:.1f} %, target {COVERAGE_TARGET} %).",
-        "",
-        f"In flight: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No package and no version gets a place at or above it.",
-        "",
-        "## Port",
-        "",
-        f"In flight: {len(in_flight)} packages, for a limit of {MAX_PORTS}, with {sum(map(jobs, in_flight))} riscv64 jobs.",
-        "",
-        f"State files: {counts(ports.values())}.",
-        "",
-        "| Package | Status | Jobs | Pull request | Checks | Worker | This tick |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
-    ]
-    # A package that was triaged again and found to need no port is not listed.
-    porting = {
-        pkg
-        for pkg, entry in ports.items()
-        if entry["status"] == "porting" and (pkg in in_flight or pkg in prs)
-    }
-    port_workers = {pkg for pkg, run in workers.items() if run["version"] is None}
-    acted = {key for key in actions if isinstance(key, str)}
-    for pkg in sorted(porting | in_flight | set(prs) | port_workers | acted):
-        status = ports.get(pkg, {}).get("status", "")
-        pr = f"#{prs[pkg]['number']}" if pkg in prs else ""
-        worker = ""
-        if pkg in port_workers:
-            name = "triage" if workers[pkg]["workflow"] == TRIAGE_WORKFLOW else "port"
-            worker = f"[{name}]({workers[pkg]['html_url']})"
-        held = jobs(pkg) if pkg in in_flight else ""
-        lines.append(
-            f"| {pkg} | {status} | {held} | {pr} | {checks.get(pkg, '')} | {worker} | {actions.get(pkg, '')} |"
-        )
-    waiting = sorted(
-        pkg
-        for pkg, entry in ports.items()
-        if entry["status"] == "triaged" and pkg not in in_flight
-    )
-    if waiting:
-        lines += [
-            "",
-            f"Triaged and waiting for a place: {', '.join(waiting)}.",
-        ]
-    if asked := questions(ports.items()):
-        lines += ["", "### Needs maintainer", "", *asked]
-
     versions = sum(len(versions) for versions in declared.values())
     unpublished = sum(
         waits for versions in declared.values() for waits in versions.values()
@@ -1035,24 +1022,66 @@ def report(
         key for key, entry in backfills.items() if entry["status"] == "backfilling"
     }
     backfill_jobs = sum(jobs(*key) for key in backfilling)
-    lines += [
+    lines = [
+        "## Pipeline",
         "",
-        "## Backfill",
+        f"Coverage: {covered} of {len(dashboard)} packages ({percent:.1f} %, target {COVERAGE_TARGET} %).",
         "",
         f"Completion: {versions - unpublished} of {versions} declared versions published ({done:.1f} %).",
         "",
         f"Pending: {sum(map(len, pending.values()))} versions of {len(pending)} packages, which would queue {pending_jobs} riscv64 jobs.",
         "",
-        f"In flight: {len(backfilling)} versions, for a limit of {MAX_BACKFILLS}, with {backfill_jobs} riscv64 jobs. The version of a port that was just merged is backfilled whatever the limits.",
+        f"In flight: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No package and no version gets a place at or above it.",
         "",
-        f"State files: {counts(backfills.values())}.",
+        f"- Ports: {len(in_flight)} packages, for a limit of {MAX_PORTS}, with {sum(map(jobs, in_flight))} riscv64 jobs.",
+        f"- Backfills: {len(backfilling)} versions, for a limit of {MAX_BACKFILLS}, with {backfill_jobs} riscv64 jobs. The version of a port that was just merged is backfilled whatever the limits.",
         "",
-        "| Package | Version | Status | Jobs | Build | Worker | This tick |",
+        f"Port state files: {counts(ports.values())}.",
+        "",
+        f"Backfill state files: {counts(backfills.values())}.",
+        "",
+        "| Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
+    # One row per port and per version being backfilled. A row sorts by its
+    # package and its version, and a package that only waits for a place in
+    # the port flow comes after every other.
+    rows = []
+
+    # A package that was triaged again and found to need no port is not listed.
+    porting = {
+        pkg
+        for pkg, entry in ports.items()
+        if entry["status"] == "porting" and (pkg in in_flight or pkg in prs)
+    }
+    waiting = {
+        pkg
+        for pkg, entry in ports.items()
+        if entry["status"] == "triaged" and pkg not in in_flight
+    }
+    port_workers = {pkg for pkg, run in workers.items() if run["version"] is None}
+    acted = {key for key in actions if isinstance(key, str)}
+    for pkg in porting | waiting | in_flight | set(prs) | port_workers | acted:
+        # The version of a port is the one its package file declares on main.
+        version = next(iter(newest_first(version_jobs(pkg))), "")
+        build = ""
+        if run := builds.get(pkg):
+            build = f"[{run.get('conclusion') or run['status']}]({run['html_url']})"
+        cells = [
+            package_link(pkg, version),
+            ports.get(pkg, {}).get("status", ""),
+            jobs(pkg) if pkg in in_flight else "",
+            build,
+            worker_link(workers[pkg]) if pkg in port_workers else "",
+            f"[#{prs[pkg]['number']}]({prs[pkg]['html_url']})" if pkg in prs else "",
+            actions.get(pkg, ""),
+        ]
+        only_waits = pkg in waiting and pkg not in set(prs) | port_workers | acted
+        rows.append(((only_waits, pkg, version), cells))
+
     repaired = {(pkg, run["version"]) for pkg, run in workers.items() if run["version"]}
     acted = {key for key in actions if isinstance(key, tuple)}
-    for key in sorted(backfilling | repaired | acted):
+    for key in backfilling | repaired | acted:
         pkg, version = key
         entry = backfills.get(key, {})
         build = ""
@@ -1062,14 +1091,20 @@ def report(
                 "status"
             )
             build = f"[{result or 'run'}]({url})"
-        worker = f"[run]({workers[pkg]['html_url']})" if key in repaired else ""
-        held = jobs(*key) if key in backfilling else ""
-        lines.append(
-            f"| {pkg} | {version} | {entry.get('status', '')} | {held} | {build} | {worker} | {actions.get(key, '')} |"
-        )
-    asked = questions((" ".join(key), entry) for key, entry in backfills.items())
-    if asked:
-        lines += ["", "### Needs maintainer", "", *asked]
+        cells = [
+            package_link(pkg, version),
+            entry.get("status", ""),
+            jobs(*key) if key in backfilling else "",
+            build,
+            worker_link(workers[pkg]) if key in repaired else "",
+            "",
+            actions.get(key, ""),
+        ]
+        rows.append(((False, pkg, version), cells))
+    lines += [
+        f"| {' | '.join(map(str, cells))} |"
+        for _, cells in sorted(rows, key=lambda row: row[0])
+    ]
     # A blocked_on entry that names a version main does not declare asks for
     # an upgrade, which is made by hand.
     undeclared = sorted(
