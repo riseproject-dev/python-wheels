@@ -135,13 +135,14 @@ Settle the current state first, then do exactly one phase.
      audit resolver results, verify wheel tags and compiled payloads, and
      include the required license material. Do not source-build a dependency
      when a compatible RISE wheel exists.
-   - Validate locally, then open the pull request as described below, and set
+   - Build and test locally in the porting container, then open the pull
+     request as described below, and set
      `status: porting`.
 
 4. **Repair**, when a pull request is open and its checks are red or it has
    feedback newer than its head commit.
    - Diagnose and fix the actual workflow defect, or apply the maintainer
-     request. Reproduce the changed path in the riscv64 image before pushing.
+     request. Build and test the fix in the porting container before pushing.
      Do not weaken tests, drop supported targets, use `continue-on-error` or
      hide failures.
    - When a failure looks like runner flakiness, rerun only the failed jobs, at
@@ -167,22 +168,30 @@ riscv64 wheel for one of the targets, keep the target, set
 `blocked-on-dependency` and name the missing dependency, versions and targets
 in `notes`.
 
-## Local validation
+## Local build and test
 
-Validate before spending a GitHub cycle.
+Before every push, build and test locally in the porting container
+`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest`, on Docker.
+Never push a commit, new port or repair, whose build and tests you have not run
+there. Its source is
+`https://github.com/riseproject-dev/porting-agent/blob/main/image/Dockerfile`.
 
 - Confirm `/proc/sys/fs/binfmt_misc/qemu-riscv64` exists and its flags include
-  `F`.
-- Use `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest` with
-  `docker run --rm --platform linux/riscv64`. Its source is
-  `https://github.com/riseproject-dev/porting-agent/blob/main/image/Dockerfile`.
-  Resolve its linux/riscv64 digest and name it in `notes` with what you
-  validated. Do not pass credentials into the container, and mount the Docker
-  socket only when nested Docker is genuinely required.
-- Prefer a targeted dependency resolution, configure, compile, failing test or
-  one-wheel build over a full matrix. Validate the workflow YAML, action pins,
-  matrix, expected tags, licenses, dependency resolution and real tests. Say in
-  `notes` exactly why when QEMU cannot exercise a path.
+  `F`, then run the container with `docker run --rm --platform linux/riscv64`.
+  Do not pass credentials into it, and mount the Docker socket only when nested
+  Docker is genuinely required.
+- Build at least one wheel of the matrix with the steps of the workflow you are
+  about to push, and run the workflow's real tests on that wheel. For a repair,
+  build and test the target that failed. Prefer one target over the full
+  matrix.
+- Also validate the workflow YAML, action pins, matrix, expected wheel tags,
+  licenses and dependency resolution.
+- If the local build or its tests fail, fix the port and run them again. Do not
+  push a failing or untested change.
+- If the build or tests cannot be run in the container in this session, push
+  nothing: set `needs-maintainer` and say exactly why in `notes`.
+- Resolve the linux/riscv64 digest of the image and name it in `notes` with
+  what you built and tested.
 
 ## Pull request
 
