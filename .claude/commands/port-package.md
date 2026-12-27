@@ -23,8 +23,15 @@ the index.
 
 ## Environment
 
-- The checkout is `main`. `git` and `gh` act as `riseproject-dev[bot]` and the
-  commit identity is set: do not change either. Commit with `git commit -s`.
+- The checkout is the branch the workflow was dispatched on, normally `main`.
+  `git` and `gh` act as `riseproject-dev[bot]` and the commit identity is set:
+  do not change either. Commit with `git commit -s`.
+- When `$GITHUB_REF_NAME` is not `main`, this is a trial run of that branch.
+  Check it first. In a trial run the token is read-only: do everything as
+  usual, local build included, and commit on `package/<package>`, but do not
+  push, do not open or edit a pull request and do not rerun jobs. Write the
+  state file as usual and say in `notes` what you would have pushed. The
+  workflow prints it and commits nothing.
 - The GitHub token expires one hour after the run started. A push, a pull
   request edit or a rerun fails after that, so do not leave them for the end of
   a long session.
