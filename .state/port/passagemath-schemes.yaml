@@ -1,2 +1,26 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-modules
+- passagemath-flint
+- passagemath-polyhedra
+- passagemath-singular
+notes: |
+  Triage 2026-12-27. PyPI latest 10.8.17 (requires-python <3.15,>=3.11): sdist plus
+  cp311-cp314 and cp314t wheels for manylinux_2_28 x86_64/aarch64, musllinux and macOS only;
+  no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-schemes/ returns 404. No
+  build-passagemath-schemes.yml on main, no package/passagemath-schemes branch or PR. Real gap
+  (compiled Cython extensions of the sage schemes/elliptic-curve/modular-forms split).
+  Source: https://github.com/passagemath/passagemath (pkgs/sagemath-schemes). License
+  GPL-2.0-or-later per earlier note, not re-verified in source.
+  Mandatory runtime requires at 10.8.17: passagemath-modules, passagemath-flint,
+  passagemath-polyhedra, passagemath-singular (each ~=10.8.17.0), plus gmpy2~=2.1,
+  cysignals>=1.12.6 (3.14) / >=1.11.2, fpylll>=0.5.9, memory_allocator<0.2, scipy>=1.11.
+  Available on pypi.riseproject.dev: gmpy2 2.3.1, cysignals 1.12.6, fpylll 0.6.4, scipy,
+  memory_allocator (0.2.0 there, but the pin is <0.2: check an older release exists
+  for the port). NOT available: the four passagemath-* packages above (all 404 on the
+  registry; modules is blocked on categories/objects 10.8.17, flint on ntl and modules,
+  polyhedra and singular still queued).
+  Unblock: all four of those on PyPI or the RISE registry with riscv64 wheels at 10.8.17 (or
+  the then-latest version). Then triage again and write docs/packages/passagemath-schemes.yaml
+  (check_versions.py --python-targets) for the latest release; expect musllinux limits as for
+  other passagemath ports (gmpy2 has no musllinux riscv64 wheel).
