@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ steps.state-token.outputs.token }}
           FAILED: ${{ steps.session.outcome != 'success' && '--failed' || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: uv run --with pyyaml python -m pipeline record "$PACKAGE" --run-url "$RUN_URL" $FAILED
+        run: uv run --with pyyaml --with packaging python -m pipeline record "$PACKAGE" --run-url "$RUN_URL" $FAILED
 
       - name: Show the state file
         if: always() && github.ref != 'refs/heads/main'

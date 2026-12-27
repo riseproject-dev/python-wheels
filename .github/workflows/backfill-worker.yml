@@ -1,0 +1,136 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+
+name: Backfill worker
+
+# The orchestrator maps the runs of this workflow to packages and versions by
+# their name.
+run-name: ${{ inputs.package }} ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Normalized PyPI name of the package, which is on main
+        required: true
+        type: string
+      version:
+        description: >-
+          Pending version whose failed build to repair, exactly as
+          docs/packages/<package>.yaml writes it
+        required: true
+        type: string
+
+# For GITHUB_TOKEN, which only a trial run uses.
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+# One worker per package at a time. A package is either ported or
+# backfilled, so the port worker never runs for the same package.
+concurrency:
+  group: backfill-${{ inputs.package }}
+  cancel-in-progress: false
+
+env:
+  PACKAGE: ${{ inputs.package }}
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      # A push made with GITHUB_TOKEN raises no events. Everything is done as
+      # the App.
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        # Checks out the ref the workflow was dispatched on: main, or a branch
+        # that changes the pipeline and is being tried out.
+        with:
+          # The session step does not remove the GITHUB_TOKEN that checkout
+          # persists, and git would push with it instead of the App token.
+          persist-credentials: false
+
+      # The last step rebases the fix commit of the session on main.
+      # fetch-depth: 0 would also fetch every other branch and tag, which takes
+      # five minutes.
+      - name: Fetch the history of main
+        run: >-
+          git fetch --quiet --no-tags --unshallow origin "$GITHUB_REF_NAME"
+          +refs/heads/main:refs/remotes/origin/main
+
+      # For local reproduction in the riscv64 porting image.
+      - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a  # v4.3.0
+        with:
+          platforms: riscv64
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      - name: Set the commit identity
+        id: identity
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          ci_scripts/git-identity.sh
+          echo "name=$(git config user.name)" >> "$GITHUB_OUTPUT"
+          echo "id=$(git config user.email | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
+
+      # One session, one repair of the failed build of one version, as the
+      # /backfill-version command describes
+      # (.claude/commands/backfill-version.md). The session pushes nothing: it
+      # leaves its fix as one local commit and its state file in the checkout.
+      # .claude/settings.json turns off the attribution the tool would add to
+      # commits.
+      - name: Run the repair session
+        id: session
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # A run dispatched on another branch than main is a trial: its
+          # session gets the read-only GITHUB_TOKEN and can push nothing.
+          github_token: ${{ github.ref == 'refs/heads/main' && steps.app-token.outputs.token || github.token }}
+          # The orchestrator dispatches this workflow as the App.
+          allowed_bots: ${{ steps.app-token.outputs.app-slug }}
+          bot_name: ${{ steps.identity.outputs.name }}
+          bot_id: ${{ steps.identity.outputs.id }}
+          # With allowed_bots the action denies every command no rule allows,
+          # unless auto mode is asked for.
+          claude_args: --permission-mode auto --model claude-sonnet-5-5
+          show_full_output: true
+          prompt: /backfill-version ${{ inputs.package }} ${{ inputs.version }}
+
+      # An App token lives one hour and the session may have outlived the first.
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
+        id: state-token
+        if: always() && github.ref == 'refs/heads/main'
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+
+      # The session leaves its fix as one local commit and
+      # .state/backfill/<package>/<version>.yaml in the checkout. Check the
+      # commit in code and push it to main, then commit the state file alone
+      # to main. Record needs-maintainer when the commit fails a check, or
+      # when the session failed or left no valid state file. git takes
+      # GH_TOKEN through the credential helper the session step configured.
+      # A run dispatched on another branch is a trial: it pushes nothing and
+      # prints what a run on main would have pushed.
+      - name: Push the fix commit and the state file
+        if: always()
+        env:
+          GH_TOKEN: ${{ steps.state-token.outputs.token || github.token }}
+          FAILED: ${{ steps.session.outcome != 'success' && '--failed' || '' }}
+          DRY_RUN: ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          uv run --with pyyaml --with packaging python -m pipeline record "$PACKAGE"
+          --version "$VERSION" --run-url "$RUN_URL" $FAILED $DRY_RUN
