@@ -31,6 +31,13 @@ file paths.
   and prefixes deprecated packages with `deprecated:`. The nightly runs it per
   package with `--base-file` (that package's YAML on `main`), so versions
   already on `main` do not get patches copied again.
+- `--declare --version VERSION` with one package: declares exactly that
+  version, which need not be the newest, with its target slots and the patches
+  of the version declared before it, and does nothing else. It refuses a
+  version that PyPI does not have, that is yanked, that upstream ships for
+  riscv64 or as pure Python, or that has no target at or above the CPython
+  floor. A backfill worker uses it for a version that another package waits
+  for.
 - `--since DATE|Nd|Nm`: also treats every stable release uploaded since then
   and missing from the YAML as an upgrade. This includes point releases on
   older lines, and it is not capped at the latest version.
