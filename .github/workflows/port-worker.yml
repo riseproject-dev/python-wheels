@@ -3,16 +3,24 @@
 
 name: Port worker
 
-# The orchestrator maps the runs of this workflow to packages by their name.
-run-name: ${{ inputs.package }}
+# The orchestrator maps the runs of this workflow to packages and versions by
+# their name: `<package>` for a port, `<package> <version>` for a backfill.
+run-name: ${{ inputs.package }}${{ inputs.version && format(' {0}', inputs.version) || '' }}
 
 on:
   workflow_dispatch:
     inputs:
       package:
-        description: Normalized PyPI name of the package to port
+        description: Normalized PyPI name of the package to port, or whose version to repair
         required: true
         type: string
+      version:
+        description: >-
+          Pending version whose failed build to repair, exactly as
+          docs/packages/<package>.yaml writes it. Empty ports the package.
+        required: false
+        type: string
+        default: ''
 
 # For GITHUB_TOKEN, which only the session of a trial run uses.
 permissions:
@@ -20,13 +28,14 @@ permissions:
   pull-requests: read
   actions: read
 
-# One worker per package at a time.
+# One worker per package at a time, port or backfill.
 concurrency:
   group: port-${{ inputs.package }}
   cancel-in-progress: false
 
 env:
   PACKAGE: ${{ inputs.package }}
+  VERSION: ${{ inputs.version }}
 
 jobs:
   port:
@@ -74,12 +83,16 @@ jobs:
           echo "name=$(git config user.name)" >> "$GITHUB_OUTPUT"
           echo "id=$(git config user.email | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
 
-      # One session, one iteration on one package, as the /port-package
-      # command describes (.claude/commands/port-package.md). The session pushes the
-      # package branch and opens the pull request itself, as the App.
-      # .claude/settings.json turns off the attribution the tool would add to
-      # commits and pull requests.
-      - name: Run the porting session
+      # One session, one iteration. Without a version it ports the package, as
+      # the /port-package command describes (.claude/commands/port-package.md):
+      # the session pushes the package branch and opens the pull request
+      # itself, as the App. With a version it repairs the failed build of that
+      # version, as /backfill-version describes
+      # (.claude/commands/backfill-version.md): the session pushes nothing and
+      # leaves its fix as one local commit, which the last step checks and
+      # pushes. .claude/settings.json turns off the attribution the tool would
+      # add to commits and pull requests.
+      - name: Run the session
         id: session
         uses: anthropics/claude-code-action@v1
         with:
@@ -95,7 +108,10 @@ jobs:
           # unless auto mode is asked for.
           claude_args: --permission-mode auto --model claude-sonnet-5-5
           show_full_output: true
-          prompt: /port-package ${{ inputs.package }}
+          prompt: >-
+            ${{ inputs.version
+            && format('/backfill-version {0} {1}', inputs.package, inputs.version)
+            || format('/port-package {0}', inputs.package) }}
 
       # An App token lives one hour and the session may have outlived the first.
       - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
@@ -105,19 +121,21 @@ jobs:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
 
-      # The session leaves .state/port/<package>.yaml in the checkout. Commit
-      # it alone to main, or record needs-maintainer when the session failed
-      # or left no valid file. git takes GH_TOKEN through the credential helper
-      # the session step configured. A run dispatched on another branch is a
-      # trial: it pushes no state.
-      - name: Commit the state file
-        if: always() && github.ref == 'refs/heads/main'
+      # The session leaves its state file in the checkout: .state/port/<package>.yaml,
+      # or .state/backfill/<package>/<version>.yaml. Commit it alone to main,
+      # or record needs-maintainer when the session failed or left no valid
+      # file. A backfill session also leaves its fix as one local commit: check
+      # it in code and push it to main before the state file. git takes
+      # GH_TOKEN through the credential helper the session step configured.
+      # A run dispatched on another branch is a trial: it pushes nothing and
+      # prints what a run on main would have pushed.
+      - name: Push the fix commit and the state file
+        if: always()
         env:
-          GH_TOKEN: ${{ steps.state-token.outputs.token }}
+          GH_TOKEN: ${{ steps.state-token.outputs.token || github.token }}
           FAILED: ${{ steps.session.outcome != 'success' && '--failed' || '' }}
+          TRIAL: ${{ github.ref != 'refs/heads/main' && '--trial' || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: uv run --with pyyaml python -m pipeline record "$PACKAGE" --run-url "$RUN_URL" $FAILED
-
-      - name: Show the state file
-        if: always() && github.ref != 'refs/heads/main'
-        run: cat ".state/port/$PACKAGE.yaml"
+        run: >-
+          uv run --with pyyaml --with packaging python -m pipeline record "$PACKAGE"
+          --version "$VERSION" --run-url "$RUN_URL" $FAILED $TRIAL
