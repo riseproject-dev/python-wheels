@@ -46,11 +46,16 @@ TARGET_PYTHON_VERSIONS = [f"3.{tag[3:]}" for tag in RISCV64_PYTHONS]
 
 
 def read_packages() -> List[str]:
-    """Read active package names from docs/packages/<pkg>.yaml files."""
+    """Read active package names from docs/packages/<pkg>.yaml files.
+
+    A deprecated package is not active, and neither is one that declares no
+    version: upstream ships no target RISE builds, so there is nothing to
+    compare with PyPI.
+    """
     packages = []
     for yaml_file in sorted(DOCS_DIR.glob("*.yaml")):
         package_data = yaml.safe_load(yaml_file.read_text()) or {}
-        if "deprecated" in package_data:
+        if "deprecated" in package_data or not package_data.get("versions"):
             continue
         packages.append(yaml_file.stem)
     return packages
