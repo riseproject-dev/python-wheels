@@ -1,2 +1,15 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: no-gap
+notes: |
+  Triaged 2026-12-27. Latest PyPI release is 4.10.0 and it ships only an sdist
+  (googlemaps-4.10.0.tar.gz); upstream has never published a wheel for it.
+  The sdist is pure Python (setup.py with setuptools, packages=["googlemaps"],
+  sole dependency requests>=2.20.0,<3.0, no extension modules, no vendored
+  binaries). riscv64 users install it by the same source build that every Linux
+  architecture uses, and requests is itself pure Python. There is no riscv64
+  wheel gap. It is not on pypi.riseproject.dev, `main` has no build-googlemaps.yml
+  and there is no pull request for it. Source: https://github.com/googlemaps/google-maps-services-python,
+  license Apache-2.0.
+  Condition that would change this: upstream starts publishing platform-specific
+  wheels with compiled code, or a maintainer wants a pure-Python wheel
+  published to the RISE registry for packages that depend on googlemaps (it
+  was queued as a missing dependency of blocked packages); then set `queued`.
