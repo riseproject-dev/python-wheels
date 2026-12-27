@@ -1,2 +1,8 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~117,340 downloads/month). Not triaged yet (stage: not started).'
+status: blocked
+notes: |
+  Triage 2026-12-27 against kumoai 2.22.0 (latest on PyPI, requires-python >=3.10).
+  PyPI ships wheels only (cp310-cp314 for macOS arm64, Linux x86_64 manylinux_2_27/2_28 and Windows amd64, plus a py3-none-any wheel). There is no sdist, and no riscv64 wheel on PyPI or pypi.riseproject.dev (checked 2026-12-27).
+  Genuine gap: the wheel contains one compiled C++ extension, kumoai/kumolib.cpython-3xx-*.so (about 229 KB, exports PyInit_kumolib). The other 144 files are pure Python. The wheel is MIT licensed (License-File LICENSE, Kumo.ai, Inc.).
+  Blocker: the source of kumolib is not public. PyPI has no sdist, the project URLs point only to kumo.ai, and the kumo-ai GitHub organization (checked its repositories, plus a GitHub search for kumolib) has no repository with the kumoai or kumolib source. kumo-relational-client is archived, Apache-2.0, and a different package (kumo_connectors). The porting rules require building from upstream source, and repackaging or rebuilding the x86_64 binary is not possible.
+  Dependency check: kumo-api 0.92.0 is py3-none-any, so it is not a blocker. No local build was run because there is no source.
+  Condition that would change this: kumoai publishes an sdist or a public source repository (or a riscv64 wheel). Then set porting and port from that source; a maintainer can also ask Kumo.ai for the kumolib source.
