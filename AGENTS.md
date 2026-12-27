@@ -42,6 +42,8 @@ New packages are ported by two GitHub workflows, not by a long-lived session.
   (`.claude/commands/port-package.md`). The orchestrator checks the runner load
   before it launches a worker; the worker does not check it. Dispatch the
   workflow by hand with a `package` input to launch a package yourself.
+  Dispatched on another branch than `main`, it is a trial run: it uses that
+  branch's command and pipeline code, and pushes nothing.
 - `.state/port/<pkg>.yaml` is the only stored state, one file per package, named
   by the normalized PyPI name. It holds `status`, `blocked_on` (only with
   `blocked-on-dependency`) and `notes`. Pull requests, checks, running workers,
