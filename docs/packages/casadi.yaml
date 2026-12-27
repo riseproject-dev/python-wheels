@@ -22,9 +22,11 @@ versions:
     filename: casadi-3.8.1-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: d66018dc0dd243037466df9276c0bc0d90b2e553ecabcbc635ee1d3eef2eea51
 - version: 3.8.2
-  tag: casadi-v3.8.2-20261101150706
+  tag: casadi-v3.8.2-20261227105420
   files:
   - python: 3.11-abi3:manylinux
+    filename: casadi-3.8.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 646f8484b7c6c813d19151c5c2c09214e2beb937e67d07b1e5a3ec1d7dd468ce
   - python: 3.12-abi3:manylinux
     filename: casadi-3.8.2-cp312-abi3-manylinux_2_39_riscv64.whl
-    sha256: 52534bd500bb11acfacc88bd8a8cf79cf5e6c9e32f2085107fefa16b2c977196
+    sha256: 4e3b541a65fa443bd99fb47fbcc7c0fde5f5847429aab3d87d334eb3318f7e6d
