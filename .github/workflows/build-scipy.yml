@@ -96,6 +96,10 @@ jobs:
         bash -c 'cd {project}; f=tools/wheels/cibw_before_build.sh;
         [ -e "$f" ] || f=tools/wheels/cibw_before_build_linux.sh;
         bash "$f" {project}'
+      # Only 1.15.x declares a before-test hook.
+      cibw-before-test-linux: >-
+        bash -c 'f={project}/tools/wheels/cibw_before_test.sh;
+        if [ -e "$f" ]; then bash "$f" {project}; fi'
       cibw-test-command: "bash {project}/tools/wheels/cibw_test_command.sh {project}"
       cibw-build-frontend: "build"
       # CIBW_ENVIRONMENT replaces scipy's [tool.cibuildwheel.linux.environment] table

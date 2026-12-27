@@ -1,0 +1,20 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] use an OpenBLAS wheel that passes the linalg tests on riscv64
+
+The scipy-openblas32 0.3.28.0.2 riscv64 wheel pinned in
+requirements/openblas.txt fails test_trsyl and test_trsen_NAG in
+scipy.linalg. 0.3.34.481.6 passes them and is published for both
+manylinux and musllinux riscv64.
+
+Upstream-Status: Inappropriate [riscv64 specific build configuration]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ requirements/openblas.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/requirements/openblas.txt b/requirements/openblas.txt
+--- a/requirements/openblas.txt
++++ b/requirements/openblas.txt
+@@ -1 +1 @@
+-scipy-openblas32==0.3.28.0.2
++scipy-openblas32==0.3.34.481.6
