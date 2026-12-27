@@ -46,13 +46,16 @@ versions:
     sha256: 6ae3bf53fefedf5184d0d0a14fd4a1b4b926bf474fb6c290e60583df60077dec
     requires-python: '>=3.9'
 - version: 0.22.0
-  tag: tokenizers-v0.22.0-20260902125649
+  tag: tokenizers-v0.22.0-20261227103811
   files:
-  - python: 3.9-abi3:manylinux
-    filename: tokenizers-0.22.0-cp39-abi3-manylinux_2_34_riscv64.whl
-    sha256: 7c41bf6da9258677ee9ae343d59aaf1d5432e15eade561583c65edaaadd10f3f
+  - python: 3.11-abi3:manylinux
+    filename: tokenizers-0.22.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6f3606998ecd88c40e728c778c3751c157e7c508abc9edd73182b6cbdb787e54
     requires-python: '>=3.9'
-  - python: 3.9-abi3:musllinux
+  - python: 3.11-abi3:musllinux
+    filename: tokenizers-0.22.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: fe275a56074be538defee8bce016d450bdc4393a1108dbe702b229a50b6bd0c4
+    requires-python: '>=3.9'
 - version: 0.22.1
   tag: tokenizers-v0.22.1-20261227103659
   files:
