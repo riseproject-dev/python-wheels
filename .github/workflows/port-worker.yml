@@ -61,7 +61,8 @@ jobs:
           echo "name=$(git config user.name)" >> "$GITHUB_OUTPUT"
           echo "id=$(git config user.email | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
 
-      # One session, one iteration on one package. The session pushes the
+      # One session, one iteration on one package, as the /port-package
+      # command describes (.claude/commands/port-package.md). The session pushes the
       # package branch and opens the pull request itself, as the App.
       # .claude/settings.json turns off the attribution the tool would add to
       # commits and pull requests.
@@ -78,10 +79,7 @@ jobs:
           # With allowed_bots the action denies every command no rule allows,
           # unless auto mode is asked for.
           claude_args: --permission-mode auto
-          prompt: |
-            Package: ${{ inputs.package }}
-
-            Read pipeline/worker-prompt.md and follow it for this package.
+          prompt: /port-package ${{ inputs.package }}
 
       # An App token lives one hour and the session may have outlived the first.
       - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
