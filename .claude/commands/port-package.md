@@ -135,17 +135,17 @@ Settle the current state first, then do exactly one phase.
      audit resolver results, verify wheel tags and compiled payloads, and
      include the required license material. Do not source-build a dependency
      when a compatible RISE wheel exists.
-   - Build and test locally in the porting container when the build fits in
-     the run, then open the pull request as described below, and set
-     `status: porting`.
+   - Build and test locally in the porting container when the build is short,
+     then open the pull request as described below, and set `status: porting`.
 
 4. **Repair**, when a pull request is open and its checks are red or it has
    feedback newer than its head commit.
    - Diagnose and fix the actual workflow defect, or apply the maintainer
-     request. When it fits in the run, build and test the fix in the porting
-     container before pushing.
-     Do not weaken tests, drop supported targets, use `continue-on-error` or
-     hide failures.
+     request. Do not weaken tests, drop supported targets, use
+     `continue-on-error` or hide failures.
+   - When a CI job failed less than five hours after it started, reproduce the
+     failure in the porting container under QEMU and make the fix pass there
+     before pushing. See "Local build and test".
    - When a failure looks like runner flakiness, rerun only the failed jobs, at
      most once. A run whose `run_attempt` is above 1 was already rerun: if the
      same job fails the same way again, the failure is deterministic.
@@ -171,20 +171,26 @@ in `notes`.
 
 ## Local build and test
 
-Building and testing locally before a push is not mandatory, but it is highly
-useful whenever it fits in the run: it catches syntax, dependency, compiler and
-test mistakes without spending a riscv64 CI cycle. Use the porting container
-`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest`, on Docker.
-Its source is
+Local runs use the porting container
+`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest`, on Docker,
+under QEMU. Its source is
 `https://github.com/riseproject-dev/porting-agent/blob/main/image/Dockerfile`.
 
-- The runner lives six hours at most and emulation is slow, so many builds
-  cannot finish here. Do as much as fits: one wheel of the matrix built with the
-  workflow's own steps and tested with its real tests when possible, otherwise
-  a targeted dependency resolution, configure, compile or failing test. For a
-  repair, exercise the path that failed.
-- When the build is too long to run here, push without it and let CI do the
-  build. Say in `notes` what you ran locally and what you left to CI.
+- **Repairing a CI failure.** Read from the failed job how long it ran before
+  it failed.
+  - Under five hours, a local reproduction is mandatory. Run the workflow's own
+    steps in the container for a target that failed, up to the failing step,
+    and see the same error. Fix it and run again until that step passes. Push
+    only then. Do not judge a build too long without having started it.
+  - At five hours or more it does not fit in this runner, which lives six hours
+    at most: repair from the CI log and push.
+  - Emulation can be slower than the riscv64 runners. If a local run is not
+    done five and a half hours into this workflow run, stop it and push what
+    you have.
+- **Before the first push of a new port**, a local build is not mandatory: CI
+  is the first test. It is still worth doing when the build is short.
+- Say in `notes` what you ran locally, how long it took and how far it got, and
+  what you left to CI.
 - Confirm `/proc/sys/fs/binfmt_misc/qemu-riscv64` exists and its flags include
   `F`, then run the container with `docker run --rm --platform linux/riscv64`.
   Do not pass credentials into it, and mount the Docker socket only when nested
