@@ -1,2 +1,5 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~395,512 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Checked 2026-12-27. PyPI latest lagom 2.7.7 ships py3-none-any.whl (requires_python >=3.7; only dependency is the optional pydantic extra) next to mypyc-compiled wheels for cp39-cp313 on x86_64, arm64 macOS and Windows.
+  The compiled wheels contain the full .py sources next to the mypyc .so modules, so the mypyc build is an optional speedup. riscv64 users already get the universal wheel with identical behavior; nothing to port.
+  Would change if: upstream drops the py3-none-any wheel or makes the compiled extension mandatory.
