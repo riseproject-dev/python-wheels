@@ -31,9 +31,8 @@ the index.
 - When `$GITHUB_REF_NAME` is not `main`, this is a trial run of that branch.
   Do everything as usual. The last step pushes nothing and prints the commit
   and the state file it would have pushed.
-- The GitHub token expires one hour after the run started. Read the failed
-  run and download the logs of its failed jobs first. Nothing you do later
-  needs the token.
+- The token of `git` and `gh` is read-only and lasts as long as the run. You
+  can read GitHub at any time, and nothing you run can push.
 - Docker and the QEMU riscv64 binfmt handler are available.
 - Put downloads, build trees, wheels and logs under `$RUNNER_TEMP`, never in
   the checkout.
@@ -126,7 +125,7 @@ notes: |
      lists its jobs, and
      `gh api repos/riseproject-dev/python-wheels/actions/jobs/<job-id>/logs`
      prints the log of one job. Save the logs of the failed jobs under
-     `$RUNNER_TEMP` in the first hour.
+     `$RUNNER_TEMP`.
    - Count the earlier attempts on this problem: the `<package>: fix build`
      commits on `main` (`git log --oneline --grep '^<package>: fix build$'`),
      the runs that tested them and what `notes` says about them.
