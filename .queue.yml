@@ -2320,12 +2320,12 @@ packages:
   pr: https://github.com/riseproject-dev/python-wheels/pull/5463
   notes: 'Run port-20261211T104252Z iteration 1 (resumed), stage: CI repair pushed, waiting on run. PR 5463 (draft) head e50a1642, rebased on main (also clears the stale-base check_patches failure). Run 52018719971: cp312 manylinux had 3792 passed, 1 failed (temp-file test race under xdist), other legs cancelled by fail-fast. Repair runs the two temp-file tests serially. Validated natively on x86_64 with the 0.5.1 wheel: all later test steps pass; QEMU not used (no riscv64 wheel to reuse and the suites are too slow emulated). Next: watch run 52094976267 (10 build jobs + publish dry run); mark PR ready when all checks pass.'
 - pkg: pyqrack
-  version: 2.35.2
+  version: 2.36.0
   home: https://github.com/vm6502q/pyqrack
   repo: https://github.com/vm6502q/pyqrack
   status: ci-running
   pr: https://github.com/riseproject-dev/python-wheels/pull/5461
-  notes: 'Run port-20261211T104252Z iteration 4, stage: CI repair pushed, waiting on run. PR 5461 (draft) head 5b50bbea: the OpenCL test step now uses bash pipefail, upgrades pip and runs pytest -v; run 52017490990. Previous run 51943103232: build green (32 passed), verify failed because Ubuntu 24.04 pip rejected the riscv64 wheel. Under QEMU the OpenCL run aborts (PoCL 5.0/6.0 cannot load the updatenorm kernel, undefined __ltsf2; Mesa rusticl llvmpipe aborts with realloc() corruption in test_mixin_modn[None] out_ket). Next: compare the real-hardware result of run 52017490990; if it fails the same way, find whether the fault is in Qrack''s OpenCL engine or the OpenCL runtime before changing the OpenCL coverage. Then update the PR Testing bullet.'
+  notes: 'Run port-20261211T104252Z, stage: CI repair pushed, waiting on run. PR 5461 (draft) head b101f925, updated to 2.36.0; run 52103629297. Run 52017490990 aborted in the OpenCL step: PoCL 5.0 kernels miss soft-float __ltsf2. The fault is in the OpenCL runtime: under QEMU riscv64, PoCL 7.1 (Debian sid) passes 28 of 32 tests of 2.35.2, and the 4 others (test_mixin_modn x2, test_mixin_pown[ancilla1], test_bridge_cross_patch) miss __subsf3; all 32 pass on x86_64 with PoCL 7.1. The verify job now runs in a digest-pinned Debian sid container and deselects those 4, which the deviceless build job still runs. 2.36.0 adds tests not yet run against OpenCL. check_patches failed only on a numexpr patch from a stale PR base. Next: read run 52103629297, then mark the PR ready if green.'
 - pkg: datagrunt
   version: 5.8.2
   home: https://www.datagrunt.io/
