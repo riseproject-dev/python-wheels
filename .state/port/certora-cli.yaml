@@ -1,2 +1,2 @@
-status: queued
+status: porting
 notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~90,680 downloads/month). Not triaged yet (stage: not started).'
