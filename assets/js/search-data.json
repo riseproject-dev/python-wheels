@@ -18096,7 +18096,7 @@
   },"2585": {
     "doc": "numexpr",
     "title": "numexpr",
-    "content": "Source code: https://github.com/pydata/numexpr . Select version: 2.14.2 (latest) 2.10.2 pip install numexpr --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: numexpr-v2.14.2-20260902125649 . pip install numexpr==2.10.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: numexpr-v2.10.2-20261226223405 . ",
+    "content": "Source code: https://github.com/pydata/numexpr . Select version: 2.14.2 (latest) 2.10.2 pip install numexpr --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: numexpr-v2.14.2-20261227134418 . pip install numexpr==2.10.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: numexpr-v2.10.2-20261226223405 . ",
     "url": "/project/numexpr/#numexpr",
     
     "relUrl": "/project/numexpr/#numexpr"
