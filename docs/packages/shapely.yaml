@@ -29,31 +29,61 @@ versions:
   - python: 3.14t:musllinux
 - version: 2.2.0
   license: BSD-3-Clause
-  tag: shapely-v2.2.0-20261012152104
+  tag: shapely-v2.2.0-20261227000359
   files:
   - python: 3.11:manylinux
+    filename: shapely-2.2.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 34ae7e08f59500c1810608860b454765f6207177ce91ed8c73e159fa77514741
+    requires-python: '>=3.11'
   - python: 3.11:musllinux
+    filename: shapely-2.2.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ef73bc4a49ef9a93031d83d256d5b1b3010590359be9bc5f22f73ba310103120
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: shapely-2.2.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: ffe1be6ee5d927beb1e35de4223ac155191b7eb1244e8820e48d91d788327c0b
+    sha256: 45347a0af55bcd6412dc44c0441fbce347a4920c4151d1e10c2c8938e67f4a5c
     requires-python: '>=3.11'
   - python: 3.12:musllinux
+    filename: shapely-2.2.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 57b0f38fc8ab476bcc8153e1ceed29aa1e3b04d653a4b6e925d60450451234b8
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: shapely-2.2.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 8ac6c289fb98a036872beaad9ffb191ad1cb25e884eab9879928ee9bbdd58a93
+    sha256: 6f048ca604d6a89a7e0ef5f21efa710dab78bcb3972db292c03d85552f1ceba3
     requires-python: '>=3.11'
   - python: 3.13:musllinux
+    filename: shapely-2.2.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: d5017a34036306a78ef663f445e0deb05bfd87094fb56fa64b0731ca0500632f
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: shapely-2.2.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 1064b36b9b2471f99eb2d750e7d2de361bb3999ca08ab9d53fe61d9f07048e50
+    sha256: 258c266b09f0967d09b5c55f4d1a280d08588650081427df19e724f148838712
     requires-python: '>=3.11'
   - python: 3.14:musllinux
+    filename: shapely-2.2.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: d5f5d3ff2ce45cf2bceb50792125cdfa90158e607fcc4c4a42c3e65e8405c75b
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: shapely-2.2.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: e0b57ff805d84aa59c0a18cb34fbb3a4b6c96231dc672fd5f79445adc23683c8
+    sha256: 1cb33045407d003aa0d96b65032430c4f593a34f212b4461cf6b8dac04393423
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: shapely-2.2.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 5b7284b64a04a7fd0b89ff49d44c04b8347515fbe5912fab032889d85f47b204
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: shapely-2.2.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: b28b98740a17bb4e62c7f5d11daedf1fadef810192e373e1f15a7f9436d4882e
+    requires-python: '>=3.11'
   - python: 3.15:musllinux
+    filename: shapely-2.2.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: cec778bcd99f632ca16c52f3ba44c77d3b66dab03e8516dbabee3fcd17907a0e
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: shapely-2.2.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 9b0c72fc3d2dd2179032a1b06f702a79c077648f89cf6e667737aa443e91b309
+    requires-python: '>=3.11'
   - python: 3.15t:musllinux
+    filename: shapely-2.2.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 7bdfefe6a16d2717eb09cca3c6889458b80ac81d5426d0d1a3b05a700e407109
+    requires-python: '>=3.11'
