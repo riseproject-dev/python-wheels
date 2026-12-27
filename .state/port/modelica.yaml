@@ -1,2 +1,13 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~109,377 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Triaged against PyPI latest 0.1.79 (requires-python >=3.12). Release files: a universal
+  modelica-0.1.79-py3-none-any.whl plus py3-none platform wheels (manylinux_2_28 x86_64 and
+  aarch64, macOS arm64, win_amd64) that only add modelica/_engine.so, a precompiled Rust
+  simulation engine loaded at run time. The pure wheel has the same Python code (the any wheel
+  holds no _engine); its METADATA says it simulates with SciPy when no engine is present.
+  modelica/sim/engine.py:installed() returns None when _engine is missing and never builds
+  or requires it. The engine is therefore an optional accelerator, and riscv64 users get full
+  functionality from the py3-none-any wheel, which pip selects on riscv64.
+  Dependencies numpy>=2.0 and scipy>=1.13 have riscv64 wheels on pypi.riseproject.dev.
+  No port needed. Would change if a new release makes the engine mandatory or drops the any wheel.
+  Nothing was built locally; no pull request or branch exists.
