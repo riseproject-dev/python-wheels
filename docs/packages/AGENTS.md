@@ -6,14 +6,21 @@ entry per Python/Linux target (`3.12:manylinux`, `3.11-abi3:musllinux`,
 without one is an unbuilt slot, and the build and backfill tooling treats it as
 pending work.
 
+A file with `versions: []` declares nothing to build. That is the state of a
+package whose upstream ships no target at or above the CPython floor
+(cyhunspell, diffq, spatial-access): its workflow and its patches stay as a
+reference, a push that touches it builds nothing, and the nightly skips it.
+To build it again, declare a version with the targets to build by hand.
+
 ## `ci_scripts/check_versions.py`
 
 The script needs the CI requirements, so always run it like this:
 
     uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py [options] [packages...]
 
-With no package names it covers every non-deprecated `docs/packages/*.yaml`.
-Names are package names, not file paths.
+With no package names it covers every `docs/packages/*.yaml` that is not
+deprecated and declares at least one version. Names are package names, not
+file paths.
 
 - No options: compares each package's latest declared version with PyPI and
   reports whether it is up to date, can be upgraded, or can be deprecated
