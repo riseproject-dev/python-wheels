@@ -111,8 +111,24 @@ def build_package(name):
 
 
 def port_file(pkg):
-    """Whether main has the docs/packages file of a package that it does not build yet."""
-    return pending_versions.declares_port(pkg)
+    """Whether main has the docs/packages file of a package that it does not build yet.
+
+    A triage worker left it for the port of pkg: none of its versions is
+    published and no build-<pkg>.yml builds it. A file with a published
+    version and no workflow of that name is a package that main builds
+    otherwise.
+    """
+    file = Path(f"docs/packages/{pkg}.yaml")
+    if not file.exists() or Path(f".github/workflows/build-{pkg}.yml").exists():
+        return False
+    try:
+        data = yaml.safe_load(file.read_text()) or {}
+    except yaml.YAMLError:
+        return False
+    versions = data.get("versions") if isinstance(data, dict) else None
+    return not any(
+        isinstance(entry, dict) and "tag" in entry for entry in versions or []
+    )
 
 
 def is_port(pkg):

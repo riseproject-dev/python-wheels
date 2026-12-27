@@ -139,16 +139,18 @@ A port adds a package that `main` does not build. It has three stages.
   builds the version, it is merged when its checks are green, and the run that
   the merge raises publishes the version. It holds a place and no job.
 - The orchestrator deletes the state file once `build-<pkg>.yml` is on `main`.
-  It never removes a package file: the file of a port that ends as `no-gap`,
-  `parked`, `not-applicable` or `blocked` stays on `main`, and holds nothing.
+- A package file reaches `main` only with the status `triaged`. A triage that
+  ends with any other status pushes no package file, even when the session
+  left one. The orchestrator never removes a package file: when a port worker
+  or the maintainer later gives another status to a package that was
+  `triaged`, its file stays on `main` and holds nothing.
 - To answer a `needs-maintainer` question, edit `notes` and set `triaged` when
   the package file is on `main`, or `queued` to have the package triaged
   again. Setting `porting` instead skips the limits. Deleting a file re-queues
   the package from scratch; `parked` excludes it. Creating a file with
   `status: queued` and `notes` hands those notes to the triage worker.
-- `ci_scripts/sync_project_status.py` leaves out a package file that has no
-  published version and no build workflow (`pending_versions.declares_port()`):
-  the package is still being ported, and is not available yet.
+- Only the orchestrator tells the package file of a port from the others. No
+  script in `ci_scripts/` does.
 
 ### Backfill flow
 
