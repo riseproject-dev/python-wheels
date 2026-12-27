@@ -1,2 +1,13 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: no-gap
+notes: |
+  Checked 2026-12-27. Latest PyPI release is scanpy 1.13.1 (BSD-3-Clause,
+  requires Python >=3.13). It publishes only a universal wheel
+  (scanpy-1.13.1-py3-none-any.whl) and an sdist, so riscv64 users install the
+  same wheel as every other architecture. There is no build-scanpy.yml on main
+  and nothing is published on pypi.riseproject.dev, and none is needed.
+  Scanpy itself has no gap. Its compiled dependencies (numpy, scipy, pandas,
+  h5py, numba/llvmlite, anndata and so on) are separate packages and must be
+  triaged on their own. If scanpy still fails to install on riscv64, look at
+  those dependencies, not at scanpy.
+  Change this status only if upstream starts publishing platform-specific
+  wheels.
