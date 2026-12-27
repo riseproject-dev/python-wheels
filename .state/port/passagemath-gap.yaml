@@ -1,2 +1,14 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-categories==10.8.17
+- passagemath-modules==10.8.17
+notes: |
+  Triage 2026-12-27. Genuine gap: PyPI latest is 10.8.17 (sdist plus cp311-cp314/cp314t wheels for manylinux and musllinux x86_64/aarch64 and macOS; no riscv64 wheel). pypi.riseproject.dev has no passagemath-gap. No build-passagemath-gap.yml on main, no package/passagemath-gap branch or PR, no docs/packages file. Requires-Python >=3.11,<3.15. Source: https://github.com/passagemath/passagemath (pkgs/sagemath-gap), license GPL-2.0-or-later (sdist PKG-INFO and pyproject). Compiled (Cython + the GAP C library built from the sdist spkg), per-interpreter wheels.
+
+  Blockers (build-system requires in the 10.8.17 sdist): passagemath-conf, -setup, -environment, -categories ~=10.8.17.0, -modules ~=10.8.17.0, cython >=3.1,<3.4, gmpy2, cysignals, memory_allocator<0.2, pkgconfig.
+  - passagemath-modules: nothing on pypi.riseproject.dev (404), no package file on main, state blocked-on-dependency (waits on categories 10.8.17 and objects 10.8.17).
+  - passagemath-categories: RISE has 10.8.13 and 10.8.16 only; main's package file declares 10.8.16 and 10.8.13, not 10.8.17. gap 10.8.17 pins ~=10.8.17.0 exactly. passagemath-objects 10.8.17 is declared on main and still pending.
+  Available or fine: passagemath-environment, -repl, -setup, -gap-pkg-{factint,perfgrp,primgrp,smallgrp}-data are universal any wheels; passagemath-conf is sdist only (existing siblings build it from source); cysignals and memory-allocator have riscv64 wheels on RISE (memory_allocator<0.2 constraint: RISE has 0.2.1 as latest; check the older versions or the pin at port time).
+  Runtime dependencies that stay optional extras (pari, singular, polymake, graphviz, gap-pkg-*) are not needed for the base wheel.
+
+  Condition to change: once categories and modules 10.8.17 are on the registry, set triaged (or queued to triage again) and write docs/packages/passagemath-gap.yaml with the latest version and targets from check_versions.py --python-targets. Port notes: follow the build-passagemath-categories.yml / -combinat.yml pattern (gotchas 715, 722 for the monorepo split sparse-checkout and VERSION.txt; the conf pin in build-tool-drift-and-pins.md), set PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY for RISE wheels, keep the GPL sources job. Upstream tests wheels with passagemath-repl and sage doctests; use the pattern of the sibling workflows. Unblocks passagemath-groups, -coxeter3, -meataxe and others.
