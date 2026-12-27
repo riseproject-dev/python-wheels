@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+
+name: Orchestrator
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+    # The daily tick also clears the dependency blocks that are resolved.
+    - cron: '50 2 * * *'
+  workflow_dispatch:
+    inputs:
+      unblock:
+        description: Also clear the dependency blocks that are resolved
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One tick at a time, never cancelled mid-run. A tick that has to wait takes
+# the place of an older one that is still waiting.
+concurrency:
+  group: orchestrator
+  cancel-in-progress: false
+
+env:
+  UNBLOCK: ${{ (github.event.schedule == '50 2 * * *' || inputs.unblock) && '--unblock' || '' }}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: publish-wheel # never merge while nightly.yml or a publish job pushes
+      cancel-in-progress: false
+      queue: max
+    steps:
+      # A merge, a push or a dispatch made with GITHUB_TOKEN raises no events,
+      # so CI and publishing would not start. Everything is done as the App.
+      - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: main
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      - name: Tick
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          ci_scripts/git-identity.sh
+          uv run --with pyyaml python -m pipeline tick --push $UNBLOCK
