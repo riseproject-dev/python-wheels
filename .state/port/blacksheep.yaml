@@ -1,2 +1,25 @@
-status: queued
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~78,203 downloads/month). Not triaged yet (stage: not started).'
+status: triaged
+notes: |
+  Latest PyPI release 2.7.0 (tag v2.7.0, commit f109e648c8a171eb76a183a3b2f1b67aff57d42a). Triaged 2026-12-27.
+  Gap: PyPI ships cp310-cp314 compiled wheels for manylinux/musllinux x86_64 and aarch64, macOS and Windows, plus
+  a py3-none-any pure-Python wheel. riscv64 currently resolves to the pure wheel (no .so). The compiled Cython
+  extensions are upstream's own optional accelerator (setup.py skips them on PyPy or with
+  BLACKSHEEP_NO_EXTENSIONS=1), so this is a judgment call: ported because upstream publishes compiled wheels for
+  every other major platform and the framework's selling point is speed. Not on pypi.riseproject.dev, no
+  package/blacksheep PR, no build workflow on main.
+  Build system: setuptools (pyproject, build-backend setuptools.build_meta) + Cython 3.1.4 pinned by upstream.
+  Upstream recipe: .github/workflows/main.yml job build-wheels (cibuildwheel v3.2.1, CIBW_BUILD cp310-cp314).
+  CIBW_BEFORE_BUILD: pip install setuptools wheel Cython==3.1.4 && make clean && make compile
+  (Makefile compile target runs `cython blacksheep/<mod>.pyx` for url, exceptions, headers, cookies, contents,
+  messages, scribe, baseapp). The PyPI sdist already ships the generated .c files. Build the sdist/wheel from
+  the checkout, not the PyPI sdist. Wheels are plain cp3xx (no abi3). 8 extension modules, no native deps.
+  Tests upstream runs on wheels: `pytest tests` (and `pytest itests` with uvicorn/hypercorn, optional). Test deps in
+  requirements.txt: Flask[async], Hypercorn, requests, pytest, pytest-asyncio, pytest-cov, uvicorn, pydantic
+  (+pydantic_core), defusedxml, starlette, cryptography, PyJWT, websockets, Jinja2. Prefer `pytest tests`; check
+  pydantic_core/cryptography have riscv64 wheels (not audited) and use PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY.
+  Runtime deps: certifi, guardpost, rodi, essentials, essentials-openapi, itsdangerous, h11, h2 (all pure Python,
+  not needed on RISE index); httptools>=0.7.1 has riscv64 wheels on PyPI (0.9.0 manylinux+musllinux,
+  cp39-cp315) so nothing is blocking. async-timeout only for <3.11.
+  License: MIT (LICENSE at tag, license-files in pyproject). Python >=3.10 upstream; RISE targets 3.11-3.14
+  manylinux and musllinux (from check_versions). Risks: tests import the checkout instead of the wheel
+  (use CIBW_TEST_SOURCES / tests dir only); Cython-generated .c must be regenerated, not stale.
