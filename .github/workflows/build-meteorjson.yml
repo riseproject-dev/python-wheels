@@ -66,7 +66,7 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
         sh -s -- -y --profile minimal --component rust-src
         --default-toolchain nightly-2026-08-01 &&
-        mkdir -p .cargo && cp ci/config.toml .cargo/config.toml
+        mkdir -p {package}/.cargo && cp {package}/ci/config.toml {package}/.cargo/config.toml
       cibw-environment-linux: >-
         PATH="$PATH:$HOME/.cargo/bin"
         RUSTUP_TOOLCHAIN=nightly-2026-08-01
