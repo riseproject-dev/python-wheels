@@ -38,8 +38,9 @@ jobs:
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        # Checks out the ref the workflow was dispatched on: main, or a branch
+        # that changes the pipeline and is being tried out.
         with:
-          ref: main
           # The session step does not remove the GITHUB_TOKEN that checkout
           # persists, and git would push with it instead of the App token.
           persist-credentials: false
@@ -47,7 +48,9 @@ jobs:
       # A session that resumes package/<pkg> rebases it on main. fetch-depth: 0
       # would also fetch every other branch and tag, which takes five minutes.
       - name: Fetch the history of main
-        run: git fetch --quiet --no-tags --unshallow origin main
+        run: >-
+          git fetch --quiet --no-tags --unshallow origin "$GITHUB_REF_NAME"
+          +refs/heads/main:refs/remotes/origin/main
 
       # For local reproduction in the riscv64 porting image.
       - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a  # v4.3.0
@@ -92,7 +95,7 @@ jobs:
       # An App token lives one hour and the session may have outlived the first.
       - uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1  # v3.2.0
         id: state-token
-        if: always()
+        if: always() && github.ref == 'refs/heads/main'
         with:
           client-id: ${{ vars.RISEPROJECT_APP_CLIENT_ID }}
           private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
@@ -100,11 +103,16 @@ jobs:
       # The session leaves .state/port/<package>.yaml in the checkout. Commit
       # it alone to main, or record needs-maintainer when the session failed
       # or left no valid file. git takes GH_TOKEN through the credential helper
-      # the session step configured.
+      # the session step configured. A run dispatched on another branch is a
+      # trial: it pushes no state.
       - name: Commit the state file
-        if: always()
+        if: always() && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ steps.state-token.outputs.token }}
           FAILED: ${{ steps.session.outcome != 'success' && '--failed' || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: uv run --with pyyaml python -m pipeline record "$PACKAGE" --run-url "$RUN_URL" $FAILED
+
+      - name: Show the state file
+        if: always() && github.ref != 'refs/heads/main'
+        run: cat ".state/port/$PACKAGE.yaml"
