@@ -15,8 +15,11 @@ load before it launches you and reads GitHub on its next tick. It launches a
 new worker when the checks of the pull request are red or a maintainer left
 feedback, and it merges when the checks are green.
 
-Read `AGENTS.md`, `skills/python-project-porting/SKILL.md` and the relevant
-gotcha references before changing code.
+Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
+changing code. Then skim
+`skills/python-project-porting/references/gotchas-index.md` and read every
+gotcha file that applies to the package's build system and failure, not only
+the index.
 
 ## Environment
 
@@ -88,6 +91,12 @@ Settle the current state first, then do exactly one phase.
    - Inspect `origin/main`, the pull requests on `package/<package>` in every
      state, the newest relevant Actions runs and
      `https://pypi.riseproject.dev/simple/<package>/`.
+   - Run `git fetch origin package/<package>`: the checkout holds only `main`.
+     When the branch exists, check it out and work on top of its commits,
+     whoever wrote them. Never start an existing branch again from `main`.
+     Create it from the current `origin/main` only when it does not exist.
+   - Rebase an existing branch on `main` only when its base is stale, and push
+     it with `--force-with-lease`. Never use a plain force push.
    - Read the conversation comments, submitted reviews and inline comments of
      the pull request. Every unresolved maintainer request is required unless it
      conflicts with a hard repository rule. Do not reply on GitHub.
@@ -110,8 +119,7 @@ Settle the current state first, then do exactly one phase.
      Otherwise continue with the next phase in this session.
 
 3. **Implement**, when triage passed and no pull request is open.
-   - Create or resume `package/<package>` from the current `origin/main`.
-     Follow the porting skill and upstream's own build and release recipe.
+   - Follow the porting skill and upstream's own build and release recipe.
    - A port adds files only under `.github/workflows/build-<package>.yml`,
      `docs/packages/<package>.yaml` and `patches/<package>/<version>/`. Never
      add a helper script, Dockerfile, fixture or new top-level path. Write
@@ -135,17 +143,18 @@ Settle the current state first, then do exactly one phase.
      audit resolver results, verify wheel tags and compiled payloads, and
      include the required license material. Do not source-build a dependency
      when a compatible RISE wheel exists.
-   - Build and test locally in the porting container when the build fits in
-     the run, then open the pull request as described below, and set
-     `status: porting`.
+   - Build and test one wheel in the porting container, within the
+     120-minute budget of "Local build and test". Then open the pull request as
+     described below, and set `status: porting`.
 
 4. **Repair**, when a pull request is open and its checks are red or it has
    feedback newer than its head commit.
    - Diagnose and fix the actual workflow defect, or apply the maintainer
-     request. When it fits in the run, build and test the fix in the porting
-     container before pushing.
-     Do not weaken tests, drop supported targets, use `continue-on-error` or
-     hide failures.
+     request. Do not weaken tests, drop supported targets, use
+     `continue-on-error` or hide failures.
+   - When a CI job failed less than five hours after it started, reproduce the
+     failure in the porting container under QEMU and make the fix pass there
+     before pushing. See "Local build and test".
    - When a failure looks like runner flakiness, rerun only the failed jobs, at
      most once. A run whose `run_attempt` is above 1 was already rerun: if the
      same job fails the same way again, the failure is deterministic.
@@ -171,20 +180,31 @@ in `notes`.
 
 ## Local build and test
 
-Building and testing locally before a push is not mandatory, but it is highly
-useful whenever it fits in the run: it catches syntax, dependency, compiler and
-test mistakes without spending a riscv64 CI cycle. Use the porting container
-`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest`, on Docker.
-Its source is
+Local runs use the porting container
+`ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest`, on Docker,
+under QEMU. Its source is
 `https://github.com/riseproject-dev/porting-agent/blob/main/image/Dockerfile`.
 
-- The runner lives six hours at most and emulation is slow, so many builds
-  cannot finish here. Do as much as fits: one wheel of the matrix built with the
-  workflow's own steps and tested with its real tests when possible, otherwise
-  a targeted dependency resolution, configure, compile or failing test. For a
-  repair, exercise the path that failed.
-- When the build is too long to run here, push without it and let CI do the
-  build. Say in `notes` what you ran locally and what you left to CI.
+- **Repairing a CI failure.** Read from the failed job how long it ran before
+  it failed.
+  - Under five hours, a local reproduction is mandatory. Run the workflow's own
+    steps in the container for a target that failed, up to the failing step,
+    and see the same error. Fix it and run again until that step passes. Push
+    only then. Do not judge a build too long without having started it.
+  - At five hours or more it does not fit in this runner, which lives six hours
+    at most: repair from the CI log and push.
+  - Emulation can be slower than the riscv64 runners. If a local run is not
+    done five and a half hours into this workflow run, stop it and push what
+    you have.
+- **Before the first push of a new port.** Always start a local build: one
+  wheel of the matrix, with the workflow's own steps, then the workflow's real
+  tests on it. Fix what fails and run again.
+  - The budget is 120 minutes of local build and test. Stop only when it is
+    actually spent, never because the build is expected to be long.
+  - When the wheel builds and its tests pass, or when the budget is spent, push
+    and let CI do the rest.
+- Say in `notes` what you ran locally, how long it took and how far it got, and
+  what you left to CI.
 - Confirm `/proc/sys/fs/binfmt_misc/qemu-riscv64` exists and its flags include
   `F`, then run the container with `docker run --rm --platform linux/riscv64`.
   Do not pass credentials into it, and mount the Docker socket only when nested

@@ -40,7 +40,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: main
-          fetch-depth: 0
+          # The session step does not remove the GITHUB_TOKEN that checkout
+          # persists, and git would push with it instead of the App token.
+          persist-credentials: false
+
+      # A session that resumes package/<pkg> rebases it on main. fetch-depth: 0
+      # would also fetch every other branch and tag, which takes five minutes.
+      - name: Fetch the history of main
+        run: git fetch --quiet --no-tags --unshallow origin main
 
       # For local reproduction in the riscv64 porting image.
       - uses: docker/setup-qemu-action@1f40c72289eff860ee54a304f1438e3cff362e0a  # v4.3.0
@@ -78,7 +85,8 @@ jobs:
           bot_id: ${{ steps.identity.outputs.id }}
           # With allowed_bots the action denies every command no rule allows,
           # unless auto mode is asked for.
-          claude_args: --permission-mode auto
+          claude_args: --permission-mode auto --model claude-sonnet-5-5
+          show_full_output: true
           prompt: /port-package ${{ inputs.package }}
 
       # An App token lives one hour and the session may have outlived the first.
