@@ -21,7 +21,7 @@ Needs a token with the ``project`` scope (the GitHub App: organization
 "Projects: read and write"):
 
     gh auth refresh -h github.com -s project
-    ci_scripts/sync_project_status.py --dry-run
+    uv run --with pyyaml ci_scripts/sync_project_status.py --dry-run
 """
 
 import argparse
@@ -34,6 +34,8 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import yaml
 
 from github_issues import (
     STATUS_RISE,
@@ -85,19 +87,17 @@ def has_upstream_riscv64(package, retries=3):
     return None
 
 
-def has_release(text):
+def has_release(path):
     """Whether a package YAML has at least one version with a published release.
 
     A version is released once the publish job gave it a `tag` and at least
     one of its `files` a `filename`. A package file can be on main before
-    anything is built: it then promises nothing to install. The file is read
-    as text, as this script runs without PyYAML.
+    anything is built: it then promises nothing to install.
     """
-    versions = re.split(r"^- version:", text, flags=re.MULTILINE)[1:]
+    data = yaml.safe_load(path.read_text()) or {}
     return any(
-        re.search(r"^  tag:", version, re.MULTILINE)
-        and re.search(r"^    filename:", version, re.MULTILINE)
-        for version in versions
+        "tag" in version and any("filename" in item for item in version.get("files") or [])
+        for version in data.get("versions") or []
     )
 
 
@@ -122,7 +122,7 @@ def main():
               if issue["state"] == "OPEN"]
     files = sorted(DOCS_DIR.glob("*.yaml"))
     ours = {normalize_name(path.stem) for path in files}
-    released = {normalize_name(path.stem) for path in files if has_release(path.read_text())}
+    released = {normalize_name(path.stem) for path in files if has_release(path)}
     packages = sorted({package for package, _ in issues})
     with ThreadPoolExecutor(8) as pool:
         upstream = dict(zip(packages, pool.map(has_upstream_riscv64, packages)))
