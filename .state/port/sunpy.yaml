@@ -1,2 +1,29 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~102,389 downloads/month). Not triaged yet (stage: not started).'
+status: needs-maintainer
+notes: |
+  Genuine gap: sunpy 8.0.2 (PyPI latest, requires-python >=3.12) ships cp312-abi3 wheels for
+  x86_64, aarch64, macOS and Windows plus a py3-none-any wheel, and no riscv64 wheel on PyPI or
+  pypi.riseproject.dev. It builds one C extension, sunpy.io._pyana (ANA reader), as abi3 through
+  EXTENSION_HELPERS_PY_LIMITED_API=cp312, which is upstream's own recipe.
+  Dependencies: numpy, astropy (cp311-abi3), pyerfa (cp39-abi3), scipy, matplotlib, h5py, pandas,
+  contourpy, lxml and reproject have riscv64 wheels on pypi.riseproject.dev. Pure Python: the rest.
+  numcodecs and astropy-healpix (test extras) were built from source locally, which is slow.
+  opencv-python, glymur and cdflib are not in the test extras used.
+  Prepared (local commit "sunpy: add riscv64 build workflow" was lost with the runner):
+  .github/workflows/build-sunpy.yml and docs/packages/sunpy.yaml (version 8.0.2, one pending slot
+  3.12-abi3:manylinux, license BSD-3-Clause). The workflow uses the setup matrix include (one
+  cp312-abi3 row), cibw-build `${{ matrix.python }}-${{ matrix.platform }}_riscv64`, sets
+  EXTENSION_HELPERS_PY_LIMITED_API=${{ matrix.python }}, PIP_ONLY_BINARY=numpy,
+  SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SUNPY. It tests with extras core,tests-only and the command
+  `pytest -p no:warnings --doctest-rst -m "not mpl_image_compare" --pyargs sunpy`, run after an
+  assertion that sunpy.io._pyana is a .abi3.so. It has a verify_wheels job (abi3 .so and
+  LICENSE.rst plus licenses/ASTROPY.rst) and publish.
+  Local (porting-agent image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  QEMU): pip wheel of the 8.0.2 sdist built sunpy-8.0.2-cp312-abi3-linux_riscv64.whl in a few
+  minutes; the install with [core,tests-only] resolved riscv64 wheels except numcodecs and
+  astropy-healpix, which compiled from source (about 30 min). The test run did not happen: my
+  command passed -n0 and xdist is not installed. Budget was spent after that.
+  Blocker: the GitHub token had expired (HTTP 401 on push and on gh), so nothing was pushed and
+  no pull request was opened. Next action: run a new worker; recreate the two files above, check
+  the local diff against this note, run the pytest line once on the built wheel (without -n), push
+  package/sunpy and open the draft pull request titled "sunpy: add riscv64 build workflow".
+  Maintainer: please rerun the worker; no decision needed beyond that.
