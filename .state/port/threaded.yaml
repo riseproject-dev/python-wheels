@@ -1,2 +1,12 @@
 status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~141,820 downloads/month). Not triaged yet (stage: not started).'
+notes: |
+  Triaged: threaded 4.2.0 (latest on PyPI) is a Cython-compiled setuptools package, Apache-2.0.
+  Upstream ships cp38-cp312 x86_64/aarch64/i686/win wheels and no riscv64; nothing on
+  pypi.riseproject.dev. No runtime dependencies. Targets 3.11/3.12 manylinux (upstream skips musllinux).
+  Draft PR #6587 on package/threaded adds build-threaded.yml and docs/packages/threaded.yaml.
+  Local check in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU: built the cp312 wheel from the 4.2.0 tag with Cython (about 6 minutes), installed it,
+  and ran test/ with pytest<9: 16 passed, 7 skipped. pytest 9 fails collection on upstream's
+  conftest (`path` hook arg), hence the pin. Left to CI: the cibuildwheel manylinux build, both
+  targets, the verify job and the publish dry run.
+  Next: if checks are red, repair; the orchestrator merges when green.
