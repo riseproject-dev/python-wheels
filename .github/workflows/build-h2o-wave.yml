@@ -205,15 +205,14 @@ jobs:
         run: |
           set -euo pipefail
           prefix="$(python -c 'import sys; print(sys.exec_prefix)')"
-          mkdir pytests
-          cp -r wave/py/tests pytests/tests
           cd wave
           H2O_WAVE_NO_LOG=t "${prefix}/waved" -web-dir "${prefix}/www" -public-dir '/assets/@./assets' -proxy &
           waved_pid=$!
           trap 'kill "${waved_pid}"' EXIT
           for _ in $(seq 30); do curl -sf http://localhost:10101/ >/dev/null && break; sleep 1; done
-          cd ../pytests
+          cd py
           uv pip install httpx urllib3 typing_extensions
+          python -c 'import h2o_wave; assert "site-packages" in h2o_wave.__file__, h2o_wave.__file__'
           python -m unittest discover -t . -s tests -v
 
   publish:
