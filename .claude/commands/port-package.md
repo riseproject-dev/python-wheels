@@ -13,6 +13,12 @@ A triage worker already decided that the package needs a port, and left
 `docs/packages/<package>.yaml` on `main` with the one version to build
 (`.claude/commands/triage-package.md`). You write the build workflow for it.
 
+You push nothing, you open and edit no pull request, and you rerun nothing.
+You leave your commits on a local `package/<package>` branch, the description
+of the pull request in a file and your conclusion in the state file. The last
+step of the run checks the commits in code, pushes the branch, opens the draft
+pull request or corrects the open one, and commits the state file.
+
 You never wait for CI, never dispatch a build, never mark a pull request
 ready, never merge and never check the runner load. The orchestrator
 (`pipeline/orchestrator.py`) reads GitHub on its next tick. The run that the
@@ -31,22 +37,19 @@ the index.
 ## Environment
 
 - The checkout is the branch the workflow was dispatched on, normally `main`.
-  `git` and `gh` act as `riseproject-dev[bot]` and the commit identity is set:
-  do not change either. Commit with `git commit -s`.
+  The commit identity is set: do not change it. Commit with `git commit -s`.
+- The token of `git` and `gh` is read-only and lasts as long as the run. You
+  can read GitHub at any time. A push, a pull request edit or a rerun fails,
+  whenever you try it: the last step of the run makes them with its own token.
 - When `$GITHUB_REF_NAME` is not `main`, this is a trial run of that branch.
-  Check it first. In a trial run the token is read-only: do everything as
-  usual, local build included, and commit on `package/<package>`, but do not
-  push, do not open or edit a pull request and do not rerun jobs. Write the
-  state file as usual and say in `notes` what you would have pushed. The
-  workflow prints it and commits nothing.
-- The GitHub token expires one hour after the run started. A push, a pull
-  request edit or a rerun fails after that, so do not leave them for the end of
-  a long session.
+  Do everything as usual. The last step pushes nothing and prints the
+  commits, the description and the state file it would have pushed.
 - Docker and the QEMU riscv64 binfmt handler are available.
 - Put downloads, build trees, wheels and logs under `$RUNNER_TEMP`, never in
   the checkout.
-- The runner is discarded when the run ends. What is not pushed to the package
-  branch or written in the state file is lost.
+- The runner is discarded when the run ends. What is not in a commit on the
+  local `package/<package>`, in the description file or in the state file is
+  lost.
 
 ## State file
 
@@ -54,6 +57,7 @@ the index.
 
 ```yaml
 status: porting
+rerun: true        # only when you judged the red runs a runner flake
 blocked_on:        # only with blocked-on-dependency
   - shiboken6==6.12.1
 notes: |
@@ -69,7 +73,10 @@ notes: |
 - `status` is one of:
   - `porting`: work is in flight. Use it whenever a pull request is open or the
     next worker should continue. Never leave `queued` or `triaged`, which are
-    the statuses of a package before its port worker.
+    the statuses of a package before its port worker. The last step pushes
+    the branch and opens or corrects the pull request only with `porting`.
+    It then expects a new commit on the branch or `rerun: true`: with
+    neither, the run records `needs-maintainer`.
   - `needs-maintainer`: you need a decision. Write the question and the
     consequence of each option in `notes`. Also use it for an authentication or
     permission failure, and for anything this package cannot repair by itself.
@@ -83,6 +90,12 @@ notes: |
     or unverifiable.
   - `not-applicable`: not a distinct porting target, such as a demo, a
     placeholder or a non-package artifact.
+- With any other status than `porting` the last step commits only the state
+  file. Commits you left on the branch are lost: put what the next worker
+  needs in `notes`.
+- `rerun: true` asks the orchestrator to rerun the failed jobs of the red runs
+  of the pull request, once. See "Repair". Remove a `rerun` that an earlier
+  worker left.
 - `blocked_on` lists PyPI names, each with an optional `==version`. Once a day
   the orchestrator returns the package to the port flow when every entry is
   available. An entry `name==version` whose version is declared in
@@ -109,12 +122,15 @@ Settle the current state first, then do exactly one phase.
    - Inspect `origin/main`, the pull requests on `package/<package>` in every
      state, the newest relevant Actions runs and
      `https://pypi.riseproject.dev/simple/<package>/`.
-   - Run `git fetch origin package/<package>`: the checkout holds only `main`.
-     When the branch exists, check it out and work on top of its commits,
+   - Run `git fetch origin
+     "+refs/heads/package/<package>:refs/remotes/origin/package/<package>"`:
+     the checkout holds only `main`. When the branch exists, check it out as
+     the local branch `package/<package>` and work on top of its commits,
      whoever wrote them. Never start an existing branch again from `main`.
      Create it from the current `origin/main` only when it does not exist.
-   - Rebase an existing branch on `main` only when its base is stale, and push
-     it with `--force-with-lease`. Never use a plain force push.
+   - Rebase an existing branch on `main` only when its base is stale. The last
+     step pushes a rebased branch only when it was rebased from the commit you
+     fetched.
    - Read the conversation comments, submitted reviews and inline comments of
      the pull request. Every unresolved maintainer request is required unless it
      conflicts with a hard repository rule. Do not reply on GitHub.
@@ -165,7 +181,8 @@ Settle the current state first, then do exactly one phase.
      include the required license material. Do not source-build a dependency
      when a compatible RISE wheel exists.
    - Build and test one wheel in the porting container, within the
-     120-minute budget of "Local build and test". Then open the pull request as
+     120-minute budget of "Local build and test". Then commit on
+     `package/<package>`, write the description of the pull request as
      described below, and set `status: porting`.
 
 4. **Repair**, when a pull request is open and its checks or its build are red
@@ -178,13 +195,17 @@ Settle the current state first, then do exactly one phase.
      `continue-on-error` or hide failures.
    - When a CI job failed less than five hours after it started, reproduce the
      failure in the porting container under QEMU and make the fix pass there
-     before pushing. See "Local build and test".
-   - When a failure looks like runner flakiness, rerun only the failed jobs, at
-     most once. A run whose `run_attempt` is above 1 was already rerun: if the
-     same job fails the same way again, the failure is deterministic.
-   - A repair ends with a pushed fix, with one rerun of the failed jobs, or with
-     `needs-maintainer`. If you push nothing and rerun nothing, the orchestrator
-     launches a worker again on every tick: set `needs-maintainer` and say why.
+     before committing it. See "Local build and test".
+   - When a failure looks like runner flakiness, commit nothing and set
+     `rerun: true` with `status: porting`. The orchestrator reruns the failed
+     jobs of the red runs, once. A run whose `run_attempt` is above 1 was
+     already rerun: if the same job fails the same way again, the failure is
+     deterministic. The last step accepts `rerun: true` only when a failed run
+     of the pull request is on its first attempt.
+   - A repair ends with a new commit on the branch, with `rerun: true`, or with
+     `needs-maintainer`. With neither a commit nor a rerun, the orchestrator
+     would launch a worker again on every tick: set `needs-maintainer` and say
+     why.
 
 ## CPython target policy
 
@@ -213,20 +234,20 @@ under QEMU. Its source is
   it failed.
   - Under five hours, a local reproduction is mandatory. Run the workflow's own
     steps in the container for a target that failed, up to the failing step,
-    and see the same error. Fix it and run again until that step passes. Push
-    only then. Do not judge a build too long without having started it.
+    and see the same error. Fix it and run again until that step passes.
+    Commit only then. Do not judge a build too long without having started it.
   - At five hours or more it does not fit in this runner, which lives six hours
-    at most: repair from the CI log and push.
+    at most: repair from the CI log and commit.
   - Emulation can be slower than the riscv64 runners. If a local run is not
-    done five and a half hours into this workflow run, stop it and push what
-    you have.
-- **Before the first push of a new port.** Always start a local build: one
+    done five and a half hours into this workflow run, stop it and commit
+    what you have.
+- **Before the first commit of a new port.** Always start a local build: one
   wheel of the matrix, with the workflow's own steps, then the workflow's real
   tests on it. Fix what fails and run again.
   - The budget is 120 minutes of local build and test. Stop only when it is
     actually spent, never because the build is expected to be long.
-  - When the wheel builds and its tests pass, or when the budget is spent, push
-    and let CI do the rest.
+  - When the wheel builds and its tests pass, or when the budget is spent,
+    commit and let CI do the rest.
 - Say in `notes` what you ran locally, how long it took and how far it got, and
   what you left to CI.
 - Confirm `/proc/sys/fs/binfmt_misc/qemu-riscv64` exists and its flags include
@@ -240,12 +261,30 @@ under QEMU. Its source is
 
 ## Pull request
 
-- Run `ci_scripts/check_port_pr_scope.sh --branch` and
-  `ci_scripts/check_no_ai_attribution.sh` on every commit message before
-  pushing. Push only `package/<package>`.
-- Open one draft pull request against `main`, or update the open one. Never
-  change its draft state and never merge it.
-- The title is exactly `<package>: add riscv64 build workflow`.
+- Leave your commits on the local branch `package/<package>`, each made with
+  `git commit -s`. Run `ci_scripts/check_port_pr_scope.sh --branch`, and
+  `ci_scripts/check_no_ai_attribution.sh` on every commit message.
+- The last step of the run pushes the branch only when all of this holds:
+  - the status is `porting`;
+  - every new commit is signed off, is not a merge and passes
+    `ci_scripts/check_no_ai_attribution.sh`;
+  - every new commit touches only `.github/workflows/build-<package>.yml`,
+    `patches/<package>/` and `docs/packages/<package>.yaml`;
+  - the branch has the workflow, and a repair adds no `continue-on-error` to
+    it;
+  - the package YAML is neither added nor removed, and it keeps every version
+    and every target of the one on `main`, with no new one and with every
+    `tag`, `filename` and `sha256` as it is;
+  - the branch continues the one on GitHub, or is a rebase of the commit you
+    fetched.
+- Commits that fail a check are not pushed and the package becomes
+  `needs-maintainer`. If the work cannot meet these rules, set
+  `needs-maintainer` yourself and describe the change in `notes`.
+- Write the description of the pull request to `$RUNNER_TEMP/pull-request.md`.
+  The last step opens one draft pull request against `main` with it when none
+  is open, and replaces the description of the open one when the file differs
+  from it. It never changes the draft state.
+- The last step sets the title: `<package>: add riscv64 build workflow`.
 - The description follows the "PR description template" section of
   `skills/python-project-porting/references/pr-and-publishing.md` verbatim. It
   opens with the four bullets `* **Package**`, `* **Version**`, `* **Source**`
@@ -255,8 +294,9 @@ under QEMU. Its source is
   only when they apply), ending with a counts-only line. No markdown headings,
   no hard wrapping, 100-200 words, no mention of YAML parsing, actionlint,
   `gotcha N`, the publish dry run or build mechanics.
-- On every iteration that finds an open pull request, compare its title and
-  description with the two rules above and correct them.
+- On every iteration that finds an open pull request, compare its
+  description with the rule above. Write the corrected one to the file, or
+  leave no file to keep the description as it is.
 - Keep the three triggers on the workflow, as every workflow on `main` has
   them. The run that the pull request raises builds nothing, because `main`
   already declares the version, but it is what makes GitHub know the new

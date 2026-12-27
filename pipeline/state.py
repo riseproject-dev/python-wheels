@@ -6,6 +6,7 @@ A state file holds only what GitHub cannot report. A port has one file per
 package, `.state/port/<pkg>.yaml`:
 
     status: porting
+    rerun: true        # only when the worker judged the red runs a runner flake
     blocked_on:        # only with blocked-on-dependency
       - shiboken6==6.12.1
     notes: |
@@ -94,13 +95,14 @@ def read(pkg, version=None):
         and all(isinstance(item, str) for item in entry.get("blocked_on", []))
     ):
         return None
+    if type(entry.get("rerun", False)) is not bool:
+        return None
     if version is None:
         return entry if entry.get("status") in PORT_STATUSES else None
     if (
         entry.get("status") in BACKFILL_STATUSES
         # bool is an int, and `run: true` is not a run.
         and type(entry.get("run", 0)) is int
-        and type(entry.get("rerun", False)) is bool
     ):
         return entry
     return None
