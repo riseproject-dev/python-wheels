@@ -57,6 +57,9 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          # The log shows what the tick prints as it prints it, in order with
+          # the output of the git and gh commands it runs.
+          PYTHONUNBUFFERED: "1"
         run: |
           ci_scripts/git-identity.sh
           uv run --with pyyaml --with packaging python -m pipeline tick --push $UNBLOCK
