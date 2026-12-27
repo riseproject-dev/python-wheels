@@ -1,2 +1,15 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~368,453 downloads/month). Not triaged yet (stage: not started).'
+status: blocked
+notes: |
+  Triaged 2026-12-27 against PyPI latest 8.2.1 (sdist, py3-none-any wheel and
+  per-CPython wheels for x86/arm/win/mac; no riscv64 wheel on PyPI or
+  pypi.riseproject.dev).
+  Genuine gap, but not buildable: the package ships the closed-source
+  extension module pytransform3 (the Pyarmor runtime core) only as
+  prebuilt binaries inside the platform wheels. The sdist contains just
+  pyarmor/cli/core/{__init__,features,runtime}.py plus setup.py; it has no C
+  source and no upstream build recipe. The licence is the proprietary
+  "Free To Use But Restricted"; redistribution of a rebuilt binary is not
+  possible, and no riscv64 binary exists to repackage.
+  Nothing was built locally (no source to build).
+  Condition to change: Pyarmor (dashingsoft) publishes a riscv64 pytransform3
+  binary or open-sources the core; or a maintainer decides otherwise.
