@@ -269,7 +269,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
     - **The state file's `notes` are the *other* direction of the same trap: they are a
       research snapshot, not live state, so a note can still assert "no riscv64 on PyPI or
       pypi.riseproject.dev" after that stopped being true.** The orchestrator deletes the
-      state file once `docs/packages/<pkg>.yaml` is on `main`, but nothing rewrites the notes
+      state file once `build-<pkg>.yml` is on `main`, but nothing rewrites the notes
       of a package that is still in flight. Never take a note
       as the current state of a port: settle it against `main` and the registry with 173's three
       calls first. py-ed25519-zebra-bindings 1.3.0 was already merged (#1241), released and live

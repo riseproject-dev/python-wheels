@@ -37,6 +37,7 @@ from pathlib import Path
 import yaml
 
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs" / "packages"
+WORKFLOWS_DIR = DOCS_DIR.parent.parent / ".github" / "workflows"
 
 # Repository-wide distribution policy. Package metadata records what upstream
 # ships, but all RISE build matrices and new publications use these targets.
@@ -144,6 +145,23 @@ def load_versions(package):
                     "metadata without filename"
                 )
     return versions
+
+
+def declares_port(package):
+    """
+    Whether docs/packages/<package>.yaml only declares a package that is still
+    to be ported: none of its versions is published and no build-<package>.yml
+    builds it. The file is on main before the workflow, which a pull request adds.
+    """
+    path = DOCS_DIR / f"{package}.yaml"
+    if not path.exists() or (WORKFLOWS_DIR / f"build-{package}.yml").exists():
+        return False
+    try:
+        data = yaml.safe_load(path.read_text()) or {}
+    except yaml.YAMLError:
+        return False
+    versions = data.get("versions") if isinstance(data, dict) else None
+    return not any(isinstance(entry, dict) and "tag" in entry for entry in versions or [])
 
 
 def is_pending(entry):

@@ -37,7 +37,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pending_versions import is_pending, load_versions, python_matrix
+from pending_versions import declares_port, is_pending, load_versions, python_matrix
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = REPO_ROOT / "docs" / "packages"
@@ -62,7 +62,12 @@ def pending_packages(focused: list[str] | None = None) -> list[str]:
                 + "; expected docs/packages/<package>.yaml"
             )
     else:
-        packages = [path.stem for path in sorted(DOCS_DIR.glob("*.yaml"))]
+        # A package that is still being ported has no workflow to dispatch.
+        packages = [
+            path.stem
+            for path in sorted(DOCS_DIR.glob("*.yaml"))
+            if not declares_port(path.stem)
+        ]
     return [
         package
         for package in packages

@@ -7,7 +7,9 @@ The first rule that matches wins:
 
 1. the package's latest version on pypi.org has a riscv64 wheel:
    "Available Upstream"
-2. docs/packages/<pkg>.yaml exists: "Available in RISE PyPI"
+2. docs/packages/<pkg>.yaml exists, and the package is not one that is still
+   being ported, with no build workflow and no published version: "Available
+   in RISE PyPI"
 3. otherwise: "Todo"
 
 Covers every open issue; closed ones keep their status, and so does an issue
@@ -44,6 +46,7 @@ from github_issues import (
     project_status,
     set_issue_status,
 )
+from pending_versions import declares_port
 
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs" / "packages"
 
@@ -103,7 +106,11 @@ def main():
 
     issues = [(package_name(issue), issue) for group in by_name.values() for issue in group
               if issue["state"] == "OPEN"]
-    ours = {normalize_name(path.stem) for path in DOCS_DIR.glob("*.yaml")}
+    ours = {
+        normalize_name(path.stem)
+        for path in DOCS_DIR.glob("*.yaml")
+        if not declares_port(path.stem)
+    }
     packages = sorted({package for package, _ in issues})
     with ThreadPoolExecutor(8) as pool:
         upstream = dict(zip(packages, pool.map(has_upstream_riscv64, packages)))

@@ -30,13 +30,16 @@ search the entire `gotchas/` directory.
 ## Port and backfill pipeline and `.state/`
 
 New packages are ported, and the pending versions of the packages on `main`
-are built, by an orchestrator workflow and two worker workflows, not by a
+are built, by an orchestrator workflow and three worker workflows, not by a
 long-lived session.
 
 - `.github/workflows/orchestrator.yml` runs `python -m pipeline tick --push` on
   a schedule. The tick is plain code (`pipeline/orchestrator.py`). Without
   `--push` it only prints its report.
 - A worker workflow runs one session for one iteration.
+  `.github/workflows/triage-worker.yml` decides whether the package of its
+  `package` input needs a port: the `/triage-package <pkg>` command
+  (`.claude/commands/triage-package.md`).
   `.github/workflows/port-worker.yml` ports the package of its `package` input:
   the `/port-package <pkg>` command (`.claude/commands/port-package.md`).
   `.github/workflows/backfill-worker.yml` repairs the failed build of the
@@ -54,40 +57,100 @@ long-lived session.
   or with a build fix.
 - A worker writes only the state file of its own package or of its own version.
   The orchestrator writes a file only when no worker runs for that package.
-- Ports come before backfills. A tick launches port workers before it queues
-  backfill builds. At most 12 packages are in flight in the port flow, and at
-  most 12 (package, version) pairs in the backfill flow.
 - Both queues start what a `blocked_on` list names first, then follow
   `dashboard/results.json`, from the most to the least downloaded package.
 - Upgrades stay manual: the orchestrator never adds a version to
   `docs/packages/`. A version that is pending on `main` is backfill work.
 
+### Limits
+
+The ports and the versions in flight are counted in riscv64 jobs.
+
+- One job is one row of the setup matrix of a version, as
+  `pending_versions.python_matrix()` gives it from `docs/packages/<pkg>.yaml`
+  on `main`, with no interpreter excluded. Every target of the version counts,
+  published or not: a build makes them all.
+- A port in flight holds the jobs of the version its package file declares. A
+  version in flight in the backfill flow holds its own jobs. A package that is
+  being triaged, or that waits as `triaged`, holds none.
+- No package gets a place in the port flow, and no version one in the backfill
+  flow, once the total is 70 or more. The last one that gets a place can take
+  the total over 70. Nothing in flight is ever stopped for the limit.
+- At most 12 packages are in flight in the port flow, and at most 12 (package,
+  version) pairs in the backfill flow.
+- Ports come before backfills. A tick gives places to packages before it
+  queues backfill builds.
+- What is in flight is never held back: a repair worker, the build of a pull
+  request, and a new dispatch or a rerun of a version being backfilled.
+- The version of a port that was just merged is backfilled whatever the
+  limits. It counts afterwards, so the backfill flow can be above 12.
+- A tick launches at most 30 triage workers. Triage is outside the other
+  limits.
+
 ### Port flow
 
-A port adds a package that `main` does not have.
+A port adds a package that `main` does not build. It has three stages.
 
-- The tick marks ready and squash-merges the bot's green pull requests on
-  `package/<pkg>` branches. It launches a port worker for every pull request
-  with red checks or new feedback, and for new packages up to the limit of
-  packages in flight. Once a day it returns a `blocked-on-dependency` package
-  to `porting` when every `blocked_on` entry is available.
+1. **Triage.** A triage worker decides whether the package needs a port. When
+   it does, the session leaves `docs/packages/<pkg>.yaml` with the latest
+   version on PyPI, and the status `triaged`. The final step of the worker run
+   (`python -m pipeline record --triage`) pushes that file alone to `main`,
+   before the state file, only when it declares exactly one version, publishes
+   nothing, has `package-name`, `source-code` and `license`, has at least one
+   target that can be built, and `main` has no workflow for the package. A
+   file that fails a check is not pushed and the package becomes
+   `needs-maintainer`.
+2. **Port.** When the package gets a place, the orchestrator sets `porting` and
+   launches a port worker. The worker adds `.github/workflows/build-<pkg>.yml`
+   and its patches on `package/<pkg>` and opens a pull request. It adds no
+   version and no target to the package file.
+3. **Build and merge.** The run that the pull request raises builds nothing:
+   `main` already declares the version. Once the checks are green, the tick
+   dispatches `build-<pkg>.yml` on the branch of the pull request. It marks
+   ready and squash-merges the pull request only when the checks are green and
+   a dispatched build succeeded on its head commit. A new head commit gets a
+   new build. A merge builds nothing either, so the tick that merges writes
+   `.state/backfill/<pkg>/<version>.yaml` and dispatches the build of that
+   version on `main`: see "Backfill flow".
+
+- The tick launches a port worker for every pull request with red checks, a
+  red build or new feedback. Once a day it clears a `blocked-on-dependency`
+  package when every `blocked_on` entry is available: it becomes `porting`
+  with an open pull request, `triaged` with its package file on `main`, and
+  `queued` otherwise.
 - `.state/port/<pkg>.yaml` holds `status`, `blocked_on` (only with
   `blocked-on-dependency`) and `notes`.
-- `status` is `queued`, `porting`, `needs-maintainer`, `blocked-on-dependency`,
-  `blocked`, `no-gap`, `parked` or `not-applicable`. The orchestrator acts on
-  `queued` and `porting` and skips every other status.
-- `queued` means that no worker has handled the package yet. The orchestrator
-  sets `porting` when it launches a worker for the package, and commits it
-  before the worker starts. A package with no file was never touched: it is
-  queued too, in the order of the dashboard, and gets a file with `porting`
-  when its first worker is launched.
-- A port is in flight while it has a running worker, or an open pull request
-  of the bot and the status `queued` or `porting`.
-- The orchestrator deletes the file once `docs/packages/<pkg>.yaml` is on
-  `main`. To answer a `needs-maintainer` question, edit `notes` and set
-  `porting`. Deleting a file re-queues the package from scratch; `parked`
-  excludes it. Creating a file with `status: queued` and `notes` hands those
-  notes to the first worker.
+- `status` is `queued`, `triaged`, `porting`, `needs-maintainer`,
+  `blocked-on-dependency`, `blocked`, `no-gap`, `parked` or `not-applicable`.
+  The orchestrator acts on `queued`, `triaged` and `porting` and skips every
+  other status.
+- `queued` means that no triage worker has handled the package yet. A package
+  with no file was never touched: it is queued too, in the order of the
+  dashboard. `triaged` means that its package file is on `main` and that it
+  waits for a place. The orchestrator sets `porting` when it launches the
+  first port worker for the package, and commits it before the worker starts.
+  A package that is `triaged` or `porting` with neither a package file on
+  `main` nor a pull request is triaged again.
+- A port is in flight while it has a running port worker, an open pull request
+  of the bot and the status `queued`, `triaged` or `porting`, or the status
+  `porting` and its package file on `main`.
+- A pull request of the bot that brings its own package file, because `main`
+  does not have it, is handled as before the triage stage existed: its own run
+  builds the version, it is merged when its checks are green, and the run that
+  the merge raises publishes the version. It holds a place and no job.
+- The orchestrator deletes the state file once `build-<pkg>.yml` is on `main`.
+  When a port ends as `no-gap`, `parked`, `not-applicable` or `blocked` with
+  its package file on `main` and no open pull request, the orchestrator
+  removes that file in a commit of its own.
+- To answer a `needs-maintainer` question, edit `notes` and set `triaged` when
+  the package file is on `main`, or `queued` to have the package triaged
+  again. Setting `porting` instead skips the limits. Deleting a file re-queues
+  the package from scratch; `parked` excludes it. Creating a file with
+  `status: queued` and `notes` hands those notes to the triage worker.
+- `ci_scripts/check_versions.py`, `ci_scripts/queue-pending-versions.py` and
+  `ci_scripts/sync_project_status.py` leave out a package file that has no
+  published version and no build workflow (`pending_versions.declares_port()`):
+  the package is still being ported.
 
 ### Backfill flow
 
@@ -98,6 +161,10 @@ A backfill builds and publishes one pending version of a package that is on
   records the run. A backfill needs no session until its run fails: the worker
   then makes one repair. The three `polars-runtime-*` packages share
   `build-polars-runtime.yml` and count as one package, `polars-runtime`.
+- The version of a port is backfilled by the tick that merges its pull
+  request, whatever the limits: a port is not merged without the build that
+  publishes it. Its state file is written before the dispatch, so a dispatch
+  that GitHub refuses is made again by the next tick.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
   dispatches nothing.
@@ -111,10 +178,11 @@ A backfill builds and publishes one pending version of a package that is on
   candidate while it is pending on `main`. A version whose only unpublished
   targets are below the CPython floor is not a candidate: no build has a job
   for them. The report lists it.
-- Only `backfilling` holds one of the 12 places. One version per package is in
-  flight at a time. A package with a version in `needs-maintainer` or
-  `blocked-on-dependency`, a running worker, an open pull request of the bot or
-  a build run active on `main` gets no new version started.
+- Only `backfilling` holds one of the 12 places, and its riscv64 jobs. One
+  version per package is in flight at a time. A package with a version in
+  `needs-maintainer` or `blocked-on-dependency`, a running worker, an open
+  pull request of the bot or a build run active on `main` gets no new version
+  started.
 - A build repair is one `<pkg>: fix build` commit that goes straight to `main`,
   with no pull request. The session leaves it as a local commit. The final
   step of the worker run (`python -m pipeline record --version`) pushes it only
@@ -201,7 +269,7 @@ Count the entries of `jobs[]` whose `entity_name` is `riseproject-dev`. These
 include jobs from every repository of the organization, not only this one.
 
 The orchestrator is the exception: it does not read the runner load. The
-packages and versions in flight are its only limits.
+packages, the versions and the riscv64 jobs in flight are its only limits.
 
 - Do not schedule a new package when `pending` + `running` jobs for
   `riseproject-dev` is already 50 or more.
