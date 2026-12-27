@@ -1,2 +1,7 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~99,290 downloads/month). Not triaged yet (stage: not started).'
+status: no-gap
+notes: |
+  Checked 2026-12-27 against PyPI latest 1.3.0 (Apache-2.0). Release files: python3_dtls-1.3.0-py3-none-any.whl plus py3-none-win32 and py3-none-win_amd64 wheels. No sdist is listed.
+  The py3-none-any wheel contains only Python modules (dtls/*.py, tests, certs). It has no compiled payload. It reaches OpenSSL through the system library, so a riscv64 Linux user installs the universal wheel and gets full support.
+  The Windows wheels are the only platform-specific ones and do not apply to Linux.
+  No pull request or package/python3-dtls branch exists; nothing was built locally.
+  Would change if: upstream ships a Linux wheel that bundles native code, or the universal wheel is dropped.
