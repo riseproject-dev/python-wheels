@@ -112,7 +112,13 @@ jobs:
           rm -rf python
           python -c "import openrsxl, openrsxl._native as n; print(openrsxl.__file__); assert n.ENABLED"
           # The suites take hours when run serially on riscv64.
-          python -m pytest -q -n auto tests
+          # These tests delete new openpyxl.* files in the shared temporary
+          # directory, so they cannot run beside other workers.
+          parity=tests/test_api_parity.py
+          serial=("$parity::test_failed_save_releases_the_temporary_file"
+                  "$parity::test_discarded_write_only_workbook_releases_the_temporary_file")
+          python -m pytest -q -n auto tests "${serial[@]/#/--deselect=}"
+          python -m pytest -q "${serial[@]}"
           OPENPYXL_LXML=False python -m pytest -q -n auto tests/test_reader_edge_cases.py tests/test_writer_edge_cases.py tests/test_extended.py tests/test_security.py
           OPENRSXL_PURE_PYTHON=1 python -m pytest -q -n auto tests/test_extended.py tests/smoke
           cd tests/upstream
