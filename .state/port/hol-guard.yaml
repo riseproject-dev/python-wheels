@@ -1,2 +1,36 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~107,285 downloads/month). Not triaged yet (stage: not started).'
+status: needs-maintainer
+notes: |
+  Authentication failure, not a technical block. The port is written and committed locally on
+  package/hol-guard, but the push failed: the GitHub token had expired (401 Bad credentials)
+  after the 120-minute local build. No branch or pull request exists, and the runner is
+  discarded, so the work is lost. Action: re-dispatch the port worker (set status porting).
+  It should push the branch early, before the long local build.
+
+  Triage (hol-guard 3.63.0, Apache-2.0, https://github.com/hashgraph-online/hol-guard): a genuine
+  gap. PyPI has py3-none-any plus py3-none platform wheels (manylinux_2_17_x86_64, macosx arm64,
+  win_amd64) that bundle a static Rust hol-guard-runtime. The any wheel has no runtime
+  (native-wheels.json only points at the platform wheels), so riscv64 users get a broken install.
+  Upstream builds the runtime with rust 1.89.0 for x86_64-unknown-linux-musl and
+  aarch64-unknown-linux-musl and packs it with scripts/build_native_hol_guard_wheel.py
+  (release-native-wheel.yml). The wheel builder accepts any platform tag.
+
+  Design that was written (a single py3-none build job, one 3.11:manylinux target, publish via
+  _publish-wheel.yml): checkout v<version> of upstream; rustup 1.89.0 + target
+  riscv64gc-unknown-linux-musl + musl-tools; cargo build --locked --release -p hol-guard-runtime
+  -p guard-command (flags from scripts/verify_agent_network_release.py --cargo-feature); runtime
+  self-test and static check; the runtime compile step of release-native-wheel.yml to produce
+  source-compiled.json; uv build of the base wheel with HOL_GUARD_BUILD_SOURCE_COMPILER and the
+  [project.scripts] rewrite from upstream; build_native_hol_guard_wheel.py with
+  --platform-tag manylinux_2_39_riscv64 --target riscv64gc-unknown-linux-musl; test = install
+  the wheel, hol-guard --help, runtime self-test and capabilities. docs/packages/hol-guard.yaml
+  = package-name, source-code, license Apache-2.0, version 3.63.0, targets filled by
+  check_versions.py --python-targets (3.11:manylinux only).
+
+  Local build, porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba:
+  the cargo build under QEMU ran 120 minutes and reached crate 325 of roughly 350 (landlock
+  compiled) with no error, then was stopped as the budget was spent. The runtime link, the
+  self-test, the wheel assembly and the tests were not run. The QEMU build needs more than
+  120 minutes: leave it to CI (timeout 240 minutes in the draft).
+  Open points to verify in CI: the compile step imports upstream src modules and may need extra
+  Python dependencies; the license material the wheel carries for statically linked crates;
+  whether the tests need more than the smoke checks above.
