@@ -7,7 +7,8 @@ The first rule that matches wins:
 
 1. the package's latest version on pypi.org has a riscv64 wheel:
    "Available Upstream"
-2. docs/packages/<pkg>.yaml exists: "Available in RISE PyPI"
+2. docs/packages/<pkg>.yaml has at least one version with a published
+   release: "Available in RISE PyPI"
 3. otherwise: "Todo"
 
 Covers every open issue; closed ones keep their status, and so does an issue
@@ -20,7 +21,7 @@ Needs a token with the ``project`` scope (the GitHub App: organization
 "Projects: read and write"):
 
     gh auth refresh -h github.com -s project
-    ci_scripts/sync_project_status.py --dry-run
+    uv run --with pyyaml ci_scripts/sync_project_status.py --dry-run
 """
 
 import argparse
@@ -33,6 +34,8 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import yaml
 
 from github_issues import (
     STATUS_RISE,
@@ -84,10 +87,24 @@ def has_upstream_riscv64(package, retries=3):
     return None
 
 
-def wanted_status(upstream, has_yaml):
+def has_release(path):
+    """Whether a package YAML has at least one version with a published release.
+
+    A version is released once the publish job gave it a `tag` and at least
+    one of its `files` a `filename`. A package file can be on main before
+    anything is built: it then promises nothing to install.
+    """
+    data = yaml.safe_load(path.read_text()) or {}
+    return any(
+        "tag" in version and any("filename" in item for item in version.get("files") or [])
+        for version in data.get("versions") or []
+    )
+
+
+def wanted_status(upstream, released):
     if upstream:
         return STATUS_UPSTREAM
-    return STATUS_RISE if has_yaml else STATUS_TODO
+    return STATUS_RISE if released else STATUS_TODO
 
 
 def main():
@@ -103,7 +120,9 @@ def main():
 
     issues = [(package_name(issue), issue) for group in by_name.values() for issue in group
               if issue["state"] == "OPEN"]
-    ours = {normalize_name(path.stem) for path in DOCS_DIR.glob("*.yaml")}
+    files = sorted(DOCS_DIR.glob("*.yaml"))
+    ours = {normalize_name(path.stem) for path in files}
+    released = {normalize_name(path.stem) for path in files if has_release(path)}
     packages = sorted({package for package, _ in issues})
     with ThreadPoolExecutor(8) as pool:
         upstream = dict(zip(packages, pool.map(has_upstream_riscv64, packages)))
@@ -115,7 +134,7 @@ def main():
             failed.append(package)
             continue
         status = project_status(issue)
-        wanted = wanted_status(upstream[package], package in ours)
+        wanted = wanted_status(upstream[package], package in released)
         if status == wanted:
             continue
         prefix = "[dry-run] would set" if args.dry_run else "[+] set"

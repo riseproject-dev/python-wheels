@@ -20,7 +20,9 @@ permissions:
   pull-requests: read
   actions: read
 
-# One worker per package at a time.
+# One worker per package at a time. The orchestrator launches it once a triage
+# worker (triage-worker.yml) left docs/packages/<package>.yaml on main and the
+# package got a place in the port flow.
 concurrency:
   group: port-${{ inputs.package }}
   cancel-in-progress: false
@@ -76,7 +78,8 @@ jobs:
 
       # One session, one iteration on one package, as the /port-package
       # command describes (.claude/commands/port-package.md). The session pushes the
-      # package branch and opens the pull request itself, as the App.
+      # package branch and opens the pull request itself, as the App. It
+      # dispatches no build: the orchestrator does, on the branch.
       # .claude/settings.json turns off the attribution the tool would add to
       # commits and pull requests.
       - name: Run the porting session

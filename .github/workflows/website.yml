@@ -87,8 +87,13 @@ jobs:
             ci_scripts
             docs/packages
 
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          enable-cache: false
+
+      # The script reads docs/packages/*.yaml with PyYAML.
       - name: Sync issue statuses in the Python Wheels project
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PYTHONUNBUFFERED: "1"  # show each update as it happens
-        run: python3 ci_scripts/sync_project_status.py
+        run: uv run --isolated --with pyyaml ci_scripts/sync_project_status.py

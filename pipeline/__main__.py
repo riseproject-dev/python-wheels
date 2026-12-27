@@ -25,9 +25,15 @@ def main():
     )
 
     record = commands.add_parser(
-        "record", help="push the fix commit and the state file a worker session left"
+        "record",
+        help="push the package file or the fix commit, and the state file, that a worker session left",
     )
     record.add_argument("package")
+    record.add_argument(
+        "--triage",
+        action="store_true",
+        help="the session triaged the package: push its package file when it is `triaged`",
+    )
     record.add_argument(
         "--version", help="the version a backfill session repaired; none for a port"
     )
@@ -54,7 +60,12 @@ def main():
                 stream.write(report)
     elif args.command == "record":
         worker.record(
-            args.package, args.version, args.run_url, args.failed, args.dry_run
+            args.package,
+            args.version,
+            args.run_url,
+            args.failed,
+            args.dry_run,
+            args.triage,
         )
     else:
         migrate.migrate()

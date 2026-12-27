@@ -12,8 +12,10 @@ package, `.state/port/<pkg>.yaml`:
       Evidence for the status, handoff for the next worker,
       or the question for the maintainer.
 
-A port that waits for its first worker is `queued`. The orchestrator sets
-`porting` when it launches that worker.
+A port that waits for its triage is `queued`. A triage worker that finds a
+port is needed leaves `docs/packages/<pkg>.yaml` and sets `triaged`. The
+orchestrator sets `porting` when the package gets a place in the port flow and
+its port worker is launched.
 
 A backfill has one file per version, `.state/backfill/<pkg>/<version>.yaml`:
 
@@ -33,8 +35,10 @@ with one the backfill file of that version. Paths are relative to the
 repository root, which is where `python -m pipeline` runs.
 """
 
+import random
 import re
 import subprocess
+import time
 from pathlib import Path
 
 import yaml
@@ -43,6 +47,7 @@ PORT_DIR = Path(".state/port")
 BACKFILL_DIR = Path(".state/backfill")
 PORT_STATUSES = (
     "queued",
+    "triaged",
     "porting",
     "needs-maintainer",
     "blocked-on-dependency",
@@ -147,11 +152,33 @@ def delete(pkg, version=None):
     path(pkg, version).unlink()
 
 
-def push(message):
+def push_main(attempts=1):
+    """Push HEAD to main, and return whether main has it.
+
+    safe_push_main.sh gives up after a few races with other pushes. With more
+    than one attempt, wait and run it again: many workers can end together.
+    """
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(random.uniform(10, 60))
+        if (
+            subprocess.run(["ci_scripts/safe_push_main.sh"], check=False).returncode
+            == 0
+        ):
+            return True
+        # A rebase that stopped would make the next attempt fail too.
+        subprocess.run(
+            ["git", "rebase", "--abort"], check=False, stderr=subprocess.DEVNULL
+        )
+    return False
+
+
+def push(message, attempts=1):
     """Commit the .state changes alone and push the commit to main."""
     subprocess.run(["git", "add", "--all", ".state"], check=True)
     staged = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
     if staged.returncode == 0:
         return
     subprocess.run(["git", "commit", "--signoff", "--message", message], check=True)
-    subprocess.run(["ci_scripts/safe_push_main.sh"], check=True)
+    if not push_main(attempts):
+        raise subprocess.CalledProcessError(1, "ci_scripts/safe_push_main.sh")

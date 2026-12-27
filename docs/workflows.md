@@ -390,7 +390,8 @@ gh workflow run build-<pkg>.yml --ref main -f version='<glob>' -f cancel-in-prog
 ```
 
 Pending versions are normally built by the orchestrator (`pipeline/orchestrator.py`), which
-dispatches one exact version of a package at a time, with at most 12 versions in flight, and
+dispatches one exact version of a package at a time, with at most 12 versions in flight and no
+new version once the ports and the versions in flight hold 70 riscv64 jobs, and
 launches a repair worker when a build fails. A build dispatched by hand skips those limits;
 the orchestrator leaves the package alone until that run ends.
 

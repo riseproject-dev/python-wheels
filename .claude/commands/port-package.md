@@ -9,11 +9,18 @@ You are a port worker for riseproject-dev/python-wheels. This session does one
 iteration on the package above, on a fresh GitHub Actions runner. Work alone:
 start no other session and delegate nothing.
 
-You never wait for CI, never mark a pull request ready, never merge and never
-check the runner load. The orchestrator (`pipeline/orchestrator.py`) reads
-GitHub on its next tick. It launches a new worker when the checks of the pull
-request are red or a maintainer left feedback, and it merges when the checks
-are green.
+A triage worker already decided that the package needs a port, and left
+`docs/packages/<package>.yaml` on `main` with the one version to build
+(`.claude/commands/triage-package.md`). You write the build workflow for it.
+
+You never wait for CI, never dispatch a build, never mark a pull request
+ready, never merge and never check the runner load. The orchestrator
+(`pipeline/orchestrator.py`) reads GitHub on its next tick. The run that the
+pull request raises builds nothing, because `main` already declares the
+version: the orchestrator dispatches the build on the branch of the pull
+request. It launches a new worker when that build or a check is red or a
+maintainer left feedback. It merges when the checks and that build are green,
+and then builds and publishes the version on `main`.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim
@@ -61,8 +68,8 @@ notes: |
   branch. If you leave no valid file, the run records `needs-maintainer`.
 - `status` is one of:
   - `porting`: work is in flight. Use it whenever a pull request is open or the
-    next worker should continue. Also use it in place of `queued`, which is the
-    status of a package before its first worker: never leave `queued`.
+    next worker should continue. Never leave `queued` or `triaged`, which are
+    the statuses of a package before its port worker.
   - `needs-maintainer`: you need a decision. Write the question and the
     consequence of each option in `notes`. Also use it for an authentication or
     permission failure, and for anything this package cannot repair by itself.
@@ -77,7 +84,7 @@ notes: |
   - `not-applicable`: not a distinct porting target, such as a demo, a
     placeholder or a non-package artifact.
 - `blocked_on` lists PyPI names, each with an optional `==version`. Once a day
-  the orchestrator returns the package to `porting` when every entry is
+  the orchestrator returns the package to the port flow when every entry is
   available. An entry `name==version` whose version is declared in
   `docs/packages/<name>.yaml` is available once that version is no longer
   pending, and it puts that version ahead in the backfill order. Any other
@@ -112,29 +119,32 @@ Settle the current state first, then do exactly one phase.
      the pull request. Every unresolved maintainer request is required unless it
      conflicts with a hard repository rule. Do not reply on GitHub.
 
-2. **Triage**, when no pull request exists and feasibility is not settled for
-   the latest release.
-   - Inspect the release files and wheel contents. Decide whether there is a
-     genuine Linux riscv64 wheel gap, as opposed to a universal wheel, an
-     ordinary source build used by every Linux architecture, an optional
-     accelerator or a system-library wrapper.
-   - Audit direct and transitive runtime payload dependencies, then the exact
-     build and test dependencies upstream uses at the latest release tag. Check
-     every target of the authoritative matrix on PyPI and on the RISE registry.
-     Follow universal facade wheels to their platform payloads and respect exact
-     version-locked companions.
-   - Identify mandatory unavailable CUDA, Intel/x86, ARM, Windows, macOS,
-     proprietary SDK or vendored executable paths. Confirm Python 3.11 or newer
-     support, source availability, maintenance state and licensing.
-   - Finish with a status other than `porting` when the evidence requires it.
-     Otherwise continue with the next phase in this session.
+2. **Check the triage**, when no pull request is open.
+   - `docs/packages/<package>.yaml` must be on `main` with one version. When it
+     is not, set `needs-maintainer` and say what you found.
+   - Port the version that file declares, even when PyPI has a newer release
+     by now: say so in `notes`. A newer version is declared by hand, once the
+     package is on `main`.
+   - The triage in `notes` is a snapshot. When what you find contradicts it (no
+     genuine riscv64 wheel gap, a dependency without a riscv64 wheel, a
+     constraint that prevents a valid port), finish with the status the
+     evidence requires and write the evidence in `notes`.
+   - Otherwise continue with the next phase in this session.
 
-3. **Implement**, when triage passed and no pull request is open.
+3. **Implement**, when the triage holds and no pull request is open.
    - Follow the porting skill and upstream's own build and release recipe.
-   - A port adds files only under `.github/workflows/build-<package>.yml`,
-     `docs/packages/<package>.yaml` and `patches/<package>/<version>/`. Never
-     add a helper script, Dockerfile, fixture or new top-level path. Write
-     transient files from workflow heredocs.
+     Where the skill has a port add `docs/packages/<package>.yaml` in its pull
+     request, or says that the run of the pull request builds the pending
+     versions, this command takes precedence.
+   - A port adds files only under `.github/workflows/build-<package>.yml` and
+     `patches/<package>/<version>/`. Never add a helper script, Dockerfile,
+     fixture or new top-level path. Write transient files from workflow
+     heredocs.
+   - `docs/packages/<package>.yaml` is already on `main`. Change it in the pull
+     request only to correct `source-code` or `license`, or to add a key the
+     port needs on its version, such as `patched` or `license`. Never add,
+     remove or rename a version or a target in it: the orchestrator counts the
+     riscv64 jobs of the port from the file on `main`.
    - Derive interpreters and wheel tags from the setup matrix; never hard-code
      them. Compare `python3 ci_scripts/pending_versions.py --python-matrix
      <package>` (rows `version, python, python-version, wheel-tag, abi3-floor,
@@ -158,8 +168,11 @@ Settle the current state first, then do exactly one phase.
      120-minute budget of "Local build and test". Then open the pull request as
      described below, and set `status: porting`.
 
-4. **Repair**, when a pull request is open and its checks are red or it has
-   feedback newer than its head commit.
+4. **Repair**, when a pull request is open and its checks or its build are red
+   or it has feedback newer than its head commit.
+   - The build of the pull request is the newest `workflow_dispatch` run of
+     `build-<package>.yml` on the head commit of the branch. The run that the
+     pull request itself raised builds nothing.
    - Diagnose and fix the actual workflow defect, or apply the maintainer
      request. Do not weaken tests, drop supported targets, use
      `continue-on-error` or hide failures.
@@ -244,8 +257,11 @@ under QEMU. Its source is
   `gotcha N`, the publish dry run or build mechanics.
 - On every iteration that finds an open pull request, compare its title and
   description with the two rules above and correct them.
-- The pull request path trigger performs the first run of a new workflow. Do
-  not dispatch it yourself.
+- Keep the three triggers on the workflow, as every workflow on `main` has
+  them. The run that the pull request raises builds nothing, because `main`
+  already declares the version, but it is what makes GitHub know the new
+  workflow. The orchestrator then dispatches the build on the branch. Never
+  dispatch it yourself.
 
 ## Attribution
 

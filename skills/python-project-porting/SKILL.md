@@ -107,7 +107,11 @@ or a repeated ask. Follow them exactly; the reference files explain the why.
 ## Working process
 
 Given a package to port, the loop is always the same (project-specific inputs —
-name, repo, version, upstream build docs — come from the invoking prompt):
+name, repo, version, upstream build docs — come from the invoking prompt). In the pipeline
+the loop is split between two workers, and their commands take precedence over the steps
+below: a triage worker puts `docs/packages/<pkg>.yaml` on `main` first
+(`.claude/commands/triage-package.md`), then a port worker opens a PR with the workflow
+alone, whose build the orchestrator dispatches (`.claude/commands/port-package.md`).
 
 1. Branch `<pkg>` from `origin/main` and work in a dedicated git worktree, created at
    **`.claude/worktrees/<pkg>`** inside this repo (locally ignored via `.git/info/exclude`).

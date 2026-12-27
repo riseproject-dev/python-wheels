@@ -108,6 +108,11 @@ shape (it is in the diff), or any debugging history. Do not hard-wrap (see PR / 
   port, for example because it depends on a package that is not on the registry yet, set its
   state file (`.state/port/<pkg>.yaml`) to a status other than `porting`: the orchestrator
   then leaves the PR alone.
+- **A port PR of the pipeline carries no `docs/packages/<pkg>.yaml`: a triage worker put it
+  on `main` first.** The `pull_request` run of such a PR therefore builds nothing. The
+  orchestrator dispatches `build-<pkg>.yml` on the PR branch once the checks are green, merges
+  only when that dispatched build succeeded on the head commit, and then builds and publishes
+  the version on `main`. Never dispatch that build yourself. See "Port flow" in `AGENTS.md`.
 
 - **Never hard-wrap a PR description.** Write each paragraph and each bullet as one long
   line and let the GitHub UI wrap it; manual line breaks reflow badly at any other width.
