@@ -1,2 +1,32 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-modules
+- passagemath-categories==10.8.17
+notes: |
+  TRIAGE 2026-12-27. Live PyPI latest is 10.8.17: sdist plus cp311-cp314 and cp314t wheels for
+  macOS, manylinux_2_28 and musllinux x86_64/aarch64. No riscv64 wheel on PyPI, nothing on
+  pypi.riseproject.dev (simple page is 404), no package/passagemath-lcalc PR or branch, no
+  build-passagemath-lcalc.yml on main. The gap is genuine. License GPL-2.0-or-later
+  (pyproject.toml of the sdist); source is https://github.com/passagemath/passagemath,
+  pkgs/sagemath-lcalc (the sdist bundles the Cython sources under sage/libs and
+  sage/lfunctions plus repair_wheel.py).
+  Blocker: the wheel needs, at build and at run time, passagemath-conf, -environment,
+  -objects, -categories and -modules, all pinned ~=10.8.17.0, plus memory_allocator<0.2 and
+  cysignals. State of those on the RISE registry:
+  - passagemath-objects 10.8.17: published (manylinux and musllinux, riscv64).
+  - passagemath-categories: only 10.8.16 is published (docs/packages declares 10.8.16);
+    10.8.17 is missing, so ~=10.8.17.0 does not resolve.
+  - passagemath-modules: not on the registry. It is itself blocked-on-dependency on
+    categories 10.8.17 (see its state file); it is a big port (vectors, matrices, gsl, gmp).
+  - passagemath-conf: sdist only on PyPI (pure Python), so no riscv64 gap; passagemath-environment
+    is a universal wheel.
+  - memory_allocator and cysignals are in docs/packages (cysignals has no cp311 riscv wheel,
+    check that when porting).
+  Unblock: passagemath-categories 10.8.17 and passagemath-modules published for riscv64. Then
+  re-triage at the then-latest passagemath version and write the package file via
+  check_versions.py --python-targets. Port notes for later: build is setuptools with Cython
+  >=3.1; the native lcalc C++ library is built from the sdist's bundled sources (verify at
+  the release tag whether it comes from system libs or a vendored/pre-built libs wheel),
+  upstream test command is the sage doctests of the package (python -m sage.... via
+  sage -t), unverified. Mirror the sibling passagemath ports (libbraiding, objects) for the
+  workflow shape, and expect the same musllinux drop where gmpy2 is needed.
