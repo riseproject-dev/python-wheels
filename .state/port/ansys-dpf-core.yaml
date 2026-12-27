@@ -1,2 +1,17 @@
-status: queued
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~73,984 downloads/month). Not triaged yet (stage: not started).'
+status: blocked
+notes: |
+  Latest PyPI release 0.16.3 (source https://github.com/ansys/pydpf-core).
+  Not ported: main has no build-ansys-dpf-core.yml, no package/ansys-dpf-core PR,
+  and pypi.riseproject.dev has no entry.
+  Release files: a py3-none-any wheel (3 MB) plus py3-none-manylinux_2_17_x86_64,
+  manylinux1_x86_64 and win_amd64 wheels (12 MB). The platform wheels differ only by
+  the prebuilt closed-source client libraries in ansys/dpf/gatebin/
+  (libAns.Dpf.GrpcClient.so 25 MB, libDPFClientAPI.so). These are binary
+  blobs from the proprietary Ansys DPF SDK, with no source in the repository, so
+  they cannot be rebuilt for riscv64. The pure Python universal wheel installs on riscv64
+  but the gate/in-process client path is unavailable, and the DPF server itself
+  (ansys-dpf-server-*, Ansys-licensed, x86_64 only) is needed in practice.
+  The package is a Python client (MIT) for that proprietary server.
+  Python-level deps are pure or already available (grpcio, numpy, protobuf, psutil, tqdm).
+  Would change: Ansys publishing riscv64 gatebin libraries or an open implementation.
+  A maintainer could instead decide the universal wheel is sufficient (no-gap).
