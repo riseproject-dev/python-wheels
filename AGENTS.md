@@ -38,8 +38,9 @@ New packages are ported by two GitHub workflows, not by a long-lived session.
   returns a `blocked-on-dependency` package to `porting` once every `blocked_on`
   entry is available. Without `--push` it only prints its report.
 - `.github/workflows/port-worker.yml` runs one session for one iteration on one
-  package, following `pipeline/worker-prompt.md`. Dispatch it by hand with a
-  `package` input to launch a package yourself.
+  package: the `/port-package <pkg>` command
+  (`.claude/commands/port-package.md`). Dispatch it by hand with a `package`
+  input to launch a package yourself.
 - `.state/port/<pkg>.yaml` is the only stored state, one file per package, named
   by the normalized PyPI name. It holds `status`, `blocked_on` (only with
   `blocked-on-dependency`) and `notes`. Pull requests, checks, running workers,

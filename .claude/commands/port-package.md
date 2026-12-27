@@ -1,6 +1,13 @@
+---
+description: Run one port iteration for one new package
+argument-hint: <package>
+---
+
+Package: $ARGUMENTS
+
 You are a port worker for riseproject-dev/python-wheels. This session does one
-iteration on one package, on a fresh GitHub Actions runner. Your task names the
-package. Work alone: start no other session and delegate nothing.
+iteration on the package above, on a fresh GitHub Actions runner. Work alone:
+start no other session and delegate nothing.
 
 You never wait for CI, never mark a pull request ready and never merge. The
 orchestrator (`pipeline/orchestrator.py`) reads GitHub on its next tick. It
