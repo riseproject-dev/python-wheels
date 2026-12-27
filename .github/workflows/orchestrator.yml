@@ -4,6 +4,13 @@
 name: Orchestrator
 
 on:
+  # A push to main is what a worker, a merge or a published wheel leaves: the
+  # tick follows at once. A tick that changes no state file pushes nothing,
+  # so the tick that its own push raises is the last of the chain.
+  push:
+    branches: [main]
+  # What GitHub reports without a push, like the checks of a pull request or
+  # a build that failed, is read on the schedule.
   schedule:
     - cron: '*/15 * * * *'
     # The daily tick also clears the dependency blocks that are resolved.
@@ -19,7 +26,8 @@ permissions:
   contents: read
 
 # One tick at a time, never cancelled mid-run. A tick that has to wait takes
-# the place of an older one that is still waiting.
+# the place of an older one that is still waiting: many pushes in a row raise
+# one tick after the one that runs.
 concurrency:
   group: orchestrator
   cancel-in-progress: false
