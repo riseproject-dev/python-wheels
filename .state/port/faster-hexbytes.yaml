@@ -1,2 +1,2 @@
-status: porting
+status: queued
 notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry eth-brownie (its note names faster-hexbytes as a missing mypyc-compiled dependency); it was not in the queue. Live check 2026-12-15: PyPI latest 1.3.9, 57 wheels (cp310+ per-interpreter, manylinux/musllinux x86_64/i686/aarch64, macOS) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/faster-hexbytes/ returns 404. Real gap (mypyc-compiled). MIT. Requires-Python >=3.10,<4: build only cp311+. Stage: queued, not yet triaged.'

@@ -1,2 +1,2 @@
-status: porting
+status: queued
 notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry pyside6 (its note says the shiboken6-generator distribution is carved out of the shared pyside-setup build); it was not in the queue. Live check 2026-12-15: PyPI latest 6.12.1, 5 wheels (abi3 macOS universal2, manylinux_2_34 x86_64, manylinux_2_39 aarch64, win_amd64, win_arm64), no sdist, no riscv64 wheel; pypi.riseproject.dev/simple/shiboken6-generator/ returns 404. Real gap; source is pyside-setup at the matching tag (see published shiboken6 and pyside6-essentials entries: shiboken6-generator is already built, unpublished, as a build input there). LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only; bundles libclang. Stage: queued, not yet triaged.'

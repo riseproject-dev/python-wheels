@@ -1,2 +1,2 @@
-status: porting
+status: queued
 notes: 'Added 2026-12-15 as a dependency of blocked-on-dependency entry crocoddyl (its note names the libcrocoddyl==3.2.1 C++ core wheel); it was not in the queue. Live check 2026-12-15: PyPI latest 3.2.1.1, 5 py3-none platform wheels (macOS x86_64/arm64, manylinux_2_28 x86_64/aarch64, win) plus sdist, no riscv64 wheel; pypi.riseproject.dev/simple/libcrocoddyl/ returns 404. Real gap (cmeel/cmake-wheel C++ core, same ecosystem as eigenpy). BSD-3-Clause. Note crocoddyl pins libcrocoddyl==3.2.1 while latest is 3.2.1.1; check the exact pin. Stage: queued, not yet triaged.'
