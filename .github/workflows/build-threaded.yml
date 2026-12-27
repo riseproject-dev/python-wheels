@@ -60,6 +60,7 @@ jobs:
       ref: ${{ matrix.version }}
       artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-build-linux: python -m pip install -U pip cython -r {package}/CI_REQUIREMENTS.txt
       cibw-environment-linux: SETUPTOOLS_SCM_PRETEND_VERSION_FOR_THREADED=${{ matrix.version }}
       cibw-test-requires: pytest<9 pytest-mock
       cibw-test-sources: test pyproject.toml
