@@ -12,6 +12,9 @@ package, `.state/port/<pkg>.yaml`:
       Evidence for the status, handoff for the next worker,
       or the question for the maintainer.
 
+A port that waits for its first worker is `queued`. The orchestrator sets
+`porting` when it launches that worker.
+
 A backfill has one file per version, `.state/backfill/<pkg>/<version>.yaml`:
 
     status: backfilling
@@ -39,6 +42,7 @@ import yaml
 PORT_DIR = Path(".state/port")
 BACKFILL_DIR = Path(".state/backfill")
 PORT_STATUSES = (
+    "queued",
     "porting",
     "needs-maintainer",
     "blocked-on-dependency",

@@ -226,6 +226,9 @@ def record(pkg, version, run_url, failed, dry_run):
         entry = {
             key: value for key, value in entry.items() if key not in ("run", "rerun")
         }
+    elif version is None and entry["status"] == "queued":
+        # A worker handled the package: it no longer waits for its first one.
+        entry = entry | {"status": "porting"}
     elif version is not None and entry["status"] == "backfilling":
         if not entry.get("rerun"):
             reason = (

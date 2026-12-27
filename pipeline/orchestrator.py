@@ -53,6 +53,9 @@ SHARED_WORKFLOWS = {
         "polars-runtime-compat",
     ),
 }
+# The port statuses the orchestrator acts on: `queued` until a first worker
+# is launched for the package, `porting` from then on.
+ACTIVE = ("queued", "porting")
 # A package holds its other versions back while one of them has such a status.
 HOLDING = ("backfilling", "needs-maintainer", "blocked-on-dependency")
 
@@ -391,6 +394,7 @@ def tick(push, unblock):
     fixes = []  # versions that want a worker
     reruns = []  # versions that want a rerun of the failed jobs of their run
     dispatches = []  # versions that want a dispatch of their build
+    launches = []  # (package, version or None) of the workers to launch
 
     def save(key, entry):
         backfills[key] = entry
@@ -404,11 +408,15 @@ def tick(push, unblock):
             state.delete(*key)
 
     def launch(pkg, version=None):
+        """Plan a worker. A port it handles is `porting` from now on."""
         actions[(pkg, version) if version else pkg] = (
             "worker launched" if push else "would launch a worker"
         )
-        if push:
-            launch_worker(pkg, version)
+        launches.append((pkg, version))
+        if version is None and ports.get(pkg, {}).get("status") != "porting":
+            ports[pkg] = ports.get(pkg, {}) | {"status": "porting"}
+            if push:
+                state.write(pkg, ports[pkg])
 
     def start(key):
         """Dispatch the build of a version and record the run in its state file.
@@ -474,7 +482,7 @@ def tick(push, unblock):
             port = is_port(pkg)
             if build_package(pkg) in workers:
                 continue
-            if port and pkg in ports and ports[pkg]["status"] != "porting":
+            if port and pkg in ports and ports[pkg]["status"] not in ACTIVE:
                 continue
             checks[pkg] = check_state(pr["head"]["sha"])
             if checks[pkg] == "running":
@@ -492,7 +500,7 @@ def tick(push, unblock):
                     actions[pkg] = "merge rejected"
 
         # 3. Port state files with no open pull request, first match wins. One
-        # that stays `porting` is a port candidate of step 6.
+        # that stays `queued` or `porting` is a port candidate of step 6.
         for pkg in list(ports):
             if pkg in prs or pkg in workers:
                 continue
@@ -580,7 +588,7 @@ def tick(push, unblock):
         } | {
             pkg
             for pkg in prs
-            if is_port(pkg) and ports.get(pkg, {}).get("status", "porting") == "porting"
+            if is_port(pkg) and ports.get(pkg, {}).get("status", "porting") in ACTIVE
         }
         uncovered = [
             state.normalize(package["name"])
@@ -590,7 +598,7 @@ def tick(push, unblock):
             and package["css_class"] != "pure-py"
         ]
         candidates = {
-            pkg for pkg, entry in ports.items() if entry["status"] == "porting"
+            pkg for pkg, entry in ports.items() if entry["status"] in ACTIVE
         } | {pkg for pkg in uncovered if pkg not in ports}
         for pkg in sorted(candidates, key=port_order):
             if len(in_flight) >= MAX_PORTS:
@@ -599,6 +607,12 @@ def tick(push, unblock):
                 continue
             launch(pkg)
             in_flight.add(pkg)
+        # `porting` is on main before a port worker starts. The last step of
+        # that worker writes the same file: it must come after this commit.
+        if push:
+            state.push("state: orchestrator tick")
+            for pkg, version in launches:
+                launch_worker(pkg, version)
 
         # 7. Queue backfill builds
         for key in reruns:

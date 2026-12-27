@@ -61,7 +61,8 @@ notes: |
   branch. If you leave no valid file, the run records `needs-maintainer`.
 - `status` is one of:
   - `porting`: work is in flight. Use it whenever a pull request is open or the
-    next worker should continue.
+    next worker should continue. Also use it in place of `queued`, which is the
+    status of a package before its first worker: never leave `queued`.
   - `needs-maintainer`: you need a decision. Write the question and the
     consequence of each option in `notes`. Also use it for an authentication or
     permission failure, and for anything this package cannot repair by itself.

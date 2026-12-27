@@ -73,15 +73,21 @@ A port adds a package that `main` does not have.
   to `porting` when every `blocked_on` entry is available.
 - `.state/port/<pkg>.yaml` holds `status`, `blocked_on` (only with
   `blocked-on-dependency`) and `notes`.
-- `status` is `porting`, `needs-maintainer`, `blocked-on-dependency`, `blocked`,
-  `no-gap`, `parked` or `not-applicable`. The orchestrator acts on `porting`
-  and skips every other status. No file means the package was never touched.
+- `status` is `queued`, `porting`, `needs-maintainer`, `blocked-on-dependency`,
+  `blocked`, `no-gap`, `parked` or `not-applicable`. The orchestrator acts on
+  `queued` and `porting` and skips every other status.
+- `queued` means that no worker has handled the package yet. The orchestrator
+  sets `porting` when it launches a worker for the package, and commits it
+  before the worker starts. A package with no file was never touched: it is
+  queued too, in the order of the dashboard, and gets a file with `porting`
+  when its first worker is launched.
 - A port is in flight while it has a running worker, or an open pull request
-  of the bot and the status `porting`.
+  of the bot and the status `queued` or `porting`.
 - The orchestrator deletes the file once `docs/packages/<pkg>.yaml` is on
   `main`. To answer a `needs-maintainer` question, edit `notes` and set
   `porting`. Deleting a file re-queues the package from scratch; `parked`
-  excludes it.
+  excludes it. Creating a file with `status: queued` and `notes` hands those
+  notes to the first worker.
 
 ### Backfill flow
 
