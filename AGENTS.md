@@ -94,8 +94,9 @@ The ports and the versions in flight are counted in riscv64 jobs.
   rerun of a version being backfilled.
 - The version of a port that was just merged is backfilled whatever the
   limits. It counts afterwards, so the backfill flow can be above 12.
-- A tick launches at most 30 triage workers. Triage is outside the other
-  limits.
+- At most 50 triage workers are queued or running at a time: a tick launches
+  only as many as the ones that have not completed leave room for. Triage is
+  outside the other limits.
 
 ### Port flow
 

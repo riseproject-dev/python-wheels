@@ -56,8 +56,10 @@ MAX_BACKFILLS = 12
 # flow, once the ports and the versions in flight hold that many riscv64 jobs.
 # The last one that gets a place can take the total over it.
 MAX_JOBS = 70
-# Triage workers that one tick launches. A triage holds no place and no job.
-MAX_TRIAGES = 30
+# Triage workers that are queued or running at a time. A tick runs on every
+# push to main, so a number for each tick would limit nothing. A triage holds
+# no place and no job.
+MAX_TRIAGES = 50
 COVERAGE_TARGET = 80
 DASHBOARD_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/gh-pages/dashboard/results.json"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
@@ -863,9 +865,10 @@ def tick(push, unblock):
             launch(pkg)
             in_flight.add(pkg)
             total += jobs(pkg)
-        # Every package that no worker handled yet is triaged, a number of
-        # them on each tick. So is one that is `triaged` or `porting` with
-        # neither a package file on main nor a pull request.
+        # Every package that no worker handled yet is triaged, as many as the
+        # triage workers that have not completed leave room for. So is one
+        # that is `triaged` or `porting` with neither a package file on main
+        # nor a pull request.
         uncovered = [
             state.normalize(package["name"])
             for package in dashboard
@@ -878,7 +881,7 @@ def tick(push, unblock):
             for pkg in ports
             if status(pkg) == "queued" or (status(pkg) in ACTIVE and not port_file(pkg))
         } | {pkg for pkg in uncovered if pkg not in ports}
-        triages = 0
+        triages = sum(run["workflow"] == TRIAGE_WORKFLOW for run in workers.values())
         for pkg in sorted(candidates, key=port_order):
             if triages >= MAX_TRIAGES:
                 break
