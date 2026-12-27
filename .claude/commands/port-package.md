@@ -15,8 +15,11 @@ load before it launches you and reads GitHub on its next tick. It launches a
 new worker when the checks of the pull request are red or a maintainer left
 feedback, and it merges when the checks are green.
 
-Read `AGENTS.md`, `skills/python-project-porting/SKILL.md` and the relevant
-gotcha references before changing code.
+Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
+changing code. Then skim
+`skills/python-project-porting/references/gotchas-index.md` and read every
+gotcha file that applies to the package's build system and failure, not only
+the index.
 
 ## Environment
 
@@ -135,8 +138,9 @@ Settle the current state first, then do exactly one phase.
      audit resolver results, verify wheel tags and compiled payloads, and
      include the required license material. Do not source-build a dependency
      when a compatible RISE wheel exists.
-   - Build and test locally in the porting container when the build is short,
-     then open the pull request as described below, and set `status: porting`.
+   - Build and test one wheel in the porting container, within the
+     120-minute budget of "Local build and test". Then open the pull request as
+     described below, and set `status: porting`.
 
 4. **Repair**, when a pull request is open and its checks are red or it has
    feedback newer than its head commit.
@@ -187,8 +191,13 @@ under QEMU. Its source is
   - Emulation can be slower than the riscv64 runners. If a local run is not
     done five and a half hours into this workflow run, stop it and push what
     you have.
-- **Before the first push of a new port**, a local build is not mandatory: CI
-  is the first test. It is still worth doing when the build is short.
+- **Before the first push of a new port.** Always start a local build: one
+  wheel of the matrix, with the workflow's own steps, then the workflow's real
+  tests on it. Fix what fails and run again.
+  - The budget is 120 minutes of local build and test. Stop only when it is
+    actually spent, never because the build is expected to be long.
+  - When the wheel builds and its tests pass, or when the budget is spent, push
+    and let CI do the rest.
 - Say in `notes` what you ran locally, how long it took and how far it got, and
   what you left to CI.
 - Confirm `/proc/sys/fs/binfmt_misc/qemu-riscv64` exists and its flags include
