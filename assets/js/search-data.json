@@ -20238,7 +20238,7 @@
   },"2891": {
     "doc": "rainbow-api",
     "title": "rainbow-api",
-    "content": "This package is deprecated. PyPI now publishes newer versions of this package for riscv64, and we will no longer maintain this package. Please use the version from PyPI instead. If you need a specific version between the latest available here and the first available on PyPI, please open an Issue and select Package build request. Source code: https://github.com/evanyeyeye/rainbow . Select version: 1.10.0 (latest) pip install rainbow-api --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-or-later . Download files: rainbow-api-v1.10.0-20261216203936 . ",
+    "content": "Source code: https://github.com/evanyeyeye/rainbow . Select version: 1.10.0 (latest) pip install rainbow-api --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-or-later . Download files: rainbow-api-v1.10.0-20261216203936 . ",
     "url": "/project/rainbow-api/#rainbow-api",
     
     "relUrl": "/project/rainbow-api/#rainbow-api"
