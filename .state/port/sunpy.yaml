@@ -1,4 +1,4 @@
-status: needs-maintainer
+status: queued
 notes: |
   Genuine gap: sunpy 8.0.2 (PyPI latest, requires-python >=3.12) ships cp312-abi3 wheels for
   x86_64, aarch64, macOS and Windows plus a py3-none-any wheel, and no riscv64 wheel on PyPI or
@@ -8,8 +8,8 @@ notes: |
   contourpy, lxml and reproject have riscv64 wheels on pypi.riseproject.dev. Pure Python: the rest.
   numcodecs and astropy-healpix (test extras) were built from source locally, which is slow.
   opencv-python, glymur and cdflib are not in the test extras used.
-  Prepared (local commit "sunpy: add riscv64 build workflow" was lost with the runner):
-  .github/workflows/build-sunpy.yml and docs/packages/sunpy.yaml (version 8.0.2, one pending slot
+  Prepared in an earlier port, in a local commit that was lost with its runner before it was
+  pushed: .github/workflows/build-sunpy.yml and docs/packages/sunpy.yaml (version 8.0.2, one pending slot
   3.12-abi3:manylinux, license BSD-3-Clause). The workflow uses the setup matrix include (one
   cp312-abi3 row), cibw-build `${{ matrix.python }}-${{ matrix.platform }}_riscv64`, sets
   EXTENSION_HELPERS_PY_LIMITED_API=${{ matrix.python }}, PIP_ONLY_BINARY=numpy,
@@ -20,10 +20,8 @@ notes: |
   Local (porting-agent image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
   QEMU): pip wheel of the 8.0.2 sdist built sunpy-8.0.2-cp312-abi3-linux_riscv64.whl in a few
   minutes; the install with [core,tests-only] resolved riscv64 wheels except numcodecs and
-  astropy-healpix, which compiled from source (about 30 min). The test run did not happen: my
+  astropy-healpix, which compiled from source (about 30 min). The test run did not happen: the
   command passed -n0 and xdist is not installed. Budget was spent after that.
-  Blocker: the GitHub token had expired (HTTP 401 on push and on gh), so nothing was pushed and
-  no pull request was opened. Next action: run a new worker; recreate the two files above, check
-  the local diff against this note, run the pytest line once on the built wheel (without -n), push
-  package/sunpy and open the draft pull request titled "sunpy: add riscv64 build workflow".
-  Maintainer: please rerun the worker; no decision needed beyond that.
+  No branch, no pull request and no package file exist. The package is triaged again. Next for the
+  port: recreate the workflow above, check it against this note, and run the pytest line once on
+  the built wheel, without -n.
