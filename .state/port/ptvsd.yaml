@@ -1,2 +1,7 @@
-status: porting
-notes: 'Discovered 2026-12-13 from the dashboard: no riscv64 wheel on PyPI or pypi.riseproject.dev (~271,352 downloads/month). Not triaged yet (stage: not started).'
+status: parked
+notes: |
+  Triaged 2026-12-27. Latest PyPI release is ptvsd 4.3.2 (2019-08-13); the project is deprecated and superseded by debugpy (latest 1.8.23). The 5.0.0 releases are alpha only.
+  Upstream supports CPython 2.7 and 3.4-3.7 only (requires_python >=2.7; classifiers stop at 3.7) and publishes wheels cp27-cp37 plus py2.py3-none-any. No wheel or sdist support exists for CPython 3.11 or newer, which is RISE's floor.
+  The sdist vendors pydevd with Cython extensions (pydevd_cython.pyx, pydevd_frame_evaluator.pyx) written against pre-3.8 CPython internals, and prebuilt x86 attach_linux_*.so blobs, so a 3.11+ build is not a valid port. The py2.py3-none-any wheel installs on riscv64 already.
+  Not built locally: no target at or above 3.11 is supported upstream.
+  Would change if: upstream releases a 4.x/5.x ptvsd stable with CPython 3.11+ support. Users should move to debugpy.
