@@ -1,2 +1,25 @@
-status: queued
-notes: 'Added 2026-12-15: not in the queue, supplied as a missing dependency of the blocked passagemath-* family (passagemath-planarity, -glpk, -rankwidth, -coxeter3, -sirocco, -meataxe, -tdlib, -cmr, -groups, -standard-no-symbolics); no queue note names this package individually. Live check 2026-12-15: PyPI latest 10.8.16, sdist present plus cp311+ wheels for manylinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. Real gap. GPL-2.0-or-later. Needs the passagemath build chain (see published/blocked passagemath-* entries and passagemath-objects status) before it can be ported; port agent must triage that. Stage: queued, not yet triaged.'
+status: blocked-on-dependency
+blocked_on:
+- passagemath-linbox
+- passagemath-modules
+- passagemath-ntl
+notes: |
+  Triaged 2026-12-27. Real riscv64 gap: PyPI latest is 10.8.17 (GPL-2.0-or-later,
+  repo https://github.com/passagemath/passagemath, requires-python >=3.11,<3.15).
+  Release has an sdist plus cp311-cp314 and cp314t wheels for manylinux/musllinux
+  x86_64+aarch64 and macOS only; no riscv64 wheel. No build-passagemath-eclib.yml
+  on main, no package/passagemath-eclib PR, and pypi.riseproject.dev/simple/passagemath-eclib/ is 404.
+  It is a compiled package (eclib C++ extension), so it is a genuine port target.
+  Runtime requirements at 10.8.17: passagemath-linbox~=10.8.17.0,
+  passagemath-modules~=10.8.17.0, passagemath-ntl~=10.8.17.0 (version-locked),
+  memory_allocator<0.2, cysignals>=1.11.2. Test extras: passagemath-repl and
+  passagemath-schemes (also ~=10.8.17.0).
+  Blocker: none of passagemath-linbox, -modules or -ntl is on pypi.riseproject.dev
+  (all 404 on 2026-12-27), and none has a build workflow or package file on main
+  (their own state files are queued/blocked-on-dependency). Their ports are
+  needed first, at 10.8.17.x to satisfy the ~= lock. -modules is itself waiting on
+  the sibling chain; -repl and -schemes (test only) are also not yet available.
+  Condition to change: all three blocked_on entries available on RISE; then
+  triage again, write docs/packages/passagemath-eclib.yaml with 10.8.17 (or newer)
+  and the targets from check_versions.py --python-targets. Port follows the
+  existing passagemath-* workflows (e.g. build-passagemath-planarity.yml).
