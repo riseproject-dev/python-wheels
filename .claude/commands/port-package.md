@@ -135,14 +135,15 @@ Settle the current state first, then do exactly one phase.
      audit resolver results, verify wheel tags and compiled payloads, and
      include the required license material. Do not source-build a dependency
      when a compatible RISE wheel exists.
-   - Build and test locally in the porting container, then open the pull
-     request as described below, and set
+   - Build and test locally in the porting container when the build fits in
+     the run, then open the pull request as described below, and set
      `status: porting`.
 
 4. **Repair**, when a pull request is open and its checks are red or it has
    feedback newer than its head commit.
    - Diagnose and fix the actual workflow defect, or apply the maintainer
-     request. Build and test the fix in the porting container before pushing.
+     request. When it fits in the run, build and test the fix in the porting
+     container before pushing.
      Do not weaken tests, drop supported targets, use `continue-on-error` or
      hide failures.
    - When a failure looks like runner flakiness, rerun only the failed jobs, at
@@ -170,28 +171,28 @@ in `notes`.
 
 ## Local build and test
 
-Before every push, build and test locally in the porting container
+Building and testing locally before a push is not mandatory, but it is highly
+useful whenever it fits in the run: it catches syntax, dependency, compiler and
+test mistakes without spending a riscv64 CI cycle. Use the porting container
 `ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv:latest`, on Docker.
-Never push a commit, new port or repair, whose build and tests you have not run
-there. Its source is
+Its source is
 `https://github.com/riseproject-dev/porting-agent/blob/main/image/Dockerfile`.
 
+- The runner lives six hours at most and emulation is slow, so many builds
+  cannot finish here. Do as much as fits: one wheel of the matrix built with the
+  workflow's own steps and tested with its real tests when possible, otherwise
+  a targeted dependency resolution, configure, compile or failing test. For a
+  repair, exercise the path that failed.
+- When the build is too long to run here, push without it and let CI do the
+  build. Say in `notes` what you ran locally and what you left to CI.
 - Confirm `/proc/sys/fs/binfmt_misc/qemu-riscv64` exists and its flags include
   `F`, then run the container with `docker run --rm --platform linux/riscv64`.
   Do not pass credentials into it, and mount the Docker socket only when nested
   Docker is genuinely required.
-- Build at least one wheel of the matrix with the steps of the workflow you are
-  about to push, and run the workflow's real tests on that wheel. For a repair,
-  build and test the target that failed. Prefer one target over the full
-  matrix.
-- Also validate the workflow YAML, action pins, matrix, expected wheel tags,
-  licenses and dependency resolution.
-- If the local build or its tests fail, fix the port and run them again. Do not
-  push a failing or untested change.
-- If the build or tests cannot be run in the container in this session, push
-  nothing: set `needs-maintainer` and say exactly why in `notes`.
-- Resolve the linux/riscv64 digest of the image and name it in `notes` with
-  what you built and tested.
+- Whatever you can run locally, always validate the workflow YAML, action
+  pins, matrix, expected wheel tags, licenses and dependency resolution.
+- When you used the image, resolve its linux/riscv64 digest and name it in
+  `notes`.
 
 ## Pull request
 
