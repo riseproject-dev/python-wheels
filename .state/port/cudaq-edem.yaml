@@ -1,2 +1,23 @@
-status: queued
-notes: 'Added 2026-12-20: missing dependency of blocked packages; no riscv64 wheel on pypi.org or pypi.riseproject.dev (checked 2026-12-20).'
+status: triaged
+notes: |
+  Genuine gap: PyPI 0.1.0 (latest, checked 2026-12-27) ships cp311-cp314
+  manylinux x86_64 and aarch64 wheels plus an sdist; no riscv64 wheel on PyPI,
+  and pypi.riseproject.dev has no cudaq-edem. No build-cudaq-edem.yml on main,
+  no package/cudaq-edem PR.
+  Build: sdist uses scikit-build-core==0.11.6 + nanobind>=2.12,<3, CMake>=3.23,
+  C11 and C++20 compilers (needs GCC 10+/modern; manylinux_2_28 image is fine).
+  Plain CMake, wheel.install-dir=cudaq_edem, BUILD_SHARED_LIBS=true, installs
+  Runtime/Development/EDEMPython components. No CUDA, no x86 intrinsics found in
+  CMakeLists, no runtime dependencies (requires_dist empty). Wheels are
+  version-specific cpXY (not abi3), no free-threaded.
+  Upstream recipe: NVIDIA/cuda-quantum, directory edem/, workflow
+  .github/workflows/edem_wheels.yml (also edem/test/check_wheel.py,
+  edem/test/test_values.py and test_noise.py as the Python tests). It uses edem/scripts/build_wheel.py,
+  auditwheel repair and edem/test/check_wheel.py (no cibuildwheel); read it for
+  the exact steps. The sdist root is
+  pyproject.toml with the edem/ and math/ trees; no git tag matching edem*
+  was found, so build from the sdist.
+  License: Apache-2.0 (repo, sdist pyproject and PKG-INFO); sdist also carries
+  nanobind and robin-map BSD licenses in LICENSES/.
+  Risks: README says API/ABI unstable (0.x); nothing else known. Required by
+  blocked cudaq packages (e.g. cudaq-logical).
