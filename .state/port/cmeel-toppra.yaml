@@ -1,2 +1,29 @@
-status: queued
-notes: 'Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. Declares cmeel-boost (already tracked/published), cmeel-glpk, and cmeel-qpoases (already tracked/published) as build+runtime deps. cmeel-glpk is parked (GPL-3.0-only, dedicated-pass pending), so toppra is blocked on that, not on anything else. Revisit once cmeel-glpk is ported, or once a dedicated GPL pass lands it. UPDATE 2026-11-13: cmeel-glpk has since been ported, merged and published (simple/cmeel-glpk/ 200), clearing the originally-listed blocker -- but this entry''s own dependency list was INCOMPLETE. Downloaded the real published wheel (cmeel_toppra-0.6.8-1-cp312-cp312-manylinux_2_28_x86_64.whl; note the queued 0.6.3 is stale, 0.6.8 is the current release) and its actual Requires-Dist is cmeel, cmeel-boost ~= 1.90.0, cmeel-glpk, cmeel-qpoases, AND pin -- a dependency this entry never recorded. pin is itself still blocked-on-dependency (see its own entry): it needs libpinocchio (now published) and coal (itself blocked on eigenpy''s stuck re-publish, see coal''s entry). So cmeel-toppra is NOT actually portable yet -- genuinely blocked transitively via pin -> coal -> eigenpy, not via cmeel-glpk/cmeel-boost/cmeel-qpoases (all three now satisfied). Caught before any build/worktree/PR work via Requires-Dist inspection, not guessed. Revisit once pin is portable (which itself needs eigenpy''s re-publish to land first). Re-checked 2026-12-22: queued (stage: not started) for cp312-cp314. 0.6.8 runtime deps (cmeel, cmeel-boost~=1.90.0, cmeel-glpk, cmeel-qpoases, pin 4.1.0) resolve binary-only there. cp311 does not resolve (no cp311 pin wheel); cp315 does not resolve (no cp315 cmeel-boost wheel); both need backfills.'
+status: triaged
+notes: |
+  Triaged 2026-12-27. Latest PyPI release 0.6.8 (build number 1), no riscv64 wheel on PyPI or
+  pypi.riseproject.dev; no build-cmeel-toppra.yml on main (build-toppra.yml is the different
+  `toppra` package); no package/cmeel-toppra PRs. Genuine gap: upstream publishes compiled
+  cp310-cp314 manylinux_2_28 x86_64/aarch64 wheels only.
+  Build: cmeel-wrapped cmake build (build-backend "cmeel", pyproject at the sdist root,
+  source = "toppra/cpp" from the upstream hungpham2511/toppra submodule, plus cmeel.patch in
+  the sdist). configure-args: BUILD_WITH_GLPK=ON, BUILD_WITH_PINOCCHIO=ON,
+  BUILD_WITH_PINOCCHIO_PYTHON=ON, BUILD_WITH_qpOASES=ON. Build requires: cmeel-boost[build]~=1.90.0,
+  cmeel-glpk[build], cmeel-qpoases[build], cmeel[build], pin[build], pybind11. Recipe lives at
+  https://github.com/cmake-wheel/cmeel-toppra (tags v0.6.8.c0, v0.6.8.c1; the c1 tag matches
+  build-number 1 / 0.6.8-1). Follow the other cmeel-* workflows in this repo (e.g.
+  build-pin.yml, build-cmeel-qpoases.yml) for shape. Upstream's CI there is
+  cmake-wheel's generic one; check the repo's .github for the test command, and otherwise
+  import-test `toppra` (and its pinocchio/glpk/qpoases solvers).
+  Dependency audit (runtime and build, all riscv64 on pypi.riseproject.dev, manylinux_2_39):
+  cmeel (pure py3-none-any on PyPI, fine); cmeel-boost 1.90.0 cp311-cp314; cmeel-glpk 5.0
+  py3-none; cmeel-qpoases 3.2.2 py3-none; pin 4.1.0 cp312, cp313, cp314 only. pin has NO cp311
+  riscv64 wheel (build-pin.yml on main has a pending cp311 target), so cp311 of this package
+  cannot build/test until pin cp311 is backfilled; cp312-cp314 are unblocked. The earlier
+  blocked-on-dependency analysis (pin -> coal -> eigenpy) is obsolete: pin is now published.
+  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
+  Targets declared by check_versions: 3.11-3.14 manylinux (4 rows).
+  Licensing: wrapper and toppra are MIT. The wheel links libglpk (GPL-3.0-only, via
+  cmeel-glpk) and qpOASES (LGPL-2.1-or-later): port worker must handle the gpl_sources /
+  licensing steps (patching-and-licensing.md) for the bundled/linked GPL and LGPL libraries
+  if they end up inside the wheel (they are separate cmeel wheels, so check what auditwheel
+  or cmeel actually vendors). Python >=3.10 upstream, so the 3.11 floor is met.
