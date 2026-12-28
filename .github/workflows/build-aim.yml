@@ -66,7 +66,7 @@ jobs:
       # tensorboard tests need tensorflow (no riscv64 wheel); the rest fail on x86_64 with upstream's own
       # wheel too, since aimhubio/aim#3317 removed Run.finalize() that tests/utils.py still calls.
       cibw-test-command: >-
-        pytest tests
+        cd aim && pytest tests
         --ignore=tests/ext/test_tensorboard_tracker.py
         --ignore=tests/ext/test_tensorboard_run.py
         --ignore=tests/api/test_dashboards_api.py
