@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 126 blocked
-- 74 blocked-on-dependency
-- 73 queued
+- 75 blocked-on-dependency
+- 72 queued
 - 19 backfilling
 - 18 not-applicable
 - 11 porting
@@ -103,11 +103,11 @@ State files:
 | [k-means-constrained](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/k-means-constrained.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52315665416) |  |  |
 | [kaldi-hmm-gmm](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/kaldi-hmm-gmm.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302135962) |  |  |
 | [klampt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/klampt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52315955146) |  |  |
-| [louvain](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/louvain.yaml) | queued |  |  |  |  | triage worker launched |
+| [louvain](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/louvain.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52316213660) |  |  |
+| [mfem](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mfem.yaml) | queued |  |  |  |  | triage worker launched |
 | [mirage-solana](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mirage-solana.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302154205) |  |  |
 | [passagemath-benzene](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302164432) |  |  |
 | [passagemath-buckygen](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302148227) |  |  |
-| [passagemath-cmr](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-cmr.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52299853607) |  |  |
 | [passagemath-glucose](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glucose.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302717798) |  |  |
 | [passagemath-lrslib](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302160062) |  |  |
 | [passagemath-plot](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52314904888) |  |  |
