@@ -1,43 +1,42 @@
 status: porting
+run: null
 notes: |
-  Triage 2026-12-28. Latest PyPI release is 2.11.2 (releases: 2.9.2, 2.9.3, 2.11.2). PyPI has an sdist
-  and py3-none wheels for manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64, plus macOS. There is no
-  riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/cmeel-hwloc/ returns 404. main has no
-  build-cmeel-hwloc.yml, and no package/cmeel-hwloc PR exists in any state. This is a genuine gap: the
-  wheel ships a compiled libhwloc.so.15.8.1 and native hwloc-*/lstopo binaries under cmeel.prefix/.
-  py3-none is cmeel's tag for wheels that carry no Python ABI (gotchas 27 and 81 do not apply).
+  Port of 2026-12-28. No PR existed and package/cmeel-hwloc did not exist before this run. The branch
+  was created from origin/main 7738e1844. PyPI latest is still 2.11.2, the version
+  docs/packages/cmeel-hwloc.yaml declares, and pypi.riseproject.dev/simple/cmeel-hwloc/ returns 404.
+  The triage holds.
 
-  Source: https://github.com/cmake-wheel/cmeel-hwloc, tag v2.11.2.c0. The tag and HEAD differ only in CI
-  and pre-commit files. pyproject uses build-backend "cmeel", requires ["cmeel[build]"], and sets
-  [tool.cmeel] has-sitelib=false and run-tests=false. CMakeLists.txt (cmake_minimum_required 3.30) uses
-  ExternalProject to download https://download.open-mpi.org/release/hwloc/v2.11/hwloc-2.11.2.tar.gz
-  (SHA256 866ac8ef...d540). It runs autotools "./configure --prefix=..." && make && make install, then
-  deletes libhwloc.la.
-  Upstream recipe: .github/workflows/release.yml runs cibuildwheel with CIBW_BUILD cp313-*,
-  CIBW_SKIP "*-musllinux* *i686", manylinux_2_28 images, CIBW_REPAIR_WHEEL_COMMAND "" and
-  CMEEL_LOG_LEVEL=DEBUG. Its test only pip-installs cmeel and then the wheel from a local simple503
-  index, so there is no real test suite. Model the port on the sibling build-cmeel-gklib.yml and
-  build-cmeel-metis.yml shape. Those wheels are cmeel builds, so check_versions emitted only
-  3.11:manylinux and 3.11:musllinux: two matrix rows, one wheel per platform. A useful smoke test is to
-  run cmeel.prefix/bin/lstopo-no-graphics (or hwloc-info) from the installed wheel, and to assert that
-  libhwloc.so.15 and include/hwloc.h are in the wheel.
+  Branch commit "cmeel-hwloc: add riscv64 build workflow" adds:
+  - .github/workflows/build-cmeel-hwloc.yml, using _build-cibuildwheel.yml with the full setup matrix
+    (2 rows: cp311 manylinux and musllinux). It builds the v<version>.c0 tag with
+    cibw-build ${{ matrix.python }}-${{ matrix.platform }}_riscv64, the artifact
+    py3-none-<platform>_riscv64, CMEEL_LOG_LEVEL=DEBUG and no repair, as upstream release.yml does.
+    The test command runs hwloc-info, lstopo-no-graphics (console and XML round trip), hwloc-calc and
+    hwloc-bind from the installed prefix, with LD_LIBRARY_PATH from "python -m cmeel lib", and links a C
+    program against libhwloc. A post-build check asserts that the wheel has libhwloc.so.15, hwloc.h,
+    lstopo-no-graphics and share/cmeel-hwloc/COPYING, and that libhwloc NEEDs only libc/libm.
+  - patches/cmeel-hwloc/2.11.2/0001-build-without-libpciaccess-ship-copying.patch (To upstream) for
+    CMakeLists.txt. (1) It sets DOWNLOAD_EXTRACT_TIMESTAMP ON. With OFF, make reruns aclocal-1.16,
+    which is missing from musllinux_1_2_riscv64 (Error 127). manylinux only passed because its image
+    has automake 1.16. (2) It adds --disable-pci: both riscv64 images ship libpciaccess-devel, so
+    libhwloc and the tools NEEDed an unvendored libpciaccess.so.0, which upstream's x86_64 wheels also
+    have. LinuxIO (sysfs) PCI discovery stays. (3) It installs hwloc's COPYING.
+  - docs/packages/cmeel-hwloc.yaml: patched: true on 2.11.2. No version or target change.
 
-  riscv64 feasibility: hwloc 2.11.2 config/hwloc.m4 "which CPU support to include" has an x86 case and a
-  generic "unknown" fallback, and riscv64 takes the fallback. The OS backend is Linux sysfs/procfs, which
-  is arch-neutral, and Debian and Ubuntu ship hwloc on riscv64. hwloc-gather-cpuid is an x86 tool, so
-  expect it to be missing or a stub on riscv64. Do not assert that it exists.
+  Local validation: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b
+  (linux/riscv64 manifest; index e6639e0e...). qemu-riscv64 binfmt flags POCF. The build ran with
+  cibuildwheel 4.2.0 (the pinned action version) under QEMU, with the workflow's own patch, pre-build,
+  environment and test command, for both rows. Each wheel built and passed the test in about 11 min
+  (cmeel_hwloc-2.11.2-0-py3-none-manylinux_2_39_riscv64.whl and ...-musllinux_1_2_riscv64.whl). The
+  post-build check passed inside the porting image, and "pipeline publish --validate-only" validated
+  the complete wheel set. The configure summary is "Probe / display I/O devices: LinuxIO" on both.
+  Under QEMU, hwloc read the x86 host's sysfs, so the riscv64 sysfs topology is left to CI.
 
-  Dependencies: runtime Requires-Dist is only "cmeel" (py3-none-any). The build needs cmeel[build] 0.62.0:
-  cmake>=3.31.2 (cmake 4.5.2 has riscv64 wheels on PyPI), git-archive-all, packaging and wheel, all pure
-  or already riscv64. No cmeel-* build dependency.
-  Risk: the upstream x86_64 wheel's libhwloc and its tools have NEEDED libpciaccess.so.0, which is not
-  vendored because repair is disabled. On the riscv64 manylinux/musllinux image, configure auto-detects
-  optional libpciaccess, libxml2 and libudev if their -devel packages are present. Either make sure none
-  of them are installed (or pass --disable-pci/--disable-libxml2/--disable-libudev only if a patch is
-  justified), or vendor them with auditwheel. Check readelf NEEDED in the built wheel, as the gotchas of
-  the cmeel-assimp/cmeel-zlib/cmeel-urdfdom ports describe. CMake >= 4 floor issue: see gotcha 257, as
-  in build-cmeel-gklib.yml.
+  Known and left as upstream: tools carry a dead build-time RPATH (/tmp/cmeel-*/whl/cmeel.prefix/lib),
+  as upstream's wheels do, so they need cmeel's LD_LIBRARY_PATH. On musllinux, lstopo/lstopo-no-graphics/
+  hwloc-ls NEED libncursesw.so.6, as upstream's musllinux x86_64 wheel does. hwloc's configure has no
+  switch for it, and removing ncurses-dev from the image would take glib-dev and libedit-dev with it.
 
-  License: the wrapper repository is Apache-2.0 (pyproject license = "Apache-2.0"). The bundled hwloc is
-  BSD-3-Clause (hwloc-2.11.2 COPYING), hence "Apache-2.0 AND BSD-3-Clause". Ship hwloc's COPYING with
-  the wheel or the publish artifacts if the sibling pattern requires it. Not GPL, so no gpl_sources job.
+  Next: the orchestrator dispatches build-cmeel-hwloc.yml on the PR branch. If it is red, repair from
+  its log. hwloc-bind pu:0 and the PU count are the steps most likely to differ on real riscv64 sysfs.
