@@ -1,8 +1,42 @@
-status: porting
+status: blocked-on-dependency
+blocked_on:
+- cysignals==1.12.5
+- cysignals==1.13.1
+- gmpy2==2.3.2
 notes: |
-  Triaged 2026-12-27 against live PyPI 0.8.10.3 (sdist plus cp311-cp315 and cp314t/cp315t wheels for manylinux/musllinux x86_64/i686/aarch64 and macOS). No riscv64 wheel on PyPI, no pypi.riseproject.dev entry, no build workflow on main, no package/passagemath-ppl PR. Real gap. Package file declares 14 targets (3.11-3.15 plus 3.14t/3.15t, manylinux and musllinux; ordinary per-interpreter cpXY wheels, not abi3), 14 riscv64 jobs.
-  Source/license: https://github.com/passagemath/passagemath-ppl (fork of sagemath/pplpy), tag 0.8.10.3. GPL-3.0 (LICENSE.txt is the GNU GPL text; pyproject says "GPL v3"), so the gpl_sources job applies, and the wheel bundles libppl, libgmp and libgmpxx (GPL/LGPL).
-  Build system: setuptools with a Cython setup.py (custom build_ext using cythonize), ppl_shim.cc C++ shim, extensions link libppl, libgmp, libgmpxx. Build requires: setuptools>=61.2, Cython, cysignals, gmpy2>=2.1.0b1 (headers at compile time). Runtime deps: cysignals, gmpy2>=2.1.0b1. Both already have riscv64 wheels on pypi.riseproject.dev (cysignals, gmpy2 are in docs/packages), so pass PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true to the build and test resolvers, and check the wheel is chosen for each interpreter (including cp314t/cp315t, cp315).
-  Upstream recipe: .github/workflows/dist.yml in passagemath/passagemath-ppl (branch passagemath): builds the sdist with python -m build --sdist, then cibuildwheel (CIBW_BUILD_FRONTEND=build, manylinux_2_28, CIBW_PROJECT_REQUIRES_PYTHON >=3.11) from a checkout of passagemath/passagemath, where CIBW_BEFORE_ALL builds the non-Python libraries gmp mpfr mpc ppl via sage spkgs (TARGETS_PRE: gmp mpfr mpc ppl-ensure) into ./local, with CPATH/LIBRARY_PATH/LD_LIBRARY_PATH/PKG_CONFIG_PATH pointing at it, and auditwheel repair bundles libppl/libgmp/libgmpxx into passagemath_ppl.libs. Read the rest of dist.yml for the test step. The riscv64 port needs libppl (and gmp, gmpxx, probably mpfr/mpc if ppl needs them) built in the container; the PPL source tarball is in passagemath/passagemath upstream/ and build/pkgs/ppl; look at how other passagemath-* ports here (passagemath-cddlib, -bliss, -libbraiding) obtain native libs. Build the sdist from the upstream checkout, not the PyPI sdist.
-  Tests: the sdist includes tests/ (runtests.py doctests, testpplpy.pyx Cython tests); setup.py's test command copies tests, runs runtests.py and compiles two Cython test modules; the wheel's own import check is `import ppl`. Mirror upstream's test step from dist.yml/test.yml.
-  Risks: libppl is a large C++ build (26 MB .so) so expect a long compile under riscv64; musllinux needs libppl built against musl as well; free-threaded 3.14t/3.15t rows depend on cysignals/gmpy2 having ft wheels on RISE (verify, else build them or narrow with a commented python-exclude); the 3.15 rows depend on 3.15 wheels of build deps. Not yet in docs/packages, so this is the only version; the passagemath-* family members (planarity, glpk, rankwidth, coxeter3, sirocco, meataxe, tdlib, cmr, groups, standard-no-symbolics) wait on it.
+  Checked 2026-12-28. The riscv64 gap is real: PyPI latest is 0.8.10.3 (the version declared on main)
+  with no riscv64 wheel, pypi.riseproject.dev/simple/passagemath-ppl/ is 404, and there is no workflow,
+  package branch or pull request. No port work was committed and no local build was run.
+
+  Blocker: cysignals and gmpy2 are both build requirements (headers) and runtime requirements.
+  Neither has any riscv64 wheel on PyPI, and RISE covers only part of the 14 targets (each line
+  below applies to manylinux and musllinux unless it says otherwise):
+  - cysignals, missing on 3.11, 3.15 and 3.15t. RISE has 1.12.6 (3.12-3.14t) and 1.13.0/1.13.1
+    (3.13-3.14t). 1.12.5 is the newest release that supports 3.11 and is not declared on main;
+    1.13.1 declares 3.15/3.15t, still unpublished.
+  - gmpy2, missing on 3.11, 3.15, 3.15t and on every musllinux target. RISE has only 2.3.1
+    manylinux 3.12-3.14t. 2.3.2 declares all 14 targets, none published.
+  Both are wheels only for 3.12, 3.13, 3.14 and 3.14t manylinux (4 of 14 targets).
+
+  Needs a maintainer whatever the backfill does: .github/workflows/build-gmpy2.yml hard-codes
+  cp312-cp314t and manylinux, so it cannot publish the 3.11, 3.15 or musllinux targets and
+  gmpy2==2.3.2 stays pending until that workflow takes its matrix from the setup job.
+
+  Alternative, if a maintainer does not want to wait: both sdists can be built in the build and test
+  environments (gotcha 125; build-passagemath-rankwidth.yml does this for gmpy2 with the gmp, mpfr
+  and mpc headers). To port that way, set status triaged and say here that source-building
+  cysignals and gmpy2 is accepted for the targets above.
+
+  For the port worker:
+  - Source https://github.com/passagemath/passagemath-ppl, tag 0.8.10.3. Recipe in
+    .github/workflows/dist.yml: sdist, then cibuildwheel with gmp, mpfr, mpc and ppl built from the
+    passagemath/passagemath spkgs (build/pkgs/ppl: PPL 1.2, --enable-coefficients=mpz
+    --disable-fpmath, -std=c++14). PPL has to be built in the container.
+  - The upstream x86_64 wheel bundles libppl, libgmp and libgmpxx (GPL/LGPL: add a gpl_sources job).
+  - The .pyx headers say GPL version 3 "or any later version", while docs/packages has GPL-3.0-only:
+    check and correct the license to GPL-3.0-or-later in the port pull request.
+  - Tests: tests/runtests.py (doctests and unittests) plus the Cython modules built by
+    tests/setup.py and tests/setup2.py, as in the TestCommand of setup.py.
+
+  Next action: the orchestrator returns the package to the port flow once all three blocked_on
+  entries are published. Confirm then that cysignals 1.12.5 was published with 3.11 wheels.
