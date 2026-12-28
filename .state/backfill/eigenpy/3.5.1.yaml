@@ -1,1 +1,9 @@
 status: backfilling
+run: 52325918721
+notes: |
+  Declared 2026-12-28 for hpp-fcl (blocked_on eigenpy==3.5.1: hpp-fcl 2.4.4 pins cmeel-boost ~=1.83.0, and 3.5.1 is the newest eigenpy on that Boost).
+  Commit "eigenpy: add version 3.5.1" adds the entry from check_versions.py --declare (cp311/cp312, manylinux and musllinux), ports the 3.13.0 MINRES lifetime patch to patches/eigenpy/3.5.1/ (same code, path include/eigenpy/decompositions/minres.hpp), and makes the workflow's test list version-specific: 3.5.1 runs LDLT LLT MINRES dimensions eigen_solver self_adjoint_eigen_solver version, its add_python_eigenpy_lib_unit_test set. The tag is v3.5.1.c0: upstream's Linux wheels of 3.5.1 have build tag 0.
+  Dependencies on RISE: cmeel-boost 1.83.0 and numpy 1.26.4 (cmeel-boost pins numpy ~=1.26.0), both for cp311/cp312 manylinux and musllinux.
+  Local check: ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21 under QEMU. pip wheel of v3.5.1.c0 with the patch and CMEEL_JOBS=4 built eigenpy-3.5.1-0-cp312-cp312-manylinux_2_39_riscv64.whl in 74 min. All seven tests passed after installing it, including test_MINRES, and the verify_wheels content checks passed. Not run locally: cp311, and the musllinux targets, which this workflow had not built before.
+  Expected CI build time: about 2.5 to 3.5 h per job, judging by 3.13.0 (run 44095386869). The limit is 480 min.
+  Next: the push raises the build of 3.5.1 on main. If a job fails, repair it from that run; check the musllinux jobs first.
