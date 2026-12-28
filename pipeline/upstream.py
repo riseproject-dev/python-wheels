@@ -144,7 +144,8 @@ def change(name):
     """What PyPI asks to change in docs/packages/<name>.yaml, or None.
 
     Returns the message of the commit and the new content of the file. The
-    message of a deprecation closes the `<name> riscv64 support` issue.
+    message of a deprecation names the `<name> riscv64 support` issue, which
+    GitHub links to the commit and leaves open.
     Nothing is written.
     """
     text = Path(f"docs/packages/{name}.yaml").read_text()
