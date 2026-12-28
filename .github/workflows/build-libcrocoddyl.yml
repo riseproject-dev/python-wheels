@@ -1,0 +1,134 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/libcrocoddyl/blob/v3.2.1.1.c0/.github/workflows/release.yml
+name: Build libcrocoddyl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/libcrocoddyl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libcrocoddyl.yml'
+      - 'docs/packages/libcrocoddyl.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-libcrocoddyl.yml'
+      - 'docs/packages/libcrocoddyl.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: libcrocoddyl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build libcrocoddyl ${{ matrix.version }} manylinux_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "libcrocoddyl"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/libcrocoddyl"
+      ref: "v${{ matrix.version }}.c0"
+      artifact-tag: "py3-none-manylinux_riscv64"
+      timeout-minutes: 1440
+      checkout-submodules: "true"
+      # has-sitelib = false: the wheel holds no Python extension, so one
+      # py3-none wheel covers every interpreter.
+      cibw-build: "${{ fromJSON(needs.setup.outputs.matrix)[0].python }}-manylinux_riscv64"
+      # BUILD_BENCHMARK=OFF: the benchmark executables are neither run nor shipped.
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_MULTITHREADS=ON -DBUILD_BENCHMARK=OFF\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      # cmeel installs into a shared prefix that auditwheel must not vendor from.
+      cibw-repair-wheel-command: ''
+
+  verify_wheels:
+    name: Test libcrocoddyl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      LIBCROCODDYL_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: libcrocoddyl-${{ env.LIBCROCODDYL_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert "cmeel.prefix/lib/libcrocoddyl.so" in names, names
+          assert "cmeel.prefix/include/crocoddyl/core/solvers/fddp.hpp" in names, names
+          assert "cmeel.prefix/lib/cmake/crocoddyl/crocoddylConfig.cmake" in names, names
+          assert "cmeel.prefix/lib/pkgconfig/crocoddyl.pc" in names, names
+          assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+          EOF
+
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39  # v8.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+        run: |
+          uv pip install --only-binary :all: wheelhouse/*.whl
+          prefix=$(python -c "import pathlib, sysconfig; print(pathlib.Path(sysconfig.get_paths()['purelib']) / 'cmeel.prefix')")
+          # libcrocoddyl.so carries no RPATH, on any architecture.
+          LD_LIBRARY_PATH="$prefix/lib" python -c "import ctypes; ctypes.CDLL('$prefix/lib/libcrocoddyl.so')"
+
+  publish:
+    name: Publish libcrocoddyl ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: libcrocoddyl
+      version: ${{ matrix.version }}
