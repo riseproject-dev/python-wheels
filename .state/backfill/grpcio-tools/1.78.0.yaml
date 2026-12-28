@@ -1,1 +1,20 @@
 status: backfilling
+run: null
+notes: |
+  Declared 1.78.0 (commit "grpcio-tools: add version 1.78.0"), for lmcache, which pins
+  grpcio-tools==1.78.0 in its build-system requires (.state/port/lmcache.yaml).
+  check_versions.py --declare wrote cp311-cp314 x manylinux/musllinux. grpcio-tools has no
+  patches, and the workflow is unchanged.
+  Dependencies: grpcio 1.78.0 is on RISE for all 8 targets, and protobuf 6.x ships
+  py3-none-any. Run 49843059744 (1.78.2/1.80.1/1.81.2) built fine but its cp311 and
+  musllinux jobs failed at test install: no grpcio>=1.78.2 wheel on RISE for those targets
+  at the time. A build of 1.78.0 can only fail that way if the test resolver lacks a grpcio
+  wheel for a target.
+  Local check (porting image sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21,
+  QEMU): make_grpcio_tools.py + pip wheel with GRPC_PYTHON_BUILD_WITH_CYTHON=1 on cp312
+  (~77 min) produced the wheel. With PIP_ONLY_BINARY=:all: plus the RISE index (it took
+  grpcio 1.86.0, protobuf 6.33.6), protoc --help, codegen and protoc_test.py passed (7 passed).
+  Ubuntu's pip 24.0 could not resolve the manylinux_2_39_riscv64 grpcio wheel; current pip,
+  which cibuildwheel uses, can.
+  CI build time: about 50-60 min per job (run 49843059744).
+  Next: the orchestrator dispatches the build of 1.78.0 on main.
