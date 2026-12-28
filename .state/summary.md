@@ -6,7 +6,7 @@ Backfill: 1308 of 4131 declared versions published (31.7 %).
 
 Pending: 2807 versions of 1323 packages, which would queue 15893 riscv64 jobs.
 
-Queued or in progress: 88 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 87 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 10 packages, for a limit of 20.
 - Backfills: 26 versions, with no limit but the riscv64 jobs.
@@ -35,7 +35,7 @@ State files:
 | [hpgeom:1.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hpgeom/1.8.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52300291421) |  |  |  |
 | [kaldifst:1.9.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/kaldifst/1.9.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [memory-allocator:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/memory-allocator/0.1.4.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52301187590) |  |  |  |
+| [memory-allocator:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/memory-allocator/0.1.4.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52301187590) |  |  |  |
 | [mssql-python-rs:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mssql-python-rs/0.6.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52330886262) |  |  |  |
 | [onnxruntime:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.27.0.yaml) | backfilling |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52144188363) |  |  | rerun waits for room |
 | [opengeode-core:20.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opengeode-core/20.10.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52311106898) |  |  |
@@ -65,13 +65,13 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [k-means-constrained](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/k-means-constrained.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340280106) |  |  |
 | [oasislmf](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/oasislmf.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52341470516) |  |  |
-| [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329748688) |  |  |
 | [nmea2000:2026.12.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nmea2000.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52341189412) |  |  |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | triaged |  |  |  |  |  |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-autoconf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | triaged |  |  |  |  |  |
 | [cmeel-hwloc:2.11.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-hwloc.yaml) | triaged |  |  |  |  |  |
+| [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  |  |  |  |
 | [cmeel-mimalloc:3.4.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | triaged |  |  |  |  |  |
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | triaged |  |  |  |  |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | triaged |  |  |  |  |  |
