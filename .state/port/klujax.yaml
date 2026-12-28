@@ -1,6 +1,9 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- jaxlib
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: jaxlib>=0.5.1.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
-
-  8 Linux wheels upstream (abi: cp311,cp312,cp313,cp314); no riscv64 on PyPI or pypi.riseproject.dev. UPDATE: requires jax>=0.5.0,jaxlib>=0.5.0 at runtime (per PyPI requires_dist); jaxlib is parked (PR #526, XLA embed_bitcode genrule has no RISC-V branch), and neither jax nor jaxlib has a riscv64 wheel on the registry (both 404). Blocked-on-dependency on jaxlib landing, not on klujax's own build (not yet checked).
+  Triaged 2026-12-28. Still blocked on jaxlib.
+  State: origin/main has no build-klujax.yml and no docs/packages/klujax.yaml. There is no package/klujax PR in any state, and pypi.riseproject.dev/simple/klujax/ returns 404.
+  Gap: the latest PyPI release is 0.5.3 (Requires-Python >=3.11). It ships cp311-cp314 wheels for manylinux_2_28 x86_64/aarch64, macOS arm64 and Windows, and no riscv64 wheel, so riscv64 has a genuine gap for this compiled KLU extension. Source: https://github.com/gdsfactory/klujax, tag 0.5.3, setuptools build backend. The license needs checking: pyproject says LGPL-2.0-only, but the LICENSE file at the tag is the LGPL 2.1 text (GitHub reports LGPL-2.1).
+  Blocker: the mandatory runtime dependency jaxlib>=0.5.1 has never had a riscv64 wheel. None of its PyPI releases has one: 0.12.2 ships x86_64/aarch64/macOS/Windows only. pypi.riseproject.dev/simple/jaxlib/ and /simple/jax/ both return 404. jaxlib is parked in this repo (PR #526: XLA embed_bitcode has no RISC-V LLVM backend branch and needs upstream hunks). jax itself is pure Python. The other requirements are jaxtyping (pure Python) and numpy>=2 (RISE has wheels). Without jaxlib the wheel cannot be installed or tested.
+  Unblock when jaxlib has a riscv64 wheel on PyPI or pypi.riseproject.dev. Then triage again and write docs/packages/klujax.yaml with targets from check_versions.py --python-targets.
