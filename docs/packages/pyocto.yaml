@@ -20,3 +20,9 @@ versions:
     filename: pyocto-0.2.2-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: d1fb2595cabedfce2aee732d20af295f790557e2016e66de1d2e2d9a6b39ad7e
     requires-python: '>=3.10'
+- version: 0.2.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
