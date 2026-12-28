@@ -1,6 +1,43 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The note says "Parked for risk, not blocked": Apache-2.0, no cmeel-* build dependency, and it was "not attempted this pass given disk/time constraints" with RISC-V support in hwloc left unverified. No technical, legal or upstream blocker is recorded; cmeel-hwloc 2.11.2 has an sdist and py3-none manylinux_2_28/musllinux_1_2 x86_64/aarch64 wheels, and no riscv64 wheel on PyPI or the RISE registry.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triage 2026-12-28. Latest PyPI release is 2.11.2 (releases: 2.9.2, 2.9.3, 2.11.2). PyPI has an sdist
+  and py3-none wheels for manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64, plus macOS. There is no
+  riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/cmeel-hwloc/ returns 404. main has no
+  build-cmeel-hwloc.yml, and no package/cmeel-hwloc PR exists in any state. This is a genuine gap: the
+  wheel ships a compiled libhwloc.so.15.8.1 and native hwloc-*/lstopo binaries under cmeel.prefix/.
+  py3-none is cmeel's tag for wheels that carry no Python ABI (gotchas 27 and 81 do not apply).
 
-  Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. Apache-2.0, no cmeel-* build dep (standalone leaf). Parked for risk, not blocked: the real published wheel ships a hwloc-gather-cpuid binary and the library itself does real hardware topology detection with per-arch backends (x86 CPUID is one of several, hwloc upstream does carry RISC-V support in recent releases but this needs real verification against the pinned version's own CMake/configure arch-detection logic before committing, not assumed). Not attempted this pass given disk/time constraints; worth a dedicated investigation.
+  Source: https://github.com/cmake-wheel/cmeel-hwloc, tag v2.11.2.c0. The tag and HEAD differ only in CI
+  and pre-commit files. pyproject uses build-backend "cmeel", requires ["cmeel[build]"], and sets
+  [tool.cmeel] has-sitelib=false and run-tests=false. CMakeLists.txt (cmake_minimum_required 3.30) uses
+  ExternalProject to download https://download.open-mpi.org/release/hwloc/v2.11/hwloc-2.11.2.tar.gz
+  (SHA256 866ac8ef...d540). It runs autotools "./configure --prefix=..." && make && make install, then
+  deletes libhwloc.la.
+  Upstream recipe: .github/workflows/release.yml runs cibuildwheel with CIBW_BUILD cp313-*,
+  CIBW_SKIP "*-musllinux* *i686", manylinux_2_28 images, CIBW_REPAIR_WHEEL_COMMAND "" and
+  CMEEL_LOG_LEVEL=DEBUG. Its test only pip-installs cmeel and then the wheel from a local simple503
+  index, so there is no real test suite. Model the port on the sibling build-cmeel-gklib.yml and
+  build-cmeel-metis.yml shape. Those wheels are cmeel builds, so check_versions emitted only
+  3.11:manylinux and 3.11:musllinux: two matrix rows, one wheel per platform. A useful smoke test is to
+  run cmeel.prefix/bin/lstopo-no-graphics (or hwloc-info) from the installed wheel, and to assert that
+  libhwloc.so.15 and include/hwloc.h are in the wheel.
+
+  riscv64 feasibility: hwloc 2.11.2 config/hwloc.m4 "which CPU support to include" has an x86 case and a
+  generic "unknown" fallback, and riscv64 takes the fallback. The OS backend is Linux sysfs/procfs, which
+  is arch-neutral, and Debian and Ubuntu ship hwloc on riscv64. hwloc-gather-cpuid is an x86 tool, so
+  expect it to be missing or a stub on riscv64. Do not assert that it exists.
+
+  Dependencies: runtime Requires-Dist is only "cmeel" (py3-none-any). The build needs cmeel[build] 0.62.0:
+  cmake>=3.31.2 (cmake 4.5.2 has riscv64 wheels on PyPI), git-archive-all, packaging and wheel, all pure
+  or already riscv64. No cmeel-* build dependency.
+  Risk: the upstream x86_64 wheel's libhwloc and its tools have NEEDED libpciaccess.so.0, which is not
+  vendored because repair is disabled. On the riscv64 manylinux/musllinux image, configure auto-detects
+  optional libpciaccess, libxml2 and libudev if their -devel packages are present. Either make sure none
+  of them are installed (or pass --disable-pci/--disable-libxml2/--disable-libudev only if a patch is
+  justified), or vendor them with auditwheel. Check readelf NEEDED in the built wheel, as the gotchas of
+  the cmeel-assimp/cmeel-zlib/cmeel-urdfdom ports describe. CMake >= 4 floor issue: see gotcha 257, as
+  in build-cmeel-gklib.yml.
+
+  License: the wrapper repository is Apache-2.0 (pyproject license = "Apache-2.0"). The bundled hwloc is
+  BSD-3-Clause (hwloc-2.11.2 COPYING), hence "Apache-2.0 AND BSD-3-Clause". Ship hwloc's COPYING with
+  the wheel or the publish artifacts if the sibling pattern requires it. Not GPL, so no gpl_sources job.
