@@ -9,3 +9,81 @@ versions:
     filename: ezdwg-0.24.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 8471014c7cf2562a015be24109efe4763b199967ceedb048553ca0754c1c98bc
     requires-python: '>=3.10'
+- version: 0.12.9
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.12.10
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.12.11
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.12.12
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.13.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.14.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.15.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.16.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.16.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.16.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.16.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.17.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.17.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.17.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.17.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.18.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.19.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.19.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.19.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.20.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.21.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.21.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.21.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.21.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.22.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.23.0
+  files:
+  - python: 3.11-abi3:manylinux
