@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 126 blocked
-- 81 blocked-on-dependency
-- 64 queued
+- 82 blocked-on-dependency
+- 63 queued
 - 27 backfilling
 - 18 not-applicable
 - 12 triaged
@@ -124,7 +124,7 @@ State files:
 | [passagemath-plantri](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321054715) |  |  |
 | [passagemath-plot](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52314904888) |  |  |
 | [passagemath-rubiks](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-rubiks.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321365035) |  |  |
-| [perspective-python](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302325982) |  |  |
+| [passagemath-sympow](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | queued |  |  |  |  | triage worker launched |
 | [tensorflow-data-validation](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tensorflow-data-validation.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304114513) |  |  |
 | [vmecpp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vmecpp.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304108484) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
