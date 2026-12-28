@@ -29,3 +29,24 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: 0.2.2.post104
+  files:
+  - python: 3.12:manylinux
+- version: 0.2.2.post105
+  files:
+  - python: 3.12:manylinux
+- version: 0.2.2.post106
+  files:
+  - python: 3.12:manylinux
+- version: 0.2.2.post107
+  files:
+  - python: 3.12:manylinux
+- version: 0.2.2.post108
+  files:
+  - python: 3.12:manylinux
+- version: 0.2.2.post109
+  files:
+  - python: 3.12:manylinux
+- version: 0.2.2.post111
+  files:
+  - python: 3.12:manylinux
