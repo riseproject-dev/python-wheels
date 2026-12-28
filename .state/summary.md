@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1314 of 4135 declared versions published (31.8 %).
+Backfill: 1314 of 4136 declared versions published (31.8 %).
 
-Pending: 2805 versions of 1320 packages, which would queue 15882 riscv64 jobs.
+Pending: 2806 versions of 1320 packages, which would queue 15886 riscv64 jobs.
 
-Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 72 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 52 versions, with no limit but the riscv64 jobs.
@@ -42,7 +42,7 @@ State files:
 | [momwire:0.107.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/momwire/0.107.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mssql-python-rs:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mssql-python-rs/0.6.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52330886262) |  |  |  |
 | [mujoco-core:4.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mujoco-core/4.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [navigator-auth:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/navigator-auth/1.1.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368441657) |  |  |
+| [navigator-auth:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/navigator-auth/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxoptimizer:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxoptimizer/0.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxruntime:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.27.0.yaml) | backfilling |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52144188363) |  |  | rerun waits for room |
 | [onnxsim:0.7.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxsim/0.7.3.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -93,7 +93,7 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) |  |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368282134) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
-| [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
+| [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368348235) |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368341744) |  |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
