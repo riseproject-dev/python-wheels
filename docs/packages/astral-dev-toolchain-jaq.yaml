@@ -25,3 +25,9 @@ versions:
     filename: astral_dev_toolchain_jaq-3.2.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: cd8d34f818d366c30e9540a4b1512fcacd81a4fb561846af9a2ab72ce1644a1e
     platform: manylinux
+- version: 3.1.1
+  files:
+  - python: 3.11:manylinux
+- version: 3.1.2
+  files:
+  - python: 3.11:manylinux
