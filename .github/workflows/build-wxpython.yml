@@ -1,0 +1,300 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on
+# https://github.com/wxWidgets/Phoenix/blob/wxPython-4.4.0/.github/workflows/ci-build.yml
+name: Build wxpython wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/wxpython.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-wxpython.yml'
+      - 'docs/packages/wxpython.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONUNBUFFERED: 1
+  WXPYTHON_BUILD_ARGS: '--release'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: wxpython
+      version: ${{ inputs.version }}
+
+  build_sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build wxpython ${{ matrix.version }} sdist
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      WXPYTHON_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout wxPython-${{ env.WXPYTHON_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: wxWidgets/Phoenix
+          ref: wxPython-${{ env.WXPYTHON_VERSION }}
+          submodules: false
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Checkout submodules (partial clone)
+        run: git submodule update --init --recursive --filter=blob:none --jobs=4
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.13'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get install -y gettext
+          uv pip install --upgrade --group codegen
+
+      - name: Determine version
+        run: |
+          python build_wxpy.py setrev
+          test "$(python build_wxpy.py --quiet version)" = "$WXPYTHON_VERSION"
+
+      - name: Create source distribution (sdist)
+        run: |
+          python build_wxpy.py sdist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: wxpython-${{ env.WXPYTHON_VERSION }}-sdist
+          path: dist/wxpython-${{ env.WXPYTHON_VERSION }}.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_sdist]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build wxpython ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      WXPYTHON_VERSION: ${{ matrix.version }}
+      WHEEL: wxpython-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-manylinux_2_39_riscv64.whl
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      PIP_PREFER_BINARY: 'true'
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      UV_INDEX_STRATEGY: unsafe-best-match
+      UV_PREFER_BINARY: '1'
+      WXPY_TEST_XVFB: 1
+      GTK_THEME: Adwaita
+      XVFB_RUN: dbus-run-session -- xvfb-run -a
+
+    steps:
+      - name: Checkout wxPython-${{ env.WXPYTHON_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: wxWidgets/Phoenix
+          ref: wxPython-${{ env.WXPYTHON_VERSION }}
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch wxPython
+        run: |
+          git apply python-wheels/patches/wxpython/${{ env.WXPYTHON_VERSION }}/*.patch
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: wxpython-${{ env.WXPYTHON_VERSION }}-sdist
+          path: dist
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install Python dependencies
+        run: |
+          uv pip install --upgrade --group test
+
+      # The build downloads an x86_64-only doxygen binary unless DOXYGEN names one.
+      - name: Install Ubuntu dependencies
+        env:
+          WX_EXTRA_PACKAGES: doxygen
+        run: |
+          ./buildtools/install_depends.sh
+
+      - name: Build the wxPython wheel
+        env:
+          DOXYGEN: /usr/bin/doxygen
+          LDFLAGS: -Wl,--strip-debug
+        run: |
+          mkdir dist/wxpython-src
+          tar xzf dist/wxpython-${{ env.WXPYTHON_VERSION }}.tar.gz -C dist/wxpython-src --strip-components=1
+
+          cd dist
+          uv pip install build
+          python -m build --wheel --verbose --outdir . ./wxpython-src
+
+      - name: Make it a manylinux wheel
+        run: |
+          uv pip install auditwheel patchelf
+          cd dist
+          python ../buildtools/repair_manylinux_wheel.py wxpython-${{ env.WXPYTHON_VERSION }}-*-linux_riscv64.whl manylinux
+          rm wxpython-${{ env.WXPYTHON_VERSION }}-*-linux_riscv64.whl
+          mv manylinux/*.whl .
+          test -f "$WHEEL"
+
+      # Upstream's wheel ships no licence for the libraries it bundles or compiles in.
+      - name: Add the licences of the bundled libraries
+        run: |
+          uv pip install wheel
+          cd dist
+          python -m wheel unpack -d unpacked "$WHEEL"
+          dist_info=$(echo unpacked/*/wxpython-*.dist-info)
+          licenses=$dist_info/licenses
+          mkdir -p "$licenses/ubuntu" "$licenses/vendored"
+          python - "$dist_info/sboms/auditwheel.cdx.json" > ubuntu-packages.txt <<'EOF'
+          import json, sys
+          for c in json.load(open(sys.argv[1]))['components']:
+              if c.get('purl', '').startswith('pkg:deb/ubuntu/'):
+                  print(c['name'])
+          EOF
+          test -s ubuntu-packages.txt
+          while read -r pkg; do
+            cp "/usr/share/doc/$pkg/copyright" "$licenses/ubuntu/$pkg.copyright"
+          done < ubuntu-packages.txt
+          src=wxpython-src
+          cp "$src/ext/nanosvg/LICENSE.txt" "$licenses/vendored/nanosvg-LICENSE.txt"
+          cp "$src/ext/wxWidgets/src/stc/scintilla/License.txt" "$licenses/vendored/scintilla-License.txt"
+          cp "$src/ext/wxWidgets/src/stc/lexilla/License.txt" "$licenses/vendored/lexilla-License.txt"
+          ls -R "$licenses"
+          rm "$WHEEL"
+          python -m wheel pack -d . unpacked/*
+          test -f "$WHEEL"
+
+      - name: Simple smoke test
+        run: |
+          cd dist
+          uv pip install "$WHEEL"
+          python -c "import wx; print(wx); print(wx.version()); print(wx.PlatformInfo)"
+          python -c "import importlib.resources as r; assert all(r.files('wx').joinpath(f).is_file() for f in ['py.typed', 'core.pyi'])"
+          libs="adv aui dataview glcanvas grid html2 html media propgrid ribbon richtext siplib stc xml xrc"
+          for lib in $libs; do
+            echo $lib
+            python -c "import wx.$lib"
+          done
+
+      - name: Run unittests
+        run: |
+          $XVFB_RUN python build_wxpy.py test --verbose --extra_pytest=--rerun-show-tracebacks
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: wxpython-${{ env.WXPYTHON_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/${{ env.WHEEL }}
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for wxpython ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          pattern: wxpython-${{ matrix.version }}-*_riscv64
+          path: wheels
+          merge-multiple: true
+
+      - name: Download the sources of the bundled Ubuntu libraries
+        run: |
+          for whl in wheels/*.whl; do
+            unzip -p "$whl" 'wxpython-*.dist-info/sboms/auditwheel.cdx.json' |
+              python3 -c '
+          import json, sys, urllib.parse
+          for c in json.load(sys.stdin)["components"]:
+              purl = c.get("purl", "")
+              if purl.startswith("pkg:deb/ubuntu/"):
+                  print(urllib.parse.unquote(purl.removeprefix("pkg:deb/ubuntu/")).replace("@", "="))
+          '
+          done | sort -u > packages.txt
+          cat packages.txt
+          test -s packages.txt
+          sudo sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          mkdir gpl-sources
+          cd gpl-sources
+          xargs -a ../packages.txt -n1 apt-get source --download-only
+          cd ..
+          tar -cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: wxpython-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish wxpython ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: wxpython
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: wxpython-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: jbigkit and the other Ubuntu libraries bundled in the wheel
