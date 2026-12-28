@@ -1,6 +1,72 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The note names no technical, legal or upstream-side blocker: it parks pvapy as larger than a routine pass (EPICS base, pvAccess/pvData C++ and Boost.Python built from source) pending a dedicated pass, and says the upstream build driver was not located in that pass. PyPI 5.6.0 ships manylinux2014 x86_64 and aarch64 wheels for cp311-cp314 (no sdist; source at github.com/epics-base/pvaPy) and no riscv64 wheel exists on PyPI or the RISE registry.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triage 2026-12-28. Gap is real: PyPI latest 5.6.0 (no sdist) ships
+  manylinux2014 x86_64 cp37-cp314 plus cp313t/cp314t, aarch64 cp37-cp313,
+  macOS and Windows wheels, and no riscv64 wheel. pypi.riseproject.dev has
+  no pvapy (404). No PR on package/pvapy. Targets from check_versions.py:
+  3.11, 3.12, 3.13, 3.14, 3.14t manylinux.
 
-  Not in .queue.yml at all; found while mining the epics-base org after p4p/pvxslibs/epicscorelibs landed. Unlike p4p, its PyPI requires_dist has no epicscorelibs/pvxslibs dependency - confirmed why by downloading and inspecting the real cp312 manylinux2014_x86_64 wheel directly (unzip -l + readelf -d): pvaccess.so dynamically links 10 EPICS libraries (libCom/libca/libdbCore/libdbRecStd/libpvAccess/libpvAccessCA/libpvAccessIOC/libpvData/libpvDatabase/libpvaClient/libnt) plus boost_python/boost_numpy, and the wheel bundles its OWN from-source-built copies of all of them under pvaccess/lib/linux-x86_64/ (33 .so files, ~10MB) rather than depending on this registry's already-published epicscorelibs/pvxslibs wheels at all. This is the OLD-STYLE EPICS stack (Channel Access + pvAccessCPP + pvDataCPP + pvDatabaseCPP), distinct from and larger in scope than pvxslibs' own modern PVXS-based build - building it from source means standing up EPICS_BASE itself (Com/ca/dbCore/dbRecStd) plus the full C++ pvAccess layer plus a separate boost_python/boost_numpy build per interpreter, each layer needing its own riscv64 verification. Comparable to or larger than pvxslibs' own dedicated porting effort, not a routine mining-pass candidate. Parked pending a dedicated pass with real build-system investigation (upstream has no setup.py at the obvious tag path checked this pass; needs locating the actual build driver - likely a Makefile-based EPICS build wrapped by a custom setup.py or scons). No worktree/branch/PR created.
+  Source and license: github.com/epics-base/pvaPy, tag 5.6.0
+  (451abf59d8b50b365ce50ad81fd486df823199d6). LICENSE is the EPICS Open
+  License (SPDX EPICS). The wheel also bundles Boost.Python/Boost.NumPy
+  built from source (BSL-1.0), hence "EPICS AND BSL-1.0". It bundles EPICS
+  base too, which is under the EPICS license.
+
+  Build recipe, the piece the earlier pass did not find, is tools/pip/ at
+  the tag: tools/pip/Makefile runs epics-base-pip, pvapy-boost-pip and
+  pvapy-pip in that order, each `make` driving its build.linux.sh. Versions
+  are in configure/BUILD.conf: EPICS_BASE_VERSION=7.0.8.1,
+  BOOST_VERSION=1.87.0, PVAPY_USE_CPP11=1.
+  - epics-base-pip/build.linux.sh downloads
+    https://epics.anl.gov/download/base/base-7.0.8.1.tar.gz, edits
+    configure/CONFIG_SITE INSTALL_LOCATION and the CONFIG_SITE.Common.<arch>
+    files (a loop over linux-x86, linux-x86_64 and linux-aarch64 sets
+    COMMANDLINE_LIBRARY=EPICS and adds -std=c++11), then runs make, make
+    install and patchelf to $ORIGIN rpaths. EPICS 7 base contains every C++
+    module pvaccess links against: libcom, ca, database, pvData,
+    pvAccess, pvDatabase, pvaClient, normativeTypes.
+  - pvapy-boost-pip/build.linux.sh downloads boost 1.87.0 from sourceforge
+    and runs bootstrap.sh --with-libraries=python plus b2 for each
+    interpreter. It also builds boost_numpy, so numpy has to be installed at
+    build time.
+  - pvapy-pip: `pip wheel . -w dist -r requirements.txt` with
+    BUILD_CONF set. Its setup.py build_ext only runs build.linux.sh, which
+    downloads the pvaPy tag tarball from GitHub, runs `make configure
+    EPICS_BASE=... BOOST_ROOT=... PVAPY_ROOT=...` and `make`, plus `make doc`
+    (sphinx), copies the EPICS and Boost .so files into
+    pvaccess/lib/<EPICS_HOST_ARCH>/, sets the pvaccess.so rpath with
+    patchelf, removes libpython from NEEDED and strips. Build requirements:
+    tools/pip/pvapy-pip/requirements.build.txt (numpy pinned per python,
+    pytest, sphinx, sphinx_rtd_theme, auditwheel, patchelf needed).
+    Upstream has no GitHub Actions; jenkins/ holds only cloudbees scripts.
+    The upstream wheels carry a manylinux2014 tag, so the build presumably
+    runs in a manylinux container followed by auditwheel.
+
+  Main riscv64 risk: EPICS base 7.0.8.1, and the 7.0 branch head, have no
+  linux-riscv64 target. configure/os has linux-aarch64 files and
+  src/tools/EpicsHostArch.pl has no riscv64 mapping, so EpicsHostArch
+  returns unsupported. A patch has to add CONFIG.Common.linux-riscv64,
+  CONFIG.linux-riscv64.Common, CONFIG.linux-riscv64.linux-riscv64,
+  CONFIG_SITE.Common.linux-riscv64 and CONFIG_SITE.linux-riscv64.linux-riscv64,
+  mirroring the five short aarch64 files (ARCH_CLASS = riscv64 includes
+  CONFIG.Common.linuxCommon), plus the EpicsHostArch.pl mapping. The
+  CONFIG_SITE loop in epics-base-pip/build.linux.sh also has to cover
+  linux-riscv64. The same libcom, pvData and pvAccess sources already build
+  on riscv64 in this repo's epicscorelibs port, whose only patch is a host
+  arch label. pvaccess is a large, slow build: EPICS base plus one Boost
+  build per interpreter. Building EPICS base once per job is acceptable.
+  Free-threaded 3.14t needs Boost.Python on a t interpreter; upstream ships
+  cp314t for x86_64, so it builds there.
+
+  Dependencies: the only runtime dependency is numpy>=2.0, or >=2.1 on
+  3.13+, and RISE has numpy riscv64 wheels. The optional extras
+  (pillow, h5py, hdf5plugin, pycryptodome, rsa, blosc, lz4, bitshuffle)
+  all have RISE riscv64 wheels except bitshuffle, which is only in extras
+  and requirements.optional.txt and not needed by the default tests.
+  The build tools are Boost and EPICS from tarballs, perl and make for
+  EPICS, and patchelf.
+
+  Tests: tools/pip/pvapy-pip/run_test.sh runs test/run_tests.sh, which
+  starts `python testServer.py 30` in the background and runs pytest -s on
+  the test*.py files that import pvaccess. That needs pytest and network
+  loopback for PVA/CA.
