@@ -1,5 +1,10 @@
-status: needs-maintainer
+status: blocked
 notes: |
+  DECISION (maintainer, 2026-12-28): option B. The port is blocked until the
+  runners or the musllinux image change. Keep the musllinux targets, do not
+  rerun the failed jobs. PR 6584 stays open and unmerged; nothing is
+  published. To continue: record what changed here and set status to porting.
+
   Question: how should the port proceed while the musllinux_riscv64 wheels
   crash or hang on the runners, and the failure does not show off them?
 

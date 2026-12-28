@@ -1,5 +1,7 @@
-status: needs-maintainer
+status: blocked
 notes: |
+  DECISION (maintainer, 2026-12-28): option D. The port is blocked until the musllinux_riscv64 fault is found. Keep the `3.11-abi3:musllinux` slot, do not cross-compile, do not restore mimalloc. PR 6580 stays open and unmerged; nothing is published.
+  To continue once the fault is found or the runners or the musllinux image change: record it here and set status to porting.
   QUESTION (2026-12-28): musllinux on riscv64 cannot be made reliable from this package. How should the port proceed?
   A. (recommended) Ship manylinux only: remove the `3.11-abi3:musllinux` slot from docs/packages/baml-bridge.yaml on main and set porting. The setup matrix then drops the row; a worker only removes the musl-only workflow settings and updates the PR. Alpine users get no wheel. A worker may not remove a target.
   B. Keep musllinux and cross-compile it as upstream does (recipe below), testing on a riscv64 runner. Removes the rustc-on-musl build failures, NOT the runtime deadlock: a green build can be luck, and green PRs are merged and published automatically.
