@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-shiboken6-generator.yml'
       - 'docs/packages/shiboken6-generator.yaml'
       - 'patches/shiboken6-generator/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-shiboken6-generator.yml'
-      - 'docs/packages/shiboken6-generator.yaml'
-      - 'patches/shiboken6-generator/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -106,7 +100,9 @@ jobs:
           # manylinux strips every libpython*.a after archiving them here; pyside-setup's
           # build_info_collector.py requires one at the flat LIBDIR path.
           tar xJf /opt/_internal/static-libs-for-embedding-only.tar.xz -C /opt/_internal
-          "$pybin/python3" setup.py bdist_wheel \
+          # riscv64 links a non-PIE executable at 0x10000 (vm.mmap_min_addr); the segment
+          # auditwheel's patchelf prepends for the RPATH would land below it (gotcha 595).
+          LDFLAGS="-Wl,-Ttext-segment=0x200000" "$pybin/python3" setup.py bdist_wheel \
             --build-type=shiboken6-generator \
             --qtpaths=/usr/bin/qtpaths6 \
             --cmake=/usr/bin/cmake \
