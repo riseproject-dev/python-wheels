@@ -27,10 +27,26 @@ versions:
     filename: gpl-sources.tar
     description: passagemath-libbraiding and libbraiding (both compiled from source)
 - version: 10.8.17
+  tag: passagemath-libbraiding-v10.8.17-20261228174839
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12-abi3:manylinux
+    filename: passagemath_libbraiding-10.8.17-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: c67f09a54af7797bdd10f48886f56317c497c09ca5be23f417ee7bc7da4fe6b5
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_libbraiding-10.8.17-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 5201cb5fa0f09c3f6078910364a0e6af2173ec82be77579f23b2cba5c893d2b1
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_libbraiding-10.8.17-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 84f6ffcdc3937be3c4ec42cb007a3da61550324eb9ed36d467a5b19365130b61
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_libbraiding-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 4415d125b273fd6f2062044e8936766504bc6b973d4235851159814c413ad6bc
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: passagemath-libbraiding and libbraiding (both compiled from source)
