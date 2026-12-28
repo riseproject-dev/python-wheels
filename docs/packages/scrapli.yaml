@@ -15,3 +15,23 @@ versions:
     sha256: 20bed8291a93b357ca5709c676a3359406a15de812e0336fbca69dc2872a6664
     platform: musllinux
     requires-python: '>=3.10'
+- version: 2026.10.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 2026.10.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 2026.10.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 2026.11.11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 2026.11.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
