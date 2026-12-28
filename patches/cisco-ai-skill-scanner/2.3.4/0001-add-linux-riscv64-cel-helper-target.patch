@@ -1,0 +1,96 @@
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 13 Dec 2026 00:00:00 +0000
+Subject: [PATCH] add linux-riscv64 to the CEL helper target tables
+
+Upstream-Status: To upstream [not submitted yet: upstream's release workflow has no riscv64 runner to exercise the new target, so a drive-by PR needs a maintainer discussion first]
+
+The wheel bundles one Go-compiled cel-go helper per platform. Both the
+build side (scripts/cel_go_packaging.py: SUPPORTED_TARGETS,
+infer_host_target, the ELF e_machine table) and the run side
+(skill_scanner/core/cel/go_runtime.py: _PACKAGED_TARGETS, _target_name)
+only know linux amd64 and arm64, so a riscv64 host cannot build the
+helper from the sdist and the packaged helper would not be found at
+run time.
+
+Add a linux-riscv64 target (GOOS=linux GOARCH=riscv64, ELF machine 243,
+platform tag manylinux_2_39_riscv64). The helper is an external process
+that does not depend on the interpreter, and the python-wheels publisher
+only maps py3-none Linux wheels (not the compressed cp311.cp312.cp313.cp314
+set) to its per-interpreter targets, so CelGoTarget gains a python_abi_tag
+field that defaults to upstream's tag and is py3-none for riscv64;
+Requires-Python (>=3.11,<3.15) still bounds the supported interpreters.
+Existing targets resolve unchanged.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/scripts/cel_go_packaging.py b/scripts/cel_go_packaging.py
+index 9f04327..3f2b465 100644
+--- a/scripts/cel_go_packaging.py
++++ b/scripts/cel_go_packaging.py
+@@ -47,13 +47,14 @@ class CelGoTarget:
+     wheel_platform: str
+     executable_suffix: str = ""
+     macos_minimum: tuple[int, int, int] | None = None
++    python_abi_tag: str = "cp311.cp312.cp313.cp314-none"
+ 
+     @property
+     def wheel_tag(self) -> str:
+         # The helper is an external process, but the package intentionally
+         # supports CPython only. A compressed, explicit interpreter set avoids
+         # claiming an extension ABI or unbounded future-Python compatibility.
+-        return f"cp311.cp312.cp313.cp314-none-{self.wheel_platform}"
++        return f"{self.python_abi_tag}-{self.wheel_platform}"
+ 
+     @property
+     def filename(self) -> str:
+@@ -63,6 +64,7 @@ class CelGoTarget:
+ SUPPORTED_TARGETS: dict[str, CelGoTarget] = {
+     "linux-amd64": CelGoTarget("linux-amd64", "linux", "amd64", "manylinux_2_17_x86_64"),
+     "linux-arm64": CelGoTarget("linux-arm64", "linux", "arm64", "manylinux_2_17_aarch64"),
++    "linux-riscv64": CelGoTarget("linux-riscv64", "linux", "riscv64", "manylinux_2_39_riscv64", python_abi_tag="py3-none"),
+     # Go 1.27 raised the supported Darwin floor to macOS 13. The wheel tag,
+     # Mach-O load command, packaged manifest, and runtime contract must agree.
+     "darwin-amd64": CelGoTarget("darwin-amd64", "darwin", "amd64", "macosx_13_0_x86_64", macos_minimum=(13, 0, 0)),
+@@ -107,6 +109,7 @@ def infer_host_target(
+         "x86_64": "amd64",
+         "arm64": "arm64",
+         "aarch64": "arm64",
++        "riscv64": "riscv64",
+     }.get(raw_machine)
+     if goos == "linux":
+         libc_name = (libc if libc is not None else platform.libc_ver()[0]).lower()
+@@ -222,7 +225,7 @@ def _binary_arch_bytes(data: bytes, binary_format: str) -> tuple[str, tuple[int,
+         if len(data) < 20 or data[5] != 1:
+             raise RuntimeError("release helper must be a little-endian ELF executable")
+         machine = struct.unpack_from("<H", data, 18)[0]
+-        goarch = {62: "amd64", 183: "arm64"}.get(machine)
++        goarch = {62: "amd64", 183: "arm64", 243: "riscv64"}.get(machine)
+         if goarch is None:
+             raise RuntimeError(f"unsupported ELF machine {machine}")
+         return goarch, None
+diff --git a/skill_scanner/core/cel/go_runtime.py b/skill_scanner/core/cel/go_runtime.py
+index 9a30360..c93da92 100644
+--- a/skill_scanner/core/cel/go_runtime.py
++++ b/skill_scanner/core/cel/go_runtime.py
+@@ -156,6 +156,7 @@ _DISCOVERY_CONTEXTS_LOCK = threading.Lock()
+ _PACKAGED_TARGETS: dict[tuple[str, str], tuple[str, str, str | None]] = {
+     ("linux", "amd64"): ("elf", "cp311.cp312.cp313.cp314-none-manylinux_2_17_x86_64", None),
+     ("linux", "arm64"): ("elf", "cp311.cp312.cp313.cp314-none-manylinux_2_17_aarch64", None),
++    ("linux", "riscv64"): ("elf", "py3-none-manylinux_2_39_riscv64", None),
+     ("darwin", "amd64"): ("macho", "cp311.cp312.cp313.cp314-none-macosx_13_0_x86_64", "13.0"),
+     ("darwin", "arm64"): ("macho", "cp311.cp312.cp313.cp314-none-macosx_13_0_arm64", "13.0"),
+     ("windows", "amd64"): ("pe", "cp311.cp312.cp313.cp314-none-win_amd64", None),
+@@ -216,11 +217,12 @@ def _target_name(*, system: str | None = None, machine: str | None = None) -> tu
+         "x86_64": "amd64",
+         "arm64": "arm64",
+         "aarch64": "arm64",
++        "riscv64": "riscv64",
+     }.get(raw_machine)
+     if goos is None or goarch is None or (goos == "windows" and goarch != "amd64"):
+         raise CelRuntimeUnavailable(
+             f"cel-go helper is unsupported on platform {raw_system}/{raw_machine}; "
+-            "supported targets are Linux amd64/arm64, macOS amd64/arm64, and Windows amd64"
++            "supported targets are Linux amd64/arm64/riscv64, macOS amd64/arm64, and Windows amd64"
+         )
+     suffix = ".exe" if goos == "windows" else ""
+     return goos, goarch, suffix
