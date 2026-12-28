@@ -1,1 +1,29 @@
 status: backfilling
+run: 52330886262
+notes: |
+  Declared 0.6.0 for mssql-python, whose 1.20.0 pins mssql-python-rs==0.6.0.
+  Commit "mssql-python-rs: add version 0.6.0" adds the 3.11-abi3 manylinux and
+  musllinux slots (check_versions.py --declare). It maps the version to upstream
+  commit 18a2cc67a4049c0914c5b3827029d6f052b112f2, the mssql-rs main tip when the
+  PyPI 0.6.0 SBOM was stamped (2026-12-17T06:30Z). The published binary carries
+  the USERAGENT V2 change of 96e2aa63. The workflow now takes a per-version
+  commit map (0.4.0 stays on 5fb832bb). It asserts the wheel tag of the matrix
+  row and installs the wheel with its azure-async extra for the unit tests, as
+  upstream does since 0.6.0.
+  Patches: 0001 (riscv64 in the wheel scripts) is copied from 0.4.0 and applies
+  unchanged. 0002 is new, a backport of upstream cf7b5cfb: pyo3 abi3-py311,
+  requires-python >=3.11, and the install test looks for the cp311-abi3 wheel.
+  Local check, under QEMU, of the manylinux row in its build image,
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  the wheel built as cp311-abi3 (87 min), the ODBC driver was injected, the repair
+  and wheel check passed, the install test passed on CPython 3.11-3.14, and the unit
+  tests gave 556 passed, 49 skipped. The first local run failed in the install test
+  (it expected cp310-abi3), which led to the test-script hunk in 0002. The musllinux
+  row was not run locally (about 3.5 h under QEMU).
+  Not done in this commit: 0.4.0 is still pending, for its 3.11-abi3 slots, and
+  has no cp311 patch. With the new wheel-tag assertion its build fails at the wheel
+  check, where before it would have built a cp310-abi3 wheel that does not fit
+  those slots. Its own backfill needs the 0002 change, rebased on 5fb832bb.
+  Next: the push raises the 0.6.0 build on main. If it fails, a repair worker
+  reads that run. A musl failure is the first thing to suspect, since that row
+  was not checked locally.
