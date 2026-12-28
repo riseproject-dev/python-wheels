@@ -1,50 +1,36 @@
 status: porting
+run: null
 notes: |
-  Triaged 2026-12-28 against live PyPI placo 0.13.0 (latest, Requires-Python >=3.10).
-  Gap: PyPI has cp310-cp314 wheels for macOS and manylinux_2_28 x86_64/aarch64 plus an sdist,
-  and no riscv64 wheel. pypi.riseproject.dev/simple/placo/ returns 404. There is no workflow,
-  package file, branch or PR (any state) for placo on this repo.
+  Port of placo 0.13.0, the one version of docs/packages/placo.yaml on main. On 2026-12-28 it is
+  also PyPI's latest. pypi.riseproject.dev/simple/placo/ returns 404. Before this run there was no
+  package/placo branch and no pull request.
 
-  Source and license: https://github.com/rhoban/placo, tag v0.13.0 (not archived). LICENSE at
-  the tag is MIT, and pyproject declares license = "MIT".
+  Branch package/placo has one commit, based on main:
+  - .github/workflows/build-placo.yml follows upstream wheels.yml at v0.13.0. It is
+    _build-cibuildwheel.yml over the setup matrix (cp311-cp314 manylinux, 4 rows), with an empty
+    repair command (cmeel $ORIGIN RPATH) and PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY in
+    CIBW_ENVIRONMENT_LINUX. Its tests are upstream's: CIBW_TEST_REQUIRES matplotlib and
+    `python -m unittest discover {project}/python/tests/ "*_test.py"`. Upstream's
+    pyproject `yum install -y doxygen` before-all works in manylinux_2_39_riscv64 (Rocky 10.3
+    AppStream has doxygen 1.13.2). A post-build step checks liblibplaco.so, placo.*.so and the
+    three licence files.
+  - patches/placo/0.13.0/0001: adds license-files = LICENSE plus thirdparty/qpmad/{LICENSE,NOTICE}
+    to [project]. qpmad (Apache-2.0, with a NOTICE) is vendored and compiled into libplaco, and
+    upstream's wheel ships only LICENSE. Upstream-Status: To upstream. rhoban/placo main still
+    declares only license = "MIT".
 
-  Build: build-backend "cmeel" (CMake, C++ with Boost.Python bindings, doxystub generates the
-  stubs). [tool.cmeel] run-tests = false. Build requires: cmeel[build], eigenpy[build]==3.13.0,
-  libcoal[build]==3.0.3, rhoban-cmeel-jsoncpp, doxystub>=0.1.7, cmeel-tinyxml2==11.0.0 and
-  cmake<4. The Linux before-all is "yum install -y doxygen" (musllinux: apk add doxygen).
-  Upstream recipe: .github/workflows/wheels.yml at v0.13.0 uses cibuildwheel 3.2.1 with
-  CIBW_BUILD cp310..cp314 per job and CIBW_SKIP "*i686 *musl* *armv7* *ppc64* *s390*" (no
-  musllinux, so the target set is manylinux only). It also sets CIBW_REPAIR_WHEEL_COMMAND ""
-  (cmeel $ORIGIN RPATH convention, as in build-eigenpy.yml and build-libcoal.yml),
-  CIBW_TEST_REQUIRES matplotlib and
-  CIBW_TEST_COMMAND: python -m unittest discover {project}/python/tests/ "*_test.py".
-  Targets from check_versions.py: 3.11-3.14 manylinux (4 matrix rows).
+  Local validation, 2026-12-28: cibuildwheel 4.2.0 ran in the porting container
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  through the host Docker socket, with the image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU. The build was the cp314 row, the riskiest one. It took 40 minutes: 38 for the wheel,
+  then the tests. All 93 upstream tests passed and none were skipped. The post-build check
+  passed. The resolver found eigenpy 3.13.0, libcoal 3.0.3, cmeel-boost 1.90.0, matplotlib
+  3.11.2, numpy and the viser deps as riscv64 wheels. As expected, rhoban-cmeel-jsoncpp 1.9.4.9
+  was built from its sdist: no cp314 wheel of it exists on any architecture. The result was
+  placo-0.13.0-0-cp314-cp314-manylinux_2_39_riscv64.whl with RISC-V ELF, License-File entries for
+  all three files, and placo.so NEEDED libjsoncpp/libtinyxml2/libcoal/libeigenpy/boost. CI does
+  cp311-cp313.
 
-  Dependency audit (riscv64, RISE registry unless stated otherwise):
-  - eigenpy 3.13.0: cp311-cp314 manylinux_2_39 present. cmeel-boost 1.90.0: cp311-cp314
-    present.
-  - libcoal 3.0.3 (py3-none) present. Its deps are cmeel-assimp 6.0.5, cmeel-octomap 1.10.0
-    and cmeel-qhull 8.0.2.1, all present.
-  - cmeel-tinyxml2 11.0.0 (py3-none) present. cmake 3.31.6 (<4) present.
-  - cmeel-eigen 3.4.1, jrl-cmakemodules, cmeel, doxystub (sdist only), viser, pycollada and
-    ischedule are pure Python or header-only.
-  - viser's native deps all have riscv64 wheels on PyPI or RISE: msgspec, websockets,
-    zstandard, pillow and numpy. matplotlib (test only) has 3.11.2 cp314 on RISE.
-  - rhoban-cmeel-jsoncpp 1.9.4.9 is ported on main (cp311-cp313 manylinux and musllinux
-    published on RISE). Upstream publishes cp38-cp313 only and no cp314 wheel for any
-    architecture, so cp314 has no wheel anywhere. On x86_64/aarch64, upstream placo's own
-    cp314 build and cp314 users therefore build jsoncpp from its sdist. This is not a riscv64
-    gap and cannot be closed by a backfill: check_versions derives targets from upstream
-    wheels.
-
-  Risks for the port worker:
-  - cp314 leg: pip must build rhoban-cmeel-jsoncpp 1.9.4.9 from sdist in the build env and the
-    test env, exactly as upstream x86_64 does. Allow the sdist for that one package only
-    (gotcha 483: check that it actually builds; jsoncpp 1.9.4 needs cmake<4 or a policy
-    minimum). Keep cp311-cp313 binary-only from RISE.
-  - doxygen must come from the manylinux_2_39 riscv64 image (dnf); build-gtsam.yml installs it
-    with dnf.
-  - Exact == pins (eigenpy 3.13.0, libcoal 3.0.3, cmeel-tinyxml2 11.0.0) must resolve from
-    RISE; all do today.
-  - A large C++ and Boost.Python build. Check timeout-minutes against build-eigenpy.yml and
-    build-libcoal.yml.
+  Next: the orchestrator dispatches build-placo.yml on the branch. If it is red, repair from that
+  run's log. The timeout is 480 minutes.
