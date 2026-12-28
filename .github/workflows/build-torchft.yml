@@ -38,8 +38,6 @@ jobs:
     with:
       package: torchft
       version: ${{ inputs.version }}
-      # torch (a hard Requires-Dist, torch>=2.7) has riscv64 wheels only for cp312+ on pypi.riseproject.dev and none on PyPI (gotcha 84).
-      python-exclude: 'cp39 cp310 cp311'
 
   build_wheels:
     needs: [setup]

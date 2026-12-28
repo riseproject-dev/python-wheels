@@ -35,8 +35,6 @@ jobs:
     with:
       package: momwire
       version: ${{ inputs.version }}
-      # scipy has no riscv64 wheel for cp315 on PyPI or pypi.riseproject.dev
-      python-exclude: 'cp315*'
 
   build_wheels:
     needs: [setup]

@@ -36,10 +36,6 @@ jobs:
     with:
       package: navconfig
       version: ${{ inputs.version }}
-      # pytomlpp, a hard runtime dependency, has no riscv64 wheel on the
-      # registry for cp310/cp311 (only cp312-cp314t), so neither interpreter
-      # can install or test the built wheel yet.
-      python-exclude: "cp39 cp310 cp311"
 
   build_wheels:
     needs: [setup]

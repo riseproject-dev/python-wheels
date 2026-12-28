@@ -54,8 +54,6 @@ jobs:
     with:
       package: runai-model-streamer-azure
       version: ${{ inputs.version }}
-      # runai-model-streamer requires torch, which has riscv64 wheels for cp312-cp314 only.
-      python-exclude: 'cp39 cp31[01] cp315*'
 
   bazel:
     needs: [setup]

@@ -35,8 +35,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: clickhouse-cityhash
-      # The pinned Cython<3.1 does not compile against free-threaded headers.
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

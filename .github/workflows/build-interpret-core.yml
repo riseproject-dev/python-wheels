@@ -39,8 +39,6 @@ jobs:
     with:
       package: interpret-core
       version: ${{ inputs.version }}
-      # Only the test matrix: scikit-learn has no cp310/cp311 riscv64 wheel, numpy no cp315 one.
-      python-exclude: "cp39 cp310 cp311 cp315*"
 
   vis:
     name: Build interpret-core ${{ matrix.version }} vis

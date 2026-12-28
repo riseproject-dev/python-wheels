@@ -35,8 +35,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: guppy3
-      # rootstate.c accesses ob_refcnt, which free-threaded PyObject does not expose.
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

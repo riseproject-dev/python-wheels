@@ -42,8 +42,6 @@ jobs:
     with:
       package: passagemath-libbraiding
       version: ${{ inputs.version }}
-      # cysignals (a build and runtime dependency) has no cp311 riscv64 wheel.
-      python-exclude: 'cp39 cp311'
 
   python_sdist:
     name: Build passagemath-libbraiding ${{ matrix.version }} sdist

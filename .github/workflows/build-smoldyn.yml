@@ -41,8 +41,6 @@ jobs:
     with:
       package: smoldyn
       version: ${{ inputs.version }}
-      # Upstream's linux.yml tests 3.10-3.14 only.
-      python-exclude: "cp39 cp315"
 
   build_wheels:
     needs: [setup]

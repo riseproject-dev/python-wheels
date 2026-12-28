@@ -36,11 +36,6 @@ jobs:
     with:
       package: robyn
       version: ${{ inputs.version }}
-      # robyn==0.88.0 pins uvloop>=0.22.1,<0.23, and pypi.riseproject.dev only has a
-      # cp311+ riscv64 wheel for uvloop 0.22.1 (cp310 stopped at the earlier 0.21.0
-      # build) - cp310 can't even install its own test dependencies, let alone run
-      # them (gotcha 17's dep-wheel pattern, same shape as onnxruntime-genai's cp311).
-      python-exclude: 'cp39 cp310'
 
   build_wheels:
     needs: [setup]

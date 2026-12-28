@@ -38,8 +38,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: onnxsim
-      # The onnx runtime dependency has no riscv64 wheel below cp311.
-      python-exclude: 'cp39 cp310'
       version: ${{ inputs.version }}
 
   build_wheels:

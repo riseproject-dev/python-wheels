@@ -38,9 +38,6 @@ jobs:
     with:
       package: ldpc
       version: ${{ inputs.version }}
-      # stim and pymatching, both hard runtime dependencies, have no riscv64
-      # wheel on the registry below cp312 (their own floor there).
-      python-exclude: "cp39 cp310 cp311"
 
   build_wheels:
     needs: [setup]

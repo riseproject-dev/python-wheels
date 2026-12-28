@@ -38,11 +38,6 @@ jobs:
     with:
       package: riskfolio-lib
       version: ${{ inputs.version }}
-      # cvxpy has no riscv64 wheel on the registry for cp310/cp311 (Requires-Python
-      # >=3.11, and cp312 is the oldest it actually publishes there), and
-      # statsmodels has none for cp314, so none of the three can install or test
-      # the built wheel yet.
-      python-exclude: "cp39 cp310 cp311 cp314"
 
   build_wheels:
     needs: [setup]

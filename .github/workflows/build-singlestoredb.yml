@@ -36,8 +36,6 @@ jobs:
     with:
       package: singlestoredb
       version: ${{ inputs.version }}
-      # The test needs pyarrow and polars, which our registry only carries from cp311/cp312 up.
-      python-exclude: "cp39 cp310 cp311"
 
   build_wheels:
     needs: [setup]

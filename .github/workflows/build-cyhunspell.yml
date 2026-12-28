@@ -38,7 +38,6 @@ jobs:
     with:
       package: cyhunspell
       version: ${{ inputs.version }}
-      python-exclude: ''
 
   build_wheels:
     needs: [setup]

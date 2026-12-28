@@ -36,8 +36,6 @@ jobs:
     with:
       package: statsx
       version: ${{ inputs.version }}
-      # The wheel is cp311-abi3 but requires Python 3.12, so the 3.11 interpreter could not install it.
-      python-exclude: "cp39 cp311"
 
   build_wheels:
     needs: [setup]

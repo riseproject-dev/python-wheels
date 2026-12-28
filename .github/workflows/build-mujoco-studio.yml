@@ -44,8 +44,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: mujoco-studio
-      # numpy, a mandatory runtime dependency, has no riscv64 wheel for CPython 3.15 yet.
-      python-exclude: 'cp315*'
       version: ${{ inputs.version }}
 
   build_sdk:

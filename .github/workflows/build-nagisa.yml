@@ -40,7 +40,7 @@ jobs:
   # DyNet38, an install-time (not build-time) dependency for python < 3.15,
   # has riscv64 wheels only for cp312/cp313/cp314 - no cp310, cp311, cp314t,
   # cp315(t), and no musllinux - so those targets stay off this matrix
-  # instead of the dynamic one (platform can't be excluded by python-exclude).
+  # instead of the dynamic one.
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'

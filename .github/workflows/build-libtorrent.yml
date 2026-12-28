@@ -37,8 +37,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: libtorrent
-      # Boost 1.83 Boost.Python accesses ob_refcnt in free-threaded builds.
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

@@ -39,8 +39,6 @@ jobs:
     with:
       package: neonize
       version: ${{ inputs.version }}
-      # pillow and cffi (via cryptography) have no cp315 riscv64 wheel yet, here or on PyPI.
-      python-exclude: "cp39 cp315*"
 
   build_wheel:
     needs: [setup]

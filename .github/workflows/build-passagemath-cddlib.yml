@@ -39,8 +39,6 @@ jobs:
     with:
       package: passagemath-cddlib
       version: ${{ inputs.version }}
-      # cysignals (a build requirement) has no cp311 riscv64 wheel on the registry
-      python-exclude: cp39 cp311
 
   linux:
     needs: [setup]

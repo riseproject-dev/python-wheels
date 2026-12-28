@@ -40,8 +40,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: vllm
-      # torch has no riscv64 wheel for CPython 3.11; the cp311-abi3 floor is built on cp312.
-      python-exclude: 'cp311'
       version: ${{ inputs.version }}
 
   # One build leg per declared target slot of each version to build: the setup matrix

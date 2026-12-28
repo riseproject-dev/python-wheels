@@ -36,8 +36,6 @@ jobs:
     with:
       package: megatron-core
       version: ${{ inputs.version }}
-      # requires-python is >=3.12, so a cp311 wheel would not be installable.
-      python-exclude: cp311
 
   build_wheels:
     needs: [setup]

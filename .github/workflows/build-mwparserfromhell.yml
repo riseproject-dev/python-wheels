@@ -34,8 +34,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: mwparserfromhell
-      # The tokenizer segfaults under Py_GIL_DISABLED (upstream issue #343).
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

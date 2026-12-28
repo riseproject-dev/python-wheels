@@ -36,8 +36,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: cisco-ai-skill-scanner
-      # The RISE registry has no riscv64 onnxruntime wheel for CPython 3.11, a hard dependency of magika.
-      python-exclude: 'cp311'
       version: ${{ inputs.version }}
 
   build_wheel:
