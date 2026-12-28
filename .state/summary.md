@@ -6,7 +6,7 @@ Backfill: 1314 of 4137 declared versions published (31.8 %).
 
 Pending: 2807 versions of 1320 packages, which would queue 15887 riscv64 jobs.
 
-Queued or in progress: 71 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 52 versions, with no limit but the riscv64 jobs.
@@ -80,17 +80,17 @@ State files:
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368355864) |  |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52282363979) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-autoconf.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374122359) |  | [#6611](https://github.com/riseproject-dev/python-wheels/pull/6611) |  |
-| [cmeel-hwloc:2.11.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-hwloc.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374330469) |  | [#6612](https://github.com/riseproject-dev/python-wheels/pull/6612) | build dispatched |
+| [cmeel-hwloc:2.11.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-hwloc.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374330469) |  | [#6612](https://github.com/riseproject-dev/python-wheels/pull/6612) |  |
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368306568) |  |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368313646) |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52369457346) |  |  |
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368333892) |  |  |
-| [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting |  |  |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) | build waits for room |
+| [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) | build dispatched |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289206575) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/onnxruntime-genai-core.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52369464826) |  | [#6610](https://github.com/riseproject-dev/python-wheels/pull/6610) |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | rerun waits for room |
-| [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) |  |
+| [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) |  |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368282134) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
