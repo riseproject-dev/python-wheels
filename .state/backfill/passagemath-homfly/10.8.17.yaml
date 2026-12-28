@@ -1,1 +1,21 @@
 status: backfilling
+run: 52323658260
+notes: |
+  Declared 10.8.17 for passagemath-standard-no-symbolics (blocked_on
+  passagemath-homfly==10.8.17). Commit "passagemath-homfly: add version 10.8.17"
+  adds the entry (cp311-cp314 + cp314t, manylinux/musllinux, via
+  check_versions.py --declare) and patches/passagemath-homfly/10.8.17/.
+  The 10.8.17 sdist only differs from 10.8.13 in version pins and README.
+  Patch change: both licence patches now target the sdist root (LICENSE,
+  LICENSE.gc, LICENSE.libhomfly) instead of pkgs/sagemath-homfly/; the
+  workflow builds from the PyPI sdist since #5002, where the old paths miss
+  the wheel. Same fix as passagemath-objects 10.8.17 (2ba4347f2).
+  Build deps: passagemath-objects 10.8.17, cython, cysignals and gmpy2 all
+  have RISE riscv64 wheels.
+  Local check, porting image
+  ubuntu-24.04-riscv@sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b
+  under QEMU, about 20 min: gc + libhomfly from source, pip wheel cp312 glibc,
+  licence assertion, install and trefoil test all passed. (A non-root
+  container needs ~/.sage to exist for the passagemath-conf sdist build;
+  cibuildwheel runs as root, so not a CI concern.)
+  Next: the push raises the build on main; repair it if it fails.
