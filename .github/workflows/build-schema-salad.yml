@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+#
+# This workflow is based on:
+# https://github.com/common-workflow-language/schema_salad/blob/8.10.20261106141337/.github/workflows/wheels.yml
+name: Build schema-salad wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/schema-salad.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-schema-salad.yml'
+      - 'docs/packages/schema-salad.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-schema-salad.yml'
+      - 'docs/packages/schema-salad.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: schema-salad
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build schema-salad ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: schema-salad
+      version: ${{ matrix.version }}
+      repository: common-workflow-language/schema_salad
+      ref: ${{ matrix.version }}
+      checkout-fetch-depth: 0
+      checkout-fetch-tags: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream's ccache before-all is a speed-up only. HATCH_BUILD_HOOKS_ENABLE=1 is the mypyc opt-in; without it hatch ships a pure-Python wheel.
+      # MYPYPATH is absolute because upstream's $(pwd) is /project here, one level above the checkout.
+      cibw-before-all-linux: 'true'
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        HATCH_BUILD_HOOKS_ENABLE=1
+        MYPYPATH=/project/schema-salad/mypy-stubs
+        SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
+      cibw-test-groups: test
+      cibw-test-extras: pycodegen
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-command: >-
+        python -c "import glob, schema_salad.schema as m; assert m.__file__.endswith('.so'), m.__file__"
+        && python -m pytest -n auto -k 'not (test_load_by_yaml_metaschema)' --pyargs schema_salad
+      timeout-minutes: 240
+
+  publish:
+    name: Publish schema-salad ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: schema-salad
+      version: ${{ matrix.version }}
