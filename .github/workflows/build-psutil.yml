@@ -70,6 +70,10 @@ jobs:
       # Like upstream's pyproject.toml, only the manylinux wheels run the full
       # suite; musllinux wheels get the import check.
       cibw-test-extras: "${{ matrix.platform == 'manylinux' && 'test' || '' }}"
+      # Upstream's test-skip in 7.1.0 and 7.1.1 leaves out cp311, the only
+      # interpreter their wheel is tested on here. An empty value is not passed
+      # through, so keep just upstream's macOS entry.
+      cibw-test-skip: "cp313-macosx*"
       # From 7.2 the repository's top-level tests/ is staged under the checkout
       # directory name, i.e. psutil/tests in the empty test directory (gotcha 104).
       # Earlier releases ship psutil/tests inside the wheel.
