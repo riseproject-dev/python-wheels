@@ -21,3 +21,9 @@ versions:
     filename: pyopenxlsx-1.5.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: a2066839ab88a8a33a0043c1068ba55d5f664d7813c1d47d21d24267579c6852
     requires-python: '>=3.11'
+- version: 1.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
