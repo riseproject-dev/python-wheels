@@ -1,5 +1,4 @@
 status: porting
-rerun: true
 notes: |
   threaded 4.2.0 (Cython-compiled setuptools package, Apache-2.0); still the latest on PyPI, no riscv64
   wheel there or on pypi.riseproject.dev, no runtime dependencies. Draft PR #6587 on package/threaded,
