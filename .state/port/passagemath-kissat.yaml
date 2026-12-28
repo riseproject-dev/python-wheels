@@ -1,6 +1,58 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The notes park the package because passagemath-objects and passagemath-categories were not on the RISE registry. Both are built on main now, and the registry has passagemath-objects 10.8.17 and passagemath-categories 10.8.17. The 10.8.17 sdist of this package build-requires passagemath-categories ~= 10.8.17.0 and passagemath-objects ~= 10.8.17.0, so no wheel it needs to build is missing any more.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against PyPI 10.8.17 (latest, git tag passagemath-10.8.17,
+  cd2cf90458d6, of github.com/passagemath/passagemath; the distribution is
+  pkgs/sagemath-kissat, its pyproject.toml is generated from pyproject.toml.m4).
+  The earlier park (objects/categories missing on RISE) is resolved.
 
-  RE-TRIAGED 2026-11-09 against tag passagemath-10.8.13 (latest non-rc; 10.8.14 is at rc2 only). Premise that passagemath-objects being ported unblocks this is FALSE on two counts: (1) passagemath-objects 10.8.13 is NOT actually on pypi.riseproject.dev (simple index 404, no GitHub release) - PR #3274 merged 2026-10-21 and all 4 wheel builds passed in run 39580882991, but the Publish job (119545063954) failed with HTTP 403 'Resource not accessible by integration' when creating the GitHub release, and later main runs skipped or were cancelled, so it was never re-published; (2) pyproject.toml.m4 [build-system] requires at 10.8.13 still pins SPKG_INSTALL_REQUIRES_sagemath_categories (plus sagemath_objects, sage_conf, sage_setup, sagemath_environment, cython, cysignals, pkgconfig) - and passagemath-categories has NO port in flight (status blocked-on-dependency, no port/passagemath-* branch on origin, no open PR). [project] dependencies is empty, so once objects+categories are on the index this is a small objects-shaped port (sparse-checkout pkgs/sagemath-kissat + its src/sage paths, ./bootstrap, sdist, cibuildwheel). host-requires pkg:generic/kissat (plus gmp/mpc/mpfr). Licence re-checked: build/pkgs/kissat/SPKG.rst says MIT - not a blocker. Not packaged in Rocky/EPEL - build from source in before-all. Next actionable step for the whole leaf family is porting passagemath-categories (and getting objects' publish re-run), not this package.
+  Gap: PyPI ships the sdist plus cp311-cp311, cp312-abi3 and cp314-cp314t wheels for
+  manylinux/musllinux x86_64/aarch64 and macOS only, with no riscv64 wheel. The RISE
+  simple page 404s, main has no build-passagemath-kissat.yml and there is no
+  package/passagemath-kissat pull request in any state. requires-python >=3.11,<3.15.
+
+  Package file: 10.8.17 with six targets from check_versions.py --python-targets:
+  3.11, 3.12-abi3 and 3.14t, each for manylinux and musllinux (pending_versions
+  --python-matrix prints six rows).
+
+  Shape (same as passagemath-buckygen/-cddlib; use build-passagemath-cddlib.yml on main
+  as the model, source: pypi-sdist): setup.py calls sage_setup(spkgs=['kissat'],
+  py_limited_api=True); sage/libs/kissat.pyx is an empty marker extension.
+  passagemath-conf's make builds the kissat spkg into SAGE_LOCAL/bin, and
+  repair_wheel.py (in [tool.cibuildwheel.linux] repair-wheel-command, before
+  auditwheel) tars bin/kissat into sage_wheels/bin. Keep that repair step, pinning
+  "passagemath-conf~=<version>.0" in the repair command as cddlib does (gotcha 721),
+  and consider LDFLAGS=-Wl,-Ttext-segment=0x200000 on manylinux for the non-PIE bundled
+  binary (gotcha 595, as cddlib). The kissat spkg is 4.0.4, tarball from
+  https://github.com/arminbiere/kissat/archive/refs/tags/rel-4.0.4.tar.gz
+  (sha256 bfe93eaa6323b48011e4b1fcf74b3f2e20f9de544767e728009e5b2018296193); its
+  spkg-install runs `./configure CC="$CC -std=gnu17" --test --kitten`, make, and installs
+  kissat and kitten. Plain portable C with no dependencies; Debian sid builds kissat
+  4.0.4 on riscv64. host-requires also list gmp, mpc, mpfr (devel packages in
+  before-all, as for the siblings).
+
+  Dependencies: [project] dependencies are empty. Build requires: setuptools>=77,
+  pkgconfig, passagemath-conf ~=10.8.17.0 (sdist only), passagemath-setup and
+  -environment (py3-none-any), passagemath-categories and passagemath-objects
+  ~=10.8.17.0 (RISE has riscv64 wheels for cp311-cp314 and cp314t, manylinux and
+  musllinux), cython >=3.1,<3.4 (RISE 3.3.2 incl. cp311-abi3), cysignals (RISE 1.12.5
+  for cp311/cp312, 1.12.6/1.13.x for cp312+ and cp314t). Use
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
+
+  Tests: upstream tox runs sage-runtests with --environment=sage.all__sagemath_kissat
+  on sage/combinat/matrices/dancing_links.pyx and sage/sat/solvers, with the test extra
+  passagemath-combinat ~=10.8.17.0 + passagemath-repl. passagemath-combinat 10.8.17 is
+  not on RISE (only 10.8.13 and 10.8.16; .state/backfill/passagemath-combinat/10.8.17
+  is backfilling). Do not source-build combinat in the test: smoke-test instead, import
+  sage.libs.kissat / passagemath_kissat and run sage_wheels/bin/kissat on a tiny DIMACS
+  CNF (e.g. "p cnf 1 2 / 1 0 / -1 0" must exit 20 UNSAT, a satisfiable one exits 10).
+  The upstream doctest can be added once combinat 10.8.17 is published.
+
+  License: package GPL-2.0-or-later (sdist pyproject at the tag); bundled kissat is MIT
+  (build/pkgs/kissat/SPKG.rst and LICENSE at rel-4.0.4), hence GPL-2.0-or-later AND
+  MIT. The sdist ships no LICENSE file: add a licence patch like
+  patches/passagemath-cddlib/10.8.13 (package licence plus kissat's MIT text), and check
+  whether a GPL source-collection job is needed, as for bliss/cliquer.
+
+  Risks: kissat's configure with --test may build/run its test binary during make;
+  if that is slow or flaky under riscv64 it is part of the spkg recipe, so do not drop it
+  without evidence. Check that the cp312-abi3 tag really comes out.
