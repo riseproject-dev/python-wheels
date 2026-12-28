@@ -19,3 +19,12 @@ versions:
     filename: simplejpeg-1.9.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 65eae864e4aae1a2f287d46d2c302bd1bccd249e6431d13953874b072cf90260
     requires-python: '>=3.9'
+- version: 1.10.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
