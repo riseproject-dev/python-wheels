@@ -83,7 +83,8 @@ jobs:
         SH
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
-      cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG
+      # Link hwloc's tools PIE: as manylinux's non-PIE ET_EXEC at riscv64's 0x10000 they segfault at exec on the runners (gotcha 595).
+      cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG CPPFLAGS=-fPIE LDFLAGS=-pie
       cibw-repair-wheel-command: ''
       # Upstream's test only installs the wheel; also run the installed tools and link a program against libhwloc.
       cibw-test-command: sh {package}/riscv64-smoke-test.sh {package}
@@ -102,6 +103,11 @@ jobs:
                 dynamic = subprocess.run(["readelf", "-hd", lib.name], check=True, capture_output=True, text=True).stdout
         print(dynamic)
         assert "RISC-V" in dynamic, dynamic
+        with zipfile.ZipFile(wheel) as zf, tempfile.NamedTemporaryFile() as tool:
+            tool.write(zf.read("cmeel.prefix/bin/hwloc-info"))
+            tool.flush()
+            header = subprocess.run(["readelf", "-h", tool.name], check=True, capture_output=True, text=True).stdout
+        assert "DYN (Position-Independent Executable file)" in header, header
         needed = {line.split("[")[1].split("]")[0] for line in dynamic.splitlines() if "(NEEDED)" in line}
         assert needed <= {"libc.so.6", "libm.so.6", "libc.musl-riscv64.so.1"}, needed
         PY
