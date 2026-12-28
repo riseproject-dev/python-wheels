@@ -13,3 +13,18 @@ versions:
   - python: 3.14t:manylinux
     filename: simpleitk-2.5.6-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 11dbddfcd62075df17f9410fa70c5365bdfc1a235d0c20f6ef11d00dec54bfb5
+- version: 2.5.7
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
+- version: 2.5.8
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
+- version: 2.6.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
