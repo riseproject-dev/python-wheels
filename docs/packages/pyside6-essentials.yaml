@@ -30,3 +30,6 @@ versions:
     filename: pyside6_essentials-6.12.1-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: 17118c3b8f673b7bbe836225b438dd1fc71bd53ccb1d4b26092e6f67a558c028
     requires-python: <3.16,>=3.11
+- version: 6.11.3
+  files:
+  - python: 3.11-abi3:manylinux
