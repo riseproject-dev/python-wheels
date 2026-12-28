@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1311 of 4134 declared versions published (31.7 %).
+Backfill: 1312 of 4134 declared versions published (31.7 %).
 
-Pending: 2807 versions of 1323 packages, which would queue 15895 riscv64 jobs.
+Pending: 2806 versions of 1322 packages, which would queue 15892 riscv64 jobs.
 
-Queued or in progress: 98 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 96 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 9 packages, for a limit of 20.
 - Backfills: 43 versions, with no limit but the riscv64 jobs.
@@ -21,7 +21,7 @@ State files:
 - 38 triaged
 - 18 not-applicable
 - 9 porting
-- 2 needs-maintainer
+- 1 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
