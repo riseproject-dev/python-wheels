@@ -65,6 +65,7 @@ jobs:
       cibw-test-requires: pytest<9 pytest-mock
       cibw-test-sources: test pyproject.toml
       cibw-test-command: >-
+        cd threaded &&
         python -c "import threaded._threaded as m; assert m.__file__.endswith('.so'), m.__file__" &&
         python -m pytest test
 
