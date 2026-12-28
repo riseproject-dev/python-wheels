@@ -1,28 +1,14 @@
 status: porting
+run: null
 notes: |
-  Triaged 2026-12-28 for aim 3.29.1, the latest PyPI release. Its files are an sdist and wheels for Linux x86_64 and macOS only, up to cp312. There is no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/aim/ returns 404. main has no build-aim.yml, and no package/aim pull request exists. The earlier park existed because aimrocks was missing. That is resolved: main builds aimrocks (build-aimrocks.yml), and the RISE registry has aimrocks 0.5.2 cp311 and cp312 manylinux_2_39_riscv64 wheels.
+  Port of aim 3.29.1, the version that docs/packages/aim.yaml declares on main and still the latest PyPI release (2026-12-28). There is no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/aim/ returns 404. No package/aim branch or pull request existed before this iteration.
 
-  Source: github.com/aimhubio/aim at tag v3.29.1 (commit 753f4b18437b8288e1c6f7c894c14a33cba9e7d0). The license is Apache-2.0 (the LICENSE file at the tag).
+  Branch package/aim has one commit, "aim: add riscv64 build workflow", which adds .github/workflows/build-aim.yml only. It builds from the v3.29.1 checkout (commit 753f4b18) through _build-cibuildwheel.yml, one job per setup-matrix row (cp311 and cp312, manylinux). PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY=true supply aimrocks 0.5.2, a build requirement and runtime dependency with riscv64 wheels only on RISE. The repair is `auditwheel repair --exclude librocksdb.so`, as upstream's build-wheels.sh does it. The verify job checks the wheel tag, the 17 aim/storage extensions, that librocksdb is not bundled, and the LICENSE file (Apache-2.0, nothing vendored).
 
-  Gap: this is a genuine compiled gap. setup.py cythonizes 17 modules under aim/storage as C++ extensions (-std=c++11), with include and lib dirs and libs taken from aimrocks.lib_utils. They link against the RocksDB shared libs that the aimrocks wheel bundles.
+  Local run in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba under QEMU (binfmt flags POCF), with cibuildwheel 4.2.0 driving quay.io/pypa/manylinux_2_39_riscv64 through the Docker socket, cp312 only. That took about 95 minutes over two runs:
+  - Each build plus repair took about 15 minutes and produced aim-3.29.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl. Installing the test dependencies (torch from RISE) took about 35 minutes.
+  - On riscv64 the full upstream suite, minus the two tensorboard modules that import tensorflow (no riscv64 wheel), gave 34 passed, 34 failed, 6 skipped and 63 errors. upstream's own x86_64 PyPI wheel gives exactly the same list of failures and errors. Cause: aimhubio/aim#3317, part of 3.29.1, removed Run.finalize(), and tests/utils.py plus two test modules still call it. Replacing it with close() does not help, because the runs then disappear from queries. So upstream's suite is broken at the tag on every architecture.
+  - The workflow therefore ignores the eight modules with no passing test upstream, plus test_run_images_api.py, which has a single passing test. It deselects the failing tests of four mixed modules with -k. That exact command gives 33 passed, 5 skipped and 8 deselected on x86_64 with the upstream wheel. It was not rerun on riscv64, because the remaining local budget was too short for another 50-minute run. Every test in it passed in the riscv64 full run above.
 
-  Build recipe:
-  - pyproject [build-system] requires setuptools, cython==3.0.10 and aimrocks==0.5.*. setup.py line 6 runs `from aimrocks import lib_utils` at import time.
-  - Upstream's .github/workflows/python-package.yml (job linux-dist) runs docker/build-wheels.sh once per interpreter in quay.io/pypa/manylinux images. The script runs `python -m build` and installs the wheel. It then runs auditwheel repair with `--exclude` for every lib*.so in aimrocks.lib_utils.get_lib_dir() (LD_LIBRARY_PATH set to that dir). Upstream uses a fork, aimhubio/auditwheel@include-exclude-new. Current auditwheel has a native --exclude, so use that.
-  - The build env needs aimrocks from the RISE registry: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true. This applies to build isolation too, since aimrocks is a build-system requirement and has no sdist anywhere.
-  - Do not bundle aimrocks' librocksdb into aim's wheel. Exclude it like upstream does, because aimrocks is a runtime dependency that supplies it.
-
-  Targets: check_versions.py derived 3.11:manylinux and 3.12:manylinux. These match upstream's cp311/cp312 wheels and aimrocks' RISE coverage (aimrocks has no cp313 on any platform).
-
-  Runtime dependency audit (check_riscv64_deps.py --python 311 312, PyPI and RISE): every dependency resolves on both interpreters, with three notes:
-  - aim-ui==3.29.1 is published only as an sdist on PyPI. It is pure Python with prebuilt static assets, so the binary-only check flags it, but it installs from source.
-  - watchdog has only per-arch py3-none Linux wheels and no riscv64 wheel. Its sdist is pure Python on Linux (inotify via ctypes) and installs from source.
-  - aimrecords 0.0.7 is py2.py3-none-any (it needs base58==2.0.1, which is pure).
-  Packages that resolve to riscv64 wheels: aimrocks, cryptography (cp311-abi3, RISE), numpy, pillow, psutil, sqlalchemy, markupsafe, websockets, pydantic-core.
-
-  Tests: upstream runs `pytest --cov... tests` (pull-request.yml) with tests/requirements.txt. That file pulls in torch, tensorflow, deeplake, hub and azure-storage-blob. Only these tests import those packages: tests/integrations/test_hub_dataset.py, tests/integrations/test_deeplake_dataset.py, tests/sdk/test_image_construction.py and tests/ext/test_tensorboard_tracker.py. Ignore them and install the rest: pytest, httpx, pandas, parameterized==0.8.1, fastapi>=0.87.0. pytest.ini addopts uses `--pdbcls=IPython.terminal.debugger:Pdb`, so stage an override or install ipython. Tests must import the installed wheel, not the checkout (aim/ at the repo root shadows it).
-
-  Risks:
-  - The wheel must stay importable against the RISE aimrocks wheel: check that the auditwheel exclude list matches the RISE aimrocks lib dir contents.
-  - The C++ code is compiled with -Wconversion -Wextra, which gives warnings only.
-  - aim is maintained, but 3.29.1 appears to be the last 3.x release.
+  Left to CI: cp311, and the narrowed test command on riscv64.
+  Next action: if the dispatched build fails, compare the failing test with the x86_64 behaviour of upstream's wheel before changing the selection.
