@@ -41,21 +41,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build python-calamine ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build python-calamine ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          - python: cp312
-            pandas: 'pandas[excel]>=2.2'
-          - python: cp313
-            pandas: 'pandas[excel]>=2.2'
-          - python: cp314
-            pandas: 'pandas[excel]>=2.2'
-          # no riscv64 pandas wheel on cp314t yet; the rest of the suite still runs.
-          - python: cp314t
-            pandas: ''
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -63,22 +53,28 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "dimastbk/python-calamine"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 360
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
-      cibw-build: "${{ matrix.python }}-manylinux_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # python-calamine ships no [tool.cibuildwheel], so the Rust toolchain
       # its maturin backend needs is installed in-container here.
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
-      cibw-test-environment: "PIP_ONLY_BINARY=pandas,numpy"
-      cibw-test-requires: "pytest~=9.0 ${{ matrix.pandas }}"
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PIP_ONLY_BINARY=pandas,numpy
+      # pandas 3 needs python-calamine>=0.4 and would replace the wheel; riscv64 has
+      # no free-threaded pandas, and no musllinux pandas 2.x for 0.2.
+      cibw-test-requires: >-
+        pytest~=9.0 python-calamine==${{ matrix.version }}
+        ${{ !(endsWith(matrix.python, 't') || (matrix.platform == 'musllinux' && startsWith(matrix.version, '0.2.'))) && 'pandas[excel]>=2.2' || '' }}
       cibw-test-sources: "tests"
       cibw-test-command: >
         python -c "import python_calamine._python_calamine as m;
         assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest -v tests
+        python -m pytest -v python-calamine/tests
 
   publish:
     name: Publish python-calamine ${{ matrix.version }}
