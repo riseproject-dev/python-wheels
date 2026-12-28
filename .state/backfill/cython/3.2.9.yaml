@@ -1,18 +1,26 @@
 status: backfilling
-run: 52122806807
+run: null
 notes: |
-  Run 52122806807 attempt 1: the only failed job is 161171494992
-  (cp311-abi3-musllinux_riscv64, runner rise-riscv-runner-3qitnegus). The
-  runner died in "Build wheels": that step is still in_progress, the job has no
-  log (404 BlobNotFound), and its one annotation is "Fatal glibc error:
-  pthread_mutex_lock.c:130 (___pthread_mutex_lock): assertion failed:
-  mutex->__data.__owner == 0" (gotcha 458). Judged a runner flake; nothing was
-  changed. It ended 2h00m after it started, far below the 1440 minute limit.
+  Run 52122806807 attempt 2: the rerun of the musllinux abi3 leg passed, and
+  every build job of 3.2.9 and 3.3.0 is green. 3.3.0 published. The 3.2.9
+  publish job (161892384310) failed validation:
+  "cython-3.2.9-cp39-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+  targets 3.9-abi3:manylinux, below the RISE CPython 3.11 floor".
 
-  The other five 3.2.9 legs passed. The run was dispatched with no version
-  glob, so it also built 3.3.0, whose six legs passed; its publish job was
-  skipped and waits on the rerun too.
+  Cause: the workflow passed CYTHON_LIMITED_API=true on the abi3 legs. In
+  3.2.9's setup.py "true" means the 3.9 limited API (in 3.3.x it means the
+  building interpreter, so 3.3.x got cp311-abi3). The fix commit
+  "cython: fix build" passes the matrix abi3-floor instead
+  (CYTHON_LIMITED_API=3.11), which leaves 3.3.x unchanged.
 
-  Next: rerun the failed job. If it fails again with a log, diagnose from the
-  log. If it dies again with no log at about 2h, treat that as a repeatable
-  failure and reproduce the musllinux abi3 leg of 3.2.9 locally.
+  Local check in porting image
+  sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
+  (riscv64, QEMU), CPython 3.11.18, patched 3.2.9 source, pip wheel (32 min):
+  cython-3.2.9-cp311-abi3 wheel, all 16 extensions built with
+  Py_LIMITED_API=0x030b0000, abi3audit --strict clean at 3.11, smoke cythonize
+  passed. The runtests suite was not run locally (about 9h on the runners).
+
+  Next: the new build of 3.2.9 on main. Both abi3 legs (manylinux and
+  musllinux) now produce cp311-abi3 wheels; check that the publish job passes.
+  The musllinux abi3 leg died once with gotcha 458 (glibc mutex assertion) and
+  passed on rerun.
