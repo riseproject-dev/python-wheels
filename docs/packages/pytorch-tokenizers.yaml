@@ -34,3 +34,10 @@ versions:
     filename: pytorch_tokenizers-1.5.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 15c06d096afa96738e1afe3f33c0dcd1dc42c57b31bcce0aa181207f694dc739
     requires-python: '>=3.10'
+- version: 1.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
