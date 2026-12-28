@@ -48,3 +48,9 @@ versions:
     filename: vesin-0.6.2-py3-none-manylinux_2_39_riscv64.whl
     sha256: 07bf51e5f81147a519f29dd1d8b91013306c1b7d6127bdff41f8232001ba879d
     requires-python: '>=3.10'
+- version: 0.6.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.7.0
+  files:
+  - python: 3.11:manylinux
