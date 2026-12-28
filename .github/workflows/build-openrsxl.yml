@@ -85,10 +85,13 @@ jobs:
           echo "tag=cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
           echo "prefix=/opt/python/cp${v%t}-cp${v}" >> "$GITHUB_OUTPUT"
 
+      # rustup's musl-hosted rustc hangs on riscv64, so musllinux builds with
+      # Alpine's, whose host triple is not the rustup target name.
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          target: ${{ matrix.platform == 'manylinux' && 'riscv64gc-unknown-linux-gnu' || '' }}
+          before-script-linux: ${{ matrix.platform == 'musllinux' && 'apk add --no-cache cargo && rustup toolchain link alpine /usr && export RUSTUP_TOOLCHAIN=alpine' || '' }}
           args: --release --out dist --interpreter ${{ steps.interp.outputs.value }}
           manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
           # The action maps no musllinux image for a riscv64 host.
@@ -121,6 +124,8 @@ jobs:
           # make sure the tests import the installed wheel, not the source tree
           rm -rf python
           python -c "import openrsxl, openrsxl._native as n; print(openrsxl.__file__); assert n.ENABLED"
+          # Print the stacks of a test that hangs instead of only timing out.
+          export PYTEST_ADDOPTS="-o faulthandler_timeout=900"
           # The suites take hours when run serially on riscv64.
           # These tests delete new openpyxl.* files in the shared temporary
           # directory, so they cannot run beside other workers.
@@ -176,9 +181,24 @@ jobs:
           path: dist/*.whl
           if-no-files-found: error
 
+  gpl_sources:
+    name: Collect GPL sources for openrsxl ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: openrsxl
+      version: ${{ matrix.version }}
+      # auditwheel's musllinux policy does not allowlist libgcc_s, so the musl wheels vendor it.
+      packages: gcc
+
   publish:
     name: Publish openrsxl ${{ matrix.version }}
-    needs: [setup, build_wheels]
+    needs: [setup, build_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -194,3 +214,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: openrsxl
       version: ${{ matrix.version }}
+      gpl-sources-artifact: openrsxl-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
