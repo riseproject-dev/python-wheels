@@ -12,13 +12,12 @@ on:
         description: 'Version glob to (re)build; empty builds every version of docs/packages/onnxruntime-genai-core.yaml not released yet'
         required: false
         default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
   pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onnxruntime-genai-core.yml'
-      - 'docs/packages/onnxruntime-genai-core.yaml'
-      - 'patches/onnxruntime-genai-core/**'
-  push:
     branches: [main]
     paths:
       - '.github/workflows/build-onnxruntime-genai-core.yml'
@@ -26,8 +25,8 @@ on:
       - 'patches/onnxruntime-genai-core/**'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
 
 permissions:
   contents: read  # to fetch code (actions/checkout)
