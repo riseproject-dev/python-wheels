@@ -46,3 +46,6 @@ versions:
     filename: torchcodec-0.17.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 01626fe4b9740e88b7515309c9404777fc2c3b8930dd9bbafe45faad7e1ac721
     requires-python: '>=3.10'
+- version: 1.0.0
+  files:
+  - python: 3.11:manylinux
