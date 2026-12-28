@@ -1,6 +1,24 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- ortools
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: ortools>=9.15.6755.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Latest PyPI release is 0.9.1 (no sdist on PyPI; source is
+  github.com/joshlk/k-means-constrained, tag v0.9.1, BSD-3-Clause). Upstream ships
+  manylinux x86_64/aarch64 wheels for cp310-cp314 and cp314t; none for riscv64 on PyPI,
+  and pypi.riseproject.dev/simple/k-means-constrained/ is 404. No PR on
+  package/k-means-constrained, and main has no package file or build workflow.
 
-  12 Linux wheels upstream (abi: cp310,cp311,cp312,cp313,cp314); no riscv64 on PyPI or pypi.riseproject.dev. Own build would be trivial (setuptools + Cython>=3.1 + numpy>=2.0,<3, three small .pyx extensions, no C++ complexity, confirmed against the real v0.9.1 sdist/checkout) but the package hard-depends on ortools at runtime: k_means_constrained/__init__.py imports k_means_constrained_.py, which does an unconditional module-level `from ortools.graph.python.min_cost_flow import SimpleMinCostFlow` (line 30) -- so `import k_means_constrained` itself hard-fails without ortools installed, not an optional accelerator. ortools has zero riscv64 wheels on PyPI or pypi.riseproject.dev (registry returns 404 for the whole project), and this repo already assessed porting ortools itself and parked it as disproportionate in scope (see the ortools entry above and gotcha 214, feasibility-and-triage.md): BUILD_DEPS=ON FetchContents abseil/protobuf/Eigen3/re2/Boost/SoPlex/SCIP/the COIN-OR suite/HiGHS/PDLP/BOP on top of ortools' own CP-SAT/routing core and SWIG bindings, read as a multi-day effort with zero of those sub-builds proven on riscv64 here except abseil/protobuf/HiGHS. Note this corrects an initial premise that scikit-learn was a hard dependency here: scikit-learn is only a requirements-dev.txt/test dependency (tests/test_kmeans_constrained_from_sklearn.py uses make_blobs/v_measure_score/load_iris) -- the package's own sklearn_import/ subpackage is a vendored copy, not a real scikit-learn import, and requirements.txt's actual runtime deps are ortools, scipy, numpy, six, joblib. k-means-constrained cannot be sequenced ahead of ortools; revisit once ortools (or a lighter alternative min-cost-flow solver it could switch to) lands on the registry. No PR created; a worktree/branch was opened for research, then removed once the ortools blocker was confirmed against the real upstream checkout -- no CI cycle burned.
+  The gap is real. The package has three small Cython extensions and builds with
+  setuptools + Cython>=3.1 + numpy>=2. But it needs ortools at runtime with no way
+  around it: requires_dist is ortools>=9.15.6755, scipy>=1.14.1, numpy>=2.1.1, six,
+  joblib. At v0.9.1, k_means_constrained/k_means_constrained_.py line 29 does a
+  module-level `from ortools.graph.python.min_cost_flow import SimpleMinCostFlow`,
+  and the package __init__ imports that module, so `import k_means_constrained` fails
+  without ortools. scikit-learn is only a test dependency (sklearn_import/ is vendored).
+
+  Blocker: ortools (latest 9.15.6755) has no riscv64 wheel on PyPI, and
+  pypi.riseproject.dev/simple/ortools/ returns 404. In this repo ortools is `parked`
+  (.state/port/ortools.yaml) as disproportionate in scope (gotcha 214): BUILD_DEPS
+  FetchContent of abseil, protobuf, Eigen, re2, Boost, SCIP, SoPlex, COIN-OR and HiGHS.
+  So nothing will publish it without a maintainer decision. Once an ortools>=9.15.6755
+  riscv64 wheel exists on either index, re-triage: the port itself should be simple.
