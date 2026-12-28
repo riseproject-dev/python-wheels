@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52262709551
 notes: |
   Draft pull request #6577. Build run 52236647516 on ae36186c3: eight of ten jobs passed; cp314-manylinux and cp315-manylinux failed in `test/test_issue19.py::test_deep_loads_with_small_stack` with SIGSEGV (-11), 1 failed and all other tests passed.
   Cause: the test runs under `ulimit -s 96`, and the riscv64 CPython of the manylinux image needs about that much before meteorjson runs (3.14.11 `-c pass` crashes most of the time at 92 KiB, importing an extension from a package needs about 120 KiB). meteorjson needs no measurable extra stack at 1024 levels.
