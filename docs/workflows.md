@@ -367,7 +367,7 @@ that the package YAML does not declare, in a `<pkg>: declare <versions>`
 commit: it does what `check_versions.py --declare --since 2026-09-15` does.
 Each version gets the empty slots of the targets that upstream does not ship
 for riscv64, and a copy of the patches of the version before it. The backfill
-flow then builds it like any pending version. A tick makes 200 commits at
+flow then builds it like any pending version. A tick makes 10 commits at
 most, and the next one goes on.
 
 To keep a version out, create `.state/backfill/<pkg>/<version>.yaml` with

@@ -409,9 +409,9 @@ A tick also follows what PyPI changed for every package that has a
   `<pkg> riscv64 support` issue with `Fixes #<issue>`. GitHub links the commit
   to the issue and leaves it open: the App has only read access to issues.
 - Like every commit of the automation, these are created through the Git
-  Data API and signed by GitHub as the App. A tick makes 200 of them at
-  most, starts none after ten minutes, and pushes them 20 at a time. Its push
-  raises the next tick, which goes on.
+  Data API and signed by GitHub as the App. A tick makes 10 of them at
+  most, in one push, so that the push is short and seldom races with another
+  one. Its push raises the next tick, which goes on.
 - Commits that cannot be put on `main` are dropped, and the next tick makes
   them again.
 - Every tick checks every package. PyPI is asked through the HTTP cache, like
