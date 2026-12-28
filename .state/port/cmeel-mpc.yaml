@@ -1,6 +1,35 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- cmeel-mpfr
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28. Genuine gap: cmeel-mpc 1.3.1 (latest on PyPI, build 2,
+  tag v1.3.1.c2 of https://github.com/cmake-wheel/cmeel-mpc) ships only
+  py3-none wheels for manylinux_2_28 x86_64/aarch64, musllinux_1_1 x86_64 and
+  macOS, with no sdist and no riscv64 wheel. Each wheel holds a compiled
+  libmpc.so.3.3.1 (GNU MPC). Nothing on pypi.riseproject.dev, no PR, and no
+  workflow on main. License at the tag: LGPL-3.0-or-later (pyproject.toml).
 
-  Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. GNU MPC (license not resolved from the wheel's own metadata - LGPL-family per upstream, not independently confirmed this pass). Depends on both cmeel-gmp and cmeel-mpfr as arch-specific build-time prefixes, neither published yet (cmeel-gmp PR #4822, cmeel-mpfr blocked above) - doubly blocked. Verified via the real published x86_64 wheel that the lib file is libmpc.so.3.3.1. Revisit once both cmeel-gmp and cmeel-mpfr publish, and confirm the exact license at that point. Re-checked 2026-12-22: cmeel-gmp 6.3.0 is now on RISE; only cmeel-mpfr is still missing. Still blocked.
+  Build: cmeel backend (cmeel.build). CMakeLists.txt (CMake >= 3.20) runs
+  ExternalProject on the GNU mpc-1.3.1 tarball:
+  ./configure --with-gmp=<GMP_PREFIX> --with-mpfr=<MPFR_PREFIX>, then make,
+  make check and make install. pkg-config finds gmp and mpfr from the
+  installed cmeel-gmp and cmeel-mpfr wheels. Upstream release recipe:
+  .github/workflows/release.yml. Runtime requires_dist is only cmeel, which
+  is pure.
+
+  build-system.requires at the tag:
+  ["cmeel-gmp", "cmeel-mpfr", "cmeel-texinfo", "cmeel[build]"].
+  - cmeel-gmp 6.3.0: on RISE, built by main. Available.
+  - cmeel-mpfr 4.2.2: no riscv64 wheel on PyPI or RISE. It is a hard
+    dependency (libmpfr headers and lib for --with-mpfr). Its own triage is
+    queued, and its earlier notes say it waits for cmeel-automake and
+    cmeel-texinfo.
+  - cmeel-texinfo 7.1: no riscv64 wheel on PyPI or RISE (queued; cycle with
+    cmeel-gettext and cmeel-help2man). The MPC tarball probably ships a
+    prebuilt doc/mpc.info, so makeinfo may not be needed and the requirement
+    could be patched out. Not listed in blocked_on for that reason; check it
+    at the next triage once cmeel-mpfr is available.
+
+  Changes this status: a riscv64 cmeel-mpfr wheel on RISE. Then triage again
+  and decide whether cmeel-texinfo has to be available or can be dropped from
+  build-system.requires.
