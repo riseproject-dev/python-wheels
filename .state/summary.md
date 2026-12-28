@@ -18,11 +18,10 @@ State files:
 - 127 blocked
 - 120 blocked-on-dependency
 - 52 backfilling
-- 28 triaged
+- 29 triaged
 - 19 porting
 - 18 not-applicable
 - 3 needs-maintainer
-- 1 queued
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -102,6 +101,7 @@ State files:
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  |  |  |  |
 | [cmeel-mimalloc:3.4.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | triaged |  |  |  |  |  |
 | [cysimdjson:26.27](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cysimdjson.yaml) | triaged |  |  |  |  |  |
+| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | triaged |  |  |  |  |  |
 | [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/evalhyd-python.yaml) | triaged |  |  |  |  |  |
 | [klampt:0.10.1.post1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/klampt.yaml) | triaged |  |  |  |  |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | triaged |  |  |  |  |  |
@@ -125,7 +125,6 @@ State files:
 | [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | triaged |  |  |  |  |  |
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [eth-event](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52368746343) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
