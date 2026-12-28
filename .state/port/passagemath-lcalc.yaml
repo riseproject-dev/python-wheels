@@ -1,31 +1,40 @@
-status: queued
+status: triaged
 notes: |
-  TRIAGE 2026-12-27. Live PyPI latest is 10.8.17: sdist plus cp311-cp314 and cp314t wheels for
-  macOS, manylinux_2_28 and musllinux x86_64/aarch64. No riscv64 wheel on PyPI, nothing on
-  pypi.riseproject.dev (simple page is 404), no package/passagemath-lcalc PR or branch, no
-  build-passagemath-lcalc.yml on main. The gap is genuine. License GPL-2.0-or-later
-  (pyproject.toml of the sdist); source is https://github.com/passagemath/passagemath,
-  pkgs/sagemath-lcalc (the sdist bundles the Cython sources under sage/libs and
-  sage/lfunctions plus repair_wheel.py).
-  Blocker: the wheel needs, at build and at run time, passagemath-conf, -environment,
-  -objects, -categories and -modules, all pinned ~=10.8.17.0, plus memory_allocator<0.2 and
-  cysignals. State of those on the RISE registry:
-  - passagemath-objects 10.8.17: published (manylinux and musllinux, riscv64).
-  - passagemath-categories: only 10.8.16 is published (docs/packages declares 10.8.16);
-    10.8.17 is missing, so ~=10.8.17.0 does not resolve.
-  - passagemath-modules: not on the registry. It is itself blocked-on-dependency on
-    categories 10.8.17 (see its state file); it is a big port (vectors, matrices, gsl, gmp).
-  - passagemath-conf: sdist only on PyPI (pure Python), so no riscv64 gap; passagemath-environment
-    is a universal wheel.
-  - memory_allocator and cysignals are in docs/packages (cysignals has no cp311 riscv wheel,
-    check that when porting).
-  Unblock: passagemath-categories 10.8.17 and passagemath-modules published for riscv64. Then
-  re-triage at the then-latest passagemath version and write the package file via
-  check_versions.py --python-targets. Port notes for later: build is setuptools with Cython
-  >=3.1; the native lcalc C++ library is built from the sdist's bundled sources (verify at
-  the release tag whether it comes from system libs or a vendored/pre-built libs wheel),
-  upstream test command is the sage doctests of the package (python -m sage.... via
-  sage -t), unverified. Mirror the sibling passagemath ports (libbraiding, objects) for the
-  workflow shape, and expect the same musllinux drop where gmpy2 is needed.
-
-  Unblocked by the orchestrator: passagemath-modules, passagemath-categories==10.8.17 now available.
+  Triage 2026-12-28. PyPI latest is 10.8.17 (requires-python >=3.11,<3.15): sdist plus
+  cp311-cp314 and cp314t wheels for macOS, manylinux_2_28 and musllinux x86_64/aarch64. No
+  riscv64 wheel on PyPI, pypi.riseproject.dev/simple/passagemath-lcalc/ is 404, no
+  package/passagemath-lcalc branch or PR, no build-passagemath-lcalc.yml on main. Genuine gap:
+  the wheel holds the compiled Cython extension sage/libs/lcalc/lcalc_Lfunction (C++), the
+  lcalc binary in sage_wheels/bin, and bundled libLfunction, libpari-gmp-tls, libntl, libgmp,
+  libmpfr and libgf2x in passagemath_lcalc.libs.
+  Source: passagemath monorepo, tag passagemath-10.8.17 (cd2cf90458d6), pkgs/sagemath-lcalc
+  (pyproject.toml.m4, setup.py, repair_wheel.py, tox.ini). License GPL-2.0-or-later
+  (generated pyproject of the sdist; lcalc and PARI are GPL-2.0-or-later, so a gpl_sources
+  job is needed, as in the sibling passagemath ports).
+  Build: setuptools via sage_setup(['sagemath-lcalc'], spkgs=['lcalc']). The native libs are
+  built from sage-the-distribution spkgs by passagemath-conf at build time (lcalc depends on
+  pari and gengetopt; pari pulls gmp, mpfr, ntl, gf2x), not from other wheels. lcalc tarball
+  comes from gitlab (build/pkgs/lcalc/checksums.ini). cibuildwheel linux repair is
+  'pip install passagemath-conf auditwheel', 'python3 {package}/repair_wheel.py {wheel}',
+  'auditwheel repair'. Mirror the sibling workflows on main (build-passagemath-libecm.yml,
+  -modules, -categories) for the split-sdist recipe, the before-all packages and the paired
+  PIP_EXTRA_INDEX_URL/PIP_PREFER_BINARY settings.
+  Dependency audit (build and runtime, all ~=10.8.17.0 where passagemath):
+  - passagemath-objects, -categories, -modules 10.8.17: published on RISE for every target
+    (cp311-cp314, cp314t, manylinux and musllinux).
+  - passagemath-conf (sdist only, pure), -setup and -environment (py3-none-any): no gap.
+  - cython >=3.1,<3.4, setuptools >=77, pkgconfig: pure or available.
+  - cysignals: RISE has riscv64 wheels for every target (1.12.6+ for cp314/cp314t).
+  - memory_allocator <0.2: RISE has 0.1.4 only for cp311/cp312; cp313, cp314 and cp314t fall
+    back to the 0.1.4 sdist with PIP_PREFER_BINARY, as passagemath-modules (same pin) already
+    does in its green build. Not a blocker.
+  Tests: upstream tox runs sage-runtests -p --force-lib --initial
+  --environment=sage.all__sagemath_lcalc --optional=sage on sage/lfunctions/lcalc.py
+  sage/libs/lcalc sage/modular/dirichlet.py sage/schemes/elliptic_curves/ell_rational_field.py
+  sage/schemes/elliptic_curves/lseries_ell.py, with the test extra passagemath-repl (pure,
+  available) and passagemath-schemes. Risk: passagemath-schemes has no riscv64 wheel (it is
+  blocked-on-dependency on flint and polyhedra). Doctest lines tagged '# needs sage.schemes'
+  are skipped when the feature is missing, so run the doctests without the schemes extra and
+  record what that leaves out; see how the sibling ports handled missing test extras.
+  Other risks: building PARI/NTL from source on riscv64 is slow; musllinux has worked for
+  the siblings (modules publishes musllinux).
