@@ -1,1 +1,26 @@
 status: backfilling
+run: null
+notes: |
+  Declared for flowtask, which is blocked-on-dependency on osmium==4.0.2.
+  The commit "osmium: add version 4.0.2" adds the version with the cp311,
+  cp312 and cp313 manylinux slots (check_versions.py --declare; upstream
+  ships 4.0.2 only up to cp313). No patches: none existed for earlier versions.
+
+  Workflow changes for 4.0.x, with the 4.3.x path kept: boost-devel in
+  CIBW_BEFORE_BUILD_LINUX (4.0.2 needs Boost headers), protozero licences
+  copied from the sdist's contrib/ when present (4.0.2 bundles all of
+  protozero, and its CMakeLists.txt pins no commit to fetch them from),
+  shapely added to CIBW_TEST_REQUIRES for 4.0.x only (upstream's v4.0.2
+  builder installs it; test_amenity_list imports it), and
+  PIP_PREFER_BINARY=true next to the RISE extra index.
+
+  Local check, 2026-12-28: cibuildwheel 4.2.0 under QEMU riscv64 on
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21).
+  It ran the sdist build, the staging step and cibuildwheel for
+  cp311-manylinux_riscv64. 367 tests passed, the run took 21 minutes, and
+  the wheel passed the workflow's extension and licence check. cp312 and
+  cp313 were not built locally.
+
+  Next: a tick dispatches build-osmium.yml for 4.0.2 on main. If it fails,
+  start from that run's log. RISE has shapely 2.2.0 wheels for cp311-cp315t.
