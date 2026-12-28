@@ -13,3 +13,9 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: FFmpeg, x264, x265 and the other statically linked libraries
+- version: 31.11.0
+  files:
+  - python: 3.11:manylinux
+- version: 31.12.0
+  files:
+  - python: 3.11:manylinux
