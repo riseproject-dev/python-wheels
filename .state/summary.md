@@ -57,7 +57,6 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [pyqt6-webengine](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyqt6-webengine.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52298305190) |  |  |
 | [simsopt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/simsopt.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52305990669) |  |  |
-| [tensorflow-io-gcs-filesystem](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tensorflow-io-gcs-filesystem.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52293407367) |  |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52298308169) |  |  |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | triaged |  |  |  |  |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | triaged |  |  |  |  |  |
@@ -79,6 +78,7 @@ State files:
 | [cmeel-libdrm](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52305996992) |  |  |
 | [cmeel-mim-solvers](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mim-solvers.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52306540235) |  |  |
 | [cmeel-mimalloc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52306846367) |  |  |
+| [cmeel-mpc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpc.yaml) | queued |  |  |  |  | triage worker launched |
 | [datagrunt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302909170) |  |  |
 | [diffsol-jax](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/diffsol-jax.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52293411276) |  |  |
 | [dscribe](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dscribe.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52296391545) |  |  |
