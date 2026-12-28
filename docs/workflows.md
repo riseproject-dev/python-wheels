@@ -344,7 +344,9 @@ Simple API renders this using the corresponding package-index yank metadata.
 Each change is one commit that changes only `docs/packages/<pkg>.yaml`. The
 tick puts it straight on `main` through the GitHub API, which signs it. There
 is no branch and no pull request, and the commit builds nothing. The message of
-a deprecation explains it and closes the `<pkg> riscv64 support` issue.
+a deprecation explains it and names the `<pkg> riscv64 support` issue with
+`Fixes #<issue>`. GitHub links the commit to the issue and leaves it open: the
+App has only read access to issues, so a maintainer closes it.
 
 ### Upgrades
 

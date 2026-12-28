@@ -373,7 +373,9 @@ A tick also follows what PyPI changed for the packages that `main` builds
 - Each change is one commit that touches only `docs/packages/<pkg>.yaml` and
   goes straight to `main`, with no pull request: `<pkg>: mark <versions>
   yanked upstream` or `<pkg>: deprecate our wheel`. It builds nothing. The
-  message of a deprecation closes the `<pkg> riscv64 support` issue.
+  message of a deprecation names the `<pkg> riscv64 support` issue with
+  `Fixes #<issue>`. GitHub links the commit to the issue and leaves it open:
+  the App has only read access to issues.
 - A commit that cannot be put on `main` is dropped, and the package has its
   turn again the next day.
 - A tick checks only the packages whose turn it is. A day has 96 turns of a
