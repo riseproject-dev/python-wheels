@@ -14,6 +14,8 @@ notes: |
   (docs/packages/pin.yaml and coal.yaml), so coal cp311 has to be published before pin cp311
   can build. cmeel-boost 1.90.0 and eigenpy 3.13.0 have cp311 riscv64 wheels; libcoal,
   libpinocchio, cmeel-glpk, cmeel-qpoases and cmeel-qhull have py3-none riscv64 wheels.
+  A pip dry run of the build requirements with pin==4.1.0 against PyPI and the registry for
+  riscv64 resolves on 3.12, 3.13 and 3.14, and fails on 3.11 with no pin distribution.
 
   Unblocks when coal 3.0.3 and pin 4.1.0 are no longer pending on main. Nothing was built
   locally and nothing was committed.
