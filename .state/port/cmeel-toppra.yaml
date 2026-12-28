@@ -1,29 +1,34 @@
-status: porting
+status: blocked-on-dependency
+blocked_on:
+- coal==3.0.3
+- pin==4.1.0
 notes: |
-  Triaged 2026-12-27. Latest PyPI release 0.6.8 (build number 1), no riscv64 wheel on PyPI or
-  pypi.riseproject.dev; no build-cmeel-toppra.yml on main (build-toppra.yml is the different
-  `toppra` package); no package/cmeel-toppra PRs. Genuine gap: upstream publishes compiled
-  cp310-cp314 manylinux_2_28 x86_64/aarch64 wheels only.
-  Build: cmeel-wrapped cmake build (build-backend "cmeel", pyproject at the sdist root,
-  source = "toppra/cpp" from the upstream hungpham2511/toppra submodule, plus cmeel.patch in
-  the sdist). configure-args: BUILD_WITH_GLPK=ON, BUILD_WITH_PINOCCHIO=ON,
-  BUILD_WITH_PINOCCHIO_PYTHON=ON, BUILD_WITH_qpOASES=ON. Build requires: cmeel-boost[build]~=1.90.0,
-  cmeel-glpk[build], cmeel-qpoases[build], cmeel[build], pin[build], pybind11. Recipe lives at
-  https://github.com/cmake-wheel/cmeel-toppra (tags v0.6.8.c0, v0.6.8.c1; the c1 tag matches
-  build-number 1 / 0.6.8-1). Follow the other cmeel-* workflows in this repo (e.g.
-  build-pin.yml, build-cmeel-qpoases.yml) for shape. Upstream's CI there is
-  cmake-wheel's generic one; check the repo's .github for the test command, and otherwise
-  import-test `toppra` (and its pinocchio/glpk/qpoases solvers).
-  Dependency audit (runtime and build, all riscv64 on pypi.riseproject.dev, manylinux_2_39):
-  cmeel (pure py3-none-any on PyPI, fine); cmeel-boost 1.90.0 cp311-cp314; cmeel-glpk 5.0
-  py3-none; cmeel-qpoases 3.2.2 py3-none; pin 4.1.0 cp312, cp313, cp314 only. pin has NO cp311
-  riscv64 wheel (build-pin.yml on main has a pending cp311 target), so cp311 of this package
-  cannot build/test until pin cp311 is backfilled; cp312-cp314 are unblocked. The earlier
-  blocked-on-dependency analysis (pin -> coal -> eigenpy) is obsolete: pin is now published.
-  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
-  Targets declared by check_versions: 3.11-3.14 manylinux (4 rows).
-  Licensing: wrapper and toppra are MIT. The wheel links libglpk (GPL-3.0-only, via
-  cmeel-glpk) and qpOASES (LGPL-2.1-or-later): port worker must handle the gpl_sources /
-  licensing steps (patching-and-licensing.md) for the bundled/linked GPL and LGPL libraries
-  if they end up inside the wheel (they are separate cmeel wheels, so check what auditwheel
-  or cmeel actually vendors). Python >=3.10 upstream, so the 3.11 floor is met.
+  Checked 2026-12-28. The gap is real: PyPI's latest is still 0.6.8 (build number 1), with no
+  riscv64 wheel there or on pypi.riseproject.dev. No package/cmeel-toppra branch or PR exists
+  and main has no build-cmeel-toppra.yml.
+
+  Blocker: the cp311 target (docs/packages/cmeel-toppra.yaml declares 3.11-3.14 manylinux)
+  needs pin at build and run time, and no cp311 riscv64 wheel of pin exists. pin 4.1.0 is on
+  the registry for cp312-cp314 only. pin 4.1.0 requires coal>=3.0.3,<4, and coal 3.0.3 is also
+  cp312-cp314 only. Both cp311 targets are declared and pending on main (docs/packages/pin.yaml
+  and coal.yaml); coal cp311 has to be published before pin cp311 can build. The other cp311
+  dependencies are on the registry: cmeel-boost 1.90.0, eigenpy 3.13.0, libcoal 3.0.3,
+  libpinocchio 4.1.0, cmeel-glpk 5.0 and cmeel-qpoases 3.2.2.
+
+  Unblocks when coal 3.0.3 and pin 4.1.0 are no longer pending on main. Nothing was built
+  locally and nothing was committed.
+
+  Next worker: implement the port from the triage facts below, for all four targets.
+  - Build: cmeel-wrapped CMake (build-backend "cmeel", pyproject.toml at the sdist root,
+    source = "toppra/cpp" from the hungpham2511/toppra submodule, plus cmeel.patch).
+    configure-args: BUILD_WITH_GLPK, BUILD_WITH_PINOCCHIO, BUILD_WITH_PINOCCHIO_PYTHON and
+    BUILD_WITH_qpOASES all ON. Build requires: cmeel-boost[build]~=1.90.0, cmeel-glpk[build],
+    cmeel-qpoases[build], cmeel[build], pin[build], pybind11.
+  - Recipe: https://github.com/cmake-wheel/cmeel-toppra; tag v0.6.8.c1 matches build number 1.
+    Follow build-pin.yml for shape, including PIP_EXTRA_INDEX_URL for the registry,
+    PIP_PREFER_BINARY=true and excluding the cmeel prefix libraries from auditwheel.
+  - Tests: check the repository's .github for upstream's command; otherwise import toppra and
+    exercise its pinocchio, GLPK and qpOASES solvers.
+  - Licensing: the wrapper and toppra are MIT. The extension links libglpk (GPL-3.0-only, from
+    cmeel-glpk) and qpOASES (LGPL-2.1-or-later, from cmeel-qpoases). Check what ends up inside
+    the wheel and follow patching-and-licensing.md for anything vendored.
