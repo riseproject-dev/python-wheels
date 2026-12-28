@@ -2,11 +2,11 @@
 
 Port: 1650 of 2191 packages (75.3 %, target 80 %).
 
-Backfill: 1320 of 11189 declared versions published (11.8 %).
+Backfill: 1321 of 11245 declared versions published (11.7 %).
 
-Pending: 9851 versions of 1598 packages, which would queue 43563 riscv64 jobs.
+Pending: 9906 versions of 1601 packages, which would queue 43781 riscv64 jobs.
 
-Queued or in progress: 95 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 94 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 56 versions, with no limit but the riscv64 jobs.
@@ -98,9 +98,9 @@ State files:
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52396037020) |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
 | [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52410059250) |  | [#6625](https://github.com/riseproject-dev/python-wheels/pull/6625) |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52396425564) |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) |  |
-| [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | porting | 13 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52401488033) |  | [#6624](https://github.com/riseproject-dev/python-wheels/pull/6624) |  |
+| [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | porting | 12 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52401488033) |  | [#6624](https://github.com/riseproject-dev/python-wheels/pull/6624) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
-| [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) | pushed: xberg: declare 11 versions |
+| [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [causalml:0.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/causalml.yaml) | triaged |  |  |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
@@ -138,12 +138,13 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
-| [xattr:1.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xattr.yaml) |  |  |  |  |  | pushed: xattr: declare v1.3.1 |
-| [xgboost:3.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xgboost.yaml) |  |  |  |  |  | pushed: xgboost: declare v3.5.0 |
-| [xgboost-cpu:3.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xgboost-cpu.yaml) |  |  |  |  |  | pushed: xgboost-cpu: declare v3.5.0 |
-| [xgrammar:0.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xgrammar.yaml) |  |  |  |  |  | pushed: xgrammar: declare v0.2.9 |
-| [xlwings:0.37.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xlwings.yaml) |  |  |  |  |  | pushed: xlwings: declare 13 versions |
-| [xmhuffman:0.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xmhuffman.yaml) |  |  |  |  |  | pushed: xmhuffman: drop the targets that upstream ships |
-| [xpd:12.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xpd.yaml) |  |  |  |  |  | pushed: xpd: declare 34 versions |
-| [xpress9:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xpress9.yaml) |  |  |  |  |  | pushed: xpress9: declare v0.3.10, v0.3.12 |
-| [xprof:2.24.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xprof.yaml) |  |  |  |  |  | pushed: xprof: declare v2.24.2, v2.24.3, v2.24.4 |
+| [xrootd:6.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xrootd.yaml) |  |  |  |  |  | pushed: xrootd: declare 5 versions |
+| [xtgeo:4.29.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xtgeo.yaml) |  |  |  |  |  | pushed: xtgeo: declare v4.28.0, v4.29.0 |
+| [xy:0.0.11](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xy.yaml) |  |  |  |  |  | pushed: xy: declare v0.0.9, v0.0.10, v0.0.11 |
+| [yappi:1.7.8](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/yappi.yaml) |  |  |  |  |  | pushed: yappi: declare v1.7.8 |
+| [yara-x:1.25.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/yara-x.yaml) |  |  |  |  |  | pushed: yara-x: declare v1.23.0, v1.24.0, v1.25.0 |
+| [ydf:0.17.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ydf.yaml) |  |  |  |  |  | pushed: ydf: declare v0.17.0 |
+| [yggdrasil-engine:3.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/yggdrasil-engine.yaml) |  |  |  |  |  | pushed: yggdrasil-engine: declare v2.0.1, v3.0.0, v3.0.1 |
+| [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/zccache.yaml) |  |  |  |  |  | pushed: zccache: declare 41 versions |
+| [zen-engine:2.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/zen-engine.yaml) |  |  |  |  |  | pushed: zen-engine: declare v2.1.7, v2.1.8 |
+| [zensical:0.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/zensical.yaml) |  |  |  |  |  | pushed: zensical: declare 10 versions |
