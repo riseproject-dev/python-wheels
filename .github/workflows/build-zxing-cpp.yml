@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-zxing-cpp.yml'
       - 'docs/packages/zxing-cpp.yaml'
       - 'patches/zxing-cpp/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zxing-cpp.yml'
-      - 'docs/packages/zxing-cpp.yaml'
-      - 'patches/zxing-cpp/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

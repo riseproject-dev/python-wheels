@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-real-time-monitor.yml'
       - 'docs/packages/real-time-monitor.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-real-time-monitor.yml'
-      - 'docs/packages/real-time-monitor.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

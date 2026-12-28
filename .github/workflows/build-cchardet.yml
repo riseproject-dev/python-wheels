@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-cchardet.yml'
       - 'docs/packages/cchardet.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cchardet.yml'
-      - 'docs/packages/cchardet.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

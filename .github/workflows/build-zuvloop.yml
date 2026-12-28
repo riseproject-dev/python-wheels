@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-zuvloop.yml'
       - 'docs/packages/zuvloop.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zuvloop.yml'
-      - 'docs/packages/zuvloop.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

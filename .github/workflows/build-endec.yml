@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-endec.yml'
       - 'docs/packages/endec.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-endec.yml'
-      - 'docs/packages/endec.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

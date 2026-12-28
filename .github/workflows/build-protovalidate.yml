@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-protovalidate.yml'
       - 'docs/packages/protovalidate.yaml'
       - 'patches/protovalidate/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-protovalidate.yml'
-      - 'docs/packages/protovalidate.yaml'
-      - 'patches/protovalidate/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pdqhash.yml'
       - 'docs/packages/pdqhash.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pdqhash.yml'
-      - 'docs/packages/pdqhash.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

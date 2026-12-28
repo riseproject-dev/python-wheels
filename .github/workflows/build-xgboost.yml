@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-xgboost.yml'
       - 'docs/packages/xgboost.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xgboost.yml'
-      - 'docs/packages/xgboost.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

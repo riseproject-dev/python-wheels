@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-phonors.yml'
       - 'docs/packages/phonors.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-phonors.yml'
-      - 'docs/packages/phonors.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

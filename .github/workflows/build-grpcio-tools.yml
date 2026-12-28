@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-grpcio-tools.yml'
       - 'docs/packages/grpcio-tools.yaml'
       - 'patches/grpcio-tools/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-grpcio-tools.yml'
-      - 'docs/packages/grpcio-tools.yaml'
-      - 'patches/grpcio-tools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

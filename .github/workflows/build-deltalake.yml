@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-deltalake.yml'
       - 'docs/packages/deltalake.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-deltalake.yml'
-      - 'docs/packages/deltalake.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

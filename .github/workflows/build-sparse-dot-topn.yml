@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-sparse-dot-topn.yml'
       - 'docs/packages/sparse-dot-topn.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sparse-dot-topn.yml'
-      - 'docs/packages/sparse-dot-topn.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

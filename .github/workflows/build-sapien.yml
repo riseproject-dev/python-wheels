@@ -31,12 +31,6 @@ on:
       - '.github/workflows/build-sapien.yml'
       - 'docs/packages/sapien.yaml'
       - 'patches/sapien/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sapien.yml'
-      - 'docs/packages/sapien.yaml'
-      - 'patches/sapien/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

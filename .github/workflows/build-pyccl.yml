@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyccl.yml'
       - 'docs/packages/pyccl.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyccl.yml'
-      - 'docs/packages/pyccl.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

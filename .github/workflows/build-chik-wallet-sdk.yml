@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-chik-wallet-sdk.yml'
       - 'docs/packages/chik-wallet-sdk.yaml'
       - 'patches/chik-wallet-sdk/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chik-wallet-sdk.yml'
-      - 'docs/packages/chik-wallet-sdk.yaml'
-      - 'patches/chik-wallet-sdk/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

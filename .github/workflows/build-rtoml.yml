@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-rtoml.yml'
       - 'docs/packages/rtoml.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rtoml.yml'
-      - 'docs/packages/rtoml.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

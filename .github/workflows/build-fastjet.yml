@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-fastjet.yml'
       - 'docs/packages/fastjet.yaml'
       - 'patches/fastjet/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastjet.yml'
-      - 'docs/packages/fastjet.yaml'
-      - 'patches/fastjet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-py-arkworks-bls12381.yml'
       - 'docs/packages/py-arkworks-bls12381.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-py-arkworks-bls12381.yml'
-      - 'docs/packages/py-arkworks-bls12381.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

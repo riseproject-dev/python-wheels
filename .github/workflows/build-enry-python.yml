@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-enry-python.yml'
       - 'docs/packages/enry-python.yaml'
       - 'patches/enry-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-enry-python.yml'
-      - 'docs/packages/enry-python.yaml'
-      - 'patches/enry-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

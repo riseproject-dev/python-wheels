@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-fonttools.yml'
       - 'docs/packages/fonttools.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fonttools.yml'
-      - 'docs/packages/fonttools.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

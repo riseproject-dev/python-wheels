@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-verovio.yml'
       - 'docs/packages/verovio.yaml'
       - 'patches/verovio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-verovio.yml'
-      - 'docs/packages/verovio.yaml'
-      - 'patches/verovio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

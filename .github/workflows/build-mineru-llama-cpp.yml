@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mineru-llama-cpp.yml'
       - 'docs/packages/mineru-llama-cpp.yaml'
       - 'patches/mineru-llama-cpp/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mineru-llama-cpp.yml'
-      - 'docs/packages/mineru-llama-cpp.yaml'
-      - 'patches/mineru-llama-cpp/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

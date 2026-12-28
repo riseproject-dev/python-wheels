@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pyzmq.yml'
       - 'docs/packages/pyzmq.yaml'
       - 'patches/pyzmq/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyzmq.yml'
-      - 'docs/packages/pyzmq.yaml'
-      - 'patches/pyzmq/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

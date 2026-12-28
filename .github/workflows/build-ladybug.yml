@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ladybug.yml'
       - 'docs/packages/ladybug.yaml'
       - 'patches/ladybug/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ladybug.yml'
-      - 'docs/packages/ladybug.yaml'
-      - 'patches/ladybug/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

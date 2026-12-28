@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-leakguard.yml'
       - 'docs/packages/leakguard.yaml'
       - 'patches/leakguard/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-leakguard.yml'
-      - 'docs/packages/leakguard.yaml'
-      - 'patches/leakguard/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

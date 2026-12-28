@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tapo.yml'
       - 'docs/packages/tapo.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tapo.yml'
-      - 'docs/packages/tapo.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

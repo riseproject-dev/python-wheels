@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-newrelic.yml'
       - 'docs/packages/newrelic.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-newrelic.yml'
-      - 'docs/packages/newrelic.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

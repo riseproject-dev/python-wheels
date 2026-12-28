@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-openbabel-wheel.yml'
       - 'docs/packages/openbabel-wheel.yaml'
       - 'patches/openbabel-wheel/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openbabel-wheel.yml'
-      - 'docs/packages/openbabel-wheel.yaml'
-      - 'patches/openbabel-wheel/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

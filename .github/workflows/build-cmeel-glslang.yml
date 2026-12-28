@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-glslang.yml'
       - 'docs/packages/cmeel-glslang.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-glslang.yml'
-      - 'docs/packages/cmeel-glslang.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

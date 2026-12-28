@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pytdigest.yml'
       - 'docs/packages/pytdigest.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytdigest.yml'
-      - 'docs/packages/pytdigest.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-tree-sitter-c.yml'
       - 'docs/packages/tree-sitter-c.yaml'
       - 'patches/tree-sitter-c/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tree-sitter-c.yml'
-      - 'docs/packages/tree-sitter-c.yaml'
-      - 'patches/tree-sitter-c/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

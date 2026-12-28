@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-protoc-gen-connect-python.yml'
       - 'docs/packages/protoc-gen-connect-python.yaml'
       - 'patches/protoc-gen-connect-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-protoc-gen-connect-python.yml'
-      - 'docs/packages/protoc-gen-connect-python.yaml'
-      - 'patches/protoc-gen-connect-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

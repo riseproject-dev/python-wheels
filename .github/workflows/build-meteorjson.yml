@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-meteorjson.yml'
       - 'docs/packages/meteorjson.yaml'
       - 'patches/meteorjson/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-meteorjson.yml'
-      - 'docs/packages/meteorjson.yaml'
-      - 'patches/meteorjson/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

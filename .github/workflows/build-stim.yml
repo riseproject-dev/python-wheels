@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-stim.yml'
       - 'docs/packages/stim.yaml'
       - 'patches/stim/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-stim.yml'
-      - 'docs/packages/stim.yaml'
-      - 'patches/stim/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

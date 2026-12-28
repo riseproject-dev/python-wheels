@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-dipy.yml'
       - 'docs/packages/dipy.yaml'
       - 'patches/dipy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dipy.yml'
-      - 'docs/packages/dipy.yaml'
-      - 'patches/dipy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

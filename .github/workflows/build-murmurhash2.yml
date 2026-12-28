@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-murmurhash2.yml'
       - 'docs/packages/murmurhash2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-murmurhash2.yml'
-      - 'docs/packages/murmurhash2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

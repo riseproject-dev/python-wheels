@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pillow-avif-plugin.yml'
       - 'docs/packages/pillow-avif-plugin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pillow-avif-plugin.yml'
-      - 'docs/packages/pillow-avif-plugin.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

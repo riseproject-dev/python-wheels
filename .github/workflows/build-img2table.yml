@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-img2table.yml'
       - 'docs/packages/img2table.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-img2table.yml'
-      - 'docs/packages/img2table.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-opentsne.yml'
       - 'docs/packages/opentsne.yaml'
       - 'patches/opentsne/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opentsne.yml'
-      - 'docs/packages/opentsne.yaml'
-      - 'patches/opentsne/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

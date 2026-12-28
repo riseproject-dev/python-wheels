@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-git-cliff.yml'
       - 'docs/packages/git-cliff.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-git-cliff.yml'
-      - 'docs/packages/git-cliff.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

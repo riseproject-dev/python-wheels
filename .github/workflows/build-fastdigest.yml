@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fastdigest.yml'
       - 'docs/packages/fastdigest.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastdigest.yml'
-      - 'docs/packages/fastdigest.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

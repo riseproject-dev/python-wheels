@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-wasmtime.yml'
       - 'docs/packages/wasmtime.yaml'
       - 'patches/wasmtime/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wasmtime.yml'
-      - 'docs/packages/wasmtime.yaml'
-      - 'patches/wasmtime/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

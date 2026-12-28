@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-ouster-sdk.yml'
       - 'docs/packages/ouster-sdk.yaml'
       - 'patches/ouster-sdk/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ouster-sdk.yml'
-      - 'docs/packages/ouster-sdk.yaml'
-      - 'patches/ouster-sdk/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

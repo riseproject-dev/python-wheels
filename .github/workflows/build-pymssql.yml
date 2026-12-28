@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pymssql.yml'
       - 'docs/packages/pymssql.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymssql.yml'
-      - 'docs/packages/pymssql.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

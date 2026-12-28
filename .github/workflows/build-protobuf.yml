@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-protobuf.yml'
       - 'docs/packages/protobuf.yaml'
       - 'patches/protobuf/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-protobuf.yml'
-      - 'docs/packages/protobuf.yaml'
-      - 'patches/protobuf/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pystack.yml'
       - 'docs/packages/pystack.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pystack.yml'
-      - 'docs/packages/pystack.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

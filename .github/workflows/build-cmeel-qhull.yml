@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-qhull.yml'
       - 'docs/packages/cmeel-qhull.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-qhull.yml'
-      - 'docs/packages/cmeel-qhull.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

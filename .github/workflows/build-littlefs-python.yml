@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-littlefs-python.yml'
       - 'docs/packages/littlefs-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-littlefs-python.yml'
-      - 'docs/packages/littlefs-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

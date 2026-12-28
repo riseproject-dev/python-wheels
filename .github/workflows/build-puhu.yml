@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-puhu.yml'
       - 'docs/packages/puhu.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-puhu.yml'
-      - 'docs/packages/puhu.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

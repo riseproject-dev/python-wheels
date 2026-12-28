@@ -19,11 +19,6 @@ on:
     paths:
       - '.github/workflows/build-argus-redact.yml'
       - 'docs/packages/argus-redact.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-argus-redact.yml'
-      - 'docs/packages/argus-redact.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

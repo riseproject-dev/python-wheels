@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ur-rtde.yml'
       - 'docs/packages/ur-rtde.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ur-rtde.yml'
-      - 'docs/packages/ur-rtde.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

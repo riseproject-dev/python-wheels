@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pypulseqpp.yml'
       - 'docs/packages/pypulseqpp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pypulseqpp.yml'
-      - 'docs/packages/pypulseqpp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

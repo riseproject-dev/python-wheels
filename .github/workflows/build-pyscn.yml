@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-pyscn.yml'
       - 'docs/packages/pyscn.yaml'
       - 'patches/pyscn/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyscn.yml'
-      - 'docs/packages/pyscn.yaml'
-      - 'patches/pyscn/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

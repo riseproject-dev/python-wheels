@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-xatlas.yml'
       - 'docs/packages/xatlas.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xatlas.yml'
-      - 'docs/packages/xatlas.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

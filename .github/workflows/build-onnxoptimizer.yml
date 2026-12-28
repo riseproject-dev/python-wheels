@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-onnxoptimizer.yml'
       - 'docs/packages/onnxoptimizer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onnxoptimizer.yml'
-      - 'docs/packages/onnxoptimizer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

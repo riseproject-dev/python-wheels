@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyroaring.yml'
       - 'docs/packages/pyroaring.yaml'
       - 'patches/pyroaring/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyroaring.yml'
-      - 'docs/packages/pyroaring.yaml'
-      - 'patches/pyroaring/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

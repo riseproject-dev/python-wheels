@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-smoldot-light.yml'
       - 'docs/packages/smoldot-light.yaml'
       - 'patches/smoldot-light/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-smoldot-light.yml'
-      - 'docs/packages/smoldot-light.yaml'
-      - 'patches/smoldot-light/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-numcodecs.yml'
       - 'docs/packages/numcodecs.yaml'
       - 'patches/numcodecs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-numcodecs.yml'
-      - 'docs/packages/numcodecs.yaml'
-      - 'patches/numcodecs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

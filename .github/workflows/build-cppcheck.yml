@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-cppcheck.yml'
       - 'docs/packages/cppcheck.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cppcheck.yml'
-      - 'docs/packages/cppcheck.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

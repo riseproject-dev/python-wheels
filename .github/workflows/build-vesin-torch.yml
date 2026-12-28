@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-vesin-torch.yml'
       - 'docs/packages/vesin-torch.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vesin-torch.yml'
-      - 'docs/packages/vesin-torch.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

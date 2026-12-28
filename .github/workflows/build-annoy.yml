@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-annoy.yml'
       - 'docs/packages/annoy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-annoy.yml'
-      - 'docs/packages/annoy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

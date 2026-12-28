@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-webp.yml'
       - 'docs/packages/webp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-webp.yml'
-      - 'docs/packages/webp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

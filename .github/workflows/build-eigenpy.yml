@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-eigenpy.yml'
       - 'docs/packages/eigenpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-eigenpy.yml'
-      - 'docs/packages/eigenpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

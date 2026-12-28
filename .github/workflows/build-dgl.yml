@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-dgl.yml'
       - 'docs/packages/dgl.yaml'
       - 'patches/dgl/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dgl.yml'
-      - 'docs/packages/dgl.yaml'
-      - 'patches/dgl/**'
 
 run-name: build-dgl ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

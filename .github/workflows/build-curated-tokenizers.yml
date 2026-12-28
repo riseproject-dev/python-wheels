@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-curated-tokenizers.yml'
       - 'docs/packages/curated-tokenizers.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-curated-tokenizers.yml'
-      - 'docs/packages/curated-tokenizers.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

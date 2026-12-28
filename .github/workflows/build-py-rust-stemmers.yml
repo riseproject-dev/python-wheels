@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-py-rust-stemmers.yml'
       - 'docs/packages/py-rust-stemmers.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-py-rust-stemmers.yml'
-      - 'docs/packages/py-rust-stemmers.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

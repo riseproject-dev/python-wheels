@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-msdrg.yml'
       - 'docs/packages/msdrg.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-msdrg.yml'
-      - 'docs/packages/msdrg.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

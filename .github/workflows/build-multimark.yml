@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-multimark.yml'
       - 'docs/packages/multimark.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-multimark.yml'
-      - 'docs/packages/multimark.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

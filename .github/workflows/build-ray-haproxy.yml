@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ray-haproxy.yml'
       - 'docs/packages/ray-haproxy.yaml'
       - 'patches/ray-haproxy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ray-haproxy.yml'
-      - 'docs/packages/ray-haproxy.yaml'
-      - 'patches/ray-haproxy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

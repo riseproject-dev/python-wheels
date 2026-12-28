@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-ai-ml-sdk-vgf-library.yml'
       - 'docs/packages/ai-ml-sdk-vgf-library.yaml'
       - 'patches/ai-ml-sdk-vgf-library/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ai-ml-sdk-vgf-library.yml'
-      - 'docs/packages/ai-ml-sdk-vgf-library.yaml'
-      - 'patches/ai-ml-sdk-vgf-library/**'
 
 run-name: build-ai-ml-sdk-vgf-library ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

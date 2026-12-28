@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-vllm.yml'
       - 'docs/packages/vllm.yaml'
       - 'patches/vllm/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vllm.yml'
-      - 'docs/packages/vllm.yaml'
-      - 'patches/vllm/**'
 
 run-name: build-vllm ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

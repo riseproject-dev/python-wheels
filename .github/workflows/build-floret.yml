@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-floret.yml'
       - 'docs/packages/floret.yaml'
       - 'patches/floret/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-floret.yml'
-      - 'docs/packages/floret.yaml'
-      - 'patches/floret/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

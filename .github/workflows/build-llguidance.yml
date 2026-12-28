@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-llguidance.yml'
       - 'docs/packages/llguidance.yaml'
       - 'patches/llguidance/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-llguidance.yml'
-      - 'docs/packages/llguidance.yaml'
-      - 'patches/llguidance/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

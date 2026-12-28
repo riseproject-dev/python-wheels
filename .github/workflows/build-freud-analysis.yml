@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-freud-analysis.yml'
       - 'docs/packages/freud-analysis.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-freud-analysis.yml'
-      - 'docs/packages/freud-analysis.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

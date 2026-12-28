@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-dust-riven.yml'
       - 'docs/packages/dust-riven.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dust-riven.yml'
-      - 'docs/packages/dust-riven.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

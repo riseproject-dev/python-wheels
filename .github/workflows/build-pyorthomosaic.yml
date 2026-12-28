@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyorthomosaic.yml'
       - 'docs/packages/pyorthomosaic.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyorthomosaic.yml'
-      - 'docs/packages/pyorthomosaic.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

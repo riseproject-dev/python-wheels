@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-hiredis.yml'
       - 'docs/packages/hiredis.yaml'
       - 'patches/hiredis/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hiredis.yml'
-      - 'docs/packages/hiredis.yaml'
-      - 'patches/hiredis/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

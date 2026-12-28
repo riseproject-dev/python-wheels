@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-bittensor-wallet.yml'
       - 'docs/packages/bittensor-wallet.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bittensor-wallet.yml'
-      - 'docs/packages/bittensor-wallet.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

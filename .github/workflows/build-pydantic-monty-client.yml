@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pydantic-monty-client.yml'
       - 'docs/packages/pydantic-monty-client.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pydantic-monty-client.yml'
-      - 'docs/packages/pydantic-monty-client.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

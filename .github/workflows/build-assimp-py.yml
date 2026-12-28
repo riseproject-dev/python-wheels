@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-assimp-py.yml'
       - 'docs/packages/assimp-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-assimp-py.yml'
-      - 'docs/packages/assimp-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

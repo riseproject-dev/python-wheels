@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-auto-editor.yml'
       - 'docs/packages/auto-editor.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-auto-editor.yml'
-      - 'docs/packages/auto-editor.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

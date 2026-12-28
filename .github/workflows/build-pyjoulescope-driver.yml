@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyjoulescope-driver.yml'
       - 'docs/packages/pyjoulescope-driver.yaml'
       - 'patches/pyjoulescope-driver/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyjoulescope-driver.yml'
-      - 'docs/packages/pyjoulescope-driver.yaml'
-      - 'patches/pyjoulescope-driver/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

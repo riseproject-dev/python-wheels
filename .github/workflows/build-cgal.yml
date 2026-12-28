@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-cgal.yml'
       - 'docs/packages/cgal.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cgal.yml'
-      - 'docs/packages/cgal.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

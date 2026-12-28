@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-qiskit-aer.yml'
       - 'docs/packages/qiskit-aer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-qiskit-aer.yml'
-      - 'docs/packages/qiskit-aer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

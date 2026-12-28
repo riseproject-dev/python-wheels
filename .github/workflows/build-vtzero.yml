@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-vtzero.yml'
       - 'docs/packages/vtzero.yaml'
       - 'patches/vtzero/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vtzero.yml'
-      - 'docs/packages/vtzero.yaml'
-      - 'patches/vtzero/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

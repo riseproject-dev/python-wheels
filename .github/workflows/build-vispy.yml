@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-vispy.yml'
       - 'docs/packages/vispy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vispy.yml'
-      - 'docs/packages/vispy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

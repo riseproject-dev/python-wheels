@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-kornia-rs.yml'
       - 'docs/packages/kornia-rs.yaml'
       - 'patches/kornia-rs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kornia-rs.yml'
-      - 'docs/packages/kornia-rs.yaml'
-      - 'patches/kornia-rs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

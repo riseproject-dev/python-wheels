@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-kcl-rs.yml'
       - 'docs/packages/kcl-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kcl-rs.yml'
-      - 'docs/packages/kcl-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

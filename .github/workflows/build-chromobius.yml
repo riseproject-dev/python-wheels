@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-chromobius.yml'
       - 'docs/packages/chromobius.yaml'
       - 'patches/chromobius/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chromobius.yml'
-      - 'docs/packages/chromobius.yaml'
-      - 'patches/chromobius/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

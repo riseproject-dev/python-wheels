@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-swmm-toolkit.yml'
       - 'docs/packages/swmm-toolkit.yaml'
       - 'patches/swmm-toolkit/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-swmm-toolkit.yml'
-      - 'docs/packages/swmm-toolkit.yaml'
-      - 'patches/swmm-toolkit/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

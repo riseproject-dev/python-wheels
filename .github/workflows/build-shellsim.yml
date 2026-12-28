@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-shellsim.yml'
       - 'docs/packages/shellsim.yaml'
       - 'patches/shellsim/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-shellsim.yml'
-      - 'docs/packages/shellsim.yaml'
-      - 'patches/shellsim/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

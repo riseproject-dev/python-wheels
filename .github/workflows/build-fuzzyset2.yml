@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fuzzyset2.yml'
       - 'docs/packages/fuzzyset2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fuzzyset2.yml'
-      - 'docs/packages/fuzzyset2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-quickjs.yml'
       - 'docs/packages/quickjs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-quickjs.yml'
-      - 'docs/packages/quickjs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

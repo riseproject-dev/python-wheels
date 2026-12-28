@@ -33,11 +33,6 @@ on:
     paths:
       - '.github/workflows/build-scikit-learn-intelex.yml'
       - 'docs/packages/scikit-learn-intelex.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scikit-learn-intelex.yml'
-      - 'docs/packages/scikit-learn-intelex.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

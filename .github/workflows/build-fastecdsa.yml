@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-fastecdsa.yml'
       - 'docs/packages/fastecdsa.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastecdsa.yml'
-      - 'docs/packages/fastecdsa.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-aioquic.yml'
       - 'docs/packages/aioquic.yaml'
       - 'patches/aioquic/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-aioquic.yml'
-      - 'docs/packages/aioquic.yaml'
-      - 'patches/aioquic/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

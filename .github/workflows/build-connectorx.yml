@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-connectorx.yml'
       - 'docs/packages/connectorx.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-connectorx.yml'
-      - 'docs/packages/connectorx.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

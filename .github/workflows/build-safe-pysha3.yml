@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-safe-pysha3.yml'
       - 'docs/packages/safe-pysha3.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-safe-pysha3.yml'
-      - 'docs/packages/safe-pysha3.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

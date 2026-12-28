@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-rhino3dm.yml'
       - 'docs/packages/rhino3dm.yaml'
       - 'patches/rhino3dm/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rhino3dm.yml'
-      - 'docs/packages/rhino3dm.yaml'
-      - 'patches/rhino3dm/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

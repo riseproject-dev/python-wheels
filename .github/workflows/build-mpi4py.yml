@@ -28,11 +28,6 @@ on:
     paths:
       - '.github/workflows/build-mpi4py.yml'
       - 'docs/packages/mpi4py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mpi4py.yml'
-      - 'docs/packages/mpi4py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

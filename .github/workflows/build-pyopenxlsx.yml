@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyopenxlsx.yml'
       - 'docs/packages/pyopenxlsx.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyopenxlsx.yml'
-      - 'docs/packages/pyopenxlsx.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

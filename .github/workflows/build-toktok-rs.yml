@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-toktok-rs.yml'
       - 'docs/packages/toktok-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-toktok-rs.yml'
-      - 'docs/packages/toktok-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

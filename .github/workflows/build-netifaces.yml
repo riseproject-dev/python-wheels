@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-netifaces.yml'
       - 'docs/packages/netifaces.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-netifaces.yml'
-      - 'docs/packages/netifaces.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

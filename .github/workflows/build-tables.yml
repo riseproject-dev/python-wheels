@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-tables.yml'
       - 'docs/packages/tables.yaml'
       - 'patches/tables/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tables.yml'
-      - 'docs/packages/tables.yaml'
-      - 'patches/tables/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

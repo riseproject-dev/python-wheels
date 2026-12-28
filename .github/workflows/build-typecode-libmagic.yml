@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-typecode-libmagic.yml'
       - 'docs/packages/typecode-libmagic.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-typecode-libmagic.yml'
-      - 'docs/packages/typecode-libmagic.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

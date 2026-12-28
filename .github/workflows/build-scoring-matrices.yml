@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-scoring-matrices.yml'
       - 'docs/packages/scoring-matrices.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scoring-matrices.yml'
-      - 'docs/packages/scoring-matrices.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

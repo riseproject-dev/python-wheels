@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-bittensor-drand.yml'
       - 'docs/packages/bittensor-drand.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bittensor-drand.yml'
-      - 'docs/packages/bittensor-drand.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

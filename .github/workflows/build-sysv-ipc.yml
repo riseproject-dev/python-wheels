@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-sysv-ipc.yml'
       - 'docs/packages/sysv-ipc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sysv-ipc.yml'
-      - 'docs/packages/sysv-ipc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

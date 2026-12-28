@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-rainbow-api.yml'
       - 'docs/packages/rainbow-api.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rainbow-api.yml'
-      - 'docs/packages/rainbow-api.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

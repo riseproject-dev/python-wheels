@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyrocko.yml'
       - 'docs/packages/pyrocko.yaml'
       - 'patches/pyrocko/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyrocko.yml'
-      - 'docs/packages/pyrocko.yaml'
-      - 'patches/pyrocko/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

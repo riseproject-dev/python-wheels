@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-grimp.yml'
       - 'docs/packages/grimp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-grimp.yml'
-      - 'docs/packages/grimp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

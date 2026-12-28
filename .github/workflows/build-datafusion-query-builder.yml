@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-datafusion-query-builder.yml'
       - 'docs/packages/datafusion-query-builder.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-datafusion-query-builder.yml'
-      - 'docs/packages/datafusion-query-builder.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

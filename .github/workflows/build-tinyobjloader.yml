@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-tinyobjloader.yml'
       - 'docs/packages/tinyobjloader.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tinyobjloader.yml'
-      - 'docs/packages/tinyobjloader.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

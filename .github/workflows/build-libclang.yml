@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-libclang.yml'
       - 'docs/packages/libclang.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-libclang.yml'
-      - 'docs/packages/libclang.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

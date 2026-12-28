@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-sid-sdk.yml'
       - 'docs/packages/sid-sdk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sid-sdk.yml'
-      - 'docs/packages/sid-sdk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

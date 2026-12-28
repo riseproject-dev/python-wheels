@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-keystone-engine.yml'
       - 'docs/packages/keystone-engine.yaml'
       - 'patches/keystone-engine/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-keystone-engine.yml'
-      - 'docs/packages/keystone-engine.yaml'
-      - 'patches/keystone-engine/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

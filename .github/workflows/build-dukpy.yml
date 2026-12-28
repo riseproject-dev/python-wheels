@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-dukpy.yml'
       - 'docs/packages/dukpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dukpy.yml'
-      - 'docs/packages/dukpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

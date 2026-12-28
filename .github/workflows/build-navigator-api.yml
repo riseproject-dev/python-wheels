@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-navigator-api.yml'
       - 'docs/packages/navigator-api.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-navigator-api.yml'
-      - 'docs/packages/navigator-api.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

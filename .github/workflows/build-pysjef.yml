@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pysjef.yml'
       - 'docs/packages/pysjef.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysjef.yml'
-      - 'docs/packages/pysjef.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

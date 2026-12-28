@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-casadi.yml'
       - 'docs/packages/casadi.yaml'
       - 'patches/casadi/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-casadi.yml'
-      - 'docs/packages/casadi.yaml'
-      - 'patches/casadi/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

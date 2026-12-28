@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-tensordict.yml'
       - 'docs/packages/tensordict.yaml'
       - 'patches/tensordict/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tensordict.yml'
-      - 'docs/packages/tensordict.yaml'
-      - 'patches/tensordict/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

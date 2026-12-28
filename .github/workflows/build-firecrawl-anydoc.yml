@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-firecrawl-anydoc.yml'
       - 'docs/packages/firecrawl-anydoc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-firecrawl-anydoc.yml'
-      - 'docs/packages/firecrawl-anydoc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

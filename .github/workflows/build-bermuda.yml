@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-bermuda.yml'
       - 'docs/packages/bermuda.yaml'
       - 'patches/bermuda/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bermuda.yml'
-      - 'docs/packages/bermuda.yaml'
-      - 'patches/bermuda/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

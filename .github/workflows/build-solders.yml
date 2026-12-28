@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-solders.yml'
       - 'docs/packages/solders.yaml'
       - 'patches/solders/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-solders.yml'
-      - 'docs/packages/solders.yaml'
-      - 'patches/solders/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

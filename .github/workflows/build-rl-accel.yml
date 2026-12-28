@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-rl-accel.yml'
       - 'docs/packages/rl-accel.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rl-accel.yml'
-      - 'docs/packages/rl-accel.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

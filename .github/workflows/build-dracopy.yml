@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-dracopy.yml'
       - 'docs/packages/dracopy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dracopy.yml'
-      - 'docs/packages/dracopy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-posix-ipc.yml'
       - 'docs/packages/posix-ipc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-posix-ipc.yml'
-      - 'docs/packages/posix-ipc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyclothoids.yml'
       - 'docs/packages/pyclothoids.yaml'
       - 'patches/pyclothoids/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyclothoids.yml'
-      - 'docs/packages/pyclothoids.yaml'
-      - 'patches/pyclothoids/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

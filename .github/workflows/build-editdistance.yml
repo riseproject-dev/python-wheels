@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-editdistance.yml'
       - 'docs/packages/editdistance.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-editdistance.yml'
-      - 'docs/packages/editdistance.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

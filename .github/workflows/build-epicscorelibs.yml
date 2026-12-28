@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-epicscorelibs.yml'
       - 'docs/packages/epicscorelibs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-epicscorelibs.yml'
-      - 'docs/packages/epicscorelibs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

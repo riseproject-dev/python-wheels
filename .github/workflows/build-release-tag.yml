@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-release-tag.yml'
       - 'docs/packages/release-tag.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-release-tag.yml'
-      - 'docs/packages/release-tag.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

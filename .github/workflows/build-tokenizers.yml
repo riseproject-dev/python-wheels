@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-tokenizers.yml'
       - 'docs/packages/tokenizers.yaml'
       - 'patches/tokenizers/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tokenizers.yml'
-      - 'docs/packages/tokenizers.yaml'
-      - 'patches/tokenizers/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

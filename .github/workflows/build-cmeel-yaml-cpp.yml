@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-yaml-cpp.yml'
       - 'docs/packages/cmeel-yaml-cpp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-yaml-cpp.yml'
-      - 'docs/packages/cmeel-yaml-cpp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

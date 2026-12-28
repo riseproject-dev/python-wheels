@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-charset-normalizer.yml'
       - 'docs/packages/charset-normalizer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-charset-normalizer.yml'
-      - 'docs/packages/charset-normalizer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

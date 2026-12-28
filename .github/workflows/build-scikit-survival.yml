@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-scikit-survival.yml'
       - 'docs/packages/scikit-survival.yaml'
       - 'patches/scikit-survival/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scikit-survival.yml'
-      - 'docs/packages/scikit-survival.yaml'
-      - 'patches/scikit-survival/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-sphn.yml'
       - 'docs/packages/sphn.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sphn.yml'
-      - 'docs/packages/sphn.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

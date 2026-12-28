@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ast-grep-py.yml'
       - 'docs/packages/ast-grep-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ast-grep-py.yml'
-      - 'docs/packages/ast-grep-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

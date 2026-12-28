@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-bx-python.yml'
       - 'docs/packages/bx-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bx-python.yml'
-      - 'docs/packages/bx-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

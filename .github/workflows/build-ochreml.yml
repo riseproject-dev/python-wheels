@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-ochreml.yml'
       - 'docs/packages/ochreml.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ochreml.yml'
-      - 'docs/packages/ochreml.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

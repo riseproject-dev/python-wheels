@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-python-active-directory.yml'
       - 'docs/packages/python-active-directory.yaml'
       - 'patches/python-active-directory/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-active-directory.yml'
-      - 'docs/packages/python-active-directory.yaml'
-      - 'patches/python-active-directory/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

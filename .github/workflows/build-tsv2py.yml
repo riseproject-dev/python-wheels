@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-tsv2py.yml'
       - 'docs/packages/tsv2py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tsv2py.yml'
-      - 'docs/packages/tsv2py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

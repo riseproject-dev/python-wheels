@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-rasterio.yml'
       - 'docs/packages/rasterio.yaml'
       - 'patches/rasterio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rasterio.yml'
-      - 'docs/packages/rasterio.yaml'
-      - 'patches/rasterio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

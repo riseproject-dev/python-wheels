@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ultrafast-pycocotools.yml'
       - 'docs/packages/ultrafast-pycocotools.yaml'
       - 'patches/ultrafast-pycocotools/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ultrafast-pycocotools.yml'
-      - 'docs/packages/ultrafast-pycocotools.yaml'
-      - 'patches/ultrafast-pycocotools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

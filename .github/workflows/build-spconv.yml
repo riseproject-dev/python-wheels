@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-spconv.yml'
       - 'docs/packages/spconv.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spconv.yml'
-      - 'docs/packages/spconv.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

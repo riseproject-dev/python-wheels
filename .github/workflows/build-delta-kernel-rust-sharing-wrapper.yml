@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-delta-kernel-rust-sharing-wrapper.yml'
       - 'docs/packages/delta-kernel-rust-sharing-wrapper.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-delta-kernel-rust-sharing-wrapper.yml'
-      - 'docs/packages/delta-kernel-rust-sharing-wrapper.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

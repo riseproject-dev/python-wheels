@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-passagemath-cddlib.yml'
       - 'docs/packages/passagemath-cddlib.yaml'
       - 'patches/passagemath-cddlib/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-cddlib.yml'
-      - 'docs/packages/passagemath-cddlib.yaml'
-      - 'patches/passagemath-cddlib/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

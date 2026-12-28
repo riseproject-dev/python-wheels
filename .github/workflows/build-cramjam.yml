@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cramjam.yml'
       - 'docs/packages/cramjam.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cramjam.yml'
-      - 'docs/packages/cramjam.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

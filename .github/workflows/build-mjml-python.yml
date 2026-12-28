@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mjml-python.yml'
       - 'docs/packages/mjml-python.yaml'
       - 'patches/mjml-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mjml-python.yml'
-      - 'docs/packages/mjml-python.yaml'
-      - 'patches/mjml-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

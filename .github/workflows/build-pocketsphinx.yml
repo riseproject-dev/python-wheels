@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-pocketsphinx.yml'
       - 'docs/packages/pocketsphinx.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pocketsphinx.yml'
-      - 'docs/packages/pocketsphinx.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyonmttok.yml'
       - 'docs/packages/pyonmttok.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyonmttok.yml'
-      - 'docs/packages/pyonmttok.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

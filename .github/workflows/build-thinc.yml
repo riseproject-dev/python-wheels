@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-thinc.yml'
       - 'docs/packages/thinc.yaml'
       - 'patches/thinc/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-thinc.yml'
-      - 'docs/packages/thinc.yaml'
-      - 'patches/thinc/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

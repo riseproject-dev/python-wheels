@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-sgp4.yml'
       - 'docs/packages/sgp4.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sgp4.yml'
-      - 'docs/packages/sgp4.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

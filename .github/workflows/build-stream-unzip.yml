@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-stream-unzip.yml'
       - 'docs/packages/stream-unzip.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-stream-unzip.yml'
-      - 'docs/packages/stream-unzip.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-py-svg-hush.yml'
       - 'docs/packages/py-svg-hush.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-py-svg-hush.yml'
-      - 'docs/packages/py-svg-hush.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-inflate64.yml'
       - 'docs/packages/inflate64.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-inflate64.yml'
-      - 'docs/packages/inflate64.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

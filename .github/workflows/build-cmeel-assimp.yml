@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-assimp.yml'
       - 'docs/packages/cmeel-assimp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-assimp.yml'
-      - 'docs/packages/cmeel-assimp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

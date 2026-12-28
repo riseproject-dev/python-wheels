@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-h5py.yml'
       - 'docs/packages/h5py.yaml'
       - 'patches/h5py/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-h5py.yml'
-      - 'docs/packages/h5py.yaml'
-      - 'patches/h5py/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

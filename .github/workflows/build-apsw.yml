@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-apsw.yml'
       - 'docs/packages/apsw.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-apsw.yml'
-      - 'docs/packages/apsw.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

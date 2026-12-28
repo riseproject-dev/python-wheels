@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-faster-coco-eval.yml'
       - 'docs/packages/faster-coco-eval.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-faster-coco-eval.yml'
-      - 'docs/packages/faster-coco-eval.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

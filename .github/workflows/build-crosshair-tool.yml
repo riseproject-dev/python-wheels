@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-crosshair-tool.yml'
       - 'docs/packages/crosshair-tool.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-crosshair-tool.yml'
-      - 'docs/packages/crosshair-tool.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-hydraters.yml'
       - 'docs/packages/hydraters.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hydraters.yml'
-      - 'docs/packages/hydraters.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

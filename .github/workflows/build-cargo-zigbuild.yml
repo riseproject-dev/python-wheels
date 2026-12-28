@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-cargo-zigbuild.yml'
       - 'docs/packages/cargo-zigbuild.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cargo-zigbuild.yml'
-      - 'docs/packages/cargo-zigbuild.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

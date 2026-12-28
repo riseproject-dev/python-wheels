@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-asynch.yml'
       - 'docs/packages/asynch.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-asynch.yml'
-      - 'docs/packages/asynch.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

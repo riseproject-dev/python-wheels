@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fnv-hash-fast.yml'
       - 'docs/packages/fnv-hash-fast.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fnv-hash-fast.yml'
-      - 'docs/packages/fnv-hash-fast.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

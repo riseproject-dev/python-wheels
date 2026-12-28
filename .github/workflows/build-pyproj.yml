@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyproj.yml'
       - 'docs/packages/pyproj.yaml'
       - 'patches/pyproj/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyproj.yml'
-      - 'docs/packages/pyproj.yaml'
-      - 'patches/pyproj/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

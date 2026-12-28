@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-healpy.yml'
       - 'docs/packages/healpy.yaml'
       - 'patches/healpy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-healpy.yml'
-      - 'docs/packages/healpy.yaml'
-      - 'patches/healpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

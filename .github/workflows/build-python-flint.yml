@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-python-flint.yml'
       - 'docs/packages/python-flint.yaml'
       - 'patches/python-flint/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-flint.yml'
-      - 'docs/packages/python-flint.yaml'
-      - 'patches/python-flint/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

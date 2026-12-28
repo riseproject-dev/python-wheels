@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-srsly.yml'
       - 'docs/packages/srsly.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-srsly.yml'
-      - 'docs/packages/srsly.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

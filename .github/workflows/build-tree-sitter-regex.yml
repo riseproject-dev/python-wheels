@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tree-sitter-regex.yml'
       - 'docs/packages/tree-sitter-regex.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tree-sitter-regex.yml'
-      - 'docs/packages/tree-sitter-regex.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

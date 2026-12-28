@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-mecab-python3.yml'
       - 'docs/packages/mecab-python3.yaml'
       - 'patches/mecab-python3/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mecab-python3.yml'
-      - 'docs/packages/mecab-python3.yaml'
-      - 'patches/mecab-python3/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

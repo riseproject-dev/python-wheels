@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-passagemath-tdlib.yml'
       - 'docs/packages/passagemath-tdlib.yaml'
       - 'patches/passagemath-tdlib/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-tdlib.yml'
-      - 'docs/packages/passagemath-tdlib.yaml'
-      - 'patches/passagemath-tdlib/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

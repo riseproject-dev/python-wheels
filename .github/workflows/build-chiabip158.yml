@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-chiabip158.yml'
       - 'docs/packages/chiabip158.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chiabip158.yml'
-      - 'docs/packages/chiabip158.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

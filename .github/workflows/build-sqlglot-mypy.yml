@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-sqlglot-mypy.yml'
       - 'docs/packages/sqlglot-mypy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sqlglot-mypy.yml'
-      - 'docs/packages/sqlglot-mypy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

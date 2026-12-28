@@ -29,11 +29,6 @@ on:
     paths:
       - '.github/workflows/build-python-ripgrep.yml'
       - 'docs/packages/python-ripgrep.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-ripgrep.yml'
-      - 'docs/packages/python-ripgrep.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

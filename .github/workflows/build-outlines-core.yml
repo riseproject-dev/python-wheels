@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-outlines-core.yml'
       - 'docs/packages/outlines-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-outlines-core.yml'
-      - 'docs/packages/outlines-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

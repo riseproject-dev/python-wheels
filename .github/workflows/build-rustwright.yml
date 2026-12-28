@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-rustwright.yml'
       - 'docs/packages/rustwright.yaml'
       - 'patches/rustwright/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rustwright.yml'
-      - 'docs/packages/rustwright.yaml'
-      - 'patches/rustwright/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

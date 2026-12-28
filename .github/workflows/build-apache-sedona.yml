@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-apache-sedona.yml'
       - 'docs/packages/apache-sedona.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-apache-sedona.yml'
-      - 'docs/packages/apache-sedona.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

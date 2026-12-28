@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-onyx-devtools.yml'
       - 'docs/packages/onyx-devtools.yaml'
       - 'patches/onyx-devtools/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onyx-devtools.yml'
-      - 'docs/packages/onyx-devtools.yaml'
-      - 'patches/onyx-devtools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

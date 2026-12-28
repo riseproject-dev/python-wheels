@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-json-stream-rs-tokenizer.yml'
       - 'docs/packages/json-stream-rs-tokenizer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-json-stream-rs-tokenizer.yml'
-      - 'docs/packages/json-stream-rs-tokenizer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

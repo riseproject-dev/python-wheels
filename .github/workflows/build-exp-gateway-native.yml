@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-exp-gateway-native.yml'
       - 'docs/packages/exp-gateway-native.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-exp-gateway-native.yml'
-      - 'docs/packages/exp-gateway-native.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

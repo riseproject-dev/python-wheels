@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyocto.yml'
       - 'docs/packages/pyocto.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyocto.yml'
-      - 'docs/packages/pyocto.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

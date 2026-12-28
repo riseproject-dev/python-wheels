@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-convertertools.yml'
       - 'docs/packages/convertertools.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-convertertools.yml'
-      - 'docs/packages/convertertools.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

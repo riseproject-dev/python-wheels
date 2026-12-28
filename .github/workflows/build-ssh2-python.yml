@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ssh2-python.yml'
       - 'docs/packages/ssh2-python.yaml'
       - 'patches/ssh2-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ssh2-python.yml'
-      - 'docs/packages/ssh2-python.yaml'
-      - 'patches/ssh2-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

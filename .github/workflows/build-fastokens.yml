@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-fastokens.yml'
       - 'docs/packages/fastokens.yaml'
       - 'patches/fastokens/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastokens.yml'
-      - 'docs/packages/fastokens.yaml'
-      - 'patches/fastokens/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

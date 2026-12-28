@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-sqruff.yml'
       - 'docs/packages/sqruff.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sqruff.yml'
-      - 'docs/packages/sqruff.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

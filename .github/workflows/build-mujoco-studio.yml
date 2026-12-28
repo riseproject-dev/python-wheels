@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-mujoco-studio.yml'
       - 'docs/packages/mujoco-studio.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mujoco-studio.yml'
-      - 'docs/packages/mujoco-studio.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

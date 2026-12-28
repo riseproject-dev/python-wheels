@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tantivy.yml'
       - 'docs/packages/tantivy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tantivy.yml'
-      - 'docs/packages/tantivy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

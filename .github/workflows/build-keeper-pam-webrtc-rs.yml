@@ -32,12 +32,6 @@ on:
       - '.github/workflows/build-keeper-pam-webrtc-rs.yml'
       - 'docs/packages/keeper-pam-webrtc-rs.yaml'
       - 'patches/keeper-pam-webrtc-rs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-keeper-pam-webrtc-rs.yml'
-      - 'docs/packages/keeper-pam-webrtc-rs.yaml'
-      - 'patches/keeper-pam-webrtc-rs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

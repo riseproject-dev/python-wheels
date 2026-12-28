@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-strix-agent.yml'
       - 'docs/packages/strix-agent.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-strix-agent.yml'
-      - 'docs/packages/strix-agent.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

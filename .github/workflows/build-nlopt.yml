@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-nlopt.yml'
       - 'docs/packages/nlopt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nlopt.yml'
-      - 'docs/packages/nlopt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-cadquery-ocp-stubs.yml'
       - 'docs/packages/cadquery-ocp-stubs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cadquery-ocp-stubs.yml'
-      - 'docs/packages/cadquery-ocp-stubs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-serpyco-rs.yml'
       - 'docs/packages/serpyco-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-serpyco-rs.yml'
-      - 'docs/packages/serpyco-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

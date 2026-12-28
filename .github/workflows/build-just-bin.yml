@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-just-bin.yml'
       - 'docs/packages/just-bin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-just-bin.yml'
-      - 'docs/packages/just-bin.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

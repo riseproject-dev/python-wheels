@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-urdfdom.yml'
       - 'docs/packages/cmeel-urdfdom.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-urdfdom.yml'
-      - 'docs/packages/cmeel-urdfdom.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-kernels-data.yml'
       - 'docs/packages/kernels-data.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kernels-data.yml'
-      - 'docs/packages/kernels-data.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

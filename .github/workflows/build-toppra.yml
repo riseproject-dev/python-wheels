@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-toppra.yml'
       - 'docs/packages/toppra.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-toppra.yml'
-      - 'docs/packages/toppra.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

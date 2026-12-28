@@ -23,11 +23,6 @@ on:
       - '.github/workflows/build-dynet38.yml'
       - 'docs/packages/dynet38.yaml'
       - 'patches/dynet38/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dynet38.yml'
-      - 'docs/packages/dynet38.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

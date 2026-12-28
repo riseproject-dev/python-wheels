@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-indexed-gzip.yml'
       - 'docs/packages/indexed-gzip.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-indexed-gzip.yml'
-      - 'docs/packages/indexed-gzip.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

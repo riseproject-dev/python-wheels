@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-rensa.yml'
       - 'docs/packages/rensa.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rensa.yml'
-      - 'docs/packages/rensa.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

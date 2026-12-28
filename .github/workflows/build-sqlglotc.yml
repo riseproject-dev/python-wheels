@@ -35,11 +35,6 @@ on:
     paths:
       - '.github/workflows/build-sqlglotc.yml'
       - 'docs/packages/sqlglotc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sqlglotc.yml'
-      - 'docs/packages/sqlglotc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

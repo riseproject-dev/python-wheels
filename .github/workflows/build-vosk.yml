@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-vosk.yml'
       - 'docs/packages/vosk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vosk.yml'
-      - 'docs/packages/vosk.yaml'
 
 run-name: build-vosk ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

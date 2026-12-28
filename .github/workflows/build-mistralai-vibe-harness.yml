@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-mistralai-vibe-harness.yml'
       - 'docs/packages/mistralai-vibe-harness.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mistralai-vibe-harness.yml'
-      - 'docs/packages/mistralai-vibe-harness.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

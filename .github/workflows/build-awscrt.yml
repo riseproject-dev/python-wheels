@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-awscrt.yml'
       - 'docs/packages/awscrt.yaml'
       - 'patches/awscrt/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-awscrt.yml'
-      - 'docs/packages/awscrt.yaml'
-      - 'patches/awscrt/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

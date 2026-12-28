@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pmdarima.yml'
       - 'docs/packages/pmdarima.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pmdarima.yml'
-      - 'docs/packages/pmdarima.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

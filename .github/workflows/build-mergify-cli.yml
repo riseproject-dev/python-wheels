@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-mergify-cli.yml'
       - 'docs/packages/mergify-cli.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mergify-cli.yml'
-      - 'docs/packages/mergify-cli.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

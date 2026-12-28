@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-scikit-network.yml'
       - 'docs/packages/scikit-network.yaml'
       - 'patches/scikit-network/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scikit-network.yml'
-      - 'docs/packages/scikit-network.yaml'
-      - 'patches/scikit-network/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

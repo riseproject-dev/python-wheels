@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-freeze-core.yml'
       - 'docs/packages/freeze-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-freeze-core.yml'
-      - 'docs/packages/freeze-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

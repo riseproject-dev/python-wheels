@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-atomicx.yml'
       - 'docs/packages/atomicx.yaml'
       - 'patches/atomicx/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-atomicx.yml'
-      - 'docs/packages/atomicx.yaml'
-      - 'patches/atomicx/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

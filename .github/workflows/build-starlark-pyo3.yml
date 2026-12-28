@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-starlark-pyo3.yml'
       - 'docs/packages/starlark-pyo3.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-starlark-pyo3.yml'
-      - 'docs/packages/starlark-pyo3.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

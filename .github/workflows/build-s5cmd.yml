@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-s5cmd.yml'
       - 'docs/packages/s5cmd.yaml'
       - 'patches/s5cmd/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-s5cmd.yml'
-      - 'docs/packages/s5cmd.yaml'
-      - 'patches/s5cmd/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-connected-components-3d.yml'
       - 'docs/packages/connected-components-3d.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-connected-components-3d.yml'
-      - 'docs/packages/connected-components-3d.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

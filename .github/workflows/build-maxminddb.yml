@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-maxminddb.yml'
       - 'docs/packages/maxminddb.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-maxminddb.yml'
-      - 'docs/packages/maxminddb.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

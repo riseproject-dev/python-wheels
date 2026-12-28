@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-c2pa-python.yml'
       - 'docs/packages/c2pa-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-c2pa-python.yml'
-      - 'docs/packages/c2pa-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

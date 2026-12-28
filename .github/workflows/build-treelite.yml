@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-treelite.yml'
       - 'docs/packages/treelite.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-treelite.yml'
-      - 'docs/packages/treelite.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

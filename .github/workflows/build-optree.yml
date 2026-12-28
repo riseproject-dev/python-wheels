@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-optree.yml'
       - 'docs/packages/optree.yaml'
       - 'patches/optree/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-optree.yml'
-      - 'docs/packages/optree.yaml'
-      - 'patches/optree/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

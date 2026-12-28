@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-dm-tree.yml'
       - 'docs/packages/dm-tree.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dm-tree.yml'
-      - 'docs/packages/dm-tree.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-dolphin-memory-engine.yml'
       - 'docs/packages/dolphin-memory-engine.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dolphin-memory-engine.yml'
-      - 'docs/packages/dolphin-memory-engine.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

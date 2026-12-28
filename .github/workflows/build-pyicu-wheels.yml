@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pyicu-wheels.yml'
       - 'docs/packages/pyicu-wheels.yaml'
       - 'patches/pyicu-wheels/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyicu-wheels.yml'
-      - 'docs/packages/pyicu-wheels.yaml'
-      - 'patches/pyicu-wheels/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

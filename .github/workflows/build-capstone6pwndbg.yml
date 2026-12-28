@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-capstone6pwndbg.yml'
       - 'docs/packages/capstone6pwndbg.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-capstone6pwndbg.yml'
-      - 'docs/packages/capstone6pwndbg.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

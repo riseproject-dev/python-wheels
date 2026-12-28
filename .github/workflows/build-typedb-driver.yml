@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-typedb-driver.yml'
       - 'docs/packages/typedb-driver.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-typedb-driver.yml'
-      - 'docs/packages/typedb-driver.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

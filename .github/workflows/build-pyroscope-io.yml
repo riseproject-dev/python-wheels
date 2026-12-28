@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pyroscope-io.yml'
       - 'docs/packages/pyroscope-io.yaml'
       - 'patches/pyroscope-io/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyroscope-io.yml'
-      - 'docs/packages/pyroscope-io.yaml'
-      - 'patches/pyroscope-io/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

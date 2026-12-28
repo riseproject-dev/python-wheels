@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-gseapy.yml'
       - 'docs/packages/gseapy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gseapy.yml'
-      - 'docs/packages/gseapy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

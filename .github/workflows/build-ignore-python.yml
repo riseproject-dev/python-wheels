@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-ignore-python.yml'
       - 'docs/packages/ignore-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ignore-python.yml'
-      - 'docs/packages/ignore-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

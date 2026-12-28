@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyicu-binary.yml'
       - 'docs/packages/pyicu-binary.yaml'
       - 'patches/pyicu-binary/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyicu-binary.yml'
-      - 'docs/packages/pyicu-binary.yaml'
-      - 'patches/pyicu-binary/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

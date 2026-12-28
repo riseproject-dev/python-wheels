@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-flpc.yml'
       - 'docs/packages/flpc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-flpc.yml'
-      - 'docs/packages/flpc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

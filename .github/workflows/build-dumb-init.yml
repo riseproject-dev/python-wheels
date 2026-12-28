@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-dumb-init.yml'
       - 'docs/packages/dumb-init.yaml'
       - 'patches/dumb-init/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dumb-init.yml'
-      - 'docs/packages/dumb-init.yaml'
-      - 'patches/dumb-init/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

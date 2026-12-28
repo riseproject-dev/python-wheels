@@ -29,12 +29,6 @@ on:
       - '.github/workflows/build-fiftyone-db.yml'
       - 'docs/packages/fiftyone-db.yaml'
       - 'patches/fiftyone-db/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fiftyone-db.yml'
-      - 'docs/packages/fiftyone-db.yaml'
-      - 'patches/fiftyone-db/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

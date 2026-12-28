@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-wigners.yml'
       - 'docs/packages/wigners.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wigners.yml'
-      - 'docs/packages/wigners.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

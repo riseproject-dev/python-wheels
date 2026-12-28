@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-python-fcl.yml'
       - 'docs/packages/python-fcl.yaml'
       - 'patches/python-fcl/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-fcl.yml'
-      - 'docs/packages/python-fcl.yaml'
-      - 'patches/python-fcl/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

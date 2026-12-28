@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-mitmproxy-rs.yml'
       - 'docs/packages/mitmproxy-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mitmproxy-rs.yml'
-      - 'docs/packages/mitmproxy-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-passagemath-mcqd.yml'
       - 'docs/packages/passagemath-mcqd.yaml'
       - 'patches/passagemath-mcqd/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-mcqd.yml'
-      - 'docs/packages/passagemath-mcqd.yaml'
-      - 'patches/passagemath-mcqd/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

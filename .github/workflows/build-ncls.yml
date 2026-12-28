@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-ncls.yml'
       - 'docs/packages/ncls.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ncls.yml'
-      - 'docs/packages/ncls.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

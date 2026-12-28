@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-arc4.yml'
       - 'docs/packages/arc4.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-arc4.yml'
-      - 'docs/packages/arc4.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

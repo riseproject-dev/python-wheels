@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-python-lcms2.yml'
       - 'docs/packages/python-lcms2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-lcms2.yml'
-      - 'docs/packages/python-lcms2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-certbot-dns-multi.yml'
       - 'docs/packages/certbot-dns-multi.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-certbot-dns-multi.yml'
-      - 'docs/packages/certbot-dns-multi.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -18,11 +18,6 @@ on:
     paths:
       - '.github/workflows/build-cffi.yml'
       - 'docs/packages/cffi.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cffi.yml'
-      - 'docs/packages/cffi.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

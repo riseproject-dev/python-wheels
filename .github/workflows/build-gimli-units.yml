@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-gimli-units.yml'
       - 'docs/packages/gimli-units.yaml'
       - 'patches/gimli-units/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gimli-units.yml'
-      - 'docs/packages/gimli-units.yaml'
-      - 'patches/gimli-units/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

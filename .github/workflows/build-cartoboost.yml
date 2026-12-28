@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-cartoboost.yml'
       - 'docs/packages/cartoboost.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cartoboost.yml'
-      - 'docs/packages/cartoboost.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

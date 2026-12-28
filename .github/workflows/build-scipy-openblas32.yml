@@ -48,12 +48,6 @@ on:
       - '.github/workflows/build-scipy-openblas32.yml'
       - 'docs/packages/scipy-openblas32.yaml'
       - 'patches/scipy-openblas32/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scipy-openblas32.yml'
-      - 'docs/packages/scipy-openblas32.yaml'
-      - 'patches/scipy-openblas32/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

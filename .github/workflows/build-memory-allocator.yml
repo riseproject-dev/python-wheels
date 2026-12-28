@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-memory-allocator.yml'
       - 'docs/packages/memory-allocator.yaml'
       - 'patches/memory-allocator/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-memory-allocator.yml'
-      - 'docs/packages/memory-allocator.yaml'
-      - 'patches/memory-allocator/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-sherpa-onnx.yml'
       - 'docs/packages/sherpa-onnx.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sherpa-onnx.yml'
-      - 'docs/packages/sherpa-onnx.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

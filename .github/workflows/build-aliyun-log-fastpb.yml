@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-aliyun-log-fastpb.yml'
       - 'docs/packages/aliyun-log-fastpb.yaml'
       - 'patches/aliyun-log-fastpb/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-aliyun-log-fastpb.yml'
-      - 'docs/packages/aliyun-log-fastpb.yaml'
-      - 'patches/aliyun-log-fastpb/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

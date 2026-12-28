@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-coremltools.yml'
       - 'docs/packages/coremltools.yaml'
       - 'patches/coremltools/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-coremltools.yml'
-      - 'docs/packages/coremltools.yaml'
-      - 'patches/coremltools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

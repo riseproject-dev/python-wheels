@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-py-yaml12.yml'
       - 'docs/packages/py-yaml12.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-py-yaml12.yml'
-      - 'docs/packages/py-yaml12.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

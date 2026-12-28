@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyarrow.yml'
       - 'docs/packages/pyarrow.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyarrow.yml'
-      - 'docs/packages/pyarrow.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

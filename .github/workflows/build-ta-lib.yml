@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-ta-lib.yml'
       - 'docs/packages/ta-lib.yaml'
       - 'patches/ta-lib/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ta-lib.yml'
-      - 'docs/packages/ta-lib.yaml'
-      - 'patches/ta-lib/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

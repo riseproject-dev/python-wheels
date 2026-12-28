@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-mapfile-parser.yml'
       - 'docs/packages/mapfile-parser.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mapfile-parser.yml'
-      - 'docs/packages/mapfile-parser.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

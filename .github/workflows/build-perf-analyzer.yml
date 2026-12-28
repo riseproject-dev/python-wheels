@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-perf-analyzer.yml'
       - 'docs/packages/perf-analyzer.yaml'
       - 'patches/perf-analyzer/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-perf-analyzer.yml'
-      - 'docs/packages/perf-analyzer.yaml'
-      - 'patches/perf-analyzer/**'
 
 run-name: build-perf-analyzer ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

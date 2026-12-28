@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-plyvel.yml'
       - 'docs/packages/plyvel.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-plyvel.yml'
-      - 'docs/packages/plyvel.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-asyncmy2.yml'
       - 'docs/packages/asyncmy2.yaml'
       - 'patches/asyncmy2/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-asyncmy2.yml'
-      - 'docs/packages/asyncmy2.yaml'
-      - 'patches/asyncmy2/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

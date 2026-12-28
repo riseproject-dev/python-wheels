@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-tflite-runtime.yml'
       - 'docs/packages/tflite-runtime.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tflite-runtime.yml'
-      - 'docs/packages/tflite-runtime.yaml'
 
 run-name: build-tflite-runtime ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

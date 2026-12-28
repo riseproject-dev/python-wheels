@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-speedict.yml'
       - 'docs/packages/speedict.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-speedict.yml'
-      - 'docs/packages/speedict.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

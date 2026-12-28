@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-libsass.yml'
       - 'docs/packages/libsass.yaml'
       - 'patches/libsass/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-libsass.yml'
-      - 'docs/packages/libsass.yaml'
-      - 'patches/libsass/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pyjpegls.yml'
       - 'docs/packages/pyjpegls.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyjpegls.yml'
-      - 'docs/packages/pyjpegls.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ruamel-yaml-clib.yml'
       - 'docs/packages/ruamel-yaml-clib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ruamel-yaml-clib.yml'
-      - 'docs/packages/ruamel-yaml-clib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyjpt.yml'
       - 'docs/packages/pyjpt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyjpt.yml'
-      - 'docs/packages/pyjpt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

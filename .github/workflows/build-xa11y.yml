@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-xa11y.yml'
       - 'docs/packages/xa11y.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xa11y.yml'
-      - 'docs/packages/xa11y.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

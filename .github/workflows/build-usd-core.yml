@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-usd-core.yml'
       - 'docs/packages/usd-core.yaml'
       - 'patches/usd-core/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-usd-core.yml'
-      - 'docs/packages/usd-core.yaml'
-      - 'patches/usd-core/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

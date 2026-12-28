@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-packmol.yml'
       - 'docs/packages/packmol.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-packmol.yml'
-      - 'docs/packages/packmol.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

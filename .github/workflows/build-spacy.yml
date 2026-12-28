@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-spacy.yml'
       - 'docs/packages/spacy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spacy.yml'
-      - 'docs/packages/spacy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

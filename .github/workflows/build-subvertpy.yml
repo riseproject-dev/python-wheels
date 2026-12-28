@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-subvertpy.yml'
       - 'docs/packages/subvertpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-subvertpy.yml'
-      - 'docs/packages/subvertpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

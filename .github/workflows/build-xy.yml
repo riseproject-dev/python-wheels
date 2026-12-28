@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-xy.yml'
       - 'docs/packages/xy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xy.yml'
-      - 'docs/packages/xy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

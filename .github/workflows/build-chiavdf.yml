@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-chiavdf.yml'
       - 'docs/packages/chiavdf.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chiavdf.yml'
-      - 'docs/packages/chiavdf.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

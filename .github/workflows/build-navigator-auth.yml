@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-navigator-auth.yml'
       - 'docs/packages/navigator-auth.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-navigator-auth.yml'
-      - 'docs/packages/navigator-auth.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

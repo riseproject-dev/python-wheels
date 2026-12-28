@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-kaldifst.yml'
       - 'docs/packages/kaldifst.yaml'
       - 'patches/kaldifst/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kaldifst.yml'
-      - 'docs/packages/kaldifst.yaml'
-      - 'patches/kaldifst/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

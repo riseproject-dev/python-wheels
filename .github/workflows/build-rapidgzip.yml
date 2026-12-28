@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-rapidgzip.yml'
       - 'docs/packages/rapidgzip.yaml'
       - 'patches/rapidgzip/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rapidgzip.yml'
-      - 'docs/packages/rapidgzip.yaml'
-      - 'patches/rapidgzip/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

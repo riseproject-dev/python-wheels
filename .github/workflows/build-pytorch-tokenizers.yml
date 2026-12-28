@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pytorch-tokenizers.yml'
       - 'docs/packages/pytorch-tokenizers.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytorch-tokenizers.yml'
-      - 'docs/packages/pytorch-tokenizers.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -19,12 +19,6 @@ on:
       - '.github/workflows/build-pillow.yml'
       - 'docs/packages/pillow.yaml'
       - 'patches/pillow/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pillow.yml'
-      - 'docs/packages/pillow.yaml'
-      - 'patches/pillow/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

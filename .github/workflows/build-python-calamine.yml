@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-python-calamine.yml'
       - 'docs/packages/python-calamine.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-calamine.yml'
-      - 'docs/packages/python-calamine.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

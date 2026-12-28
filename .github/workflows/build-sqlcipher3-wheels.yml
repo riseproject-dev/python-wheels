@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-sqlcipher3-wheels.yml'
       - 'docs/packages/sqlcipher3-wheels.yaml'
       - 'patches/sqlcipher3-wheels/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sqlcipher3-wheels.yml'
-      - 'docs/packages/sqlcipher3-wheels.yaml'
-      - 'patches/sqlcipher3-wheels/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

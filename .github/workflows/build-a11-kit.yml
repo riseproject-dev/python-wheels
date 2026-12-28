@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-a11-kit.yml'
       - 'docs/packages/a11-kit.yaml'
       - 'patches/a11-kit/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-a11-kit.yml'
-      - 'docs/packages/a11-kit.yaml'
-      - 'patches/a11-kit/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

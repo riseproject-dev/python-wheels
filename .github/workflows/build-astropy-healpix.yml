@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-astropy-healpix.yml'
       - 'docs/packages/astropy-healpix.yaml'
       - 'patches/astropy-healpix/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-astropy-healpix.yml'
-      - 'docs/packages/astropy-healpix.yaml'
-      - 'patches/astropy-healpix/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

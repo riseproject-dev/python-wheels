@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-rigour.yml'
       - 'docs/packages/rigour.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rigour.yml'
-      - 'docs/packages/rigour.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

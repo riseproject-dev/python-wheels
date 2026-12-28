@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pymaxflow.yml'
       - 'docs/packages/pymaxflow.yaml'
       - 'patches/pymaxflow/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymaxflow.yml'
-      - 'docs/packages/pymaxflow.yaml'
-      - 'patches/pymaxflow/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

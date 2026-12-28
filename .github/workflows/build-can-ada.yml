@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-can-ada.yml'
       - 'docs/packages/can-ada.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-can-ada.yml'
-      - 'docs/packages/can-ada.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

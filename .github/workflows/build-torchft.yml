@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-torchft.yml'
       - 'docs/packages/torchft.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-torchft.yml'
-      - 'docs/packages/torchft.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

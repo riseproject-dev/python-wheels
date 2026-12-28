@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-mcp-grafana.yml'
       - 'docs/packages/mcp-grafana.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mcp-grafana.yml'
-      - 'docs/packages/mcp-grafana.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

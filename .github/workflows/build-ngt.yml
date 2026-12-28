@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-ngt.yml'
       - 'docs/packages/ngt.yaml'
       - 'patches/ngt/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ngt.yml'
-      - 'docs/packages/ngt.yaml'
-      - 'patches/ngt/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

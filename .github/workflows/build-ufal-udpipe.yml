@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-ufal-udpipe.yml'
       - 'docs/packages/ufal-udpipe.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ufal-udpipe.yml'
-      - 'docs/packages/ufal-udpipe.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

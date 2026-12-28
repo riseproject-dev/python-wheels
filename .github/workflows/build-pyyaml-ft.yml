@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-pyyaml-ft.yml'
       - 'docs/packages/pyyaml-ft.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyyaml-ft.yml'
-      - 'docs/packages/pyyaml-ft.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

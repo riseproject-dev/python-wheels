@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-astroscrappy.yml'
       - 'docs/packages/astroscrappy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-astroscrappy.yml'
-      - 'docs/packages/astroscrappy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

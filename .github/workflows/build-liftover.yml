@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-liftover.yml'
       - 'docs/packages/liftover.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-liftover.yml'
-      - 'docs/packages/liftover.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

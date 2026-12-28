@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-cisco-ai-skill-scanner.yml'
       - 'docs/packages/cisco-ai-skill-scanner.yaml'
       - 'patches/cisco-ai-skill-scanner/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cisco-ai-skill-scanner.yml'
-      - 'docs/packages/cisco-ai-skill-scanner.yaml'
-      - 'patches/cisco-ai-skill-scanner/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

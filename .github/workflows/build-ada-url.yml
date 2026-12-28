@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-ada-url.yml'
       - 'docs/packages/ada-url.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ada-url.yml'
-      - 'docs/packages/ada-url.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

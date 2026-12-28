@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-glcontext.yml'
       - 'docs/packages/glcontext.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-glcontext.yml'
-      - 'docs/packages/glcontext.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

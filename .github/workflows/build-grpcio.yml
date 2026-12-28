@@ -19,12 +19,6 @@ on:
       - '.github/workflows/build-grpcio.yml'
       - 'docs/packages/grpcio.yaml'
       - 'patches/grpcio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-grpcio.yml'
-      - 'docs/packages/grpcio.yaml'
-      - 'patches/grpcio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

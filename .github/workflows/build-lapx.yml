@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-lapx.yml'
       - 'docs/packages/lapx.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lapx.yml'
-      - 'docs/packages/lapx.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

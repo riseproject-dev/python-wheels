@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-tornado.yml'
       - 'docs/packages/tornado.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tornado.yml'
-      - 'docs/packages/tornado.yaml'
 
 env:
   UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/

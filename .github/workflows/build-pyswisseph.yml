@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyswisseph.yml'
       - 'docs/packages/pyswisseph.yaml'
       - 'patches/pyswisseph/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyswisseph.yml'
-      - 'docs/packages/pyswisseph.yaml'
-      - 'patches/pyswisseph/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

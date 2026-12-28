@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-coinutils.yml'
       - 'docs/packages/cmeel-coinutils.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-coinutils.yml'
-      - 'docs/packages/cmeel-coinutils.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

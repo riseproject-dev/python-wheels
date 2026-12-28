@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-hf-transfer.yml'
       - 'docs/packages/hf-transfer.yaml'
       - 'patches/hf-transfer/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hf-transfer.yml'
-      - 'docs/packages/hf-transfer.yaml'
-      - 'patches/hf-transfer/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

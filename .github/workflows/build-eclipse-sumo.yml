@@ -47,12 +47,6 @@ on:
       - '.github/workflows/build-eclipse-sumo.yml'
       - 'docs/packages/eclipse-sumo.yaml'
       - 'patches/eclipse-sumo/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-eclipse-sumo.yml'
-      - 'docs/packages/eclipse-sumo.yaml'
-      - 'patches/eclipse-sumo/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

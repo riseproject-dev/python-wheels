@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-ormar-utils.yml'
       - 'docs/packages/ormar-utils.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ormar-utils.yml'
-      - 'docs/packages/ormar-utils.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

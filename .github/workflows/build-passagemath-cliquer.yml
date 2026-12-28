@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-passagemath-cliquer.yml'
       - 'docs/packages/passagemath-cliquer.yaml'
       - 'patches/passagemath-cliquer/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-cliquer.yml'
-      - 'docs/packages/passagemath-cliquer.yaml'
-      - 'patches/passagemath-cliquer/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}

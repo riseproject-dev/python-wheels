@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-selectolax.yml'
       - 'docs/packages/selectolax.yaml'
       - 'patches/selectolax/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-selectolax.yml'
-      - 'docs/packages/selectolax.yaml'
-      - 'patches/selectolax/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

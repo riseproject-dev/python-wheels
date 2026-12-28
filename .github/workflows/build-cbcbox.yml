@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-cbcbox.yml'
       - 'docs/packages/cbcbox.yaml'
       - 'patches/cbcbox/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cbcbox.yml'
-      - 'docs/packages/cbcbox.yaml'
-      - 'patches/cbcbox/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

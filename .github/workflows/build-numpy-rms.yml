@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-numpy-rms.yml'
       - 'docs/packages/numpy-rms.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-numpy-rms.yml'
-      - 'docs/packages/numpy-rms.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

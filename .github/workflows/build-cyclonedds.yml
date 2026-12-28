@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-cyclonedds.yml'
       - 'docs/packages/cyclonedds.yaml'
       - 'patches/cyclonedds/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cyclonedds.yml'
-      - 'docs/packages/cyclonedds.yaml'
-      - 'patches/cyclonedds/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

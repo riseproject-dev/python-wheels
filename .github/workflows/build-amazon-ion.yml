@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-amazon-ion.yml'
       - 'docs/packages/amazon-ion.yaml'
       - 'patches/amazon-ion/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-amazon-ion.yml'
-      - 'docs/packages/amazon-ion.yaml'
-      - 'patches/amazon-ion/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

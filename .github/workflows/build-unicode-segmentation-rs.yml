@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-unicode-segmentation-rs.yml'
       - 'docs/packages/unicode-segmentation-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-unicode-segmentation-rs.yml'
-      - 'docs/packages/unicode-segmentation-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

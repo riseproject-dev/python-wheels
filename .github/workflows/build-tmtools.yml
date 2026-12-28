@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-tmtools.yml'
       - 'docs/packages/tmtools.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tmtools.yml'
-      - 'docs/packages/tmtools.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

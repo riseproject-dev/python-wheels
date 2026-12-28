@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-levenshtein.yml'
       - 'docs/packages/levenshtein.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-levenshtein.yml'
-      - 'docs/packages/levenshtein.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

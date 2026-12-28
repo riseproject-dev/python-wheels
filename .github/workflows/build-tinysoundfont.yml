@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-tinysoundfont.yml'
       - 'docs/packages/tinysoundfont.yaml'
       - 'patches/tinysoundfont/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tinysoundfont.yml'
-      - 'docs/packages/tinysoundfont.yaml'
-      - 'patches/tinysoundfont/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

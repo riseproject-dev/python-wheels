@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pygraphviz.yml'
       - 'docs/packages/pygraphviz.yaml'
       - 'patches/pygraphviz/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pygraphviz.yml'
-      - 'docs/packages/pygraphviz.yaml'
-      - 'patches/pygraphviz/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

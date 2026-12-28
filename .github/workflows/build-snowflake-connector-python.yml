@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-snowflake-connector-python.yml'
       - 'docs/packages/snowflake-connector-python.yaml'
       - 'patches/snowflake-connector-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-snowflake-connector-python.yml'
-      - 'docs/packages/snowflake-connector-python.yaml'
-      - 'patches/snowflake-connector-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-ydf.yml'
       - 'docs/packages/ydf.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ydf.yml'
-      - 'docs/packages/ydf.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

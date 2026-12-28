@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-cyhunspell.yml'
       - 'docs/packages/cyhunspell.yaml'
       - 'patches/cyhunspell/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cyhunspell.yml'
-      - 'docs/packages/cyhunspell.yaml'
-      - 'patches/cyhunspell/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-scikit-learn.yml'
       - 'docs/packages/scikit-learn.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scikit-learn.yml'
-      - 'docs/packages/scikit-learn.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

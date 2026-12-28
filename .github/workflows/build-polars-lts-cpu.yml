@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-polars-lts-cpu.yml'
       - 'docs/packages/polars-lts-cpu.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polars-lts-cpu.yml'
-      - 'docs/packages/polars-lts-cpu.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

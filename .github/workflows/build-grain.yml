@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-grain.yml'
       - 'docs/packages/grain.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-grain.yml'
-      - 'docs/packages/grain.yaml'
 
 run-name: build-grain ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

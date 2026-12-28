@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-markdown-it-pyrs.yml'
       - 'docs/packages/markdown-it-pyrs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-markdown-it-pyrs.yml'
-      - 'docs/packages/markdown-it-pyrs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

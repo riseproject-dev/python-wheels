@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pylsqpack.yml'
       - 'docs/packages/pylsqpack.yaml'
       - 'patches/pylsqpack/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylsqpack.yml'
-      - 'docs/packages/pylsqpack.yaml'
-      - 'patches/pylsqpack/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

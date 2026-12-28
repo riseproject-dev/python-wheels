@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-filprofiler.yml'
       - 'docs/packages/filprofiler.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-filprofiler.yml'
-      - 'docs/packages/filprofiler.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

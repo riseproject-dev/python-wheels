@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tree-sitter-typescript.yml'
       - 'docs/packages/tree-sitter-typescript.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tree-sitter-typescript.yml'
-      - 'docs/packages/tree-sitter-typescript.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

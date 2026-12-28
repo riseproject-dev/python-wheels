@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-zopfli.yml'
       - 'docs/packages/zopfli.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zopfli.yml'
-      - 'docs/packages/zopfli.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

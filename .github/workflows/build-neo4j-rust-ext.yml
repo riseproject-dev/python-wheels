@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-neo4j-rust-ext.yml'
       - 'docs/packages/neo4j-rust-ext.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-neo4j-rust-ext.yml'
-      - 'docs/packages/neo4j-rust-ext.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

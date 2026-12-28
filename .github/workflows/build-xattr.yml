@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-xattr.yml'
       - 'docs/packages/xattr.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xattr.yml'
-      - 'docs/packages/xattr.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

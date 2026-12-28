@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-console-bridge.yml'
       - 'docs/packages/cmeel-console-bridge.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-console-bridge.yml'
-      - 'docs/packages/cmeel-console-bridge.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

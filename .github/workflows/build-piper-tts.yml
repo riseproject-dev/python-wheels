@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-piper-tts.yml'
       - 'docs/packages/piper-tts.yaml'
       - 'patches/piper-tts/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-piper-tts.yml'
-      - 'docs/packages/piper-tts.yaml'
-      - 'patches/piper-tts/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

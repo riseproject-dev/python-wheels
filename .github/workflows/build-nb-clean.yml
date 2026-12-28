@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-nb-clean.yml'
       - 'docs/packages/nb-clean.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nb-clean.yml'
-      - 'docs/packages/nb-clean.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

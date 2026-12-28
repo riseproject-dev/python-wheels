@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-libvalkey.yml'
       - 'docs/packages/libvalkey.yaml'
       - 'patches/libvalkey/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-libvalkey.yml'
-      - 'docs/packages/libvalkey.yaml'
-      - 'patches/libvalkey/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

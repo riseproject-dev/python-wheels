@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-ciso8601.yml'
       - 'docs/packages/ciso8601.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ciso8601.yml'
-      - 'docs/packages/ciso8601.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

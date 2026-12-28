@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-d2-bin.yml'
       - 'docs/packages/d2-bin.yaml'
       - 'patches/d2-bin/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-d2-bin.yml'
-      - 'docs/packages/d2-bin.yaml'
-      - 'patches/d2-bin/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

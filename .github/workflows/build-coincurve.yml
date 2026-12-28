@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-coincurve.yml'
       - 'docs/packages/coincurve.yaml'
       - 'patches/coincurve/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-coincurve.yml'
-      - 'docs/packages/coincurve.yaml'
-      - 'patches/coincurve/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

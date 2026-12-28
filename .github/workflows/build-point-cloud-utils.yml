@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-point-cloud-utils.yml'
       - 'docs/packages/point-cloud-utils.yaml'
       - 'patches/point-cloud-utils/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-point-cloud-utils.yml'
-      - 'docs/packages/point-cloud-utils.yaml'
-      - 'patches/point-cloud-utils/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

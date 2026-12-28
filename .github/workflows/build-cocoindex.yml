@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-cocoindex.yml'
       - 'docs/packages/cocoindex.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cocoindex.yml'
-      - 'docs/packages/cocoindex.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

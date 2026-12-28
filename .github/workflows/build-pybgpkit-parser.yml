@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-pybgpkit-parser.yml'
       - 'docs/packages/pybgpkit-parser.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pybgpkit-parser.yml'
-      - 'docs/packages/pybgpkit-parser.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

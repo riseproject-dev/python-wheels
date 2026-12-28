@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ezc3d.yml'
       - 'docs/packages/ezc3d.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ezc3d.yml'
-      - 'docs/packages/ezc3d.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

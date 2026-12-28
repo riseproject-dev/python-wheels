@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-rebound.yml'
       - 'docs/packages/rebound.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rebound.yml'
-      - 'docs/packages/rebound.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

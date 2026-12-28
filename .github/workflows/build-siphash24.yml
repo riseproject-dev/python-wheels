@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-siphash24.yml'
       - 'docs/packages/siphash24.yaml'
       - 'patches/siphash24/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-siphash24.yml'
-      - 'docs/packages/siphash24.yaml'
-      - 'patches/siphash24/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

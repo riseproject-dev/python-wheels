@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pytokens.yml'
       - 'docs/packages/pytokens.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytokens.yml'
-      - 'docs/packages/pytokens.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

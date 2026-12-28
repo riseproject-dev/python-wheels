@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-valkey-glide.yml'
       - 'docs/packages/valkey-glide.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-valkey-glide.yml'
-      - 'docs/packages/valkey-glide.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-openviking.yml'
       - 'docs/packages/openviking.yaml'
       - 'patches/openviking/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openviking.yml'
-      - 'docs/packages/openviking.yaml'
-      - 'patches/openviking/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mssql-python-rs.yml'
       - 'docs/packages/mssql-python-rs.yaml'
       - 'patches/mssql-python-rs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mssql-python-rs.yml'
-      - 'docs/packages/mssql-python-rs.yaml'
-      - 'patches/mssql-python-rs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

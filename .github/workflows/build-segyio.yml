@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-segyio.yml'
       - 'docs/packages/segyio.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-segyio.yml'
-      - 'docs/packages/segyio.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

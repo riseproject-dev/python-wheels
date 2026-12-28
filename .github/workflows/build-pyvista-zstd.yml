@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyvista-zstd.yml'
       - 'docs/packages/pyvista-zstd.yaml'
       - 'patches/pyvista-zstd/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyvista-zstd.yml'
-      - 'docs/packages/pyvista-zstd.yaml'
-      - 'patches/pyvista-zstd/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-jh2.yml'
       - 'docs/packages/jh2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jh2.yml'
-      - 'docs/packages/jh2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

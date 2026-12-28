@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-h2o-wave.yml'
       - 'docs/packages/h2o-wave.yaml'
       - 'patches/h2o-wave/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-h2o-wave.yml'
-      - 'docs/packages/h2o-wave.yaml'
-      - 'patches/h2o-wave/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

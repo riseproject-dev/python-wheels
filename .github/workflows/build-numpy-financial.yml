@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-numpy-financial.yml'
       - 'docs/packages/numpy-financial.yaml'
       - 'patches/numpy-financial/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-numpy-financial.yml'
-      - 'docs/packages/numpy-financial.yaml'
-      - 'patches/numpy-financial/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

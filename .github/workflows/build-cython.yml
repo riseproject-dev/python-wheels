@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-cython.yml'
       - 'docs/packages/cython.yaml'
       - 'patches/cython/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cython.yml'
-      - 'docs/packages/cython.yaml'
-      - 'patches/cython/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

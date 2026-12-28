@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-spacy-alignments.yml'
       - 'docs/packages/spacy-alignments.yaml'
       - 'patches/spacy-alignments/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spacy-alignments.yml'
-      - 'docs/packages/spacy-alignments.yaml'
-      - 'patches/spacy-alignments/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

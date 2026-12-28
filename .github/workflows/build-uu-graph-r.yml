@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-uu-graph-r.yml'
       - 'docs/packages/uu-graph-r.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-uu-graph-r.yml'
-      - 'docs/packages/uu-graph-r.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

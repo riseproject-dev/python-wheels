@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-semgrep.yml'
       - 'docs/packages/semgrep.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-semgrep.yml'
-      - 'docs/packages/semgrep.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

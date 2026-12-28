@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-burner-redis.yml'
       - 'docs/packages/burner-redis.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-burner-redis.yml'
-      - 'docs/packages/burner-redis.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

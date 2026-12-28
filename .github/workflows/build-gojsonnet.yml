@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-gojsonnet.yml'
       - 'docs/packages/gojsonnet.yaml'
       - 'patches/gojsonnet/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gojsonnet.yml'
-      - 'docs/packages/gojsonnet.yaml'
-      - 'patches/gojsonnet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

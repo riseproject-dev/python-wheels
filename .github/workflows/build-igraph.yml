@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-igraph.yml'
       - 'docs/packages/igraph.yaml'
       - 'patches/igraph/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-igraph.yml'
-      - 'docs/packages/igraph.yaml'
-      - 'patches/igraph/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

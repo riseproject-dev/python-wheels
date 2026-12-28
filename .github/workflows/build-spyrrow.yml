@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-spyrrow.yml'
       - 'docs/packages/spyrrow.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spyrrow.yml'
-      - 'docs/packages/spyrrow.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

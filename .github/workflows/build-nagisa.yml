@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-nagisa.yml'
       - 'docs/packages/nagisa.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nagisa.yml'
-      - 'docs/packages/nagisa.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

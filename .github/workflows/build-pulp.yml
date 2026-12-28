@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pulp.yml'
       - 'docs/packages/pulp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pulp.yml'
-      - 'docs/packages/pulp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

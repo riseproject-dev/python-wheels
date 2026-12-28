@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-semble-grammars.yml'
       - 'docs/packages/semble-grammars.yaml'
       - 'patches/semble-grammars/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-semble-grammars.yml'
-      - 'docs/packages/semble-grammars.yaml'
-      - 'patches/semble-grammars/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

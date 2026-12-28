@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-btrees.yml'
       - 'docs/packages/btrees.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-btrees.yml'
-      - 'docs/packages/btrees.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

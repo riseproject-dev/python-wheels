@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-redislite.yml'
       - 'docs/packages/redislite.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-redislite.yml'
-      - 'docs/packages/redislite.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

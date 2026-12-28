@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-usd-exchange.yml'
       - 'docs/packages/usd-exchange.yaml'
       - 'patches/usd-exchange/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-usd-exchange.yml'
-      - 'docs/packages/usd-exchange.yaml'
-      - 'patches/usd-exchange/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

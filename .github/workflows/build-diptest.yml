@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-diptest.yml'
       - 'docs/packages/diptest.yaml'
       - 'patches/diptest/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-diptest.yml'
-      - 'docs/packages/diptest.yaml'
-      - 'patches/diptest/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

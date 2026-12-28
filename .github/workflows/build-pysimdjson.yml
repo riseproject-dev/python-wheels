@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pysimdjson.yml'
       - 'docs/packages/pysimdjson.yaml'
       - 'patches/pysimdjson/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysimdjson.yml'
-      - 'docs/packages/pysimdjson.yaml'
-      - 'patches/pysimdjson/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

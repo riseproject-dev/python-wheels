@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-impit.yml'
       - 'docs/packages/impit.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-impit.yml'
-      - 'docs/packages/impit.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

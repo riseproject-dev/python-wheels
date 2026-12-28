@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-tl2cgen.yml'
       - 'docs/packages/tl2cgen.yaml'
       - 'patches/tl2cgen/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tl2cgen.yml'
-      - 'docs/packages/tl2cgen.yaml'
-      - 'patches/tl2cgen/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

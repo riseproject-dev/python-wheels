@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-json-tools-rs.yml'
       - 'docs/packages/json-tools-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-json-tools-rs.yml'
-      - 'docs/packages/json-tools-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

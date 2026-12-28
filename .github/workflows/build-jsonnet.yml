@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-jsonnet.yml'
       - 'docs/packages/jsonnet.yaml'
       - 'patches/jsonnet/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jsonnet.yml'
-      - 'docs/packages/jsonnet.yaml'
-      - 'patches/jsonnet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

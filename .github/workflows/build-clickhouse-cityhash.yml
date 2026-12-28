@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-clickhouse-cityhash.yml'
       - 'docs/packages/clickhouse-cityhash.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-clickhouse-cityhash.yml'
-      - 'docs/packages/clickhouse-cityhash.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

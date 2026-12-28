@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-mistral-vibe.yml'
       - 'docs/packages/mistral-vibe.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mistral-vibe.yml'
-      - 'docs/packages/mistral-vibe.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

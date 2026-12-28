@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-comma-deps-zstd.yml'
       - 'docs/packages/comma-deps-zstd.yaml'
       - 'patches/comma-deps-zstd/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-comma-deps-zstd.yml'
-      - 'docs/packages/comma-deps-zstd.yaml'
-      - 'patches/comma-deps-zstd/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

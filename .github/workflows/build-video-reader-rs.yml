@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-video-reader-rs.yml'
       - 'docs/packages/video-reader-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-video-reader-rs.yml'
-      - 'docs/packages/video-reader-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

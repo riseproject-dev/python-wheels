@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-dimod.yml'
       - 'docs/packages/dimod.yaml'
       - 'patches/dimod/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dimod.yml'
-      - 'docs/packages/dimod.yaml'
-      - 'patches/dimod/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

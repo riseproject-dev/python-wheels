@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pycld2.yml'
       - 'docs/packages/pycld2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pycld2.yml'
-      - 'docs/packages/pycld2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

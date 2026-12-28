@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-pysimstring.yml'
       - 'docs/packages/pysimstring.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysimstring.yml'
-      - 'docs/packages/pysimstring.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

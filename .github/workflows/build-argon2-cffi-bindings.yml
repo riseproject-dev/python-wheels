@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-argon2-cffi-bindings.yml'
       - 'docs/packages/argon2-cffi-bindings.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-argon2-cffi-bindings.yml'
-      - 'docs/packages/argon2-cffi-bindings.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

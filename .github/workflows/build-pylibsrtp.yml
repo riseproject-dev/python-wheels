@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pylibsrtp.yml'
       - 'docs/packages/pylibsrtp.yaml'
       - 'patches/pylibsrtp/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylibsrtp.yml'
-      - 'docs/packages/pylibsrtp.yaml'
-      - 'patches/pylibsrtp/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

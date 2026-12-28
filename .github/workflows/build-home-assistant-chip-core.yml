@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-home-assistant-chip-core.yml'
       - 'docs/packages/home-assistant-chip-core.yaml'
       - 'patches/home-assistant-chip-core/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-home-assistant-chip-core.yml'
-      - 'docs/packages/home-assistant-chip-core.yaml'
-      - 'patches/home-assistant-chip-core/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

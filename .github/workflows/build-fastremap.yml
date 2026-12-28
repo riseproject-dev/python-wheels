@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-fastremap.yml'
       - 'docs/packages/fastremap.yaml'
       - 'patches/fastremap/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastremap.yml'
-      - 'docs/packages/fastremap.yaml'
-      - 'patches/fastremap/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

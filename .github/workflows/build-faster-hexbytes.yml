@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-faster-hexbytes.yml'
       - 'docs/packages/faster-hexbytes.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-faster-hexbytes.yml'
-      - 'docs/packages/faster-hexbytes.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

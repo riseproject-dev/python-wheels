@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-statsmodels.yml'
       - 'docs/packages/statsmodels.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-statsmodels.yml'
-      - 'docs/packages/statsmodels.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

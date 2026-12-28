@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-mypy.yml'
       - 'docs/packages/mypy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mypy.yml'
-      - 'docs/packages/mypy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

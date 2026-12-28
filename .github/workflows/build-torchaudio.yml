@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-torchaudio.yml'
       - 'docs/packages/torchaudio.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-torchaudio.yml'
-      - 'docs/packages/torchaudio.yaml'
 
 run-name: build-torchaudio ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-bleak-esphome.yml'
       - 'docs/packages/bleak-esphome.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bleak-esphome.yml'
-      - 'docs/packages/bleak-esphome.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

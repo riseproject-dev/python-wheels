@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-onigurumacffi.yml'
       - 'docs/packages/onigurumacffi.yaml'
       - 'patches/onigurumacffi/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onigurumacffi.yml'
-      - 'docs/packages/onigurumacffi.yaml'
-      - 'patches/onigurumacffi/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

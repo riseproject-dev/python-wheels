@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pairmux.yml'
       - 'docs/packages/pairmux.yaml'
       - 'patches/pairmux/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pairmux.yml'
-      - 'docs/packages/pairmux.yaml'
-      - 'patches/pairmux/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

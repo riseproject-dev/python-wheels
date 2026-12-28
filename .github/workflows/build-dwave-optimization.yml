@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-dwave-optimization.yml'
       - 'docs/packages/dwave-optimization.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dwave-optimization.yml'
-      - 'docs/packages/dwave-optimization.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

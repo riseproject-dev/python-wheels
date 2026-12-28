@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-pysctp.yml'
       - 'docs/packages/pysctp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysctp.yml'
-      - 'docs/packages/pysctp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-py-spy.yml'
       - 'docs/packages/py-spy.yaml'
       - 'patches/py-spy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-py-spy.yml'
-      - 'docs/packages/py-spy.yaml'
-      - 'patches/py-spy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

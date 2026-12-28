@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-sql-impressao.yml'
       - 'docs/packages/sql-impressao.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sql-impressao.yml'
-      - 'docs/packages/sql-impressao.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

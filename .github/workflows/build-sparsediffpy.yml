@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-sparsediffpy.yml'
       - 'docs/packages/sparsediffpy.yaml'
       - 'patches/sparsediffpy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sparsediffpy.yml'
-      - 'docs/packages/sparsediffpy.yaml'
-      - 'patches/sparsediffpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

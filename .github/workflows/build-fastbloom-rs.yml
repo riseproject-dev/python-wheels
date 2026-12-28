@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fastbloom-rs.yml'
       - 'docs/packages/fastbloom-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastbloom-rs.yml'
-      - 'docs/packages/fastbloom-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

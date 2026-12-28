@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-extractcode-7z.yml'
       - 'docs/packages/extractcode-7z.yaml'
       - 'patches/extractcode-7z/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-extractcode-7z.yml'
-      - 'docs/packages/extractcode-7z.yaml'
-      - 'patches/extractcode-7z/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

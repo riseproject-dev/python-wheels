@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-baseten-performance-client.yml'
       - 'docs/packages/baseten-performance-client.yaml'
       - 'patches/baseten-performance-client/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-baseten-performance-client.yml'
-      - 'docs/packages/baseten-performance-client.yaml'
-      - 'patches/baseten-performance-client/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

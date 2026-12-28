@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-pymatching.yml'
       - 'docs/packages/pymatching.yaml'
       - 'patches/pymatching/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymatching.yml'
-      - 'docs/packages/pymatching.yaml'
-      - 'patches/pymatching/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

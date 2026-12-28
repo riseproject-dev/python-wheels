@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-najaeda.yml'
       - 'docs/packages/najaeda.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-najaeda.yml'
-      - 'docs/packages/najaeda.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

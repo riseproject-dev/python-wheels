@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-mozjpeg-lossless-optimization.yml'
       - 'docs/packages/mozjpeg-lossless-optimization.yaml'
       - 'patches/mozjpeg-lossless-optimization/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mozjpeg-lossless-optimization.yml'
-      - 'docs/packages/mozjpeg-lossless-optimization.yaml'
-      - 'patches/mozjpeg-lossless-optimization/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

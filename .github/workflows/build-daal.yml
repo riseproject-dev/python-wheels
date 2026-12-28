@@ -35,12 +35,6 @@ on:
       - '.github/workflows/build-daal.yml'
       - 'docs/packages/daal.yaml'
       - 'patches/daal/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-daal.yml'
-      - 'docs/packages/daal.yaml'
-      - 'patches/daal/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-parasail.yml'
       - 'docs/packages/parasail.yaml'
       - 'patches/parasail/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-parasail.yml'
-      - 'docs/packages/parasail.yaml'
-      - 'patches/parasail/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

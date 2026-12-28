@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyre2.yml'
       - 'docs/packages/pyre2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyre2.yml'
-      - 'docs/packages/pyre2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

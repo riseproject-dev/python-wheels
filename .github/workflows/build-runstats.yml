@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-runstats.yml'
       - 'docs/packages/runstats.yaml'
       - 'patches/runstats/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-runstats.yml'
-      - 'docs/packages/runstats.yaml'
-      - 'patches/runstats/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

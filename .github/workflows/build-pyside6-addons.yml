@@ -17,12 +17,6 @@ on:
       - '.github/workflows/build-pyside6-addons.yml'
       - 'docs/packages/pyside6-addons.yaml'
       - 'patches/pyside6-addons/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyside6-addons.yml'
-      - 'docs/packages/pyside6-addons.yaml'
-      - 'patches/pyside6-addons/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}

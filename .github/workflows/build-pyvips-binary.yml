@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-pyvips-binary.yml'
       - 'docs/packages/pyvips-binary.yaml'
       - 'patches/pyvips-binary/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyvips-binary.yml'
-      - 'docs/packages/pyvips-binary.yaml'
-      - 'patches/pyvips-binary/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

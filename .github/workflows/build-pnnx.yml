@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pnnx.yml'
       - 'docs/packages/pnnx.yaml'
       - 'patches/pnnx/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pnnx.yml'
-      - 'docs/packages/pnnx.yaml'
-      - 'patches/pnnx/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

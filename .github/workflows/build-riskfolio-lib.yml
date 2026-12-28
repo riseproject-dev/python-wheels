@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-riskfolio-lib.yml'
       - 'docs/packages/riskfolio-lib.yaml'
       - 'patches/riskfolio-lib/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-riskfolio-lib.yml'
-      - 'docs/packages/riskfolio-lib.yaml'
-      - 'patches/riskfolio-lib/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

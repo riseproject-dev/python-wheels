@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-packingsolver.yml'
       - 'docs/packages/packingsolver.yaml'
       - 'patches/packingsolver/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-packingsolver.yml'
-      - 'docs/packages/packingsolver.yaml'
-      - 'patches/packingsolver/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

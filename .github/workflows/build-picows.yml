@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-picows.yml'
       - 'docs/packages/picows.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-picows.yml'
-      - 'docs/packages/picows.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

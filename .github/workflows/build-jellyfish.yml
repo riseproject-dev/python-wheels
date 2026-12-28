@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-jellyfish.yml'
       - 'docs/packages/jellyfish.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jellyfish.yml'
-      - 'docs/packages/jellyfish.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

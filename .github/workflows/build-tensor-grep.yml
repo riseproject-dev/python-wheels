@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tensor-grep.yml'
       - 'docs/packages/tensor-grep.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tensor-grep.yml'
-      - 'docs/packages/tensor-grep.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

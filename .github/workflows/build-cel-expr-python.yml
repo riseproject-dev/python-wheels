@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-cel-expr-python.yml'
       - 'docs/packages/cel-expr-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cel-expr-python.yml'
-      - 'docs/packages/cel-expr-python.yaml'
 
 run-name: build-cel-expr-python ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

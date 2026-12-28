@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-rpi-gpio.yml'
       - 'docs/packages/rpi-gpio.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rpi-gpio.yml'
-      - 'docs/packages/rpi-gpio.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

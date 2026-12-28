@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-angr.yml'
       - 'docs/packages/angr.yaml'
       - 'patches/angr/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-angr.yml'
-      - 'docs/packages/angr.yaml'
-      - 'patches/angr/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

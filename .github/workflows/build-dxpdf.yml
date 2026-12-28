@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-dxpdf.yml'
       - 'docs/packages/dxpdf.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dxpdf.yml'
-      - 'docs/packages/dxpdf.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

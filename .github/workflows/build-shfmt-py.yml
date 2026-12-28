@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-shfmt-py.yml'
       - 'docs/packages/shfmt-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-shfmt-py.yml'
-      - 'docs/packages/shfmt-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

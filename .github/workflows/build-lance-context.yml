@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-lance-context.yml'
       - 'docs/packages/lance-context.yaml'
       - 'patches/lance-context/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lance-context.yml'
-      - 'docs/packages/lance-context.yaml'
-      - 'patches/lance-context/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

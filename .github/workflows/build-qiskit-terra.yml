@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-qiskit-terra.yml'
       - 'docs/packages/qiskit-terra.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-qiskit-terra.yml'
-      - 'docs/packages/qiskit-terra.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

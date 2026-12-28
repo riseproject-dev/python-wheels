@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-wren-core-py.yml'
       - 'docs/packages/wren-core-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wren-core-py.yml'
-      - 'docs/packages/wren-core-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

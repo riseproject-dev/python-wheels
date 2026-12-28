@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pymcubes.yml'
       - 'docs/packages/pymcubes.yaml'
       - 'patches/pymcubes/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymcubes.yml'
-      - 'docs/packages/pymcubes.yaml'
-      - 'patches/pymcubes/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

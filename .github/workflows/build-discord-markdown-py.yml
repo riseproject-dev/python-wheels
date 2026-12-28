@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-discord-markdown-py.yml'
       - 'docs/packages/discord-markdown-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-discord-markdown-py.yml'
-      - 'docs/packages/discord-markdown-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

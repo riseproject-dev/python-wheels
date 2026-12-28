@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-color-operations.yml'
       - 'docs/packages/color-operations.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-color-operations.yml'
-      - 'docs/packages/color-operations.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

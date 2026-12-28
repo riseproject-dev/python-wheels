@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-blurhash-python.yml'
       - 'docs/packages/blurhash-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-blurhash-python.yml'
-      - 'docs/packages/blurhash-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

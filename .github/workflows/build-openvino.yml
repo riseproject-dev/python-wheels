@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-openvino.yml'
       - 'docs/packages/openvino.yaml'
       - 'patches/openvino/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openvino.yml'
-      - 'docs/packages/openvino.yaml'
-      - 'patches/openvino/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

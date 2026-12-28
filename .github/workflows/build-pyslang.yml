@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyslang.yml'
       - 'docs/packages/pyslang.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyslang.yml'
-      - 'docs/packages/pyslang.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

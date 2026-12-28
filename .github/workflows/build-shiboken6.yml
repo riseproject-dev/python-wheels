@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-shiboken6.yml'
       - 'docs/packages/shiboken6.yaml'
       - 'patches/shiboken6/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-shiboken6.yml'
-      - 'docs/packages/shiboken6.yaml'
-      - 'patches/shiboken6/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ncompress.yml'
       - 'docs/packages/ncompress.yaml'
       - 'patches/ncompress/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ncompress.yml'
-      - 'docs/packages/ncompress.yaml'
-      - 'patches/ncompress/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

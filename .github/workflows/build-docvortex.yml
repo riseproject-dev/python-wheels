@@ -27,11 +27,6 @@ on:
     paths:
       - '.github/workflows/build-docvortex.yml'
       - 'docs/packages/docvortex.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-docvortex.yml'
-      - 'docs/packages/docvortex.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

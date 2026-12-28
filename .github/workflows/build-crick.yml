@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-crick.yml'
       - 'docs/packages/crick.yaml'
       - 'patches/crick/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-crick.yml'
-      - 'docs/packages/crick.yaml'
-      - 'patches/crick/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-uharfbuzz.yml'
       - 'docs/packages/uharfbuzz.yaml'
       - 'patches/uharfbuzz/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-uharfbuzz.yml'
-      - 'docs/packages/uharfbuzz.yaml'
-      - 'patches/uharfbuzz/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

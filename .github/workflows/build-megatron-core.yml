@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-megatron-core.yml'
       - 'docs/packages/megatron-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-megatron-core.yml'
-      - 'docs/packages/megatron-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

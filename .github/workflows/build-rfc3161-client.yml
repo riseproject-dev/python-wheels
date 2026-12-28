@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-rfc3161-client.yml'
       - 'docs/packages/rfc3161-client.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rfc3161-client.yml'
-      - 'docs/packages/rfc3161-client.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

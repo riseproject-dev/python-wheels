@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-pymediainfo.yml'
       - 'docs/packages/pymediainfo.yaml'
       - 'patches/pymediainfo/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymediainfo.yml'
-      - 'docs/packages/pymediainfo.yaml'
-      - 'patches/pymediainfo/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-scikit-surprise.yml'
       - 'docs/packages/scikit-surprise.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scikit-surprise.yml'
-      - 'docs/packages/scikit-surprise.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-magika.yml'
       - 'docs/packages/magika.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-magika.yml'
-      - 'docs/packages/magika.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

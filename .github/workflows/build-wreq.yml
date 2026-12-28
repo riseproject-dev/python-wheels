@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-wreq.yml'
       - 'docs/packages/wreq.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wreq.yml'
-      - 'docs/packages/wreq.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

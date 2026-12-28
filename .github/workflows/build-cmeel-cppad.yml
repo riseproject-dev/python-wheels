@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-cppad.yml'
       - 'docs/packages/cmeel-cppad.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-cppad.yml'
-      - 'docs/packages/cmeel-cppad.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pymeshfix.yml'
       - 'docs/packages/pymeshfix.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymeshfix.yml'
-      - 'docs/packages/pymeshfix.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

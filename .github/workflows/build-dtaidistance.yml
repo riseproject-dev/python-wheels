@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-dtaidistance.yml'
       - 'docs/packages/dtaidistance.yaml'
       - 'patches/dtaidistance/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dtaidistance.yml'
-      - 'docs/packages/dtaidistance.yaml'
-      - 'patches/dtaidistance/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

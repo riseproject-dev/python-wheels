@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-zuban.yml'
       - 'docs/packages/zuban.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zuban.yml'
-      - 'docs/packages/zuban.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

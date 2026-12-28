@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-cwcwidth.yml'
       - 'docs/packages/cwcwidth.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cwcwidth.yml'
-      - 'docs/packages/cwcwidth.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

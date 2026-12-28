@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pillow-heif.yml'
       - 'docs/packages/pillow-heif.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pillow-heif.yml'
-      - 'docs/packages/pillow-heif.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pixelhog.yml'
       - 'docs/packages/pixelhog.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pixelhog.yml'
-      - 'docs/packages/pixelhog.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

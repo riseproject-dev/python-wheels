@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-passagemath-homfly.yml'
       - 'docs/packages/passagemath-homfly.yaml'
       - 'patches/passagemath-homfly/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-homfly.yml'
-      - 'docs/packages/passagemath-homfly.yaml'
-      - 'patches/passagemath-homfly/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-batman-package.yml'
       - 'docs/packages/batman-package.yaml'
       - 'patches/batman-package/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-batman-package.yml'
-      - 'docs/packages/batman-package.yaml'
-      - 'patches/batman-package/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

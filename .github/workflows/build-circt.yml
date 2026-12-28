@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-circt.yml'
       - 'docs/packages/circt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-circt.yml'
-      - 'docs/packages/circt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

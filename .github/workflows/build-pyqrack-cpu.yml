@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-pyqrack-cpu.yml'
       - 'docs/packages/pyqrack-cpu.yaml'
       - 'patches/pyqrack-cpu/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyqrack-cpu.yml'
-      - 'docs/packages/pyqrack-cpu.yaml'
-      - 'patches/pyqrack-cpu/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

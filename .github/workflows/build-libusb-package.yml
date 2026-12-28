@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-libusb-package.yml'
       - 'docs/packages/libusb-package.yaml'
       - 'patches/libusb-package/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-libusb-package.yml'
-      - 'docs/packages/libusb-package.yaml'
-      - 'patches/libusb-package/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

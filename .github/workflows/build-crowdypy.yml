@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-crowdypy.yml'
       - 'docs/packages/crowdypy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-crowdypy.yml'
-      - 'docs/packages/crowdypy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

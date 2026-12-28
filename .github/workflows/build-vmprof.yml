@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-vmprof.yml'
       - 'docs/packages/vmprof.yaml'
       - 'patches/vmprof/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vmprof.yml'
-      - 'docs/packages/vmprof.yaml'
-      - 'patches/vmprof/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pytype.yml'
       - 'docs/packages/pytype.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytype.yml'
-      - 'docs/packages/pytype.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

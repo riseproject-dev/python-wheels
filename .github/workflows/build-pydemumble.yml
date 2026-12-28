@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pydemumble.yml'
       - 'docs/packages/pydemumble.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pydemumble.yml'
-      - 'docs/packages/pydemumble.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-lrcalc.yml'
       - 'docs/packages/lrcalc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lrcalc.yml'
-      - 'docs/packages/lrcalc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-icu4py.yml'
       - 'docs/packages/icu4py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-icu4py.yml'
-      - 'docs/packages/icu4py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

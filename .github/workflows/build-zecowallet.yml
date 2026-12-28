@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-zecowallet.yml'
       - 'docs/packages/zecowallet.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zecowallet.yml'
-      - 'docs/packages/zecowallet.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

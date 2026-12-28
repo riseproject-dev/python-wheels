@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-chroma-hnswlib.yml'
       - 'docs/packages/chroma-hnswlib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chroma-hnswlib.yml'
-      - 'docs/packages/chroma-hnswlib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-gpudb.yml'
       - 'docs/packages/gpudb.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gpudb.yml'
-      - 'docs/packages/gpudb.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

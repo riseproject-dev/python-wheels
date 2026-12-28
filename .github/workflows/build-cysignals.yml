@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cysignals.yml'
       - 'docs/packages/cysignals.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cysignals.yml'
-      - 'docs/packages/cysignals.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

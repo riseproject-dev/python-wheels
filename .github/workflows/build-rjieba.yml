@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-rjieba.yml'
       - 'docs/packages/rjieba.yaml'
       - 'patches/rjieba/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rjieba.yml'
-      - 'docs/packages/rjieba.yaml'
-      - 'patches/rjieba/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

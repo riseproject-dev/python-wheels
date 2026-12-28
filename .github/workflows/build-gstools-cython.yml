@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-gstools-cython.yml'
       - 'docs/packages/gstools-cython.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gstools-cython.yml'
-      - 'docs/packages/gstools-cython.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

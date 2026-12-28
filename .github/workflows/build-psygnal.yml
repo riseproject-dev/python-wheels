@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-psygnal.yml'
       - 'docs/packages/psygnal.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-psygnal.yml'
-      - 'docs/packages/psygnal.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-cua-driver.yml'
       - 'docs/packages/cua-driver.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cua-driver.yml'
-      - 'docs/packages/cua-driver.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pylibmc.yml'
       - 'docs/packages/pylibmc.yaml'
       - 'patches/pylibmc/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylibmc.yml'
-      - 'docs/packages/pylibmc.yaml'
-      - 'patches/pylibmc/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

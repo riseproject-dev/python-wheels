@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-gevent.yml'
       - 'docs/packages/gevent.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gevent.yml'
-      - 'docs/packages/gevent.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pymbusparser.yml'
       - 'docs/packages/pymbusparser.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymbusparser.yml'
-      - 'docs/packages/pymbusparser.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

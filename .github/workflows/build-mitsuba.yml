@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mitsuba.yml'
       - 'docs/packages/mitsuba.yaml'
       - 'patches/mitsuba/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mitsuba.yml'
-      - 'docs/packages/mitsuba.yaml'
-      - 'patches/mitsuba/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

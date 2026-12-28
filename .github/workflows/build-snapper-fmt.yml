@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-snapper-fmt.yml'
       - 'docs/packages/snapper-fmt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-snapper-fmt.yml'
-      - 'docs/packages/snapper-fmt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

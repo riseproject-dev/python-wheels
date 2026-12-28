@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pot.yml'
       - 'docs/packages/pot.yaml'
       - 'patches/pot/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pot.yml'
-      - 'docs/packages/pot.yaml'
-      - 'patches/pot/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

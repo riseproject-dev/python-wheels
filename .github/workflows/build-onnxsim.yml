@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-onnxsim.yml'
       - 'docs/packages/onnxsim.yaml'
       - 'patches/onnxsim/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onnxsim.yml'
-      - 'docs/packages/onnxsim.yaml'
-      - 'patches/onnxsim/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-lefthook.yml'
       - 'docs/packages/lefthook.yaml'
       - 'patches/lefthook/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lefthook.yml'
-      - 'docs/packages/lefthook.yaml'
-      - 'patches/lefthook/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

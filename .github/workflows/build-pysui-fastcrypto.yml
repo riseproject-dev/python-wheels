@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pysui-fastcrypto.yml'
       - 'docs/packages/pysui-fastcrypto.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysui-fastcrypto.yml'
-      - 'docs/packages/pysui-fastcrypto.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

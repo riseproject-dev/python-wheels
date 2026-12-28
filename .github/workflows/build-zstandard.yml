@@ -19,12 +19,6 @@ on:
       - '.github/workflows/build-zstandard.yml'
       - 'docs/packages/zstandard.yaml'
       - 'patches/zstandard/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zstandard.yml'
-      - 'docs/packages/zstandard.yaml'
-      - 'patches/zstandard/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

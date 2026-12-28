@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-zlib.yml'
       - 'docs/packages/cmeel-zlib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-zlib.yml'
-      - 'docs/packages/cmeel-zlib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

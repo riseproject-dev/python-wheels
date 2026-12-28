@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pupil-apriltags.yml'
       - 'docs/packages/pupil-apriltags.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pupil-apriltags.yml'
-      - 'docs/packages/pupil-apriltags.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

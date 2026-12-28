@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyspeex-noise.yml'
       - 'docs/packages/pyspeex-noise.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyspeex-noise.yml'
-      - 'docs/packages/pyspeex-noise.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-freetype-py.yml'
       - 'docs/packages/freetype-py.yaml'
       - 'patches/freetype-py/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-freetype-py.yml'
-      - 'docs/packages/freetype-py.yaml'
-      - 'patches/freetype-py/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

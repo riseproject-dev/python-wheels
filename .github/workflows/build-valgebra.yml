@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-valgebra.yml'
       - 'docs/packages/valgebra.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-valgebra.yml'
-      - 'docs/packages/valgebra.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

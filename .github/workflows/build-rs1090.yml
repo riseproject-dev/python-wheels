@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-rs1090.yml'
       - 'docs/packages/rs1090.yaml'
       - 'patches/rs1090/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rs1090.yml'
-      - 'docs/packages/rs1090.yaml'
-      - 'patches/rs1090/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

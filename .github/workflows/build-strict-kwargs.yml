@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-strict-kwargs.yml'
       - 'docs/packages/strict-kwargs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-strict-kwargs.yml'
-      - 'docs/packages/strict-kwargs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

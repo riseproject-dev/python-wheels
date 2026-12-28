@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-aerospike.yml'
       - 'docs/packages/aerospike.yaml'
       - 'patches/aerospike/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-aerospike.yml'
-      - 'docs/packages/aerospike.yaml'
-      - 'patches/aerospike/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

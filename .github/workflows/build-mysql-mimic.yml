@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-mysql-mimic.yml'
       - 'docs/packages/mysql-mimic.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mysql-mimic.yml'
-      - 'docs/packages/mysql-mimic.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

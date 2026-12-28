@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-mahotas.yml'
       - 'docs/packages/mahotas.yaml'
       - 'patches/mahotas/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mahotas.yml'
-      - 'docs/packages/mahotas.yaml'
-      - 'patches/mahotas/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

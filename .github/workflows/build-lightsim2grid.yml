@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-lightsim2grid.yml'
       - 'docs/packages/lightsim2grid.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lightsim2grid.yml'
-      - 'docs/packages/lightsim2grid.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

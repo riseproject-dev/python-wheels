@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-orjson.yml'
       - 'docs/packages/orjson.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-orjson.yml'
-      - 'docs/packages/orjson.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fuzzysearch.yml'
       - 'docs/packages/fuzzysearch.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fuzzysearch.yml'
-      - 'docs/packages/fuzzysearch.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

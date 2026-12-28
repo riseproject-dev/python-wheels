@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-hf-xet.yml'
       - 'docs/packages/hf-xet.yaml'
       - 'patches/hf-xet/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hf-xet.yml'
-      - 'docs/packages/hf-xet.yaml'
-      - 'patches/hf-xet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

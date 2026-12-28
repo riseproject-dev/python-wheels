@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-scrapli2.yml'
       - 'docs/packages/scrapli2.yaml'
       - 'patches/scrapli2/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scrapli2.yml'
-      - 'docs/packages/scrapli2.yaml'
-      - 'patches/scrapli2/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

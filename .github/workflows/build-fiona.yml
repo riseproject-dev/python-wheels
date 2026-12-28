@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-fiona.yml'
       - 'docs/packages/fiona.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fiona.yml'
-      - 'docs/packages/fiona.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

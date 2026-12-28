@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-openlineage-sql.yml'
       - 'docs/packages/openlineage-sql.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openlineage-sql.yml'
-      - 'docs/packages/openlineage-sql.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-editdistpy.yml'
       - 'docs/packages/editdistpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-editdistpy.yml'
-      - 'docs/packages/editdistpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

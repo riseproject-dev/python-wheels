@@ -27,11 +27,6 @@ on:
     paths:
       - '.github/workflows/build-netgen-occt.yml'
       - 'docs/packages/netgen-occt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-netgen-occt.yml'
-      - 'docs/packages/netgen-occt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

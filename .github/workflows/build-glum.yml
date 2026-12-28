@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-glum.yml'
       - 'docs/packages/glum.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-glum.yml'
-      - 'docs/packages/glum.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

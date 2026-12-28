@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-ninja.yml'
       - 'docs/packages/ninja.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ninja.yml'
-      - 'docs/packages/ninja.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

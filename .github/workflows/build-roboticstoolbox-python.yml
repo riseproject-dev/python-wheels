@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-roboticstoolbox-python.yml'
       - 'docs/packages/roboticstoolbox-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-roboticstoolbox-python.yml'
-      - 'docs/packages/roboticstoolbox-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

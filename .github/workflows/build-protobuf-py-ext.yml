@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-protobuf-py-ext.yml'
       - 'docs/packages/protobuf-py-ext.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-protobuf-py-ext.yml'
-      - 'docs/packages/protobuf-py-ext.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-jsoncompat.yml'
       - 'docs/packages/jsoncompat.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jsoncompat.yml'
-      - 'docs/packages/jsoncompat.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

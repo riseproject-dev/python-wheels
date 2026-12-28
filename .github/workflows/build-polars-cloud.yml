@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-polars-cloud.yml'
       - 'docs/packages/polars-cloud.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polars-cloud.yml'
-      - 'docs/packages/polars-cloud.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

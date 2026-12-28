@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-qdldl.yml'
       - 'docs/packages/qdldl.yaml'
       - 'patches/qdldl/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-qdldl.yml'
-      - 'docs/packages/qdldl.yaml'
-      - 'patches/qdldl/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

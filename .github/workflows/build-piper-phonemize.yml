@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-piper-phonemize.yml'
       - 'docs/packages/piper-phonemize.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-piper-phonemize.yml'
-      - 'docs/packages/piper-phonemize.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

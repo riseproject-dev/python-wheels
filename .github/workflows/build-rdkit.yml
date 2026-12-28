@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-rdkit.yml'
       - 'docs/packages/rdkit.yaml'
       - 'patches/rdkit/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rdkit.yml'
-      - 'docs/packages/rdkit.yaml'
-      - 'patches/rdkit/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

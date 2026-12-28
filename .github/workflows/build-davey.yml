@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-davey.yml'
       - 'docs/packages/davey.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-davey.yml'
-      - 'docs/packages/davey.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

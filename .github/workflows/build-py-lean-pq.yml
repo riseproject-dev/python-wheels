@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-py-lean-pq.yml'
       - 'docs/packages/py-lean-pq.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-py-lean-pq.yml'
-      - 'docs/packages/py-lean-pq.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

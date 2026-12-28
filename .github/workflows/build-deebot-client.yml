@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-deebot-client.yml'
       - 'docs/packages/deebot-client.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-deebot-client.yml'
-      - 'docs/packages/deebot-client.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

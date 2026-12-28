@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-jscpd.yml'
       - 'docs/packages/jscpd.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jscpd.yml'
-      - 'docs/packages/jscpd.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

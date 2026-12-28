@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pygame.yml'
       - 'docs/packages/pygame.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pygame.yml'
-      - 'docs/packages/pygame.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

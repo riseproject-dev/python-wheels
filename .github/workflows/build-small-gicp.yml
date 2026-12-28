@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-small-gicp.yml'
       - 'docs/packages/small-gicp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-small-gicp.yml'
-      - 'docs/packages/small-gicp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

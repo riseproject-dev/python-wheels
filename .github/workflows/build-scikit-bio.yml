@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-scikit-bio.yml'
       - 'docs/packages/scikit-bio.yaml'
       - 'patches/scikit-bio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scikit-bio.yml'
-      - 'docs/packages/scikit-bio.yaml'
-      - 'patches/scikit-bio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

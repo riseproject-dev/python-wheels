@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-ezdwg.yml'
       - 'docs/packages/ezdwg.yaml'
       - 'patches/ezdwg/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ezdwg.yml'
-      - 'docs/packages/ezdwg.yaml'
-      - 'patches/ezdwg/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

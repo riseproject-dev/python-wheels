@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-liteparse.yml'
       - 'docs/packages/liteparse.yaml'
       - 'patches/liteparse/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-liteparse.yml'
-      - 'docs/packages/liteparse.yaml'
-      - 'patches/liteparse/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

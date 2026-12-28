@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-sglang-router.yml'
       - 'docs/packages/sglang-router.yaml'
       - 'patches/sglang-router/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sglang-router.yml'
-      - 'docs/packages/sglang-router.yaml'
-      - 'patches/sglang-router/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-soxr.yml'
       - 'docs/packages/soxr.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-soxr.yml'
-      - 'docs/packages/soxr.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

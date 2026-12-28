@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-regions.yml'
       - 'docs/packages/regions.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-regions.yml'
-      - 'docs/packages/regions.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

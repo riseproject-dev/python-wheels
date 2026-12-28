@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-edlib.yml'
       - 'docs/packages/edlib.yaml'
       - 'patches/edlib/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-edlib.yml'
-      - 'docs/packages/edlib.yaml'
-      - 'patches/edlib/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

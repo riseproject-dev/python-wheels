@@ -17,12 +17,6 @@ on:
       - '.github/workflows/build-pyside6-essentials.yml'
       - 'docs/packages/pyside6-essentials.yaml'
       - 'patches/pyside6-essentials/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyside6-essentials.yml'
-      - 'docs/packages/pyside6-essentials.yaml'
-      - 'patches/pyside6-essentials/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}

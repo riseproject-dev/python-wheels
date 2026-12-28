@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-executorch.yml'
       - 'docs/packages/executorch.yaml'
       - 'patches/executorch/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-executorch.yml'
-      - 'docs/packages/executorch.yaml'
-      - 'patches/executorch/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

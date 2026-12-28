@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyreqwest.yml'
       - 'docs/packages/pyreqwest.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyreqwest.yml'
-      - 'docs/packages/pyreqwest.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

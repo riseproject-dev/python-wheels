@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-squirrel-lang-sq305.yml'
       - 'docs/packages/squirrel-lang-sq305.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-squirrel-lang-sq305.yml'
-      - 'docs/packages/squirrel-lang-sq305.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

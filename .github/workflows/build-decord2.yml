@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-decord2.yml'
       - 'docs/packages/decord2.yaml'
       - 'patches/decord2/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-decord2.yml'
-      - 'docs/packages/decord2.yaml'
-      - 'patches/decord2/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

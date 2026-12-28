@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-jdk4py.yml'
       - 'docs/packages/jdk4py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jdk4py.yml'
-      - 'docs/packages/jdk4py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

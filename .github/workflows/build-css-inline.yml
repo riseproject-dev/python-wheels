@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-css-inline.yml'
       - 'docs/packages/css-inline.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-css-inline.yml'
-      - 'docs/packages/css-inline.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-fastsimdjson.yml'
       - 'docs/packages/fastsimdjson.yaml'
       - 'patches/fastsimdjson/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastsimdjson.yml'
-      - 'docs/packages/fastsimdjson.yaml'
-      - 'patches/fastsimdjson/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

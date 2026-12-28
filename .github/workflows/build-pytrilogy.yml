@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pytrilogy.yml'
       - 'docs/packages/pytrilogy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytrilogy.yml'
-      - 'docs/packages/pytrilogy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-nodejs-bin.yml'
       - 'docs/packages/nodejs-bin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nodejs-bin.yml'
-      - 'docs/packages/nodejs-bin.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

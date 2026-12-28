@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pymunk.yml'
       - 'docs/packages/pymunk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymunk.yml'
-      - 'docs/packages/pymunk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

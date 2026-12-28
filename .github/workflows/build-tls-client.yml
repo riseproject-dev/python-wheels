@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-tls-client.yml'
       - 'docs/packages/tls-client.yaml'
       - 'patches/tls-client/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tls-client.yml'
-      - 'docs/packages/tls-client.yaml'
-      - 'patches/tls-client/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

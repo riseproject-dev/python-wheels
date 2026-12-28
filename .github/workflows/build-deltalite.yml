@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-deltalite.yml'
       - 'docs/packages/deltalite.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-deltalite.yml'
-      - 'docs/packages/deltalite.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

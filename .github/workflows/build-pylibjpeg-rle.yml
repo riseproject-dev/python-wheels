@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pylibjpeg-rle.yml'
       - 'docs/packages/pylibjpeg-rle.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylibjpeg-rle.yml'
-      - 'docs/packages/pylibjpeg-rle.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-nutpie.yml'
       - 'docs/packages/nutpie.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nutpie.yml'
-      - 'docs/packages/nutpie.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

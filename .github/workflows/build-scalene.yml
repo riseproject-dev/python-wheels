@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-scalene.yml'
       - 'docs/packages/scalene.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scalene.yml'
-      - 'docs/packages/scalene.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

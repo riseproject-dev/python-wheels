@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-biotite.yml'
       - 'docs/packages/biotite.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-biotite.yml'
-      - 'docs/packages/biotite.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

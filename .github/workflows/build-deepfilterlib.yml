@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-deepfilterlib.yml'
       - 'docs/packages/deepfilterlib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-deepfilterlib.yml'
-      - 'docs/packages/deepfilterlib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

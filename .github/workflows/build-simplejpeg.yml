@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-simplejpeg.yml'
       - 'docs/packages/simplejpeg.yaml'
       - 'patches/simplejpeg/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-simplejpeg.yml'
-      - 'docs/packages/simplejpeg.yaml'
-      - 'patches/simplejpeg/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

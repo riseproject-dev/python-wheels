@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-osmium.yml'
       - 'docs/packages/osmium.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-osmium.yml'
-      - 'docs/packages/osmium.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

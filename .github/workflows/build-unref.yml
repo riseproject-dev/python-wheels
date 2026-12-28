@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-unref.yml'
       - 'docs/packages/unref.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-unref.yml'
-      - 'docs/packages/unref.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-opencc.yml'
       - 'docs/packages/opencc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opencc.yml'
-      - 'docs/packages/opencc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

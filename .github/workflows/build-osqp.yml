@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-osqp.yml'
       - 'docs/packages/osqp.yaml'
       - 'patches/osqp/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-osqp.yml'
-      - 'docs/packages/osqp.yaml'
-      - 'patches/osqp/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

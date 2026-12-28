@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-praat-parselmouth.yml'
       - 'docs/packages/praat-parselmouth.yaml'
       - 'patches/praat-parselmouth/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-praat-parselmouth.yml'
-      - 'docs/packages/praat-parselmouth.yaml'
-      - 'patches/praat-parselmouth/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

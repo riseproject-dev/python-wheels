@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-spatialgeometry.yml'
       - 'docs/packages/spatialgeometry.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spatialgeometry.yml'
-      - 'docs/packages/spatialgeometry.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

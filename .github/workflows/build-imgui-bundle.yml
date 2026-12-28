@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-imgui-bundle.yml'
       - 'docs/packages/imgui-bundle.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-imgui-bundle.yml'
-      - 'docs/packages/imgui-bundle.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-spookyhash.yml'
       - 'docs/packages/spookyhash.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spookyhash.yml'
-      - 'docs/packages/spookyhash.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

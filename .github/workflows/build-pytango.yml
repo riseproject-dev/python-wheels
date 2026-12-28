@@ -27,11 +27,6 @@ on:
     paths:
       - '.github/workflows/build-pytango.yml'
       - 'docs/packages/pytango.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytango.yml'
-      - 'docs/packages/pytango.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

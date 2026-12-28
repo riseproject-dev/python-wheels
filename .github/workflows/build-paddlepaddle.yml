@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-paddlepaddle.yml'
       - 'docs/packages/paddlepaddle.yaml'
       - 'patches/paddlepaddle/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-paddlepaddle.yml'
-      - 'docs/packages/paddlepaddle.yaml'
-      - 'patches/paddlepaddle/**'
 
 run-name: build-paddlepaddle ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

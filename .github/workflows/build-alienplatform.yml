@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-alienplatform.yml'
       - 'docs/packages/alienplatform.yaml'
       - 'patches/alienplatform/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-alienplatform.yml'
-      - 'docs/packages/alienplatform.yaml'
-      - 'patches/alienplatform/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

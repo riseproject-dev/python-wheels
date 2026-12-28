@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-rustypot.yml'
       - 'docs/packages/rustypot.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rustypot.yml'
-      - 'docs/packages/rustypot.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

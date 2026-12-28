@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-tink.yml'
       - 'docs/packages/tink.yaml'
       - 'patches/tink/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tink.yml'
-      - 'docs/packages/tink.yaml'
-      - 'patches/tink/**'
 
 run-name: build-tink ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

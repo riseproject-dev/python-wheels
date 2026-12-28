@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-comma-deps-acados.yml'
       - 'docs/packages/comma-deps-acados.yaml'
       - 'patches/comma-deps-acados/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-comma-deps-acados.yml'
-      - 'docs/packages/comma-deps-acados.yaml'
-      - 'patches/comma-deps-acados/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

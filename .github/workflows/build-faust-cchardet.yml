@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-faust-cchardet.yml'
       - 'docs/packages/faust-cchardet.yaml'
       - 'patches/faust-cchardet/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-faust-cchardet.yml'
-      - 'docs/packages/faust-cchardet.yaml'
-      - 'patches/faust-cchardet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

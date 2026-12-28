@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-dedupe.yml'
       - 'docs/packages/dedupe.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dedupe.yml'
-      - 'docs/packages/dedupe.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

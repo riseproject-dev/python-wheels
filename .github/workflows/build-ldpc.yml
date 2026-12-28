@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ldpc.yml'
       - 'docs/packages/ldpc.yaml'
       - 'patches/ldpc/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ldpc.yml'
-      - 'docs/packages/ldpc.yaml'
-      - 'patches/ldpc/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

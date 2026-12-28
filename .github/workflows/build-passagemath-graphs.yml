@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-passagemath-graphs.yml'
       - 'docs/packages/passagemath-graphs.yaml'
       - 'patches/passagemath-graphs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-graphs.yml'
-      - 'docs/packages/passagemath-graphs.yaml'
-      - 'patches/passagemath-graphs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}

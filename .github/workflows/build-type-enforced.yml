@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-type-enforced.yml'
       - 'docs/packages/type-enforced.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-type-enforced.yml'
-      - 'docs/packages/type-enforced.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

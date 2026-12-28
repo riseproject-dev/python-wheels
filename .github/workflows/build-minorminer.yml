@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-minorminer.yml'
       - 'docs/packages/minorminer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-minorminer.yml'
-      - 'docs/packages/minorminer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

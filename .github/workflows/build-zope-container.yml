@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-zope-container.yml'
       - 'docs/packages/zope-container.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zope-container.yml'
-      - 'docs/packages/zope-container.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

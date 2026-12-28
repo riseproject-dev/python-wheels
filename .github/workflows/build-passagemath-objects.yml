@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-passagemath-objects.yml'
       - 'docs/packages/passagemath-objects.yaml'
       - 'patches/passagemath-objects/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-objects.yml'
-      - 'docs/packages/passagemath-objects.yaml'
-      - 'patches/passagemath-objects/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

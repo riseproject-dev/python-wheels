@@ -31,11 +31,6 @@ on:
     paths:
       - '.github/workflows/build-openturns.yml'
       - 'docs/packages/openturns.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openturns.yml'
-      - 'docs/packages/openturns.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

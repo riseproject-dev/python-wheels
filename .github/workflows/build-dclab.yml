@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-dclab.yml'
       - 'docs/packages/dclab.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dclab.yml'
-      - 'docs/packages/dclab.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

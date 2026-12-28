@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-xpress9.yml'
       - 'docs/packages/xpress9.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xpress9.yml'
-      - 'docs/packages/xpress9.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

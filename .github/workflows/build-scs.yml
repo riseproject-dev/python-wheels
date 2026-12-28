@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-scs.yml'
       - 'docs/packages/scs.yaml'
       - 'patches/scs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scs.yml'
-      - 'docs/packages/scs.yaml'
-      - 'patches/scs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

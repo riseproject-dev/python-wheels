@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-iterfzf.yml'
       - 'docs/packages/iterfzf.yaml'
       - 'patches/iterfzf/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-iterfzf.yml'
-      - 'docs/packages/iterfzf.yaml'
-      - 'patches/iterfzf/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

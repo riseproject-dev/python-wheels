@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-onyx-devtools-audit.yml'
       - 'docs/packages/onyx-devtools-audit.yaml'
       - 'patches/onyx-devtools-audit/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onyx-devtools-audit.yml'
-      - 'docs/packages/onyx-devtools-audit.yaml'
-      - 'patches/onyx-devtools-audit/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

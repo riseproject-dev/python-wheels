@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-matscipy.yml'
       - 'docs/packages/matscipy.yaml'
       - 'patches/matscipy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-matscipy.yml'
-      - 'docs/packages/matscipy.yaml'
-      - 'patches/matscipy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

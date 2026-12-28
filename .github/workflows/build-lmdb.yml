@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-lmdb.yml'
       - 'docs/packages/lmdb.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lmdb.yml'
-      - 'docs/packages/lmdb.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

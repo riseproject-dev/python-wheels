@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pycapnp.yml'
       - 'docs/packages/pycapnp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pycapnp.yml'
-      - 'docs/packages/pycapnp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

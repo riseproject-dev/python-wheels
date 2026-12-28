@@ -29,11 +29,6 @@ on:
     paths:
       - '.github/workflows/build-python-libsbml.yml'
       - 'docs/packages/python-libsbml.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-libsbml.yml'
-      - 'docs/packages/python-libsbml.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

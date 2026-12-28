@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tibs.yml'
       - 'docs/packages/tibs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tibs.yml'
-      - 'docs/packages/tibs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

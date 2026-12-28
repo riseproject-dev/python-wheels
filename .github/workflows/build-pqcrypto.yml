@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pqcrypto.yml'
       - 'docs/packages/pqcrypto.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pqcrypto.yml'
-      - 'docs/packages/pqcrypto.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

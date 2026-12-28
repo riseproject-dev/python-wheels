@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-falcon.yml'
       - 'docs/packages/falcon.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-falcon.yml'
-      - 'docs/packages/falcon.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

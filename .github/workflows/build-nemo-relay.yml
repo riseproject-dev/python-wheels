@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-nemo-relay.yml'
       - 'docs/packages/nemo-relay.yaml'
       - 'patches/nemo-relay/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nemo-relay.yml'
-      - 'docs/packages/nemo-relay.yaml'
-      - 'patches/nemo-relay/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

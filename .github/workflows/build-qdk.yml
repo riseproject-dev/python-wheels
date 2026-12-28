@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-qdk.yml'
       - 'docs/packages/qdk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-qdk.yml'
-      - 'docs/packages/qdk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

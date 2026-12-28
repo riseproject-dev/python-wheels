@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-indexed-bzip2.yml'
       - 'docs/packages/indexed-bzip2.yaml'
       - 'patches/indexed-bzip2/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-indexed-bzip2.yml'
-      - 'docs/packages/indexed-bzip2.yaml'
-      - 'patches/indexed-bzip2/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

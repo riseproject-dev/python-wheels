@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-rocksdict.yml'
       - 'docs/packages/rocksdict.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rocksdict.yml'
-      - 'docs/packages/rocksdict.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

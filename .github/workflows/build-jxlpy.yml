@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-jxlpy.yml'
       - 'docs/packages/jxlpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jxlpy.yml'
-      - 'docs/packages/jxlpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

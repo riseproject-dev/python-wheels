@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-clvm-rs.yml'
       - 'docs/packages/clvm-rs.yaml'
       - 'patches/clvm-rs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-clvm-rs.yml'
-      - 'docs/packages/clvm-rs.yaml'
-      - 'patches/clvm-rs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
