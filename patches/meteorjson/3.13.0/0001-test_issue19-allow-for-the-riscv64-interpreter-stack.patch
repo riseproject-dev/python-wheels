@@ -1,0 +1,53 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Subject: [PATCH] test_issue19: allow for the stack CPython needs on riscv64
+
+test_deep_loads_with_small_stack loads 1024 nested containers under
+`ulimit -s 96`. On riscv64 the interpreter of the manylinux image needs more
+than that before meteorjson runs: CPython 3.14.11 crashes on `-c pass` most of
+the time at 92 KiB, and importing an extension module from a package takes
+about 120 KiB with the environment of a wheel test. The test fails with
+SIGSEGV on cp314 and cp315.
+
+Loading 1 and 1024 nested containers needs the same stack, so give riscv64 160
+KiB. A parser that recurses once per object still crashes there: orjson 3.12.0
+does up to 192 KiB.
+
+Upstream-Status: Inappropriate [riscv64 test limit, upstream publishes no riscv64 wheel]
+---
+diff --git a/test/test_issue19.py b/test/test_issue19.py
+index 77a6588..9d9480d 100644
+--- a/test/test_issue19.py
++++ b/test/test_issue19.py
+@@ -1,5 +1,6 @@
+ # SPDX-License-Identifier: MPL-2.0
+ 
++import platform
+ import subprocess
+ import sys
+ 
+@@ -8,6 +9,9 @@ def test_deep_loads_with_small_stack():
+     if sys.platform != "linux":
+         return
+ 
++    # On riscv64, CPython 3.14 needs about 120 KiB to start and import a module.
++    stack_kib = 160 if platform.machine() == "riscv64" else 96
++
+     for opening, closing in ((b"[", b"]"), (b'{"a":', b"}")):
+         payload = opening * 1024 + b"0" + closing * 1024
+         code = (
+@@ -18,7 +22,14 @@ def test_deep_loads_with_small_stack():
+             "assert value == 0\n"
+         )
+         result = subprocess.run(
+-            ["sh", "-c", 'ulimit -s 96; exec "$1" -c "$2"', "sh", sys.executable, code],
++            [
++                "sh",
++                "-c",
++                f'ulimit -s {stack_kib}; exec "$1" -c "$2"',
++                "sh",
++                sys.executable,
++                code,
++            ],
+             check=False,
+             capture_output=True,
+         )

@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-meteorjson.yml'
       - 'docs/packages/meteorjson.yaml'
+      - 'patches/meteorjson/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-meteorjson.yml'
       - 'docs/packages/meteorjson.yaml'
+      - 'patches/meteorjson/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -57,6 +59,7 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "trailofbits/meteorjson"
       ref: "v${{ matrix.version }}"
+      patches: true
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 120
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
