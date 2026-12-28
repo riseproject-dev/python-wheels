@@ -1,8 +1,30 @@
 status: porting
+run: null
 notes: |
-  Triaged 2026-12-27 against PyPI latest 10.8.17 (an sdist plus cp311, cp312-abi3 and cp314t wheels for manylinux/musllinux x86_64+aarch64 and macOS only; no riscv64 wheel). pypi.riseproject.dev/simple/passagemath-palp/ is 404; no build-passagemath-palp.yml on main, no package/passagemath-palp PR. Real gap: compiled Cython extension sage.libs.palp plus the PALP command-line binaries (class/cws/mori/nef/poly *.x) that repair_wheel.py copies into sage_wheels/bin.
-  License GPL-2.0-or-later (pyproject license field and PKG-INFO of the sdist). Source: https://github.com/passagemath/passagemath, pkgs/sagemath-palp, tag passagemath-10.8.17 (cd2cf90). requires-python >=3.11,<3.15.
-  Build: setuptools + sage_setup: sage_setup(['sagemath-palp'], spkgs=['palp'], py_limited_api=True), so upstream wheels are cp311, cp312-abi3 and cp314t (declared targets: 3.11, 3.12-abi3, 3.14t, manylinux and musllinux). The palp C sources come from sage's build/pkgs/palp spkg (not in the sdist): the port must fetch the pinned PALP tarball (see checksums.ini/package-version.txt at the release tag), build the *.x binaries for the dimensions repair_wheel.py lists, and ship them under sage_wheels/bin. Add a gpl_sources job for the PALP tarball. No ./configure of the whole Sage tree is needed.
-  Follow the sibling ports on main (build-passagemath-cliquer.yml, -bliss, -libbraiding): source: pypi-sdist with patches, _build-cibuildwheel.yml, native deps built in cibw-before-all-linux, post-build assertion on the .so, the sage_wheels/bin/*.x files and LICENSE files.
-  Dependency audit (10.8.17): build requires setuptools>=77, pkgconfig, passagemath-conf~=10.8.17.0 (sdist-only on PyPI, pure Python, builds anywhere), passagemath-setup (py3-none-any), passagemath-environment (py3-none-any; runtime dependency too), cython>=3.1,<3.4, cysignals>=1.11.2 (>=1.12.6 on 3.14). Runtime: passagemath-environment, cysignals. Test extras (passagemath-polyhedra, -flint, -pari, -repl) are unavailable on RISE and not required; use a minimal import test as cliquer does (a minimal import/exec test of the .x binaries and sage.libs.palp).
-  Risks: (1) cysignals riscv64 wheels on the RISE registry cover cp312-cp314 and cp314t only (1.12.6, 1.13.x); there is no cp311 wheel, so cp311 rows will source-build cysignals or need python-exclude: 'cp311' as build-passagemath-cliquer.yml does (justify in a comment; it must not lower the floor in the package file). (2) passagemath-conf is an sdist: pip must build it with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true. (3) abi3 target must be verified as cp312-abi3 in the emitted wheel tag. (4) The Cython extension and binaries are plain C; no SIMD or CUDA.
+  2026-12-28 port worker: wrote .github/workflows/build-passagemath-palp.yml and
+  patches/passagemath-palp/10.8.17/0001 (adds LICENSE = GPL-2.0 text and LICENSE.palp = PALP 2.21
+  COPYING notice + GPL-3.0 text; upstream wheel ships no licence file) on package/passagemath-palp.
+  Version 10.8.17 is the one on main and is still the PyPI latest. No PR existed before this run.
+
+  Shape: pypi-sdist + patch, _build-cibuildwheel.yml, like build-passagemath-cddlib.yml. setup.py's
+  sage_setup(spkgs=['palp']) runs passagemath-conf's `make palp-ensure` (PALP 2.21, sha256 7e4a7bf2...);
+  the repair command (passagemath-conf pinned to ~=10.8.17.0) copies the 25 *.x programs into
+  sage_wheels/bin. gpl_sources job ships the PALP tarball and the passagemath-conf sdist (holds the
+  spkg-install and its patch). Full setup matrix, no python-exclude: cp311 resolves cysignals 1.12.5
+  from source (built fine locally, ~5 min) until the queued cysignals 1.12.5 backfill
+  (run 52280480855) publishes a cp311 wheel; cp312-abi3 and cp314t use RISE cysignals wheels.
+
+  Fixes found locally: passagemath-conf 10.8.17 opens ~/.sage/<root>.lock before creating ~/.sage, so
+  before-all does mkdir -p "$HOME/.sage"; `import passagemath_palp` needs passagemath-polyhedra
+  (unported) so the test imports sage.libs.palp only; PALP's tests compare `sort -br` output and need
+  LC_ALL=C (UTF-8 collation reorders the poly-5d -B2 lines; same lines, verified).
+
+  Local run: ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU (binfmt flags POCF), cibuildwheel 4.2.0 with the workflow's own CIBW_* values,
+  cp311-manylinux_riscv64: built, repaired and tested in 27 minutes (third attempt, ~100 min total).
+  Wheel passagemath_palp-10.8.17-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl,
+  PALP make check 261 passed, 11 skipped (PALP's own skips), post-build assertion passed; the
+  programs are ET_EXEC needing only libc, so auditwheel does not patch them (gotcha 595 n/a).
+  Left to CI: cp311 musllinux, cp312-abi3 (tag asserted in post-build) and cp314t on both platforms.
+
+  Next action: the orchestrator dispatches the build on the PR branch; a red leg gets a repair worker.
