@@ -123,10 +123,11 @@ shape (it is in the diff), or any debugging history. Do not hard-wrap (see PR / 
 - Sanity that the `publish` job **dry-ran** on your PR branch (grep its log for
   "Dry run (not on main branch …)"); it should list the wheels it *would* upload
   without uploading.
-- **Merging is what publishes.** `_publish-wheel.yml` only does the real thing
-  (immutable GitHub Release and docs PR) when the run's ref is `main`; on any other
-  ref it prints a dry run — resolved artifacts, release details, and the branch/PR title
-  `python -m pipeline publish` would have used. That is deliberate: only reviewed, merged workflows push
-  packages. The merge's push to `main` runs the workflow for every still-pending version;
-  nothing needs to be re-triggered by hand.
+- **Only a run on `main` publishes.** `_publish-wheel.yml` only does the real thing
+  (immutable GitHub Release and a metadata commit to `main`) when the run's ref is `main`;
+  on any other ref it prints a dry run — resolved artifacts, release details, and the
+  commit `python -m pipeline publish` would have made. That is deliberate: only reviewed,
+  merged workflows push packages. The merge itself builds nothing: no build workflow has a
+  `push` trigger. The orchestrator dispatches the workflow on `main` for each still-pending
+  version when the riscv64 runners have room; do not dispatch it by hand in bulk.
 

@@ -130,6 +130,11 @@ in progress. The aim is to keep 70 of them on the runners.
 - A push to `main` raises no build: no `build-<pkg>.yml` has a `push` trigger.
   A version that reaches `main` is pending until a tick dispatches its build,
   or until someone dispatches it by hand.
+- Whatever the automation puts on `main` that wants a build leaves a state
+  file with `run: null`: the merge of a pull request, a build repair and a
+  declared version. A version that a maintainer pushes or merges has no state
+  file. It has its turn among the new pending versions, unless its file is
+  created by hand: see "Backfill flow".
 - A build that is wanted and not dispatched yet has `run: null` in its state
   file, and a file with no `run` says the same. The fixes can be on the
   branch, or on `main`, with no build running: a later tick dispatches the
@@ -177,7 +182,8 @@ A port adds a package that `main` does not build. It has three stages.
    dispatched build succeeded on its head commit. A new head commit gets a
    new build. A merge builds nothing either, so the tick that merges writes
    `.state/backfill/<pkg>/<version>.yaml` with `run: null`, and that version
-   is the first one a tick dispatches on `main`: see "Backfill flow".
+   is the first one a tick dispatches on `main`: see "Backfill flow". The
+   version is read from `main` as the merge left it.
 
 - The tick launches a port worker for every pull request with red checks, a
   red build or new feedback. The session of a repair works like the first
@@ -211,9 +217,9 @@ A port adds a package that `main` does not build. It has three stages.
 - A pull request of the bot that brings its own package file, because `main`
   does not have it, is handled as before the triage stage existed: its own run
   builds the version, and it is merged when its checks are green. The merge
-  publishes nothing: the version is then pending on `main`, and the backfill
-  flow builds and publishes it like any other pending version. It holds a
-  place.
+  publishes nothing: the tick that merges writes the state file of the newest
+  version of that package file with `run: null`, as for any other port, and
+  the backfill flow builds and publishes it. It holds a place.
 - The orchestrator deletes the state file once `build-<pkg>.yml` is on `main`.
 - A package file reaches `main` only with the status `triaged`. A triage that
   ends with any other status pushes no package file, even when the session
@@ -272,7 +278,9 @@ A backfill builds and publishes one pending version of a package that is on
   `build-polars-runtime.yml` and count as one package, `polars-runtime`.
 - The tick that merges the pull request of a port writes the state file of
   its version, with `run: null`. That version is dispatched before any other
-  one, by that tick or by the first one that has room.
+  one, by that tick or by the first one that has room. So does the tick that
+  merges a pull request of the bot for a package that `main` already builds,
+  for the newest version that the pull request added.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
   dispatches nothing. When it judges the failed run a runner flake, it

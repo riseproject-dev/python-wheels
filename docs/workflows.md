@@ -19,8 +19,10 @@ A package normally moves through these states:
    `docs/packages/<pkg>.yaml`. The YAML contains a **pending** version.
 2. The PR builds and tests that version. Its `publish` job calls
    `_publish-wheel.yml` in dry-run mode; no release or automated PR is created.
-3. Merging the PR triggers the package workflow on `main`. The wheels are built
-   again and published in a new immutable GitHub Release.
+3. Merging the PR builds nothing: the version is then pending on `main`. The
+   orchestrator dispatches the package workflow on `main` when the riscv64
+   runners have room, or a maintainer dispatches it by hand. The wheels are
+   built again and published in a new immutable GitHub Release.
 4. The publish job commits the release metadata directly to `main`, making the
    release visible in the generated Simple API and triggering website deployment.
 5. Once a day, a tick of the orchestrator compares each tracked package with
