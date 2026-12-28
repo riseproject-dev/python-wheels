@@ -3,25 +3,37 @@ source-code: https://github.com/cython/cython
 license: Apache-2.0
 versions:
 - version: 3.3.0
-  tag: cython-v3.3.0-20260902125649
   patched: true
+  tag: cython-v3.3.0-20261228170634
   files:
   - python: 3.11:manylinux
+    filename: cython-3.3.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 18583abd9941c4108d561fa267aefd6f05ae5ebc7e73391690fd4735bc970324
+    requires-python: '>=3.9'
   - python: 3.11-abi3:manylinux
+    filename: cython-3.3.0-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 04aedda13662dd3db4aca3910a2ecbc43cf73c3d415e5545057e6085e40a4031
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: cython-3.3.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 9373c81a0e68bcabc5a35307c64a8fd94e4d23a3699eb4c024735d97715e01c8
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: cython-3.3.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1b86e9ee2bdd55f5eadc6cd2cd6d408cff6a625151b26f3e402aa8031d19b113
+    sha256: 275793aec9359932386188dd0f6585da62954d2d859f5f7a9fc7416778d9131c
     requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: cython-3.3.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 3e277bd2eb3061f886f59f31e6115bdff72b13ee87f37bc4a98da488802ed74d
+    sha256: 297a448e0e80a08bedb01c81abb5dce62c8a4cade4c1a215d2ec7a44b8ea54fc
     requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: cython-3.3.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d6f6c0da207d56132c5f172d2da6761f41024afde55999d326accc74a2fbae1e
+    sha256: 9ef377b2d04dced7c309978f36bbf6528286dfaed2fe333e0ac5205c3dc7670a
     requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: cython-3.3.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: dd19a1d1c14183ba66f18d102758803f9b95fd1e30a11de6dcdcedf294055a99
+    requires-python: '>=3.9'
 - version: 3.2.9
   patched: true
   tag: cython-v3.2.9-20260912003150
