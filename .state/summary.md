@@ -2,14 +2,14 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 4849 declared versions published (27.1 %).
+Backfill: 1315 of 4904 declared versions published (26.8 %).
 
-Pending: 3518 versions of 1359 packages, which would queue 18333 riscv64 jobs.
+Pending: 3573 versions of 1363 packages, which would queue 18487 riscv64 jobs.
 
-Queued or in progress: 81 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 80 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
-- Ports: 18 packages, for a limit of 20.
-- Backfills: 53 versions, with no limit but the riscv64 jobs.
+- Ports: 17 packages, for a limit of 20.
+- Backfills: 54 versions, with no limit but the riscv64 jobs.
 
 State files:
 
@@ -17,19 +17,18 @@ State files:
 - 237 no-gap
 - 127 blocked
 - 120 blocked-on-dependency
-- 53 backfilling
+- 54 backfilling
 - 28 triaged
-- 18 porting
 - 18 not-applicable
+- 17 porting
 - 3 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/grpcio-observability.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [biotite:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/biotite/2.0.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368414674) |  |  |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-autoconf/2.72.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  |  |  |  | build waits for room |
-| [deltalake:0.19.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/deltalake/0.19.2.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374741831) |  |  |  |
+| [deltalake:0.19.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/deltalake/0.19.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374741831) |  |  |  |
 | [dipy:1.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dipy/1.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368371445) |  |  |
@@ -46,6 +45,7 @@ State files:
 | [navigator-auth:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/navigator-auth/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxoptimizer:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxoptimizer/0.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxruntime:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.27.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144188363) |  |  |  |
+| [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime-genai-core/0.20.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxsim:0.7.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxsim/0.7.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxsim:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxsim/0.8.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opengeode-core:20.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opengeode-core/20.10.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -89,7 +89,6 @@ State files:
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | porting |  |  |  | [#6613](https://github.com/riseproject-dev/python-wheels/pull/6613) | build waits for room |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289206575) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
-| [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/onnxruntime-genai-core.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52369464826) |  | [#6610](https://github.com/riseproject-dev/python-wheels/pull/6610) |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368282134) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
@@ -129,13 +128,14 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [clickhouse-connect:1.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clickhouse-connect.yaml) |  |  |  |  |  | pushed: clickhouse-connect: declare v1.13.0, v1.14.0 |
-| [clickhouse-connect-core:0.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clickhouse-connect-core.yaml) |  |  |  |  |  | pushed: clickhouse-connect-core: declare v0.2.1, v0.2.2, v0.2.4 |
-| [clingo:5.8.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clingo.yaml) |  |  |  |  |  | pushed: clingo: declare v5.8.3 |
-| [cloudcheck:11.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cloudcheck.yaml) |  |  |  |  |  | pushed: cloudcheck: declare v11.2.0, v11.2.1 |
-| [clvm-rs:0.24.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clvm-rs.yaml) |  |  |  |  |  | pushed: clvm-rs: declare v0.22.0, v0.23.0, v0.24.0 |
-| [cocoindex:1.4.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cocoindex.yaml) |  |  |  |  |  | pushed: cocoindex: declare 11 versions |
-| [comfy-agent-node:22.23.2.post2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comfy-agent-node.yaml) |  |  |  |  |  | pushed: comfy-agent-node: declare v22.23.2, v22.23.2.post1 |
-| [comma-deps-acados:0.2.2.post112](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-acados.yaml) |  |  |  |  |  | pushed: comma-deps-acados: declare 7 versions |
-| [comma-deps-eigen:3.4.0.post121](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-eigen.yaml) |  |  |  |  |  | pushed: comma-deps-eigen: declare 12 versions |
-| [comma-deps-raylib:6.0.0.1.post121](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-raylib.yaml) |  |  |  |  |  | pushed: comma-deps-raylib: declare 12 versions |
+| [comma-deps-zstd:1.5.6.post121](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-zstd.yaml) |  |  |  |  |  | pushed: comma-deps-zstd: declare 12 versions |
+| [common-expression-language:0.11.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/common-expression-language.yaml) |  |  |  |  |  | pushed: common-expression-language: declare v0.10.1, v0.11.0 |
+| [componentize-py:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/componentize-py.yaml) |  |  |  |  |  | pushed: componentize-py: declare v0.26.0 |
+| [contourrs:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/contourrs.yaml) |  |  |  |  |  | pushed: contourrs: declare 7 versions |
+| [coolprop:8.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/coolprop.yaml) |  |  |  |  |  | pushed: coolprop: declare v8.1.0, v8.2.0 |
+| [coreforecast:0.0.20](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/coreforecast.yaml) |  |  |  |  |  | pushed: coreforecast: declare v0.0.20 |
+| [cosmos-xenna:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cosmos-xenna.yaml) |  |  |  |  |  | pushed: cosmos-xenna: declare v0.5.12, v0.5.13, v0.6.0 |
+| [couchbase:4.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/couchbase.yaml) |  |  |  |  |  | pushed: couchbase: declare v4.6.5, v4.7.0, v4.7.1 |
+| [cppcheck:1.5.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cppcheck.yaml) |  |  |  |  |  | pushed: cppcheck: declare v1.5.2 |
+| [cql2:0.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cql2.yaml) |  |  |  |  |  | pushed: cql2: declare v0.6.1 |
+| [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/onnxruntime-genai-core.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52369464826) |  | [#6610](https://github.com/riseproject-dev/python-wheels/pull/6610) | merged |
