@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-openrsxl.yml'
       - 'docs/packages/openrsxl.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openrsxl.yml'
-      - 'docs/packages/openrsxl.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
