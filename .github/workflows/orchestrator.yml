@@ -75,7 +75,8 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           ci_scripts/git-identity.sh
-          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline tick --push
+          # `debug` logs every HTTP request of the tick with its answer.
+          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline --log-level debug tick --push
 
       - name: Save the HTTP cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
