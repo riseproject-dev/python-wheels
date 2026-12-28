@@ -1,31 +1,36 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""What PyPI changed for the packages that main builds.
+"""What PyPI changed for the packages that have a docs/packages file.
 
-Upstream can yank a version that RISE published, and it can start to ship a
-package for riscv64, or as pure Python, which retires the build of RISE. A tick
-reads both from PyPI and records each in docs/packages/<pkg>.yaml: it marks
-the versions `yanked: true` or the package `deprecated:`, in one commit that
+Upstream can release a version, it can yank one that RISE published, and it
+can start to ship a package for riscv64, or as pure Python, which retires the
+build of RISE. A tick reads all of it from PyPI and records each in
+docs/packages/<pkg>.yaml: it declares the version, marks the versions
+`yanked: true` or the package `deprecated:`, in one commit per package that
 goes straight to main, like a state commit.
 
-RISE builds only what upstream does not ship. So the same commit drops what
-RISE has not built and upstream now ships for riscv64: the empty slot of a
-target, and the version that is left with no file. Once upstream ships every
-target of its latest release, the package gets no new version and is retired.
+RISE builds only what upstream does not ship. So a version is declared with
+the targets that upstream does not ship for riscv64, and never when upstream
+ships them all. A commit also drops what RISE has not built and upstream now
+ships for riscv64: the empty slot of a target, and the version that is left
+with no file. Once upstream ships every target of its latest release, the
+package gets no new version and is retired.
 
-No version is declared here. A new version upstream is left to the
-maintainer: `ci_scripts/check_versions.py --summary` lists them.
+Only a release that upstream made since SINCE is declared: an older one is
+left to the maintainer. A version whose state file is `parked` is never
+declared.
 
-PyPI answers with every release of a package, which is megabytes for some. So
-a tick asks only for the packages whose turn it is, and keeps none of the
-answers: the day has SLOTS turns, and a package always has the same one.
+Every tick asks PyPI for every package, through the HTTP cache of the
+pipeline. PyPI lets an answer be used for a quarter of an hour, and then
+replies `304 Not Modified` to its ETag until the package changes. The cache
+keeps only what the pipeline reads of an answer: see github.trim().
 """
 
+import datetime as dt
 import logging
+import shutil
 import subprocess
 import sys
-import time
-import zlib
 from pathlib import Path
 from urllib.parse import quote
 
@@ -41,28 +46,34 @@ from github_issues import TITLE_RE
 
 log = logging.getLogger(__name__)
 
-# The seconds of one turn, and the turns of a day. A tick runs every quarter
-# of an hour at least.
-TURN = 15 * 60
-SLOTS = 24 * 60 * 60 // TURN
+# A release that upstream made on this day or later is declared by the tick.
+SINCE = dt.datetime(2026, 9, 15, tzinfo=dt.timezone.utc)
+# The commits that one tick puts on main for what PyPI changed, at most. The
+# push of a tick raises the next one, which goes on.
+MAX_COMMITS = 200
+# The commits of one push. GitHub creates each of them again, which takes a
+# few seconds, and a push that loses a race with another one is made again.
+BATCH = 20
+# The seconds after which a tick starts no other commit. The workflow gives a
+# tick half an hour, and the builds are queued after this step.
+MAX_SECONDS = 10 * 60
+# The versions that the subject of a commit names. With more, it counts them.
+NAMED = 3
 
 
-def due(names, now=None):
-    """The names whose turn it is at the time `now`, which is this moment by default."""
-    turn = int((time.time() if now is None else now) // TURN) % SLOTS
-    return [name for name in names if zlib.crc32(name.encode()) % SLOTS == turn]
+def packages():
+    """The names of the docs/packages files, in order."""
+    return sorted(file.stem for file in Path("docs/packages").glob("*.yaml"))
 
 
 def pypi(name):
-    """What PyPI knows of a package, or None when it does not say. The answer is not kept."""
-    url = f"https://pypi.org/pypi/{name}/json"
-    session = github.session()
+    """What PyPI knows of a package, or None when it does not say.
+
+    The answer goes through the HTTP cache, which keeps of it what
+    github.trim() does.
+    """
     try:
-        with session.cache_disabled():
-            response = session.get(url, timeout=30)
-        log.debug("GET %s: %s %s", url, response.status_code, response.reason)
-        response.raise_for_status()
-        return response.json()
+        return github.fetch(f"https://pypi.org/pypi/{name}/json").json()
     except (OSError, ValueError) as error:
         log.warning("PyPI did not answer for %s: %s", name, error)
         return None
@@ -117,14 +128,28 @@ def mark_yanked(text, versions):
     return "\n".join(lines) + "\n"
 
 
-def retired(name, data, info):
+def to_declare(data, info, parked=()):
+    """The versions that a package file has to declare, from the oldest to the newest.
+
+    They are the releases that upstream made since SINCE, that the file does
+    not declare, and that upstream does not ship for riscv64 for every target
+    nor as pure Python. A version of `parked` is never one of them.
+    """
+    declared = check_versions.declared_versions(data)
+    registry = check_versions.get_registry_latest_version(data)
+    found, _, _ = check_versions.versions_to_declare(info, registry, declared, SINCE)
+    return [version for version in found if version not in parked]
+
+
+def retired(name, data, info, parked=()):
     """Why RISE no longer has to build a package, or None when it still has to.
 
     Upstream ships its latest release for riscv64, for every target that
     RISE would build, or as pure Python. The package is only retired once the
     registry reaches up to that release: no version before it is left to
     declare, and every declared version is published. A latest release that
-    upstream ships for riscv64 in part is itself a version to declare.
+    upstream ships for riscv64 in part is itself a version to declare. A
+    version of `parked` holds nothing back.
 
     The latest release can be one that the file declares: upstream uploaded
     its riscv64 wheels after RISE built it. The package is retired then too,
@@ -138,7 +163,7 @@ def retired(name, data, info):
     declared = check_versions.declared_versions(data)
     entries = data["versions"]
     to_build, _, _ = check_versions.versions_to_declare(info, registry, declared)
-    if to_build or any(map(pending_versions.is_pending, entries)):
+    if set(to_build) - set(parked) or any(map(pending_versions.is_pending, entries)):
         return None
     url = info["info"]["package_url"]
     pure = check_versions.is_pure_python_wheel(info, latest)
@@ -161,16 +186,43 @@ def retired(name, data, info):
     return f"{name} v{latest} has riscv64 wheels on PyPI: {url}\n\n{listed}"
 
 
-def change(name):
+def declaration(name, text, versions, info):
+    """The commit that declares those versions in a package file whose text is given.
+
+    Returns its message, the new text of the file and the versions.
+    """
+    text, versions = check_versions.declare_in_text(text, versions, info)
+    entries = {
+        str(entry["version"]): entry for entry in yaml.safe_load(text)["versions"]
+    }
+    if len(versions) > NAMED:
+        subject = f"{name}: declare {len(versions)} versions"
+    else:
+        subject = f"{name}: declare {', '.join(f'v{version}' for version in versions)}"
+    listed = "\n".join(
+        f"- v{version}: {', '.join(item['python'] for item in entries[version]['files'])}"
+        for version in versions
+    )
+    message = (
+        f"{subject}\n\nUpstream released them since {SINCE:%Y-%m-%d}, and does not "
+        f"ship these targets for riscv64:\n\n{listed}\n"
+    )
+    return message, text, versions
+
+
+def change(name, parked=()):
     """What PyPI asks to change in docs/packages/<name>.yaml, or None.
 
-    Returns the message of the commit and the new content of the file. The
-    message of a deprecation names the `<name> riscv64 support` issue, which
-    GitHub links to the commit and leaves open.
-    Nothing is written.
+    Returns the message of the commit, the new content of the file and the
+    versions that the commit declares. The message of a deprecation names the
+    `<name> riscv64 support` issue, which GitHub links to the commit and
+    leaves open. Nothing is written.
 
     What RISE has not built and upstream now ships for riscv64 is dropped
-    first, so that it neither gets built nor holds a deprecation back.
+    first, so that it neither gets built nor holds a deprecation back. A
+    version is declared in a commit of its own, once the file has nothing to
+    drop and no version to mark: a commit does one or the other. `parked`
+    lists the versions that are never declared.
     """
     text = Path(f"docs/packages/{name}.yaml").read_text()
     data = yaml.safe_load(text) or {}
@@ -183,8 +235,10 @@ def change(name):
     if dropped:
         data = yaml.safe_load(text)
     versions = yanked(data, info)
-    reason = retired(name, data, info)
+    reason = retired(name, data, info, parked)
     if not versions and not reason and not dropped:
+        if new := to_declare(data, info, parked):
+            return declaration(name, text, new, info)
         return None
     marked = ", ".join(f"v{version}" for version in versions)
     if versions:
@@ -194,7 +248,7 @@ def change(name):
         for version, targets in dropped.items()
     )
     if not reason and not dropped:
-        return f"{name}: mark {marked} yanked upstream", text
+        return f"{name}: mark {marked} yanked upstream", text, []
     if reason:
         message = f"{name}: deprecate our wheel\n\n{reason}\n"
         if dropped:
@@ -204,24 +258,52 @@ def change(name):
     if versions:
         message += f"\n{marked} yanked on PyPI, marked `yanked: true`.\n"
     if not reason:
-        return message, text
+        return message, text, []
     if issue := open_issue(name):
         message += f"\nFixes #{issue}\n"
-    return message, f"deprecated:\n{text}"
+    return message, f"deprecated:\n{text}", []
 
 
-def record(name, message, content):
-    """Give that content to docs/packages/<name>.yaml in one commit, and put it on main.
+def commit(name, message, content, declares=()):
+    """Give that content to docs/packages/<name>.yaml in one local commit, and return whether it was made.
 
-    The checkout has no other change. Returns whether main got the commit:
-    one that it did not get is dropped, and the file is as it was.
+    The commit also has the patches of the versions that it declares: each
+    one gets a copy of the patches of the version before it. The checkout has
+    no other change. A file that pending_versions.py rejects is not
+    committed: the checkout is then as it was.
     """
-    file = f"docs/packages/{name}.yaml"
-    Path(file).write_text(content)
-    commit = ["git", "commit", "--quiet", "--signoff", "--message", message]
-    made = subprocess.run([*commit, "--", file], check=False).returncode == 0
-    if made and state.push_main():
+    file = Path(f"docs/packages/{name}.yaml")
+    before = check_versions.declared_versions(yaml.safe_load(file.read_text()))
+    file.write_text(content)
+    paths = [str(file)]
+    created = []
+    try:
+        # load_versions exits on a file it rejects.
+        pending_versions.load_versions(name)
+        if declares:
+            created = check_versions.carry_over_patches(name, list(declares), before)
+        paths += [str(Path("patches") / patch) for patch in created]
+        subprocess.run(["git", "add", "--", *paths], check=True)
+        subprocess.run(
+            ["git", "commit", "--quiet", "--signoff", "--message", message, "--", *paths],
+            check=True,
+        )
         return True
-    kept = "HEAD~1" if made else "HEAD"
-    subprocess.run(["git", "reset", "--quiet", "--hard", kept], check=True)
+    except (SystemExit, Exception) as error:  # noqa: BLE001
+        log.error("%s: the commit `%s` was not made: %s", name, message.splitlines()[0], error)
+        for patch in created:
+            shutil.rmtree(check_versions.PATCHES_DIR / patch, ignore_errors=True)
+        subprocess.run(["git", "reset", "--quiet", "--hard", "HEAD"], check=True)
+        return False
+
+
+def push(commits):
+    """Put the last local commits on main, and return whether main got them.
+
+    `commits` is their number. Commits that main did not get are dropped, and
+    the checkout is as it was before them.
+    """
+    if state.push_main():
+        return True
+    subprocess.run(["git", "reset", "--quiet", "--hard", f"HEAD~{commits}"], check=True)
     return False

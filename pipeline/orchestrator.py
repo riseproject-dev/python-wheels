@@ -5,9 +5,9 @@
 A tick observes GitHub, the dashboard and the versions that main declares. It
 then builds and merges the package pull requests of the bot, follows the build
 of every version being backfilled, clears the dependency blocks that are
-resolved, launches workers, records what PyPI changed for the packages whose
-turn it is, queues backfill builds, reports and pushes the state changes with
-its report, which it leaves in `.state/summary.md`. It
+resolved, launches workers, declares the versions that upstream released and
+records what else PyPI changed, queues backfill builds, reports and pushes the
+state changes with its report, which it leaves in `.state/summary.md`. It
 keeps nothing between runs: what is not in `.state/` is read live, and the
 report is never read back. What GitHub, PyPI, the RISE registry and the
 dashboard answer goes through one HTTP cache, which the orchestrator workflow
@@ -43,6 +43,7 @@ import logging
 import re
 import subprocess
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
@@ -116,25 +117,8 @@ REPORT_ORDER = (
 
 
 def fetch(url):
-    """The body of url. A failed request or an error status raises an OSError.
-
-    The request is logged at the DEBUG level with its answer. Nothing is sent
-    for a response that is still fresh.
-    """
-    try:
-        response = github.session().get(url, timeout=30)
-    except OSError as error:
-        log.debug("GET %s: %s", url, error)
-        raise
-    if not response.from_cache:
-        answer = f"{response.status_code} {response.reason}"
-    elif getattr(response, "revalidated", False):
-        answer = "304 Not Modified"
-    else:
-        answer = "not sent, the response kept is still fresh"
-    log.debug("GET %s: %s", url, answer)
-    response.raise_for_status()
-    return response.content.decode()
+    """The body of url, through the HTTP cache. A failed request or an error status raises an OSError."""
+    return github.fetch(url).content.decode()
 
 
 def members(pkg):
@@ -764,6 +748,11 @@ def tick(push):
             # Any other status says why the last worker did not.
             if entry["status"] == "backfilling":
                 fixes.append(key)
+        elif entry["status"] == "parked" and not any(
+            version in declared.get(name, {}) for name in members(pkg)
+        ):
+            # A version that no tick may declare: see upstream.py.
+            pass
         elif version not in pending.get(pkg, {}):
             forget(key, "no longer pending, state file deleted")
         elif entry["status"] != "backfilling":
@@ -1037,40 +1026,80 @@ def tick(push):
             for launched in launches:
                 launch_worker(*launched)
 
-        # 7. Upstream. A version that PyPI yanked is marked, what RISE has
-        # not built and upstream now ships for riscv64 is dropped, and a
-        # package that upstream now ships for riscv64 in full, or as pure
-        # Python, is deprecated: each package in a commit of its own, which
-        # goes straight to main and builds nothing. The checkout has no
-        # other change here: the state files are committed. Only the
-        # packages whose turn it is are checked, and none that has a worker
-        # or a pull request, whose commit to the same file could then not be
-        # put on main. A build that runs on main publishes into the slots of
-        # the file: the package is left alone until it ends.
-        for name in upstream.due(sorted(declared)):
-            pkg = build_package(name)
-            if busy(pkg) or any(build_package(other) == pkg for other in prs):
-                continue
-            # A package that cannot be checked has its turn again tomorrow.
-            try:
-                change = upstream.change(name)
-                if change:
+        # 7. Upstream. A version that upstream released is declared, one
+        # that PyPI yanked is marked, what RISE has not built and upstream now
+        # ships for riscv64 is dropped, and a package that upstream now ships
+        # for riscv64 in full, or as pure Python, is deprecated: each package
+        # in a commit of its own, which goes straight to main and builds
+        # nothing. The checkout has no other change here: the state files are
+        # committed. Every package that has a docs/packages file is checked,
+        # with or without a workflow. A package waits for the next tick while
+        # a commit to its file could not be put on main next to another one:
+        # while it has a worker, while main builds it and it has a pull
+        # request, and while a build that runs on main publishes into the
+        # slots of its file. A tick makes MAX_COMMITS commits at most, and
+        # starts none after MAX_SECONDS: its push raises the next tick, which
+        # goes on.
+        made = []  # (package, subject) of the local commits that main does not have yet
+        commits = 0
+        started = time.monotonic()
+
+        def put():
+            """Put the local commits on main, in one push."""
+            if made:
+                result = "pushed" if upstream.push(len(made)) else "push refused"
+                for name, subject in made:
+                    actions[name] = f"{result}: {subject}"
+                made.clear()
+
+        try:
+            for name in upstream.packages():
+                if (
+                    commits >= upstream.MAX_COMMITS
+                    or time.monotonic() - started > upstream.MAX_SECONDS
+                ):
+                    log.info("Upstream: %d commits, the rest waits for the next tick", commits)
+                    break
+                pkg = build_package(name)
+                # A pull request for a package that waits for its port leaves
+                # the file of main alone: a triage worker put it there.
+                if busy(pkg) or (
+                    not port_file(name)
+                    and any(build_package(other) == pkg for other in prs)
+                ):
+                    continue
+                parked = {
+                    version
+                    for (package, version), entry in backfills.items()
+                    if package == pkg and entry["status"] == "parked"
+                }
+                # A package that cannot be checked has its turn on the next tick.
+                try:
+                    change = upstream.change(name, parked)
+                    if not change:
+                        continue
                     subject = change[0].splitlines()[0]
                     try:
-                        building = build_active(pkg)
-                    except github.Error:
                         # A package that waits for its port has no workflow.
+                        building = not port_file(name) and build_active(pkg)
+                    except github.Error:
                         building = False
                     if building:
                         actions[name] = f"waits for the build to end: {subject}"
                     elif not push:
+                        commits += 1
                         actions[name] = f"would push: {subject}"
-                    elif upstream.record(name, *change):
-                        actions[name] = f"pushed: {subject}"
+                    elif upstream.commit(name, *change):
+                        commits += 1
+                        made.append((name, subject))
+                        if len(made) >= upstream.BATCH:
+                            put()
                     else:
-                        actions[name] = f"push refused: {subject}"
-            except Exception as error:  # noqa: BLE001
-                log.error("%s: what PyPI changed was not handled: %s", name, error)
+                        actions[name] = f"not committed: {subject}"
+                except Exception as error:  # noqa: BLE001
+                    log.error("%s: what PyPI changed was not handled: %s", name, error)
+        finally:
+            put()
 
         # 8. Queue builds, while fewer than MAX_JOBS riscv64 jobs are queued
         # or in progress. What does not fit waits for a later tick, with

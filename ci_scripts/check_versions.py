@@ -538,19 +538,29 @@ def declare_versions(yaml_file: Path, new_versions: List[str], package_info: Dic
     An entry without `tag`/`files` is what the build workflow builds, so this
     is all an upgrade PR has to change.
     """
-    content = yaml_file.read_text()
+    content, added = declare_in_text(yaml_file.read_text(), new_versions, package_info)
+    if added:
+        yaml_file.write_text(content)
+    return added
+
+
+def declare_in_text(content: str, new_versions: List[str], package_info: Dict) -> tuple:
+    """
+    declare_versions for the text of a package YAML: returns the new text and
+    the versions that were added. The text that was there is kept byte for
+    byte, and nothing is written.
+    """
     declared = set(re.findall(r"^- version: ['\"]?([^'\"\n]+)", content, re.M))
     added = [v for v in new_versions if v not in declared]
     if not added:
-        return []
+        return content, []
     lines = [content.rstrip("\n")]
     for v in added:
         lines.append(yaml.safe_dump([{"version": v}], default_flow_style=False).rstrip("\n"))
         pythons = upstream_python_versions(package_info, v)
         if pythons is not None:
             lines.extend(target_files_lines(pythons))
-    yaml_file.write_text("\n".join(lines) + "\n")
-    return added
+    return "\n".join(lines) + "\n", added
 
 
 def carry_over_patches(

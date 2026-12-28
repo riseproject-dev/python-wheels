@@ -25,11 +25,17 @@ The rest follows what GitHub asks of a client of its REST API:
 - a request that failed is logged as an error and raises Error.
 
 Every request is logged at the DEBUG level, with how GitHub answered it.
+
+The same session asks every other server, PyPI first: see fetch(). PyPI
+answers with every file of every release of a package, which is megabytes for
+some, and the tick asks for every package. Only what the pipeline reads of
+such an answer is kept: see trim().
 """
 
 import datetime as dt
 import functools
 import hashlib
+import json
 import logging
 import os
 import time
@@ -51,6 +57,10 @@ ACCEPT = "application/vnd.github+json"
 # server error answered, and of any request that a rate limit error answered
 # or that was redirected.
 RETRIES = 3
+# The JSON API of PyPI, and what the pipeline reads of a file that it lists.
+PYPI = "https://pypi.org/pypi/"
+PYPI_FILE = ("filename", "requires_python", "yanked", "upload_time_iso_8601")
+PYPI_INFO = ("version", "package_url")
 # Seconds between two requests that change something.
 WRITE_PAUSE = 1
 # The longest wait, in seconds, that a rate limit error can ask for. A tick
@@ -140,6 +150,64 @@ class Adapter(HTTPAdapter):
         return response
 
 
+def trim(response, **_):
+    """Keep of an answer of the JSON API of PyPI only what the pipeline reads.
+
+    It is the hook of the session for every response, and it runs before the
+    response is kept: `http-cache.sqlite` gets the short form, with the ETag
+    of the whole answer, and PyPI replies `304 Not Modified` to that ETag for
+    as long as the whole answer is the same. Of each file of each release
+    the names of PYPI_FILE are kept, and the names of PYPI_INFO of the
+    package. Any other response is left as it is.
+    """
+    if (
+        response.status_code != 200
+        or not response.url.startswith(PYPI)
+        or getattr(response, "from_cache", False)
+    ):
+        return response
+    try:
+        data = response.json()
+        kept = {"info": {name: data["info"].get(name) for name in PYPI_INFO}}
+        if "releases" in data:
+            kept["releases"] = {
+                version: [{name: file.get(name) for name in PYPI_FILE} for file in files]
+                for version, files in data["releases"].items()
+            }
+        if "urls" in data:
+            kept["urls"] = [
+                {name: file.get(name) for name in PYPI_FILE} for file in data["urls"]
+            ]
+    except (ValueError, KeyError, AttributeError, TypeError):
+        return response
+    response._content = json.dumps(kept, separators=(",", ":")).encode()
+    return response
+
+
+def fetch(url):
+    """The response of a server other than the GitHub API to a GET of url.
+
+    A failed request or an error status raises an OSError. The request is
+    logged at the DEBUG level with its answer. Nothing is sent for a response
+    that is still fresh, and a response that is no longer fresh is asked for
+    again with its ETag.
+    """
+    try:
+        response = session().get(url, timeout=30)
+    except OSError as error:
+        log.debug("GET %s: %s", url, error)
+        raise
+    if not response.from_cache:
+        answer = f"{response.status_code} {response.reason}"
+    elif getattr(response, "revalidated", False):
+        answer = "304 Not Modified"
+    else:
+        answer = "not sent, the response kept is still fresh"
+    log.debug("GET %s: %s", url, answer)
+    response.raise_for_status()
+    return response
+
+
 @functools.cache
 def session():
     """The HTTP session of the pipeline, which keeps its responses in `http-cache.sqlite`.
@@ -172,6 +240,7 @@ def session():
         allowed_methods=("GET",),
     )
     cached.mount(f"{API}/", Adapter(cached.cache, max_retries=retries))
+    cached.hooks["response"].append(trim)
     # What no tick asked for in a month is dropped, so the file stays small,
     # and an answer of GitHub after KEPT.
     cached.cache.delete(older_than=dt.timedelta(days=30))
