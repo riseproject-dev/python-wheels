@@ -61,12 +61,13 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # Upstream's ccache before-all is a speed-up only. HATCH_BUILD_HOOKS_ENABLE=1 is the mypyc opt-in; without it hatch ships a pure-Python wheel.
+      # MYPYPATH is absolute because upstream's $(pwd) is /project here, one level above the checkout.
       cibw-before-all-linux: 'true'
       cibw-environment-linux: >-
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
         HATCH_BUILD_HOOKS_ENABLE=1
-        MYPYPATH="$(pwd)/mypy-stubs"
+        MYPYPATH=/project/schema-salad/mypy-stubs
         SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}
       cibw-test-groups: test
       cibw-test-extras: pycodegen
