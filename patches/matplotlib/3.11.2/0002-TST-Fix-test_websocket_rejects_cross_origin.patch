@@ -1,0 +1,65 @@
+From 3bd292013e411fbf98baa86cbed7446f7441d363 Mon Sep 17 00:00:00 2001
+From: Elliott Sales de Andrade <quantum.analyst@gmail.com>
+Date: Thu, 22 Oct 2026 07:09:38 -0400
+Subject: [PATCH] Backport PR #32516: TST: Fix
+ test_websocket_rejects_cross_origin on latest tornado
+
+Tornado 6.6 moved the same-origin comparison out of check_origin, which
+now only consults the application's trusted_origins setting, so the test
+needs a real handler and no longer covers the accepted origins.
+
+Upstream-Status: Backport [https://github.com/matplotlib/matplotlib/pull/32516]
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ lib/matplotlib/tests/test_backend_webagg.py | 32 ++++++++++-----------
+ 1 file changed, 15 insertions(+), 17 deletions(-)
+
+diff --git a/lib/matplotlib/tests/test_backend_webagg.py b/lib/matplotlib/tests/test_backend_webagg.py
+index c63534ad2..e7c75f793 100644
+--- a/lib/matplotlib/tests/test_backend_webagg.py
++++ b/lib/matplotlib/tests/test_backend_webagg.py
+@@ -56,25 +56,23 @@ def test_toolbar_button_dispatch_allowlist():
+     assert canvas.toolbar.method_calls == []
+ 
+ 
+-@pytest.mark.parametrize("host, origin, allowed", [
+-    ("localhost:8988", "http://localhost:8988", True),
+-    ("localhost:8988", "http://evil.com", False),
+-    ("localhost:8988", "http://127.0.0.1:8988", False),
+-    ("localhost:8988", "http://[::1]:8988", False),
+-    ("127.0.0.1:8988", "http://127.0.0.1:8988", True),
+-    ("127.0.0.1:8988", "http://localhost:8988", False),
+-    ("127.0.0.1:8988", "http://[::1]:8988", False),
+-    ("[::1]:8988", "http://[::1]:8988", True),
+-    ("[::1]:8988", "http://[::2]:8988", False),
+-    ("[::1]:8988", "http://localhost:8988", False),
+-    ("[::1]:8988", "http://evil.com", False),
++@pytest.mark.parametrize("host, origin", [
++    ("localhost:8988", "http://example.com"),
++    ("localhost:8988", "http://127.0.0.1:8988"),
++    ("localhost:8988", "http://[::1]:8988"),
++    ("127.0.0.1:8988", "http://localhost:8988"),
++    ("127.0.0.1:8988", "http://[::1]:8988"),
++    ("[::1]:8988", "http://[::2]:8988"),
++    ("[::1]:8988", "http://localhost:8988"),
++    ("[::1]:8988", "http://example.com"),
+ ])
+-def test_websocket_rejects_cross_origin(host, origin, allowed):
++def test_websocket_rejects_cross_origin(host, origin):
+     """Verify Tornado's default check_origin rejects cross-origin requests."""
+     pytest.importorskip("tornado")
+     from matplotlib.backends.backend_webagg import WebAggApplication
+ 
+-    ws = WebAggApplication.WebSocket.__new__(WebAggApplication.WebSocket)
+-    ws.request = MagicMock()
+-    ws.request.headers = {"Host": host}
+-    assert ws.check_origin(origin) is allowed
++    app = WebAggApplication()
++    request = MagicMock()
++    request.headers = {"Host": host}
++    ws = WebAggApplication.WebSocket(app, request)
++    assert not ws.check_origin(origin)  # Not allowed.
+-- 
+2.56.1
+

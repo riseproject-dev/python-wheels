@@ -293,6 +293,10 @@ versions:
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
 - version: 3.11.2
+  comment: We patch matplotlib to increase threading test timeouts in places where
+    the native RISC-V runners seem to have issues, and backport a fix from upstream
+    for a webagg test that fails with Tornado 6.6.
+  patched: true
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
