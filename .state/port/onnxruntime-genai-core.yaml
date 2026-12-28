@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52369464826
 notes: |
   2026-12-28 repair of draft PR #6610 (head 3ba6471cc before this run). PyPI latest is still 0.20.0, the version main declares; no riscv64 wheel on PyPI or pypi.riseproject.dev. No review or comment on the PR.
   Red check: "PR verification checks" run 52338840984, job check_packages_yaml, failed with "remove the push trigger: a build workflow runs on workflow_dispatch and pull_request only". main removed the push trigger of every build workflow (ff3be8659) after the branch was cut. No dispatched build of the branch had run yet.
