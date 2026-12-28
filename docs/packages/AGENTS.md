@@ -25,7 +25,9 @@ file paths.
 
 - No options: compares each package's latest declared version with PyPI and
   reports whether it is up to date or can be upgraded. A version that
-  upstream ships for riscv64, or as pure Python, is no upgrade. Read-only.
+  upstream ships for riscv64 for every target, or as pure Python, is no
+  upgrade. One that it ships for riscv64 in part is an upgrade, for the
+  targets that are left. Read-only.
 - `--declare`: applies that outcome to the working tree. It appends new
   `- version:` entries with empty target slots, and copies the previous
   version's `patches/<pkg>/<ver>/`. With `--base-file` (that package's YAML
@@ -33,14 +35,16 @@ file paths.
 - The script neither marks a version that PyPI yanked nor deprecates a
   package that upstream now ships: a tick of the orchestrator does, for the
   packages whose turn it is, in a commit to `main` (`pipeline/upstream.py`).
+  The same commit drops the empty slots, and the unbuilt versions, that
+  upstream now ships for riscv64 (`drop_shipped_targets()`).
   The orchestrator never declares a new version.
 - `--declare --version VERSION` with one package: declares exactly that
   version, which need not be the newest, with its target slots and the patches
   of the version declared before it, and does nothing else. It refuses a
   version that PyPI does not have, that is yanked, that upstream ships for
-  riscv64 or as pure Python, or that has no target at or above the CPython
-  floor. A backfill worker uses it for a version that another package waits
-  for.
+  riscv64 for every target or as pure Python, or that has no target at or
+  above the CPython floor. A backfill worker uses it for a version that
+  another package waits for.
 - `--since DATE|Nd|Nm`: also treats every stable release uploaded since then
   and missing from the YAML as an upgrade. This includes point releases on
   older lines, and it is not capped at the latest version.
@@ -84,6 +88,22 @@ public version (`2.13.0`).
 - `pending_versions.apply_floor_to_targets()` then applies the CPython 3.11
   floor: targets below 3.11 are dropped, abi3 below 3.11 becomes `3.11-abi3`,
   and targets the image cannot build (cp313t) are dropped.
+- A target that upstream already ships for riscv64 is then left out, one by
+  one (`shipped_for_riscv64()`): RISE builds only what upstream does not.
+  - The riscv64 wheel has to be for the platform of the target. Upstream can
+    ship manylinux and musllinux for x86_64 and only manylinux for riscv64:
+    the musllinux targets stay, until upstream ships them too.
+  - It has to serve the interpreter of the target. `cp312`..`cp314` riscv64
+    wheels leave a `3.11` target that upstream builds for x86_64.
+  - A riscv64 abi3 wheel serves the abi3 target at or above its floor and
+    every non-free-threaded Python from its floor. Version-specific riscv64
+    wheels do not serve an abi3 target.
+  - A yanked wheel serves nothing, and neither does one whose
+    `Requires-Python` leaves the Python of the target out.
+  - A version with no target left is shipped upstream: it is no upgrade, and
+    `--declare --version` refuses it. `--python-targets` removes such a
+    version from the file when it has no published wheel, unless it is the
+    only version of the file.
 
 ## Refreshing targets with `--python-targets`
 
@@ -116,14 +136,19 @@ output. The rules:
 2. **Never turn a published entry into an empty slot.** If the script lists a
    target that is already published, keep the published entry unchanged:
    filename, sha256, requires-python and platform.
-3. **Unbuilt slots** can be dropped when upstream no longer ships the target.
-   New empty slots for upstream targets are kept.
+3. **Unbuilt slots** can be dropped when upstream no longer ships the target,
+   or when it now ships it for riscv64 itself. New empty slots for upstream
+   targets are kept. A published entry whose target upstream now ships for
+   riscv64 stays, under rule 1: the script keeps it in its raw output.
 4. **Never reorder.** Keep the existing order of entries and insert new
    slots in target order (`target_sort_key()`). Reorder only when asked
    explicitly.
 5. **Touch nothing else.** Versions, their order (semver), and every other
-   key stay as they are. A version may end up with `files: []` only if it
-   never had a published wheel.
+   key stay as they are. `files` is never empty: `pending_versions.py`
+   refuses it. The one version that goes is a version with no published wheel
+   whose every target upstream now ships for riscv64, which the script
+   removes. Its `patches/<pkg>/<version>/` directory, if any, is left for the
+   maintainer to delete.
 6. **New empty slots are backfill work.** A refresh can add hundreds of
    pending targets (about 810 `3.11-abi3` slots the first time). Roll them
    out with the runner-load checks in the root `AGENTS.md`.
@@ -196,6 +221,9 @@ for f in git("diff", "HEAD", "--name-only", "--", "docs/packages").split():
         old = block.get("files") or []
         new = work.get(str(block["version"]))
         if new is None:
+            # Removed by the script: upstream ships every target for riscv64.
+            if not any("filename" in i for i in old):
+                del lines[start:end]
             continue
         wanted = {i["python"] for i in new}
         # HEAD order is kept; unbuilt slots and harmless removals are dropped.
