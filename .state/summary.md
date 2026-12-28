@@ -123,7 +123,7 @@ State files:
 | [passagemath-kissat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52320828214) |  |  |
 | [passagemath-plantri](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321054715) |  |  |
 | [passagemath-plot](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52314904888) |  |  |
-| [passagemath-rubiks](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-rubiks.yaml) | queued |  |  |  |  | triage worker launched |
+| [passagemath-rubiks](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-rubiks.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321365035) |  |  |
 | [perspective-python](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302325982) |  |  |
 | [tensorflow-data-validation](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tensorflow-data-validation.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304114513) |  |  |
 | [vmecpp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vmecpp.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304108484) |  |  |
