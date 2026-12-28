@@ -1,6 +1,0 @@
-status: backfilling
-run: 52315169652
-notes: |
-  Declared 0.14.1 for pybamm (blocked-on-dependency on pybammsolvers==0.14.1) in the local commit "pybammsolvers: add version 0.14.1": cp311-cp315 manylinux slots from check_versions.py --declare, and patches/pybammsolvers/0.14.1/0001-license-files.patch copied from 0.14.0 and refreshed (only the version context line changed). The workflow is unchanged: between pybammsolvers-v0.14.0 and -v0.14.1 upstream only bumped scikit-build-core>=1.2.0 and the dev extra's cmake>=4.5.1 (cmake 4.5.2 has a riscv64 wheel on PyPI).
-  Local check: cibuildwheel 4.2.0 with the workflow's CIBW_* settings, cp312-manylinux_riscv64, in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 under QEMU: built, repaired and tested (91 passed, 2 skipped) in 20 minutes, and the verify_wheels licence/.so check passes.
-  Next: the push raises the build of 0.14.1 on main. Upstream build jobs took about 20 minutes for cp312+ and about 75 minutes for cp311 (casadi from sdist only if needed; RISE has casadi 3.8.1 cp311-abi3) on the last green run, well under the 180-minute limit. If it fails, repair from that run.

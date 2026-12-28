@@ -1,9 +1,9 @@
-status: blocked-on-dependency
-blocked_on:
-- pybammsolvers==0.14.1
+status: queued
 notes: |
   Re-triaged 2026-12-28 against live PyPI pybamm 26.12.1.0 (Requires-Python >=3.11,<3.16, BSD-3-Clause, source https://github.com/pybamm-team/PyBaMM).
   Genuine gap: upstream ships only cp311-abi3 wheels (macOS x86_64/arm64, manylinux_2_28 x86_64, manylinux_2_34 aarch64, win_amd64) plus an sdist; the wheel carries a compiled abi3 extension, so it is not universal. No riscv64 wheel on PyPI, pypi.riseproject.dev/simple/pybamm/ is 404, no build-pybamm.yml or docs/packages/pybamm.yaml on main, no PR on package/pybamm in any state.
   Blocker: Requires-Dist pybammsolvers>=0.14.1,<0.15.0. main builds pybammsolvers (build-pybammsolvers.yml), but docs/packages/pybammsolvers.yaml declares only 0.11.0, 0.11.1 and 0.14.0, and RISE has riscv64 wheels for 0.11.1 and 0.14.0 only (cp311-cp315 manylinux_2_39). 0.14.1 is the latest on PyPI (cp311-cp315 wheels upstream) and requires casadi==3.8.1, which RISE has as cp311-abi3/cp312-abi3 manylinux_2_39_riscv64. That clears the earlier cp311 casadi concern.
   The other runtime deps are available: numpy 2.5.x, scipy 1.18.1 and pyyaml 6.0.4 on RISE (no version pin hits these). black, posthog, anytree, pooch, sympy, platformdirs and packaging>=26.4 are pure Python. Optional extras (jax, vtk, pydiffsol, ai-edge-model-explorer) are not required at runtime.
   Unblock when pybammsolvers 0.14.1 is declared and published on pypi.riseproject.dev. Then re-triage and port pybamm as a cp311-abi3 build from the release tag, and check that the emitted wheel tag is cp311-abi3.
+
+  Unblocked by the orchestrator: pybammsolvers==0.14.1 now available.
