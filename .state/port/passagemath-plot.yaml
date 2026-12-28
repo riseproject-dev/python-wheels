@@ -1,8 +1,8 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-modules==10.8.17
+status: queued
 notes: |
   Triage 2026-12-28, passagemath-plot 10.8.17 (PyPI latest, requires-python >=3.11,<3.15, GPL-2.0-or-later). There is a real gap. Upstream ships compiled cp311-cp314 and cp314t wheels for manylinux and musllinux on x86_64 and aarch64, and an sdist (passagemath_plot-10.8.17.tar.gz). There is no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/passagemath-plot/ answers 404. main has no build-passagemath-plot.yml and no package file, and no PR exists on package/passagemath-plot.
   Blocker: passagemath-modules~=10.8.17.0 is required both by [build-system] requires and by the runtime dependencies. It has no riscv64 wheel on PyPI or on RISE. Its port is in flight: docs/packages/passagemath-modules.yaml on main declares 10.8.17 as pending, and .state/port/passagemath-modules.yaml is porting. This package becomes portable once that version is published.
   The other dependencies were checked on 2026-12-28. passagemath-categories 10.8.17 is on RISE for riscv64, cp311-cp314t on both libcs. gmpy2, cysignals, numpy, scipy, pillow and matplotlib 3.11.2 have riscv64 wheels on RISE. jupyter-threejs-sage is py3-none-any. memory_allocator<0.2 has no RISE riscv64 wheel (only 0.2.0), so it builds from sdist, as in the passagemath-modules port. Other build requirements: passagemath-conf, -setup and -environment ~=10.8.17.0, pkgconfig and cython>=3.1,<3.4, the same set the merged sibling ports use.
   Handoff for the next triage: the source is the monorepo https://github.com/passagemath/passagemath, at pkgs/sagemath-plot. The sibling ports build-passagemath-modules.yml and build-passagemath-categories.yml use _build-cibuildwheel.yml with the PyPI sdist as the source. Reuse that shape, and verify upstream's own wheel recipe when this package is triaged again. The tachyon test extra (passagemath-tachyon) and passagemath-repl are optional test companions: check them on RISE when this package is triaged again. The earlier parked note about the monorepo-wide sdist is obsolete, because siblings are built from the PyPI sdist.
+
+  Unblocked by the orchestrator: passagemath-modules==10.8.17 now available.

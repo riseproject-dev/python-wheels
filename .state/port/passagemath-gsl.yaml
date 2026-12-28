@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-modules==10.8.17
-- memory-allocator==0.1.4
+status: queued
 notes: |
   RE-TRIAGE 2026-12-28 (origin/main 46f7805). Still blocked, now with both missing pieces in blocked_on.
 
@@ -19,3 +16,5 @@ notes: |
   - Shape: same family and shape as passagemath-modules. Copy its findings. Rocky 10 riscv64 has no gsl or gsl-devel, so before-all builds gsl from the build/pkgs/gsl pin into /usr/local. passagemath-conf accepts a system gsl only when a system openblas is present, so also install openblas-devel (CRB) or openblas-dev (Alpine). A gpl_sources job must include the gsl tarball. Check that auditwheel vendors libgsl.
 
   Condition to unblock: passagemath-modules 10.8.17 and memory-allocator 0.1.4 are no longer pending on main, that is, both are published to the RISE registry.
+
+  Unblocked by the orchestrator: passagemath-modules==10.8.17, memory-allocator==0.1.4 now available.

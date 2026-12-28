@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-modules==10.8.17
+status: queued
 notes: |
   TRIAGE 2026-12-28 against PyPI latest 10.8.17 (sdist passagemath_m4ri_m4rie-10.8.17.tar.gz; monorepo passagemath/passagemath, pkgs/sagemath-m4ri-m4rie).
   Gap: genuine. PyPI 10.8.17 ships an sdist plus macOS, Windows and manylinux/musllinux x86_64/aarch64 wheels for cp311-cp314 and cp314t, with no riscv64 wheel. Nothing is on pypi.riseproject.dev. There is no PR or branch package/passagemath-m4ri-m4rie and no build workflow on main.
@@ -9,3 +7,5 @@ notes: |
   Build (sdist 10.8.17): setup.py is sage_setup(['sagemath-m4ri-m4rie'], required_modules=('m4ri','gdlib','libpng','zlib'), spkgs=['m4ri','m4rie','libgd']). [build-system] requires setuptools>=77, passagemath-conf/-setup/-environment/-categories/-modules ~=10.8.17.0, cython>=3.1,<3.4, cysignals, memory_allocator<0.2, numpy>=2.1, pkgconfig. [project] dependencies are cysignals, memory_allocator<0.2, passagemath-environment, -categories and -modules ~=10.8.17.0. Native: m4ri and m4rie (GPL-2.0-or-later) are not in Rocky or Alpine, so they are built from source in before-all and their LICENSE files are shipped (gotcha 53). gd, libpng and zlib come from dnf/apk (gd-devel/libpng-devel/zlib-devel). The bundled libraries need the gpl_sources job. Follow build-passagemath-categories.yml (_build-cibuildwheel.yml, pypi-sdist, PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true).
   Tests: the test extra needs passagemath-repl and passagemath-pari, neither of which has a RISE wheel, so an import smoke test (sage.matrix.matrix_mod2_dense, GF(2^e) matrices over m4rie) mirrors categories.
   License: GPL-2.0-or-later (pyproject license field, sagelib COPYING). The sdist ships no license file, so reuse the add-licence-file patch of categories.
+
+  Unblocked by the orchestrator: passagemath-modules==10.8.17 now available.
