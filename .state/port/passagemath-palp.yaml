@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-27 against PyPI latest 10.8.17 (an sdist plus cp311, cp312-abi3 and cp314t wheels for manylinux/musllinux x86_64+aarch64 and macOS only; no riscv64 wheel). pypi.riseproject.dev/simple/passagemath-palp/ is 404; no build-passagemath-palp.yml on main, no package/passagemath-palp PR. Real gap: compiled Cython extension sage.libs.palp plus the PALP command-line binaries (class/cws/mori/nef/poly *.x) that repair_wheel.py copies into sage_wheels/bin.
   License GPL-2.0-or-later (pyproject license field and PKG-INFO of the sdist). Source: https://github.com/passagemath/passagemath, pkgs/sagemath-palp, tag passagemath-10.8.17 (cd2cf90). requires-python >=3.11,<3.15.
