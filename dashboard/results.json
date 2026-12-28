@@ -12203,10 +12203,10 @@
   {
    "downloads": 140204,
    "name": "scrapli",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 139988,
@@ -17529,5 +17529,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Monday, 28 December 2026, 00:28:39 UTC"
+ "last_update": "Monday, 28 December 2026, 00:48:18 UTC"
 }
