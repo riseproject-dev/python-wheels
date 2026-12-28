@@ -74,3 +74,11 @@ versions:
   - python: 3.15:manylinux
     filename: clang_format-23.1.3-py2.py3-none-manylinux_2_36_riscv64.manylinux_2_39_riscv64.whl
     sha256: 3d26aab9f4ddf225fca840bd2625a61a1aca654a272166d5ce521230161ea699
+- version: 23.1.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 23.1.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
