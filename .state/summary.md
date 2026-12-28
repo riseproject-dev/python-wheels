@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 5197 declared versions published (25.3 %).
+Backfill: 1315 of 5560 declared versions published (23.7 %).
 
-Pending: 3866 versions of 1376 packages, which would queue 19609 riscv64 jobs.
+Pending: 4229 versions of 1381 packages, which would queue 21143 riscv64 jobs.
 
-Queued or in progress: 226 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 119 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 17 packages, for a limit of 20.
 - Backfills: 54 versions, with no limit but the riscv64 jobs.
@@ -33,7 +33,7 @@ State files:
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368371445) |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52382846667) |  |  |
+| [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368362577) |  |  |
 | [highspy:1.15.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/highspy/1.15.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igraph:0.11.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igraph/0.11.9.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52376194658) |  |  |  |
@@ -85,11 +85,11 @@ State files:
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368313646) |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
-| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379590423) |  | [#6614](https://github.com/riseproject-dev/python-wheels/pull/6614) |  |
+| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379590423) |  | [#6614](https://github.com/riseproject-dev/python-wheels/pull/6614) |  |
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | porting |  |  |  | [#6613](https://github.com/riseproject-dev/python-wheels/pull/6613) | build waits for room |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting |  |  |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) | build waits for room |
-| [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  |  |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
+| [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  |  |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | build waits for room |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  |  | [#6616](https://github.com/riseproject-dev/python-wheels/pull/6616) | build waits for room |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52379452590) | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
@@ -127,15 +127,14 @@ State files:
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
-| [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
+| [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) | pushed: dora-rs: declare v1.1.0 |
 | [deltalake:1.6.6](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/deltalake.yaml) |  |  |  |  |  | waits for the build to end: deltalake: declare v1.7.0 |
-| [dirsql:0.4.154](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dirsql.yaml) |  |  |  |  |  | pushed: dirsql: declare 114 versions |
-| [discord-markdown-py:0.18.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/discord-markdown-py.yaml) |  |  |  |  |  | pushed: discord-markdown-py: declare 15 versions |
-| [django-rusty-templates-agentic:2026.12.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/django-rusty-templates-agentic.yaml) |  |  |  |  |  | pushed: django-rusty-templates-agentic: declare 21 versions |
-| [djlint:1.54.22](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/djlint.yaml) |  |  |  |  |  | pushed: djlint: declare 45 versions |
-| [djust:1.3.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/djust.yaml) |  |  |  |  |  | pushed: djust: declare 27 versions |
-| [djvu-rs:0.46.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/djvu-rs.yaml) |  |  |  |  |  | pushed: djvu-rs: declare 19 versions |
-| [dnaio:1.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dnaio.yaml) |  |  |  |  |  | pushed: dnaio: declare v1.2.5 |
-| [docling-parse:7.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/docling-parse.yaml) |  |  |  |  |  | pushed: docling-parse: declare 8 versions |
-| [docling-rs:2.127.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/docling-rs.yaml) |  |  |  |  |  | pushed: docling-rs: declare 43 versions |
-| [docvortex:0.11.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/docvortex.yaml) |  |  |  |  |  | pushed: docvortex: declare 70 versions |
+| [doppler-dsp:0.95.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/doppler-dsp.yaml) |  |  |  |  |  | pushed: doppler-dsp: declare 50 versions |
+| [dotted-notation:0.58.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dotted-notation.yaml) |  |  |  |  |  | pushed: dotted-notation: declare 26 versions |
+| [dprint-py:0.67.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dprint-py.yaml) |  |  |  |  |  | pushed: dprint-py: declare 6 versions |
+| [drizzle:3.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/drizzle.yaml) |  |  |  |  |  | pushed: drizzle: declare v3.1.0 |
+| [drjit:1.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/drjit.yaml) |  |  |  |  |  | pushed: drjit: declare v1.6.0 |
+| [duckdb-cli:2.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/duckdb-cli.yaml) |  |  |  |  |  | pushed: duckdb-cli: declare 21 versions |
+| [dwave-optimization:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dwave-optimization.yaml) |  |  |  |  |  | pushed: dwave-optimization: declare v0.8.1 |
+| [dwave-samplers:1.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dwave-samplers.yaml) |  |  |  |  |  | pushed: dwave-samplers: declare v1.9.0 |
+| [eccodeslib:2.50.2.38](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/eccodeslib.yaml) |  |  |  |  |  | pushed: eccodeslib: declare 5 versions |
