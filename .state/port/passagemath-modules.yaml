@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   TRIAGE 2026-12-28 against tag passagemath-10.8.17 (cd2cf904), the latest PyPI release (10.8.18 is at rc2 only).
   Gap: PyPI 10.8.17 has an sdist plus macOS, Windows and manylinux/musllinux x86_64/aarch64 wheels for cp311-cp314 and cp314t, and no riscv64 wheel. Nothing is on pypi.riseproject.dev. There is no PR or branch package/passagemath-modules and no build workflow on main. The wheels are genuinely compiled: the x86_64 cp312 wheel has 106 extensions and bundles gmp, mpfr, mpc, gsl, gslcblas, openblas, gfortran and quadmath in passagemath_modules.libs.
