@@ -33,3 +33,6 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc (libgfortran, linked into the bundled OpenBLAS)
+- version: '2.936'
+  files:
+  - python: 3.11:manylinux
