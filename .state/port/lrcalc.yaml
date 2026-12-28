@@ -1,9 +1,0 @@
-status: porting
-run: 52282373762
-notes: |
-  2026-12-28: port of 2.1 (still PyPI latest; no riscv64 wheel on PyPI or pypi.riseproject.dev) committed on package/lrcalc as .github/workflows/build-lrcalc.yml, no patches. source-code corrected to https://bitbucket.org/asbuch/lrcalc.
-  Recipe: the `wheels` branch of passagemath/upstream-lrcalc (.github/workflows/python-dist.yml), where the upstream wheels appear to come from (inferred from its cibuildwheel setup and commit dates). Source is the PyPI sdist: the bitbucket tag lrcalc-2.1 is an old one that predates these bindings. liblrcalc is built from lrcalc-2.1.tar.gz on sites.math.rutgers.edu, sha256 996ac00e..., the same hash passagemath pins. A new version needs a new hash (workflow env and before-all).
-  Local validation (about 20 minutes, cibuildwheel 4.2.0 with the workflow's before-all and test command, under QEMU): cp312 manylinux and cp314t musllinux built, `make check` and the binding tests passed. Each wheel vendors only liblrcalc (no GCC runtime) and ships COPYING and LICENSE. cibuildwheel ran on the host, driving the manylinux_2_39_riscv64 and musllinux_1_2_riscv64 images. The cp312 manylinux wheel also passed the tests in the porting container ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba. The GPL source step ran on x86_64. actionlint only reports the repository's `$/` uses form.
-  cp314t: the module does not declare free-threading support, so importing it re-enables the GIL (a warning, not a failure), as with upstream's own wheel.
-  Left to CI: the other 8 matrix rows, the GPL source upload and the publish dry run.
-  Next: wait for the dispatched build on the branch; on a red run, read the failed job.
