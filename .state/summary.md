@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1306 of 4125 declared versions published (31.7 %).
+Backfill: 1306 of 4126 declared versions published (31.7 %).
 
-Pending: 2803 versions of 1321 packages, which would queue 15877 riscv64 jobs.
+Pending: 2804 versions of 1322 packages, which would queue 15881 riscv64 jobs.
 
-Queued or in progress: 103 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 107 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 12 packages, for a limit of 20.
 - Backfills: 27 versions, with no limit but the riscv64 jobs.
@@ -26,7 +26,7 @@ State files:
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52122806807) |  |  |  |
-| [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52311088459) |  |  |
+| [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325918721) |  |  |  |
 | [faster-hexbytes:1.3.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.8.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325284312) |  |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  |  |
@@ -124,7 +124,7 @@ State files:
 | [passagemath-sympow](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321699785) |  |  |
 | [pvapy](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52322085298) |  |  |
 | [pybloomfiltermmap3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52322333095) |  |  |
-| [pycalphad](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycalphad.yaml) | queued |  |  |  |  | triage worker launched |
+| [pycalphad](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycalphad.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52325903380) |  |  |
 | [tensorflow-data-validation](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tensorflow-data-validation.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304114513) |  |  |
 | [vmecpp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vmecpp.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304108484) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
