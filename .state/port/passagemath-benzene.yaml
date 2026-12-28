@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against passagemath-10.8.17 (latest on PyPI, tag passagemath-10.8.17 -> 2c6d0455). Not on main, no PR on package/passagemath-benzene, 404 on pypi.riseproject.dev.
   Gap: PyPI ships cp311-cp311, cp312-abi3 and cp314-cp314t wheels for manylinux/musllinux x86_64+aarch64 only (plus macOS), plus an sdist. Wheel holds sage/libs/benzene.abi3.so (Cython, py_limited_api=True) and sage_wheels/bin/benzene (the compiled benzene C program), so it is a real native gap. Targets from check_versions.py: 3.11, 3.12-abi3, 3.14t x manylinux/musllinux (6 rows).
