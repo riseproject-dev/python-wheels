@@ -269,3 +269,15 @@ versions:
     filename: pycryptodome-4.7.0-cp315-cp315t-musllinux_1_2_riscv64.whl
     sha256: 8b57ba16b6e30e676c62a2432e3bb78b9f1ab43c36509cb219deb0be2de06c52
     requires-python: '>=3.9'
+- version: 4.8.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 4.8.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
