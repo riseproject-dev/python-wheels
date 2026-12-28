@@ -1,18 +1,17 @@
 status: porting
 run: 52274552372
+rerun: true
 notes: |
-  Draft pull request #6579 (package/openrsxl). PyPI latest is 0.5.1; no riscv64 wheel there or on pypi.riseproject.dev.
+  Draft pull request #6579 (package/openrsxl, head 1ed682bd6). PyPI latest is 0.5.1; no riscv64 wheel there or on pypi.riseproject.dev. No maintainer feedback on the pull request.
 
-  Acted on build run 52163354861 (head 0a903dfbc), 7 of 10 legs green:
-  - cp314-musllinux: upstream test_fuzz::test_string_roundtrip drew U+FFFE, which openpyxl with lxml cannot save. Reproduced locally with that value; patched in patches/openrsxl/0.5.1.
-  - cp312-musllinux: rustup's musl rustc hung compiling pyo3 until the 180 min timeout. Run 52094976267 showed the same on cp311-musllinux. musllinux now builds with Alpine's rustc (rustup toolchain link), as build-libcst.yml and build-tokenizers.yml do for the same hang. That vendors libgcc_s into the musl wheels, hence the gpl_sources job.
-  - cp314t-manylinux: the runner had no Docker daemon. Runner fault, nothing changed for it.
+  Build run 52274552372 (head 1ed682bd6, attempt 1): 9 of 10 legs green, gpl_sources green, publish skipped. All musllinux legs passed with Alpine's rustc, so the earlier musl hang and U+FFFE fixes hold.
+  The one red leg, cp313-manylinux (job 161659638501, runner rise-riscv-runner-28rab6zpd on machine riscv-runner-14, failed 58 min in): an xdist worker died with "Fatal Python error: Illegal instruction" in the "Garbage-collecting" frame of the gc.collect() at the start of tests/oracle/compare.py load(), under tests/test_fuzz.py::test_number_parsing. The other 3788 tests passed.
+  Judged a runner flake and set rerun: true:
+  - The manylinux build path did not change since 0a903dfbc. That leg passed the same suite in runs 52163354861 (3789 passed) and 52094976267, with the same rustc 1.101.0.
+  - The upstream Rust code has no target_feature, asm or RVV. Its dependencies are pyo3 0.30 and memchr.
+  - It did not reproduce locally. Wheel built in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 under QEMU (maturin, rustup stable 1.101.0, about 20 min). Tested in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba with uv-managed CPython 3.13.18 and the same lxml 6.2.1, numpy 2.5.5, pandas 3.1.2, pillow 13.0.0, hypothesis 6.179.0 as CI. test_number_parsing with OPENRSXL_FUZZ_EXAMPLES=3000 (10x CI) passed (21 min), then all of tests/test_fuzz.py passed (10 min).
+  QEMU cannot falsify a hardware-dependent SIGILL, so this does not rule out a real bug.
 
-  Open risk: in run 52094976267, cp313-musllinux pytest stopped printing at 94% for 2 h until the timeout (not a cancel from closing #5463). Cause unknown. pytest now sets faulthandler_timeout=900: if it recurs, the job log names the hung test. A candidate, unproven, is tests/test_api_fuzz.py::test_api_sequences_extreme_coordinates.
+  Open risk carried over: in run 52094976267, cp313-musllinux pytest stopped printing at 94% for 2 h until the timeout. It did not recur in the last two builds. pytest sets faulthandler_timeout=900, so a recurrence names the hung test.
 
-  Local, quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80 under QEMU (the image the musl legs use; the porting container was not used):
-  - cp314 wheel built with Alpine rustc 1.87.0 (15 min), then the whole workflow test script passed (175 min). faulthandler printed two stacks for slow, not hung, test_api_fuzz tests.
-  - cp314t and cp312 wheels built with the final before-script (about 27 min together); upstream's ported openpyxl suite passed on both.
-  Left to CI: manylinux legs, the other musl legs, gpl_sources, and the maturin-action run itself with an empty target.
-
-  Next action: if the build of the new head is red, repair from the failing job. A Docker daemon failure is a rerun.
+  Next action: if the rerun of cp313-manylinux is green, nothing is left. If it SIGILLs again in test_fuzz/GC (run_attempt 2), treat it as deterministic. Suspect openrsxl's raw slot writes (src/slots.rs, src/store.rs array tp_new) or CellStore, a pyclass that holds Python references and has no __traverse__. Get a native backtrace (gdb or a core dump on the runner) before patching.
