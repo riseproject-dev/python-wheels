@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Live check 2026-12-27: PyPI latest 2.1 (sdist + 70 wheels cp39-cp314t, manylinux/musllinux x86_64/i686/aarch64, macOS, Windows). No riscv64 wheel; pypi.riseproject.dev has no lrcalc (404); no build-lrcalc.yml on main; no package/lrcalc PR. Genuine gap: compiled Cython extension.
   Build system: setuptools + cython (pyproject build-requires setuptools, cython, wheel); setup.py cythonizes lrcalc.pyx and links `libraries=["lrcalc"]`, so the C library liblrcalc must be installed first. Upstream wheels bundle it (auditwheel puts liblrcalc.so.2.0.0 in lrcalc.libs/), so the build must first build the C lib 2.1 from https://sites.math.rutgers.edu/~asbuch/lrcalc/lrcalc-2.1.tar.gz (autotools: ./configure && make && make install, plain C, no deps), then run cibuildwheel with it on the include/lib path (CFLAGS/LDFLAGS, LD_LIBRARY_PATH for the musllinux/manylinux repair). Needs the same install in the musllinux image.

@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Needs a port. Live check 2026-12-27: PyPI latest libcrocoddyl 3.2.1.1 (older: 3.2.1, 3.2.0, 3.1.0). Files: py3-none wheels for macOS x86_64/arm64 and manylinux_2_28 x86_64/aarch64, plus sdist. No riscv64 wheel. pypi.riseproject.dev has no libcrocoddyl. No workflow on main and no package/libcrocoddyl PR.
   Package: cmeel/cmake-wheel C++ core of crocoddyl (libcrocoddyl.so plus headers, cmake and pkgconfig files under cmeel.prefix), one py3-none wheel per platform. Same recipe family as libpinocchio and libcoal, which main already builds (build-libpinocchio.yml, build-libcoal.yml): copy their shape. Build repo: https://github.com/cmake-wheel/libcrocoddyl (default branch cmeel, tag v3.2.1.1.c0; wheel version is tag minus the leading v and the .c0 suffix). Upstream library: https://github.com/loco-3d/crocoddyl. License BSD-3-Clause (GitHub licence API and the LICENSE shipped in the wheel).
