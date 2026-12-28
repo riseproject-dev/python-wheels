@@ -1,0 +1,36 @@
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+
+Build the extension against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py39 feature, so rsbridge is compiled
+against the CPython 3.9 limited API, and the wheel is named cp310-abi3.
+RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise
+installation on CPython 3.10. Select pyo3's abi3-py311 feature to compile
+against the 3.11 limited API and name the wheel cp311-abi3 to match.
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 61b2ac7..d44d807 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -108,7 +108,7 @@ prost-build = "0.13"
+ prost-reflect = "0.14.7"
+ prost-types = "0.13"
+ pulldown-cmark = "0.13.0"
+-pyo3 = { version = "0.29.0", features = ["extension-module", "abi3", "abi3-py39"] }
++pyo3 = { version = "0.29.0", features = ["extension-module", "abi3", "abi3-py311"] }
+ rand = "0.9.4"
+ rayon = "1.10.0"
+ regex = "1.11.1"
+diff --git a/build/configure/src/python.rs b/build/configure/src/python.rs
+index 3f09d2a..bd5872b 100644
+--- a/build/configure/src/python.rs
++++ b/build/configure/src/python.rs
+@@ -161,7 +161,7 @@ impl BuildAction for BuildWheel {
+                 Platform::WindowsX64 => "win_amd64",
+                 Platform::WindowsArm => "win_arm64",
+             };
+-            format!("cp310-abi3-{platform_tag}")
++            format!("cp311-abi3-{platform_tag}")
+         } else {
+             "py3-none-any".into()
+         };
