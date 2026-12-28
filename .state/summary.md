@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 126 blocked
-- 87 blocked-on-dependency
-- 58 queued
+- 88 blocked-on-dependency
+- 57 queued
 - 27 backfilling
 - 18 not-applicable
 - 12 triaged
@@ -126,7 +126,7 @@ State files:
 | [pybloomfiltermmap3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52322333095) |  |  |
 | [pycalphad](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycalphad.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52325903380) |  |  |
 | [pycatch22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycatch22.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52326277328) |  |  |
-| [tensorflow-data-validation](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tensorflow-data-validation.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304114513) |  |  |
+| [pyfvs](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyfvs.yaml) | queued |  |  |  |  | triage worker launched |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
