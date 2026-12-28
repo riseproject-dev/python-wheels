@@ -29,9 +29,9 @@ search the entire `gotchas/` directory.
 
 ## Port and backfill pipeline and `.state/`
 
-New packages are ported, and the pending versions of the packages on `main`
-are built, by an orchestrator workflow and three worker workflows, not by a
-long-lived session.
+New packages are ported, the pending versions of the packages on `main` are
+built, and what PyPI yanked or upstream now ships is recorded, by an
+orchestrator workflow and three worker workflows, not by a long-lived session.
 
 - `.github/workflows/orchestrator.yml` runs `python -m pipeline tick --push` on
   a schedule and on every push to `main`. The tick is plain code
@@ -63,6 +63,24 @@ long-lived session.
   step of the worker run (`python -m pipeline record`) checks it in code and
   pushes it, with a token of the App that is created once the session is
   over. A token of the App lives one hour, which a session can outlast.
+- Every commit of the automation is signed by GitHub. Nothing is pushed with
+  `git push`: a tick, the final step of a worker run and the publish job of
+  a build (`python -m pipeline publish`) make their commits locally, and
+  `pipeline/signed_push.py` creates each of them again through the Git Data
+  API, with the same message and the same content, then moves the branch.
+  GitHub signs a commit that its API creates for the App, or for GitHub
+  Actions, when the request names no author and no committer.
+  - The branch gets other commits than the local ones: the author and the
+    committer are the account of the token, the dates are the time of the
+    push, and so the ids differ. The local commit is never on GitHub.
+  - A commit is created again only when its author and its committer are the
+    identity that `ci_scripts/git-identity.sh` set, which is the account of
+    the token. It has one parent. GitHub has to answer with the id of the
+    local tree, and with a signed commit, or the branch is not moved.
+  - The branch moves only when it is still where the push found it. A push to
+    `main` that lost a race is rebased and made again.
+  - The website job is the exception: it pushes the built site to `gh-pages`
+    with git, and that commit is not signed.
 - `.state/` is the only stored state. A package is named by its normalized PyPI
   name, and a version exactly as `docs/packages/<pkg>.yaml` writes it. Pull
   requests, checks, build runs, running workers, pending versions and the
@@ -80,8 +98,9 @@ long-lived session.
   before the command, which the orchestrator workflow passes, every HTTP
   request is logged with its answer.
 - A state commit contains only `.state/` files and goes straight to `main`
-  (`ci_scripts/safe_push_main.sh`). It never shares a commit with port files
-  or with a build fix.
+  (`state.push()` in `pipeline/state.py`). It never shares a commit with port
+  files or with a build fix. `ci_scripts/safe_push_main.sh` is for a commit
+  that is pushed by hand.
 - A worker writes only the state file of its own package or of its own version.
   The orchestrator writes a file only when no worker runs for that package.
 - Both queues start what a `blocked_on` list names first, then follow
@@ -217,7 +236,10 @@ What the final step pushes for a port:
 - It pushes `package/<pkg>` only when every new commit is signed off, is not a
   merge, passes `ci_scripts/check_no_ai_attribution.sh` and touches only
   `.github/workflows/build-<pkg>.yml`, `patches/<pkg>/` and
-  `docs/packages/<pkg>.yaml`. The branch must have the workflow, and a repair
+  `docs/packages/<pkg>.yaml`. The author and the committer of every new
+  commit are the configured identity: GitHub signs the commits as that
+  account. A branch that was rebased with the commit of another author on it
+  is refused for that reason. The branch must have the workflow, and a repair
   adds no `continue-on-error` to it. The package file is neither added nor
   removed, keeps every version and every target with no new one, and changes
   no `tag`, `filename` or `sha256`.
@@ -330,6 +352,33 @@ builds it. No other version is declared without a maintainer.
   version is to declare, so that it is not started again on every tick. A
   `blocked-on-dependency` file returns to `backfilling`, and gets a worker,
   once its own `blocked_on` entries are available.
+
+### Yanked versions and deprecations
+
+A tick also follows what PyPI changed for the packages that `main` builds
+(`pipeline/upstream.py`). No other workflow does: there is no nightly.
+
+- A published version that PyPI yanked is marked `yanked: true`. A package
+  whose latest release upstream ships for riscv64, or as pure Python, is
+  prefixed with `deprecated:`, once no version before that release is left to
+  declare and every declared version is published.
+- Each change is one commit that touches only `docs/packages/<pkg>.yaml` and
+  goes straight to `main`, with no pull request: `<pkg>: mark <versions>
+  yanked upstream` or `<pkg>: deprecate our wheel`. It builds nothing. The
+  message of a deprecation closes the `<pkg> riscv64 support` issue.
+- A commit that cannot be put on `main` is dropped, and the package has its
+  turn again the next day.
+- A tick checks only the packages whose turn it is. A day has 96 turns of a
+  quarter of an hour, and a package always has the same one, so every package
+  is checked once a day. PyPI answers with every release of a package: that
+  answer is asked for outside the HTTP cache and is not kept.
+- A package is skipped while it has a running worker or an open pull request
+  of the bot.
+- A mark or a deprecation that is reverted on `main` is made again on the
+  next turn of the package, for as long as PyPI says the same.
+- No version is declared: upgrades stay manual.
+  `ci_scripts/check_versions.py --summary` lists the new versions upstream.
+- A tick without `--push` reports the commits it would push.
 
 ## Package YAML and `check_versions.py`
 

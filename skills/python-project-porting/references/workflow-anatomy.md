@@ -85,7 +85,7 @@ actually varies by Python or Linux platform. Use
 GPL source collection, and publish jobs. Using the full setup matrix for version-only work
 silently repeats an identical build for every Python/platform row. Jobs then carry (for
 `runs-on` jobs) the `env:` line; a `uses:` job (publish) takes no `env:`. `version` is the
-version the **wheel** will carry — `update_doc.py` refuses to document a wheel whose version
+version the **wheel** will carry — `python -m pipeline publish` refuses to document a wheel whose version
 is not declared — so the workflow derives the git ref from it (`ref: v${{ env.X_VERSION }}`,
 or a small `run:` step for irregular tags, see `build-rtoml.yml`/`build-torch.yml`), never the
 reverse. **Job outputs are not per matrix leg**: never pass the sdist filename or version
@@ -146,7 +146,7 @@ computed for every workflow; the ones still hard-coding `python:` simply ignore 
 `files` is required and non-empty for every version entry. Every item needs `python`; items without `filename` keep the whole version pending for a complete rebuild.
 
 `files[].python` targets are written by `ci_scripts/check_versions.py` from upstream's wheels on PyPI:
-the nightly job adds it to every version it declares; for a version you add by hand, run
+`--declare` adds it to every version it declares; for a version you add by hand, run
 `uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py --python-targets <pkg>`. It maps:
 
 - `cpXY-cpXY` / `cpXY-cpXYt` wheels to `'3.X:PLATFORM'` / `'3.Xt:PLATFORM'`; a `cpXY-abi3` wheel to
@@ -271,7 +271,7 @@ so each build job's upload name must end in `_riscv64` (usually
 sources, debug symbols) must not end in `_riscv64`.
 
 `_publish-wheel.yml` fills the version's entry of `docs/packages/<pkg>.yaml` with the
-release tag and wheel files (`ci_scripts/update_doc.py`). The package YAML is also the
+release tag and wheel files (`python -m pipeline publish`). The package YAML is also the
 package registry, so beyond the YAML **a new package needs no manual registration
 anywhere**. Per-version `patched: true`, `comment:` and `warning:` keys
 may be pre-filled on the pending entry. `permissions` needs `contents: write` **and**

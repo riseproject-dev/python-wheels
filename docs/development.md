@@ -75,15 +75,16 @@ pending versions to the build jobs as a matrix, so:
   skips every job and stays green.
 
 Publishing fills in `tag:`/`files:` under that entry and pushes the publication
-commit directly to `main` (`ci_scripts/update_doc.py`), which retires it from the pending set. The
+commit directly to `main` (`python -m pipeline publish`), which retires it from the pending set. The
 wheel's version must match a declared entry byte for byte, or the publish
 fails: a `setuptools_scm` dev version (`1.0.1.dev0+g...`) where `1.0.0` was
 declared is a bug in the build, not something to document.
 
 To **upgrade** an existing package, append a `- version: <new version>` line to
 its YAML and open a PR; no workflow change is needed unless the new version
-needs one. The nightly `check_versions.py --declare` run opens one draft PR
-per package from `package/<package>`, so each upgrade is built, reviewed and merged on its
+needs one. `check_versions.py --declare <package>` writes the line, its target
+slots and the patches of the version before. Use one PR per package from
+`package/<package>`, so each upgrade is built, reviewed and merged on its
 own. Publication subsequently records release metadata directly on `main`.
 
 ## Workflow Customizations for riscv64
@@ -137,8 +138,8 @@ published on PyPI for that version:
 - with no version-specific wheels at all (sdist-only or pure-Python
   releases), `requires_python` decides, and no free-threaded build is made.
 
-The nightly job writes it for every version it declares. For a version added
-by hand (a new port, or a manual upgrade), run:
+`check_versions.py --declare` writes it for every version it declares. For a
+version added by hand (a new port, or a manual upgrade), run:
 
 ```
 uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py --python-targets <pkg>
@@ -291,7 +292,7 @@ which performs the following steps:
 1. Downloads the built wheel(s) from the previous job
 2. Creates an immutable GitHub Release containing the wheels
 3. Pushes an update to `docs/packages/<name>.yaml` directly to `main`, recording
-   the release under the version's entry (via `ci_scripts/update_doc.py`), which
+   the release under the version's entry (via `python -m pipeline publish`), which
    `ci_scripts/generate_packages_doc.py` later renders into the published
    Markdown page. With it in place, the `build-numpy.yml` script's `publish`
    job looks like this:

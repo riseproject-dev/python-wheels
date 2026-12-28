@@ -91,7 +91,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/sdist-source-and-versi
     PR #246, which fixed broken doc links from exactly this). Whatever version ends
     up in the `.whl` filename (driven by `BUILD_VERSION`) must match, byte for byte:
     (1) the wheel filename, (2) the `docs/packages/<pkg>.yaml` `version:` key
-    (declared by the port; `update_doc.py` refuses a wheel whose version is not
+    (declared by the port; `python -m pipeline publish` refuses a wheel whose version is not
     declared), and (3) the
     `patches/<pkg>/<version>/` directory name — `generate_packages_doc.py`
     links patches as the literal path `patches/{name}/{version}`, so a mismatch is a
@@ -99,7 +99,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/sdist-source-and-versi
     convention) so its patches live under `patches/torch/2.13.0+cpu/`.
     **Match upstream's own PyPI filename convention** — if a package ships plain
     `X.Y.Z` on PyPI, build plain `X.Y.Z` (no `+cpu` or other local segment).
-    Decoupled from all this: the nightly `check_versions.py` compares the registry's
+    Decoupled from all this: `check_versions.py` compares the registry's
     latest version against PyPI and appends the plain upstream version to the YAML,
     so a workflow that adds a local segment must map the declared version to its
     tag itself (`build-torch.yml` strips `+cpu` before checking out).
@@ -109,7 +109,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/sdist-source-and-versi
     of gotcha 3/18). `python -m build --sdist` from the tag then emits
     `<pkg>-<ver>.dev0.tar.gz`, and every wheel built from it inherits `.dev0` —
     breaking the wheel-filename-is-canonical rule (gotcha 18: docs YAML `version:`
-    and `patches/<pkg>/<version>/` path both derive from it, and the nightly PyPI
+    and `patches/<pkg>/<version>/` path both derive from it, and the PyPI
     check compares against the clean upstream version). The released PyPI sdist has
     the tag blank because upstream strips it at release; do the same before building:
     ```bash
@@ -127,7 +127,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/sdist-source-and-versi
     leaves it **dirty**, and `setuptools_scm` reads a dirty tree at a tag as post-release —
     `4.4.5` silently becomes `4.4.6.dev0+g59b2d817.d20260825`. That flows straight into the
     wheel filename and breaks gotcha 18's three-way match (the docs YAML `version:`, the
-    `patches/<pkg>/<version>/` directory the patch itself lives in, and the nightly PyPI
+    `patches/<pkg>/<version>/` directory the patch itself lives in, and the PyPI
     check all key off it). Committing the patch instead of leaving it unstaged does **not**
     help — `git describe` then reports `4.4.6.dev1+g<sha>`. Pin the version explicitly:
     ```yaml
@@ -180,7 +180,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/sdist-source-and-versi
       the commit *is* the release; a diff means you picked the wrong one (or upstream
       post-processes at release time, which changes the port's shape).
     - **Keep the version and the ref as two env vars.** `<PKG>_VERSION` stays the plain
-      upstream version so the nightly `check_versions.py` PyPI comparison and the artifact
+      upstream version so `check_versions.py` PyPI comparison and the artifact
       pattern keep working; `<PKG>_REF` carries the sha, with a comment saying to move both
       together. Do **not** collapse them by feeding the sha to the `version:` input — that
       poisons the wheel-filename/docs-YAML match of gotcha 18.
@@ -588,7 +588,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/sdist-source-and-versi
     license glob picks them up (gotcha 44) — new, untracked files, never `git add`ed. The
     build still succeeds and the wheel still carries both licenses, but the version embedded
     in its metadata comes out as `0.2.0.post0+git.<sha>.dirty` instead of the tagged `0.2.0`,
-    breaking gotcha 18's three-way match (`update_doc.py` then refuses to publish: "version
+    breaking gotcha 18's three-way match (`python -m pipeline publish` then refuses to publish: "version
     ... is not declared in the package YAML"). The reason gotchas 31/315's usual read of
     "dirty" doesn't apply: pymp3 uses `setuptools-git-versioning`, not `setuptools_scm` or
     `versioneer`, and its `is_dirty()` runs `git status --short` — which, unlike
@@ -747,7 +747,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/sdist-source-and-versi
      - **Assert the version instead of globbing.** Upstream's job moves `QuantLib-*.tar.gz`;
        naming the file `<Name>-${VERSION}.tar.gz` explicitly makes the job fail loudly if
        `configure.ac`'s version ever disagrees with `docs/packages/<pkg>.yaml`, which is the
-       one thing `update_doc.py` cannot recover from later.
+       one thing `python -m pipeline publish` cannot recover from later.
 
 546. **A project can ship its C++ dependency-manager *cache* inside the sdist, which makes the
      from-sdist build hermetic where a from-checkout build is not — so populate the cache on
