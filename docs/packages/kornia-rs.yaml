@@ -65,3 +65,10 @@ versions:
     filename: kornia_rs-0.2.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 1e1a35a3a7563834c33a5e816215cd2c9e958da32cd96157183a6ebcbde59087
     requires-python: '>=3.8'
+- version: 0.2.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
