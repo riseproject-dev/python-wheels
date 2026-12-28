@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-bpy.yml'
       - 'docs/packages/bpy.yaml'
       - 'patches/bpy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bpy.yml'
-      - 'docs/packages/bpy.yaml'
-      - 'patches/bpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
