@@ -1,4 +1,8 @@
-status: needs-maintainer
+status: backfilling
 run: 52262272770
 notes: |
-  The session left `backfilling` with neither a commit nor `rerun`: https://github.com/riseproject-dev/python-wheels/actions/runs/52275026531
+  DECISION (maintainer, 2026-12-28): repair run 52262272770 again.
+  Cause: job "Build psutil 7.1.0 cp311-abi3-manylinux_riscv64" failed in 37 s at the patch step with "patch pattern matched no files: patches/psutil/7.1.0/*.patch". docs/packages/psutil.yaml marks 7.1.0 `patched: true` and main has no patches/psutil/7.1.0/. It is not a runner flake: do not leave `rerun`.
+  Checked: the four patches of patches/psutil/7.1.1/ pass `git apply --check` on the upstream tag release-7.1.0. The patches of 6.0.0 do not (psutil/tests/test_linux.py:903). The build and the tests were not run with them.
+  The session before this one (worker run 52275026531) left nothing: it started the build under QEMU in the background and ended while it ran. Wait for the build and the tests in the foreground, and leave the fix commit or a status with the reason before the session ends.
+  Not part of this version: 6.1.0, 6.1.1 and 7.0.0 are `patched: true` with no patch directory either, and neither the 6.0.0 nor the 7.1.1 patches apply to their tags.
