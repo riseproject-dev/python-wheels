@@ -61,25 +61,18 @@ jobs:
       ref: "${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 30
-      pre-build: |-
-        rm -rf "python-wheels"
-        git init -q "python-wheels"
-        git -C "python-wheels" remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
-        git -C "python-wheels" fetch -q --no-tags --depth=1 origin "${{ github.sha }}"
-        git -C "python-wheels" checkout -q --detach FETCH_HEAD
-
-        git apply python-wheels/patches/cysignals/${{ matrix.version }}/00*.patch
-        while IFS='=' read -r pw_key pw_value; do
-          [[ $pw_key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
-          printf -v "$pw_key" '%s' "$pw_value"
-          export "$pw_key"
-        done < "$GITHUB_ENV"
+      patches: true
+      patches-required: false
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
       # Upstream's pyproject.toml sets build-frontend = "build[uv]"; that
       # crashes cibuildwheel's post-build audit step on our self-hosted
       # runner, which has no host `uv` (gotcha 13).
       cibw-build-frontend: "build"
+      # cibuildwheel resolves upstream's test-sources against the workspace,
+      # one level above the checkout.
+      cibw-test-sources: "tests pyproject.toml"
+      cibw-test-command: "cd cysignals && python -m pytest"
 
   verify_wheels:
     name: Test cysignals ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
@@ -110,10 +103,10 @@ jobs:
           for whl in sys.argv[1:]:
               names = zipfile.ZipFile(whl).namelist()
               assert any(n.startswith("cysignals/") and n.endswith(".so") for n in names), whl
-              # meson-python 0.22 implements PEP 639: license files land under
-              # <dist-info>/licenses/, not directly in <dist-info>/ as older
-              # (setuptools-era) tooling placed them.
-              assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), whl
+              # meson-python puts the licence under licenses/ only for upstream's
+              # PEP 639 license-files (1.13.0 on), not the older license table.
+              licences = (".dist-info/LICENSE", ".dist-info/licenses/LICENSE")
+              assert any(n.endswith(licences) for n in names), whl
               print(whl, "ok")
           EOF
 
