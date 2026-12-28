@@ -1,2 +1,15 @@
 status: backfilling
 run: 52144188363
+rerun: true
+notes: |
+  Run 52144188363 (attempt 1) was cancelled at the 1440-minute timeout of a single job,
+  "Build onnxruntime 1.27.0 cp314-manylinux_riscv64" (job 161239932442). That job never built:
+  its log stops in the "podman run" step at 2026-12-27T17:31:35Z, during the pull of
+  quay.io/pypa/manylinux_2_39_riscv64 (last line "Copying blob sha256:1a0a23c2e4ac...").
+  It never reached "Writing manifest", and nothing was logged until the cancellation at
+  2026-12-28T17:30:33Z. The other four jobs (cp311, cp312, cp313, cp314t) passed in about
+  7.5 to 9 hours each. In cp312 (job 161239932503), the same blob finished pulling about
+  10 minutes later and the build went on normally. So this is a stuck image download on
+  the runner, not a slow build or a build error. Raising the timeout would not help, and no
+  workflow or patch change is needed. Next action: rerun the failed jobs. If cp314 hangs
+  again in the image pull, or fails in the build, look into it as a deterministic problem.
