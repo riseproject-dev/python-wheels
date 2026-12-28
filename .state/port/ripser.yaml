@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52401488033
 notes: |
   Port of ripser 0.7.1 (the version docs/packages/ripser.yaml on main declares; PyPI info.version is also 0.7.1 on 2026-12-28). No package/ripser branch or pull request existed before this iteration; RISE /simple/ripser/ is 404.
 
