@@ -65,3 +65,10 @@ versions:
     filename: cvc5-1.4.2-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: c5c307fcd4cc098a70d5ae7897c4a7b314c2af881e9a101ba38974b43bbd951e
   - python: 3.15:manylinux
+- version: 1.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
