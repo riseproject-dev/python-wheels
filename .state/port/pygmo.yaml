@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52388442775
 notes: |
   Port of pygmo 2.20.0 (the version docs/packages/pygmo.yaml declares; also the latest PyPI release on 2026-12-28, which still has no riscv64 wheel on PyPI or pypi.riseproject.dev). No package/pygmo branch or pull request existed; this iteration created the branch with one commit adding .github/workflows/build-pygmo.yml. No patches.
 

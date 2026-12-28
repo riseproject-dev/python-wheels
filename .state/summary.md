@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 6571 declared versions published (20.0 %).
+Backfill: 1315 of 6595 declared versions published (19.9 %).
 
-Pending: 5240 versions of 1418 packages, which would queue 25780 riscv64 jobs.
+Pending: 5264 versions of 1420 packages, which would queue 26019 riscv64 jobs.
 
-Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 54 versions, with no limit but the riscv64 jobs.
@@ -89,13 +89,13 @@ State files:
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | porting |  |  |  | [#6613](https://github.com/riseproject-dev/python-wheels/pull/6613) | build waits for room |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385286193) |  |  |
-| [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52388099893) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) | build dispatched |
+| [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52388099893) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [lsst-sphgeom:30.2026.5100](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lsst-sphgeom.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385292456) |  |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  |  |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | build waits for room |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52385525965) |  | [#6616](https://github.com/riseproject-dev/python-wheels/pull/6616) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385280326) |  |  |
 | [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385274936) |  |  |
-| [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) | build waits for room |
+| [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52388442775) |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) | build dispatched |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368348235) |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368341744) |  |  |
@@ -128,13 +128,13 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [iminuit:2.34.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/iminuit.yaml) |  |  |  |  |  | pushed: iminuit: declare v2.34.0 |
-| [impit:0.15.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/impit.yaml) |  |  |  |  |  | pushed: impit: declare v0.15.2, v0.15.3, v0.15.4 |
-| [indexed-bzip2:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/indexed-bzip2.yaml) |  |  |  |  |  | pushed: indexed-bzip2: declare v2.0.0, v2.0.1, v2.1.0 |
-| [inflate64:1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/inflate64.yaml) |  |  |  |  |  | pushed: inflate64: declare v1.1.0, v1.1.1 |
-| [infomap:2.16.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/infomap.yaml) |  |  |  |  |  | pushed: infomap: declare v2.16.1 |
-| [intel-pti:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/intel-pti.yaml) |  |  |  |  |  | pushed: intel-pti: declare v1.2.1, v1.3.0 |
-| [iree-base-compiler:3.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/iree-base-compiler.yaml) |  |  |  |  |  | pushed: iree-base-compiler: declare v3.13.0, v3.14.0, v3.15.0 |
-| [ironcalc:0.9.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ironcalc.yaml) |  |  |  |  |  | pushed: ironcalc: declare v0.9.0 |
-| [isal:1.9.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/isal.yaml) |  |  |  |  |  | pushed: isal: declare v1.9.0, v1.9.1 |
-| [janitor-rs:0.6.8](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/janitor-rs.yaml) |  |  |  |  |  | pushed: janitor-rs: declare 6 versions |
+| [jdk4py:25.0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/jdk4py.yaml) |  |  |  |  |  | pushed: jdk4py: declare v21.0.13.1, v25.0.5.0, v25.0.5.1 |
+| [joulescope:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/joulescope.yaml) |  |  |  |  |  | pushed: joulescope: declare 5 versions |
+| [jpype1:1.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/jpype1.yaml) |  |  |  |  |  | pushed: jpype1: declare v1.8.1 |
+| [jsbsim:1.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/jsbsim.yaml) |  |  |  |  |  | pushed: jsbsim: declare v1.3.2 |
+| [jscpd:5.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/jscpd.yaml) |  |  |  |  |  | pushed: jscpd: declare 10 versions |
+| [json-stream-rs-tokenizer:0.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/json-stream-rs-tokenizer.yaml) |  |  |  |  |  | pushed: json-stream-rs-tokenizer: declare v0.5.5 |
+| [jsonata-rs:0.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/jsonata-rs.yaml) |  |  |  |  |  | pushed: jsonata-rs: declare v0.1.5 |
+| [jsoncompat:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/jsoncompat.yaml) |  |  |  |  |  | pushed: jsoncompat: declare v0.6.0 |
+| [jsonschema-rs:0.68.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/jsonschema-rs.yaml) |  |  |  |  |  | pushed: jsonschema-rs: declare 16 versions |
+| [kaldi-decoder:0.6.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/kaldi-decoder.yaml) |  |  |  |  |  | pushed: kaldi-decoder: declare 11 versions |
