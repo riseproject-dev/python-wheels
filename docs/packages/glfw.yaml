@@ -38,3 +38,6 @@ versions:
   - python: 3.15:manylinux
     filename: glfw-2.11.0-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: 5bc8bd02d8a0e2773573b9853fe652886554cc9408fb915babac85b6305e5a2b
+- version: 2.11.1
+  files:
+  - python: 3.11:manylinux
