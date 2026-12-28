@@ -1,38 +1,35 @@
 status: blocked-on-dependency
 blocked_on:
-- tensorflow
+- tensorflow==2.16.2
 notes: |
-  Re-triaged 2026-12-28; still blocked on a riscv64 TensorFlow build.
+  Re-triaged 2026-12-28. A real gap, but blocked on a riscv64 tensorflow in the
+  2.16.x line, which exists nowhere (gotcha 343).
 
-  Current state: latest PyPI release is 0.37.1 (uploaded 2024-07-01, the last
-  release; source github.com/tensorflow/io, Apache-2.0, not archived). Wheels
-  only, no sdist: cp39-cp312 for manylinux2014 x86_64/aarch64 and macOS,
-  requires_python <3.13, so a port would target 3.11 and 3.12. No riscv64 wheel
-  on PyPI or pypi.riseproject.dev, no build-tensorflow-io-gcs-filesystem.yml or
-  package file on main, no package/tensorflow-io-gcs-filesystem pull request in
-  any state.
+  Current state: PyPI latest is 0.37.1 (requires_python >=3.7,<3.13), built
+  from github.com/tensorflow/io at tag v0.37.1 (Apache-2.0, LICENSE at the tag;
+  repo not archived, last push 2026-06-25, no newer tag). 16 wheels, no sdist:
+  cp39-cp312 manylinux2014 x86_64/aarch64 and macOS, no riscv64. Targets at or
+  above the CPython floor would be cp311 and cp312.
+  pypi.riseproject.dev/simple/tensorflow-io-gcs-filesystem/ and .../tensorflow/
+  are 404. No package/tensorflow-io-gcs-filesystem pull request in any state, no
+  build workflow on main.
 
-  Why it is blocked: the plugin is a TensorFlow modular filesystem .so built by
-  Bazel against the installed TensorFlow. tools/build/configure.py imports the
-  pip tensorflow package and reads tf.sysconfig.get_compile_flags() and
-  get_link_flags(); the tf_configure rule in WORKSPACE copies that package's
-  libtensorflow_framework.so into @local_config_tf, and
-  tensorflow_io_gcs_filesystem/core/BUILD links against it (TF_SetStatus,
-  TF_Filesystem* ops are real symbols there). Release 0.37.1 pins
-  tensorflow>=2.16.0,<2.17.0. No riscv64 tensorflow or tensorflow-cpu wheel
-  exists on PyPI (latest 2.22.1 ships x86_64 and aarch64 only) or on
-  pypi.riseproject.dev, and this repo's tensorflow entry
-  (.state/port/tensorflow.yaml) is parked. Google's standalone libtensorflow
-  C library has no riscv64 build either. The other Bazel dependencies
-  (abseil, protobuf, grpc, BoringSSL, google-cloud-cpp 1.21.0 as http_archive
-  source builds) are not the blocker (gotcha 132).
+  Blocker, verified at v0.37.1: tools/build/configure.py does
+  `import tensorflow as tf` and writes tf.sysconfig.get_compile_flags() and
+  get_link_flags() into the bazel config; the tf_configure rule
+  (third_party/toolchains/tf/tf_configure.bzl) copies the pip-installed
+  tensorflow's libtensorflow_framework.so into @local_config_tf, and the plugin
+  links against it. The released cp312 x86_64 wheel confirms it:
+  libtensorflow_io_gcs_filesystem.so has DT_NEEDED libtensorflow_framework.so.2.
+  So a riscv64 tensorflow wheel is needed at build time and at load time. The
+  package's own metadata pins tensorflow >=2.16.0,<2.17.0 (extras), and the
+  plugin uses the framework ABI of that line, so a newer tensorflow (PyPI latest
+  2.22.1) does not satisfy it; 2.16.2 is the newest of that line (cp39-cp312,
+  x86_64/aarch64 only). This repo's tensorflow entry is parked
+  (.state/port/tensorflow.yaml) with no package file or workflow on main, and
+  Google's libtensorflow C tarball has no riscv64 build.
 
-  Also relevant: tensorflow only pulls this package through its optional
-  gcs-filesystem extra, and only for python_version < "3.13", so demand is
-  tied to a riscv64 TensorFlow.
-
-  What would change it: a riscv64 tensorflow wheel on PyPI or
-  pypi.riseproject.dev (blocked_on: tensorflow). On re-triage, check that its
-  version matches the TF range of the latest tensorflow-io-gcs-filesystem
-  release (0.37.1 needs 2.16.x) or that upstream has released a newer
-  plugin; otherwise a port would need tensorflow==2.16.x specifically.
+  Condition that changes this: a riscv64 tensorflow 2.16.x wheel on
+  pypi.riseproject.dev (any 2.16.x would do; 2.16.2 is listed), or a new
+  tensorflow-io release that moves to a tensorflow line with a riscv64 wheel.
+  Then triage again against the latest release.
