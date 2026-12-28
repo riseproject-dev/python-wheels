@@ -15,3 +15,10 @@ versions:
     filename: ethos_u_vela-5.2.0-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: 1cfb1f2254fb78cc8b50356f3858ae8739b7f0ef3908b34ee6600f79d02f7a21
     requires-python: '>=3.10'
+- version: 5.3.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
