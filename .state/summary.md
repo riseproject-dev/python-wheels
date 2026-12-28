@@ -6,7 +6,7 @@ Backfill: 1314 of 4137 declared versions published (31.8 %).
 
 Pending: 2807 versions of 1320 packages, which would queue 15887 riscv64 jobs.
 
-Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 72 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 52 versions, with no limit but the riscv64 jobs.
@@ -27,13 +27,13 @@ State files:
 | --- | --- | --- | --- | --- | --- | --- |
 | [biotite:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/biotite/2.0.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368414674) |  |  |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  |  |  |  | build waits for room |
-| [deltalake:0.19.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/deltalake/0.19.2.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52374741831) |  |  | build dispatched |
+| [deltalake:0.19.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/deltalake/0.19.2.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374741831) |  |  |  |
 | [dipy:1.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dipy/1.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52325918721) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368739600) |  |  |
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368371445) |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  |  |
-| [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  | failed jobs rerun |
+| [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  |  |
 | [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368362577) |  |  |
 | [highspy:1.15.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/highspy/1.15.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igraph:0.11.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igraph/0.11.9.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368400921) |  |  |
@@ -44,7 +44,7 @@ State files:
 | [mujoco-core:4.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mujoco-core/4.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [navigator-auth:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/navigator-auth/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxoptimizer:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxoptimizer/0.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [onnxruntime:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.27.0.yaml) | backfilling |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52144188363) |  |  | failed jobs rerun |
+| [onnxruntime:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.27.0.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52144188363) |  |  |  |
 | [onnxsim:0.7.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxsim/0.7.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxsim:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxsim/0.8.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opengeode-core:20.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opengeode-core/20.10.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -89,7 +89,7 @@ State files:
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289206575) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/onnxruntime-genai-core.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52369464826) |  | [#6610](https://github.com/riseproject-dev/python-wheels/pull/6610) |  |
-| [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | failed jobs rerun |
+| [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) |  |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368282134) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
