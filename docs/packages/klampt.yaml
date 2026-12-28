@@ -1,0 +1,9 @@
+package-name: klampt
+source-code: https://github.com/krishauser/Klampt
+license: BSD-3-Clause
+versions:
+- version: 0.10.1.post1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
