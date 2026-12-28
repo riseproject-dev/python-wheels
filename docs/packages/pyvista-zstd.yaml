@@ -9,3 +9,12 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
   - python: 3.15:manylinux
+- version: 0.5.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.7.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.8.0
+  files:
+  - python: 3.11:manylinux
