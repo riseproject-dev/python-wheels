@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 4938 declared versions published (26.6 %).
+Backfill: 1315 of 5056 declared versions published (26.0 %).
 
-Pending: 3607 versions of 1368 packages, which would queue 18566 riscv64 jobs.
+Pending: 3725 versions of 1370 packages, which would queue 18908 riscv64 jobs.
 
-Queued or in progress: 80 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 78 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 17 packages, for a limit of 20.
 - Backfills: 54 versions, with no limit but the riscv64 jobs.
@@ -66,7 +66,7 @@ State files:
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-palp/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pillow-avif-plugin:1.5.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pillow-avif-plugin/1.5.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368422203) |  |  |
-| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  |  |
+| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  | worker launched |
 | [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368394336) |  |  |
 | [python-calamine:0.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-calamine/0.2.3.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368379355) |  |  |
 | [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -90,7 +90,7 @@ State files:
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289206575) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
-| [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368282134) |  |  |
+| [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  |  | [#6616](https://github.com/riseproject-dev/python-wheels/pull/6616) | build waits for room |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52379452590) | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368348235) |  |  |
@@ -126,14 +126,15 @@ State files:
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
-| [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) | pushed: crackle-codec: declare 11 versions |
-| [cuda-bindings:13.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cuda-bindings.yaml) | blocked |  |  |  |  | pushed: cuda-bindings: declare 8 versions |
+| [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [crosshair-tool:0.0.119](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/crosshair-tool.yaml) |  |  |  |  |  | pushed: crosshair-tool: declare 7 versions |
-| [crowdypy:0.45.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/crowdypy.yaml) |  |  |  |  |  | pushed: crowdypy: declare 32 versions |
-| [cryptg:0.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cryptg.yaml) |  |  |  |  |  | pushed: cryptg: declare v0.6.1 |
-| [cshogi:1.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cshogi.yaml) |  |  |  |  |  | pushed: cshogi: declare 11 versions |
-| [css-inline:1.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/css-inline.yaml) |  |  |  |  |  | pushed: css-inline: declare 10 versions |
-| [ctranslate2:4.9.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ctranslate2.yaml) |  |  |  |  |  | pushed: ctranslate2: declare v4.9.4, v4.9.5 |
-| [cua:0.35.14](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cua.yaml) |  |  |  |  |  | pushed: cua: declare 29 versions |
-| [cua-driver:0.87.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cua-driver.yaml) |  |  |  |  |  | pushed: cua-driver: declare 26 versions |
+| [cvc5:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cvc5.yaml) |  |  |  |  |  | pushed: cvc5: declare v1.5.0 |
+| [cvxpy:1.10.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cvxpy.yaml) |  |  |  |  |  | pushed: cvxpy: declare v1.9.4, v1.10.0 |
+| [cvxpy-base:1.10.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cvxpy-base.yaml) |  |  |  |  |  | pushed: cvxpy-base: declare v1.9.4, v1.10.0 |
+| [cwcwidth:0.1.13](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cwcwidth.yaml) |  |  |  |  |  | pushed: cwcwidth: declare v0.1.13 |
+| [cyberwave-geometry:0.2.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyberwave-geometry.yaml) |  |  |  |  |  | pushed: cyberwave-geometry: declare v0.2.0, v0.2.5 |
+| [cyclonedds:11.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyclonedds.yaml) |  |  |  |  |  | pushed: cyclonedds: declare v11.1.0, v11.1.1 |
+| [cylp:0.94.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cylp.yaml) |  |  |  |  |  | pushed: cylp: declare v0.94.2, v0.94.3 |
+| [cyscale:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyscale.yaml) |  |  |  |  |  | pushed: cyscale: declare v0.8.1 |
+| [cyseq:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyseq.yaml) |  |  |  |  |  | pushed: cyseq: declare v0.1.4 |
+| [cyvcf2:0.35.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyvcf2.yaml) |  |  |  |  |  | pushed: cyvcf2: declare v0.35.0, v0.35.1 |
