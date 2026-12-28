@@ -1,1 +1,22 @@
-status: backfilling
+status: blocked-on-dependency
+blocked_on:
+- passagemath-graphs==10.8.17
+notes: |
+  Version to declare for passagemath-standard-no-symbolics (blocked-on-dependency on
+  passagemath-planarity==10.8.17). Checked 2026-12-28; nothing is declared yet.
+  check_versions.py --declare --version 10.8.17 accepted the version. It wrote the same six
+  target slots as 10.8.13 (3.11, 3.12-abi3, 3.14t; manylinux and musllinux). Nothing is committed:
+  the PyPI sdist of 10.8.17 lists the runtime dependency passagemath-graphs~=10.8.17.0, and
+  neither PyPI nor pypi.riseproject.dev has a riscv64 wheel of passagemath-graphs 10.8.17
+  (RISE has only 10.8.13). The workflow's test command imports sage.graphs.graph, so the test
+  would need that wheel too. passagemath-graphs 10.8.17 is declared on main, and its build
+  (run 52300580933) was still queued at this check.
+  Other requirements are available: passagemath-categories and passagemath-objects 10.8.17 have
+  riscv64 wheels on RISE for every target. passagemath-conf, -setup and -environment are pure
+  Python on PyPI.
+  The 10.8.17 sdist differs from 10.8.13 only in version strings, the dependency pins and README
+  text. Both 10.8.13 patches (0001 package licence, 0002 vendored planarity licence) apply
+  unchanged with patch -p1 --dry-run. The workflow needs no change.
+  Next action, once passagemath-graphs 10.8.17 is published: run --declare again, copy both
+  patches unchanged, build one target locally (the last green build of 10.8.13 is the timing
+  reference) and commit "passagemath-planarity: add version 10.8.17".
