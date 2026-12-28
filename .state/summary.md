@@ -6,7 +6,7 @@ Backfill: 1314 of 4135 declared versions published (31.8 %).
 
 Pending: 2805 versions of 1320 packages, which would queue 15882 riscv64 jobs.
 
-Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 52 versions, with no limit but the riscv64 jobs.
@@ -90,7 +90,7 @@ State files:
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289206575) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/onnxruntime-genai-core.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52369464826) |  | [#6610](https://github.com/riseproject-dev/python-wheels/pull/6610) |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | rerun waits for room |
-| [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) |  |
+| [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) |  |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368282134) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
