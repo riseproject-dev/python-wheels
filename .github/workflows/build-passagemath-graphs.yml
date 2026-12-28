@@ -172,6 +172,7 @@ jobs:
     # passagemath-10.8.13 tag) - see gotcha 718. Build a real (minimal)
     # Graph instead; passagemath-categories, already a hard dependency,
     # supplies everything Graph's constructor needs for a plain 5-cycle.
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before creating it.
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: passagemath-graphs
@@ -193,6 +194,7 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-before-all-linux: |-
+        mkdir -p "$HOME/.sage"
         if command -v apk >/dev/null; then
         apk add --no-cache boost-dev gmp-dev mpfr-dev mpc1-dev
         else
