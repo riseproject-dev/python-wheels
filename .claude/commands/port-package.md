@@ -47,6 +47,12 @@ the index.
 - Docker and the QEMU riscv64 binfmt handler are available.
 - Put downloads, build trees, wheels and logs under `$RUNNER_TEMP`, never in
   the checkout.
+- The session is over as soon as you answer without calling a tool. Nothing
+  wakes it up again: a command or a monitor that you left in the background
+  is killed with the runner, and its result is lost. Before you conclude,
+  wait for every build and test you started, with a command that blocks until
+  it exits, as many times as it takes, and read its result. Never answer that
+  you will continue when something finishes.
 - The runner is discarded when the run ends. What is not in a commit on the
   local `package/<package>`, in the description file or in the state file is
   lost.
