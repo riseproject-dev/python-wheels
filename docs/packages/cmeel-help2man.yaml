@@ -1,0 +1,8 @@
+package-name: cmeel-help2man
+source-code: https://github.com/cmake-wheel/cmeel-help2man.git
+license: GPL-3.0-only
+versions:
+- version: 1.49.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
