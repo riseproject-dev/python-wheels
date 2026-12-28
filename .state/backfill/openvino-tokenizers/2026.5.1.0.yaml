@@ -1,1 +1,23 @@
-status: backfilling
+status: blocked-on-dependency
+blocked_on:
+- openvino==2026.5.1
+notes: |
+  Version to declare: docs/packages/openvino-tokenizers.yaml declares only
+  2026.3.1.0, and openvino-genai (.state/port/openvino-genai.yaml) is
+  blocked-on-dependency on openvino-tokenizers==2026.5.1.0. Checked 2026-12-28:
+  PyPI 2026.5.1.0 ships py3-none wheels for x86_64/aarch64/macOS/Windows only,
+  requires-python >=3.11.
+
+  Nothing declared yet, because the version cannot build: pyproject.toml at tag
+  2026.5.1.0 lists openvino~=2026.5.1.dev in both [build-system] requires and
+  [project] dependencies, and the build links against the CMake config of the
+  openvino wheel. openvino 2026.5.1 has no riscv64 wheel on PyPI or on
+  pypi.riseproject.dev (the registry has only 2026.3.1). docs/packages/openvino.yaml
+  does not declare 2026.5.1 yet. .state/backfill/openvino/2026.5.1.yaml is
+  backfilling, so a worker is declaring it.
+
+  Next action: once openvino 2026.5.1 is published, a worker runs
+  check_versions.py --declare --version 2026.5.1.0 openvino-tokenizers, refreshes
+  0001-cmake-find-TBB-in-the-openvino-wheel-s-flat-cmake-dir.patch against the
+  2026.5.1.0 tag, and builds one wheel locally before it commits
+  "openvino-tokenizers: add version 2026.5.1.0".
