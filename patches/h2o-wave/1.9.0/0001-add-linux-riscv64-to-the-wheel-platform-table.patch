@@ -1,0 +1,49 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Subject: [PATCH] add linux/riscv64 to the wheel platform table
+
+Upstream-Status: Inappropriate [h2oai/wave publishes no linux-riscv64 server binary; python-wheels builds waved from source and packs it with the upstream hatch hook]
+
+hatch_build.py only maps manylinux1_x86_64 and manylinux_2_17_aarch64 to
+linux, and treats every other platform as darwin/amd64, so
+H2O_WAVE_PLATFORM=manylinux_2_39_riscv64 looks for the darwin-amd64 server
+directory and records the wrong platform and arch in h2o_wave/metadata.py.
+Map *_riscv64 to linux/riscv64, and accept riscv64 in the `wave fetch`
+--arch choice so its default (the recorded arch) stays valid.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/py/h2o_wave/h2o_wave/cli.py b/py/h2o_wave/h2o_wave/cli.py
+index a278585..fa99ee6 100644
+--- a/py/h2o_wave/h2o_wave/cli.py
++++ b/py/h2o_wave/h2o_wave/cli.py
+@@ -193,7 +193,7 @@ def run(app: str, no_reload: bool, no_autostart: bool):
+ 
+ @main.command()
+ @option('--platform', help='Operating system type.', type=Choice(['linux', 'windows', 'darwin']))
+-@option('--arch', default=__arch__, help='Processor architecture type.', type=Choice(['amd64', 'arm64']))
++@option('--arch', default=__arch__, help='Processor architecture type.', type=Choice(['amd64', 'arm64', 'riscv64']))
+ def fetch(platform: str, arch: str):
+     """Download examples and related files to ./wave.
+ 
+diff --git a/py/h2o_wave/hatch_build.py b/py/h2o_wave/hatch_build.py
+index 2099537..7a2f695 100644
+--- a/py/h2o_wave/hatch_build.py
++++ b/py/h2o_wave/hatch_build.py
+@@ -35,11 +35,15 @@ class CustomBuildHook(BuildHookInterface):
+         if not version:
+             raise Exception('VERSION environment variable must be set.')
+ 
+-        arch = 'arm64' if platform.endswith('arm64') or platform.endswith('aarch64') else 'amd64'
++        arch = 'amd64'
++        if platform.endswith('arm64') or platform.endswith('aarch64'):
++            arch = 'arm64'
++        elif platform.endswith('riscv64'):
++            arch = 'riscv64'
+         operating_system = 'darwin'
+         if platform == 'win_amd64':
+             operating_system = 'windows'
+-        elif platform == 'manylinux1_x86_64' or platform == 'manylinux_2_17_aarch64':
++        elif platform in ('manylinux1_x86_64', 'manylinux_2_17_aarch64') or platform.endswith('_riscv64'):
+             operating_system = 'linux'
+ 
+         binaries_path = os.path.join('..', '..', 'build', f'wave-{version}-{operating_system}-{arch}')

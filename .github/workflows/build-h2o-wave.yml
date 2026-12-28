@@ -1,0 +1,267 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `release` job of
+# https://github.com/h2oai/wave/blob/v1.9.0/.github/workflows/release-wave.yml
+# (`make release` builds the UI and waved, py/h2o_wave's hatch hook packs them
+# into one platform wheel per OS/arch). h2oai/wave publishes no linux-riscv64
+# wheel, so waved is built from source here and packed by the same hatch hook.
+name: Build h2o-wave wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/h2o-wave.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-h2o-wave.yml'
+      - 'docs/packages/h2o-wave.yaml'
+      - 'patches/h2o-wave/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-h2o-wave.yml'
+      - 'docs/packages/h2o-wave.yaml'
+      - 'patches/h2o-wave/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: h2o-wave
+      version: ${{ inputs.version }}
+
+  # The UI is static files, and `npm ci` segfaults on the riscv64 runner.
+  build_ui:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build h2o-wave ${{ matrix.version }} UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      H2O_WAVE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout wave v${{ env.H2O_WAVE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: h2oai/wave
+          ref: v${{ env.H2O_WAVE_VERSION }}
+          path: wave
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
+        with:
+          node-version-file: wave/.nvmrc
+
+      - name: Build the UI
+        working-directory: wave/ui
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: h2o-wave-${{ env.H2O_WAVE_VERSION }}-ui
+          path: wave/ui/build
+          if-no-files-found: error
+
+  build_wheel:
+    needs: [setup, build_ui]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build h2o-wave ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+
+    env:
+      H2O_WAVE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout wave v${{ env.H2O_WAVE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: h2oai/wave
+          ref: v${{ env.H2O_WAVE_VERSION }}
+          path: wave
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch wave
+        working-directory: wave
+        run: git apply -v ../python-wheels/patches/h2o-wave/${{ env.H2O_WAVE_VERSION }}/*.patch
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: wave/go.mod
+          cache-dependency-path: wave/go.sum
+
+      - name: Download the UI
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: h2o-wave-${{ env.H2O_WAVE_VERSION }}-ui
+          path: wave/ui/build
+
+      # Upstream builds with GOEXPERIMENT=boringcrypto, which Go does not
+      # support on riscv64.
+      - name: Build waved
+        working-directory: wave
+        run: |
+          go build -ldflags "-X main.Version=${H2O_WAVE_VERSION} -X main.BuildDate=$(date '+%Y%m%d%H%M%S')" -o waved cmd/wave/main.go
+          ./waved -version
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Build wheel
+        working-directory: wave
+        env:
+          VERSION: ${{ env.H2O_WAVE_VERSION }}
+          H2O_WAVE_PLATFORM: manylinux_2_39_riscv64
+        run: |
+          set -euo pipefail
+          release="build/wave-${H2O_WAVE_VERSION}-linux-riscv64"
+          mkdir -p "${release}"
+          cp -r ui/build "${release}/www"
+          cp waved "${release}/waved"
+          cd py/h2o_wave
+          uv build --wheel --out-dir "${GITHUB_WORKSPACE}/dist"
+
+      - name: Check the wheel ships the riscv64 waved
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              names = zf.namelist()
+              assert sys.argv[1].endswith("-py3-none-manylinux_2_39_riscv64.whl"), sys.argv[1]
+              waved = next(n for n in names if n.endswith(".data/data/waved"))
+              header = zf.read(waved)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header  # e_machine EM_RISCV
+              assert any(n.endswith(".data/data/www/index.html") for n in names)
+              assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names)
+              metadata = zf.read(next(n for n in names if n.endswith("h2o_wave/metadata.py"))).decode()
+              assert '__platform__ = "linux"' in metadata and '__arch__ = "riscv64"' in metadata, metadata
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: h2o-wave-${{ env.H2O_WAVE_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test h2o-wave ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      H2O_WAVE_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: h2o-wave-${{ env.H2O_WAVE_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+
+      - name: Checkout wave v${{ env.H2O_WAVE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: h2oai/wave
+          ref: v${{ env.H2O_WAVE_VERSION }}
+          path: wave
+          persist-credentials: false
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install ./h2o_wave-*.whl
+
+      - name: Check the installed server
+        run: |
+          set -euo pipefail
+          waved="$(python -c 'import sys; print(sys.exec_prefix)')/waved"
+          test -x "${waved}"
+          "${waved}" -version
+          wave --help >/dev/null
+
+      # Mirrors `make test-py-ci` (py/tests/__main__.py), which starts the
+      # server with `go run`; here the server is the one the wheel installs,
+      # and the tests import h2o_wave from the wheel.
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          prefix="$(python -c 'import sys; print(sys.exec_prefix)')"
+          cd wave
+          H2O_WAVE_NO_LOG=t "${prefix}/waved" -web-dir "${prefix}/www" -public-dir '/assets/@./assets' -proxy &
+          waved_pid=$!
+          trap 'kill "${waved_pid}"' EXIT
+          for _ in $(seq 30); do curl -sf http://localhost:10101/ >/dev/null && break; sleep 1; done
+          cd py
+          uv pip install httpx urllib3 typing_extensions
+          python -c 'import h2o_wave; assert "site-packages" in h2o_wave.__file__, h2o_wave.__file__'
+          python -m unittest discover -t . -s tests -v
+
+  publish:
+    name: Publish h2o-wave ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: h2o-wave
+      version: ${{ matrix.version }}
