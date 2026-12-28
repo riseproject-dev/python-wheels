@@ -1,0 +1,160 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-autoconf/blob/v2.72.0.1.c0/.github/workflows/release.yml
+name: Build cmeel-autoconf wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-autoconf.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-autoconf.yml'
+      - 'docs/packages/cmeel-autoconf.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-autoconf
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-autoconf ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "cmeel-autoconf"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/cmeel-autoconf"
+      ref: "v${{ matrix.version }}.c0"
+      artifact-tag: "py3-none-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      checkout-submodules: "true"
+      # Upstream's wheels ship no licence text; install GNU Autoconf's COPYING and COPYING.EXCEPTION.
+      pre-build: |-
+        sed -i '/^install(FILES "README.md" DESTINATION "share\/cmeel-\${NAME}\/")$/a install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}/COPYING" "${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}/COPYING.EXCEPTION" DESTINATION "share/cmeel-${NAME}/")' CMakeLists.txt
+        grep -n COPYING CMakeLists.txt
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # cmeel-m4 has no riscv64 wheel on public PyPI; CIBW_ENVIRONMENT_LINUX
+      # replaces the shared CIBW_ENVIRONMENT, so repeat the index here.
+      cibw-environment-linux: >-
+        CMEEL_LOG_LEVEL=DEBUG
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-repair-wheel-command: ''
+
+  verify_wheels:
+    name: Test cmeel-autoconf ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      CMEEL_AUTOCONF_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      UV_INDEX_STRATEGY: unsafe-best-match
+      UV_PREFER_BINARY: "true"
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cmeel-autoconf-${{ env.CMEEL_AUTOCONF_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          for name in ("autoconf", "autoheader", "autom4te", "autoreconf", "autoscan", "autoupdate", "ifnames"):
+              assert f"cmeel.prefix/bin/{name}" in names, names
+          assert "cmeel.prefix/share/autoconf/autoconf/autoconf.m4" in names, names
+          assert "cmeel.prefix/share/cmeel-autoconf/COPYING" in names, names
+          assert "cmeel.prefix/share/cmeel-autoconf/COPYING.EXCEPTION" in names, names
+          EOF
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install deps and wheel
+        run: |
+          uv pip install cmeel cmeel-m4
+          uv pip install --no-index --find-links wheelhouse cmeel-autoconf
+          uv pip list
+
+      # The scripts default to the /tmp paths of the build tree, as upstream's wheels do.
+      - name: Generate and run a configure script
+        run: |
+          prefix="$(python -c 'import sysconfig; print(sysconfig.get_paths()["platlib"])')/cmeel.prefix"
+          export M4="$prefix/bin/m4"
+          export AC_MACRODIR="$prefix/share/autoconf"
+          export autom4te_perllibdir="$prefix/share/autoconf"
+          export AUTOM4TE="$prefix/bin/autom4te"
+          export trailer_m4="$prefix/share/autoconf/autoconf/trailer.m4"
+          autoconf --version
+          mkdir demo && cd demo
+          cat > configure.ac <<'EOF'
+          AC_INIT([demo], [1.0])
+          AC_PROG_SED
+          AC_DEFINE([DEMO_OK], [1], [Set by configure.])
+          AC_CONFIG_HEADERS([config.h])
+          AC_CONFIG_FILES([demo.txt])
+          AC_OUTPUT
+          EOF
+          echo 'sed=@SED@' > demo.txt.in
+          autoconf -B "$AC_MACRODIR"
+          autoheader -B "$AC_MACRODIR"
+          ./configure
+          grep -n 'DEMO_OK 1' config.h
+          grep -n '^sed=.*sed' demo.txt
+
+  publish:
+    name: Publish cmeel-autoconf ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-autoconf
+      version: ${{ matrix.version }}
