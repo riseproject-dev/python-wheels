@@ -4,7 +4,6 @@ __pycache__/
 *.pyc
 requests-cache.sqlite
 http-cache.sqlite
-github-cache.sqlite
 top-pypi-packages.json
 results.json
 wheel.svg

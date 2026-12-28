@@ -67,7 +67,7 @@ long-lived session.
   of the answer that is kept, and its `Last-Modified` date when it has one, and
   GitHub replies `304 Not Modified` when nothing changed, which does not count
   against the rate limit. The orchestrator workflow keeps that cache,
-  `github-cache.sqlite`, from one tick to the next. A request that changes
+  `http-cache.sqlite`, from one tick to the next. A request that changes
   something waits one second after the one before, and after a rate limit
   error nothing is sent before the time GitHub gives. With `--log-level debug`
   before the command, which the orchestrator workflow passes, every HTTP

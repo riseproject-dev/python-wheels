@@ -3,17 +3,16 @@
 """The GitHub API, as the pipeline calls it.
 
 Every call is an HTTP request made from here with the token of GH_TOKEN, one at
-a time, through a session that keeps what GitHub answered in
-`github-cache.sqlite`. The orchestrator workflow keeps that file from one tick
-to the next.
+a time, through the HTTP session of the pipeline, which keeps what GitHub
+answered in `http-cache.sqlite`. The orchestrator workflow keeps that file from
+one tick to the next.
 
 No answer is used without asking GitHub: a GET for which an answer is kept is
 sent with the ETag of that answer in `If-None-Match` and with its
 `Last-Modified` date in `If-Modified-Since`, and GitHub replies `304 Not
 Modified`, with no body, when nothing changed. Such a reply does not count
 against the rate limit. Every answer has an ETag and few have a date: GitHub
-goes by the ETag when it gets both. An answer with neither is not kept, and
-neither is an error.
+goes by the ETag when it gets both. An error is not kept.
 
 The rest follows what GitHub asks of a client of its REST API:
 
@@ -46,17 +45,18 @@ API = "https://api.github.com"
 # The version of the REST API that the pipeline was written against.
 API_VERSION = "2022-11-28"
 ACCEPT = "application/vnd.github+json"
-# Tries after the first one of a request: of a GET that a server error
-# answered, and of any request that a rate limit error answered or that was
-# redirected.
+# Tries after the first one of a request that failed for a reason that passes,
+# like the 503 of a CDN whose backend is full. For GitHub: of a GET that a
+# server error answered, and of any request that a rate limit error answered
+# or that was redirected.
 RETRIES = 3
 # Seconds between two requests that change something.
 WRITE_PAUSE = 1
 # The longest wait, in seconds, that a rate limit error can ask for. A tick
 # holds the place of the next one while it waits.
 MAX_WAIT = 300
-# An answer that no request asked for in that long is dropped: the runs and
-# the commits that a tick asks about change all the time.
+# An answer of GitHub that no request asked for in that long is dropped: the
+# runs and the commits that a tick asks about are new all the time.
 KEPT = dt.timedelta(days=1)
 
 RATE_HEADERS = ("X-RateLimit-Remaining", "X-RateLimit-Limit", "X-RateLimit-Resource")
@@ -141,21 +141,29 @@ class Adapter(HTTPAdapter):
 
 @functools.cache
 def session():
-    """The HTTP session of the GitHub API, which keeps the answers in `github-cache.sqlite`.
+    """The HTTP session of the pipeline, which keeps its responses in `http-cache.sqlite`.
 
-    A GET that GitHub answered with a server error, or did not answer, is made
-    again a few times before it fails. A request that changes something is
-    made again only when it did not reach GitHub.
+    A response is served from the file for as long as the Cache-Control header
+    of its server allows. After that it is asked for again with its ETag, and
+    the server answers with no body when nothing changed. Only a successful
+    response is kept: a package that an index does not have is asked for
+    every time. A request to the GitHub API is asked for again every time,
+    whatever GitHub allows: see send().
+
+    A request that gets no answer, or the answer of a server that is
+    overloaded, is made again a few times before it fails. A request that
+    changes something on GitHub is made again only when it did not reach
+    GitHub, and send() handles its rate limit errors.
     """
     cached = requests_cache.CachedSession(
-        "github-cache",
-        expire_after=KEPT,
-        always_revalidate=True,
-        filter_fn=lambda response: (
-            "ETag" in response.headers or "Last-Modified" in response.headers
-        ),
+        "http-cache", cache_control=True, expire_after=requests_cache.EXPIRE_IMMEDIATELY
     )
     # The second try is immediate, the next ones wait 4 and 8 seconds.
+    retries = Retry(
+        total=RETRIES, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504)
+    )
+    cached.mount("https://", HTTPAdapter(max_retries=retries))
+    cached.mount("http://", HTTPAdapter(max_retries=retries))
     retries = Retry(
         total=RETRIES,
         backoff_factor=2,
@@ -163,7 +171,16 @@ def session():
         allowed_methods=("GET",),
     )
     cached.mount(f"{API}/", Adapter(cached.cache, max_retries=retries))
-    cached.cache.delete(expired=True)
+    # What no tick asked for in a month is dropped, so the file stays small,
+    # and an answer of GitHub after KEPT.
+    cached.cache.delete(older_than=dt.timedelta(days=30))
+    stale = [
+        response.cache_key
+        for response in cached.cache.filter(valid=False, expired=False, older_than=KEPT)
+        if response.url.startswith(API)
+    ]
+    if stale:
+        cached.cache.delete(*stale)
     return cached
 
 
@@ -225,6 +242,9 @@ def send(method, url, body=None):
                 json=body,
                 headers=headers,
                 timeout=30,
+                # GitHub is asked whether the answer kept still holds, even
+                # while its Cache-Control header says that it is fresh.
+                refresh=not write,
                 # requests would repeat a redirected POST as a GET.
                 allow_redirects=not write,
             )
