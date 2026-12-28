@@ -1,6 +1,29 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- itk-filtering==5.4.8
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: itk-filtering==5.4.8.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triage 2026-12-28. Live PyPI latest is itk-registration 5.4.8 (uploaded
+  2026-11-11, requires-python >=3.8, Apache-2.0). Linux wheels are cp39,
+  cp310 and cp311-abi3 for manylinux_2_17/2_28 x86_64 and aarch64; there is
+  no riscv64 wheel and no sdist, so the gap is genuine (compiled ITK
+  wrapping, not a universal wheel). The RISE floor leaves cp311-abi3.
+  pypi.riseproject.dev/simple/itk-registration/ answers 404, main has no
+  build-itk*.yml, and no pull request exists on package/itk-registration
+  (the family's only PR, #4798 build-itk.yml, is closed unmerged).
 
-  Depends on itk-core, which is blocked (the itk-core entry records why), so this cannot be ported until itk-core is published.
+  Its only runtime requirement is itk-filtering==5.4.8, which requires
+  itk-numerics==5.4.8, which requires itk-core==5.4.8. None of the three
+  has a riscv64 wheel on PyPI or on pypi.riseproject.dev (404 for each).
+  itk-registration is one of the 7 wheels (itk, itk-core, itk-numerics,
+  itk-io, itk-filtering, itk-registration, itk-segmentation) carved from one
+  ITK wrapping build, so it cannot be ported on its own. It follows the
+  itk-core entry, which is `blocked`: ITK's CastXML (built from source with
+  its bundled Clang 18.1.3, ITK_USE_SYSTEM_LLVM hardcoded OFF) fails to
+  parse glibc/libstdc++ headers on riscv64 in castxml-cc-gnu mode
+  (__iseqsig_type<_Float128> collision and missing _Float32 support), see
+  .state/port/itk-core.yaml and .state/port/itk.yaml.
+
+  Unblocks when itk-filtering 5.4.8 (and so the whole chain down to
+  itk-core) has a riscv64 wheel; the family should then be built by one
+  combined workflow owned by the itk-core entry, and this package triaged
+  again to point at it.
