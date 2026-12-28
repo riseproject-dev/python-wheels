@@ -1,0 +1,179 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-omniorb/blob/v4.3.4.c1/.github/workflows/release.yml
+name: Build cmeel-omniorb wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-omniorb.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-omniorb.yml'
+      - 'docs/packages/cmeel-omniorb.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-omniorb
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-omniorb ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "cmeel-omniorb"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/cmeel-omniorb"
+      ref: "v${{ matrix.version }}.c1"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 360
+      checkout-submodules: "true"
+      # The wrapper installs no license file; ship omniORB's GPL and LGPL texts.
+      pre-build: |-
+        echo 'install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}/COPYING" "${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}/COPYING.LIB" DESTINATION "share/cmeel-${NAME}/")' >> CMakeLists.txt
+        tail -n 3 CMakeLists.txt
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-environment-linux: >-
+        CMEEL_LOG_LEVEL=DEBUG
+        CMEEL_JOBS=1
+        CMEEL_TEST_JOBS=1
+        CMEEL_RUN_TESTS=false
+      cibw-repair-wheel-command: ''
+
+  verify_wheels:
+    name: Test cmeel-omniorb ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cmeel-omniorb-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          path = sys.argv[1]
+          tag = os.environ["WHEEL_TAG"]
+          assert f"-{tag}-{tag}-manylinux_" in path and path.endswith("_riscv64.whl"), path
+          names = zipfile.ZipFile(path).namelist()
+          for lib in ("omniORB4", "omnithread", "omniDynamic4", "omniCodeSets4",
+                      "omniConnectionMgmt4", "omniZIOP4", "omniZIOPDynamic4", "COS4", "COSDynamic4"):
+              assert f"cmeel.prefix/lib/lib{lib}.so" in names, lib
+          ext = (f"cmeel.prefix/lib/python{os.environ['PYTHON_VERSION']}/site-packages/"
+                 f"_omniidl.cpython-{tag[2:]}-riscv64-linux-gnu.so")
+          assert ext in names, ext
+          for name in ("bin/omniidl", "bin/omniNames", "include/omniORB4/CORBA.h",
+                       "share/cmeel-omniorb/COPYING", "share/cmeel-omniorb/COPYING.LIB"):
+              assert f"cmeel.prefix/{name}" in names, name
+          EOF
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install wheel
+        run: uv pip install cmeel wheelhouse/*.whl
+
+      - name: Compile and run an echo object with the generated stubs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends g++
+          prefix="$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')/cmeel.prefix"
+          mkdir -p "$RUNNER_TEMP/echo"
+          cd "$RUNNER_TEMP/echo"
+          cat > echo.idl <<'EOF'
+          interface Echo {
+            string echoString(in string mesg);
+          };
+          EOF
+          cat > eg1.cc <<'EOF'
+          #include "echo.hh"
+          #include <cstring>
+          #include <iostream>
+
+          class Echo_i : public POA_Echo {
+          public:
+            char* echoString(const char* mesg) override { return CORBA::string_dup(mesg); }
+          };
+
+          int main(int argc, char** argv) {
+            CORBA::ORB_var orb = CORBA::ORB_init(argc, argv);
+            CORBA::Object_var obj = orb->resolve_initial_references("RootPOA");
+            PortableServer::POA_var poa = PortableServer::POA::_narrow(obj);
+            PortableServer::Servant_var<Echo_i> servant = new Echo_i();
+            PortableServer::ObjectId_var id = poa->activate_object(servant);
+            CORBA::String_var ior = orb->object_to_string(servant->_this());
+            poa->the_POAManager()->activate();
+            Echo_var ref = Echo::_narrow(orb->string_to_object(ior));
+            CORBA::String_var reply = ref->echoString("Hello riscv64");
+            std::cout << reply.in() << std::endl;
+            bool ok = std::strcmp(reply.in(), "Hello riscv64") == 0;
+            orb->destroy();
+            return ok ? 0 : 1;
+          }
+          EOF
+          "$prefix/bin/omniidl" -bcxx echo.idl
+          g++ -o eg1 eg1.cc echoSK.cc -I. -I"$prefix/include" -L"$prefix/lib" \
+            -Wl,-rpath,"$prefix/lib" -lomniORB4 -lomnithread -lpthread
+          ./eg1 | tee out.txt
+          grep -qx 'Hello riscv64' out.txt
+
+  publish:
+    name: Publish cmeel-omniorb ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-omniorb
+      version: ${{ matrix.version }}
