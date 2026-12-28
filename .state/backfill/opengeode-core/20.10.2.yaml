@@ -1,1 +1,13 @@
 status: backfilling
+run: null
+notes: |
+  Declaration of 20.10.2, which opengeode-inspector (6.24.3 requires opengeode-core==20.*,>=20.10.2) is blocked-on-dependency on. The local commit "opengeode-core: add version 20.10.2" declares it with check_versions.py --declare --version 20.10.2 (3.11 to 3.15 manylinux) and copies the 19.4.0 patches. Both patches are still needed and apply as they are, with hunk offsets.
+  The same commit adapts build-opengeode-core.yml to 20.x and keeps the 18.x/19.x paths unchanged:
+  - job env PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true. numpy is a runtime requirement since 20.x, and its riscv64 wheels are on RISE only. cp311 resolves to numpy 2.4.3, cp312+ to 2.5.5.
+  - pip-compile --no-emit-index-url. Without it, an --extra-index-url line would break the wheel's dependencies = {file = "requirements.txt"}.
+  - Test wheel: the 20.x tests import geode_test_env (cmake/) and the flat build-tree modules (build/opengeode/python_modules), and some take the ctest ARGUMENTS of bindings/python/tests/basic/CMakeLists.txt. When python_modules exists, the tests run as upstream's ctest does: a venv without opengeode-core, with the repaired wheel's extension modules and libraries copied into a build-tree-style lib64, and the registered arguments. Exit 77 of the two doxygen tests is a skip. test-py-import-dependency and test-py-installed-helpers are skipped: they need an OPENGEODE_WITH_TESTS build.
+  Local check:
+  - riscv64: quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 under QEMU, cp315, the workflow steps at -j4. pip-compile and the OpenGeode configure venv used only wheels. The third-party superbuild completed. The run was stopped after 4h55 with 170/222 OpenGeode objects compiled and no error, because a full build does not fit in the runner. On CI a 19.x job takes about 2.5-3 h, within the 720 min limit.
+  - x86_64 rehearsal of the unchanged steps: quay.io/pypa/manylinux_2_28_x86_64@sha256:277f0f39fe27975b3e40beaab66f459089f574bd0429b84baa319052a9fada8a, cp312. Compile, Compile wheel (stub gates and stubtest 0 errors), licences, auditwheel and Test wheel all passed. Every test passed, with 4 skips that carry a notice.
+  - The porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b was not used: the steps need the job's manylinux image.
+  Not yet checked on riscv64: the OpenGeode link, the wheel target (pybind11-stubgen/mypy stubtest), and the tests. The push of the declaration raises the first CI build. If it fails, look first at Compile wheel (stub gates) and Test wheel.
