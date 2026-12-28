@@ -1,6 +1,5 @@
 status: porting
 run: 52274552372
-rerun: true
 notes: |
   Draft pull request #6579 (package/openrsxl, head 1ed682bd6). PyPI latest is 0.5.1; no riscv64 wheel there or on pypi.riseproject.dev. No maintainer feedback on the pull request.
 

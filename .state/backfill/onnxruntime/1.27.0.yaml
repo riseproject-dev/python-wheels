@@ -1,6 +1,5 @@
 status: backfilling
 run: 52144188363
-rerun: true
 notes: |
   Run 52144188363 (attempt 1) was cancelled at the 1440-minute timeout of a single job,
   "Build onnxruntime 1.27.0 cp314-manylinux_riscv64" (job 161239932442). That job never built:

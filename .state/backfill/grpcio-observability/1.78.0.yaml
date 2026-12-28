@@ -1,6 +1,5 @@
 status: backfilling
 run: 52322364490
-rerun: true
 notes: |
   Version to declare: lmcache 0.5.9 pins grpcio-observability==1.78.0 on Linux
   (.state/port/lmcache.yaml, blocked-on-dependency). Declared in "grpcio-observability: add
