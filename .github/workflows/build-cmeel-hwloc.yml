@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-hwloc/blob/v2.11.2.c0/.github/workflows/release.yml
+name: Build cmeel-hwloc wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-hwloc.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-hwloc.yml'
+      - 'docs/packages/cmeel-hwloc.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-hwloc
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-hwloc ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: cmeel-hwloc
+      version: ${{ matrix.version }}
+      repository: cmake-wheel/cmeel-hwloc
+      ref: v${{ matrix.version }}.c0
+      artifact-tag: py3-none-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      checkout-submodules: 'true'
+      patches: true
+      pre-build: |-
+        cat > riscv64-smoke-test.c <<'C'
+        #include <hwloc.h>
+        #include <stdio.h>
+        int main(void) {
+          hwloc_topology_t topology;
+          if (hwloc_get_api_version() != HWLOC_API_VERSION) return 1;
+          if (hwloc_topology_init(&topology) || hwloc_topology_load(topology)) return 2;
+          int pus = hwloc_get_nbobjs_by_type(topology, HWLOC_OBJ_PU);
+          hwloc_topology_destroy(topology);
+          printf("hwloc %#x: %d PUs\n", HWLOC_API_VERSION, pus);
+          return pus > 0 ? 0 : 3;
+        }
+        C
+        cat > riscv64-smoke-test.sh <<'SH'
+        set -eux
+        prefix=$(python -c "import sysconfig; print(sysconfig.get_path('platlib') + '/cmeel.prefix')")
+        export LD_LIBRARY_PATH="$(python -m cmeel lib)"
+        "$prefix/bin/hwloc-info" --version
+        "$prefix/bin/lstopo-no-graphics" --of console
+        "$prefix/bin/lstopo-no-graphics" --of xml | "$prefix/bin/hwloc-info" --input - --input-format xml
+        test "$("$prefix/bin/hwloc-calc" --number-of pu all)" -ge 1
+        "$prefix/bin/hwloc-bind" pu:0 -- "$prefix/bin/hwloc-bind" --get
+        work=$(mktemp -d)
+        cc -I"$prefix/include" "$1/riscv64-smoke-test.c" -L"$prefix/lib" -lhwloc -Wl,-rpath,"$prefix/lib" -o "$work/smoke"
+        "$work/smoke"
+        SH
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG
+      cibw-repair-wheel-command: ''
+      # Upstream's test only installs the wheel; also run the installed tools and link a program against libhwloc.
+      cibw-test-command: sh {package}/riscv64-smoke-test.sh {package}
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'PY'
+        import subprocess, sys, tempfile, zipfile
+        wheel, = sys.argv[1:]
+        with zipfile.ZipFile(wheel) as zf:
+            names = set(zf.namelist())
+            for name in ("cmeel.prefix/lib/libhwloc.so.15", "cmeel.prefix/include/hwloc.h",
+                         "cmeel.prefix/bin/lstopo-no-graphics", "cmeel.prefix/share/cmeel-hwloc/COPYING"):
+                assert name in names, name
+            with tempfile.NamedTemporaryFile() as lib:
+                lib.write(zf.read("cmeel.prefix/lib/libhwloc.so.15"))
+                lib.flush()
+                dynamic = subprocess.run(["readelf", "-hd", lib.name], check=True, capture_output=True, text=True).stdout
+        print(dynamic)
+        assert "RISC-V" in dynamic, dynamic
+        needed = {line.split("[")[1].split("]")[0] for line in dynamic.splitlines() if "(NEEDED)" in line}
+        assert needed <= {"libc.so.6", "libm.so.6", "libc.musl-riscv64.so.1"}, needed
+        PY
+
+  publish:
+    name: Publish cmeel-hwloc ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-hwloc
+      version: ${{ matrix.version }}
