@@ -79,22 +79,31 @@ jobs:
       cibw-before-all-linux: >
         dnf -y install gmp-devel mpfr-devel libmpc-devel &&
         cd /tmp &&
-        curl -fsSLO https://github.com/symengine/symengine/releases/download/v0.14.0/symengine-0.14.0.tar.gz &&
-        echo "11c5f64e9eec998152437f288b8429ec001168277d55f3f5f1df78e3cf129707  symengine-0.14.0.tar.gz" | sha256sum -c - &&
-        tar xzf symengine-0.14.0.tar.gz &&
-        cmake -Bbuild -Ssymengine-0.14.0 -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_BUILD_TYPE=Release
-        -DBUILD_FOR_DISTRIBUTION=yes -DBUILD_SHARED_LIBS=no -DWITH_MPC=yes -DBUILD_TESTS=no -DBUILD_BENCHMARKS=no &&
+        cxx=${{ case(matrix.version == '0.14.1', '0.14.0', '0.16.1') }} &&
+        curl -fsSLO https://github.com/symengine/symengine/releases/download/v$cxx/symengine-$cxx.tar.gz &&
+        echo "${{ case(matrix.version == '0.14.1', '11c5f64e9eec998152437f288b8429ec001168277d55f3f5f1df78e3cf129707', '3e7e04c0f919cb25562409618d6f8da1c7e3e5f0758e4c84a29ff0551b0da893') }}  symengine-$cxx.tar.gz" | sha256sum -c - &&
+        tar xzf symengine-$cxx.tar.gz &&
+        cmake -Bbuild -Ssymengine-$cxx -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_BUILD_TYPE=Release
+        -DBUILD_FOR_DISTRIBUTION=yes -DBUILD_SHARED_LIBS=no -DWITH_MPC=yes -DBUILD_TESTS=no -DBUILD_BENCHMARKS=no
+        ${{ case(matrix.version == '0.14.1', '', '-DWITH_SYMENGINE_THREAD_SAFE=yes') }} &&
         cmake --build build -j"$(nproc)" &&
         cmake --build build --target install &&
         cp /usr/share/licenses/gmp/COPYINGv3 /project/LICENSE.gmp &&
         cp /usr/share/licenses/mpfr/COPYING.LESSER /project/LICENSE.mpfr &&
-        cp /usr/share/licenses/libmpc/COPYING.LESSER /project/LICENSE.mpc
-      cibw-before-build: "pip install -U \"cython>=0.29.24\" setuptools"
+        cp /usr/share/licenses/libmpc/COPYING.LESSER /project/LICENSE.mpc &&
+        ${{ case(matrix.version == '0.14.1', 'true', 'cat /project/LICENSE.gmp /project/LICENSE.mpfr /project/LICENSE.mpc >> /project/LICENSE') }}
+      # 0.16 moved from setup.py to scikit-build-core (symengine-wheels'
+      # recipe/meta.yaml host requirements), whose license-files is LICENSE
+      # alone: the bundled libraries' licences are appended to it, as
+      # symengine-wheels' recipe/build.sh does.
+      cibw-before-build: "${{ case(matrix.version == '0.14.1', 'pip install -U \"cython>=0.29.24\" setuptools', 'pip install -U \"cython>=3.1\" scikit-build-core setuptools-scm cython-cmake') }}"
       cibw-build-frontend: "pip; args: --no-build-isolation"
       # SymEngineConfig.cmake (installed by the C++ build) declares
       # `cmake_minimum_required(VERSION 2.8.12)` with no upper bound;
       # CMake 4 in this image refuses anything below 3.5 (gotcha 257).
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy CMAKE_POLICY_VERSION_MINIMUM=3.5"
+      # SKBUILD_WHEEL_PY_API=cp311 is how symengine-wheels builds the abi3 wheel.
+      # PyPI has no riscv64 numpy for CPython 3.11; the RISE registry does.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PIP_ONLY_BINARY=numpy CMAKE_POLICY_VERSION_MINIMUM=3.5 SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SYMENGINE=${{ matrix.version }}${{ case(matrix['abi3-floor'] == '3.11', ' SKBUILD_WHEEL_PY_API=cp311', '') }}"
       # The wheel bundles its own tests/ (symengine/tests/CMakeLists.txt
       # installs them alongside the package), so no checkout staging is
       # needed -- this is upstream's own bin/test_python.py invocation,
@@ -102,6 +111,18 @@ jobs:
       # to shadow it.
       cibw-test-requires: "pytest sympy numpy"
       cibw-test-command: "python -c \"import symengine, sys; sys.exit(0 if symengine.test() else 1)\""
+      post-build: |-
+        python3 - "${{ matrix['wheel-tag'] }}" $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        assert len(sys.argv) == 3, sys.argv
+        tag, path = sys.argv[1], sys.argv[2]
+        python, abi = path.rsplit("/", 1)[1].split("-")[2:4]
+        assert tag in (abi, f"{python}-{abi}"), path
+        names = zipfile.ZipFile(path).namelist()
+        exts = [n for n in names if n.startswith("symengine/lib/symengine_wrapper") and n.endswith(".so")]
+        assert len(exts) == 1 and exts[0].endswith(".abi3.so") == tag.endswith("-abi3"), exts
+        print(path, exts[0])
+        EOF
 
   gpl_sources:
     name: Collect GPL sources for symengine ${{ matrix.version }}
