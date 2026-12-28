@@ -1,6 +1,5 @@
 status: backfilling
 run: 52289359795
-rerun: true
 notes: |
   Run 52289359795 (attempt 1, head 2418908a9, after the "pyarrow: fix build"
   commit 2b061d215): 13 of 14 builds passed, including cp315 and cp315t
