@@ -1,35 +1,57 @@
-status: porting
+status: blocked-on-dependency
+blocked_on:
+- cysignals==1.12.5
+- cysignals==1.13.1
 notes: |
-  Triage 2026-12-27. Real gap: PyPI latest 0.1.1.3 (sdist plus 57 wheels, cp311-cp315 and t, manylinux/musllinux
-  x86_64/i686/aarch64, macOS); no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. No
-  build-passagemath-primesieve-primecount.yml on main, no pull request. Per-interpreter cpXY wheels, not abi3.
-  docs/packages file written with the targets check_versions.py derived (14 rows in the setup matrix).
+  Port worker 2026-12-28. The gap is real: PyPI latest is 0.1.1.3 (the version declared on main),
+  with an sdist and wheels for x86_64, i686, aarch64 and macOS, but no riscv64 wheel.
+  pypi.riseproject.dev/simple/passagemath-primesieve-primecount/ is 404. There is no workflow,
+  no package/passagemath-primesieve-primecount branch and no pull request. No port commit was
+  made and no local build was run, because the dependency gap decides the status.
 
-  Build: standalone setuptools + Cython package (not the passagemath monorepo; unlike the sagemath-* siblings).
-  Build-system requires: setuptools>=73.0.1, Cython, cysignals. setup.py cythonizes primecountpy/primecount.pyx
-  (language c++, libraries primecount + primesieve), so both C++ libraries must be installed before the wheel build.
-  Upstream recipe: https://github.com/passagemath/passagemath-primesieve-primecount, tag v0.1.1.3,
-  .github/workflows/dist.yml: cibuildwheel, CIBW_BEFORE_ALL runs the passagemath monorepo's primecount-ensure
-  spkg (builds kimwalisch/primecount and primesieve from source into a local prefix), CIBW_BUILD_FRONTEND=build,
-  auditwheel repair with that prefix on LD_LIBRARY_PATH. Upstream's x86_64 wheel bundles libprimecount.so.8.8,
-  libprimesieve.so.12.15 and libgomp via auditwheel. Port: build primesieve and primecount (CMake, BSD-2-Clause,
-  OpenMP) in cibw-before-all with the versions the monorepo's build/pkgs/primecount and primesieve pin
-  (check at tag passagemath-10.8.17 or main), verify the commit/sha, and install to /usr/local so auditwheel
-  vendors them. primecount has a bundled-primesieve option; keep libs as separate .so like upstream. Use
-  source: pypi-sdist (the repo's sdist has no tag in the PyPI sdist beyond v0.1.1.3 in the repo).
+  Blocker: cysignals is both a build requirement (pyproject [build-system], primecount.pyx
+  cimports cysignals.signals) and the only runtime dependency. PyPI has no riscv64 cysignals
+  wheel. RISE covers only 8 of the 14 setup-matrix rows (cp312, cp313, cp314 and cp314t, on
+  manylinux and musllinux). It is missing on 3.11, 3.15 and 3.15t, for both libcs:
+  - 3.11: cysignals 1.12.6+ requires >=3.12. 1.12.5 (<3.14,>=3.9) is declared on main and
+    backfilling (.state/backfill/cysignals/1.12.5.yaml, run 52280480855 queued 2026-12-28).
+  - 3.15/3.15t: cysignals 1.13.1 declares 3.15 and 3.15t slots that are still unpublished.
+  This is the same blocker as passagemath-ppl. Condition to change: both versions are
+  published. Then the orchestrator returns the package to the port flow. Alternative: a
+  maintainer accepts building cysignals from source in the build and test envs for those rows
+  (PIP_PREFER_BINARY fallback). In that case, set status triaged and say so here.
 
-  Dependencies: runtime only cysignals (RISE has cysignals 1.13.1 riscv64 wheels). Build: cysignals, Cython,
-  setuptools; all available. No passagemath-categories/objects dependency, so no ordering blocker.
-  Tests: upstream has no test suite in the repo (CI is the sage doctest of primecountpy/primecount.pyx).
-  Use a smoke test: python -c "from primecountpy.primecount import prime_pi, nth_prime; assert prime_pi(100)==25".
-  Check the exact pyx function names in the sdist first.
-
-  License: GPL-2.0-or-later (pyx headers: GPL v2 or later; LICENSE is GPL-2.0). The wheel ships LICENSE and AUTHORS
-  under dist-info/licenses; the vendored primecount and primesieve are BSD-2-Clause, so ship their license
-  texts and carry the GPL source tarball like build-passagemath-mcqd.yml (gpl_sources job) bundling the
-  primesieve/primecount sources.
-
-  Risks: OpenMP libgomp vendoring on riscv64 (auditwheel should handle it); the primecount build is several
-  minutes under riscv64 per wheel, so build the libs once per job in before-all; cp315/cp315t targets need
-  Cython support for those interpreters. This is the dependency named in the blocked passagemath-* family
-  (planarity, glpk, rankwidth, coxeter3, sirocco, meataxe, tdlib, cmr, groups, standard-no-symbolics).
+  Recipe for the next port worker (researched, not yet built):
+  - Use source: pypi-sdist with patches as needed. The sdist is a plain setuptools + Cython
+    project: setup.py cythonizes primecountpy/primecount.pyx (language c++, libraries
+    primecount and primesieve). The repo has no tag-specific monorepo layout.
+  - Upstream is .github/workflows/dist.yml in passagemath/passagemath-primesieve-primecount:
+    cibuildwheel 4.3.5, CIBW_BUILD_FRONTEND=build, CIBW_BEFORE_ALL builds the monorepo's
+    primecount-ensure spkg, and auditwheel repair vendors the libraries.
+  - Upstream's 0.1.1.3 x86_64 wheel (built 2026-10-31) bundles libprimecount.so.8.8,
+    libprimesieve.so.12.15 and libgomp. Those are the monorepo pins at that time:
+    primecount 8.8, sha256 9e2a3a779d5a274607cc40119544317b5eb41761b84cebb348d5af7d75d073b6
+    (commit db31fdbd6), and primesieve 12.15, sha256
+    acaafd94cc30dbeef4808e682d0cb096c05d25f74eda5bacecefd323f697833f (commit 34f8b59a9).
+    Both are github.com/kimwalisch/<lib>/archive/refs/tags/v<ver>.tar.gz, and both checksums
+    were verified against the downloaded tarballs. The 10.8.x branch now pins 9.1/13.0, but
+    keep 8.8/12.15 to match the published wheel.
+  - In cibw-before-all-linux, replay build/pkgs/primesieve and build/pkgs/primecount
+    spkg-install.in: CMake with -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=OFF, then
+    primecount with -DBUILD_LIBPRIMESIEVE=OFF against the installed primesieve, and
+    -DWITH_POPCNT=OFF -DCMAKE_NO_SYSTEM_FROM_IMPORTED=ON. Install to /usr/local, then set
+    LIBRARY_PATH, LD_LIBRARY_PATH and CPATH as build-passagemath-cliquer.yml does.
+  - Licences: the wheel ships LICENSE (GPL-2.0) and AUTHORS. Copy the BSD-2-Clause COPYING
+    files of primecount and primesieve to the project root as LICENSE.primecount and
+    LICENSE.primesieve (gotcha 44), then assert the set in post-build. libgomp, plus
+    libstdc++/libgcc_s on musl, needs a gpl_sources job with
+    $/.github/workflows/_collect-gpl-sources.yml and packages: gcc (gotchas 66 and 409;
+    copy build-diptest.yml).
+  - Tests: upstream has only the doctests in primecount.pyx. Run them on the wheel, e.g.
+    python -c "import doctest, primecountpy.primecount as m; r=doctest.testmod(m);
+    assert r.attempted and not r.failed", and fall back to explicit asserts if Cython's
+    __test__ dict does not collect them: prime_pi(1000)==168, prime_pi_128(10**10)==455052511,
+    nth_prime(168)==997, phi(2**30,100)==95446716. cysignals must come from RISE
+    (PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY in the build and test envs).
+  - Keep all 14 rows. Use include: needs.setup.outputs.matrix, and per-interpreter cpXY
+    wheels (not abi3).
