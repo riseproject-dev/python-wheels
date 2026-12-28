@@ -40,3 +40,12 @@ versions:
   - python: 3.15:manylinux
     filename: cargo_zigbuild-0.24.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: de321fa7a75a932fac551c1f489d4d6d610955333a70ea25b64391a775ecfd17
+- version: 0.24.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.25.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.25.1
+  files:
+  - python: 3.11:manylinux
