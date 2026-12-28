@@ -2,9 +2,9 @@
 
 Port: 1650 of 2191 packages (75.3 %, target 80 %).
 
-Backfill: 1320 of 10267 declared versions published (12.9 %).
+Backfill: 1320 of 10357 declared versions published (12.7 %).
 
-Pending: 8929 versions of 1557 packages, which would queue 39844 riscv64 jobs.
+Pending: 9019 versions of 1563 packages, which would queue 40004 riscv64 jobs.
 
 Queued or in progress: 72 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -26,6 +26,7 @@ State files:
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | needs-maintainer |  |  |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
+| [sqlbabel:0.170.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | needs-maintainer |  |  |  |  | pushed: sqlbabel: declare 10 versions |
 | [biotite:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/biotite/2.0.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368414674) |  |  |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-autoconf/2.72.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-hwloc:2.11.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-hwloc/2.11.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -138,13 +139,12 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
-| [singlestoredb:1.20.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/singlestoredb.yaml) |  |  |  |  |  | pushed: singlestoredb: declare 8 versions |
-| [skylos:5.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/skylos.yaml) |  |  |  |  |  | pushed: skylos: declare 23 versions |
-| [slatedb:0.18.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/slatedb.yaml) |  |  |  |  |  | pushed: slatedb: declare v0.17.0, v0.18.0 |
-| [slixmpp:1.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/slixmpp.yaml) |  |  |  |  |  | pushed: slixmpp: declare v1.18.0 |
-| [smlibpy:0.6.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/smlibpy.yaml) |  |  |  |  |  | pushed: smlibpy: declare 17 versions |
-| [smoldyn:2.77](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/smoldyn.yaml) |  |  |  |  |  | pushed: smoldyn: declare v2.77 |
-| [snapper-fmt:0.14.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/snapper-fmt.yaml) |  |  |  |  |  | pushed: snapper-fmt: declare 18 versions |
-| [snowflake-code-unit-registry:0.9.43](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/snowflake-code-unit-registry.yaml) |  |  |  |  |  | pushed: snowflake-code-unit-registry: declare 18 versions |
-| [soxr:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/soxr.yaml) |  |  |  |  |  | pushed: soxr: declare v1.2.0 |
-| [spacy-transformers:2.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/spacy-transformers.yaml) |  |  |  |  |  | pushed: spacy-transformers: declare v2.0.3 |
+| [sparse-dot-topn:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sparse-dot-topn.yaml) |  |  |  |  |  | pushed: sparse-dot-topn: declare v1.2.1, v1.3.0 |
+| [sparsediffpy:0.10.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sparsediffpy.yaml) |  |  |  |  |  | pushed: sparsediffpy: declare v0.9.0, v0.10.0 |
+| [spatialgeometry:1.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/spatialgeometry.yaml) |  |  |  |  |  | pushed: spatialgeometry: declare v1.4.1 |
+| [sphn:0.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sphn.yaml) |  |  |  |  |  | pushed: sphn: declare v0.2.2 |
+| [spiceypy:8.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/spiceypy.yaml) |  |  |  |  |  | pushed: spiceypy: declare v8.4.0 |
+| [spookyhash:2.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/spookyhash.yaml) |  |  |  |  |  | pushed: spookyhash: declare v2.1.2 |
+| [sql-impressao:1.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sql-impressao.yaml) |  |  |  |  |  | pushed: sql-impressao: declare v1.13.0 |
+| [sqlcipher3:0.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlcipher3.yaml) |  |  |  |  |  | pushed: sqlcipher3: declare v0.6.5, v0.6.6, v0.7.0 |
+| [sqlean-py:3.55.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlean-py.yaml) |  |  |  |  |  | pushed: sqlean-py: declare v3.54.1.0, v3.55.0 |
