@@ -92,6 +92,21 @@ SHARED_WORKFLOWS = {
 ACTIVE = ("queued", "triaged", "porting")
 # A package holds its other versions back while one of them has such a status.
 HOLDING = ("backfilling", "needs-maintainer", "blocked-on-dependency")
+# The order of the rows of the report, by status: what waits for the
+# maintainer, then what runs, then what waits for something else. The statuses
+# that the orchestrator skips follow, and a row with no state file comes last.
+REPORT_ORDER = (
+    "needs-maintainer",
+    "backfilling",
+    "porting",
+    "blocked-on-dependency",
+    "triaged",
+    "queued",
+    "blocked",
+    "parked",
+    "no-gap",
+    "not-applicable",
+)
 
 
 def gh(*args):
@@ -1223,9 +1238,15 @@ def report(
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     # One row per port and per version being backfilled. A row sorts by its
-    # package and its version, and a package that only waits for a place in
-    # the port flow comes after every other.
+    # status, then by its package and its version. Among the packages of one
+    # status, one that only waits for a place in the port flow comes last.
     rows = []
+
+    def order(status, only_waits, pkg, version):
+        rank = (
+            REPORT_ORDER.index(status) if status in REPORT_ORDER else len(REPORT_ORDER)
+        )
+        return rank, only_waits, pkg, version
 
     # A package that was triaged again and found to need no port is not listed.
     porting = {
@@ -1256,7 +1277,7 @@ def report(
             actions.get(pkg, ""),
         ]
         only_waits = pkg in waiting and pkg not in set(prs) | port_workers | acted
-        rows.append(((only_waits, pkg, version), cells))
+        rows.append((order(cells[1], only_waits, pkg, version), cells))
 
     repaired = {(pkg, run["version"]) for pkg, run in workers.items() if run["version"]}
     acted = {key for key in actions if isinstance(key, tuple)}
@@ -1279,7 +1300,7 @@ def report(
             "",
             actions.get(key, ""),
         ]
-        rows.append(((False, pkg, version), cells))
+        rows.append((order(cells[1], False, pkg, version), cells))
     lines += [
         f"| {' | '.join(map(str, cells))} |"
         for _, cells in sorted(rows, key=lambda row: row[0])
