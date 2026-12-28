@@ -1,57 +1,78 @@
 status: triaged
 notes: |
-  Gap: PyPI 2.4.118 (the only release) ships an sdist and
-  py3-none-manylinux_2_28_{x86_64,aarch64} and py3-none-musllinux_1_1_x86_64 wheels, build
-  number 1 (`2.4.118-1-...`, WHEEL `Build: 1`). No riscv64 wheel on PyPI, and
-  pypi.riseproject.dev/simple/cmeel-libdrm/ is 404. No build-cmeel-libdrm.yml on main and no
-  package/cmeel-libdrm pull request. Payload is native: libdrm.so.2, libdrm_amdgpu.so.1,
-  libdrm_intel.so.1, libdrm_nouveau.so.2, libdrm_radeon.so.1, pkgconfig files and
-  share/libdrm/amdgpu.ids under cmeel.prefix/lib64.
+  Triaged 2026-12-28. Genuine gap, nothing blocks it.
 
-  Source: https://github.com/cmake-wheel/cmeel-libdrm (active, not archived), tag
-  v2.4.118.c1. Build from that tag (gotcha 505): it sets `[tool.cmeel] build-number = 1`;
-  the branch head `cmeel` dropped that line and would emit build 0. The package is a cmeel
-  wrapper: build-backend "cmeel", requires ["cmeel[build]", "meson", "ninja"];
-  CMakeLists.txt runs ExternalProject_Add on
+  State: PyPI latest is 2.4.118, the only release. It has an sdist and three
+  py3-none wheels, manylinux_2_28 x86_64/aarch64 and musllinux_1_1 x86_64, with
+  build number 1: cmeel_libdrm-2.4.118-1-py3-none-*.whl, `Build: 1` in WHEEL,
+  `[tool.cmeel] build-number = 1` (gotcha 505). There is no riscv64 wheel on PyPI,
+  and pypi.riseproject.dev/simple/cmeel-libdrm/ returns 404. main has no
+  build-cmeel-libdrm.yml, and there is no package/cmeel-libdrm branch or PR.
+
+  Source: https://github.com/cmake-wheel/cmeel-libdrm (not archived, pushed
+  2026-11). It has one tag, v2.4.118.c1, and that tag is the release. main has
+  only CI and pre-commit changes since then. pyproject at the tag:
+  build-backend cmeel, requires ["cmeel[build]", "meson", "ninja"],
+  dependencies none beyond cmeel, has-sitelib = false, run-tests = false,
+  license = "MIT".
+  CMakeLists.txt is an ExternalProject_Add that downloads
   https://dri.freedesktop.org/libdrm/libdrm-2.4.118.tar.xz (SHA1
-  d65000b9afd5780961a3f65db973eaa39556d434, verified), configured with `meson setup
-  --prefix=...`, then ninja / ninja install. The download happens at build time, so the job
-  needs network access. `run-tests = false`, has-sitelib = false. The PyPI sdist is 2.6 KB and
-  holds only the wrapper.
+  d65000b9afd5780961a3f65db973eaa39556d434, verified). It then runs
+  `meson setup --prefix=...`, `ninja` and `ninja install`. Like cmeel-boost and
+  cmeel-zlib, the build needs network.
+  Upstream CI (.github/workflows/release.yml at the tag) runs
+  `pipx install cmeel` then
+  `cmeel docker -Ui quay.io/pypa/<image>_<arch>` for manylinux_2_28 x86_64/aarch64
+  and musllinux_1_1 x86_64. The sdist comes from `python -m build -nso dist .`.
 
-  Upstream recipe: .github/workflows/release.yml. It runs cibuildwheel with CIBW_BUILD=cp313-*,
-  CIBW_SKIP="*-musllinux* *i686", CIBW_REPAIR_WHEEL_COMMAND="" (no auditwheel),
-  CIBW_ENVIRONMENT CMEEL_LOG_LEVEL=DEBUG and manylinux_2_28 images. It builds the
-  sdist with `python -m build -nso dist .` after installing cmeel[build] meson ninja. Its test
-  is install only: `pip install cmeel meson ninja`, then pip install the project from a
-  simple503 local index built from the wheelhouse. The PyPI musllinux_1_1_x86_64 wheel
-  predates that skip, and check_versions derived 3.11:manylinux and 3.11:musllinux from it.
-  Both rows build the same py3-none wheel per platform.
+  Wheel shape: py3-none, a compiled C library with no Python extension
+  (gotcha 470/35 shape). Contents of the aarch64 wheel: cmeel.prefix/lib64/
+  libdrm, libdrm_amdgpu, libdrm_etnaviv, libdrm_freedreno, libdrm_nouveau and
+  libdrm_radeon .so files, pkgconfig for those plus vc4, and
+  share/libdrm/amdgpu.ids.
+  readelf -d shows only libc, libpthread and libdrm.so.2 as NEEDED, so nothing
+  from a sibling distribution.
 
-  Vendor backend gating, the concern of the earlier park, is not an issue. libdrm 2.4.118
-  meson.build sets intel with `.disable_auto_if(not host_machine.cpu_family().startswith('x86'))`
-  and requires libpciaccess, so it is off on riscv64. amdgpu, radeon and nouveau are
-  arch-neutral and need only atomics, which riscv64 GCC has. Keep them, because PCIe AMD GPUs
-  are used on riscv64 boards. freedreno, vc4, tegra and etnaviv stay off on riscv64, as they
-  do on x86_64. Pass no extra meson options. The riscv64 wheel will therefore lack
-  libdrm_intel.so, which is expected.
+  Vendor-subdriver risk from the earlier note is cleared. These libraries are
+  userspace ioctl wrappers that need no GPU at build time. libdrm_intel exists
+  only on x86, because meson.build has
+  `.disable_auto_if(not host_machine.cpu_family().startswith('x86'))` and it
+  also requires libpciaccess. The aarch64 wheel has no libdrm_intel, and
+  riscv64 will match aarch64 with no flags and no patch. amdgpu, radeon,
+  nouveau, etnaviv and freedreno are arch-independent and need only atomics,
+  which riscv64 has.
 
-  Dependencies: runtime `cmeel` (py3-none-any). Build: cmeel[build] (cmake>=3.31.2, which
-  has riscv64 manylinux_2_31 and musllinux_1_2 wheels on PyPI at 4.5.2; git-archive-all,
-  packaging and wheel are pure), meson 1.13.1 (py3-none-any), ninja 1.13.2 (riscv64
-  manylinux_2_31 and musllinux_1_2 wheels on PyPI). There is no cmeel-* sibling dependency.
-  libdrm's optional deps (valgrind, cairo, cunit, rst2man for man pages) are auto features
-  and drop out when absent.
+  Local proof: the PyPI sdist builds unchanged on an x86_64 host with
+  `pyproject-build --wheel` (cmeel 0.62.0, meson, ninja) in about a minute,
+  giving cmeel_libdrm-2.4.118-1-py3-none-manylinux_2_43_x86_64.whl. The
+  host-built wheel installs to lib/x86_64-linux-gnu, where the manylinux
+  image will use lib64.
 
-  License: cmeel-libdrm pyproject `license = "MIT"` (the repo has no LICENSE file). libdrm
-  sources carry X11/MIT permission notices (e.g. meson.build, Intel 2017). There is no
-  COPYING in the tarball, so the port may need to ship a license text from the sources.
+  Dependencies: cmeel 0.62.0 is py3-none-any.
+  cmeel[build] needs cmake>=3.31.2, which has a riscv64 wheel on PyPI (4.5.2
+  manylinux_2_31 and musllinux_1_2), plus git-archive-all, packaging and wheel,
+  all pure. meson is pure. ninja 1.13.2 has manylinux_2_31 and musllinux_1_2
+  riscv64 wheels on PyPI.
+  The runtime needs nothing but cmeel, so no RISE index is needed. The upstream
+  CMakeLists requires CMake 3.20 and meson, so the CMake-4 policy problem of
+  gotcha 483 does not apply.
 
-  Risks:
-  - The meson libdir may be `lib` rather than `lib64` in the riscv64 manylinux image. Both
-    are fine for cmeel's prefix, but check where the .pc files land.
-  - There is no auditwheel repair upstream, so mirror CIBW_REPAIR_WHEEL_COMMAND="".
-  - The wheel tag comes from cmeel and the image glibc, e.g. manylinux_2_39_riscv64 as for
-    the other cmeel ports.
-  - The downstream bar is `pip install cmeel-libdrm` on riscv64 (gotcha 483). That passes
-    with a published wheel, since there is nothing to rebuild.
+  Targets: check_versions --python-targets gives 3.11:manylinux and
+  3.11:musllinux, because upstream ships musllinux x86_64 too. That makes two
+  matrix rows, each producing one py3-none-<platform>_riscv64 wheel.
+  The sibling build-cmeel-m4.yml (`_build-cibuildwheel.yml`, one
+  cp312-<platform> build, py3-none, a verify job asserting the wheel
+  contents) is the closest template. The only difference is meson/ninja,
+  which come in through the build requires.
+  Tests: upstream sets run-tests = false and runs no wheel test. A verify step
+  can assert cmeel.prefix/lib64/libdrm.so.2 and libdrm_amdgpu.so.1 are
+  present, that libdrm_intel is absent, and that the .so files are riscv64
+  ELF.
+
+  License: MIT. pyproject says `license = "MIT"`, and libdrm's meson.build
+  says `license : 'MIT'`, with MIT/X11 headers. Neither the wrapper repo nor
+  the libdrm tarball has a LICENSE or COPYING file, and the published wheel
+  ships no license file. The port worker should consider installing a license
+  text, as build-cmeel-m4.yml does for COPYING. libdrm has no top-level file to
+  copy, so this may need the header of xf86drm.c or similar. There is no GPL
+  component, so no gpl_sources job is needed.
