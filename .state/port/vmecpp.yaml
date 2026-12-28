@@ -3,31 +3,12 @@ blocked_on:
 - jaxlib
 - simsopt
 notes: |
-  Re-triaged 2026-12-28. Still blocked on jaxlib, reached directly through jax and through simsopt.
-  Current state: the latest PyPI release is vmecpp 0.9.5 (requires_python >=3.10, MIT). It ships
-  wheels for cp310-cp314 and cp314t, manylinux_2_28 x86_64/aarch64 and macOS, plus an sdist.
-  It has no riscv64 or musllinux wheels. pypi.riseproject.dev/simple/vmecpp/ returns 404, main
-  has no build-vmecpp.yml or docs/packages/vmecpp.yaml, and no PR exists on package/vmecpp.
-  The gap is real.
-  Runtime dependencies (requires_dist of 0.9.5, none behind a marker): netCDF4, numpy, scipy,
-  pydantic>=2.11, jaxtyping>=0.2.6, jax (!=0.5.1, !=0.5.2), simsopt>=1.8.1.
-  - netCDF4: has a riscv64 wheel on pypi.riseproject.dev (built here). Available.
-  - pydantic-core: PyPI ships manylinux_2_31_riscv64. Available.
-  - jax 0.12.2, jaxtyping 0.3.11: py3-none-any. jax requires jaxlib.
-  - jaxlib 0.12.2: has no sdist and no riscv64 wheel on PyPI (manylinux_2_27 aarch64/x86_64
-    only), and pypi.riseproject.dev has none. .state/port/jaxlib.yaml is `parked`: XLA's
-    embed_bitcode genrule has no RISC-V branch.
-  - simsopt 1.11.1: has no riscv64 wheel on PyPI or RISE, and requires jaxlib
-    (.state/port/simsopt.yaml is waiting on jaxlib).
-  Handoff for the re-triage once jaxlib and simsopt have riscv64 wheels:
-  - Build: scikit-build-core with pybind11, using cibuildwheel. Mirror the Linux legs of
-    upstream's .github/workflows/pypi_publish.yml.
-  - Bundled dependencies: HDF5 and netCDF-C are built statically through ExternalProject.
-    Eigen, nlohmann_json, abseil and abscab are fetched with FetchContent.
-  - System libraries: only OpenMP. No LAPACK.
-  - The FFTX codelets contain no x86 intrinsics.
-  - VMECPP_HWCAPS_DISPATCH is x86_64-only and defaults OFF elsewhere.
-  - Risk: upstream's publish workflow builds with -DVMECPP_ENABLE_ENZYME=ON, using a ClangEnzyme
-    plugin on LLVM 21 from apt.llvm.org. apt.llvm.org has no riscv64 binaries. The no-Enzyme
-    build is the CMake default and is what upstream's tests.yaml exercises. Building without
-    Enzyme drops only the exact-force-Jacobian/hessian test assertions.
+  Re-triaged 2026-12-28. Still blocked: the runtime dependency chain vmecpp -> simsopt -> jaxlib has no riscv64 wheel.
+  Gap is real: PyPI latest is vmecpp 0.9.5 (requires_python >=3.10). It ships an sdist and compiled wheels for macOS and manylinux aarch64/x86_64, and no riscv64 or py3-none-any wheel. pypi.riseproject.dev/simple/vmecpp/ returns 404. main has no build-vmecpp.yml, no docs/packages/vmecpp.yaml, and no package/vmecpp pull request.
+  Runtime requirements of 0.9.5, with no extras or markers: netCDF4, numpy, scipy, pydantic>=2.11, jaxtyping>=0.2.6, jax (!=0.5.1, !=0.5.2), simsopt>=1.8.1.
+  - netcdf4: available. main builds it (build-netcdf4.yml), and RISE has riscv64 wheels for 1.7.4 (cp311 to cp314t). It is not a blocker.
+  - jax 0.12.2 and jaxtyping 0.3.11: py3-none-any. jax needs jaxlib.
+  - jaxlib 0.12.2: no sdist. Wheels exist only for manylinux_2_27 aarch64/x86_64, macOS arm64 and win_amd64. RISE returns 404. The repo's jaxlib port is `parked`: XLA's embed_bitcode genrule links every LLVM backend except RISC-V and needs upstream changes.
+  - simsopt 1.11.1: compiled wheels (cp310 to cp313, manylinux_2_28 aarch64/x86_64, macOS). It unconditionally requires jax>=0.2.5 and jaxlib>=0.1.56. Its own state file is blocked-on-dependency on jaxlib. RISE returns 404.
+  The C++ core of vmecpp does not look like the blocker. It uses scikit-build-core and pybind11, cibuildwheel through upstream's .github/workflows/pypi_publish.yml, and builds HDF5 and netCDF-C from source through ExternalProject. Eigen, abseil, nlohmann_json and abscab are fetched with FetchContent, OpenMP is required, and nothing links LAPACK. It has no x86 intrinsics, and the x86-only VMECPP_HWCAPS_DISPATCH defaults OFF on other architectures. One risk for the later port: the published wheels are built with -DVMECPP_ENABLE_ENZYME=ON, which uses ClangEnzyme against LLVM/Clang 21 from apt.llvm.org, and apt.llvm.org has no riscv64 build. The default OFF path, which upstream's tests.yaml exercises, is the likely route for a riscv64 port. The port worker should re-read this at the release tag then.
+  This changes once jaxlib has a riscv64 wheel (PyPI or RISE) and simsopt is ported. Triage again then, focusing on vmecpp's CMake build and the Enzyme question.
