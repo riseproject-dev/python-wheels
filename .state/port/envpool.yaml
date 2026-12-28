@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- mujoco==3.11.0
+status: porting
 notes: |
   2026-12-28. Draft PR #6582 (head 4cebaaccd), version 1.3.0 (PyPI latest is 1.4.0; declare it only after the port is on main).
 
@@ -35,3 +33,5 @@ notes: |
   Local validation: the workflow's "Build and test wheel" script for cp312 in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8, with the run's bazel and Qt artifacts. Unfixed, it reproduced the sdist errors. With fix 1 it reached about 6,000 of 7,828 actions in 4h20; the only error was physics.cc. All 16 mjlab kernel shards compiled. Not reached: the rest of the C++ build, auditwheel, tests. cp315 test-time install will build dm-tree from sdist (dm-env needs it); not tried. One run job also hit a codeload.github.com read timeout on jaxmarl_upstream (flake).
 
   Next action: once mujoco 3.11.0 is published for riscv64, commit fixes 1-4 on package/envpool and set porting.
+
+  Unblocked by the orchestrator: mujoco==3.11.0 now available.
