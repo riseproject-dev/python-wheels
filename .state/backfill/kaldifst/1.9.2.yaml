@@ -1,1 +1,28 @@
 status: backfilling
+run: null
+notes: |
+  Version to declare: kaldi-hmm-gmm (.state/port/kaldi-hmm-gmm.yaml) is
+  blocked-on-dependency on kaldifst==1.9.2 (it requires kaldifst>=1.9.0).
+  Local commit "kaldifst: add version 1.9.2":
+  - docs/packages/kaldifst.yaml: 1.9.2 declared by check_versions.py --declare
+    with slots cp311-cp315 manylinux.
+  - patches/kaldifst/1.9.2/0001 (OpenFST and pybind11 licences): copied from
+    1.8.3 and still needed. The PyPI 1.9.2 aarch64 wheel ships only LICENSE.
+    LICENSE.openfst is identical to COPYING of openfst v1.8.5-2026-11-21, the
+    tag that 1.9.2 fetches. The description is refreshed for that tag.
+  - build-kaldifst.yml: the test command now uses {package}/kaldifst/python/tests
+    instead of {project}/kaldifst/python/tests. Run 52121916257 (dispatched
+    2026-12-27, 1.8.0/1.8.1/1.8.3, every job) built the wheels and then failed
+    with "cd: /project/kaldifst/python/tests: No such file or directory".
+    _build-cibuildwheel.yml checks the source out under kaldifst/, and its
+    {project} rewrite skips paths that already continue with the package name.
+    The same change fixes the pending 1.8.3 and the 1.8.0/1.8.1 cp311 slots.
+  Local check: porting image linux/riscv64
+  sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21 under
+  QEMU, with cibuildwheel 4.2.0, the reusable workflow's CIBW_* configure script
+  and manylinux_2_39_riscv64@sha256:01111b3d0ee6...
+  cp312 built in 66 minutes. The test command ran from
+  /project/kaldifst/kaldifst/python/tests: import OK, licence check OK,
+  24 passed.
+  Next: the push raises the build of 1.9.2 on main (timeout 180; earlier CI
+  jobs took about 45 minutes). If it fails, repair from that run.
