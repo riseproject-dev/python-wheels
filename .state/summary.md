@@ -2,13 +2,13 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 5808 declared versions published (22.6 %).
+Backfill: 1315 of 5997 declared versions published (21.9 %).
 
-Pending: 4477 versions of 1391 packages, which would queue 22104 riscv64 jobs.
+Pending: 4666 versions of 1395 packages, which would queue 22433 riscv64 jobs.
 
-Queued or in progress: 71 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
-- Ports: 17 packages, for a limit of 20.
+- Ports: 16 packages, for a limit of 20.
 - Backfills: 54 versions, with no limit but the riscv64 jobs.
 
 State files:
@@ -20,15 +20,16 @@ State files:
 - 54 backfilling
 - 28 triaged
 - 18 not-applicable
-- 17 porting
-- 3 needs-maintainer
+- 16 porting
+- 4 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
+| [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | needs-maintainer |  |  |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [biotite:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/biotite/2.0.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368414674) |  |  |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-autoconf/2.72.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  |  |  |  | build waits for room |
-| [deltalake:0.19.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/deltalake/0.19.2.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374741831) |  |  | worker launched |
+| [deltalake:0.19.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/deltalake/0.19.2.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52374741831) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52384333054) |  |  |
 | [dipy:1.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dipy/1.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368371445) |  |  |
@@ -80,7 +81,6 @@ State files:
 | [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symengine/0.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368355864) |  |  |
-| [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52384005205) | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [cmeel-hwloc:2.11.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-hwloc.yaml) | porting |  |  |  | [#6612](https://github.com/riseproject-dev/python-wheels/pull/6612) | build waits for room |
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368313646) |  |  |
@@ -95,7 +95,7 @@ State files:
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52379452590) | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368348235) |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368341744) |  |  |
-| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
+| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | triaged |  |  |  |  |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  |  |  |  |
@@ -128,13 +128,13 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [epaper-dithering:7.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/epaper-dithering.yaml) |  |  |  |  |  | pushed: epaper-dithering: declare 4 versions |
-| [epicscorelibs:7.0.11.99.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/epicscorelibs.yaml) |  |  |  |  |  | pushed: epicscorelibs: declare v7.0.10.99.0.2, v7.0.11.99.0.0 |
-| [eppo-server-sdk:4.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/eppo-server-sdk.yaml) |  |  |  |  |  | pushed: eppo-server-sdk: declare v4.4.2 |
-| [ethos-u-vela:5.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ethos-u-vela.yaml) |  |  |  |  |  | pushed: ethos-u-vela: declare v5.3.0 |
-| [evtx:0.19.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/evtx.yaml) |  |  |  |  |  | pushed: evtx: declare 8 versions |
-| [executorch:1.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/executorch.yaml) |  |  |  |  |  | pushed: executorch: declare v1.6.0, v1.7.0 |
-| [exp-gateway-native:0.3.227](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/exp-gateway-native.yaml) |  |  |  |  |  | pushed: exp-gateway-native: declare 142 versions |
-| [ezc3d:1.7.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ezc3d.yaml) |  |  |  |  |  | pushed: ezc3d: declare v1.7.3 |
-| [ezdwg:0.24.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ezdwg.yaml) |  |  |  |  |  | pushed: ezdwg: declare 26 versions |
-| [ezsnmp:2026.12.19](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ezsnmp.yaml) |  |  |  |  |  | pushed: ezsnmp: declare v2.5.0, v2026.11.28 |
+| [ezsnmp-data-logger:2026.12.20](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ezsnmp-data-logger.yaml) |  |  |  |  |  | pushed: ezsnmp-data-logger: declare 12 versions |
+| [fable-library:5.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fable-library.yaml) |  |  |  |  |  | pushed: fable-library: declare 11 versions |
+| [faiss-cpu:1.16.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/faiss-cpu.yaml) |  |  |  |  |  | pushed: faiss-cpu: declare v1.16.0, v1.16.1 |
+| [fast-walk:0.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fast-walk.yaml) |  |  |  |  |  | pushed: fast-walk: declare v0.3.1 |
+| [fastdigest:0.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fastdigest.yaml) |  |  |  |  |  | pushed: fastdigest: declare v0.13.0, v0.14.0 |
+| [fastecdsa:4.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fastecdsa.yaml) |  |  |  |  |  | pushed: fastecdsa: declare v4.0.1 |
+| [faster-coco-eval:1.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/faster-coco-eval.yaml) |  |  |  |  |  | pushed: faster-coco-eval: declare v1.8.1 |
+| [faster-eth-utils:5.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/faster-eth-utils.yaml) |  |  |  |  |  | pushed: faster-eth-utils: declare v5.3.31 |
+| [faster-hexbytes:1.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/faster-hexbytes.yaml) |  |  |  |  |  | pushed: faster-hexbytes: declare v1.3.9 |
+| [fastexcel:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fastexcel.yaml) |  |  |  |  |  | pushed: fastexcel: declare v0.22.0 |
