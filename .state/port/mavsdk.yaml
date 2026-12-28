@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against mavsdk 4.7.0 (PyPI latest, 2026-12-22). Earlier park (4.0.6, "disproportionate scope") no longer holds: the manylinux wheels are now built with stock dockcross/manylinux_2_28 images and a plain CMake superbuild, with no custom mavsdk Docker image and no gRPC.
 
