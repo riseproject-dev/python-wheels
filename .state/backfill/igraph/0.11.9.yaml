@@ -1,1 +1,20 @@
 status: backfilling
+run: null
+notes: |
+  Declared 2026-12-28 for louvain (blocked_on igraph==0.11.9; louvain requires
+  igraph >=0.10.0,<0.12). Local commit "igraph: add version 0.11.9" adds the
+  3.11-abi3 manylinux and musllinux slots (check_versions.py --declare) and
+  patches/igraph/0.11.9/0001-Build-against-the-CPython-3.11-limited-API.patch,
+  the 0.11.8 patch with its setup.py hunk refreshed (0.11.9 dropped two comment
+  lines); --declare copied nothing since no version is declared before 0.11.9.
+  Workflow unchanged.
+  Local check under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  workflow before-build + pip wheel on cp311 + auditwheel repair in 24 min gave
+  igraph-0.11.9-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl;
+  the verify_wheels check passes; tests (test-musl deps, test_labels deselected)
+  472 passed, 17 skipped on cp311 and cp314. musllinux was not built locally.
+  Next: the orchestrator dispatches the build of 0.11.9; a red run gets a
+  repair worker.
+  Side note for the maintainer: 1.0.0 is also pending (its 3.11-abi3 slots are
+  empty), but patches/igraph/1.0.0 does not move the abi3 floor to cp311, so a
+  1.0.0 build would fail the cp311-abi3 assertion of verify_wheels.
