@@ -1,1 +1,25 @@
 status: backfilling
+run: 52327801956
+notes: |
+  Declared 2026-12-28 for passagemath-standard-no-symbolics, which is
+  blocked-on-dependency on passagemath-cddlib==10.8.17.
+  Commit "passagemath-cddlib: add version 10.8.17": check_versions.py --declare
+  wrote the entry with the same six target slots as 10.8.13 (3.11, 3.12-abi3,
+  3.14t; manylinux and musllinux; cp311 stays excluded by the workflow's
+  python-exclude because cysignals has no cp311 riscv64 wheel).
+  - Patch 0001 (licence file) refreshed: it created pkgs/sagemath-cddlib/LICENSE,
+    a monorepo path that is wrong for the flat PyPI sdist, so the published
+    10.8.13 wheels have no licence text. It now creates LICENSE at the sdist root.
+  - Workflow: cibw-before-all-linux also runs mkdir -p "$HOME/.sage".
+    passagemath-conf 10.8.17 (a build requirement built from its sdist) opens
+    ~/.sage/sage-10.8.17-Linux-riscv64.lock before ~/.sage exists, and fails with
+    Errno 2 in a fresh container. 10.8.18rc1 has the same code.
+  Runtime deps: passagemath-environment (pure) and cysignals (RISE wheels).
+  Local check in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
+  (linux/riscv64 sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21)
+  under QEMU: cibuildwheel 4.2.0 with the workflow's CIBW_* values for
+  cp312-manylinux_riscv64 on the patched PyPI sdist. It reproduced the lock-file
+  failure without the fix. With the fix, build, repair and test command passed in
+  20 min, and the wheel has sage_wheels/bin and dist-info/licenses/LICENSE.
+  Musllinux and cp314t were not built locally.
+  Next: the push raises the build on main. If a job fails, repair from its log.
