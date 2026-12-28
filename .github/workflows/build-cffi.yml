@@ -120,7 +120,12 @@ jobs:
     - name: build/test wheels
       id: build
       env:
-        CFLAGS: -Dffi_call=cffistatic_ffi_call  # override name for ffi_call to break hard if we linked against someone else's libffi
+        # -Dffi_call: override name for ffi_call to break hard if we linked against someone else's libffi.
+        # -O3 -DNDEBUG: setuptools and libffi's configure take CFLAGS in place of their own flags, not in
+        # addition to them, so without these both are built at -O0. The -O0 code of _cffi_backend also breaks
+        # on musl before 1.2.6, which can start a thread with a stack that is not aligned to 16 bytes:
+        # the alloca() of lib_build_cpython_func() then overlaps its `flags` argument ("bad call flags").
+        CFLAGS: -O3 -DNDEBUG -Dffi_call=cffistatic_ffi_call
         CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         CIBW_ENVIRONMENT_PASS_LINUX: CFLAGS  # ensure that the build container can see our overridden build config
         CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
