@@ -1,0 +1,186 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-brial is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-brial, tagged passagemath-<version>.
+name: Build passagemath-brial wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-brial.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-brial.yml'
+      - 'docs/packages/passagemath-brial.yaml'
+      - 'patches/passagemath-brial/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-brial.yml'
+      - 'docs/packages/passagemath-brial.yaml'
+      - 'patches/passagemath-brial/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/brial and build/pkgs/m4ri's own pins (checksums.ini).
+  BRIAL_VERSION: '1.2.15'
+  BRIAL_SHA256: 1d0e7de01b1b60ad892dee6c02503f5932e2ed211f3f8dbdf1a3216c696ef201
+  M4RI_VERSION: '20260122'
+  M4RI_SHA256: 7e033ca1fd36be8861e2f67d9d124c398fc0d830209bb0226462485876346404
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-brial
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-brial ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fetch pinned BRiAl and M4RI sources
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o "brial-${BRIAL_VERSION}.tar.bz2" "https://github.com/BRiAl/BRiAl/releases/download/${BRIAL_VERSION}/brial-${BRIAL_VERSION}.tar.bz2"
+          echo "${BRIAL_SHA256}  brial-${BRIAL_VERSION}.tar.bz2" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-all-errors -o "m4ri-${M4RI_VERSION}.tar.gz" "https://github.com/malb/m4ri/releases/download/${M4RI_VERSION}/m4ri-${M4RI_VERSION}.tar.gz"
+          echo "${M4RI_SHA256}  m4ri-${M4RI_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar "brial-${BRIAL_VERSION}.tar.bz2" "m4ri-${M4RI_VERSION}.tar.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-brial-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-brial ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # M4RI and BRiAl are built from the release tarballs build/pkgs pins, into
+    # the system prefix for auditwheel to bundle. Upstream's test extra
+    # (passagemath-repl, -singular, -pari) has no riscv64 wheel, so call the
+    # pbori module directly. passagemath-conf opens its lock file in ~/.sage
+    # before creating it.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-brial
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 360
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/rings/polynomial/pbori/pbori.") and n.endswith(".so") for n in names), whl
+            libs = {n.rsplit("/", 1)[1].split("-")[0] for n in names if n.startswith("passagemath_brial.libs/")} - {""}
+            assert {"libbrial", "libbrial_groebner", "libm4ri", "libpng16"} <= libs, (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.brial", "LICENSE.cudd", "LICENSE.m4ri", "LICENSE.libpng"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: |-
+        set -e
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache boost-dev gmp-dev mpfr-dev mpc1-dev libpng-dev pkgconf curl
+        libdir=/usr/lib
+        else
+        dnf install -y --setopt=install_weak_deps=False boost-devel gmp-devel mpfr-devel libmpc-devel libpng-devel pkgconf-pkg-config
+        libdir=/usr/lib64
+        fi
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/m4ri.tar.gz "https://github.com/malb/m4ri/releases/download/20260122/m4ri-20260122.tar.gz"
+        echo "7e033ca1fd36be8861e2f67d9d124c398fc0d830209bb0226462485876346404  /tmp/m4ri.tar.gz" | sha256sum -c -
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/brial.tar.bz2 "https://github.com/BRiAl/BRiAl/releases/download/1.2.15/brial-1.2.15.tar.bz2"
+        echo "1d0e7de01b1b60ad892dee6c02503f5932e2ed211f3f8dbdf1a3216c696ef201  /tmp/brial.tar.bz2" | sha256sum -c -
+        mkdir /tmp/m4ri /tmp/brial
+        tar xzf /tmp/m4ri.tar.gz -C /tmp/m4ri --strip-components=1
+        tar xjf /tmp/brial.tar.bz2 -C /tmp/brial --strip-components=1
+        cd /tmp/m4ri
+        ./configure --prefix=/usr --libdir="$libdir" --enable-shared --disable-static
+        make -j"$(nproc)"
+        make install
+        cd /tmp/brial
+        ./configure --prefix=/usr --libdir="$libdir" --enable-shared --disable-static --with-boost-unit-test-framework=no
+        make -j"$(nproc)"
+        make install
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      # sage.structure.factory imports sage.version from passagemath-environment,
+      # which upstream's test extra brings in through passagemath-repl.
+      cibw-test-requires: passagemath-environment~=${{ matrix.version }}.0
+      cibw-test-command: |-
+        python - <<'EOF'
+        from sage.rings.polynomial.pbori.pbori import BooleanPolynomialRing
+        from sage.rings.polynomial.pbori.gbcore import groebner_basis
+        from sage.rings.polynomial.pbori.ll import ll_encode, ll_red_nf_redsb
+        from sage.rings.polynomial.pbori.blocks import declare_ring, Block
+        B = BooleanPolynomialRing(3, "x,y,z")
+        x, y, z = B.gens()
+        f = x*y + z
+        assert f*f == f and f*(x + 1) == x*z + z
+        assert (x*y*z + x*y + 1)**2 == x*y*z + x*y + 1
+        assert str(groebner_basis([x*y + z, y*z + x, x + y + z + 1])) == "[x + z, y + 1]"
+        assert B.ideal([x*y + z, y*z + x, x + y + z + 1]).groebner_basis() == [x + z, y + 1]
+        assert f.reduce([x + 1]) == y + z
+        assert f.lead() == x*y and f.degree() == 2 and len(f.set()) == 2
+        r = declare_ring([Block("a", 4)], {})
+        a0, a3 = r.variable(0), r.variable(3)
+        assert ll_red_nf_redsb(a0*a3 + a3, ll_encode([a0 + 1])) == 0
+        print("brial ok")
+        EOF
+
+  publish:
+    name: Publish passagemath-brial ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-brial
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-brial-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: BRiAl and M4RI
