@@ -1,6 +1,33 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- openvino-tokenizers==2026.5.1.0
+- openvino==2026.5.1
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: openvino-tokenizers~=2026.5.1.0.dev.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Genuine gap: latest openvino-genai 2026.5.1.0 ships
+  cp311-cp315 and cp314t/cp315t wheels for manylinux x86_64/aarch64 only, with no
+  riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/openvino-genai/ is 404.
+  main has no build-openvino-genai.yml, no docs/packages/openvino-genai.yaml and no
+  package/openvino-genai PR.
 
-  12 Linux wheels upstream (abi: cp310,cp311,cp312,cp313,cp314); no riscv64 on PyPI or pypi.riseproject.dev. Checked the dependency chain before triaging as infeasible: openvino itself IS already published here (2026.3.1, PR #2122 merged, live on the registry) so openvino-genai is NOT blocked on the base toolkit. Its real blocker is one level down: openvino-genai 2026.3.1.0's only runtime dependency is `openvino_tokenizers~=2026.3.1.0.dev` (PyPI JSON requires_dist, confirmed verbatim), and openvino-tokenizers is still mid-port in this repo - status ci-running, PR #2933 open, not yet merged/published. Build-wise this is not a tensorflow/cppyy-cling-scale concern: pyproject.toml (py-build-cmake backend) sets BUILD_TOKENIZERS=OFF, so genai's own CMake build does not vendor/compile a tokenizers copy - it links against the already-published openvino package's CMake config the same way openvino-tokenizers' own (already-written) workflow does, and does not bundle a prebuilt OpenVINO runtime of its own. Once PR #2933 merges and openvino-tokenizers is live, porting openvino-genai should be a build of comparable size/shape to openvino-tokenizers (same org, same py-build-cmake pattern, linking the same published openvino wheel) - not a multi-day undertaking. Set directly to blocked-on-dependency, not parked: re-triage once openvino-tokenizers 2026.3.1.0 is confirmed live on pypi.riseproject.dev. Re-checked 2026-12-22: openvino-tokenizers PR 2933 is merged but nothing was published (/simple/openvino-tokenizers/ is 404). Latest openvino-genai 2026.5.1.0 needs openvino_tokenizers~=2026.5.1.0. Still blocked. Re-checked 2026-12-24: openvino-tokenizers 2026.3.1.0 is now on pypi.riseproject.dev. Remaining for 2026.3.1.0: openvino 2026.3.1 has no cp311 riscv64 wheel there (cp312-cp314 and cp314t only; the 3.11 slot in docs/packages/openvino.yaml is empty). Latest 2026.5.1.0 also needs openvino_tokenizers 2026.5.1.0. Still blocked.
+  Blocker: the only runtime dependency of 2026.5.1.0 is
+  openvino_tokenizers~=2026.5.1.0.dev (PyPI requires_dist and pyproject.toml at
+  tag 2026.5.1.0). That in turn requires openvino~=2026.5.1.dev. genai's CMake
+  build also links against the openvino wheel's runtime, so it needs openvino
+  2026.5.1 at build time too. main builds both packages, but
+  docs/packages/openvino-tokenizers.yaml declares only 2026.3.1.0 (published), and
+  docs/packages/openvino.yaml declares 2026.3.1 (published, cp311-cp314 and 314t)
+  plus 2026.4.0 and 2026.4.1, which are pending. Neither 2026.5.1 version is
+  declared or on the registry, so both are listed in blocked_on for a backfill
+  worker to declare. The openvino one has to come first, because the tokenizers
+  build needs it. Porting an older genai to match the published 3.11.x stack is
+  not an option, because triage must declare the latest PyPI version.
+
+  For the port worker, once unblocked: Apache-2.0 (LICENSE at the tag), source
+  https://github.com/openvinotoolkit/openvino.genai, requires-python >=3.11.
+  Build backend py-build-cmake (CMake >=3.26). pyproject sets BUILD_TOKENIZERS=OFF,
+  so it links against the installed openvino wheel's CMake config and does not
+  vendor a tokenizers copy. That is the same pattern as
+  build-openvino-tokenizers.yml, so use it as the template. Upstream wheel shape:
+  one cpXY-cpXY wheel per interpreter, including free-threaded 3.14t/3.15t.
+  Install openvino and openvino-tokenizers from pypi.riseproject.dev when
+  building and testing.
