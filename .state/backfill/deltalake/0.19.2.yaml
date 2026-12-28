@@ -1,1 +1,16 @@
 status: backfilling
+run: null
+notes: |
+  Declared for ai-parrot (blocked_on deltalake==0.19.2: every asyncdb release pins it in the `default` extra that navigator-api[locale] requires). querysource also names it.
+  Local commit "deltalake: add version 0.19.2":
+  - docs/packages/deltalake.yaml: entry from check_versions.py --declare --version 0.19.2, one 3.11-abi3:manylinux slot (upstream cp38-abi3 clamped, no musllinux upstream).
+  - patches/deltalake/0.19.2/0001: pyo3 abi3-py38 -> abi3-py311, so the wheel is cp311-abi3.
+  - patches/deltalake/0.19.2/0002: adds the Cargo.lock of upstream's 0.19.2 PyPI sdist. The tag has no lock, and today's resolution fails to compile: delta_kernel 0.3.1 needs arrow 53, and chrono 0.4.46 breaks arrow-arith 52.2.0 with E0034.
+  - build-deltalake.yml: sparse checkout of patches/deltalake, then the patches of the version being built are applied (none for 1.6.x). PIP_PREFER_BINARY=true is set, so tests take RISE's pyarrow 26.0.0 cp312 wheel and not the PyPI 27.0.0 sdist.
+  Local checks:
+  - x86_64 host build with both patches gives deltalake-0.19.2-cp311-abi3 in 7m16s, and the workflow's pytest command gives 375 passed, 4 skipped on 3.12.
+  - riscv64 cargo check (rust:trixie + gcc-riscv64-linux-gnu) passes in 2m04s.
+  - In quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 under QEMU, the cp312 test requirements resolve to wheels only.
+  - No full riscv64 build was run locally: the last green builds took 9.5 to 10.8 h on the runners, and the job timeout is 1440 min.
+  Next: the orchestrator dispatches the build of 0.19.2. If that run fails, repair from its log.
+  Separate issue, not changed here: the pending 1.6.x 3.11-abi3 manylinux and musllinux slots cannot be filled by this workflow as it stands. It emits cp310-abi3 (pyo3 abi3-py310) and builds no musllinux.
