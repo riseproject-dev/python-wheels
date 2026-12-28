@@ -42,8 +42,9 @@ from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
 API = "https://api.github.com"
-# The version of the REST API that the pipeline was written against.
-API_VERSION = "2022-11-28"
+# The version of the REST API that the pipeline asks for. With it, the dispatch
+# of a workflow answers with the id of its run.
+API_VERSION = "2026-03-10"
 ACCEPT = "application/vnd.github+json"
 # Tries after the first one of a request that failed for a reason that passes,
 # like the 503 of a CDN whose backend is full. For GitHub: of a GET that a

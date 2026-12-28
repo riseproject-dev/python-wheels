@@ -549,13 +549,12 @@ def dispatch_build(pkg, version):
     """Dispatch the build of one exact version on main and return the id of the run.
 
     Returns None when GitHub accepted the dispatch and its response has no run
-    id. GitHub answers with the id only when the request asks for it.
+    id.
     """
     response = github.post(
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/dispatches",
         ref="main",
         inputs={"version": version, "cancel-in-progress": "false"},
-        return_run_details=True,
     )
     run = response.get("workflow_run_id") if isinstance(response, dict) else None
     return run if type(run) is int else None
@@ -572,7 +571,6 @@ def dispatch_pr_build(pkg):
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/dispatches",
         ref=f"package/{pkg}",
         inputs={"cancel-in-progress": "true"},
-        return_run_details=True,
     )
     run = response.get("workflow_run_id") if isinstance(response, dict) else None
     return run if type(run) is int else None
