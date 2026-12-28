@@ -2,9 +2,9 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 4904 declared versions published (26.8 %).
+Backfill: 1315 of 4938 declared versions published (26.6 %).
 
-Pending: 3573 versions of 1363 packages, which would queue 18487 riscv64 jobs.
+Pending: 3607 versions of 1368 packages, which would queue 18566 riscv64 jobs.
 
 Queued or in progress: 80 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -126,16 +126,14 @@ State files:
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
-| [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
+| [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) | pushed: crackle-codec: declare 11 versions |
+| [cuda-bindings:13.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cuda-bindings.yaml) | blocked |  |  |  |  | pushed: cuda-bindings: declare 8 versions |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [comma-deps-zstd:1.5.6.post121](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-zstd.yaml) |  |  |  |  |  | pushed: comma-deps-zstd: declare 12 versions |
-| [common-expression-language:0.11.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/common-expression-language.yaml) |  |  |  |  |  | pushed: common-expression-language: declare v0.10.1, v0.11.0 |
-| [componentize-py:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/componentize-py.yaml) |  |  |  |  |  | pushed: componentize-py: declare v0.26.0 |
-| [contourrs:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/contourrs.yaml) |  |  |  |  |  | pushed: contourrs: declare 7 versions |
-| [coolprop:8.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/coolprop.yaml) |  |  |  |  |  | pushed: coolprop: declare v8.1.0, v8.2.0 |
-| [coreforecast:0.0.20](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/coreforecast.yaml) |  |  |  |  |  | pushed: coreforecast: declare v0.0.20 |
-| [cosmos-xenna:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cosmos-xenna.yaml) |  |  |  |  |  | pushed: cosmos-xenna: declare v0.5.12, v0.5.13, v0.6.0 |
-| [couchbase:4.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/couchbase.yaml) |  |  |  |  |  | pushed: couchbase: declare v4.6.5, v4.7.0, v4.7.1 |
-| [cppcheck:1.5.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cppcheck.yaml) |  |  |  |  |  | pushed: cppcheck: declare v1.5.2 |
-| [cql2:0.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cql2.yaml) |  |  |  |  |  | pushed: cql2: declare v0.6.1 |
-| [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/onnxruntime-genai-core.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52369464826) |  | [#6610](https://github.com/riseproject-dev/python-wheels/pull/6610) | merged |
+| [crosshair-tool:0.0.119](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/crosshair-tool.yaml) |  |  |  |  |  | pushed: crosshair-tool: declare 7 versions |
+| [crowdypy:0.45.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/crowdypy.yaml) |  |  |  |  |  | pushed: crowdypy: declare 32 versions |
+| [cryptg:0.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cryptg.yaml) |  |  |  |  |  | pushed: cryptg: declare v0.6.1 |
+| [cshogi:1.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cshogi.yaml) |  |  |  |  |  | pushed: cshogi: declare 11 versions |
+| [css-inline:1.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/css-inline.yaml) |  |  |  |  |  | pushed: css-inline: declare 10 versions |
+| [ctranslate2:4.9.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ctranslate2.yaml) |  |  |  |  |  | pushed: ctranslate2: declare v4.9.4, v4.9.5 |
+| [cua:0.35.14](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cua.yaml) |  |  |  |  |  | pushed: cua: declare 29 versions |
+| [cua-driver:0.87.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cua-driver.yaml) |  |  |  |  |  | pushed: cua-driver: declare 26 versions |
