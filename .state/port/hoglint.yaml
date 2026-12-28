@@ -1,48 +1,37 @@
 status: porting
+run: null
 notes: |
-  Re-triaged 2026-12-28 against live PyPI 0.3.12 (latest; tag v0.3.12).
-  Source https://github.com/PostHog/hoglint, license MIT (LICENSE at the tag,
-  pyproject license = { file = "LICENSE" } plus the MIT classifier). Active.
-  Genuine gap: PyPI has only cp312-abi3 wheels for macOS x86_64/arm64 and
-  manylinux2014 x86_64/aarch64, no sdist, no riscv64 wheel;
-  pypi.riseproject.dev/simple/hoglint/ returns 404. No PR on package/hoglint,
-  no build-hoglint.yml on main.
+  Port of hoglint 0.3.12 (PyPI latest on 2026-12-28, tag v0.3.12), the one
+  version docs/packages/hoglint.yaml on main declares (3.12-abi3:manylinux,
+  one setup-matrix row cp312 / cp312-abi3). Gap confirmed: PyPI has only
+  macOS and manylinux2014 x86_64/aarch64 cp312-abi3 wheels, no sdist; RISE
+  index has no hoglint. No package/hoglint branch or PR existed before this
+  iteration.
 
-  Build: maturin (pyproject build-system maturin>=1.9,<2; manifest-path
-  binding/Cargo.toml, module hoglint_native, python-packages hoglint,
-  data = "wheel-data", compatibility manylinux2014). pyo3 =0.29.0 with
-  abi3-py312. rust-toolchain.toml pins 1.98.1 (riscv64gc-unknown-linux-gnu is
-  a tier-2 host). Upstream recipe in .github/workflows/wheels.yml (linux job):
-  PyO3/maturin-action with before-script-linux `bin/stage-facts <target>`
-  (cargo build --release --locked --bin hoglint-facts, copied to
-  wheel-data/platlib/hoglint/bin/hoglint-facts; maturin stops without it),
-  then `maturin build --release --locked --strip --out dist`. The wheel holds
-  the hoglint package, the hoglint_native module and the hoglint-facts binary.
-  No pure-Python fallback, no x86/ARM-only crates spotted in Cargo.lock
-  (cc only; no ring/aws-lc/jemalloc/mimalloc).
-
-  Targets: check_versions.py --python-targets gives 3.12-abi3:manylinux (one
-  matrix row), matching upstream's cp312-abi3 tag. Note requires-python is
-  >=3.14 (code imports compression.zstd), so the wheel builds against the
-  3.12 limited API but installs and runs only on 3.14+; the test step must
-  use CPython 3.14 and 3.15 venvs, like upstream's smoke test.
-
-  Runtime deps: meteorjson[orjson]>=3.13.0 and pyyaml>=6.0.3. meteorjson
-  3.13.0 is now published on pypi.riseproject.dev (cp311-cp315 manylinux and
-  musllinux riscv64); meteorjson-orjson 0.1.0 is py3-none-any; orjson and
-  pyyaml have RISE riscv64 cp314/cp315 wheels. Set
+  Committed on package/hoglint: .github/workflows/build-hoglint.yml, from the
+  linux job of upstream wheels.yml. PyO3/maturin-action (manylinux 2_39,
+  target riscv64gc-unknown-linux-gnu) with upstream's before-script-linux
+  `bin/stage-facts <target>` and `--release --locked --strip --out dist`.
+  Check step asserts the wheel name from matrix.wheel-tag/platform, the
+  hoglint_native abi3 .so, the hoglint-facts binary and the LICENSE. Then
+  upstream's smoke test on uv-managed CPython 3.14 and 3.15 (requires-python
+  >=3.14, so the cp312-abi3 row's 3.12 cannot install it), with
   PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
-  PIP_PREFER_BINARY=true (and UV_* equivalents) for the test install.
+  PIP_PREFER_BINARY=true (meteorjson 3.13.0 and pyyaml 6.0.4 riscv64 wheels
+  exist only on RISE; meteorjson-orjson is py3-none-any; orjson not needed).
+  No patches; package YAML unchanged.
 
-  Tests: upstream's wheel smoke test (wheels.yml), per Python 3.14 and 3.15:
-  pip install the wheel, then from outside the checkout run
-  `hoglint --version`, `hoglint engine-id`, and check that
-  bridge.load().NATIVE_ID (from hoglint.native import bridge) equals
-  `$(python -c 'from hoglint.facts import find_binary; print(find_binary())') --native-id`.
-  ci.yml also runs `uv sync --locked`, bin/build, ty and
-  `python -m pytest -q` (pytest==9.1.1, testpaths tests, pythonpath ".",
-  which would shadow the wheel; prefer the smoke test or stage tests away
-  from the checkout).
+  Local validation (QEMU): build in quay.io/pypa/manylinux_2_39_riscv64
+  @sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  with rustup (rust-toolchain.toml auto-installed 1.98.1), maturin, stage-facts
+  and maturin build --locked: ~44 min, produced
+  hoglint-0.3.12-cp312-abi3-manylinux_2_39_riscv64.whl (contents match
+  upstream's x86_64 wheel, incl. the CycloneDX SBOM). Check and smoke-test
+  steps run in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
+  @sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba:
+  passed on 3.14 and 3.15, every dependency resolved to a riscv64 wheel.
+  Left to CI: the real maturin-action run on the riscv64 runner and the
+  publish dry run.
 
-  Risks: Rust compile time on riscv64; pyproject [tool.uv] exclude-newer
-  windows only affect uv sync, not the wheel build.
+  Next: the orchestrator dispatches build-hoglint.yml on package/hoglint;
+  repair from that run if it is red.
