@@ -1,25 +1,19 @@
 status: backfilling
 run: 52322364490
+rerun: true
 notes: |
   Version to declare: lmcache 0.5.9 pins grpcio-observability==1.78.0 on Linux
-  (.state/port/lmcache.yaml, blocked-on-dependency). The package file did not declare it.
+  (.state/port/lmcache.yaml, blocked-on-dependency). Declared in "grpcio-observability: add
+  version 1.78.0" (targets 3.11-3.14 manylinux and musllinux, no patches, workflow unchanged).
 
-  Declared with check_versions.py --declare --version 1.78.0 grpcio-observability, in the local
-  commit "grpcio-observability: add version 1.78.0": targets 3.11-3.14 manylinux and musllinux. No
-  earlier version has patches, so none were copied. The workflow is unchanged. Build deps
-  (setuptools, wheel, Cython==3.1.1) and runtime deps (grpcio==1.78.0, opentelemetry-api,
-  setuptools) are covered: grpcio 1.78.0 has cp311-cp314 manylinux_2_39 and musllinux_1_2 riscv64
-  wheels on pypi.riseproject.dev.
+  Run 52322364490 (attempt 1): 7 of 8 build legs green (cp311-cp314 manylinux, cp311/cp312/cp313
+  musllinux, about 22-28 min each, tests included). Only cp314-musllinux_riscv64 (job
+  161820253981) failed, 3 min in, before any build: cibuildwheel's `docker version` got
+  "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon
+  running?" and exited 7 ("docker is too old or is not working properly"). That is the runner's
+  Docker daemon being down, not a defect of the workflow or the package: a runner flake. The
+  "Got non-fatal error" from bazel_deps.sh in make_grpcio_observability.py also appears in the
+  green legs and is harmless.
 
-  Local check: grpc v1.78.0 with submodules, make_grpcio_observability.py, then cibuildwheel 4.2.0
-  with the workflow's CIBW_* environment, under QEMU (binfmt flags POCF):
-  - cp311-manylinux_riscv64 (manylinux_2_39_riscv64@sha256:01111b3d0ee6...): built, 24 tests
-    passed, 29 min.
-  - cp311-musllinux_riscv64 (musllinux_1_2_riscv64@sha256:aaf12357d794...): built, 24 tests
-    passed, 29 min.
-  Porting image digest: ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21.
-  No earlier build of this package had a 3.11 or musllinux leg; the last green CI legs (1.84.1,
-  1.85.0 cp312-cp314 manylinux) took about 25 min each.
-
-  Next: the push of the declaration raises the build on main. If it fails, a repair worker reads
-  that run.
+  Next: the orchestrator reruns the failed job. If cp314-musllinux fails again the same way, or
+  with a real build error, a repair worker reads that attempt.
