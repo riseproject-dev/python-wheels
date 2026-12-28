@@ -119,3 +119,45 @@ versions:
     sha256: 3c27865a7f89dcc9f48ee86e8a0e75496d82f4930244d556a9f8894eec9ed237
     requires-python: '>=3.10'
   - python: 3.11-abi3:manylinux
+- version: 1.23.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.24.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.24.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.25.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.25.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.27.4
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.28.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.28.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.29.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.1.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.1.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.2.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.3.0
+  files:
+  - python: 3.11-abi3:manylinux
