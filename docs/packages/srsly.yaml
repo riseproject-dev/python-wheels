@@ -90,3 +90,19 @@ versions:
     sha256: 21353a3ce33a1e097edf9612c65b026f6c8352c36cb2ca62e5b79f0d86b9bbe2
     requires-python: <3.16,>=3.9
   - python: 3.15t:musllinux
+- version: 2.5.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
