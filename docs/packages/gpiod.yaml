@@ -39,3 +39,19 @@ versions:
     filename: gpiod-2.5.0-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: a5ae3e3abb17cee30dc2fbc8bbd1d771bd4568f6f75533ab97fc5b6bc689f6d6
     requires-python: '>=3.10'
+- version: 2.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
