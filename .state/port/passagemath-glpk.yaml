@@ -1,58 +1,34 @@
 status: porting
+run: null
 notes: |
-  Triage 2026-12-28 against tag passagemath-10.8.17 (cd2cf904), the latest PyPI release.
+  Port of 10.8.17 (the version docs/packages/passagemath-glpk.yaml declares; also the latest on
+  PyPI on 2026-12-28). No PR or package/passagemath-glpk branch existed before this iteration;
+  pypi.riseproject.dev/simple/passagemath-glpk/ was 404.
 
-  Gap: PyPI 10.8.17 has an sdist (48 KB) and wheels for macOS, Windows and manylinux/musllinux
-  x86_64/aarch64, cp311-cp314 and cp314t. It has no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-glpk/
-  returns 404. main has no build-passagemath-glpk.yml, and no package/passagemath-glpk PR exists.
-  The wheels are compiled: the x86_64 cp312 wheel has glpk_backend, glpk_exact_backend and
-  glpk_graph_backend .so files, and bundles libglpk.so.40 and libgmp in passagemath_glpk.libs.
+  Branch package/passagemath-glpk, one commit: build-passagemath-glpk.yml (brial shape:
+  _build-cibuildwheel.yml, source: pypi-sdist, full setup matrix, gpl_sources on ubuntu-latest)
+  plus patches/passagemath-glpk/10.8.17/0001 (package's GPL-2.0 LICENSE) and 0002 (LICENSE.glpk =
+  GLPK 5.0 COPYING, LICENSE.gmp = GMP 6.3.0 notice + LGPLv3 + GPLv2).
+  - before-all builds GLPK 5.0 from the GNU tarball pinned by build/pkgs/glpk (sha256 4a1013ee...),
+    CFLAGS=-std=gnu17, --with-gmp --disable-static, into /usr. GLPK 5.0's own config.guess (2012)
+    cannot guess riscv64, so it copies automake's (both images ship automake 1.20), as upstream's
+    spkg-install copies Sage's. passagemath-conf's glpk-ensure then finds glpsol and builds nothing.
+  - Test: stubs sage.numerical.mip.MIPSolverException (polyhedra depends on glpk, so glpk cannot
+    test-require it) and solves LP, MIP, infeasible and exact problems through GLPKBackend and
+    GLPKExactBackend; imports glpk_graph_backend (constructing it needs sage.graphs). Test-requires
+    passagemath-categories~=<version>.0 for generic_backend.
+  - post-build asserts the wheel tag, the three backend .so, bundled libglpk+libgmp, and exactly
+    LICENSE, LICENSE.glpk, LICENSE.gmp.
 
-  Source: monorepo passagemath/passagemath, pkgs/sagemath-glpk (pyproject.toml.m4 is rendered by
-  ./bootstrap). Upstream builds the Linux wheels with cibuildwheel in .github/workflows/dist.yml.
-  setup.py: sage_setup(['sagemath-glpk'], required_modules=('zlib',), spkgs=['glpk']), so the GLPK
-  5.0.p1 spkg is built or found through passagemath-conf (build/pkgs/glpk, deps $(MP_LIBRARY) zlib).
-  PEP 725 host-requires: glpk, gmp, mpc, mpfr, plus pkg-config. Follow build-passagemath-cddlib.yml
-  (merged, an spkg built through passagemath-conf) or build-passagemath-categories.yml
-  (_build-cibuildwheel.yml, source: pypi-sdist, patches: true). Pin passagemath-conf to
-  ~=<version>.0 in every pip install (gotcha in build-tool-drift-and-pins.md, the cddlib case).
+  Local validation (2026-12-28, ~50 min): cibuildwheel 4.2.0 on the x86_64 runner under QEMU
+  (binfmt F flag set), with the workflow's before-all, environment, test-requires and test command:
+  - cp312-manylinux_riscv64 on quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+    built and tested in 26 min, "glpk ok", post-build check ok.
+  - cp312-musllinux_riscv64 on quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
+    built and tested in 22 min, "glpk ok", post-build check ok.
+  The porting container was not used: cibuildwheel ran the CI images directly.
+  Left to CI: cp311 (builds cysignals from source, no cp311 RISE wheel), cp313, cp314, cp314t.
 
-  Build requirements at 10.8.17: setuptools>=77, pkgconfig, passagemath-conf~=10.8.17.0,
-  passagemath-setup, passagemath-categories, passagemath-environment, passagemath-objects
-  (all ~=10.8.17.0), cython>=3.1,<3.4, memory_allocator<0.2, cysignals>=1.11.2,!=1.12.0 (>=1.12.6 on 3.14).
-  Runtime requirements: passagemath-objects~=10.8.17.0, memory_allocator<0.2, cysignals (same pins).
-
-  Dependency audit (RISE registry, 2026-12-28):
-  - passagemath-objects and passagemath-categories 10.8.17: riscv64 wheels for all 10 targets.
-  - passagemath-setup and passagemath-environment are py3-none-any. passagemath-conf is an sdist,
-    which the ported siblings already handle (keep `mkdir -p $HOME/.sage`).
-  - cysignals: RISE has 1.12.6 for cp312+ and 1.13.x for cp313+, no cp311 wheel yet (cysignals 1.12.5
-    is being backfilled for cp311-cp313). The cp311 rows build it from source until then.
-  - memory_allocator<0.2: RISE has only 0.2.0. 0.1.4 has no aarch64 wheel and no cp313+ wheel on any
-    arch, so pip builds its small Cython sdist on every Linux arch. Not a riscv64 gap, and the
-    categories port already builds it the same way. Not a blocker.
-  - Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true in the
-    build and test environments.
-
-  Tests and the polyhedra cycle: glpk_backend.pyx and glpk_graph_backend.pyx do a module-scope
-  `from sage.numerical.mip import MIPSolverException`. sage.numerical.mip belongs to
-  passagemath-polyhedra, which glpk does not declare. Polyhedra declares passagemath-glpk~=10.8.17.0
-  as a runtime dependency and is blocked_on passagemath-glpk==10.8.17 (and passagemath-highs is
-  blocked on polyhedra). So glpk must be ported FIRST. Do NOT block it on polyhedra, or the three
-  packages deadlock. Upstream has the same cycle and handles it the same way: pkgs/sagemath-glpk/tox.ini
-  only runs `python -c 'import sys; "" in sys.path and sys.path.remove(""); import sage.libs.glpk'`,
-  and says "Actual tests are disabled here for now because sagemath-glpk is (still) an
-  install-requires of sagemath-polyhedra". Mirror that command as the wheel test (outside the
-  checkout, to avoid the non-src layout shadowing). Optionally add a check that the bundled
-  libglpk loads and reports its version through ctypes (glp_version). Do not import the backend
-  modules, because they need polyhedra.
-
-  License: GPL-2.0-or-later (pyproject license field at the tag, and COPYING.txt: the original Sage
-  library code is GPLv2 or later). The sdist ships no license file. Reuse the
-  0001-add-the-package-s-own-licence-file.patch approach from passagemath-categories. The wheel
-  bundles GLPK (GPL-3.0-or-later) and GMP (LGPL-3.0-or-later/GPL-2.0-or-later), so it needs the
-  gpl_sources job.
-
-  Risks: the GLPK spkg build through passagemath-conf on Rocky/Alpine (or use the system glpk-devel
-  if upstream's configure accepts it). gmp-devel and zlib-devel are needed. A small compile
-  (3 Cython extensions plus GLPK). cp311 rows also build cysignals from source.
+  Next: the orchestrator dispatches the build on the PR branch. If a row fails, reproduce it with
+  cibuildwheel under QEMU as above. Unblocks passagemath-polyhedra (blocked_on
+  passagemath-glpk==10.8.17) once published.
