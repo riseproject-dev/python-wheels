@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1318 of 8892 declared versions published (14.8 %).
+Backfill: 1318 of 9042 declared versions published (14.6 %).
 
-Pending: 7556 versions of 1512 packages, which would queue 34318 riscv64 jobs.
+Pending: 7706 versions of 1513 packages, which would queue 34990 riscv64 jobs.
 
-Queued or in progress: 72 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 19 packages, for a limit of 20.
 - Backfills: 58 versions, with no limit but the riscv64 jobs.
@@ -76,7 +76,7 @@ State files:
 | [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [scipy:1.17.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scipy/1.17.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [scs:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scs/3.3.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [shap:0.54.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shap/0.54.1.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52376187264) |  |  |  |
+| [shap:0.54.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shap/0.54.1.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52376187264) |  |  |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shiboken6-generator/6.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [solders:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/solders/0.26.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [spacy-alignments:0.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/spacy-alignments/0.9.3.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -132,13 +132,13 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-modules.yaml) |  |  |  |  |  | waits for the build to end: passagemath-modules: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [pyopencl:2026.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopencl.yaml) |  |  |  |  |  | pushed: pyopencl: declare v2026.1.5 |
-| [pyopengl-accelerate:4.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopengl-accelerate.yaml) |  |  |  |  |  | pushed: pyopengl-accelerate: declare v4.0.0 |
-| [pyopenjtalk-plus:0.4.1.post11](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopenjtalk-plus.yaml) |  |  |  |  |  | pushed: pyopenjtalk-plus: declare v0.4.1.post11 |
-| [pyopenxlsx:1.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopenxlsx.yaml) |  |  |  |  |  | pushed: pyopenxlsx: declare v1.6.0 |
-| [pyorthomosaic:0.10.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyorthomosaic.yaml) |  |  |  |  |  | pushed: pyorthomosaic: declare 34 versions |
-| [pyoxigraph:0.5.14](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyoxigraph.yaml) |  |  |  |  |  | pushed: pyoxigraph: declare v0.5.14 |
-| [pypcode:4.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pypcode.yaml) |  |  |  |  |  | pushed: pypcode: declare v4.1.0 |
-| [pyppmd:1.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyppmd.yaml) |  |  |  |  |  | pushed: pyppmd: declare v1.3.2, v1.3.3 |
-| [pypulseqpp:0.0.111](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pypulseqpp.yaml) |  |  |  |  |  | pushed: pypulseqpp: declare 105 versions |
-| [pyqir:0.12.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqir.yaml) |  |  |  |  |  | pushed: pyqir: declare v0.12.7, v0.12.8, v0.12.9 |
+| [pyqrack:2.36.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack.yaml) |  |  |  |  |  | pushed: pyqrack: declare 42 versions |
+| [pyqrack-cpu:2.36.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack-cpu.yaml) |  |  |  |  |  | pushed: pyqrack-cpu: declare 42 versions |
+| [pyqt5-sip:12.20.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqt5-sip.yaml) |  |  |  |  |  | pushed: pyqt5-sip: declare v12.20.1, v12.20.2 |
+| [pyqt6-sip:13.13.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqt6-sip.yaml) |  |  |  |  |  | pushed: pyqt6-sip: declare v13.13.1, v13.13.2 |
+| [pyqwest:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqwest.yaml) |  |  |  |  |  | pushed: pyqwest: declare 4 versions |
+| [pyramids-core:0.91.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyramids-core.yaml) |  |  |  |  |  | pushed: pyramids-core: declare 21 versions |
+| [pyramids-gis:0.69.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyramids-gis.yaml) |  |  |  |  |  | pushed: pyramids-gis: declare 6 versions |
+| [pyreadr:0.5.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyreadr.yaml) |  |  |  |  |  | pushed: pyreadr: declare v0.5.9 |
+| [pyreadstat:1.3.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyreadstat.yaml) |  |  |  |  |  | pushed: pyreadstat: declare v1.3.8, v1.3.9 |
+| [pyrealsense2:2.59.2.11152](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyrealsense2.yaml) |  |  |  |  |  | pushed: pyrealsense2: declare v2.59.2.11152 |
