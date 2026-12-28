@@ -62,14 +62,45 @@ versions:
     sha256: 900c889260a39d6fd5ddbf266372caea4c78fac85f251effeb1fdf1f8b34c448
     requires-python: '>=3.10, <4'
 - version: 1.3.8
+  tag: faster-hexbytes-v1.3.8-20261228192659
   files:
   - python: 3.11:manylinux
+    filename: faster_hexbytes-1.3.8-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 42baaa5f25ede97562293a4fd4f1004841c327f41cdea42b8662746ed7647162
+    requires-python: '>=3.10, <4'
   - python: 3.11:musllinux
+    filename: faster_hexbytes-1.3.8-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 3a9c86a68f70da6397318977d1c30c5d33e50f2197a0134ed33656376f5063cd
+    requires-python: '>=3.10, <4'
   - python: 3.12:manylinux
+    filename: faster_hexbytes-1.3.8-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f1581639007bccde975da5fd9d84efadf980fb7c9138bba23c3d9ed4c2252948
+    requires-python: '>=3.10, <4'
   - python: 3.12:musllinux
+    filename: faster_hexbytes-1.3.8-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 292336ecc9420a8ad66a423fe8c376b2f979a7d6321d9fb046ff02dcf00231c1
+    requires-python: '>=3.10, <4'
   - python: 3.13:manylinux
+    filename: faster_hexbytes-1.3.8-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8c1cb8763e18a7397e29f992d6b45c9790e996a46f9b320096b5b8f77d34b5c0
+    requires-python: '>=3.10, <4'
   - python: 3.13:musllinux
+    filename: faster_hexbytes-1.3.8-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 6f456037f9f05c48d73e06d92d2165d369181c62e43097dbcdcb8f659e4003da
+    requires-python: '>=3.10, <4'
   - python: 3.14:manylinux
+    filename: faster_hexbytes-1.3.8-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4ab7172f3bfcaaabb2c541607e15b0dac2e56706c6df72374affa986d1275cdd
+    requires-python: '>=3.10, <4'
   - python: 3.14:musllinux
+    filename: faster_hexbytes-1.3.8-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 59fe52727345c03025f8b3f5e786e69afe42088122e0387eff390c0be68062cd
+    requires-python: '>=3.10, <4'
   - python: 3.14t:manylinux
+    filename: faster_hexbytes-1.3.8-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 634c64bf32dcca37d67cb34cd04e244ac6e9bf2c365fb82f9147d6f4def53c3d
+    requires-python: '>=3.10, <4'
   - python: 3.14t:musllinux
+    filename: faster_hexbytes-1.3.8-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: a4e53af723d4c4e4e5f82340788d75388b6a4b7ee1010dfa76220ddbf8183b84
+    requires-python: '>=3.10, <4'
