@@ -14120,7 +14120,7 @@
   },"2017": {
     "doc": "passagemath-cddlib",
     "title": "passagemath-cddlib",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-cddlib . Select version: 10.8.13 (latest) pip install passagemath-cddlib --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-cddlib-v10.8.13-20261225045139 . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-cddlib . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-cddlib --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-cddlib-v10.8.17-20261228195819 . pip install passagemath-cddlib==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-cddlib-v10.8.13-20261225045139 . ",
     "url": "/project/passagemath-cddlib/#passagemath-cddlib",
     
     "relUrl": "/project/passagemath-cddlib/#passagemath-cddlib"
