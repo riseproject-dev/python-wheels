@@ -1,6 +1,21 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- igraph==0.11.9
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: igraph<0.12,>=0.10.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28. louvain 0.8.2 (2024-03) is the latest PyPI release, sdist
+  plus cp37-cp311 and pp37-pp39 wheels, none for riscv64; no RISE index entry, no
+  build-louvain.yml on main, no package/louvain PR. Genuine gap: a C++ extension
+  that vendors and statically links the igraph C core (vendor/source/igraph,
+  IGRAPH_VERSION 0.10.10). Upstream (github.com/vtraag/louvain-igraph, GPL-3.0-or-later)
+  marks it superseded by leidenalg and unmaintained. The only target at or above the
+  CPython floor would be 3.11:manylinux (upstream ships no cp312+ wheels).
 
-  0.8.2 is the last release (2024-03) and upstream (github.com/vtraag/louvain -> louvain-igraph) is deprecated in its README, superseded by leidenalg (already published here). setup.py vendors and statically links the igraph C core (submodule at 0.10.10), but install_requires pins `igraph >=0.10.0,<0.12` and the extension receives python-igraph's raw igraph_t via graph.__graph_as_capsule(), so the vendored 0.10 C core and the installed python-igraph must be ABI-compatible. The registry only has igraph 1.0.0 (cp39-abi3), which violates the pin and has an incompatible C core; needs an igraph 0.11.x riscv64 wheel (an older version on the existing igraph queue entry / docs/packages/igraph.yaml) before louvain can install or test. Not ported; no PR.
+  Blocker: setup.py install_requires is `igraph >=0.10.0,<0.12`, and the extension
+  receives python-igraph's igraph_t through graph.__graph_as_capsule()
+  (src/louvain/functions.py), so the installed python-igraph must be a 0.10/0.11
+  release whose C core is ABI-compatible with the vendored 0.10.10 core. The RISE
+  registry only has igraph 1.0.0 (docs/packages/igraph.yaml), which violates the pin.
+  igraph 0.11.9 (latest 0.11.x, cp39-abi3 upstream, would be 3.11-abi3 here) is not
+  declared in docs/packages/igraph.yaml; main builds igraph, so the backfill flow can
+  declare and build it. Re-triage once igraph 0.11.9 riscv64 wheels are published.
+  Given the deprecation, a maintainer may instead prefer to park this package.
