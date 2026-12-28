@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: MIT
 ---
 # Based on: https://projects.blender.org/blender/blender (build_files/build_environment,
-# build_files/cmake/config/bpy_module.cmake and build_files/utils/make_bpy_wheel.py at the
-# release tag). Blender does not publish a riscv64 dependency bundle, so the whole
-# dependency stack is built from source (`build_files/build_environment`, patched to skip the
-# x86/GPU-only targets), then Blender is configured as a Python module against that harvest
-# and packaged with Blender's own make_bpy_wheel.py.
+# build_files/cmake/config/bpy_module.cmake, build_files/utils/make_bpy_wheel.py and
+# tests/blender_as_python_module at the release tag). Blender does not publish a riscv64
+# dependency bundle, so the whole dependency stack is built from source
+# (`build_files/build_environment`, patched to skip the x86/GPU-only targets), then Blender
+# is configured as a Python module against that harvest and packaged with make_bpy_wheel.py.
 name: Build bpy wheels (riscv64)
 
 on:
@@ -51,12 +51,14 @@ jobs:
       package: bpy
       version: ${{ inputs.version }}
 
-  build_wheels:
+  # A job of its own: the stack takes most of a day, and rerunning a failed Blender build
+  # must not rebuild it.
+  build_deps:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build bpy ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    name: Build bpy ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64 dependencies
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 4320  # 72h: USD/OIIO/OpenVDB/OpenColorIO/Alembic/Draco/OpenSubdiv/FFmpeg and Blender itself from source
+    timeout-minutes: 4320
     strategy:
       fail-fast: false
       matrix:
@@ -81,33 +83,33 @@ jobs:
       - name: Patch blender for riscv64
         run: git apply python-wheels/patches/bpy/${{ env.BPY_VERSION }}/*.patch
 
-      # The dependency stack takes most of a day. Keep its install tree so that a later
-      # failure in Blender itself does not rebuild it. Bump the suffix when the recipe below changes.
+      # Bump the suffix when the recipe below changes.
       - name: Restore Blender's dependency stack
         id: harvest
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
-          path: harvest
-          key: bpy-harvest-${{ env.BPY_VERSION }}-${{ hashFiles('python-wheels/patches/bpy/**') }}-v1
+          path: |
+            harvest
+            gpl-src
+          key: bpy-harvest-${{ env.BPY_VERSION }}-${{ hashFiles('python-wheels/patches/bpy/**') }}-v2
 
       - name: Set swap space
+        if: steps.harvest.outputs.cache-hit != 'true'
         uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
         with:
           swap-size-gb: 10
-
-      - name: Pull manylinux_riscv64 image
-        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
 
       - name: Build Blender's dependency stack (build_environment)
         if: steps.harvest.outputs.cache-hit != 'true'
         env:
           PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          PIP_PREFER_BINARY: 'true'
         run: |
-          mkdir -p harvest
+          mkdir -p harvest gpl-src
           docker run --rm -i --network=host \
             -v "${GITHUB_WORKSPACE}:/work" \
             -w /work \
-            -e PIP_EXTRA_INDEX_URL \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY \
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT'
           set -euxo pipefail
@@ -118,47 +120,29 @@ jobs:
             gettext gettext-devel texinfo help2man pkgconf-pkg-config tcl \
             python3-mako zip openssl-devel
 
-          # The manylinux image ships a minimal perl; OpenSSL's ./Configure (built by
-          # build_environment) needs FindBin, lib and the other core modules split out
-          # into separate packages on Rocky 10.
+          # The manylinux image ships a minimal perl; OpenSSL's ./Configure needs the core
+          # modules that Rocky 10 splits into separate packages.
           dnf install -y --setopt=install_weak_deps=False \
             perl-FindBin perl-lib perl-IPC-Cmd perl-File-Compare perl-File-Copy \
             perl-File-Find perl-File-Path perl-File-Temp perl-Getopt-Long perl-Env \
             perl-Time-Piece perl-Math-BigInt perl-Text-Template perl-Data-Dumper \
             perl-Pod-Html
 
-          # build_environment's OpenAL Soft (openal.cmake) hard-requires the ALSA, OSS
-          # and PulseAudio backends on Linux; OSS comes from the kernel headers.
+          # Headers for the OpenAL, SDL3, MaterialX and Weston dependencies.
           dnf install -y --setopt=install_weak_deps=False \
-            alsa-lib-devel pulseaudio-libs-devel
-
-          # build_environment's SDL3 (sdl.cmake) turns XSCRNSAVER and XTEST off but
-          # requires the other X11 extensions (XCURSOR, XRANDR, ...) and the system
-          # libraries it can load dynamically: Rocky 10 splits these into -devel packages.
-          dnf install -y --setopt=install_weak_deps=False \
+            alsa-lib-devel pulseaudio-libs-devel \
             libX11-devel libXext-devel libXcursor-devel libXrandr-devel libXi-devel \
             libXfixes-devel libXrender-devel libxkbcommon-devel wayland-devel \
             wayland-protocols-devel libdecor-devel dbus-devel libdrm-devel \
-            mesa-libgbm-devel mesa-libGL-devel mesa-libEGL-devel systemd-devel
+            mesa-libgbm-devel mesa-libGL-devel mesa-libEGL-devel systemd-devel \
+            libXt-devel pixman-devel libinput-devel libevdev-devel cairo-devel
 
-          # build_environment's MaterialX (materialx.cmake) builds MaterialXRenderGlsl,
-          # whose CMakeLists hard-fails without the X Toolkit (libXt) headers.
-          dnf install -y --setopt=install_weak_deps=False libXt-devel
-
-          # build_environment's Wayland Weston (wayland_weston.cmake) runs a meson
-          # configure that needs pixman, libinput, libevdev, cairo and libudev headers.
-          dnf install -y --setopt=install_weak_deps=False \
-            pixman-devel libinput-devel libevdev-devel cairo-devel libudev-devel
-
-          # check_software.cmake requires patchelf and yasm unconditionally, but
-          # neither is installable via dnf here (patchelf needs EPEL, which the image
-          # disables for riscv64). Use the riscv64 patchelf wheel we publish, and build
-          # yasm from its pre-generated-configure release tarball (portable C).
+          # check_software.cmake requires patchelf and yasm, neither installable with dnf
+          # on riscv64. The image's own patchelf is replaced with the one we publish.
           /opt/python/cp312-cp312/bin/pip install --quiet patchelf==0.17.2.2
-          # The image already ships /usr/local/bin/patchelf; force ours on PATH.
           ln -sf /opt/python/cp312-cp312/bin/patchelf /usr/local/bin/patchelf
 
-          curl -fsSL -o /tmp/yasm.tar.gz \
+          curl -fsSL --retry 5 --retry-all-errors -o /tmp/yasm.tar.gz \
             https://github.com/yasm/yasm/releases/download/v1.3.0/yasm-1.3.0.tar.gz
           mkdir -p /tmp/yasm-src
           tar -C /tmp/yasm-src --strip-components=1 -xzf /tmp/yasm.tar.gz
@@ -174,15 +158,15 @@ jobs:
           echo '956dc04e864001a9c22429f761f2c283  deps_build/packages/gmp-6.3.0.tar.xz' | md5sum -c -
 
           export SOURCE_DATE_EPOCH=1745584760
-          # CMake 4 rejects dependency sources (openal-soft 1.23.1, ...) whose
-          # cmake_minimum_required is below 3.5; the variable is inherited by the
-          # nested ExternalProject cmake invocations.
+          # CMake 4 rejects dependency sources whose cmake_minimum_required is below 3.5;
+          # the variable is inherited by the nested ExternalProject cmake invocations.
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
           cmake -S build_files/build_environment -B deps_build \
             -DHARVEST_TARGET=/work/harvest
+          # The GPL and LGPL libraries linked into the wheel, for the source release.
+          cp deps_build/packages/{ffmpeg,fftw,fribidi,gmp,lame,libheif,libsndfile,potrace,rubberband,x264,x265}[-_]*.tar.* gpl-src/
           # The wrapper re-invokes itself as $MAKE from inside each sub-project
-          # directory, so it must be called by absolute path (a relative path fails
-          # with "No such file" once make changes directory).
+          # directory, so it must be called by absolute path.
           /work/build_files/build_environment/linux/make_deps_wrapper.sh -s \
             -C deps_build -j"$(nproc)" install
           SCRIPT
@@ -191,12 +175,12 @@ jobs:
         if: steps.harvest.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
-          path: harvest
+          path: |
+            harvest
+            gpl-src
           key: ${{ steps.harvest.outputs.cache-primary-key }}
 
-      # The dependency stack runs for many hours and GitHub can drop the step log of
-      # such a job, leaving only an exit code. Keep the tail of every ExternalProject
-      # configure/build log so a failure stays diagnosable.
+      # GitHub can drop the step log of a job this long, leaving only an exit code.
       - name: Collect dependency build log tails
         if: failure()
         run: |
@@ -204,15 +188,67 @@ jobs:
           find deps_build -path '*-stamp/*' -name '*.log' -size +0 -print0 2>/dev/null | while IFS= read -r -d '' f; do
             { echo "=== $f"; tail -n 200 "$f"; } >> dep-logs/tails.log
           done
-          ls -l dep-logs
 
       - name: Upload dependency build log tails
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: bpy-${{ env.BPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64-deps-logs
+          name: bpy-${{ env.BPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}-deps-logs
           path: dep-logs/tails.log
           if-no-files-found: ignore
+
+      # A tarball keeps the symlinks and file modes that an artifact drops.
+      - name: Pack the dependency stack
+        run: tar -czf harvest.tar.gz harvest
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: bpy-${{ env.BPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}-harvest
+          path: harvest.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: bpy-${{ env.BPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}-dependency-sources
+          path: gpl-src
+          compression-level: 0
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_deps]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build bpy ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 4320
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      BPY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout blender v${{ env.BPY_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: blender/blender
+          ref: v${{ env.BPY_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: bpy-${{ env.BPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}-harvest
+
+      - name: Unpack the dependency stack
+        run: |
+          tar -xzf harvest.tar.gz
+          rm harvest.tar.gz
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 10
 
       - name: Build bpy and package the wheel
         run: |
@@ -221,6 +257,7 @@ jobs:
             -v "${GITHUB_WORKSPACE}:/work" \
             -w /work \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT'
           set -euxo pipefail
@@ -242,8 +279,8 @@ jobs:
           "$pybin/pip" install --quiet setuptools wheel numpy zstandard cython requests cattrs
 
           # Blender normally takes precompiled libraries from lib/<platform>; point it at
-          # the harvest tree built above. Cycles keeps CPU rendering but loses the
-          # x86/GPU-only integrations (OSL, Embree, OIDN, OpenPGL, CUDA/HIP/oneAPI/Metal).
+          # the harvest tree. Cycles keeps CPU rendering but loses the x86/GPU-only
+          # integrations (OSL, Embree, OIDN, OpenPGL, CUDA/HIP/oneAPI/Metal).
           cmake -S /work -B /work/build_bpy -G Ninja \
             -C /work/build_files/cmake/config/bpy_module.cmake \
             -DLIBDIR=/work/harvest \
@@ -258,41 +295,81 @@ jobs:
             -DWITH_GTESTS=OFF -DWITH_COMPILER_ASAN=OFF
           ninja -C /work/build_bpy -j"$(nproc)" install
 
+          # make_bpy_wheel.py copies symlinked libraries once per name: keep only the SONAME,
+          # as upstream's wheel does.
+          cd build_bpy/bin/bpy/lib
+          find . -maxdepth 1 -type f -name '*.so*' | while read -r lib; do
+            soname=$(patchelf --print-soname "$lib")
+            if [ -n "$soname" ] && [ -L "$soname" ]; then
+              rm "$soname"
+              mv "$lib" "$soname"
+            fi
+          done
+          find . -maxdepth 1 -type l -delete
+          cd /work
+
+          # setuptools picks these up from the install tree into dist-info/licenses.
+          cp COPYING build_bpy/bin/COPYING
+          cp release/license/license.md build_bpy/bin/LICENSE-3RD-PARTY.md
+
           # Blender's own packaging script tags the wheel from the host glibc.
           "$pybin/python3" /work/build_files/utils/make_bpy_wheel.py \
             /work/build_bpy/bin --output-dir=/work/dist
           SCRIPT
-          ls -l dist
+          ls -l dist/bpy-*-${{ matrix.wheel-tag }}-*linux_2_39_riscv64.whl
 
+      # Only the wheel and the tests are mounted, so no library resolves from the build tree.
       - name: Test wheel
         run: |
           docker run --rm -i --network=host \
-            -v "${GITHUB_WORKSPACE}:/work" \
-            -w /work \
+            -v "${GITHUB_WORKSPACE}/dist:/dist:ro" \
+            -v "${GITHUB_WORKSPACE}/tests/blender_as_python_module:/tests:ro" \
+            -w /tmp \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
+            -e PIP_PREFER_BINARY=true \
             -e BPY_VERSION \
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT'
           set -euxo pipefail
-          pybin=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin
-          "$pybin/python3" -m venv /tmp/venv
-          /tmp/venv/bin/pip install --quiet /work/dist/bpy-*.whl
+          # The system libraries a desktop installation provides.
+          dnf install -y --setopt=install_weak_deps=False \
+            libX11 libXi libXxf86vm libXrender libXfixes libxkbcommon libSM libICE \
+            mesa-libGL mesa-libEGL
+
+          /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python -m venv /tmp/venv
+          /tmp/venv/bin/pip install /dist/bpy-*.whl
+          site=$(/tmp/venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')
+
+          # Upstream's module tests. oslquery ships with OSL, which is not built.
+          sed '/import oslquery/d' /tests/import_bpy.py > /tmp/import_bpy.py
+          /tmp/venv/bin/python /tmp/import_bpy.py "$site"
+          /tmp/venv/bin/python /tests/cleanup_bpy.py "$site"
+
+          # Upstream's tests stop at import: also edit a scene, round-trip it and render it.
           cat > /tmp/smoke.py <<'PY'
           import os, tempfile
           import bpy
-          assert bpy.app.version_string.startswith(os.environ["BPY_VERSION"][:3]), bpy.app.version_string
-          bpy.ops.wm.read_factory_settings(use_empty=True)
-          bpy.ops.mesh.primitive_cube_add()
-          cube = bpy.context.active_object
-          assert len(cube.data.vertices) == 8
-          path = os.path.join(tempfile.mkdtemp(), "t.blend")
+          assert bpy.app.version_string.startswith(os.environ["BPY_VERSION"]), bpy.app.version_string
+          out = tempfile.mkdtemp()
+          bpy.ops.wm.read_factory_settings(use_empty=False)
+          bpy.ops.mesh.primitive_monkey_add()
+          path = os.path.join(out, "t.blend")
           bpy.ops.wm.save_as_mainfile(filepath=path)
           bpy.ops.wm.open_mainfile(filepath=path)
-          assert any(o.type == "MESH" for o in bpy.data.objects)
+          assert "Suzanne" in bpy.data.objects
+          scene = bpy.context.scene
+          scene.render.engine = "CYCLES"
+          scene.cycles.samples = 4
+          scene.render.resolution_x = scene.render.resolution_y = 64
+          scene.render.filepath = os.path.join(out, "render.png")
+          bpy.ops.render.render(write_still=True)
+          image = bpy.data.images.load(scene.render.filepath)
+          assert tuple(image.size) == (64, 64)
+          pixels = list(image.pixels)
+          assert len(set(pixels[::4])) > 1, "blank render"
           print("bpy", bpy.app.version_string, "OK")
           PY
-          BPY_VERSION="${BPY_VERSION}" /tmp/venv/bin/python /tmp/smoke.py
-          unzip -l /work/dist/bpy-*.whl | grep -i -E 'licen|copying' || true
+          /tmp/venv/bin/python /tmp/smoke.py
           SCRIPT
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
@@ -301,20 +378,57 @@ jobs:
           path: dist/bpy-*.whl
           if-no-files-found: error
 
+  # Not _collect-gpl-sources.yml alone: the wheel also links GPL libraries built here from
+  # source, and Blender itself is GPL.
   gpl_sources:
     name: Collect GPL sources for bpy ${{ matrix.version }}
-    needs: [setup]
+    needs: [setup, build_deps]
     if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
     strategy:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    uses: $/.github/workflows/_collect-gpl-sources.yml
-    with:
-      package: bpy
-      version: ${{ matrix.version }}
-      # The wheel bundles libgcc/libstdc++/libgomp-class runtime libraries from the image.
-      packages: gcc
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout blender v${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: blender/blender
+          ref: v${{ matrix.version }}
+          path: blender
+          persist-credentials: false
+
+      # The wheel bundles GCC runtime code from the image.
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc
+          output: gpl-sources.tar
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          pattern: bpy-${{ matrix.version }}-*-dependency-sources
+          path: dependency-sources
+          merge-multiple: true
+
+      - name: Add the Blender and library sources
+        env:
+          BPY_VERSION: ${{ matrix.version }}
+        run: |
+          git -C blender archive --prefix="blender-${BPY_VERSION}/" -o "../dependency-sources/blender-${BPY_VERSION}.tar.gz" HEAD
+          tar -rf gpl-sources.tar dependency-sources "patches/bpy/${BPY_VERSION}" .github/workflows/build-bpy.yml
+          tar -tf gpl-sources.tar
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: bpy-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
 
   publish:
     name: Publish bpy ${{ matrix.version }}
@@ -335,4 +449,4 @@ jobs:
       package: bpy
       version: ${{ matrix.version }}
       gpl-sources-artifact: bpy-${{ matrix.version }}-gpl-sources
-      gpl-sources-description: gcc
+      gpl-sources-description: Blender, its GPL libraries and gcc
