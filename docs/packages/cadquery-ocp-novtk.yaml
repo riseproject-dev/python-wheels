@@ -5,6 +5,7 @@ versions:
 - version: 8.0.1.0.0
   patched: true
   tag: cadquery-ocp-novtk-v8.0.1.0.0-20260921075607
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
@@ -22,6 +23,7 @@ versions:
 - version: 8.0.1.1.0
   patched: true
   tag: cadquery-ocp-novtk-v8.0.1.1.0-20261014145431
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
