@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 6110 declared versions published (21.5 %).
+Backfill: 1315 of 6338 declared versions published (20.7 %).
 
-Pending: 4779 versions of 1400 packages, which would queue 23340 riscv64 jobs.
+Pending: 5007 versions of 1406 packages, which would queue 24578 riscv64 jobs.
 
-Queued or in progress: 77 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 54 versions, with no limit but the riscv64 jobs.
@@ -85,7 +85,7 @@ State files:
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368313646) |  |  |
 | [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
-| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379590423) |  | [#6614](https://github.com/riseproject-dev/python-wheels/pull/6614) |  |
+| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | porting | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379590423) |  | [#6614](https://github.com/riseproject-dev/python-wheels/pull/6614) |  |
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | porting |  |  |  | [#6613](https://github.com/riseproject-dev/python-wheels/pull/6613) | build waits for room |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385286193) |  |  |
@@ -99,7 +99,7 @@ State files:
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52379452590) | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368348235) |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368341744) |  |  |
-| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
+| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | triaged |  |  |  |  |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  |  |  |  |
@@ -128,13 +128,13 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [finufft:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/finufft.yaml) |  |  |  |  |  | pushed: finufft: declare v2.6.0 |
-| [firecrawl-anydoc:0.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/firecrawl-anydoc.yaml) |  |  |  |  |  | pushed: firecrawl-anydoc: declare v0.2.5 |
-| [fireworks-ai:1.2.49](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fireworks-ai.yaml) |  |  |  |  |  | pushed: fireworks-ai: declare 13 versions |
-| [flexablelib:3.7.29](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/flexablelib.yaml) |  |  |  |  |  | pushed: flexablelib: declare 73 versions |
-| [flexablelib-speedups:3.7.29](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/flexablelib-speedups.yaml) |  |  |  |  |  | pushed: flexablelib-speedups: declare 38 versions |
-| [flyshell:1.9.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/flyshell.yaml) |  |  |  |  |  | pushed: flyshell: declare 74 versions |
-| [fno:0.4.8](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fno.yaml) |  |  |  |  |  | pushed: fno: declare 9 versions |
-| [formualizer:0.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/formualizer.yaml) |  |  |  |  |  | pushed: formualizer: declare 9 versions |
-| [foxglove-sdk:0.34.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/foxglove-sdk.yaml) |  |  |  |  |  | pushed: foxglove-sdk: declare 6 versions |
-| [freeze-core:0.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/freeze-core.yaml) |  |  |  |  |  | pushed: freeze-core: declare 4 versions |
+| [freud-analysis:3.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/freud-analysis.yaml) |  |  |  |  |  | pushed: freud-analysis: declare v3.6.0 |
+| [fullbleed:2.5.65](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fullbleed.yaml) |  |  |  |  |  | pushed: fullbleed: declare 57 versions |
+| [gdstk:1.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/gdstk.yaml) |  |  |  |  |  | pushed: gdstk: declare v1.0.3 |
+| [gersemi:0.30.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/gersemi.yaml) |  |  |  |  |  | pushed: gersemi: declare v0.29.2, v0.30.0 |
+| [geventhttpclient:2.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/geventhttpclient.yaml) |  |  |  |  |  | pushed: geventhttpclient: declare 4 versions |
+| [ggshield:1.57.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ggshield.yaml) |  |  |  |  |  | pushed: ggshield: declare v1.55.0, v1.56.0, v1.57.0 |
+| [gigatoken:0.11.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/gigatoken.yaml) |  |  |  |  |  | pushed: gigatoken: declare v0.11.0 |
+| [glcontext:3.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/glcontext.yaml) |  |  |  |  |  | pushed: glcontext: declare v3.2.0 |
+| [glean-sdk:72.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/glean-sdk.yaml) |  |  |  |  |  | pushed: glean-sdk: declare 9 versions |
+| [glfw:2.11.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/glfw.yaml) |  |  |  |  |  | pushed: glfw: declare v2.11.1 |
