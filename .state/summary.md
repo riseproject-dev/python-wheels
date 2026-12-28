@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 237 no-gap
 - 126 blocked
-- 101 blocked-on-dependency
-- 31 queued
+- 102 blocked-on-dependency
+- 30 queued
 - 27 backfilling
 - 22 triaged
 - 18 not-applicable
@@ -65,6 +65,7 @@ State files:
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52311112434) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
+| [k-means-constrained](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/k-means-constrained.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340280106) |  |  |
 | [vmecpp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vmecpp.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52326269352) |  |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329748688) |  |  |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | triaged |  |  |  |  |  |
@@ -89,7 +90,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [cmeel-casadi-kin-dyn](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-casadi-kin-dyn.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327829019) |  |  |
-| [k-means-constrained](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/k-means-constrained.yaml) | queued |  |  |  |  | triage worker launched |
 | [klampt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/klampt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52315955146) |  |  |
 | [louvain](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/louvain.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52316213660) |  |  |
 | [mfem](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mfem.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52316419120) |  |  |
