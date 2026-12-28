@@ -2,9 +2,9 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1318 of 8871 declared versions published (14.9 %).
+Backfill: 1318 of 8892 declared versions published (14.8 %).
 
-Pending: 7535 versions of 1510 packages, which would queue 34169 riscv64 jobs.
+Pending: 7556 versions of 1512 packages, which would queue 34318 riscv64 jobs.
 
 Queued or in progress: 72 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -99,7 +99,7 @@ State files:
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52396037020) |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
 | [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385274936) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52396425564) |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) |  |
-| [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52395859035) |  |  |
+| [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | porting |  |  |  | [#6624](https://github.com/riseproject-dev/python-wheels/pull/6624) | build waits for room |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
@@ -130,16 +130,15 @@ State files:
 | [mssql-python-rs:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mssql-python-rs.yaml) |  |  |  |  |  | waits for the build to end: mssql-python-rs: declare 4 versions |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
-| [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-libecm.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52385525965) |  | [#6616](https://github.com/riseproject-dev/python-wheels/pull/6616) | merged |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-modules.yaml) |  |  |  |  |  | waits for the build to end: passagemath-modules: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [pymongocrypt:1.21.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymongocrypt.yaml) |  |  |  |  |  | pushed: pymongocrypt: declare v1.21.3, v1.21.4 |
-| [pymonocypher:4.0.3.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymonocypher.yaml) |  |  |  |  |  | pushed: pymonocypher: declare v4.0.3.6, v4.0.3.7 |
-| [pymoo:0.6.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymoo.yaml) |  |  |  |  |  | pushed: pymoo: declare v0.6.2.1 |
-| [pymssql:2.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymssql.yaml) |  |  |  |  |  | pushed: pymssql: declare v2.4.8, v2.5.0 |
-| [pymunk:7.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymunk.yaml) |  |  |  |  |  | pushed: pymunk: declare v7.4.0 |
-| [pymupdf:2.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymupdf.yaml) |  |  |  |  |  | pushed: pymupdf: declare v2.3 |
-| [pymupdf-lite:2.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymupdf-lite.yaml) |  |  |  |  |  | pushed: pymupdf-lite: declare v2.0, v2.1, v2.3 |
-| [pyocto:0.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyocto.yaml) |  |  |  |  |  | pushed: pyocto: declare v0.2.1 |
-| [pyodps:0.13.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyodps.yaml) |  |  |  |  |  | pushed: pyodps: declare v0.13.3.1 |
-| [pyonmttok:1.39.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyonmttok.yaml) |  |  |  |  |  | pushed: pyonmttok: declare v1.39.0 |
+| [pyopencl:2026.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopencl.yaml) |  |  |  |  |  | pushed: pyopencl: declare v2026.1.5 |
+| [pyopengl-accelerate:4.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopengl-accelerate.yaml) |  |  |  |  |  | pushed: pyopengl-accelerate: declare v4.0.0 |
+| [pyopenjtalk-plus:0.4.1.post11](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopenjtalk-plus.yaml) |  |  |  |  |  | pushed: pyopenjtalk-plus: declare v0.4.1.post11 |
+| [pyopenxlsx:1.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyopenxlsx.yaml) |  |  |  |  |  | pushed: pyopenxlsx: declare v1.6.0 |
+| [pyorthomosaic:0.10.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyorthomosaic.yaml) |  |  |  |  |  | pushed: pyorthomosaic: declare 34 versions |
+| [pyoxigraph:0.5.14](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyoxigraph.yaml) |  |  |  |  |  | pushed: pyoxigraph: declare v0.5.14 |
+| [pypcode:4.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pypcode.yaml) |  |  |  |  |  | pushed: pypcode: declare v4.1.0 |
+| [pyppmd:1.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyppmd.yaml) |  |  |  |  |  | pushed: pyppmd: declare v1.3.2, v1.3.3 |
+| [pypulseqpp:0.0.111](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pypulseqpp.yaml) |  |  |  |  |  | pushed: pypulseqpp: declare 105 versions |
+| [pyqir:0.12.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqir.yaml) |  |  |  |  |  | pushed: pyqir: declare v0.12.7, v0.12.8, v0.12.9 |
