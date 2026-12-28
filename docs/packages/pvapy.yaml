@@ -1,0 +1,11 @@
+package-name: pvapy
+source-code: https://github.com/epics-base/pvaPy
+license: EPICS AND BSL-1.0
+versions:
+- version: 5.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
