@@ -64,7 +64,7 @@ jobs:
       # pybind11 3.0 ignores setup.py's -DPYTHON_EXECUTABLE and picks the wrong python on cp314t.
       cibw-environment-linux: "KALDIFST_CMAKE_ARGS=\"-DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE=$(command -v python)\""
       cibw-test-requires: "pytest"
-      cibw-test-command: "python -c \"import kaldifst; print(kaldifst.__file__, kaldifst.__version__)\" && python -c \"import importlib.metadata as m; l = sorted(p.name for p in m.files('kaldifst') if '.dist-info/licenses/' in str(p)); assert l == ['LICENSE', 'LICENSE.openfst', 'LICENSE.pybind11'], l\" && cd {project}/kaldifst/python/tests && python -m pytest --ignore-glob \"*k2*\" --ignore-glob \"*star*\""
+      cibw-test-command: "python -c \"import kaldifst; print(kaldifst.__file__, kaldifst.__version__)\" && python -c \"import importlib.metadata as m; l = sorted(p.name for p in m.files('kaldifst') if '.dist-info/licenses/' in str(p)); assert l == ['LICENSE', 'LICENSE.openfst', 'LICENSE.pybind11'], l\" && cd {package}/kaldifst/python/tests && python -m pytest --ignore-glob \"*k2*\" --ignore-glob \"*star*\""
 
   publish:
     name: Publish kaldifst ${{ matrix.version }}
