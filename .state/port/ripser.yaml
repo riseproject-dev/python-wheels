@@ -1,6 +1,27 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against live PyPI 0.7.1 (info.version). Re-triage after the earlier blocked-on-dependency record; every dependency gap it named is now closed on pypi.riseproject.dev.
 
-  Triaged 2026-12-21 against live PyPI 0.7.1 (queue had 0.6.16). Genuine gap: compiled Cython/C++ extension pyRipser (setuptools + Cython>=3.1 + numpy build deps, MIT, no Requires-Python). Upstream ships cp39-cp315 and cp314t/cp315t wheels for macOS, Windows, manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64 only; no riscv64 on PyPI, and pypi.riseproject.dev /simple/ripser/ returns 404. No PR, branch or workflow exists on origin/main. Runtime deps: numpy, scipy, scikit-learn, persim; persim 0.4.3 is py3-none-any and pulls deprecated, joblib (pure) and matplotlib. RISE registry coverage: numpy cp311-cp315 and t variants OK; matplotlib cp311-cp314 OK; scipy 1.18.1 cp312-cp314t only (cp311 only up to 1.15.2, no cp315/cp315t); scikit-learn 1.9.1 cp312-cp314t only (no cp311, cp315, cp315t; those slots are pending in docs/packages/scikit-learn.yaml); matplotlib has no cp315. Hold the full target matrix: do not drop cp311 or cp315 targets. Unblock when scikit-learn (cp311, cp315, cp315t) and scipy (cp315, cp315t, plus a cp311 version compatible with numpy 2) and matplotlib cp315 are published on pypi.riseproject.dev. Then port: build from the upstream v0.7.1 checkout with cibuildwheel, mirror upstream CI (pytest tests/), matrix from ci_scripts/pending_versions.py. Reconsider on each iteration after those dependency wheels land.
+  Gap: genuine. ripser 0.7.1 compiles one Cython/C++ extension, pyRipser (src/ripser/pyRipser.pyx, language c++, -std=c++11 -O3 -fno-semantic-interposition on Linux). Upstream ships cp39-cp315 plus cp314t/cp315t wheels for manylinux_2_28 and musllinux_1_2 on x86_64/aarch64, macOS and Windows; none for riscv64. The RISE simple page /simple/ripser/ is 404. No workflow on main, and no package/ripser pull request in any state. No Requires-Python. License: MIT (LICENSE.txt at v0.7.1: Ulrich Bauer's ripser.cpp plus Tralie/Saul modifications).
+
+  Targets (check_versions.py --python-targets): 3.11, 3.12, 3.13, 3.14, 3.14t, 3.15, 3.15t on manylinux and musllinux, 14 matrix rows.
+
+  Upstream build (.github/workflows/build_and_deploy.yml at v0.7.1): cibuildwheel v4.3.5 from the checkout, run after `git clone https://github.com/martinus/robin-hood-hashing robinhood` into the source root. setup.py only defines USE_ROBINHOOD_HASHMAP and adds robinhood/src/include when that directory exists. The clone is unpinned (default branch). robin-hood-hashing is MIT and header-only; its LICENSE belongs in the wheel licensing if bundled. Pin a commit, or note the deviation. CIBW_SKIP "*win_arm64 *_i686", CIBW_TEST_REQUIRES pytest, CIBW_TEST_COMMAND "pytest {project}/tests", CIBW_TEST_SKIP "*win32 *musllinux*". Upstream sets CIBW_BUILD_VERBOSITY: drop it. The sdist job runs `pipx run build --sdist` after the same clone. Tag scheme: v<version>. The version comes from src/ripser/_version.py.
+
+  Build deps (pyproject at v0.7.1): setuptools>=61, wheel, numpy, Cython>=3.1. RISE has Cython 3.3.x cp311-cp315 riscv64 wheels. numpy has no riscv64 wheels on PyPI. RISE has numpy 2.5.x for cp312-cp315t and 2.4.3 for cp311; numpy 2.5 requires >=3.12. Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true (and the UV_* equivalents) in the build and test environments.
+
+  Runtime deps: numpy, scipy, scikit-learn and persim 0.4.3 (py3-none-any; pulls deprecated, joblib and matplotlib, all pure except matplotlib). RISE manylinux riscv64 coverage today:
+  - scipy: 1.18.1 for cp312-cp315t; 1.15.2 for cp311 (numpy<2.5 is fine with 2.4.3).
+  - scikit-learn: 1.9.1 for cp311-cp315t; 1.10.0 for cp312-cp315t.
+  - matplotlib: 3.11.2 for cp311-cp315t.
+  - contourpy: 1.4.0 for cp312-cp315t; 1.3.3 for cp311.
+  - pillow: 13.0.0 for cp311-cp315t.
+  - kiwisolver: 1.5.1 riscv64 on PyPI for cp311-cp315t.
+  musllinux coverage is thinner: no scikit-learn musllinux on RISE, and no cp311 musllinux for scipy. Upstream skips tests on musllinux, so mirroring that needs none of them at build time.
+
+  Tests: pytest tests/ against the installed wheel (test_ripser, test_ripser_sklearn, test_lower_star, test_reference_outputs, test_threading). They import scipy, sklearn and matplotlib. test_threading checks that free-threaded builds keep the GIL disabled on import (sys._is_gil_enabled), which matters for 3.14t and 3.15t. Watch for tests/ shadowing the installed package: tests/__init__.py exists and test_threading imports tests.test_reference_outputs (testing-and-shadowing gotchas).
+
+  Risks:
+  - The robinhood clone is unpinned.
+  - 3.15 is a pre-release in upstream's test workflow (continue-on-error there). Check that its runtime deps resolve to RISE wheels and not to sdists.
+  - Numeric differences in the reference-output tests on riscv64 (-O3).
