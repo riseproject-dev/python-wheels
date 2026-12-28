@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-hol-guard.yml'
       - 'docs/packages/hol-guard.yaml'
       - 'patches/hol-guard/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hol-guard.yml'
-      - 'docs/packages/hol-guard.yaml'
-      - 'patches/hol-guard/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
