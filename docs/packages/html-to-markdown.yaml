@@ -161,3 +161,72 @@ versions:
 - version: 3.18.6
   files:
   - python: 3.11-abi3:manylinux
+- version: 3.18.7
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.19.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.20.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.21.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.21.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.21.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.22.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.22.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.23.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.23.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.23.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.23.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.23.4
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.23.5
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.24.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.0.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.0.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.0.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.1.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.1.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.2.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.2.1
+  files:
+  - python: 3.11-abi3:manylinux
