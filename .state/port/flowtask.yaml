@@ -1,6 +1,50 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- ortools==9.14.6206
+- playwright==1.52.0
+- numba
+- ai-parrot
+- querysource
+- fastavro==1.9.7
+- osmium==4.0.2
+- pillow-avif-plugin==1.5.2
+- python-calamine==0.2.3
+- pytomlpp==1.1.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: pydrive==1.3.1, python-calamine==0.2.3, pytomlpp>=1.1.0, watchdog>=6.0.0, hachiko==0.4.0, fastavro==1.9.7, and 10 more.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against flowtask 5.13.13 (latest on PyPI, uploaded 2026-12-09).
+  It is a real gap. PyPI has only cp311-cp314 manylinux2014_x86_64 wheels and an sdist.
+  setup.py cythonizes 8 Extensions (8 .pyx files) that need only the Python headers.
+  Build requires Cython>=3.1.4. Requires-Python is >=3.11.4,<3.15. The license is
+  Apache-2.0 (LICENSE file and pyproject in the sdist). Source is
+  https://github.com/phenobarbital/flowtask. main has no package file, no workflow
+  and no state for it apart from this file.
 
-  Blocked on dependencies, not a park: a wheel would build cleanly (8 small Cython extensions needing only Python headers, Apache-2.0), but 95 hard runtime deps include several that can't resolve on riscv64 right now. Blocked on three already-parked packages (numba, ortools, playwright - each parked for its own reason, see their entries) and the phenobarbital/Navigator chain: ai-parrot[llms] and querysource (both already blocked-on-dependency), asyncdb[all] (PR #3173, ci-running) and python-datamodel via async-notify[all] (PR #3175), plus newly-tracked navconfig, navigator-api and navigator-auth (all compiled, x86_64/Windows-only wheels upstream, not yet triaged) and datatable/pytomlpp (also newly tracked, see their own entries). Also exact-pinned below what's on the registry for fastavro, osmium, pillow-avif-plugin, pillow-heif, pyppmd (via py7zr), python-Levenshtein and python-calamine - each would need an older version built specifically for this pin. Revisit once the Navigator chain and numba/ortools/playwright clear.
+  It is blocked because its runtime requirements do not install on riscv64.
+  On 2026-12-28 these had no riscv64 wheel on PyPI or on pypi.riseproject.dev:
+  - ortools<=9.14.6206: parked here, and the version has no sdist.
+  - playwright==1.52.0: parked here. It is py3-none-<platform> only, with no sdist,
+    and Microsoft ships no riscv64 browsers.
+  - numba>=0.62.1: blocked-on-dependency, waiting for llvmlite.
+  - ai-parrot and querysource: queued here for a new triage. Both are
+    phenobarbital packages that are compiled and x86_64-only upstream.
+  - Exact pins older than what main builds: fastavro==1.9.7, osmium==4.0.2,
+    pillow-avif-plugin==1.5.2, python-calamine==0.2.3 and pytomlpp==1.1.0. The
+    backfill flow can declare these versions. fastavro 1.9.7 only ships wheels up
+    to cp312, and the others only up to cp313, so the old pins may not build on
+    the newer interpreters.
+  These were resolved since the last triage and are now available: asyncdb,
+  navconfig, navigator-api, navigator-auth, datatable, pillow-heif, pyheif, psutil,
+  pyarrow, scipy, scikit-learn, shapely, pyproj and timezonefinder are on RISE.
+  watchdog, pydrive, googlemaps, hachiko, pgpy, tzwhere and undetected-chromedriver
+  are pure-Python sdists or universal wheels.
+
+  The upstream metadata is also unsatisfiable on every platform, x86_64 included.
+  flowtask pins pgvector==0.5.1 and needs openpyxl>=3.1.5, but every asyncdb
+  release >=2.11.7 up to the latest, 2.16.6, pins pgvector==0.3.6 or ==0.4.1, or
+  pins openpyxl==3.1.2 (`uv pip compile` for x86_64 finds no solution). Only a
+  later flowtask or asyncdb release can fix this. blocked_on cannot express it.
+  When this is triaged again, re-check it against the latest flowtask release.
+
+  This changes once every blocked_on entry is available and a release resolves.
+  ortools and playwright are parked, so in practice the package stays blocked
+  unless upstream drops those requirements or makes them optional extras.
