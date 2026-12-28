@@ -23,3 +23,6 @@ versions:
     filename: drjit-1.5.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 128f5e13132ce6bf3840b18fcd7a32c114054d5c155964095c081aab677c5355
     requires-python: '>=3.8'
+- version: 1.6.0
+  files:
+  - python: 3.11-abi3:manylinux
