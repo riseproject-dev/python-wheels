@@ -16,3 +16,21 @@ versions:
     requires-python: '>=3.12'
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux
+- version: '80'
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: '82'
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: '83'
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
