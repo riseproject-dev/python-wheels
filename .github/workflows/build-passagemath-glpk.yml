@@ -1,0 +1,199 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-glpk is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-glpk, tagged passagemath-<version>.
+name: Build passagemath-glpk wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-glpk.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-glpk.yml'
+      - 'docs/packages/passagemath-glpk.yaml'
+      - 'patches/passagemath-glpk/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-glpk.yml'
+      - 'docs/packages/passagemath-glpk.yaml'
+      - 'patches/passagemath-glpk/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/glpk's own pin (package-version.txt, checksums.ini).
+  GLPK_VERSION: '5.0'
+  GLPK_SHA256: 4a1013eebb50f728fc601bdd833b0b2870333c3b3e5a816eeba921d95bec6f15
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-glpk
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-glpk ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fetch pinned GLPK source
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o "glpk-${GLPK_VERSION}.tar.gz" "https://ftp.gnu.org/gnu/glpk/glpk-${GLPK_VERSION}.tar.gz"
+          echo "${GLPK_SHA256}  glpk-${GLPK_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar "glpk-${GLPK_VERSION}.tar.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-glpk-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-glpk ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # GLPK is built from the release tarball build/pkgs pins, with its
+    # spkg-install's newer config.guess and configure flags, into the system
+    # prefix: passagemath-conf then finds glpsol and skips its own spkg build.
+    # The backends import sage.numerical.mip (passagemath-polyhedra, which
+    # itself depends on this package) only for MIPSolverException, so the test
+    # stands that one class in and drives the compiled backends directly.
+    # passagemath-conf opens its lock file in ~/.sage before creating it.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-glpk
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 240
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            for mod in ("glpk_backend", "glpk_exact_backend", "glpk_graph_backend"):
+                assert any(n.startswith(f"sage/numerical/backends/{mod}.") and n.endswith(".so") for n in names), (whl, mod)
+            libs = {n.rsplit("/", 1)[1].split("-")[0] for n in names if n.startswith("passagemath_glpk.libs/")} - {""}
+            assert {"libglpk", "libgmp"} <= libs, (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.glpk", "LICENSE.gmp"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: |-
+        set -e
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache gmp-dev mpfr-dev mpc1-dev zlib-dev pkgconf curl
+        libdir=/usr/lib
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel zlib-devel pkgconf-pkg-config
+        libdir=/usr/lib64
+        fi
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/glpk.tar.gz "https://ftp.gnu.org/gnu/glpk/glpk-5.0.tar.gz"
+        echo "4a1013eebb50f728fc601bdd833b0b2870333c3b3e5a816eeba921d95bec6f15  /tmp/glpk.tar.gz" | sha256sum -c -
+        mkdir /tmp/glpk
+        tar xzf /tmp/glpk.tar.gz -C /tmp/glpk --strip-components=1
+        cd /tmp/glpk
+        cp "$(automake --print-libdir)"/config.guess "$(automake --print-libdir)"/config.sub .
+        CFLAGS="-std=gnu17 -O2" ./configure --prefix=/usr --libdir="$libdir" --with-gmp --disable-static
+        make -j"$(nproc)"
+        make install
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-requires: passagemath-categories~=${{ matrix.version }}.0
+      cibw-test-command: |-
+        python - <<'EOF'
+        import sys, types
+        "" in sys.path and sys.path.remove("")
+        import sage.libs.glpk
+        mip = types.ModuleType("sage.numerical.mip")
+        class MIPSolverException(RuntimeError):
+            pass
+        mip.MIPSolverException = MIPSolverException
+        sys.modules["sage.numerical.mip"] = mip
+        from sage.numerical.backends.glpk_backend import GLPKBackend
+        from sage.numerical.backends.glpk_exact_backend import GLPKExactBackend
+        from sage.numerical.backends.glpk_graph_backend import GLPKGraphBackend
+        p = GLPKBackend(maximization=True)
+        p.set_verbosity(0)
+        p.add_variables(2, lower_bound=0)
+        p.add_linear_constraint([(0, 1), (1, 2)], None, 4)
+        p.add_linear_constraint([(0, 3), (1, 1)], None, 6)
+        p.set_objective([1, 1])
+        assert p.solve() == 0
+        assert abs(p.get_objective_value() - 2.8) < 1e-9, p.get_objective_value()
+        assert [round(p.get_variable_value(i), 9) for i in range(2)] == [1.6, 1.2]
+        p.set_variable_type(0, 1)
+        p.set_variable_type(1, 1)
+        assert p.solve() == 0 and p.get_objective_value() == 2.0, p.get_objective_value()
+        p.add_linear_constraint([(0, 1), (1, 1)], 5, None)
+        try:
+            p.solve()
+        except MIPSolverException:
+            pass
+        else:
+            raise AssertionError("infeasible problem solved")
+        e = GLPKExactBackend(maximization=True)
+        e.set_verbosity(0)
+        e.add_variables(2, lower_bound=0)
+        e.add_linear_constraint([(0, 1), (1, 2)], None, 4)
+        e.add_linear_constraint([(0, 3), (1, 1)], None, 6)
+        e.set_objective([1, 1])
+        assert e.solve() == 0
+        assert abs(e.get_objective_value() - 2.8) < 1e-12, e.get_objective_value()
+        print("glpk ok")
+        EOF
+
+  publish:
+    name: Publish passagemath-glpk ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-glpk
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-glpk-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: GLPK
