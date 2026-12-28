@@ -16,3 +16,7 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: 0.15.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
