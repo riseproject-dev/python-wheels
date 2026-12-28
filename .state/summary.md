@@ -2,9 +2,9 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1316 of 7300 declared versions published (18.0 %).
+Backfill: 1316 of 7408 declared versions published (17.8 %).
 
-Pending: 5968 versions of 1431 packages, which would queue 28089 riscv64 jobs.
+Pending: 6076 versions of 1439 packages, which would queue 28440 riscv64 jobs.
 
 Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -82,7 +82,7 @@ State files:
 | [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symengine/0.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52389376390) |  | [#6617](https://github.com/riseproject-dev/python-wheels/pull/6617) |  |
-| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
+| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  |  |  | [#6619](https://github.com/riseproject-dev/python-wheels/pull/6619) | build waits for room |
 | [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379590423) |  | [#6614](https://github.com/riseproject-dev/python-wheels/pull/6614) |  |
@@ -128,14 +128,13 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [cmeel-hwloc:2.11.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-hwloc.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52387762835) |  | [#6612](https://github.com/riseproject-dev/python-wheels/pull/6612) | merged |
-| [mecab-ko:1.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mecab-ko.yaml) |  |  |  |  |  | pushed: mecab-ko: declare v1.0.3 |
-| [mediapipe:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mediapipe.yaml) |  |  |  |  |  | pushed: mediapipe: declare 8 versions |
-| [mefikit:0.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mefikit.yaml) |  |  |  |  |  | pushed: mefikit: declare 9 versions |
-| [megatron-core:0.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/megatron-core.yaml) |  |  |  |  |  | pushed: megatron-core: declare v0.19.2, v0.20.0, v0.21.0 |
-| [memray:1.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/memray.yaml) |  |  |  |  |  | pushed: memray: declare v1.21.0 |
-| [mercurial:7.2.6](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mercurial.yaml) |  |  |  |  |  | pushed: mercurial: declare v7.2.5, v7.2.6 |
-| [mergify-cli:2026.12.34](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mergify-cli.yaml) |  |  |  |  |  | pushed: mergify-cli: declare 71 versions |
-| [meshioplusplus:23.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/meshioplusplus.yaml) |  |  |  |  |  | pushed: meshioplusplus: declare 8 versions |
-| [metafile-render:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/metafile-render.yaml) |  |  |  |  |  | pushed: metafile-render: declare v0.4.0, v0.4.1 |
-| [metatensor-core:0.2.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/metatensor-core.yaml) |  |  |  |  |  | pushed: metatensor-core: declare v0.2.5, v0.2.6 |
+| [metatensor-torch:0.10.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/metatensor-torch.yaml) |  |  |  |  |  | pushed: metatensor-torch: declare v0.10.6, v0.10.7, v0.10.8 |
+| [mft:0.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mft.yaml) |  |  |  |  |  | pushed: mft: declare 5 versions |
+| [mgrs:1.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mgrs.yaml) |  |  |  |  |  | pushed: mgrs: declare v1.7.0, v1.7.1 |
+| [mineru-llama-cpp:0.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mineru-llama-cpp.yaml) |  |  |  |  |  | pushed: mineru-llama-cpp: declare 7 versions |
+| [miniaudio:1.73](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/miniaudio.yaml) |  |  |  |  |  | pushed: miniaudio: declare v1.72, v1.73 |
+| [minijinja:3.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/minijinja.yaml) |  |  |  |  |  | pushed: minijinja: declare v3.0.4, v3.0.5, v3.1.0 |
+| [miniupnpc:2.3.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/miniupnpc.yaml) |  |  |  |  |  | pushed: miniupnpc: declare v2.3.4, v2.3.5 |
+| [mink:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mink.yaml) |  |  |  |  |  | pushed: mink: declare v1.4.0, v1.5.0 |
+| [minorminer:0.2.23](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/minorminer.yaml) |  |  |  |  |  | pushed: minorminer: declare v0.2.23 |
+| [mistral-vibe:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mistral-vibe.yaml) |  |  |  |  |  | pushed: mistral-vibe: declare 24 versions |
