@@ -20,3 +20,7 @@ versions:
     filename: resvg_py-0.5.0-cp315-abi3.abi3t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f53ad270d8e819dee394cfe2c53405149f39db125e5f051fdb9505b93a1b09e2
     requires-python: '>=3.10'
+- version: 0.6.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux
