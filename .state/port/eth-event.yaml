@@ -1,25 +1,50 @@
-status: queued
+status: triaged
 notes: |
-  Live check 2026-12-27: PyPI latest eth-event 1.4.10 (MIT, repo
-  https://github.com/iamdefinitelyahuman/eth-event, Requires-Python >=3.10,<4).
-  37 wheels (cp310-cp314 and cp314t per-interpreter, manylinux x86_64/i686,
-  musllinux x86_64, macOS arm64, Windows) plus sdist; no riscv64 wheel, and
-  pypi.riseproject.dev/simple/eth-event/ is 404. main has no build-eth-event.yml
-  and no package/eth-event pull request exists. Real gap: compiled wheels.
-  Only cp311+ would be built (RISE floor).
-  Runtime dependencies are exact pins: faster-eth-abi==5.2.30 (published on
-  pypi.riseproject.dev for cp311-cp314t, manylinux and musllinux),
-  faster-hexbytes==1.3.8 (mypyc-compiled; sdist only as non-wheel; no riscv64
-  wheel on PyPI, simple/faster-hexbytes/ is 404 on the RISE registry, no
-  workflow on main; it is itself queued in .state/port/faster-hexbytes.yaml),
-  and eth-hash[pycryptodome]>=0.2.0,<1 (eth-hash is py3-none-any;
-  pycryptodome 4.7.0 has riscv64 cp311-abi3 wheels on the RISE registry).
-  The exact pin on faster-hexbytes==1.3.8 means the port cannot be tested or
-  installed until a riscv64 wheel of that version exists; the port must wait.
-  Build/test dependencies at the 1.4.10 tag were not audited. Do that when the
-  package is triaged again, together with the build recipe (likely mypyc) and
-  the upstream test command.
-  Condition to change: faster-hexbytes 1.3.8 has a riscv64 wheel. The
-  orchestrator then re-queues the package for triage.
+  Triage 2026-12-28. PyPI latest eth-event 1.4.10 (Requires-Python >=3.10,<4),
+  source https://github.com/iamdefinitelyahuman/eth-event tag v1.4.10 (active,
+  not archived), license MIT (LICENSE at the tag; setup.py license="MIT").
+  Upstream ships per-interpreter mypyc wheels (cp310-cp314, cp314t) for
+  manylinux x86_64/i686, musllinux x86_64, macOS arm64 and Windows, plus an
+  sdist; no riscv64 wheel, and pypi.riseproject.dev/simple/eth-event/ is 404.
+  The x86_64 cp312 wheel holds eth_event__mypyc.*.so plus
+  eth_event/__init__ and main .so: a genuine compiled gap. No package/eth-event
+  pull request exists; main has no build-eth-event.yml.
+  Targets (check_versions.py --python-targets): 3.11-3.14 and 3.14t,
+  manylinux and musllinux, 10 matrix rows.
 
-  Unblocked by the orchestrator: faster-hexbytes==1.3.8 now available.
+  Build: setuptools + mypyc. setup.py calls mypycify(["eth_event/__init__.py",
+  "eth_event/main.py", "--strict", "--pretty",
+  "--disable-error-code=unused-ignore"], group_name="eth_event"); if mypyc
+  cannot be imported it silently builds a pure wheel, so the port must assert
+  the .so files are in each wheel. pyproject build-system requires setuptools,
+  wheel, mypy[mypyc]==1.19.1, faster-eth-abi==5.2.30, faster-hexbytes==1.3.8
+  (mypy --strict type-checks against them at build time).
+  Upstream recipe: .github/workflows/release.yaml, plain cibuildwheel (no
+  CIBW config beyond CIBW_BUILD "*manylinux*"/"*musllinux*" and
+  CIBW_ARCHS_LINUX), sdist with `python -m build --sdist` after `rm -rf build`
+  (the tag tree contains a committed build/ directory of mypyc-generated C,
+  which shadows the PyPA build module and is stale generated output; drop it
+  before building). Sibling ports with the same mypyc shape already on main:
+  build-faster-hexbytes.yml, build-faster-eth-abi.yml.
+
+  Dependency audit:
+  - Runtime: faster-eth-abi==5.2.30 (RISE riscv64 cp311-cp314t, manylinux and
+    musllinux), faster-hexbytes==1.3.8 (RISE build published 2026-12-28 as
+    release faster-hexbytes-v1.3.8-20261228192659, all 10 targets; the
+    website deploy that adds it to the simple index was still running at
+    triage time), eth-hash[pycryptodome]>=0.2.0,<1 (eth-hash py3-none-any;
+    pycryptodome riscv64 cp311-abi3 and cp314t/cp315t on RISE).
+  - Build: mypy 1.19.1 has py3-none-any; it needs librt>=0.6.2 (PyPI ships
+    riscv64 manylinux_2_34 and musllinux wheels), mypy_extensions,
+    pathspec, typing_extensions (pure). Use PIP_EXTRA_INDEX_URL RISE +
+    PIP_PREFER_BINARY=true so faster-* resolve to wheels in build isolation.
+  - Test: tox.ini runs `python -m pytest tests` with requirements-dev.txt;
+    tests need only pytest plus the runtime deps (conftest/test_*.py, no
+    codspeed use in tests/). pytest-codspeed 4.2.0 is py3-none-any; coverage
+    7.10.7 has riscv64 wheels on PyPI. Install only pytest (+runtime deps)
+    rather than the whole dev lock (it pulls cryptography, nh3, etc. for
+    twine).
+  Risks: mypy --strict at build time may flag differences if a different
+  faster-hexbytes/faster-eth-abi gets resolved (pins are exact, so keep
+  them); cp314t mypyc builds; tests shadowing the checkout (use
+  CIBW_TEST_SOURCES with tests/ only).
