@@ -79,30 +79,32 @@ versions:
     requires-python: '>=3.9'
   - python: 3.13:musllinux
 - version: 15.0.1
-  tag: websockets-v15.0.1-20260902125649
+  tag: websockets-v15.0.1-20261228061156
   files:
-  - python: 3.9:manylinux
-  - python: 3.9:musllinux
-  - python: 3.10:manylinux
-    filename: websockets-15.0.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 325de824cdf96ed84693d5704bebfd3c0bcd15b153bc531850e2c80c6970551c
-    requires-python: '>=3.9'
-  - python: 3.10:musllinux
   - python: 3.11:manylinux
-    filename: websockets-15.0.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: d33272101bf59ccb614120707a687ccc980db646e05e5f59f05d52575b23e094
+    filename: websockets-15.0.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a4bb7a745debe927186867c9cdd16906a8e580452e0d72cf1a45c4f61f5e3af2
     requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: websockets-15.0.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 54ee49bd127143faca9f37275ccd42bbbf1a4a6e775052b8a63e4c5c6147ebcf
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
-    filename: websockets-15.0.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 7ebe6eca454ea190970ba1401067401ce4bebb695d0c66630c0a65f45c2a286a
+    filename: websockets-15.0.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 51bd589e3535dc6cb87de4489dabbcfe8935f07740b185128c18ba94867ad54c
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: websockets-15.0.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: cc16605f58473239260f6dd56f4ec257fd25df7f631fce0a25dc2b39af7828f5
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
-    filename: websockets-15.0.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
-    sha256: 879ed45d764e393e6878eabe7e4307f62eb3a0a46b0d5e594fda1a810db817f9
+    filename: websockets-15.0.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c630d9ab2f9c3c4f8615a55fe8cd4b31cc40d9ba75c3ee2d1a9bde343f407e65
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: websockets-15.0.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 617aeba35d3b644b332e3cac855908383f3ecf761e53c72fb2b08a5bdf89ced1
+    requires-python: '>=3.9'
 - version: 16.0
   tag: websockets-v16.0-20260902125649
   comment: Tests are disabled on this version, as suggested by maintainer, since tests
