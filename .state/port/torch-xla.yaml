@@ -1,6 +1,36 @@
-status: queued
+status: parked
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged again 2026-12-28. Parked because upstream deprecated the project.
+  The pytorch/xla README on master says "Deprecated: This project is
+  deprecated and replaced by TorchTPU. The PyTorch/XLA repo will be archived
+  on November 15, 2026." This comes from commit 2cc8d391 (#9775, 2026-10-19),
+  and 1e110020 (#9776) stopped publishing the docs. The last push was
+  2026-10-20. 2.9.0 (2025-11-17) is still the newest tag and the newest PyPI
+  release. Upstream will not publish a release against a newer torch.
 
-  4 Linux wheels upstream (abi: cp310,cp311,cp312,cp313); no riscv64 on PyPI or pypi.riseproject.dev. BLOCKED ON A riscv64 torch 2.9.x, plus two riscv64 hunks in the pinned XLA/LLVM; folded as gotcha 656. Not a hunch: every point below was read from the v2.9.0 tag (2.9.0 is still the newest tag and PyPI release), from openxla/xla at the pinned commit, and from llvm-project at XLA's pinned commit. NOT gotcha 343's prebuilt-library wall and NOT a hermetic-toolchain wall like tensorflow-io. WORKSPACE builds OpenXLA from source (http_archive name=xla, openxla/xla 92f7b5952dd5, 2025-08-15, plus one openxla_patches/no_fortify.diff). No prebuilt XLA/PJRT library is fetched (BUNDLE_LIBTPU defaults to 0, and libtpu is TPU-only and x86-only anyway, gotcha 465). There is no hermetic CC toolchain: .bazelrc sets --action_env=CC=gcc/CXX=g++, and torch-xla's WORKSPACE registers no rules_ml_toolchain toolchain. Hermetic Python uses default_python_version=system. The requirements_lock_3_*.txt files are all pure Python (expecttest, sympy, jinja2, networkx, ...). oneDNN is gated to x86/aarch64-ACL by if_mkl, so riscv64 simply skips it. The repo .bazelrc has zero riscv mentions, but -mavx sits only behind the opt-in avx_* configs. WALL 1 (torch, the dependency): bazel/dependencies.bzl sets PYTORCH_LOCAL_DIR = "../". bazel/torch.BUILD cc_imports build/lib/libtorch.so, libtorch_cpu.so, libtorch_python.so and libc10.so, plus torchgen YAML/templates, from a PyTorch *source tree* one level up. _XLAC links all of them (BUILD @torch//:libtorch etc.). Upstream's own recipe (infra/ansible/roles/build_srcs) builds PyTorch from .torch_commit cbe1a35d (2025-10-22, the 2.9 line) with setup.py bdist_wheel, then builds xla inside it. So the wheel only works against that exact torch 2.9.x (C++ ABI; torch is not even in Requires-Dist). pypi.riseproject.dev/simple/torch/ carries only 2.13.0+cpu and 2.14.0+cpu (from the separate riseproject-dev/pytorch-ci pipeline). A torch-xla 2.9.0 riscv64 wheel would therefore be uninstallable in practice even if it built. WALL 2 (LLVM Bazel overlay): XLA pins llvm-project fc44a4fcd3c5 (third_party/llvm/workspace.bzl). At that commit, utils/bazel/llvm-project-overlay/llvm/config.bzl llvm_config_defines maps windows, darwin, linux_aarch64, linux_ppc64le and linux_s390x, and sends //conditions:default to native_arch_defines("X86", "x86_64-unknown-linux-gnu"). On a riscv64 host that makes LLVM_NATIVE_TARGET=LLVMInitializeX86Target and LLVM_HOST_TRIPLE=x86_64. XLA's CPU JIT (xla/backends/cpu/codegen/ir_compiler.cc InitializeNativeTarget() + EngineBuilder().selectTarget(llvm::Triple()), and service/cpu/cpu_compiler.cc) consumes exactly those. LLVM main has since added Label(//llvm:linux_riscv64) -> RISCV, so this is a backportable hunk. WALL 3 (XLA): at 92f7b595 no riscv64 config_setting exists. xla/tsl/BUILD has no linux_riscv64 or riscv64_or_cross, and build_config_root.bzl defines no if_llvm_riscv_available. xla/service/cpu/BUILD:412 and xla/backends/cpu/codegen/BUILD:133/246 link only AArch64, PowerPC, SystemZ and X86 CodeGen. So the CPU compiler that torch_xla's PJRT CPU client uses (torch_xla/csrc/runtime/pjrt_registry.cpp GetPjRtCpuClient) never links RISCVCodeGen. grep -ri riscv over the XLA tree's BUILD/.bzl/.cc hits only remote_platform_configure.bzl and the LLVM target list (third_party/llvm/setup.bzl, which does build RISCV). This is the same class of blocker as jaxlib (PR #526, parked at maintainer request), at an older XLA revision: the embed_bitcode genrule that broke jaxlib does not exist yet here. The later XLA vendored by TF 2.21.0 does wire if_llvm_riscv_available. SCOPE if ever unblocked: PyTorch 2.9 from source plus XLA plus LLVM via Bazel 7.4.1 (bootstrap per gotchas 47/133), per interpreter (_XLAC links libpython), cp310-cp313 only upstream. That is larger than the parked tensorflow/litert-converter builds. On riscv64 it would deliver only PJRT_DEVICE=CPU: XLA:CUDA is dropped upstream, and TPU needs the x86-only libtpu. Upstream README (master, 2026-04-22) says TorchTPU will replace PyTorch/XLA, and there has been no release since 2.9.0. Not attempted: no worktree, branch, workflow, docs/packages yaml or PR. Revisit only if a riscv64 torch matching a torch-xla release is published on pypi.riseproject.dev (or torch-xla ships a release against torch 2.13+). Even then, carry the two XLA/LLVM hunks (or wait for an XLA pin that has them) and price the build against the 1440-min job cap first.
+  Current state: PyPI 2.9.0 has only cp310-cp313 manylinux_2_28_x86_64 wheels
+  and no sdist. pypi.riseproject.dev has no torch-xla. main has no
+  build-torch-xla.yml and no docs/packages/torch-xla.yaml. So there is a real
+  riscv64 gap, but it is not worth building.
+
+  Why the gap is not worth closing:
+  - Exact torch pin. v2.9.0 .torch_commit is cbe1a35d (2025-10-22). It is 5
+    commits after torch v2.9.0 and 27 commits before v2.9.1, and _XLAC links
+    libtorch/libc10 at the C++ ABI. main's torch.yaml declares only
+    2.11.0+cpu, 2.13.0+cpu, 2.14.0+cpu, 2.14.1+cpu and 2.15.0+cpu. A port
+    would first need a torch 2.9.x riscv64 build, made only for a deprecated
+    consumer.
+  - XLA (openxla/xla 92f7b595) and its LLVM pin (fc44a4fc) need riscv64
+    hunks: LLVM's Bazel config.bzl defaults the native target to X86, and
+    XLA's CPU compiler links no RISCVCodeGen. See gotcha 656. On top of that,
+    PyTorch, XLA and LLVM all build from source under Bazel 7.4.1, once per
+    interpreter.
+  - On riscv64 it could only offer PJRT_DEVICE=CPU. TPU needs the x86-only
+    libtpu, and XLA:CUDA was dropped upstream. The replacement, TorchTPU, is
+    also TPU-only.
+
+  This changes only if the maintainer explicitly wants a CPU-only torch-xla
+  2.9.0 anyway. In that case, set status: blocked-on-dependency with
+  blocked_on: [torch==2.9.0+cpu] (or 2.9.1+cpu after checking ABI
+  compatibility with cbe1a35d). Price the Bazel build against the 1440-minute
+  job cap first.
