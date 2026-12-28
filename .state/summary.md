@@ -6,7 +6,7 @@ Backfill: 1306 of 4130 declared versions published (31.6 %).
 
 Pending: 2808 versions of 1323 packages, which would queue 15900 riscv64 jobs.
 
-Queued or in progress: 107 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 106 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 11 packages, for a limit of 20.
 - Backfills: 27 versions, with no limit but the riscv64 jobs.
@@ -31,7 +31,7 @@ State files:
 | [faster-hexbytes:1.3.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.8.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325284312) |  |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  |  |
-| [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  |  |
+| [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  |  |
 | [hpgeom:1.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hpgeom/1.8.0.yaml) | backfilling | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52300291421) |  |  |  |
 | [kaldifst:1.9.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/kaldifst/1.9.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling |  |  |  |  | build waits for room |
