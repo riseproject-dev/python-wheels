@@ -67,7 +67,7 @@ touches any other:
 
 ```yaml
 status: backfilling
-run: 52131435437   # last build run dispatched for this version
+run: 52131435437   # last build run dispatched for this version, null before a dispatch
 rerun: true        # only when you judged that run a runner flake
 blocked_on:        # only with blocked-on-dependency
   - scipy-openblas32==0.3.34.237.2
@@ -85,8 +85,9 @@ notes: |
 - Edit it in the checkout before you finish, and leave it uncommitted. Never
   put it in the fix commit. If you leave no valid file, the run records
   `needs-maintainer`.
-- Leave `run` as it is. The last step removes it when it pushed your fix,
-  which asks the orchestrator for a new build.
+- Leave `run` as it is. The last step writes `run: null` when it pushed your
+  fix, which asks the orchestrator for a new build. The orchestrator
+  dispatches it when the riscv64 jobs leave room, which can be later.
 - `status` is one of:
   - `backfilling`: the version stays in flight. It is valid only with a fix
     commit, with the commit that declares the version, or with `rerun: true`.
@@ -140,7 +141,8 @@ declare the version, follow "Declaring the version" instead.
    - Count the earlier attempts on this problem: the `<package>: fix build`
      commits on `main` (`git log --oneline --grep '^<package>: fix build$'`),
      the runs that tested them and what `notes` says about them.
-   - If the state file has no `run`, or the run is not completed or is green,
+   - If the state file has no `run` or `run: null`, or the run is not
+     completed or is green,
      there is nothing to repair. Say so in `notes` and finish.
 
 2. **Find the cause and do the one thing that answers it.**

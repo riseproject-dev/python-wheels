@@ -57,6 +57,7 @@ the index.
 
 ```yaml
 status: porting
+run: 52163354861   # the build dispatched on the branch, null before a dispatch
 rerun: true        # only when you judged the red runs a runner flake
 blocked_on:        # only with blocked-on-dependency
   - shiboken6==6.12.1
@@ -93,6 +94,10 @@ notes: |
 - With any other status than `porting` the last step commits only the state
   file. Commits you left on the branch are lost: put what the next worker
   needs in `notes`.
+- Leave `run` as it is. The last step writes `run: null` when it pushed your
+  commits, which asks the orchestrator for the build of the new head commit.
+  The orchestrator dispatches it when the riscv64 jobs leave room, which can
+  be later.
 - `rerun: true` asks the orchestrator to rerun the failed jobs of the red runs
   of the pull request, once. A run is rerun three times at most. See
   "Repair". Remove a `rerun` that an earlier worker left.

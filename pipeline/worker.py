@@ -17,13 +17,15 @@ A port session pushes nothing either. It leaves its commits on a local
 `package/<pkg>` branch, the description of the pull request in a file, and the
 status `porting`. This step checks the commits in code, pushes the branch,
 and opens the draft pull request or corrects the title and the description of
-the open one. Commits that fail a check are not pushed, and the package
+the open one. It dispatches no build: it writes `run: null` in the state file,
+and the orchestrator dispatches the build of the new commits. Commits that fail
+a check are not pushed, and the package
 becomes `needs-maintainer` with the reason. So does a package that the
 session left `porting` with neither a new commit nor a rerun to ask for: the
 orchestrator would launch a worker for it on every tick.
 
 A backfill session leaves its fix as one commit on top of the checkout. This
-step checks that commit in code, pushes it to main, and removes `run` from
+step checks that commit in code, pushes it to main, and writes `run: null` in
 the state file so that the orchestrator dispatches the version again. A
 commit that fails a check is not pushed, and the version becomes
 `needs-maintainer` with the reason.
@@ -533,7 +535,7 @@ def needs_maintainer(entry, reason, run_url):
     """The state file with the status `needs-maintainer` and the reason in its notes.
 
     It keeps `run`: the maintainer who sets `backfilling` again decides whether
-    that run gets another worker or, with `run` removed, the version a new build.
+    that run gets another worker or, with `run: null`, the version a new build.
     """
     entry = entry or {}
     notes = f"{entry.get('notes', '').rstrip()}\n\n{reason}: {run_url}\n"
@@ -649,19 +651,18 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         reason = "The triage session left no decision"
         entry = needs_maintainer(entry, reason, run_url)
     elif fixed:
-        # No run: the orchestrator dispatches the version again. The run that
-        # the push of a declaration raised is the build of the version.
-        entry = {
-            key: value for key, value in entry.items() if key not in ("run", "rerun")
-        }
-        if build is not None:
-            entry["run"] = build
+        # `run: null`: the orchestrator dispatches the version again. The run
+        # that the push of a declaration raised is the build of the version.
+        entry = {key: value for key, value in entry.items() if key != "rerun"}
+        entry["run"] = build
     elif port and entry["status"] != "porting":
         # Whatever the session asked for, nothing is rerun for such a status.
         entry = {key: value for key, value in entry.items() if key != "rerun"}
     elif port and (pushed or opened):
         # The new commits get new runs, and the pull request its first ones.
+        # `run: null`: the orchestrator dispatches their build.
         entry = {key: value for key, value in entry.items() if key != "rerun"}
+        entry["run"] = None
     elif port and not entry.get("rerun"):
         reason = "The session left `porting` with neither a new commit nor `rerun`"
         entry = needs_maintainer(entry, reason, run_url)
@@ -675,7 +676,7 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         if not entry.get("rerun"):
             reason = "The session left `backfilling` with neither a commit nor `rerun`"
             entry = needs_maintainer(entry, reason, run_url)
-        elif "run" not in entry or not can_rerun_build(entry["run"]):
+        elif entry.get("run") is None or not can_rerun_build(entry["run"]):
             reason = (
                 "The session asked for a rerun of a run that was already rerun "
                 f"{orchestrator.MAX_RERUNS} times or cannot be read"

@@ -87,19 +87,23 @@ in progress. The aim is to keep 70 of them on the runners.
   job ends. Until then it counts as the setup matrix of its version: one job
   per row, as `pending_versions.python_matrix()` gives it from
   `docs/packages/<pkg>.yaml` on `main`, with no interpreter excluded.
-- No package gets a place in the port flow, and no version one in the backfill
-  flow, once the total is 70 or more. The last one that gets a place can take
-  the total over 70. Nothing in flight is ever stopped for the limit.
+- Only a tick dispatches a build or reruns failed jobs, and only while the
+  total is below 70. The last build it dispatches can take the total over 70.
+  Nothing that runs is ever stopped for the limit.
+- A build that is wanted and not dispatched yet has `run: null` in its state
+  file, and a file with no `run` says the same. The fixes can be on the
+  branch, or on `main`, with no build running: a later tick dispatches the
+  build once there is room, and writes the id of the run.
+- A tick dispatches in this order: the builds of the pull requests of the
+  port flow, the versions of the backfill flow that have a state file, with
+  the version of a port it just merged first, then new pending versions.
+- No package gets a place in the port flow once the total is 70 or more.
 - At most 12 packages are in flight in the port flow. The backfill flow has
   no limit of its own: a tick starts versions until 70 riscv64 jobs are queued
   or in progress.
 - Ports come before backfills. A tick gives places to packages before it
   queues backfill builds.
-- What is in flight is never held back: a repair worker, the build of a pull
-  request, a rerun of the runs of a pull request, and a new dispatch or a
-  rerun of a version being backfilled.
-- The version of a port that was just merged is backfilled whatever the
-  limits.
+- A repair worker is never held back: it queues no riscv64 job.
 - At most 50 triage workers are queued or running at a time: a tick launches
   only as many as the ones that have not completed leave room for. One of
   them runs at a time, and the others wait for their turn. Triage is outside
@@ -126,13 +130,14 @@ A port adds a package that `main` does not build. It has three stages.
    the worker run (`python -m pipeline record`) pushes the branch and opens the
    draft pull request: see "What the final step pushes" below.
 3. **Build and merge.** The run that the pull request raises builds nothing:
-   `main` already declares the version. Once the checks are green, the tick
-   dispatches `build-<pkg>.yml` on the branch of the pull request. It marks
-   ready and squash-merges the pull request only when the checks are green and
-   a dispatched build succeeded on its head commit. A new head commit gets a
+   `main` already declares the version. Once the checks are green, a tick
+   dispatches `build-<pkg>.yml` on the branch of the pull request, when the
+   riscv64 jobs leave room for it: see "Limits". It marks ready and
+   squash-merges the pull request only when the checks are green and a
+   dispatched build succeeded on its head commit. A new head commit gets a
    new build. A merge builds nothing either, so the tick that merges writes
-   `.state/backfill/<pkg>/<version>.yaml` and dispatches the build of that
-   version on `main`: see "Backfill flow".
+   `.state/backfill/<pkg>/<version>.yaml` with `run: null`, and that version
+   is the first one a tick dispatches on `main`: see "Backfill flow".
 
 - The tick launches a port worker for every pull request with red checks, a
   red build or new feedback. The session of a repair works like the first
@@ -143,7 +148,10 @@ A port adds a package that `main` does not build. It has three stages.
   package when every `blocked_on` entry is available: it becomes `porting`
   with an open pull request, `triaged` with its package file on `main`, and
   `queued` otherwise.
-- `.state/port/<pkg>.yaml` holds `status`, `rerun` (`true` when the worker
+- `.state/port/<pkg>.yaml` holds `status`, `run` (the build dispatched on the
+  head commit of the pull request, `null` until a tick dispatches it; the
+  final step of a worker run writes `null` when it pushed commits), `rerun`
+  (`true` when the worker
   judged the red runs of the pull request a runner flake), `blocked_on` (only
   with `blocked-on-dependency`) and `notes`.
 - `status` is `queued`, `triaged`, `porting`, `needs-maintainer`,
@@ -213,14 +221,13 @@ What the final step pushes for a port:
 A backfill builds and publishes one pending version of a package that is on
 `main`. It is always one version of one package.
 
-- The tick dispatches `build-<pkg>.yml` on `main` with that exact version and
-  records the run. A backfill needs no session until its run fails: the worker
+- A tick dispatches `build-<pkg>.yml` on `main` with that exact version, when
+  the riscv64 jobs leave room for it, and records the run. A backfill needs no session until its run fails: the worker
   then makes one repair. The three `polars-runtime-*` packages share
   `build-polars-runtime.yml` and count as one package, `polars-runtime`.
-- The version of a port is backfilled by the tick that merges its pull
-  request, whatever the limits: a port is not merged without the build that
-  publishes it. Its state file is written before the dispatch, so a dispatch
-  that GitHub refuses is made again by the next tick.
+- The tick that merges the pull request of a port writes the state file of
+  its version, with `run: null`. That version is dispatched before any other
+  one, by that tick or by the first one that has room.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
   dispatches nothing. The one exception is the push of a version it declares:
@@ -229,7 +236,8 @@ A backfill builds and publishes one pending version of a package that is on
   once. A run is rerun three times at most: `rerun: true` for a run that was
   already rerun three times makes the version `needs-maintainer`.
 - `.state/backfill/<pkg>/<version>.yaml` holds `status`, `run` (the last build
-  run dispatched for the version), `rerun` (`true` when the worker judged that
+  run dispatched for the version, `null` while its build is not dispatched
+  yet), `rerun` (`true` when the worker judged that
   run a runner flake), `blocked_on` (only with `blocked-on-dependency`) and
   `notes`.
 - `status` is `backfilling`, `needs-maintainer`, `blocked-on-dependency`,
@@ -251,14 +259,15 @@ A backfill builds and publishes one pending version of a package that is on
   adds no version, changes no `tag`, `filename` or `sha256`, keeps the workflow
   and adds no `continue-on-error`. A commit that fails a check
   is not pushed and the version becomes `needs-maintainer`. After a push the
-  step removes `run`, and the next tick dispatches the version again.
+  step writes `run: null`, and a tick dispatches the version again when there
+  is room.
 - The orchestrator deletes the file once the version is no longer pending on
   `main`. A green run that leaves the version pending makes it
   `needs-maintainer`. The file of a version that `main` does not declare is
   deleted too, unless it is a version to declare.
 - To answer a `needs-maintainer` question, edit `notes` and set `backfilling`.
-  Keep `run` to send a worker to that run again, or remove it to get a new
-  build. Deleting a file re-queues the version from scratch; `parked` excludes
+  Keep `run` to send a worker to that run again, or set `run: null` to get a
+  new build. Deleting a file re-queues the version from scratch; `parked` excludes
   it. Creating a file with `status: backfilling` starts that version on the
   next tick, ahead of the order.
 - A build dispatched by hand skips the limits. The orchestrator sees the

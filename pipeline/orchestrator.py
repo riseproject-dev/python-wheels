@@ -22,9 +22,11 @@ a port that was just merged is backfilled at once. A version that a blocked
 package waits for, and that main does not declare, is backfilled too: a worker
 session declares it first.
 
-New work is limited by the riscv64 jobs of the repository that are queued or in
-progress, as GitHub lists them. A build that ended holds nothing, whatever its
-result, and neither does a port or a version that waits for a worker.
+Every build is dispatched by a tick, and only while fewer than MAX_JOBS riscv64
+jobs of the repository are queued or in progress, as GitHub lists them. A build
+that ended holds nothing, whatever its result, and neither does a port or a
+version that waits for a worker. A build that is wanted and not dispatched yet
+has `run: null` in its state file: a later tick dispatches it.
 
 `gh` must be authenticated as the riseproject-dev App: a merge, a push or a
 dispatch made with GITHUB_TOKEN raises no events, so CI and publishing would
@@ -56,9 +58,9 @@ BACKFILL_WORKFLOW = "backfill-worker.yml"
 # Port packages in flight. The backfill flow has no such limit: it starts
 # versions until MAX_JOBS riscv64 jobs are queued or in progress.
 MAX_PORTS = 12
-# No package gets a place in the port flow, and no version one in the backfill
-# flow, once that many riscv64 jobs of the repository are queued or in
-# progress. The last one that gets a place can take the total over it.
+# No build is dispatched, no failed job is rerun and no package gets a place
+# in the port flow once that many riscv64 jobs of the repository are queued or
+# in progress. The last build dispatched can take the total over it.
 MAX_JOBS = 70
 # The statuses of a run that has not completed.
 UNFINISHED = ("queued", "in_progress", "requested", "waiting", "pending")
@@ -654,9 +656,11 @@ def tick(push):
     fixes = []  # versions that want a worker
     reruns = []  # versions that want a rerun of the failed jobs of their run
     dispatches = []  # versions that want a dispatch of their build
+    port_builds = []  # port packages that want a dispatch of the build of their branch
+    port_reruns = {}  # port package -> the red runs whose failed jobs it wants rerun
     launches = []  # (package, version or None, whether it is a triage) of the workers to launch
     merged = set()  # port packages whose pull request this tick merged
-    published = set()  # versions whose backfill this tick started at a merge
+    published = []  # versions of the ports this tick merged, which want their build
     in_flight = set()  # port packages in flight
     wanted = {}  # (package, version) that main has to declare -> what waits for it
     live = {}  # run that has not completed -> its riscv64 jobs queued or in progress
@@ -708,8 +712,8 @@ def tick(push):
         Returns False when GitHub refuses the dispatch; the next tick tries again.
         A dispatch that GitHub accepted counts even when its response has no
         run id: the version is in flight and its jobs are queued. Its state
-        file then has no `run`, so a later tick dispatches the version again
-        once no build run of the package is active on main.
+        file then keeps `run: null`, so a later tick dispatches the version
+        again once no build run of the package is active on main.
         """
         entry = {"status": "backfilling"} | backfills.get(key, {})
         entry.pop("rerun", None)
@@ -722,28 +726,23 @@ def tick(push):
                 return False
             if run is None:
                 actions[key] = "build dispatched, GitHub returned no run id"
-            else:
-                entry["run"] = run
+            entry["run"] = run
             save(key, entry)
         backfills[key] = entry
         return True
 
     def publish(pkg):
-        """Backfill the version of a port that was just merged, whatever the limits.
+        """Backfill the version of a port that was just merged.
 
         A merge builds nothing: main already declared the version. Its state
-        file is written before the dispatch, so that a dispatch GitHub refuses
-        is made again by the next tick. The run that the merge raised on main
-        builds nothing and is no reason to wait.
+        file says that its build is not dispatched yet, and step 7 dispatches
+        it before any other version.
         """
         # A file that the pull request brought itself is not in this checkout:
         # the run that its merge raises builds its version.
         for version in newest_first(version_jobs(pkg))[:1]:
-            key = (pkg, version)
-            published.add(key)
-            save(key, {"status": "backfilling"})
-            if not start(key):
-                actions[key] = "dispatch failed, the next tick dispatches the build"
+            published.append((pkg, version))
+            save((pkg, version), {"status": "backfilling", "run": None})
 
     def follow(key, entry):
         """Step 4 for one backfill state file, first match wins."""
@@ -757,7 +756,7 @@ def tick(push):
             forget(key, "no longer pending, state file deleted")
         elif entry["status"] != "backfilling":
             pass
-        elif "run" not in entry:
+        elif entry.get("run") is None:
             dispatches.append(key)
         elif (run := build_run(entry["run"])) is None:
             actions[key] = "build run unreadable"
@@ -796,51 +795,29 @@ def tick(push):
             checks = check_state(head_checks)
             if checks == "running":
                 continue
-            # A worker judged the red runs a runner flake. The failed jobs of
-            # those that can still be rerun are rerun, and the request is spent.
+            # A worker judged the red runs a runner flake. Step 7 reruns the
+            # failed jobs of those that can still be rerun. With none, the
+            # request is spent.
             if port and ports.get(pkg, {}).get("rerun"):
                 flaky = [
                     run
                     for run in failed_runs(head_checks)
                     if run["run_attempt"] <= MAX_RERUNS
                 ]
-                if flaky and not push:
-                    actions[pkg] = "would rerun the failed jobs"
-                    continue
-                try:
-                    for run in flaky:
-                        rerun_failed_jobs(run["id"])
-                except subprocess.CalledProcessError:
-                    actions[pkg] = "rerun refused"
+                if flaky:
+                    port_reruns[pkg] = flaky
                     continue
                 del ports[pkg]["rerun"]
                 if push:
                     state.write(pkg, ports[pkg])
-                if flaky:
-                    actions[pkg] = "failed jobs rerun"
-                    continue
             if port and (checks == "red" or has_new_feedback(pr)):
                 repairs.append(pkg)
             elif checks != "green":
                 continue
-            # Main declares the version, so the checks built nothing: the
-            # build is dispatched on the branch, and its run joins the checks.
+            # Main declares the version, so the checks built nothing: step 7
+            # dispatches the build on the branch, and its run joins the checks.
             elif port and port_file(pkg) and not built(pkg, head):
-                if not push:
-                    actions[pkg] = "would dispatch the build"
-                    continue
-                try:
-                    run = dispatch_pr_build(pkg)
-                    actions[pkg] = "build dispatched"
-                except subprocess.CalledProcessError:
-                    actions[pkg] = "build dispatch failed"
-                    continue
-                if run is not None:
-                    builds[pkg] = {
-                        "id": run,
-                        "status": "queued",
-                        "html_url": f"https://github.com/{REPO}/actions/runs/{run}",
-                    }
+                port_builds.append(pkg)
             elif not push:
                 actions[pkg] = "would merge"
             elif merge(pr):
@@ -971,7 +948,7 @@ def tick(push):
         matrix |= {
             entry["run"]: jobs(*key)
             for key, entry in backfills.items()
-            if "run" in entry
+            if entry.get("run")
         }
         live = {
             run: matrix.get(run, 0) if count is None else count
@@ -1047,8 +1024,58 @@ def tick(push):
             for launched in launches:
                 launch_worker(*launched)
 
-        # 7. Queue backfill builds
+        # 7. Queue builds, while fewer than MAX_JOBS riscv64 jobs are queued
+        # or in progress. What does not fit waits for a later tick, with
+        # `run: null` in its state file. Ports come first, then the versions
+        # that have a state file, then new versions.
+        for pkg in sorted(port_builds, key=port_order):
+            run = None
+            if total >= MAX_JOBS:
+                actions[pkg] = "build waits for room"
+            elif not push:
+                actions[pkg] = "would dispatch the build"
+                total += jobs(pkg)
+            else:
+                try:
+                    run = dispatch_pr_build(pkg)
+                except subprocess.CalledProcessError:
+                    actions[pkg] = "build dispatch failed"
+                else:
+                    actions[pkg] = "build dispatched"
+                    total += jobs(pkg)
+            if run is not None:
+                builds[pkg] = {
+                    "id": run,
+                    "status": "queued",
+                    "html_url": f"https://github.com/{REPO}/actions/runs/{run}",
+                }
+            # The state file tells whether the build of the head commit was
+            # dispatched.
+            entry = ports.get(pkg, {"status": "porting"})
+            if entry.get("run", 0) != run:
+                ports[pkg] = entry | {"run": run}
+                if push:
+                    state.write(pkg, ports[pkg])
+        for pkg, flaky in port_reruns.items():
+            if total >= MAX_JOBS:
+                actions[pkg] = "rerun waits for room"
+                continue
+            if push:
+                try:
+                    for run in flaky:
+                        rerun_failed_jobs(run["id"])
+                except subprocess.CalledProcessError:
+                    actions[pkg] = "rerun refused"
+                    continue
+                del ports[pkg]["rerun"]
+                state.write(pkg, ports[pkg])
+            actions[pkg] = (
+                "failed jobs rerun" if push else "would rerun the failed jobs"
+            )
         for key in reruns:
+            if total >= MAX_JOBS:
+                actions[key] = "rerun waits for room"
+                continue
             entry = dict(backfills[key])
             if push:
                 try:
@@ -1061,9 +1088,14 @@ def tick(push):
             actions[key] = (
                 "failed jobs rerun" if push else "would rerun the failed jobs"
             )
-        for key in sorted(dispatches, key=backfill_order):
+        # The version of a port that was just merged comes first. The run
+        # that the merge raised on main builds nothing and is no reason to
+        # wait.
+        for key in [*published, *sorted(dispatches, key=backfill_order)]:
+            if total >= MAX_JOBS:
+                actions[key] = "build waits for room"
             # A build someone dispatched by hand: wait for it to end.
-            if build_active(key[0]):
+            elif key not in published and build_active(key[0]):
                 actions[key] = "build waits for the run active on main"
             elif start(key):
                 total += jobs(*key)
@@ -1178,7 +1210,7 @@ def report(
         "",
         f"Pending: {sum(map(len, pending.values()))} versions of {len(pending)} packages, which would queue {pending_jobs} riscv64 jobs.",
         "",
-        f"Queued or in progress: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No package and no version gets a place at or above it.",
+        f"Queued or in progress: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No build is dispatched at or above it.",
         "",
         f"- Ports: {len(in_flight)} packages, for a limit of {MAX_PORTS}.",
         f"- Backfills: {len(backfilling)} versions, with no limit but the riscv64 jobs.",
@@ -1232,7 +1264,7 @@ def report(
         pkg, version = key
         entry = backfills.get(key, {})
         build = ""
-        if "run" in entry:
+        if entry.get("run"):
             url = f"https://github.com/{REPO}/actions/runs/{entry['run']}"
             result = runs.get(key, {}).get("conclusion") or runs.get(key, {}).get(
                 "status"

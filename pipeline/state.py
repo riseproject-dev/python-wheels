@@ -6,6 +6,7 @@ A state file holds only what GitHub cannot report. A port has one file per
 package, `.state/port/<pkg>.yaml`:
 
     status: porting
+    run: 52163354861   # the build dispatched on the branch, null before a dispatch
     rerun: true        # only when the worker judged the red runs a runner flake
     blocked_on:        # only with blocked-on-dependency
       - shiboken6==6.12.1
@@ -21,13 +22,18 @@ its port worker is launched.
 A backfill has one file per version, `.state/backfill/<pkg>/<version>.yaml`:
 
     status: backfilling
-    run: 52131435437   # last build run dispatched for this version
+    run: 52131435437   # last build run dispatched for this version, null before a dispatch
     rerun: true        # only when the worker judged that run a runner flake
     blocked_on:        # only with blocked-on-dependency
       - scipy-openblas32==0.3.34.237.2
     notes: |
       Evidence for the status, handoff for the next worker,
       or the question for the maintainer.
+
+`run: null` says that the build is wanted and not dispatched yet, and so does
+a file with no `run`. A worker never dispatches: the final step of its run
+writes `run: null` when it pushed commits, and the orchestrator dispatches the
+build once riscv64 jobs leave room for it, then writes the id of the run.
 
 A package is named by its normalized PyPI name and a version exactly as
 `docs/packages/<pkg>.yaml` writes it. Every function takes a package and an
@@ -97,15 +103,11 @@ def read(pkg, version=None):
         return None
     if type(entry.get("rerun", False)) is not bool:
         return None
-    if version is None:
-        return entry if entry.get("status") in PORT_STATUSES else None
-    if (
-        entry.get("status") in BACKFILL_STATUSES
-        # bool is an int, and `run: true` is not a run.
-        and type(entry.get("run", 0)) is int
-    ):
-        return entry
-    return None
+    # bool is an int, and `run: true` is not a run.
+    if entry.get("run") is not None and type(entry["run"]) is not int:
+        return None
+    statuses = PORT_STATUSES if version is None else BACKFILL_STATUSES
+    return entry if entry.get("status") in statuses else None
 
 
 def read_ports():
