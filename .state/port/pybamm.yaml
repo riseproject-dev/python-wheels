@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52410059250
 notes: |
   Port of pybamm 26.12.1.0, the version docs/packages/pybamm.yaml on main declares
   (also the live PyPI latest on 2026-12-28). One target, 3.11-abi3:manylinux, one matrix
