@@ -1,6 +1,37 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- pyarrow==26.0.1
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28 against live PyPI 5.13.1 (Requires-Python >=3.9, no
+  runtime deps; license Apache-2.0 per the earlier triage). Genuine gap: PyPI has
+  cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64, macOS arm64, win_amd64
+  and pyemscripten plus an sdist, and none for riscv64. pypi.riseproject.dev
+  answers 404 for perspective-python. No package/perspective-python branch or
+  PR exists, and main has no workflow or package file.
 
-  Triaged 2026-12-23 against live PyPI 5.13.1 (Apache-2.0, Requires-Python >=3.9, no runtime deps). Genuine gap: cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64, macOS arm64, win_amd64 and pyemscripten plus an sdist, none for riscv64 on PyPI or pypi.riseproject.dev (404); no PR, branch or workflow exists. Blocked on test dependency pyarrow for cp311: the target is one cp311-abi3 wheel tested on cp311, the upstream test conftest imports pyarrow, and neither PyPI nor pypi.riseproject.dev has any cp311 riscv64 pyarrow wheel (3.11 slots for 25.0.1, 26.0.0 and 26.0.1 are declared in docs/packages/pyarrow.yaml but unfilled; PR 5148 'pyarrow: fix build' is an open draft). Other test deps resolve (numpy, pandas, duckdb, robyn, psutil, tornado, polars-runtime-32 on RISE; anywidget, polars universal). Unblock when a cp311 riscv64 pyarrow wheel is on pypi.riseproject.dev. Port plan: build from an upstream v5.13.1 checkout (maturin, rust/perspective-python, features abi3,generate-proto); perspective-server build.rs unconditionally calls protoc-bin-vendored 3.3.0, which has no riscv64 binary, so a patch must take PROTOC from the environment and supply a protoc for riscv64; CMake builds Arrow 18.1.0, protobuf, re2 and Boost from source; the anywidget and jupyterlab assets are platform-independent and need upstream's emscripten/pnpm JS build (upstream build_js job) before packaging. Stage: triage complete, no worktree or branch.
+  Still blocked on the test dependency pyarrow for cp311. The target is one
+  cp311-abi3 wheel. Upstream's build.yaml at v5.13.1 tests it only on
+  Python 3.11 (test_python job, `pytest -v --pyargs 'perspective.tests'
+  --timeout=300`), and rust/perspective-python/requirements.txt pins
+  pyarrow==23.0.1, which the test conftest imports. Neither PyPI (pyarrow
+  27.0.0 has no riscv64 wheel) nor pypi.riseproject.dev has a cp311 riscv64
+  pyarrow wheel. The RISE wheels are cp312 and newer only. The 3.11 slots of
+  docs/packages/pyarrow.yaml are unfilled. pyarrow 26.0.1 (3.11
+  manylinux/musllinux included) is backfilling: run 52289359795 was in
+  progress on main at triage time. The blocked_on entry returns this package
+  to the queue once 26.0.1 is no longer pending.
+
+  Other test deps have cp311/abi3 riscv64 wheels on RISE: numpy, pandas,
+  duckdb, robyn, psutil, tornado, polars-runtime-32. anywidget and polars are
+  universal.
+
+  Port plan for later: build from an upstream v5.13.1 checkout (maturin,
+  rust/perspective-python, features abi3,generate-proto). perspective-server's
+  build.rs always calls protoc-bin-vendored 3.3.0, which has no riscv64
+  binary, so a patch must take PROTOC from the environment and supply a
+  protoc for riscv64. CMake builds Arrow 18.1.0, protobuf, re2 and Boost from
+  source. The anywidget and jupyterlab assets are platform-independent and
+  need upstream's emscripten/pnpm JS build (the build_js job) before
+  packaging. Re-verify the license and the source repo
+  (github.com/perspective-dev/perspective) at the tag when writing the package
+  file.
