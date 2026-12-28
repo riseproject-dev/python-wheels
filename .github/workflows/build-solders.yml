@@ -42,24 +42,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build solders ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build solders ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          # pyo3's abi3-py310 feature is on unconditionally (Cargo.toml), so one
-          # abi3 wheel serves every GIL-ful interpreter up to cp314 (abi3 wheels
-          # are forward-compatible; only the cp310 build actually compiles).
-          # cp314t is dropped: an abi3-tagged wheel cannot serve a free-threaded
-          # interpreter, and there is no Cargo feature to opt out of abi3-py310
-          # without patching Cargo.toml (same shape as gotcha 322/326, but here
-          # because the ABI itself is fixed rather than a pyo3 version ceiling).
-          - tag: cp310-abi3
-            build: >-
-              cp310-manylinux_riscv64 cp311-manylinux_riscv64
-              cp312-manylinux_riscv64 cp313-manylinux_riscv64
-              cp314-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -67,31 +54,53 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "kevinheavey/solders"
       ref: "${{ matrix.version }}"
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
-      timeout-minutes: 90
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 180
 
       patches: true
 
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
-      cibw-build: "${{ matrix.build }}"
+      # One abi3 wheel is built on the floor interpreter and retested on the
+      # newer ones; patches/solders/<version> raise pyo3's abi3 feature to it.
+      cibw-build: >-
+        ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+        cp312-${{ matrix.platform }}_riscv64 cp313-${{ matrix.platform }}_riscv64
+        cp314-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
+      post-build: |-
+        python3 - "$GITHUB_WORKSPACE"/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-${{ matrix.wheel-tag }}-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
       # solders ships no [tool.cibuildwheel]; install the Rust toolchain its
-      # maturin backend needs (rustup honors the checkout's rust-toolchain.toml).
-      # perl (not just the image's default perl-interpreter) is needed because
-      # openssl-sys builds its vendored OpenSSL from source here (gotcha 46).
-      cibw-before-all-linux: "dnf -y install perl && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # maturin backend needs. perl is needed because openssl-sys builds its
+      # vendored OpenSSL from source here (gotcha 46).
+      cibw-before-all-linux: >-
+        if command -v dnf >/dev/null; then dnf -y install perl; else apk add --no-cache perl; fi &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      # The rust-toolchain.toml pin of older releases has no riscv64 musl host
+      # toolchain (gotcha 636).
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        ${{ matrix.platform == 'musllinux' && 'RUSTUP_TOOLCHAIN=stable' || '' }}
       # based58/maturin have no riscv64 wheel on public PyPI, so pip falls back to
       # building maturin from source (which itself needs a Rust toolchain in the
       # test venv and fails); pull the prebuilt riscv64 wheels from our own
       # registry instead.
-      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true"
+      # based58 has no riscv64 musllinux wheel. Its sdist pins maturin<0.13,
+      # whose ring 0.16.20 has no riscv64 support, and lacks the LICENSE file a
+      # current maturin needs: build its git tag, as build-based58.yml does.
+      cibw-before-test: >-
+        ${{ matrix.platform == 'musllinux' && 'pip install maturin && pip install --no-build-isolation "based58 @ https://github.com/kevinheavey/based58/archive/refs/tags/0.1.1.tar.gz"' || '' }}
       # pybip39/mnemonic dropped from requires: pybip39 has no riscv64 wheel
       # anywhere, and building it from source needs maturin, which needs `ring`
       # 0.16.20 - an old pinned transitive dep whose build.rs has no riscv64
       # target-detection branch at all (panics on `Option::unwrap()`), so no
-      # index routing can fix this. The patch above guards
-      # tests/test_keypair.py's two pybip39-dependent tests with skipif so the
-      # other 13 tests in that file still run.
+      # index routing can fix this. The patch guards tests/test_keypair.py's
+      # two pybip39-dependent tests with skipif so the other tests in that
+      # file still run.
       cibw-test-requires: "pytest based58 typing-extensions jsonalias"
       cibw-test-sources: "tests"
       cibw-test-command: "python -c \"import solders.solders as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest -v tests"
