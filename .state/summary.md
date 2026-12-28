@@ -6,7 +6,7 @@ Backfill: 1314 of 4135 declared versions published (31.8 %).
 
 Pending: 2805 versions of 1320 packages, which would queue 15882 riscv64 jobs.
 
-Queued or in progress: 75 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 52 versions, with no limit but the riscv64 jobs.
