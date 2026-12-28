@@ -1,2 +1,20 @@
 status: backfilling
-run: 52262267479
+run: null
+notes: |
+  Run 52262267479 (attempt 1): every manylinux job passed (cp311-cp314t);
+  all six musllinux jobs failed in before-build, e.g. job 161619030420
+  (cp311-musllinux): requirements/openblas.txt pins
+  scipy-openblas32==0.3.30.0.8, which has a manylinux riscv64 wheel but no
+  musllinux one on PyPI or pypi.riseproject.dev.
+  Fix (commit "scipy: fix build"): patches/scipy/1.17.1/0004 pins
+  0.3.31.22.0, the pin of upstream 1.18.0, published for both manylinux and
+  musllinux riscv64. It applies to v1.17.1 after patches 0001-0003.
+  Local check under QEMU in musllinux_1_2_riscv64
+  sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb,
+  cp311: the old pin reproduces the CI error, the patched before-build
+  script passes, and meson setup finds scipy-openblas 0.3.31.dev and
+  configures. No full wheel build or test run was done locally.
+  Next: the orchestrator rebuilds 1.17.1. If the musllinux tests fail,
+  look first at linalg/OpenBLAS tests (see the 1.14.1 and 1.15.2 OpenBLAS
+  pins) and at musl-only failures (gotcha 286). The cp311 manylinux wheel,
+  which is still pending, also builds with 0.3.31.22.0 now.
