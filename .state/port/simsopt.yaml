@@ -3,24 +3,25 @@ blocked_on:
 - jaxlib
 notes: |
   Re-triaged 2026-12-28. Still blocked on jaxlib.
-  Gap: simsopt 1.11.1 (latest on PyPI, MIT) ships cp310-cp313 manylinux_2_28
-  x86_64/aarch64 and macOS wheels plus an sdist. It has no riscv64 wheel on PyPI,
-  and pypi.riseproject.dev/simple/simsopt/ returns 404. main has no
-  docs/packages/simsopt.yaml and no build-simsopt.yml. No PR and no
-  package/simsopt branch exists.
-  Blocker: the 1.11.1 requires_dist requires jax>=0.2.5 and jaxlib>=0.1.56
-  unconditionally. No extra gates them. jax 0.12.2 pins jaxlib==0.12.2.
-  jaxlib is wheel-only. No release on PyPI has a riscv64 file, and
-  pypi.riseproject.dev/simple/jaxlib/ returns 404. This repo's jaxlib port is
-  parked (.state/port/jaxlib.yaml, PR #526): XLA's embed_bitcode genrule has no
-  RISC-V branch. As a result, pip install simsopt cannot resolve on riscv64.
-  Condition to unblock: a riscv64 jaxlib wheel on PyPI or on RISE. Then
-  re-triage and focus on simsoptpp's own build.
-  Earlier read of simsoptpp at v1.11.1, kept for the port worker: it uses
-  scikit-build-core + pybind11 (C++20). OpenMP and Boost are optional (Boost
-  headers are fetched when missing). Eigen, xtensor, xtensor-python, xsimd and
-  fmt are vendored submodules. There is no MPI, PETSc or Fortran in the C++
-  build. CMakeLists.txt has a generic-arch fallback for unknown CPUs and a
-  NO_XSIMD escape hatch, which upstream tests in non_simd_tests.yml. The pinned
-  xsimd already supports riscv64. Upstream's wheel.yml runs cibuildwheel
-  2.22.0 with manylinux_2_28 images, a template a riscv64 leg could extend.
+
+  Current state: latest PyPI release simsopt 1.11.1 (requires_python >=3.8),
+  wheels cp310-cp313 manylinux_2_28 x86_64/aarch64 plus macOS, and an sdist.
+  No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/simsopt/ is 404. main
+  has no build-simsopt.yml and no docs/packages/simsopt.yaml, and there is no
+  package/simsopt branch or pull request.
+
+  Blocker: the unconditional runtime requirements include jax>=0.2.5 and
+  jaxlib>=0.1.56 (no extra gates them). jax is pure Python but requires a
+  matching jaxlib. jaxlib (latest 0.12.2) has no sdist and no riscv64 wheel in
+  any release on PyPI, and pypi.riseproject.dev/simple/jaxlib/ is 404. This
+  repository's jaxlib port is parked (.state/port/jaxlib.yaml): XLA's
+  embed_bitcode genrule has no RISC-V backend branch and needs upstream
+  changes. Other runtime deps (numpy, scipy, Deprecated, monty, ruamel.yaml,
+  sympy, f90nml, pyevtk, matplotlib) were not the blocker.
+
+  Changes the status: a riscv64 jaxlib wheel on PyPI or pypi.riseproject.dev.
+  Then triage again; the C++ extension (simsoptpp, scikit-build-core +
+  pybind11, C++20, vendored Eigen/xtensor/xsimd/fmt, optional OpenMP/Boost,
+  generic -O3 fallback for unknown CPUs, NO_XSIMD escape hatch, cibuildwheel
+  wheel.yml with manylinux_2_28) looked portable when read at tag v1.11.1.
+  License MIT per PyPI metadata; verify at the tag when it is ported.
