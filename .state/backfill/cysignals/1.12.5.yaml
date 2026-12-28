@@ -1,1 +1,21 @@
 status: backfilling
+run: 52280480855
+notes: |
+  2026-12-28: declared 1.12.5 for passagemath-ppl (cp311-cp313, manylinux and musllinux, no
+  patches) in one commit, "cysignals: add version 1.12.5". Its push raises the first CI build.
+
+  The same commit fixes build-cysignals.yml, which could not have built this version:
+  - patches go through the patches input with patches-required: false (the old git apply failed
+    for a version with no patches/ directory);
+  - cibw-test-sources and cibw-test-command run upstream's tests from the checkout ("Test source
+    tests does not exist" otherwise);
+  - verify_wheels accepts the licence in dist-info/ or dist-info/licenses/.
+  These apply to every version of the package.
+
+  Local check: ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU, the workflow's patch and configure steps, then cibuildwheel 4.2.0 for all six
+  targets: built and passed in 40 minutes (6-7 minutes each). The verify_wheels script passed,
+  as did an alarm/segfault smoke test on each wheel. Upstream's only test is skipped there
+  (needs cypari2). The 1.13.0 patch was checked with git apply --check.
+
+  Next action: none unless the build run fails.
