@@ -25,3 +25,39 @@ versions:
     sha256: af4c8a5bd4f891d85b4c5c62fa805863bd3a84b3d8b5ddf9e42d2be62250ea01
     platform: manylinux
     requires-python: '>=3.12'
+- version: 3.4.0.post104
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post105
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post106
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post107
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post108
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post109
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post111
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post112
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post115
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post119
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post120
+  files:
+  - python: 3.12:manylinux
+- version: 3.4.0.post121
+  files:
+  - python: 3.12:manylinux
