@@ -1,24 +1,34 @@
-status: porting
+status: blocked-on-dependency
+blocked_on:
+- astropy-healpix==2.0.1
 notes: |
-  Genuine gap: sunpy 8.0.2 (PyPI latest, requires-python >=3.12) ships cp312-abi3 wheels for
-  x86_64, aarch64, macOS and Windows plus a py3-none-any wheel, and no riscv64 wheel on PyPI or
-  pypi.riseproject.dev. It builds one C extension, sunpy.io._pyana (ANA reader), as abi3 through
-  EXTENSION_HELPERS_PY_LIMITED_API=cp312, which is upstream's own recipe.
-  Dependencies: numpy, astropy (cp311-abi3), pyerfa (cp39-abi3), scipy, matplotlib, h5py, pandas,
-  contourpy, lxml and reproject have riscv64 wheels on pypi.riseproject.dev. Pure Python: the rest.
-  numcodecs and astropy-healpix (test extras) were built from source locally, which is slow.
-  opencv-python, glymur and cdflib are not in the test extras used.
-  Package file docs/packages/sunpy.yaml is written (8.0.2, one target 3.12-abi3:manylinux, BSD-3-Clause
-  verified in pyproject.toml at v8.0.2; license-files LICENSE.rst and licenses/*.rst). The workflow is
-  not on main. Plan for it: setup matrix include (one cp312-abi3 row), cibw-build
-  `${{ matrix.python }}-${{ matrix.platform }}_riscv64`, EXTENSION_HELPERS_PY_LIMITED_API=${{ matrix.python }},
-  PIP_ONLY_BINARY=numpy, SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SUNPY. Test with extras core,tests-only:
-  `pytest -p no:warnings --doctest-rst -m "not mpl_image_compare" --pyargs sunpy`, after asserting that
-  sunpy.io._pyana is a .abi3.so. Add a verify_wheels job (abi3 .so, LICENSE.rst, licenses/ASTROPY.rst) and publish.
-  Local (porting-agent image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
-  QEMU): pip wheel of the 8.0.2 sdist built sunpy-8.0.2-cp312-abi3-linux_riscv64.whl in a few
-  minutes; the install with [core,tests-only] resolved riscv64 wheels except numcodecs and
-  astropy-healpix, which compiled from source (about 30 min). The test run did not happen: the
-  command passed -n0 and xdist is not installed. Budget was spent after that.
-  No branch or pull request exists. Next for the port: write the workflow above and run the pytest line
-  once on the built wheel, without -n.
+  Blocker (checked 2026-12-28): upstream's `tests` extra and sunpy[map] need reproject, which needs
+  astropy-healpix. pypi.riseproject.dev lists only its cp314t wheel, and the 2.0.1 sdist does not
+  compile in manylinux_2_39_riscv64 (GCC 14, implicit declaration of strcmp in _core.c, the defect
+  patches/astropy-healpix/2.0.1 fixes). So the cp312 target cannot run upstream's tests in CI, and
+  riscv64 users on that image cannot install sunpy[map] from source. Unblocks when astropy-healpix
+  2.0.1 is no longer pending.
+  Maintainer: that may not happen by itself. Its release astropy-healpix-v2.0.1-20260908131420 has a
+  cp312-abi3 manylinux wheel that docs/packages/astropy-healpix.yaml stopped listing; the pending slots
+  are 3.11-abi3 (manylinux, musllinux) and 3.14t:musllinux, while build-astropy-healpix.yml builds only
+  cp312-abi3 and cp314t manylinux. If a cp312 wheel is listed again with the version still pending,
+  set sunpy to `triaged` by hand.
+
+  Local run (porting-agent image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  cibuildwheel 4.2.0 under QEMU, v8.0.2): with that release wheel installed in before-test, the cp312-abi3
+  wheel built and the full test run passed: 2862 passed, 278 skipped, 3 xfailed (tests 33 min, total 51 min).
+  Nothing else blocks. No branch or pull request exists; PyPI latest is still 8.0.2.
+
+  Next, once unblocked, write build-sunpy.yml (tried locally apart from the post-build check):
+  - setup matrix as `include` (one cp312-abi3 row) calling _build-cibuildwheel.yml, repository sunpy/sunpy,
+    ref v<version>, checkout-fetch-depth 0 and checkout-fetch-tags true, timeout 360, then publish.
+  - cibw-build `${{ matrix.python }}-${{ matrix.platform }}_riscv64`, artifact-tag
+    `${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64`.
+  - cibw-environment-linux: EXTENSION_HELPERS_PY_LIMITED_API=${{ matrix.python }}
+    PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+  - cibw-test-extras "tests"; cibw-test-environment PIP_ONLY_BINARY=numcodecs (zarr 3.5.0 otherwise pulls the
+    numcodecs 0.18.0 sdist; drop it once RISE has 0.18.0).
+  - cibw-test-command: python -c "import sunpy.io._pyana" && pytest -p no:warnings --doctest-rst --pyargs sunpy
+    (from upstream's build_dists job in ci.yml; the import guards against silently skipped ANA tests).
+  - post-build wheel check: .so files are exactly sunpy/compiler_version.abi3.so and sunpy/io/_pyana.abi3.so;
+    licences include LICENSE.rst, licenses/ASTROPY.rst, licenses/GLUE.rst. No patches needed.
