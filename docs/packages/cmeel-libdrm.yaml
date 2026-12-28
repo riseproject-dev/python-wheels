@@ -1,0 +1,8 @@
+package-name: cmeel-libdrm
+source-code: https://github.com/cmake-wheel/cmeel-libdrm
+license: MIT
+versions:
+- version: 2.4.118
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
