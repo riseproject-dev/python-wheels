@@ -60,9 +60,7 @@ jobs:
         id: http-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
-          path: |
-            http-cache.sqlite
-            github-cache.sqlite
+          path: http-cache.sqlite
           key: orchestrator-http-cache-${{ github.run_id }}
           restore-keys: orchestrator-http-cache-
 
@@ -81,7 +79,5 @@ jobs:
       - name: Save the HTTP cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
-          path: |
-            http-cache.sqlite
-            github-cache.sqlite
+          path: http-cache.sqlite
           key: ${{ steps.http-cache.outputs.cache-primary-key }}
