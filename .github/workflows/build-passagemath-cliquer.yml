@@ -104,6 +104,7 @@ jobs:
     # own [project] dependencies is empty - it only lists cysignals under
     # [build-system] requires - so cibuildwheel's fresh test venv needs
     # it supplied explicitly here.
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before creating it.
     # sagemath-repl/-graphs (the real test extras) are unported, so this
     # stands in a minimal duck-typed graph rather than sage's own,
     # replaying cliquer.pyx's own doctest for the Petersen graph.
@@ -130,6 +131,7 @@ jobs:
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-before-all-linux: |-
         set -euo pipefail
+        mkdir -p "$HOME/.sage"
         if command -v apk >/dev/null; then
         apk add --no-cache gmp-dev mpfr-dev mpc1-dev curl
         else
@@ -144,6 +146,8 @@ jobs:
         make install
         ldconfig || true
       cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
         LIBRARY_PATH=/usr/local/lib:$LIBRARY_PATH
         LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
         CPATH=/usr/local/include:$CPATH
