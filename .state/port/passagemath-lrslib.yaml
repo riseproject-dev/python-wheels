@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against 10.8.17, the latest PyPI release (git tag passagemath-10.8.17 of
   github.com/passagemath/passagemath; the distribution lives in pkgs/sagemath-lrslib, and its
