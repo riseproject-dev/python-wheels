@@ -1,0 +1,198 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `dockcross-manylinux` job of
+# https://github.com/mavlink/MAVSDK/blob/v4.7.0/.github/workflows/linux.yml
+# and on its `python system tests` step.
+name: Build mavsdk wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/mavsdk.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mavsdk.yml'
+      - 'docs/packages/mavsdk.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: mavsdk
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build mavsdk ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    env:
+      MAVSDK_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout MAVSDK v${{ env.MAVSDK_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: mavlink/MAVSDK
+          ref: v${{ env.MAVSDK_VERSION }}
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build wheel
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+          ABI3_FLOOR: ${{ matrix.abi3-floor }}
+        run: |
+          cat > "$RUNNER_TEMP/build-mavsdk.sh" <<'EOF'
+          set -eux
+          # Rocky 10 has no perl-core; perl is the full distribution OpenSSL's Configure needs.
+          dnf install -y perl libstdc++-static
+          git config --global --add safe.directory '*'
+          cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF \
+            -DCMAKE_INSTALL_PREFIX=build/manylinux/cpp/install -DBUILD_MAVSDK_SERVER=OFF \
+            -Bbuild/manylinux/cpp -Scpp
+          cmake --build build/manylinux/cpp -j"$(nproc)" --target install
+          # BUNDLE_STATIC_RUNTIME's flags without its libatomic.a, which the image's GCC does not ship and nothing references.
+          cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=build/manylinux/c/install \
+            -DCMAKE_PREFIX_PATH="$PWD/build/manylinux/cpp/install;$PWD/build/manylinux/cpp/third_party/install" \
+            -DBUILD_SHARED_LIBS=ON -DBUILD_EXAMPLES=OFF \
+            -DCMAKE_SHARED_LINKER_FLAGS="-static-libgcc -static-libstdc++ -Wl,--exclude-libs,ALL" \
+            -Bbuild/manylinux/c -Sc
+          cmake --build build/manylinux/c -j"$(nproc)" --target install
+          mkdir -p py/mavsdk/mavsdk/lib
+          objcopy --strip-debug build/manylinux/c/install/lib/libcmavsdk.so py/mavsdk/mavsdk/lib/libcmavsdk.so
+
+          # Upstream's wheel carries no licence; ship MAVSDK's and those of the libraries linked into libcmavsdk.so.
+          cp LICENSE.md py/mavsdk/LICENSE.md
+          while read -r dep file; do
+            src=$(find build/manylinux/cpp/third_party/"$dep" -path "*/src/$dep/$file" -not -path '*-build/*' | head -n 1)
+            test -n "$src"
+            cp "$src" "py/mavsdk/LICENSE.$dep.${file//\//_}"
+          done <<'LICENCES'
+          asio asio/LICENSE_1_0.txt
+          curl COPYING
+          fmt LICENSE
+          libevents LICENSE.md
+          liblzma COPYING
+          libmavlike LICENSE
+          mavlink COPYING
+          nlohmann_json LICENSE.MIT
+          openssl LICENSE.txt
+          picosha2 LICENSE
+          tinyxml2 LICENSE.txt
+          zlib-ng LICENSE.md
+          LICENCES
+
+          python=/opt/python/$PYTHON_TAG-$PYTHON_TAG/bin/python
+          "$python" -m pip install -r py/requirements-dev.txt
+          cd py/mavsdk
+          "$python" setup.py bdist_wheel --py-limited-api "cp${ABI3_FLOOR/./}"
+          auditwheel repair --plat "$AUDITWHEEL_PLAT" -w /io/wheelhouse dist/mavsdk-*-linux_riscv64.whl
+          EOF
+          docker run --rm \
+            -v "$(pwd)":/io \
+            -v "$RUNNER_TEMP/build-mavsdk.sh":/build-mavsdk.sh:ro \
+            --workdir /io \
+            -e PYTHON_TAG -e ABI3_FLOOR \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash /build-mavsdk.sh
+          ls -l wheelhouse
+
+      - name: Print the third-party build logs
+        if: failure()
+        run: tail -n 40 -v build/manylinux/cpp/third_party/*/*/src/*-stamp/*-*.log || true
+
+      - name: Check the wheel
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+        run: |
+          python3 - <<'EOF'
+          import glob, os, zipfile
+          version, tag = os.environ["MAVSDK_VERSION"], os.environ["WHEEL_TAG"]
+          wheels = glob.glob("wheelhouse/*.whl")
+          assert len(wheels) == 1, wheels
+          whl = os.path.basename(wheels[0])
+          assert whl.startswith(f"mavsdk-{version}-{tag}-manylinux_") and whl.endswith("_riscv64.whl"), whl
+          zf = zipfile.ZipFile(wheels[0])
+          names = zf.namelist()
+          lib = zf.read("mavsdk/lib/libcmavsdk.so")
+          assert lib[:4] == b"\x7fELF" and int.from_bytes(lib[18:20], "little") == 0xF3, "not a riscv64 ELF"
+          licences = {n.rsplit("/", 1)[1] for n in names if "/licenses/" in n} - {""}
+          expected = {
+              "LICENSE.md", "LICENSE.asio.asio_LICENSE_1_0.txt", "LICENSE.curl.COPYING",
+              "LICENSE.fmt.LICENSE", "LICENSE.libevents.LICENSE.md", "LICENSE.liblzma.COPYING",
+              "LICENSE.libmavlike.LICENSE", "LICENSE.mavlink.COPYING", "LICENSE.nlohmann_json.LICENSE.MIT",
+              "LICENSE.openssl.LICENSE.txt", "LICENSE.picosha2.LICENSE", "LICENSE.tinyxml2.LICENSE.txt",
+              "LICENSE.zlib-ng.LICENSE.md",
+          }
+          assert licences == expected, sorted(licences ^ expected)
+          print(whl, "ok")
+          EOF
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install the wheel and the test dependencies
+        run: uv pip install wheelhouse/*.whl pytest
+
+      - name: Run upstream's Python system tests
+        working-directory: py/test
+        timeout-minutes: 20
+        run: |
+          python -c "import mavsdk, sys; assert '/site-packages/' in mavsdk.__file__, mavsdk.__file__"
+          python -m pytest -v
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: mavsdk-${{ env.MAVSDK_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish mavsdk ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: mavsdk
+      version: ${{ matrix.version }}
