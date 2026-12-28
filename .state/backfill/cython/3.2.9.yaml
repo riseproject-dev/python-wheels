@@ -1,6 +1,5 @@
 status: backfilling
 run: 52122806807
-rerun: true
 notes: |
   Run 52122806807 attempt 1: the only failed job is 161171494992
   (cp311-abi3-musllinux_riscv64, runner rise-riscv-runner-3qitnegus). The
