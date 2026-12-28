@@ -26,7 +26,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [pybammsolvers:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pybammsolvers.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  |  |  |  | build waits for room |
 | [dipy:1.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dipy/1.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325918721) |  |  |  |
@@ -116,7 +115,7 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [pybamm](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | queued |  |  |  |  | triage worker launched |
+| [pybamm](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52363938284) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
