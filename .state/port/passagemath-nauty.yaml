@@ -1,22 +1,41 @@
-status: porting
+status: blocked-on-dependency
+blocked_on:
+- passagemath-graphs==10.8.17
 notes: |
-  Live check 2026-12-27: PyPI latest 10.8.17 (sdist + cp311, cp312-abi3, cp314t wheels
-  for manylinux/musllinux x86_64/aarch64 and macOS). No riscv64 wheel on PyPI, no
-  main workflow, no package/passagemath-nauty branch; pypi.riseproject.dev has no
-  project page. Genuine gap. License GPL-2.0-or-later (sdist pyproject.toml).
-  Source: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-nauty
-  (pyproject.toml.m4, setup.py, repair_wheel.py), same split layout as the already ported
-  passagemath-bliss / -cliquer / -mcqd / -graphs: copy build-passagemath-bliss.yml
-  and its patches/ as the model (see gotcha 722 on VERSION.txt, and the passagemath-conf
-  version pin note in build-tool-drift-and-pins.md).
-  Build requires: setuptools>=77, pkgconfig, passagemath-conf/-setup/-environment
-  ~=10.8.17.0, cython>=3.1,<3.4, cysignals>=1.11.2. Pin passagemath-conf to the matrix version.
-  Runtime deps: cysignals (ported, build-cysignals.yml on main), passagemath-environment
-  (py3-none-any universal), passagemath-graphs ~=10.8.17.0. RISK: main declares
-  passagemath-graphs only at 10.8.13 (published); a pip install of nauty 10.8.17 on
-  riscv64 needs graphs 10.8.17, so a graphs upgrade is needed for the install test
-  (the nauty wheel itself builds from sdist and bundles nauty C code, no system lib).
-  Targets (check_versions): 3.11, 3.12-abi3, 3.14t, each manylinux+musllinux (6 jobs).
-  Upstream wheels are built with cibuildwheel in the passagemath repo; test command:
-  sage-style doctests via passagemath-repl, or at minimum import sage.graphs.graph_generators_pyx
-  / geng wrapper smoke test.
+  Port worker 2026-12-28. Genuine gap confirmed: PyPI latest is 10.8.17 (the version
+  docs/packages/passagemath-nauty.yaml declares), with sdist + cp311, cp312-abi3, cp314t
+  wheels for x86_64/aarch64/macOS only. There is no riscv64 wheel on PyPI, the RISE
+  simple page 404s, no package/passagemath-nauty branch and no PR exist.
+
+  Blocker: [project] dependencies of 10.8.17 hard-require passagemath-graphs~=10.8.17.0
+  (plus cysignals and passagemath-environment, a universal wheel). No riscv64 wheel of
+  passagemath-graphs 10.8.17 exists on PyPI or RISE; main declares and publishes only
+  10.8.13, which ~=10.8.17.0 rejects. cibuildwheel's test step installs the wheel with
+  its dependencies, so every row would source-build all of passagemath-graphs 10.8.17,
+  and users could not install the published wheel. graphs 10.8.17 itself needs
+  passagemath-categories~=10.8.17.0. On main, categories 10.8.17 is declared, and its
+  backfill run 52262247902 succeeded on 2026-12-28, so it is not listed here.
+  Condition to change: passagemath-graphs 10.8.17 gets declared and published (the
+  backfill flow declares it from the blocked_on entry). Then set porting/triaged.
+
+  Correction to the triage note: the sdist does NOT bundle nauty's C code.
+  sage/libs/nauty.pyx is an empty marker extension (py_limited_api=True). setup.py calls
+  sage_setup(spkgs=['nauty']), so passagemath-conf's make(nauty-ensure) builds nauty
+  into SAGE_LOCAL. repair_wheel.py then tars ~50 nauty programs (geng, dreadnaut, shortg,
+  countg, ...) into sage_wheels/bin. That is the same shape as build-passagemath-cddlib.yml,
+  the model to copy. Next worker should:
+  - use source: pypi-sdist and patches: true. The sdist has no LICENSE, so add a licence
+    patch like patches/passagemath-cddlib/10.8.13 (GPL-2.0-or-later for the package,
+    plus nauty's own licence text for the bundled binaries). Check whether a gpl_sources
+    job is needed, as bliss/cliquer have one.
+  - override cibw-repair-wheel-command-linux to pin "passagemath-conf~=<version>.0"
+    (gotcha 721), and set LDFLAGS=-Wl,-Ttext-segment=0x200000 on manylinux for the
+    non-PIE bundled programs (gotcha 595, as cddlib does). before-all installs
+    gmp/mpfr/mpc devel (host-requires).
+  - test: run sage_wheels/bin/geng (e.g. `geng -c 4 -u` counts 6 connected graphs) and
+    countg/dreadnaut. The upstream test extra is passagemath-repl doctests.
+  - matrix rows (pending_versions.py): cp311, cp312 (cp312-abi3) and cp314t, each on
+    manylinux and musllinux. Keep every row. cp311 has no riscv64 cysignals wheel
+    (RISE cysignals 1.12.6+ is >=3.12; 1.12.5 has a backfilling state file), so the cp311
+    rows need a cysignals source fallback, or must wait for cysignals 1.12.5 cp311.
+  Nothing was built locally this iteration: the runtime dependency gap decides the status.
