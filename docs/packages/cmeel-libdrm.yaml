@@ -1,5 +1,5 @@
 package-name: cmeel-libdrm
-source-code: https://github.com/cmake-wheel/cmeel-libdrm
+source-code: https://github.com/cmake-wheel/cmeel-libdrm.git
 license: MIT
 versions:
 - version: 2.4.118
