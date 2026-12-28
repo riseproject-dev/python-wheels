@@ -2,9 +2,9 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 5056 declared versions published (26.0 %).
+Backfill: 1315 of 5073 declared versions published (25.9 %).
 
-Pending: 3725 versions of 1370 packages, which would queue 18908 riscv64 jobs.
+Pending: 3742 versions of 1371 packages, which would queue 19027 riscv64 jobs.
 
 Queued or in progress: 78 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -66,7 +66,7 @@ State files:
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-palp/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pillow-avif-plugin:1.5.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pillow-avif-plugin/1.5.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368422203) |  |  |
-| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  | worker launched |
+| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52382264537) |  |  |
 | [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368394336) |  |  |
 | [python-calamine:0.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-calamine/0.2.3.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368379355) |  |  |
 | [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -77,7 +77,7 @@ State files:
 | [spacy-alignments:0.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/spacy-alignments/0.9.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [statsmodels:0.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/statsmodels/0.15.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [stim:1.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stim/1.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symengine/0.16.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368435328) |  |  |
+| [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symengine/0.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368355864) |  |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52282363979) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
@@ -128,13 +128,13 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [cvc5:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cvc5.yaml) |  |  |  |  |  | pushed: cvc5: declare v1.5.0 |
-| [cvxpy:1.10.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cvxpy.yaml) |  |  |  |  |  | pushed: cvxpy: declare v1.9.4, v1.10.0 |
-| [cvxpy-base:1.10.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cvxpy-base.yaml) |  |  |  |  |  | pushed: cvxpy-base: declare v1.9.4, v1.10.0 |
-| [cwcwidth:0.1.13](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cwcwidth.yaml) |  |  |  |  |  | pushed: cwcwidth: declare v0.1.13 |
-| [cyberwave-geometry:0.2.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyberwave-geometry.yaml) |  |  |  |  |  | pushed: cyberwave-geometry: declare v0.2.0, v0.2.5 |
-| [cyclonedds:11.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyclonedds.yaml) |  |  |  |  |  | pushed: cyclonedds: declare v11.1.0, v11.1.1 |
-| [cylp:0.94.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cylp.yaml) |  |  |  |  |  | pushed: cylp: declare v0.94.2, v0.94.3 |
-| [cyscale:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyscale.yaml) |  |  |  |  |  | pushed: cyscale: declare v0.8.1 |
-| [cyseq:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyseq.yaml) |  |  |  |  |  | pushed: cyseq: declare v0.1.4 |
-| [cyvcf2:0.35.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyvcf2.yaml) |  |  |  |  |  | pushed: cyvcf2: declare v0.35.0, v0.35.1 |
+| [d2-bin:0.9.0.post1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/d2-bin.yaml) |  |  |  |  |  | pushed: d2-bin: declare v0.9.0 |
+| [daal:2026.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/daal.yaml) |  |  |  |  |  | pushed: daal: declare v2026.2.0 |
+| [daqp:0.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/daqp.yaml) |  |  |  |  |  | pushed: daqp: declare 5 versions |
+| [databend-driver:0.35.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databend-driver.yaml) |  |  |  |  |  | pushed: databend-driver: declare v0.34.3, v0.35.0 |
+| [databento-dbn:0.79.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databento-dbn.yaml) |  |  |  |  |  | pushed: databento-dbn: declare 6 versions |
+| [databricks:1.33.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databricks.yaml) |  |  |  |  |  | pushed: databricks: declare 10 versions |
+| [databricks-zerobus-ingest-sdk:1.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databricks-zerobus-ingest-sdk.yaml) |  |  |  |  |  | pushed: databricks-zerobus-ingest-sdk: declare v1.11.0, v1.12.0, v1.13.0 |
+| [dataframely:3.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dataframely.yaml) |  |  |  |  |  | pushed: dataframely: declare v3.1.3, v3.1.4 |
+| [datafusion:56.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/datafusion.yaml) |  |  |  |  |  | pushed: datafusion: declare v56.0.0 |
+| [dbmate-bin:2.38.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dbmate-bin.yaml) |  |  |  |  |  | pushed: dbmate-bin: declare v2.37.0, v2.38.2 |
