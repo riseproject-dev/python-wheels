@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 126 blocked
-- 85 blocked-on-dependency
-- 60 queued
+- 86 blocked-on-dependency
+- 59 queued
 - 27 backfilling
 - 18 not-applicable
 - 12 triaged
@@ -81,7 +81,6 @@ State files:
 | [sqlbabel:0.164.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | triaged |  |  |  |  |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
-| [biobear](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/biobear.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52303861301) |  |  |
 | [cmeel-autoconf](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-autoconf.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304120496) |  |  |
 | [cmeel-automake](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-automake.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304312953) |  |  |
 | [cmeel-casadi-kin-dyn](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-casadi-kin-dyn.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304469522) |  |  |
@@ -125,8 +124,9 @@ State files:
 | [pvapy](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52322085298) |  |  |
 | [pybloomfiltermmap3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52322333095) |  |  |
 | [pycalphad](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycalphad.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52325903380) |  |  |
+| [pycatch22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycatch22.yaml) | queued |  |  |  |  | triage worker launched |
 | [tensorflow-data-validation](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tensorflow-data-validation.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304114513) |  |  |
-| [vmecpp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vmecpp.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52304108484) |  |  |
+| [vmecpp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vmecpp.yaml) | queued |  |  |  |  | triage worker launched |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
