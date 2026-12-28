@@ -1,6 +1,28 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- tensorflow
+- tfx-bsl==1.22.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: pyfarmhash<0.4,>=0.2.2, tensorflow<2.23,>=2.22, tfx-bsl<1.23,>=1.22.0, google-apitools<0.5.32,>=0.5.31.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Latest PyPI release is tensorflow-data-validation 1.22.0
+  (requires_python >=3.10,<4): Linux wheels cp310-cp314 manylinux_2_24/2_28 x86_64 only, plus
+  macOS arm64. No riscv64 wheel on PyPI, pypi.riseproject.dev/simple/tensorflow-data-validation/
+  is 404, and main has no build-tensorflow-data-validation.yml, docs/packages file or
+  package/tensorflow-data-validation pull request. The gap is genuine: setup.py builds a C++/pybind11
+  extension (tensorflow_data_validation/pywrap) with Bazel against a vendored TensorFlow source tree.
 
-  4 Linux wheels upstream (abi: cp310,cp311,cp312,cp313); no riscv64 on PyPI or pypi.riseproject.dev. BLOCKED ON `tensorflow`, CONFIRMED FROM UPSTREAM SOURCE AT TAG v1.21.0 (github.com/tensorflow/data-validation): setup.py's install_requires pins `tensorflow>=2.21,<2.22` as a hard, non-extras runtime dependency (tensorflow_data_validation imports `tensorflow` directly for dtypes/ops), and this repo's own `tensorflow` entry is `status: parked` at exactly `2.21.0` with zero riscv64 work started and no docs/packages/tensorflow.yaml (pypi.riseproject.dev/simple/tensorflow/ -> 404) - so the version pin would already be satisfied the day tensorflow itself is unparked and published, but not before. Build-time shape (read-only, not attempted): setup.py's `_BazelBuildCommand` compiles real C++/pybind11 (`tensorflow_data_validation/pywrap`) via Bazel 7.7.0; WORKSPACE vendors TensorFlow itself as a Bazel source archive (`org_tensorflow_no_deps`, pinned commit `a481b1026`) rather than linking a pip-installed tensorflow package, so the native build is not gated the same way tensorflow-io's configure.py is (gotcha-worthy: no `tf.sysconfig.get_compile_flags()` call found anywhere in this tree) - but the resulting wheel still cannot import without a riscv64 tensorflow wheel at runtime, and compiling even the pywrap subset against a vendored TF tree is itself a nontrivial Bazel build in TF's own class. Arrow/pybind11 prior art already in this repo if revisited: pyarrow (published, cp312-cp314+cp314t riscv64) and apache-beam (PR #1726, cp312-cp314) both show the cibuildwheel-on-pybind11-C++ shape works here; TFMD (tensorflow-metadata, TDV's other required dep) is not yet in this queue either. Revisit once `tensorflow` (or a `tensorflow-cpu`-shaped equivalent at a 2.21.x-compatible version) is published on pypi.riseproject.dev. No worktree, branch, workflow or PR opened - this is a dependency wait, not an infeasibility finding. RE-CHECKED 2026-11-09: still blocked, not on apache-beam (which is published). The 1.21.0 Requires-Dist confirms three hard prerequisites: tensorflow>=2.21,<2.22 (parked here, registry 404), tfx-bsl>=1.21.0,<1.22 (blocked-on-dependency here, itself waiting on tensorflow), and tensorflow-metadata>=1.21.0,<1.22. apache-beam[gcp]>=2.53,<3 and pyarrow>=14 are satisfiable. Ordering: tensorflow -> tfx-bsl -> tensorflow-data-validation. Latest upstream is still 1.21.0.
+  Requires-Dist of 1.22.0, checked for riscv64 on 2026-12-28:
+  - tensorflow>=2.22,<2.23: MISSING. Latest tensorflow 2.22.1 ships x86_64/aarch64 Linux wheels
+    only, no sdist; RISE registry 404. .state/port/tensorflow.yaml is parked (disproportionate
+    full TensorFlow Bazel/XLA build, no riscv64 mapping upstream). Hard runtime import.
+  - tfx-bsl>=1.22.0,<1.23: MISSING. Latest 1.22.0 is x86_64/macOS only; RISE 404;
+    .state/port/tfx-bsl.yaml is blocked-on-dependency on tensorflow.
+  - tensorflow-metadata>=1.22.0,<1.23: available (1.22.0 py3-none-any).
+  - pyfarmhash>=0.2.2,<0.4: no gap. 0.3.2 has only an sdist and Windows wheels, so every Linux
+    architecture builds it from source; RISE only has 0.5.1 (outside the pin).
+  - apache-beam[gcp]>=2.53,<3: apache-beam is built here; its gcp extra's google-apitools
+    (<0.5.32,>=0.5.31) is pure Python (0.5.31 py2-none-any wheel plus sdist), so not a blocker.
+  - pyarrow>=14, numpy, pandas, protobuf, absl-py, joblib, six: available.
+
+  Ordering: tensorflow -> tfx-bsl -> tensorflow-data-validation. Re-triage when a riscv64
+  tensorflow 2.22.x and tfx-bsl 1.22.x exist; if upstream has moved on by then, re-check the pins
+  of the then-latest release (the blocked_on entries name the 1.22.0 requirements).
