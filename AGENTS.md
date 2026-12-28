@@ -116,7 +116,7 @@ in progress. The aim is to keep 70 of them on the runners.
   port flow, the versions of the backfill flow that have a state file, with
   the version of a port it just merged first, then new pending versions.
 - No package gets a place in the port flow once the total is 70 or more.
-- At most 12 packages are in flight in the port flow. The backfill flow has
+- At most 20 packages are in flight in the port flow. The backfill flow has
   no limit of its own: a tick starts versions until 70 riscv64 jobs are queued
   or in progress.
 - Ports come before backfills. A tick gives places to packages before it
