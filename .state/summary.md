@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 5073 declared versions published (25.9 %).
+Backfill: 1315 of 5106 declared versions published (25.8 %).
 
-Pending: 3742 versions of 1371 packages, which would queue 19027 riscv64 jobs.
+Pending: 3775 versions of 1375 packages, which would queue 19155 riscv64 jobs.
 
-Queued or in progress: 78 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 77 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 17 packages, for a limit of 20.
 - Backfills: 54 versions, with no limit but the riscv64 jobs.
@@ -33,7 +33,7 @@ State files:
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368371445) |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  |  |
+| [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  | worker launched |
 | [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368362577) |  |  |
 | [highspy:1.15.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/highspy/1.15.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igraph:0.11.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igraph/0.11.9.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52376194658) |  |  |  |
@@ -66,7 +66,7 @@ State files:
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-palp/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pillow-avif-plugin:1.5.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pillow-avif-plugin/1.5.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368422203) |  |  |
-| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52382264537) |  |  |
+| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  | rerun waits for room |
 | [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368394336) |  |  |
 | [python-calamine:0.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-calamine/0.2.3.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368379355) |  |  |
 | [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -128,13 +128,14 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [d2-bin:0.9.0.post1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/d2-bin.yaml) |  |  |  |  |  | pushed: d2-bin: declare v0.9.0 |
-| [daal:2026.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/daal.yaml) |  |  |  |  |  | pushed: daal: declare v2026.2.0 |
-| [daqp:0.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/daqp.yaml) |  |  |  |  |  | pushed: daqp: declare 5 versions |
-| [databend-driver:0.35.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databend-driver.yaml) |  |  |  |  |  | pushed: databend-driver: declare v0.34.3, v0.35.0 |
-| [databento-dbn:0.79.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databento-dbn.yaml) |  |  |  |  |  | pushed: databento-dbn: declare 6 versions |
-| [databricks:1.33.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databricks.yaml) |  |  |  |  |  | pushed: databricks: declare 10 versions |
-| [databricks-zerobus-ingest-sdk:1.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/databricks-zerobus-ingest-sdk.yaml) |  |  |  |  |  | pushed: databricks-zerobus-ingest-sdk: declare v1.11.0, v1.12.0, v1.13.0 |
-| [dataframely:3.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dataframely.yaml) |  |  |  |  |  | pushed: dataframely: declare v3.1.3, v3.1.4 |
-| [datafusion:56.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/datafusion.yaml) |  |  |  |  |  | pushed: datafusion: declare v56.0.0 |
-| [dbmate-bin:2.38.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dbmate-bin.yaml) |  |  |  |  |  | pushed: dbmate-bin: declare v2.37.0, v2.38.2 |
+| [dcc-mcp-server:0.22.6](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dcc-mcp-server.yaml) |  |  |  |  |  | pushed: dcc-mcp-server: declare 23 versions |
+| [dclab:0.75.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dclab.yaml) |  |  |  |  |  | pushed: dclab: declare 7 versions |
+| [ddtrace:4.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ddtrace.yaml) |  |  |  |  |  | pushed: ddtrace: declare 13 versions |
+| [debugpy:1.8.23](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/debugpy.yaml) |  |  |  |  |  | pushed: debugpy: declare v1.8.23 |
+| [deebot-client:18.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/deebot-client.yaml) |  |  |  |  |  | pushed: deebot-client: declare v18.8.0, v18.9.0 |
+| [deltalake:1.6.6](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/deltalake.yaml) |  |  |  |  |  | waits for the build to end: deltalake: declare v1.7.0 |
+| [deltalite:0.1.21](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/deltalite.yaml) |  |  |  |  |  | pushed: deltalite: declare 6 versions |
+| [demoparser2:0.42.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/demoparser2.yaml) |  |  |  |  |  | pushed: demoparser2: declare v0.42.2 |
+| [depthai:3.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/depthai.yaml) |  |  |  |  |  | pushed: depthai: declare 5 versions |
+| [dimod:0.12.24](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dimod.yaml) |  |  |  |  |  | pushed: dimod: declare v0.12.24 |
+| [dioptrin:0.21.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dioptrin.yaml) |  |  |  |  |  | pushed: dioptrin: declare 32 versions |
