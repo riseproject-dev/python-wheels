@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52379583053
 notes: |
   Port of cmeel-omniorb 4.3.4 (still the latest on PyPI, 2026-12-28; no riscv64 wheel on PyPI, RISE simple index 404, no package/cmeel-omniorb branch or PR before this iteration).
 
