@@ -41,3 +41,7 @@ versions:
     filename: datafusion-55.0.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 12f88deecddbd517db30b3c0e2e1db35bb18d5f49507e0e43ad846394777f084
     requires-python: '>=3.10'
+- version: 56.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
