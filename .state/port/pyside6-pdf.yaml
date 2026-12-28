@@ -1,6 +1,24 @@
-status: queued
+status: blocked
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28 against live state. PyPI latest 6.12.1.140 (requires_python >=3.10,<3.16),
+  five cp310-abi3 wheels (macOS universal2, manylinux_2_34 x86_64, manylinux_2_39 aarch64,
+  win_amd64, win_arm64), no sdist, no riscv64 wheel; pypi.riseproject.dev/simple/pyside6-pdf/ is 404;
+  no build-pyside6-pdf.yml on main and no package/pyside6-pdf PR. The gap is real.
 
-  Triaged 2026-12-13 against live PyPI (latest 6.12.1.140, requires_python >=3.10,<3.16, files: macOS/manylinux_2_34 x86_64/manylinux_2_39 aarch64/win; no riscv64, no sdist, so genuine gap). Hard dependency Requires-Dist PySide6_Essentials==6.12.1 (exact pin); pypi.riseproject.dev has only pyside6-essentials 6.11.2 (no 6.12.x) and shiboken6 6.11.2/6.12.0. No open or merged PR for pyside6-pdf; no build-pyside6-pdf.yml on origin/main. Additional risk: the build-pyside6-essentials notes record Rocky 10 AppStream lacks Qt Pdf -devel coverage (Addons build gap). Unblock: publish pyside6-essentials 6.12.1 (and matching shiboken6 6.12.1) on pypi.riseproject.dev, and confirm Qt Pdf devel packages are available in the riscv64 build image; then re-triage and port from the shared pyside-setup Addons build. Stage: blocked-on-dependency. Decision 2026-12-13 (revised): ship the reduced 32-of-41-module wheel; the 9 modules with no riscv64 Qt provider are omitted; the port MUST add a user-facing note about this to docs/packages/pyside6-addons.yaml. pyside6-pdf requires the QtPdf modules in pyside6-addons, which the reduced wheel omits, so it stays blocked until a riscv64 QtPdf provider exists. Re-checked 2026-12-18: shiboken6 and pyside6-essentials 6.12.1 (and the reduced pyside6-addons 6.12.1) are now on pypi.riseproject.dev; the remaining blocker is the missing riscv64 QtPdf provider.
+  Python dependencies are available: the only Requires-Dist is PySide6_Essentials==6.12.1, and
+  pypi.riseproject.dev has pyside6_essentials-6.12.1-cp311-abi3-manylinux_2_39_riscv64.whl, along with
+  shiboken6 6.12.1 and the reduced pyside6-addons 6.12.1.
+
+  Blocker (native, not a PyPI name, so no blocked_on): the wheel is the QtPdf/QtPdfWidgets bindings
+  plus bundled libQt6Pdf.so.6, libQt6PdfQuick.so.6 and libQt6PdfWidgets.so.6. In Qt these libraries
+  come from the qtwebengine source module, which builds on Chromium's pdfium and gn. The riscv64 build
+  image (Rocky 10 manylinux_2_39) has no provider. Rocky 10 AppStream and CRB riscv64 carry only
+  qt6-qtbase 6.10.1 among these packages, with no qt6-qtpdf or qt6-qtwebengine. EPEL 10 ships
+  qt6-qtpdf(-devel) 6.10.1 for x86_64 only and has no riscv64 tree (Everything/riscv64 returns 404).
+  pyside6-addons on main does not build the Pdf modules either.
+
+  Unblock when a riscv64 Qt Pdf 6.x provider exists for the build image: an EPEL or Rocky riscv64
+  qt6-qtpdf-devel, or a maintainer decision to build qtwebengine's QtPdf (pdfium) from source for
+  riscv64, which would be its own large project. Then re-triage. The port would use pyside-setup at
+  tag v6.12.1, with target 3.11-abi3:manylinux (upstream cp310-abi3 clamped to the floor), license
+  LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only, and the shared shiboken6/pyside6 recipe.
