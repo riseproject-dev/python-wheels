@@ -1,5 +1,5 @@
 package-name: passagemath-meataxe
-source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-meataxe
+source-code: https://github.com/passagemath/passagemath
 license: GPL-2.0-or-later
 versions:
 - version: 10.8.17
