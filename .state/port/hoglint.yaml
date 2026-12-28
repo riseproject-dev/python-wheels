@@ -1,6 +1,26 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- meteorjson==3.13.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: meteorjson>=3.13.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against live PyPI 0.3.12 (tag v0.3.12, license MIT per
+  the GitHub repo and the pyproject classifier, source
+  https://github.com/PostHog/hoglint, active). requires-python >=3.14
+  (imports compression.zstd). Maturin Rust build (binding/Cargo.toml, module
+  hoglint_native, plus a hoglint-facts binary staged by bin/stage-facts into
+  wheel-data; recipe in .github/workflows/wheels.yml: bin/stage-facts then
+  maturin build --release --locked). Genuine gap: the wheels are cp312-abi3
+  for macOS x86_64/arm64 and manylinux2014 x86_64/aarch64 only, with no sdist
+  and no riscv64 wheel. pypi.riseproject.dev/simple/hoglint/ returns 404. No
+  PR, branch, package file or build-hoglint.yml exists on main.
 
-  Triaged 2026-12-13 against live PyPI 0.3.10 (requires-python >=3.14; maturin Rust build of the hoglint_native module plus a hoglint-facts binary). Genuine gap: wheels are cp312-abi3 for macOS x86_64/arm64 and manylinux2014 x86_64/aarch64 only, no sdist, no riscv64 on PyPI or pypi.riseproject.dev (/simple/hoglint/ 404). No PR, branch or build-hoglint.yml on origin/main. Runtime dependency meteorjson[orjson]>=3.13.0 (compiled, trailofbits/meteorjson) has no riscv64 wheel on PyPI (3.13.0 ships x86_64/aarch64/i686/armv7l only) and no RISE registry entry (/simple/meteorjson/ 404), and no port PR or workflow exists; meteorjson-orjson 0.1.0 is py3-none-any and orjson 3.13.0 and pyyaml 6.0.4 already have RISE riscv64 wheels. Unblock when: meteorjson 3.13.x is published on pypi.riseproject.dev for cp314 (and cp315 if in the matrix). Then re-triage and port hoglint from the upstream wheels.yml recipe (bin/stage-facts then maturin build --release --locked). Reconsider after the meteorjson port lands.
+  Runtime dependencies: meteorjson[orjson]>=3.13.0 and pyyaml>=6.0.3. pyyaml
+  and orjson have RISE riscv64 wheels. meteorjson-orjson 0.1.0 is
+  py3-none-any. meteorjson 3.13.0 is ported now: build-meteorjson.yml is on
+  main (PR #6577, merged 2026-12-27) and docs/packages/meteorjson.yaml
+  declares 3.13.0, cp311-cp315 manylinux and musllinux. That version is
+  still pending: .state/backfill/meteorjson/3.13.0.yaml is backfilling with
+  run null, and pypi.riseproject.dev/simple/meteorjson/ still returns 404.
+
+  Unblock when meteorjson 3.13.0 is no longer pending, then re-triage. When
+  porting, the upstream tag is cp312-abi3 while requires-python is >=3.14, so
+  check that check_versions.py --python-targets gives sensible targets.
