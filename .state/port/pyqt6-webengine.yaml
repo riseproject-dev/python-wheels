@@ -3,7 +3,8 @@ blocked_on:
 - pyqt6-webengine-qt6
 - pyqt6
 notes: |
-  Re-triaged 2026-12-28. Genuine gap, blocked on the two runtime companions.
+  Re-triaged 2026-12-28 (checked twice that day, no change). Genuine gap, blocked
+  on the two runtime companions.
   Live state: PyPI latest is 6.140.1 (requires_python >=3.10), with cp310-abi3
   wheels for manylinux_2_34_x86_64, manylinux_2_39_aarch64, macOS universal2,
   win_amd64, win_arm64, plus an sdist. No riscv64 wheel on PyPI, and
