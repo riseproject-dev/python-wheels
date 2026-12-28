@@ -25,3 +25,10 @@ versions:
     filename: nvtx-0.2.16-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: ceb55a98b49ba1b44844aa26b1dc0c114d6ca4abb80eccc1f989e6b95e6e004a
     requires-python: '>=3.9'
+- version: 0.2.17
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
