@@ -1,7 +1,17 @@
 status: porting
 notes: |
-  PyPI latest is 0.5.1 (no riscv64 wheel upstream; none on pypi.riseproject.dev). Genuine gap, Rust/maturin extension.
-  Draft pull request #6579 (replaces closed #5463) is open from package/openrsxl, rebased on main (head 67a237e3f). It carries three commits unchanged from #5463: workflow, xdist, serial temp-file tests.
-  Prior run 52094976267 on #5463 (head e50a1642): 8 of 10 legs succeeded; cp311 and cp313 musllinux were cancelled when #5463 closed, not failed. The new pull request's first run covers every leg.
-  Not run locally: the earlier CI runs already built and tested these legs, so no QEMU build was started this iteration.
-  Next action: if the checks on #6579 are red, repair from the failing job; if green the orchestrator merges.
+  Draft pull request #6579 (package/openrsxl). PyPI latest is 0.5.1; no riscv64 wheel there or on pypi.riseproject.dev.
+
+  Acted on build run 52163354861 (head 0a903dfbc), 7 of 10 legs green:
+  - cp314-musllinux: upstream test_fuzz::test_string_roundtrip drew U+FFFE, which openpyxl with lxml cannot save. Reproduced locally with that value; patched in patches/openrsxl/0.5.1.
+  - cp312-musllinux: rustup's musl rustc hung compiling pyo3 until the 180 min timeout. Run 52094976267 showed the same on cp311-musllinux. musllinux now builds with Alpine's rustc (rustup toolchain link), as build-libcst.yml and build-tokenizers.yml do for the same hang. That vendors libgcc_s into the musl wheels, hence the gpl_sources job.
+  - cp314t-manylinux: the runner had no Docker daemon. Runner fault, nothing changed for it.
+
+  Open risk: in run 52094976267, cp313-musllinux pytest stopped printing at 94% for 2 h until the timeout (not a cancel from closing #5463). Cause unknown. pytest now sets faulthandler_timeout=900: if it recurs, the job log names the hung test. A candidate, unproven, is tests/test_api_fuzz.py::test_api_sequences_extreme_coordinates.
+
+  Local, quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80 under QEMU (the image the musl legs use; the porting container was not used):
+  - cp314 wheel built with Alpine rustc 1.87.0 (15 min), then the whole workflow test script passed (175 min). faulthandler printed two stacks for slow, not hung, test_api_fuzz tests.
+  - cp314t and cp312 wheels built with the final before-script (about 27 min together); upstream's ported openpyxl suite passed on both.
+  Left to CI: manylinux legs, the other musl legs, gpl_sources, and the maturin-action run itself with an empty target.
+
+  Next action: if the build of the new head is red, repair from the failing job. A Docker daemon failure is a rerun.
