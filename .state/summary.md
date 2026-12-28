@@ -2,9 +2,9 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1317 of 8576 declared versions published (15.4 %).
+Backfill: 1317 of 8604 declared versions published (15.3 %).
 
-Pending: 7243 versions of 1491 packages, which would queue 32297 riscv64 jobs.
+Pending: 7269 versions of 1494 packages, which would queue 32378 riscv64 jobs.
 
 Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -131,14 +131,13 @@ State files:
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-modules.yaml) |  |  |  |  |  | waits for the build to end: passagemath-modules: declare 5 versions |
-| [plutoprint:0.24.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/plutoprint.yaml) |  |  |  |  |  | pushed: plutoprint: declare v0.23.0 |
-| [pnnx:20261020](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pnnx.yaml) |  |  |  |  |  | pushed: pnnx: declare v20261020 |
-| [polars-ds:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/polars-ds.yaml) |  |  |  |  |  | pushed: polars-ds: declare v0.14.0, v0.14.1 |
-| [polars-ols:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/polars-ols.yaml) |  |  |  |  |  | pushed: polars-ols: declare v1.1.0, v1.2.0 |
-| [polars-runtime-64:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/polars-runtime-64.yaml) |  |  |  |  |  | pushed: polars-runtime-64: declare v2.2.0 |
-| [polars-runtime-compat:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/polars-runtime-compat.yaml) |  |  |  |  |  | pushed: polars-runtime-compat: declare v2.2.0 |
-| [polyglot-sql-chio:0.13.10](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/polyglot-sql-chio.yaml) |  |  |  |  |  | pushed: polyglot-sql-chio: declare 14 versions |
-| [polyscope:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/polyscope.yaml) |  |  |  |  |  | pushed: polyscope: declare v2.7.0 |
-| [portforward:0.7.8](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/portforward.yaml) |  |  |  |  |  | pushed: portforward: declare v0.7.8 |
-| [postgast:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/postgast.yaml) |  |  |  |  |  | pushed: postgast: declare v0.3.0, v0.4.0, v0.5.0 |
-| [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shiboken6-generator.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52388758254) |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | merged |
+| [power-grid-model:1.13.265](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/power-grid-model.yaml) |  |  |  |  |  | pushed: power-grid-model: declare 50 versions |
+| [prek:0.6.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/prek.yaml) |  |  |  |  |  | pushed: prek: declare 8 versions |
+| [preshed:3.0.16](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/preshed.yaml) |  |  |  |  |  | pushed: preshed: declare v3.0.16 |
+| [primp:2.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/primp.yaml) |  |  |  |  |  | pushed: primp: declare v2.0.2, v2.0.3 |
+| [private-attribute-cpp:3.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/private-attribute-cpp.yaml) |  |  |  |  |  | pushed: private-attribute-cpp: declare 13 versions |
+| [promql-parser:0.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/promql-parser.yaml) |  |  |  |  |  | pushed: promql-parser: declare v0.12.0 |
+| [protobuf:7.37.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/protobuf.yaml) |  |  |  |  |  | pushed: protobuf: declare v7.37.1 |
+| [protovalidate:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/protovalidate.yaml) |  |  |  |  |  | pushed: protovalidate: declare v2.2.0 |
+| [proxsuite:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/proxsuite.yaml) |  |  |  |  |  | pushed: proxsuite: declare v0.8.0, v0.8.1, v0.8.2 |
+| [psd-tools:1.29.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/psd-tools.yaml) |  |  |  |  |  | pushed: psd-tools: declare 4 versions |
