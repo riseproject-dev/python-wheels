@@ -3,14 +3,45 @@ source-code: https://github.com/freywaid/dotted
 license: MIT
 versions:
 - version: 0.58.4
+  tag: dotted-notation-v0.58.4-20261228081207
   files:
   - python: 3.11:manylinux
+    filename: dotted_notation-0.58.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5cfa2cacbd1538c0331782db638b3e256fa63e67518809e47511b57c85f4796b
+    requires-python: '>=3.6'
   - python: 3.11:musllinux
+    filename: dotted_notation-0.58.4-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: b9dc1db2600f9d91c3bcd9b93b40c362fee662c1c3095d9259f8ba325250d499
+    requires-python: '>=3.6'
   - python: 3.12:manylinux
+    filename: dotted_notation-0.58.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 55cfc234467d7836358d5d8c087044c39b9d4da0294f48a660e6f8103b29576b
+    requires-python: '>=3.6'
   - python: 3.12:musllinux
+    filename: dotted_notation-0.58.4-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: d32369de87ccf38de514c6c58e9a9b4c40f888bf38f1b8209c702bd5c00a9403
+    requires-python: '>=3.6'
   - python: 3.13:manylinux
+    filename: dotted_notation-0.58.4-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7dbd5b1130f8c0e7418de7228cf3b0a8423c757c5320003405ffa8079ebdf298
+    requires-python: '>=3.6'
   - python: 3.13:musllinux
+    filename: dotted_notation-0.58.4-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: ca419f421d8ebfd421e7e1ea7f14f533e263b1e8d2fe2299581eab619919c9b3
+    requires-python: '>=3.6'
   - python: 3.14:manylinux
+    filename: dotted_notation-0.58.4-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 959f3ec7571a73fa60006fa175f0b2e7b2c91b6d3215a4a0e115d3a55f0dd3b7
+    requires-python: '>=3.6'
   - python: 3.14:musllinux
+    filename: dotted_notation-0.58.4-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: e96d893e757a97ecb6e9ea029de6b869caed7ebc225b970bd1adf6c242afee53
+    requires-python: '>=3.6'
   - python: 3.15:manylinux
+    filename: dotted_notation-0.58.4-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fa3a2176488abd869ec9348d9883f4a49893e4d314466da3ed3ff491076beadd
+    requires-python: '>=3.6'
   - python: 3.15:musllinux
+    filename: dotted_notation-0.58.4-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 3523588eda609c673c168f2040822b2c619a4a628e752ee6270235076fc15ae0
+    requires-python: '>=3.6'
