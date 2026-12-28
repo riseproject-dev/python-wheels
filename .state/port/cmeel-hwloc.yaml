@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52387762835
 notes: |
   Repair of 2026-12-28 on PR #6612. PyPI latest is still 2.11.2, the version docs/packages/cmeel-hwloc.yaml
   declares. pypi.riseproject.dev/simple/cmeel-hwloc/ is 404. The PR has no comments or reviews.
