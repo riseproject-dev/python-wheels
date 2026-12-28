@@ -1,0 +1,232 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors the build job of
+# https://github.com/duriantaco/skylos/blob/v5.13.0/.github/workflows/publish.yml
+# (tools/release/build_dist.py): the pure wheel, repacked by
+# tools/release/build_go_wheels.py with the static skylos-go engine inside.
+name: Build skylos wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/skylos.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-skylos.yml'
+      - 'docs/packages/skylos.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-skylos.yml'
+      - 'docs/packages/skylos.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: skylos
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build skylos ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+
+    env:
+      SKYLOS_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout skylos v${{ env.SKYLOS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: duriantaco/skylos
+          ref: v${{ env.SKYLOS_VERSION }}
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: tools/release/go-version.txt
+          cache: false
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.12'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Pin README links to the release tag for PyPI
+        run: python tools/release/pypi_readme.py --ref "v${SKYLOS_VERSION}" README.md
+
+      - name: Build the pure wheel
+        run: |
+          uv pip install "build>=1.2.2"
+          python -m build --wheel --installer uv --outdir pure
+
+      # build_go_wheels.py's default targets have no riscv64, so call its
+      # functions with one. The tag is manylinux only, the one target of
+      # docs/packages/skylos.yaml.
+      - name: Build wheel
+        run: |
+          python - <<'EOF'
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          sys.path.insert(0, "tools/release")
+          import build_go_wheels as b
+
+          target = b.Target("linux", "riscv64", ("manylinux_2_39_riscv64",))
+          (pure,) = Path("pure").glob("*-py3-none-any.whl")
+          out = Path("dist").resolve()
+          out.mkdir()
+          with tempfile.TemporaryDirectory() as scratch:
+              engine = b.build_engine(Path("skylos/engines/go").resolve(), target, Path(scratch))
+              b.make_platform_wheel(pure, engine, target, out)
+          EOF
+
+      - name: Check the wheel ships the riscv64 skylos-go engine
+        run: |
+          python - dist/*.whl <<'EOF'
+          import sys
+          import zipfile
+
+          assert sys.argv[1].endswith("-py3-none-manylinux_2_39_riscv64.whl"), sys.argv[1]
+          with zipfile.ZipFile(sys.argv[1]) as zf:
+              engine = zf.getinfo("skylos/engines/go/skylos-go")
+              assert (engine.external_attr >> 16) & 0o111, oct(engine.external_attr >> 16)
+              header = zf.read(engine)[:20]
+              assert header[:4] == b"\x7fELF", header
+              assert header[18] == 0xF3, header  # e_machine EM_RISCV
+              assert any(n.endswith(".dist-info/licenses/LICENSE") for n in zf.namelist())
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: skylos-${{ env.SKYLOS_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test skylos ${{ matrix.version }} on Python ${{ matrix.python-version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      SKYLOS_VERSION: ${{ matrix.version }}
+      SKYLOS_NO_UPDATE_CHECK: '1'
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout skylos v${{ env.SKYLOS_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: duriantaco/skylos
+          ref: v${{ env.SKYLOS_VERSION }}
+          path: skylos-src
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: skylos-${{ env.SKYLOS_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+          path: dist
+
+      # The Go tests run `go` on the projects they scan.
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e  # v7.0.0
+        with:
+          go-version-file: skylos-src/tools/release/go-version.txt
+          cache: false
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # The newest releases of these three have no riscv64 wheel yet; take the
+      # newest one that does instead of compiling.
+      - name: Install wheel
+        run: |
+          wheel=$(echo dist/*.whl)
+          uv pip install --only-binary libcst,pyyaml,tree-sitter-swift "${wheel}[test]"
+
+      # Upstream's smoke test (tools/release/build_dist.py smoke).
+      - name: Check the bundled Go engine
+        working-directory: ${{ runner.temp }}
+        run: |
+          report=$(skylos doctor --format json)
+          python - "$report" <<'EOF'
+          import json
+          import sys
+
+          engine = json.loads(sys.argv[1])["checks"]["go_engine"]
+          print(engine)
+          assert engine["status"] == "available", engine
+          assert engine["configured_by"] == "bundled", engine
+          EOF
+
+      # Run the Go engine tests from outside the checkout, so they import the
+      # installed wheel.
+      - name: Test the Go engine
+        run: |
+          set -euo pipefail
+          tests="${RUNNER_TEMP}/tests"
+          mkdir -p "${tests}/benchmarks/dead_code"
+          cp -r skylos-src/test "${tests}/"
+          cp -r skylos-src/benchmarks/dead_code/fixtures "${tests}/benchmarks/dead_code/"
+          cd "${tests}"
+          # The tests skip, or look in a checkout, without SKYLOS_GO_BIN.
+          SKYLOS_GO_BIN=$(python -c 'import pathlib, skylos; print(pathlib.Path(skylos.__file__).parent / "engines/go/skylos-go")')
+          export SKYLOS_GO_BIN
+          python -m pytest -q -rs test/test_go_*.py
+
+  publish:
+    name: Publish skylos ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: skylos
+      version: ${{ matrix.version }}
