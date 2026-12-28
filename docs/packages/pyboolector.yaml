@@ -15,3 +15,21 @@ versions:
   - python: 3.13:manylinux
     filename: pyboolector-3.2.4.19342042739-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: e22296c0214b7b063ce53b771236e3a0bbe5f851e43ee9b7a13cc502afd888d6
+- version: 3.2.4.38485682399
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 3.2.4.38487093147
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 3.2.4.38488416565
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
