@@ -58,7 +58,7 @@ index 8d3066d..7795811 100644
 -wrapt==2.3.0
 +wrapt==1.17.3
 diff --git a/third_party/mjlab/oracle_requirements.txt b/third_party/mjlab/oracle_requirements.txt
-index 95fce72..0b26d5e 100644
+index 95fce72..05a2b76 100644
 --- a/third_party/mjlab/oracle_requirements.txt
 +++ b/third_party/mjlab/oracle_requirements.txt
 @@ -5,17 +5,16 @@ annotated-types==0.7.0
@@ -112,15 +112,6 @@ index 95fce72..0b26d5e 100644
  matplotlib==3.10.8
  matplotlib-inline==0.1.7
  mdurl==0.1.2
-@@ -63,7 +62,7 @@ mjviser==0.0.14
- ml-dtypes==0.5.4
- mpmath==1.3.0
- msgspec==0.19.0
--mujoco==3.11.0
-+mujoco==3.12.0
- mujoco-warp==3.11.0
- networkx==3.4.2 ; python_full_version < '3.11'
- networkx==3.5 ; python_full_version >= '3.11'
 @@ -73,6 +72,7 @@ numpy==2.5.1 ; python_full_version >= '3.12'
  onnx==1.22.0
  onnx-ir==0.1.11
@@ -197,7 +188,7 @@ index 95fce72..0b26d5e 100644
  yourdfpy==0.0.58
  zipp==3.23.0
 diff --git a/third_party/myosuite/oracle_requirements.txt b/third_party/myosuite/oracle_requirements.txt
-index 2447cab..2e9736a 100644
+index 2447cab..b3dd706 100644
 --- a/third_party/myosuite/oracle_requirements.txt
 +++ b/third_party/myosuite/oracle_requirements.txt
 @@ -1,7 +1,7 @@
@@ -209,17 +200,15 @@ index 2447cab..2e9736a 100644
  click==8.4.2
  cloudpickle==3.1.2
  colorama==0.4.6 ; sys_platform == 'win32'
-@@ -20,8 +20,8 @@ h5py==3.16.0
+@@ -20,7 +20,7 @@ h5py==3.16.0
  idna==3.19
  imageio==2.37.4
  labmaze==1.0.6
 -lxml==6.1.2
--mujoco==3.11.0
 +lxml==5.3.0
-+mujoco==3.12.0
+ mujoco==3.11.0
  numpy==2.5.2
  packaging==26.3
- pillow==12.3.0
 @@ -38,5 +38,5 @@ termcolor==3.3.0
  tqdm==4.70.0
  typing-extensions==4.16.0
@@ -228,10 +217,10 @@ index 2447cab..2e9736a 100644
 +wrapt==1.17.3
  zipp==4.1.0
 diff --git a/third_party/pip_requirements/requirements-release-lock.txt b/third_party/pip_requirements/requirements-release-lock.txt
-index d85a115..f756743 100644
+index d85a115..3c93105 100644
 --- a/third_party/pip_requirements/requirements-release-lock.txt
 +++ b/third_party/pip_requirements/requirements-release-lock.txt
-@@ -13,13 +13,12 @@ glfw==2.10.2
+@@ -13,10 +13,9 @@ glfw==2.10.2
  gymnasium==1.4.0
  imageio==2.37.4
  immutabledict==4.3.1
@@ -244,11 +233,7 @@ index d85a115..f756743 100644
 +matplotlib==3.11.1
  ml-collections==1.1.0
  ml-dtypes==0.6.0
--mujoco==3.11.0 ; python_full_version < '3.13'
-+mujoco==3.12.0 ; python_full_version < '3.13'
- networkx==3.6.1
- numpy==2.5.5
- opt-einsum==3.4.0
+ mujoco==3.11.0 ; python_full_version < '3.13'
 @@ -35,6 +34,6 @@ setuptools==84.0.0
  six==1.17.0
  typing-extensions==4.16.0

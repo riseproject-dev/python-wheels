@@ -6,7 +6,7 @@ mjlab lock (patch 0002) pins 1.16.0. Accept 1.16.0, which still provides
 warp._src.apic.capture.APICapture used by the exporter.
 
 diff --git a/third_party/mjlab/capture.py b/third_party/mjlab/capture.py
-index 8cc71a6cb5c0..77d586579861 100644
+index 8cc71a6..77d5865 100644
 --- a/third_party/mjlab/capture.py
 +++ b/third_party/mjlab/capture.py
 @@ -126,8 +126,8 @@ def export_physics(
