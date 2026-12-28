@@ -6,7 +6,7 @@ Backfill: 1303 of 4117 declared versions published (31.6 %).
 
 Pending: 2798 versions of 1319 packages, which would queue 15836 riscv64 jobs.
 
-Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 12 packages, for a limit of 12.
 - Backfills: 16 versions, with no limit but the riscv64 jobs.
@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 125 blocked
-- 88 queued
-- 61 blocked-on-dependency
+- 87 queued
+- 62 blocked-on-dependency
 - 18 not-applicable
 - 16 backfilling
 - 12 porting
@@ -25,7 +25,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [cysignals:1.12.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cysignals/1.12.5.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52280480855) |  |  |  |
+| [cysignals:1.12.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cysignals/1.12.5.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52280480855) |  |  |  |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52122806807) |  |  |  |
 | [faster-hexbytes:1.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.10.yaml) | backfilling | 14 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52293616232) |  |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -84,6 +84,7 @@ State files:
 | [cmeel-mpfr](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpfr.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52308888726) |  |  |
 | [cmeel-omniorb](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52309451699) |  |  |
 | [cmeel-omniorbpy](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorbpy.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52309849766) |  |  |
+| [cmeel-openblas](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | queued |  |  |  |  | triage worker launched |
 | [datagrunt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302909170) |  |  |
 | [dscribe](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dscribe.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52296391545) |  |  |
 | [hstrat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hstrat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52300283714) |  |  |
@@ -102,7 +103,6 @@ State files:
 | [passagemath-coxeter3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-coxeter3.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52297095982) |  |  |
 | [passagemath-glucose](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glucose.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302717798) |  |  |
 | [passagemath-lrslib](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302160062) |  |  |
-| [passagemath-meataxe](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-meataxe.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52294601129) |  |  |
 | [passagemath-sirocco](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sirocco.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52295842354) |  |  |
 | [passagemath-standard-no-symbolics](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-standard-no-symbolics.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52297808848) |  |  |
 | [perspective-python](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302325982) |  |  |
