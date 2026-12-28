@@ -144,7 +144,9 @@ Settle the current state first, then do exactly one phase.
      Create it from the current `origin/main` only when it does not exist.
    - Rebase an existing branch on `main` only when its base is stale. The last
      step pushes a rebased branch only when it was rebased from the commit you
-     fetched.
+     fetched. A rebase makes every commit of the branch a new one: never
+     rebase a branch that has a commit of another author, which the last step
+     cannot sign in the name of that author.
    - Read the conversation comments, submitted reviews and inline comments of
      the pull request. Every unresolved maintainer request is required unless it
      conflicts with a hard repository rule. Do not reply on GitHub.
@@ -283,6 +285,9 @@ under QEMU. Its source is
   - the status is `porting`;
   - every new commit is signed off, is not a merge and passes
     `ci_scripts/check_no_ai_attribution.sh`;
+  - the author and the committer of every new commit are the identity that is
+    set. GitHub creates the commits again and signs them as that account, so
+    the branch gets other commit ids than the local ones;
   - every new commit touches only `.github/workflows/build-<package>.yml`,
     `patches/<package>/` and `docs/packages/<package>.yaml`;
   - the branch has the workflow, and a repair adds no `continue-on-error` to

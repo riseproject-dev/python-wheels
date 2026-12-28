@@ -56,7 +56,7 @@ import pending_versions
 
 log = logging.getLogger(__name__)
 
-REPO = "riseproject-dev/python-wheels"
+REPO = state.REPO
 BOT = "riseproject-dev[bot]"
 TRIAGE_WORKFLOW = "triage-worker.yml"
 PORT_WORKFLOW = "port-worker.yml"

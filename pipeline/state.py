@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""State files under .state/ and their commits to main.
+"""State files under .state/ and their commits to main, which GitHub signs.
 
 A state file holds only what GitHub cannot report. A port has one file per
 package, `.state/port/<pkg>.yaml`:
@@ -46,6 +46,7 @@ that ended, the one the orchestrator workflow shows as the summary of its run.
 Only a tick writes it, and nothing reads it back.
 """
 
+import logging
 import random
 import re
 import subprocess
@@ -54,6 +55,13 @@ from pathlib import Path
 
 import yaml
 
+from . import github, signed_push
+
+log = logging.getLogger(__name__)
+
+REPO = "riseproject-dev/python-wheels"
+# Pushes of others that a push to main is rebased on before it gives up.
+RACES = 5
 PORT_DIR = Path(".state/port")
 BACKFILL_DIR = Path(".state/backfill")
 SUMMARY = Path(".state/summary.md")
@@ -161,25 +169,64 @@ def delete(pkg, version=None):
     path(pkg, version).unlink()
 
 
-def push_main(attempts=1):
-    """Push HEAD to main, and return whether main has it.
+def put_on_main():
+    """Put HEAD on main, on top of what others pushed, and return the commit that main got, or None.
 
-    safe_push_main.sh gives up after a few races with other pushes. With more
-    than one attempt, wait and run it again: many workers can end together.
+    HEAD is rebased on main whenever main is not under it. A rebase that
+    stops on a conflict needs a decision, and is left as it stopped.
+    """
+    for _ in range(RACES):
+        fetched = subprocess.run(
+            ["git", "fetch", "--quiet", "origin", "main"], check=False
+        )
+        if fetched.returncode:
+            return None
+        base = signed_push.revision("origin/main")
+        based = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", base, "HEAD"], check=False
+        )
+        if based.returncode:
+            log.warning("HEAD is not on the latest main: rebasing")
+            if subprocess.run(["git", "rebase", "origin/main"], check=False).returncode:
+                log.error("The rebase on main stopped on a conflict")
+                return None
+        try:
+            return signed_push.push("HEAD", "refs/heads/main", base, [base], REPO)
+        except signed_push.Rejected:
+            log.warning("main moved while it was pushed: trying again")
+        except (signed_push.Error, github.Error) as error:
+            log.error("The push to main failed: %s", error)
+            return None
+    log.error("Gave up the push to main after %d races with other pushes", RACES)
+    return None
+
+
+def push_main(attempts=1):
+    """Put HEAD on main, and return the commit that main got for it, or None.
+
+    The commits of HEAD that main does not have are not sent: GitHub creates
+    them again, and signs them (signed_push.py). main gets other
+    commits than the local ones, with the same content, and HEAD is left on
+    the last of them.
+
+    A push gives up after a few races with other pushes. With more than one
+    attempt, wait and try again: many workers can end together.
     """
     for attempt in range(attempts):
         if attempt:
             time.sleep(random.uniform(10, 60))
-        if (
-            subprocess.run(["ci_scripts/safe_push_main.sh"], check=False).returncode
-            == 0
-        ):
-            return True
+        pushed = put_on_main()
+        if pushed:
+            # The commit of GitHub has the tree of HEAD: nothing changes in
+            # the checkout.
+            subprocess.run(["git", "fetch", "--quiet", "origin", "main"], check=False)
+            subprocess.run(["git", "reset", "--quiet", "--soft", pushed], check=False)
+            return pushed
         # A rebase that stopped would make the next attempt fail too.
         subprocess.run(
             ["git", "rebase", "--abort"], check=False, stderr=subprocess.DEVNULL
         )
-    return False
+    return None
 
 
 def push(message, attempts=1):
@@ -195,4 +242,4 @@ def push(message, attempts=1):
         return
     subprocess.run(["git", "commit", "--signoff", "--message", message], check=True)
     if not push_main(attempts):
-        raise subprocess.CalledProcessError(1, "ci_scripts/safe_push_main.sh")
+        raise RuntimeError(f"the commit `{message}` could not be put on main")

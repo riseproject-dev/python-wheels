@@ -238,6 +238,9 @@ declare: say so in `notes` and follow "One iteration".
 - The last step of the run pushes the commit only when all of this holds:
   - it is one signed-off commit with that subject and it passes
     `ci_scripts/check_no_ai_attribution.sh`;
+  - its author and its committer are the identity that is set. GitHub creates
+    the commit again on `main` and signs it as that account, so `main` gets
+    another commit id than the local one;
   - it touches only the package's own files;
   - it removes no version, no target and no published file from the package
     YAML;

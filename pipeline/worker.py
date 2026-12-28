@@ -39,6 +39,10 @@ version.
 The session holds a token that cannot write, and a token of the App lives one
 hour, which a session can outlast. This step gets a token of its own.
 
+Nothing is pushed with git. GitHub creates every commit again through its API
+and signs it (signed_push.py): main and the package branch get
+other commits than the local ones, with the same message and the same content.
+
 A trial run, dispatched on another branch than main, pushes nothing: with
 `dry_run` this step prints what a run on main would have pushed.
 """
@@ -51,7 +55,7 @@ from pathlib import Path
 
 import yaml
 
-from . import github, orchestrator, state
+from . import github, orchestrator, signed_push, state
 from .orchestrator import pending_versions
 
 # Many workers can end together and push to main at the same time.
@@ -371,6 +375,11 @@ def push_branch(pkg, dry_run):
     it has no such branch, and whether this pushed. Raises Refused when what
     the session left must not be pushed. In a dry run nothing is pushed, and
     the result is what a run on main would return.
+
+    The branch gets other commits than the local ones: GitHub creates each of
+    them again, with the same message and the same content, and signs it
+    (signed_push.py). A commit that the configured identity did
+    not make cannot be created again as it is, and is refused.
     """
     branch = f"package/{pkg}"
     ref = f"refs/heads/{branch}"
@@ -394,21 +403,29 @@ def push_branch(pkg, dry_run):
     if continues.returncode and seen != remote:
         raise Refused(f"it drops commits of {branch} that the session did not fetch")
     check_branch(pkg, local, remote)
+    # What GitHub has: every other commit of the branch is new.
+    known = ["origin/main", *([remote] if remote else [])]
     if dry_run:
         print(f"Commits that a run on main would push to {branch}:")
-        known = ["origin/main", *([remote] if remote else [])]
         print(git("log", "--stat", local, "--not", *known))
         return local, True
-    # The branch must still be where this step found it: nothing, for a new one.
-    lease = f"--force-with-lease={ref}:{remote or ''}"
+    # The commits are not sent: GitHub creates them again, and signs them. The
+    # branch must still be where this step found it: nothing, for a new one.
     for attempt in range(3):
         if attempt:
             time.sleep(10)
-        pushed = subprocess.run(
-            ["git", "push", "--quiet", lease, "origin", f"{local}:{ref}"], check=False
-        )
-        if pushed.returncode == 0:
-            return local, True
+        try:
+            tip = signed_push.push(local, ref, remote, known, orchestrator.REPO)
+        except signed_push.Rejected:
+            raise Refused(f"{branch} moved on GitHub while it was pushed") from None
+        except signed_push.Error as error:
+            raise Refused(f"its commits cannot be signed, {error}") from None
+        # The reason is in the log of the step.
+        except github.Error:
+            continue
+        # pull_request() looks at the commits of the branch.
+        subprocess.run(["git", "fetch", "--quiet", "origin", ref], check=False)
+        return tip, True
     raise Refused("the push failed")
 
 
@@ -545,11 +562,9 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         if fixed and dry_run:
             print("Commit that a run on main would push:")
             print(git("show", "--stat", "HEAD"))
-        elif (
-            fixed
-            and subprocess.run(["ci_scripts/safe_push_main.sh"], check=False).returncode
-        ):
-            subprocess.run(["git", "rebase", "--abort"], check=False)
+        elif fixed and state.push_main() is None:
+            # main gets another commit than the one of the session: GitHub
+            # creates it again, and signs it.
             fixed = False
             refusal = "The commit was not pushed, the push to main failed"
 
