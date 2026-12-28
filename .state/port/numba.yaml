@@ -1,6 +1,23 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- llvmlite==0.50.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The notes give missing wheels as the only obstacle, which is the status blocked-on-dependency with a blocked_on list, not parked. numba 0.68.1 requires llvmlite<0.51,>=0.50.0dev0, and llvmlite has no riscv64 wheel on PyPI or the RISE registry (state parked). The note gives the llvmlite dependency as the only obstacle. Wheels with no riscv64 build on 2026-12-28: llvmlite.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28. Genuine gap: numba 0.68.1 (latest on PyPI, requires_python >=3.10) ships compiled
+  manylinux_2_27/2_28 wheels for x86_64 and aarch64 only (cp310-cp315, cp314t), no riscv64; the RISE registry
+  has no numba (simple/numba/ returns 404). main has no build-numba.yml, no docs/packages/numba.yaml, and no
+  package/numba branch or pull request exists.
 
-  Depends on llvmlite, which pins to conda-distributed LLVM builds; conda riscv64 support is being handled elsewhere. Parked until that lands. No worktree/branch/PR created.
+  Blocker: requires_dist is llvmlite<0.51,>=0.50.0dev0 and numpy<2.6,>=1.22. llvmlite is imported at
+  `import numba` time, and llvmlite 0.50.0 (latest) has no riscv64 wheel on PyPI (x86_64/aarch64 manylinux only)
+  and none on pypi.riseproject.dev (simple/llvmlite/ returns 404). main does not build llvmlite
+  (.state/port/llvmlite.yaml is parked). A numba wheel without llvmlite can be neither installed nor tested.
+
+  Why llvmlite is stuck (gotchas 40, 42, 187): its wheel script buildscripts/manylinux/build_llvmlite.sh installs
+  Miniconda inside the manylinux container and `conda install numba/label/llvm_wheel::llvmdev=22`; that channel's
+  linux-riscv64 repodata lists 0 packages (rechecked 2026-12-28), Miniconda publishes no riscv64 installer, and
+  ffi/CMakeLists.txt rejects any LLVM major other than 22, built with numba's own patches. Lead for the llvmlite
+  port: conda-forge publishes linux-riscv64 llvmdev 22.x, or build LLVM 22 from source with numba's patches.
+
+  Changes the status: an llvmlite 0.50.x riscv64 wheel on PyPI or the RISE registry (requeue llvmlite first).
+  numba itself then looks straightforward: plain manylinux `python -m build` with only numpy as a build
+  dependency, no conda, no arch gate in its own build. License BSD-2-Clause (verify at the tag when re-triaging).
