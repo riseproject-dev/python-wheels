@@ -68,6 +68,9 @@ jobs:
       # Upstream 1.4.0 also skips musllinux riscv64 and cp315 riscv64 for lack
       # of numpy wheels, which the RISE index provides.
       cibw-skip: "*-musllinux_{ppc64le,s390x}"
+      # Upstream's test-command, repeated so that the reusable workflow points its
+      # {project} at the contourpy checkout.
+      cibw-test-command: 'python -c "from contourpy.util import build_config; from pprint import pprint; pprint(build_config())" && pytest -v {project}/tests/test_minimal.py'
       timeout-minutes: 90
 
   publish:
