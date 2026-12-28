@@ -1,6 +1,6 @@
 status: triaged
 notes: |
-  Triage 2026-12-28. PyPI latest is 10.8.17 (requires-python >=3.11,<3.15): sdist plus
+  Triage 2026-12-28, re-checked the same day with nothing changed. PyPI latest is 10.8.17 (requires-python >=3.11,<3.15): sdist plus
   cp311-cp314 and cp314t wheels for macOS, manylinux_2_28 and musllinux x86_64/aarch64. No
   riscv64 wheel on PyPI, pypi.riseproject.dev/simple/passagemath-lcalc/ is 404, no
   package/passagemath-lcalc branch or PR, no build-passagemath-lcalc.yml on main. Genuine gap:
