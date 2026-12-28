@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52288087651
 notes: |
   Genuine gap: hpgeom 1.8.0 (latest on PyPI on 2026-12-28) has no riscv64 wheel on pypi.org or
   pypi.riseproject.dev.
