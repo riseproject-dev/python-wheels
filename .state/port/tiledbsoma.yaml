@@ -1,6 +1,39 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- numba
+- llvmlite
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: numba>=0.60, llvmlite>=0.40.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Checked 2026-12-28. Latest PyPI release is tiledbsoma 2.3.0 (MIT). It ships
+  cp39-cp313 manylinux_2_28 x86_64/aarch64 and macOS wheels and an sdist, with
+  no riscv64 wheel, so there is a real gap. main has no build-tiledbsoma.yml
+  and no docs/packages/tiledbsoma.yaml, pypi.riseproject.dev has nothing
+  (404), and no package/tiledbsoma pull request exists.
 
-  Blocked on numba (queue entry `numba`, parked behind `llvmlite`) via scanpy. 2.3.0 is the latest PyPI release. apis/python/setup.py install_requires has unconditional scanpy>=1.9.2, and every scanpy release requires numba (1.9.2: numba>=0.41; 1.12.4: numba>=0.60, plus umap-learn/pynndescent which also need numba), so a riscv64 tiledbsoma wheel could not even be pip-installed or tested here. Other runtime deps look fine: anndata (pure), pyarrow/pandas<3/scipy/shapely (somacore==1.0.29) are on our registry. Not related to the `tiledb` queue entry (TileDB-Py): tiledbsoma no longer depends on TileDB-Py; it links libtiledb (TileDB core C++) directly. Build scope once unblocked (large, likely multi-session): upstream python-packaging.yml runs cibuildwheel on apis/python (setup.py drives CMake superbuild of libtiledbsoma + pybind11). libtiledbsoma/cmake/Modules/FindTileDB_EP.cmake defaults DOWNLOAD_TILEDB_PREBUILT=ON and only has linux x86_64/arm64 tarballs (any non-aarch64 Linux falls through to the x86_64 URL), so riscv64 needs -DDOWNLOAD_TILEDB_PREBUILT=OFF, which ExternalProject-builds TileDB 2.30.0 from source with TILEDB_S3=ON and TILEDB_SERIALIZATION=ON by default -> TileDB's vcpkg manifest builds aws-sdk-cpp, capnproto, curl/openssl, zstd/lz4/bzip2/libmagic, spdlog etc. from source with no riscv64 binary cache (upstream already needs VCPKG_FORCE_SYSTEM_BINARIES + dnf ninja-build perl-IPC-Cmd zip even on aarch64; see gotchas 136/641 for vcpkg-on-riscv64 traps). Consider the cp-independent build-once TileDB pattern (build in a separate job, feed TILEDB_PATH to setup.py) to avoid N parallel multi-hour C++ builds. No worktree/branch/PR created; diagnosed from a 2.3.0 checkout.
+  Why it is blocked: requires_dist has an unconditional scanpy>=1.9.2. Every
+  scanpy release requires numba (1.13.1, the latest: numba>=0.61.2,
+  pynndescent>=0.5.13, umap-learn>=0.5.12, both of which also need numba).
+  numba 0.68.1 requires llvmlite<0.51,>=0.50.0dev0. Neither numba nor llvmlite
+  has a riscv64 wheel on PyPI (numba 0.68.1, llvmlite 0.50.0) or on
+  pypi.riseproject.dev (404 for both). numba is queued and llvmlite is parked
+  in this pipeline (llvmlite needs numba's conda-distributed patched LLVM,
+  gotchas 40/187). A riscv64 tiledbsoma wheel could not be installed or
+  tested here until both exist. This changes once numba and llvmlite have
+  riscv64 wheels; the orchestrator then re-triages.
+
+  Other runtime deps: anndata 0.14.0 and somacore==1.0.29 are py3-none-any;
+  numpy, pandas<3, pyarrow, scipy are on the RISE registry (per earlier
+  triage; re-verify then).
+
+  Build scope once unblocked (large, likely multi-session): upstream
+  .github/workflows/python-packaging.yml runs cibuildwheel on apis/python
+  (setup.py drives a CMake superbuild of libtiledbsoma + pybind11). It links
+  TileDB core (libtiledb) directly, not TileDB-Py (main's build-tiledb.yml is
+  TileDB-Py and unrelated). libtiledbsoma/cmake/Modules/FindTileDB_EP.cmake
+  defaults DOWNLOAD_TILEDB_PREBUILT=ON with only linux x86_64/arm64 tarballs
+  (non-aarch64 Linux falls through to the x86_64 URL), so riscv64 needs
+  -DDOWNLOAD_TILEDB_PREBUILT=OFF, which ExternalProject-builds TileDB from
+  source with TILEDB_S3=ON and TILEDB_SERIALIZATION=ON; its vcpkg manifest
+  builds aws-sdk-cpp, capnproto, curl/openssl, zstd/lz4/bzip2/libmagic, spdlog
+  from source with no riscv64 binary cache (see vcpkg-on-riscv64 gotchas).
+  Consider building TileDB once in a separate job and feeding TILEDB_PATH to
+  setup.py, to avoid one multi-hour C++ build per interpreter.
