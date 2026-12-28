@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52314111099
 notes: |
   Port of shap 0.54.1, the version that docs/packages/shap.yaml on main declares and the latest on PyPI (2026-12-28). No riscv64 wheel exists on PyPI or on pypi.riseproject.dev. No pull request existed before this run, and package/shap did not exist on GitHub.
   Workflow: build-shap.yml uses _build-cibuildwheel.yml from the upstream checkout at tag v0.54.1, with include: setup matrix (6 rows: cp312-abi3, cp314t and cp315t, each for manylinux and musllinux). Mirrors upstream build_wheels.yml: the pre-build pins the cuda extra to shap-cuda==<version>, and SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SHAP is set in cibw-environment-linux, which also repeats PIP_EXTRA_INDEX_URL and sets PIP_PREFER_BINARY=true. The tests are upstream's pytest -v {project}/tests --import-mode=append with test-groups test-core and plots. Upstream's prepare_data dataset cache is not reproduced: the tests download their datasets themselves. Upstream's pyproject build-verbosity = 2 is left as is, because the repository forbids BUILD_VERBOSITY in workflows and a patch only for log verbosity is not justified.
