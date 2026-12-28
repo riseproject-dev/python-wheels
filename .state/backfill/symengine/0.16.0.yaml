@@ -1,1 +1,26 @@
 status: backfilling
+run: null
+notes: |
+  Declared 0.16.0 for pycalphad (blocked_on symengine==0.16.0: it needs
+  symengine>=0.9.2,!=0.14.*, and RISE has only 0.14.1). The local commit
+  "symengine: add version 0.16.0" adds the entry from check_versions.py
+  --declare: 3.11-abi3:manylinux and 3.14t:manylinux. It has no patches.
+  It also changes build-symengine.yml by version. 0.14.1 keeps C++ 0.14.0
+  and its setup.py deps. 0.16.0 gets:
+  - C++ SymEngine 0.16.1, with WITH_SYMENGINE_THREAD_SAFE=yes;
+  - scikit-build-core build deps and SETUPTOOLS_SCM_PRETEND_VERSION;
+  - SKBUILD_WHEEL_PY_API=cp311 on the abi3 row;
+  - the gmp/mpfr/mpc licences appended to LICENSE.
+  For every version, the environment adds the RISE index with
+  PIP_PREFER_BINARY=true, because PyPI has no cp311 riscv64 numpy. A new
+  post-build step asserts the wheel tag and the abi3 extension.
+  Local check: manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU, with the workflow's own steps rendered for 0.16.0. The
+  cp311-abi3 and cp314t wheels built, auditwheel repaired them, and
+  symengine.test() gave 375 passed, 7 skipped on each. abi3audit --strict
+  is clean. The run took 46 min, 11 of them for the C++ build.
+  Next: the orchestrator dispatches the build of 0.16.0. A red run gets a
+  repair worker.
+  Unrelated to 0.16.0: 0.14.1 still has unbuilt 3.11 and 3.11-abi3 slots.
+  The new post-build assert fails 0.14.1's abi3 row if its setup.py build
+  emits cp311-cp311 instead of cp311-abi3. That row has never been built.
