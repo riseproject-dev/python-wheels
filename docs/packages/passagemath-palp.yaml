@@ -3,10 +3,32 @@ source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-
 license: GPL-2.0-or-later
 versions:
 - version: 10.8.17
+  tag: passagemath-palp-v10.8.17-20261228214634
   files:
   - python: 3.11:manylinux
+    filename: passagemath_palp-10.8.17-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5e3df3dd79094c79909e057936f45b96e8ef3d560d27a29d77264a2b93c9a9ea
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_palp-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: b2c59e7632eacef207a376d2a1fe79b8b66edbcc3ad0336d0c67f83aab437f7f
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:manylinux
+    filename: passagemath_palp-10.8.17-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 357e9c921d31bc48092a175bd6938feae011661218cd58ffb28a79612fe17e62
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_palp-10.8.17-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 3a1aa10429524770e9ac6600db4cb344240a2ce581baea3799c06f1c4e075e7b
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_palp-10.8.17-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fade5ca4e6fe5c599d7f5c4ef6f52a16c07ea42147e8bded3f83cd3033c72ecf
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_palp-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 4ab560651bc134c0f8f64e90a0723306c868bc2cb3bf26ace91b029273560a13
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: PALP
