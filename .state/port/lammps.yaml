@@ -1,6 +1,52 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The note parks lammps 2025.7.22.4.0 because its build-system requires the `mpich` PyPI package, which had no riscv64 wheel, and says "Revisit if/when an mpich riscv64 wheel exists". The RISE registry now has an mpich 5.0.3 py3 riscv64 wheel (mpich is built on main); lammps 2025.7.22.4.0 is still the latest release, with manylinux x86_64/aarch64 wheels and no riscv64 wheel.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 for lammps 2025.7.22.4.0, the latest release on PyPI (uploaded 2026-04-19).
+  The earlier park was due to the build-time `mpich` dependency. That is resolved: main builds
+  mpich (build-mpich.yml), and pypi.riseproject.dev has mpich-5.0.3-py3-none-manylinux_2_39_riscv64.whl
+  with bin/mpicc, bin/mpicxx, include/mpi.h and lib/libmpi.so.12. No build-lammps.yml on main, no
+  package/lammps pull request in any state, and no lammps on the RISE registry.
 
-  Parked, not no-gap. Molecular-dynamics simulation candidate. The PyPI `lammps` distribution is NOT published by the LAMMPS project itself - its own pyproject.toml project.urls point to `github.com/njzjz/lammps-wheel` as the packaging repo (`lammps_repository` separately points at the real github.com/lammps/lammps C++ source, fetched via CMake during the build) - GPL-2.0 (LICENSE file confirmed present in the sdist). PyPI 2025.7.22.4.0 ships real `manylinux_2_27_{x86_64,aarch64}` wheels (scikit-build-core + cibuildwheel), zero riscv64, so there is a genuine content gap in principle. Downloaded the real (18KB, wrapper-only) sdist and read its pyproject.toml: `[build-system] requires = ["scikit-build-core>=0.3.0", "mpich"]` - `mpich` is a hard *build-time* dependency pulled in as a prebuilt-binary PyPI package (`mpich-5.0.2-py3-none-manylinux_2_28_{x86_64,aarch64}.whl`, no sdist, no riscv64 wheel at all), so the build itself cannot even start on riscv64 without first solving MPI for this ecosystem - a different, harder problem than a normal port (would mean building mpich from source and faking the wheel tag, diverging heavily from the unofficial upstream recipe this is meant to mirror). Combined with the third-party/unofficial maintenance of the wheel-building repo and the CMake FetchContent-driven build of the full LAMMPS C++ tree (long build, many optional packages), this is out of scope for one session. Revisit if/when an mpich riscv64 wheel exists. No worktree/branch/PR created.
+  Gap: real. PyPI ships py2.py3-none wheels for manylinux_2_27/2_28 x86_64 and aarch64, macOS and
+  win_amd64, about 80 MB each, plus an 18 KB wrapper sdist. There is no riscv64 wheel. The aarch64
+  wheel has compiled content: lammps/liblammps.so.0, lammps/lmp, and tools (msi2lmp, binary2txt,
+  phana, chain.x, micelle2d.x, stl_bin2txt). It bundles libgomp, libjpeg and libgfortran in
+  lammps.libs/ (libgfortran comes from the Fortran tools chain.x and micelle2d.x). Its libraries
+  NEED libmpi.so.12, which is deliberately excluded from auditwheel and provided by the mpich wheel
+  at runtime.
+
+  Source and license: the PyPI distribution is the unofficial packaging repository
+  https://github.com/njzjz/lammps-wheel (active, last push 2026-12-10, release tag v2025.7.22.4.0,
+  version from setuptools_scm). Its CMakeLists.txt FetchContent-clones https://github.com/lammps/lammps
+  at the tag stable_22Jul2025_update4, set in the [tool.scikit-build] cmake.args of pyproject.toml.
+  It applies the cmake/presets/most.cmake preset with BUILD_TOOLS ON, plus LAMMPS_EXCEPTIONS=ON and
+  BUILD_SHARED_LIBS=ON. LICENSE in both repositories is GPL version 2, with no "or later" clause:
+  GPL-2.0-only.
+
+  Build recipe at the tag (pyproject.toml [tool.cibuildwheel] and .github/workflows/wheel.yml):
+  cibuildwheel v3.4 with build = cp311-* only (one py2.py3-none wheel per platform), skip musllinux.
+  - Linux before-all: `yum install -y wget libpng12 zlib-devel libjpeg-turbo-devel`. On a
+    manylinux_2_28 riscv64 image this is dnf/AlmaLinux; libpng12 may not exist there. Check it.
+  - repair-wheel-command: `uvx --with 'patchelf<0.17' auditwheel repair -w {dest_dir} {wheel}
+    --exclude libmpi.so* --exclude libucp.so* --exclude libuct.so* --exclude libucs.so* --exclude libucm.so*`.
+  - test-extras = ["mpi"] and test-command = `lmp -h && python {project}/tests/test_import.py`
+    (the test is `from lammps import PyLammps`).
+  - Build requirements: scikit-build-core>=0.3.0 and mpich, both unpinned. mpich must resolve from
+    the RISE index for riscv64 (5.0.3).
+  - Runtime: there are no hard dependencies (importlib_metadata applies only below 3.8). The extra
+    mpi = ["mpich"] is available on RISE. lammps/__init__.py finds libmpi.so through
+    importlib.metadata files("mpich") and adds it to LD_LIBRARY_PATH.
+
+  Target: check_versions.py --python-targets gives a single 3.11:manylinux target (upstream builds
+  one py2.py3-none wheel), so the matrix has one row and one riscv64 job.
+
+  Risks for the port worker:
+  - The RISE mpich wheel is tagged manylinux_2_39. libmpi is excluded from the repair, so a lammps
+    wheel built in a manylinux_2_28 container could still carry a 2_28 tag. Confirm that the mpicc
+    wrapper and the CMake FindMPI discovery work against the relocated wheel prefix inside the build
+    environment, and that runtime loading works on the ubuntu-24.04-riscv runner.
+  - The build compiles most of LAMMPS (about 70 packages plus tools) as one large C++ build, so
+    budget a long build time on riscv64. VORONOI downloads the voro++ tarball at configure time.
+    Lepton's asmjit JIT is enabled only for x86_64 (cmake/Modules/Packages/LEPTON.cmake) and turns
+    itself off on riscv64. OPENMP needs libgomp, and the Fortran tools need gfortran in the image.
+  - The packaging repository is unofficial, maintained by Jinzhe Zeng rather than the LAMMPS
+    developers. Mirror its recipe and not lammps/lammps CI.
