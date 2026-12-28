@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52396425564
 notes: |
   Port of pygmo 2.20.0 (the version docs/packages/pygmo.yaml declares; also the latest PyPI release on 2026-12-28, with no riscv64 wheel on PyPI or pypi.riseproject.dev). Draft PR #6618 on package/pygmo; no maintainer comments or reviews.
 
