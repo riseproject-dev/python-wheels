@@ -1,0 +1,16 @@
+Upstream-Status: Inappropriate [wall-clock ceiling sized for faster hardware than the riscv64 runners]
+
+The test asks for a 1 s time limit and asserts that the solve returns within 6 s.
+Model setup and scoring outside the time limit take longer on the riscv64 runners
+(7.4 s observed, about 2.4 s on x86_64), so raise the ceiling to 20 s.
+--- a/tests/employee_scheduling/test_initial_solution.py
++++ b/tests/employee_scheduling/test_initial_solution.py
+@@ -253,7 +253,7 @@ def test_repair_stops_at_the_time_limit_on_a_large_infeasible_roster():
+     solved = solve_request(request)
+ 
+     assert solved.score_hard < 0
+-    assert time.perf_counter() - started < 6.0
++    assert time.perf_counter() - started < 20.0
+ 
+ 
+ def test_a_fully_pinned_roster_comes_back_unchanged(request_):
