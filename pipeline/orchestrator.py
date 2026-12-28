@@ -286,9 +286,10 @@ def tracked_versions():
     return declared, pending, unreadable
 
 
-def pending_on_main(pkg, version):
-    """Whether version is pending on main as it is now, which can be ahead of the checkout."""
+def pending_now(pkg):
+    """The versions of pkg that are pending on main as it is now, which can be ahead of the checkout."""
     subprocess.run(["git", "fetch", "--quiet", "origin", "main"], check=True)
+    versions = set()
     for name in members(pkg):
         shown = subprocess.run(
             ["git", "show", f"FETCH_HEAD:docs/packages/{name}.yaml"],
@@ -297,12 +298,42 @@ def pending_on_main(pkg, version):
             stderr=subprocess.DEVNULL,
             text=True,
         )
-        for entry in (yaml.safe_load(shown.stdout) or {}).get("versions") or []:
-            if str(entry.get("version")) == version and pending_versions.is_pending(
-                entry
-            ):
-                return True
-    return False
+        try:
+            entries = (yaml.safe_load(shown.stdout) or {}).get("versions") or []
+        except yaml.YAMLError:
+            continue
+        versions.update(
+            str(entry.get("version"))
+            for entry in entries
+            if pending_versions.is_pending(entry)
+        )
+    return versions
+
+
+def pending_on_main(pkg, version):
+    """Whether version is pending on main as it is now."""
+    return version in pending_now(pkg)
+
+
+def left_pending(pkg, port):
+    """The version that a pull request merged just now left pending on main, in a list.
+
+    A merge builds nothing, so that version waits for a build. For a port it
+    is the newest version of the package file, which the checkout has when a
+    triage left it, and which only main has when the pull request brought it.
+    For a package that main already built it is the newest version that the
+    pull request added: one that the checkout declares was pending before,
+    and has its turn like any other pending version.
+    """
+    pkg = build_package(pkg)
+    known = set()
+    for name in members(pkg) if not port else ():
+        try:
+            data = yaml.safe_load(Path(f"docs/packages/{name}.yaml").read_text())
+        except (OSError, yaml.YAMLError):
+            continue
+        known.update(str(entry.get("version")) for entry in data.get("versions") or [])
+    return newest_first(pending_now(pkg) - known)[:1]
 
 
 def active_workers():
@@ -640,7 +671,7 @@ def tick(push):
     port_reruns = {}  # port package -> the red runs whose failed jobs it wants rerun
     launches = []  # (package, version or None, whether it is a triage) of the workers to launch
     merged = set()  # port packages whose pull request this tick merged
-    published = []  # versions of the ports this tick merged, which want their build
+    published = []  # versions that the merges of this tick left pending, which want their build
     in_flight = set()  # port packages in flight
     wanted = {}  # (package, version) that main has to declare -> what waits for it
     live = {}  # run that has not completed -> its riscv64 jobs queued or in progress
@@ -712,19 +743,18 @@ def tick(push):
         backfills[key] = entry
         return True
 
-    def publish(pkg):
-        """Backfill the version of a port that was just merged.
+    def publish(pkg, port):
+        """Backfill the version that a pull request merged just now left pending.
 
-        A merge builds nothing: main already declared the version. Its state
-        file says that its build is not dispatched yet, and step 8 dispatches
-        it before any other version.
+        A merge builds nothing: no build workflow runs on a push. The state
+        file of the version says that its build is not dispatched yet, and
+        step 8 dispatches it before any other version.
         """
-        # A file that the pull request brought itself is not in this checkout:
-        # its version is pending on main from the merge on, and is started
-        # like any other pending version.
-        for version in newest_first(version_jobs(pkg))[:1]:
-            published.append((pkg, version))
-            save((pkg, version), {"status": "backfilling", "run": None})
+        for version in left_pending(pkg, port):
+            key = build_package(pkg), version
+            if key not in backfills:
+                published.append(key)
+                save(key, {"status": "backfilling", "run": None})
 
     def follow(key, entry):
         """Step 4 for one backfill state file, first match wins."""
@@ -808,7 +838,7 @@ def tick(push):
                     state.delete(pkg)
                 if port:
                     merged.add(pkg)
-                    publish(pkg)
+                publish(pkg, port)
             else:
                 actions[pkg] = "merge rejected"
 
