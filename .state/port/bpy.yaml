@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52282363979
 notes: |
   Handoff 2026-12-28. Branch package/bpy is the earlier port (closed PR #5106, head 060d5bb17) rebased on main plus one commit; it needs a new pull request. docs/packages/bpy.yaml is main's, unchanged (5.3.1, 3.13:manylinux). PyPI latest is still 5.3.1; no riscv64 wheel on PyPI or RISE.
   Workflow: build_deps (Blender's build_environment, about 21 h on riscv64 in earlier runs) uploads harvest and GPL source artifacts; build_wheels builds the module, runs upstream's tests/blender_as_python_module (minus import oslquery) and a Cycles render; gpl_sources adds Blender and GPL library sources. Rerunning failed jobs keeps the dependency artifacts. The harvest cache is branch-scoped, so the run on main rebuilds the stack.

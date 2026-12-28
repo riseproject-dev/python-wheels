@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52282373762
 notes: |
   2026-12-28: port of 2.1 (still PyPI latest; no riscv64 wheel on PyPI or pypi.riseproject.dev) committed on package/lrcalc as .github/workflows/build-lrcalc.yml, no patches. source-code corrected to https://bitbucket.org/asbuch/lrcalc.
   Recipe: the `wheels` branch of passagemath/upstream-lrcalc (.github/workflows/python-dist.yml), where the upstream wheels appear to come from (inferred from its cibuildwheel setup and commit dates). Source is the PyPI sdist: the bitbucket tag lrcalc-2.1 is an old one that predates these bindings. liblrcalc is built from lrcalc-2.1.tar.gz on sites.math.rutgers.edu, sha256 996ac00e..., the same hash passagemath pins. A new version needs a new hash (workflow env and before-all).
