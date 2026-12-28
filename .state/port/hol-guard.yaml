@@ -1,27 +1,31 @@
 status: porting
-run: 52282367169
+run: null
 notes: |
-  Port of 3.63.0 committed on package/hol-guard (.github/workflows/build-hol-guard.yml only, no patches).
-  3.63.0 is still the latest on PyPI. No riscv64 build of it has completed yet: the next action is to read
-  the dispatched build of the pull request.
+  Repair of PR #6600 (3.63.0, still the latest on PyPI). Build run 52282367169 on 726c8d66f failed
+  after 97 minutes in "Build version-matched runtime": hol-guard-runtime did not compile because
+  libc 0.2.189 defines neither SYS_renameat nor SYS_kexec_file_load for riscv64 musl
+  (crates/guard-runtime/src/archive_inspect_containment.rs, the archive-inspect seccomp deny list).
 
-  Design: one py3-none build job (riscv64gc-unknown-linux-musl, musl-gcc, +crt-static), one 3.11 test job,
-  tag manylinux_2_31_riscv64. The approval enrollment root and fingerprint in the workflow are the public
-  values compiled into upstream's 3.63.0 x86_64 runtime; check them again on a version bump.
-  The assemble step needs HOL_GUARD_BUILD_SOURCE_COMPILER, which upstream's workflow does not set there.
+  Fix (new commit on package/hol-guard): patches/hol-guard/3.63.0/0001-guard-runtime-seccomp-riscv64.patch
+  uses the asm-generic kexec_file_load number 294 on riscv64, as upstream already does on aarch64, and
+  denies renameat only where it exists (riscv64 has no renameat; renameat2 is denied already). The
+  workflow checks out patches/hol-guard and applies it, and the version has patched: true.
+  seccompiler 0.5.0 supports TargetArch::riscv64, so the filter is real on riscv64.
 
   Local validation
+  - x86_64 rust:1.89 container, cross cargo check for riscv64gc-unknown-linux-musl of the workflow's
+    cargo command with the patch: passes (every crate, both binaries).
   - Porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-    under QEMU: the workflow's cargo build ran the full 120-minute budget and reached guard-plugin-telemetry
-    with no error. guard-command, guard-runtime, the final link, the riscv64 wheel and its tests were not reached.
-  - Same image and env: a probe crate with the runtime's C dependencies (bundled sqlite with FTS5, zstd, ring,
-    tree-sitter-bash) linked static and ran. No -lgcc was needed for these.
-  - On x86_64, with upstream's released runtime standing in for the built binaries: the gate, program, compile,
-    notices, base wheel and assemble steps pass. The wheel has upstream's file list plus NOTICE.third-party.
-  - On x86_64 against upstream's wheel: the test job's commands give 36 passed, 1 deselected.
-    test_auto_rejects_version_mismatched_runtime fails there, so it is deselected. Upstream's two differential
-    test files also fail there and are not run.
+    under QEMU, workflow env: unpatched cargo check reproduces both E0425 errors (54 min); patched
+    cargo check passes (20 min). Upstream's approval contract gate passes on the patched tree, and the
+    command-program implementation digest does not cover guard-runtime.
+  - Patched release cargo build (the workflow's own step) under QEMU, 15:28-18:22 UTC, stopped at the
+    5.5-hour limit of the worker run: every dependency and guard-command built, guard-command-source
+    linked (static riscv64 ELF, runs), hol-guard-runtime was still in codegen with no error. Its final
+    link, self-test, the wheel and its tests were not reached locally.
 
-  Left to CI: the riscv64 link and the second cargo build, and the tests on riscv64 hardware (several have
-  short fixed timeouts). Guard's Linux pytest sandbox refuses to run on riscv64 (x86_64 and aarch64 only in
-  upstream); this is stated in the pull request.
+  Next action: read the build the orchestrator dispatches on the new head commit. Earlier handoff still
+  applies: one py3-none build job (musl-gcc, +crt-static), one 3.11 test job, tag manylinux_2_31_riscv64;
+  the enrollment root and fingerprint are upstream's public 3.63.0 values (check on a version bump);
+  test_auto_rejects_version_mismatched_runtime is deselected because it fails on x86_64 too; Guard's Linux
+  pytest sandbox does not support riscv64 upstream. Left to CI: the link, self-test, wheel assembly and tests.
