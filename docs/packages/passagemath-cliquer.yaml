@@ -27,10 +27,26 @@ versions:
     filename: gpl-sources.tar
     description: cliquer
 - version: 10.8.17
+  tag: passagemath-cliquer-v10.8.17-20261228192359
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12-abi3:manylinux
+    filename: passagemath_cliquer-10.8.17-cp312-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e1de5812841bd28abb91457ab2ad8a24ce0a31de87022cf8a4b614f898b07972
+    requires-python: <3.15,>=3.11
   - python: 3.12-abi3:musllinux
+    filename: passagemath_cliquer-10.8.17-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: e960f48726acac1c43251cd3a24b873641c4df594b98159e1dd5f68022b600c1
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_cliquer-10.8.17-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 57c9a07eeef255d421789c5bbaaef0bd93b637f6e858b786fbd98e509fdbd7d7
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_cliquer-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 6e45eeb2ca2bd8a1fde90eeb6508a422dab07c485ac6f73a5908e8787342c8ed
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: cliquer
