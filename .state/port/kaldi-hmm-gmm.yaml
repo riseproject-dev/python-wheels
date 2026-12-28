@@ -1,6 +1,25 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- kaldifst==1.9.2
+- kaldilm
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: kaldifst>=1.9.0, kaldilm.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28. Live PyPI latest kaldi-hmm-gmm 1.4.0 (requires-python >=3.8,
+  Apache-2.0, https://github.com/csukuangfj/kaldi-hmm-gmm). No workflow, package file
+  or PR on origin/main; pypi.riseproject.dev/simple/kaldi-hmm-gmm/ has nothing.
+  Genuine gap: compiled C++/pybind11 extension; upstream wheels cover manylinux2014
+  x86_64/aarch64, macOS universal2, Windows and Android, no riscv64; only the sdist
+  otherwise.
 
-  Triaged 2026-12-21 (live PyPI latest 1.4.0, requires-python >=3.8; no PR, branch, workflow or docs entry on origin/main; RISE registry /simple/kaldi-hmm-gmm/ 404). Genuine gap: upstream ships cp38-cp315 wheels for manylinux2014 x86_64/aarch64, macOS, Windows and Android but no riscv64 and the sdist is the only other Linux route; compiled C++/pybind11 extension, Apache-2.0. Runtime Requires-Dist: kaldialign, kaldifst>=1.9.0, numpy, kaldilm. Dependency check: kaldialign 0.12.0 is on pypi.riseproject.dev (cp312-cp314 riscv64; cp311 not visible, covered by its own matrix); numpy riscv64 wheels are on the registry; kaldifst on the registry only has 1.8.0 and 1.8.1 riscv64 wheels, below the required >=1.9.0 (live PyPI latest 1.9.2, so a kaldifst update to >=1.9.0 is needed); kaldilm (PyPI 1.15.5, upstream wheels for x86_64/aarch64/armv7l) has no riscv64 wheel, 404 on the registry, no queue entry, no workflow or PR. No worktree or branch opened. Unblock when: kaldifst >=1.9.0 and kaldilm riscv64 wheels are published on pypi.riseproject.dev for the matrix targets (port kaldilm as a new package and update kaldifst to 1.9.x), then resume the kaldi-hmm-gmm port from triage-passed. Re-checked 2026-12-22: correction: kaldialign 0.12.0 on RISE has cp312-cp314 only, no cp311. kaldifst is still 1.8.1 at most (needs >=1.9.0) and kaldilm is 404. Still blocked.
+  Runtime Requires-Dist: kaldialign, kaldifst>=1.9.0, numpy, kaldilm.
+  - kaldialign 0.12.0: RISE has cp311-cp314 manylinux_2_39_riscv64. Available.
+  - numpy: RISE riscv64 wheels available.
+  - kaldifst>=1.9.0: main builds kaldifst (docs/packages/kaldifst.yaml declares
+    1.8.0, 1.8.1, 1.8.3); RISE only has 1.8.0/1.8.1 riscv64 wheels. PyPI latest is
+    1.9.2 (1.9.0-1.9.2 exist, no riscv64 upstream). Listed as kaldifst==1.9.2 so
+    the backfill flow declares and builds it.
+  - kaldilm 1.15.5 (Apache-2.0, https://github.com/csukuangfj/kaldilm): upstream
+    wheels for x86_64/aarch64/armv7l/macOS/Windows/Android, no riscv64; not on RISE,
+    no package file, workflow, PR or state file on main. Needs its own port.
+
+  Unblock when kaldifst 1.9.2 and kaldilm have riscv64 wheels on
+  pypi.riseproject.dev for cp311+; then triage again and write the package file.
