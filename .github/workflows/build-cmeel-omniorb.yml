@@ -65,7 +65,9 @@ jobs:
         CMEEL_JOBS=1
         CMEEL_TEST_JOBS=1
         CMEEL_RUN_TESTS=false
-      cibw-repair-wheel-command: ''
+      # An empty command is dropped by the shared workflow; copy the wheel as upstream's
+      # unrepaired one, since auditwheel cannot locate the cmeel-prefix libraries.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
 
   verify_wheels:
     name: Test cmeel-omniorb ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
