@@ -41,6 +41,7 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import quote
 
 import yaml
 from packaging.version import InvalidVersion, Version
@@ -95,6 +96,8 @@ HOLDING = ("backfilling", "needs-maintainer", "blocked-on-dependency")
 # The order of the rows of the report, by status: what waits for the
 # maintainer, then what runs, then what waits for something else. The statuses
 # that the orchestrator skips follow, and a row with no state file comes last.
+# A row whose state file the tick deleted, because its package is ported or
+# its version is published, comes before every other.
 REPORT_ORDER = (
     "needs-maintainer",
     "backfilling",
@@ -667,6 +670,7 @@ def tick(push):
     builds = {}  # port package -> the build run of its pull request, for the report
     runs = {}  # (package, version) -> its build run, when it was read
     actions = {}  # package or (package, version) -> what this tick did, for the report
+    finished = set()  # the keys of `actions` whose state file this tick deleted
     repairs = []  # port packages in flight that want a worker
     fixes = []  # versions that want a worker
     reruns = []  # versions that want a rerun of the failed jobs of their run
@@ -698,6 +702,7 @@ def tick(push):
 
     def forget(key, action):
         del backfills[key]
+        finished.add(key)
         actions[key] = action
         if push:
             state.delete(*key)
@@ -852,6 +857,7 @@ def tick(push):
                 continue
             if not is_port(pkg):
                 del ports[pkg]
+                finished.add(pkg)
                 actions[pkg] = "ported, state file deleted"
                 if push:
                     state.delete(pkg)
@@ -1147,6 +1153,7 @@ def tick(push):
         builds=builds,
         runs=runs,
         actions=actions,
+        finished=finished,
         in_flight=in_flight,
         live=live,
         total=total,
@@ -1167,9 +1174,17 @@ def counts(entries):
     return [f"{count} {status}" for status, count in by_status] or ["none"]
 
 
-def package_link(pkg, version=None):
-    """`pkg:version`, or `pkg` alone, as a link to its docs/packages file when main has one."""
+def package_link(pkg, version=None, state_file=None):
+    """`pkg:version`, or `pkg` alone, as a link to its state file.
+
+    Without a state file, the link goes to its docs/packages file when main
+    has one.
+    """
     label = f"{pkg}:{version}" if version else pkg
+    if state_file:
+        return (
+            f"[{label}](https://github.com/{REPO}/blob/main/{quote(str(state_file))})"
+        )
     for name in members(pkg):
         if Path(f"docs/packages/{name}.yaml").exists():
             return f"[{label}](https://github.com/{REPO}/blob/main/docs/packages/{name}.yaml)"
@@ -1194,6 +1209,7 @@ def report(
     builds,
     runs,
     actions,
+    finished,
     in_flight,
     live,
     total,
@@ -1238,14 +1254,18 @@ def report(
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     # One row per port and per version being backfilled. A row sorts by its
-    # status, then by its package and its version. Among the packages of one
-    # status, one that only waits for a place in the port flow comes last.
+    # status, then by its package and its version, after the rows of what the
+    # tick finished. Among the packages of one status, one that only waits
+    # for a place in the port flow comes last.
     rows = []
 
-    def order(status, only_waits, pkg, version):
-        rank = (
-            REPORT_ORDER.index(status) if status in REPORT_ORDER else len(REPORT_ORDER)
-        )
+    def order(key, status, only_waits, pkg, version):
+        if key in finished:
+            rank = -1
+        elif status in REPORT_ORDER:
+            rank = REPORT_ORDER.index(status)
+        else:
+            rank = len(REPORT_ORDER)
         return rank, only_waits, pkg, version
 
     # A package that was triaged again and found to need no port is not listed.
@@ -1268,7 +1288,7 @@ def report(
         if run := builds.get(pkg):
             build = f"[{run.get('conclusion') or run['status']}]({run['html_url']})"
         cells = [
-            package_link(pkg, version),
+            package_link(pkg, version, state.path(pkg) if pkg in ports else None),
             ports.get(pkg, {}).get("status", ""),
             live.get((run or {}).get("id"), ""),
             build,
@@ -1277,7 +1297,7 @@ def report(
             actions.get(pkg, ""),
         ]
         only_waits = pkg in waiting and pkg not in set(prs) | port_workers | acted
-        rows.append((order(cells[1], only_waits, pkg, version), cells))
+        rows.append((order(pkg, cells[1], only_waits, pkg, version), cells))
 
     repaired = {(pkg, run["version"]) for pkg, run in workers.items() if run["version"]}
     acted = {key for key in actions if isinstance(key, tuple)}
@@ -1292,7 +1312,7 @@ def report(
             )
             build = f"[{result or 'run'}]({url})"
         cells = [
-            package_link(pkg, version),
+            package_link(pkg, version, state.path(*key) if entry else None),
             entry.get("status", ""),
             live.get(entry.get("run"), ""),
             build,
@@ -1300,7 +1320,7 @@ def report(
             "",
             actions.get(key, ""),
         ]
-        rows.append((order(cells[1], False, pkg, version), cells))
+        rows.append((order(key, cells[1], False, pkg, version), cells))
     lines += [
         f"| {' | '.join(map(str, cells))} |"
         for _, cells in sorted(rows, key=lambda row: row[0])
