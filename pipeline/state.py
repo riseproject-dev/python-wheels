@@ -40,6 +40,10 @@ A package is named by its normalized PyPI name and a version exactly as
 optional version: without a version it handles the port file of the package,
 with one the backfill file of that version. Paths are relative to the
 repository root, which is where `python -m pipeline` runs.
+
+`.state/summary.md` is not a state file. It is the report of the last tick
+that ended, the one the orchestrator workflow shows as the summary of its run.
+Only a tick writes it, and nothing reads it back.
 """
 
 import random
@@ -52,6 +56,7 @@ import yaml
 
 PORT_DIR = Path(".state/port")
 BACKFILL_DIR = Path(".state/backfill")
+SUMMARY = Path(".state/summary.md")
 PORT_STATUSES = (
     "queued",
     "triaged",
@@ -181,8 +186,8 @@ def push(message, attempts=1):
     """Commit the .state changes alone and push the commit to main.
 
     Without a change there is no commit and no push. The orchestrator runs on
-    every push to main: a tick that pushed with nothing to record would raise
-    the next one forever.
+    every push to main that changes more than the summary: a tick that pushed
+    a state file with nothing to record would raise the next one forever.
     """
     subprocess.run(["git", "add", "--all", ".state"], check=True)
     staged = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)

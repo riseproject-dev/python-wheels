@@ -38,9 +38,15 @@ long-lived session.
   (`pipeline/orchestrator.py`). Without `--push` it only prints its report.
 - One tick runs at a time and is never cancelled mid-run. A tick that has to
   wait takes the place of an older one that is still waiting.
-- A tick that changes no state file pushes nothing to `main`. A tick raises
-  another one only with a push, so a chain of ticks ends with the first one
-  that has nothing to record.
+- A tick with `--push` leaves its report in `.state/summary.md` and pushes it
+  to `main` with the state files it changed. The file has what the
+  orchestrator workflow shows as the summary of its run. A tick that fails
+  leaves the report of the tick before.
+- A tick that changes no state file pushes only that report, and a push that
+  changes nothing but the report raises no tick
+  (`paths-ignore` in `orchestrator.yml`). A tick raises another one only with
+  the push of a state file, so a chain of ticks ends with the first one that
+  has no state to record.
 - A worker workflow runs one session for one iteration.
   `.github/workflows/triage-worker.yml` decides whether the package of its
   `package` input needs a port: the `/triage-package <pkg>` command
@@ -60,7 +66,8 @@ long-lived session.
 - `.state/` is the only stored state. A package is named by its normalized PyPI
   name, and a version exactly as `docs/packages/<pkg>.yaml` writes it. Pull
   requests, checks, build runs, running workers, pending versions and the
-  backlog are read live.
+  backlog are read live. `.state/summary.md` is no state: nothing reads it
+  back, and only a tick writes it.
 - A tick and the final step of a worker run call the GitHub API from Python
   (`pipeline/github.py`), with the token of `GH_TOKEN`, and never through `gh`.
   Every GET goes through an HTTP cache and is revalidated: it carries the ETag

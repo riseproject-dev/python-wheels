@@ -5,12 +5,13 @@
 A tick observes GitHub, the dashboard and the versions that main declares. It
 then builds and merges the package pull requests of the bot, follows the build
 of every version being backfilled, clears the dependency blocks that are
-resolved, launches workers, queues backfill builds, pushes the state changes
-and reports. It keeps nothing between runs: what is not in `.state/` is read
-live. What GitHub, PyPI, the RISE registry and the dashboard answer goes
-through one HTTP cache, which the orchestrator workflow keeps from one tick to
-the next. GitHub is asked every time whether its answer still holds: see
-`github.py`.
+resolved, launches workers, queues backfill builds, reports and pushes the
+state changes with its report, which it leaves in `.state/summary.md`. It
+keeps nothing between runs: what is not in `.state/` is read live, and the
+report is never read back. What GitHub, PyPI, the RISE registry and the
+dashboard answer goes through one HTTP cache, which the orchestrator workflow
+keeps from one tick to the next. GitHub is asked every time whether its answer
+still holds: see `github.py`.
 
 There are two flows. A port adds a package that main does not build. A triage
 worker decides whether the package needs a port and, when it does, leaves
@@ -614,7 +615,10 @@ def rerun_failed_jobs(run):
 
 
 def tick(push):
-    """Run one tick and return its report. Without push, change nothing."""
+    """Run one tick and return its report. Without push, change nothing.
+
+    With push, the report is also left in `.state/summary.md` on main.
+    """
     # 1. Observe
     workers = active_workers()
     prs = bot_prs()
@@ -1093,27 +1097,33 @@ def tick(push):
             held.add(key[0])
             if not build_active(key[0]) and start(key):
                 total += jobs(*key)
+        # 8. Report. The report goes to main next to the state files, for
+        # whoever reads the repository and not the run. A tick that fails
+        # leaves the one of the tick before.
+        text = report(
+            workers=workers,
+            prs=prs,
+            ports=ports,
+            backfills=backfills,
+            dashboard=dashboard,
+            declared=declared,
+            pending=pending,
+            unreadable=unreadable,
+            builds=builds,
+            runs=runs,
+            actions=actions,
+            finished=finished,
+            in_flight=in_flight,
+            live=live,
+            total=total,
+        )
+        if push:
+            state.SUMMARY.write_text(text)
     finally:
-        # 8. Persist and report. A run that a failed tick dispatched stays recorded.
+        # 9. Persist. A run that a failed tick dispatched stays recorded.
         if push:
             state.push("state: orchestrator tick")
-    return report(
-        workers=workers,
-        prs=prs,
-        ports=ports,
-        backfills=backfills,
-        dashboard=dashboard,
-        declared=declared,
-        pending=pending,
-        unreadable=unreadable,
-        builds=builds,
-        runs=runs,
-        actions=actions,
-        finished=finished,
-        in_flight=in_flight,
-        live=live,
-        total=total,
-    )
+    return text
 
 
 def unblocked(entry):
