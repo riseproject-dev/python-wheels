@@ -1,6 +1,34 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- jaxlib
+- diffsol-jax-pjrt-cpu
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: jaxlib<=0.12.2,>=0.12.2.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged again 2026-12-28. No diffsol-jax workflow or package file on origin/main, no
+  package/diffsol-jax PR, and https://pypi.riseproject.dev/simple/diffsol-jax/ returns 404.
 
-  Triaged 2026-12-17, stage: triage complete, no worktree/PR/branch (origin/main has no diffsol-jax workflow, no PR). Live PyPI JSON: latest 0.1.0, Requires-Python >=3.12, MIT; files are py3-none-manylinux_2_28_x86_64, py3-none-macosx_10_13_universal2 and sdist, so there is a genuine Linux riscv64 gap (wheel bundles libdiffsol_jax.so, 26 MB, built by hatch_build.py via cargo build --release; Rust crate diffsol-c 0.10 plus C++20 sources via cc). Blocker: mandatory runtime dependency jax>=0.12 requires jaxlib==0.12.1 (compiled XLA), which has no riscv64 wheel on PyPI (cp312-cp315 for x86_64/aarch64/macOS/win only) and is absent from pypi.riseproject.dev (/simple/jaxlib/ and /simple/jax/ return 404); queue entry jaxlib is parked (PR 526: XLA embed_bitcode lacks RISC-V LLVM backend arm, needs upstream hunks). The cpu extra and the tests also need diffsol-jax-pjrt-cpu==0.12.* (XLA PJRT CPU plugin), which publishes only manylinux_2_27 x86_64/aarch64 and macOS wheels and is not on the RISE registry (404); jaxtyping is pure Python and opt-einsum is not mirrored either (pure Python). ml-dtypes, numpy and scipy already have RISE riscv64 wheels. Without jaxlib the wheel cannot be installed-and-tested with real upstream tests. Unblock when jaxlib 0.12.x (and diffsol-jax-pjrt-cpu) have riscv64 wheels on pypi.riseproject.dev; then rebuild with a py3-none manylinux riscv64 row from pending_versions.py.
+  Gap: latest on PyPI is 0.2.0, Requires-Python >=3.12, MIT (pyproject and LICENSE in the
+  sdist), source at https://github.com/jackbmontgomery/diffsol-jax. Its files are
+  py3-none-manylinux_2_28_x86_64, py3-none-macosx_10_13_universal2 and an sdist. That is a real
+  Linux riscv64 gap. The wheel bundles libdiffsol_jax.so, built by hatch_build.py with cargo
+  build --release (Rust diffsol-c, plus C++ sources through cc).
+
+  Blockers (runtime, mandatory):
+  - jax>=0.12. jax 0.12.2 (latest) requires jaxlib==0.12.2. jaxlib publishes only x86_64,
+    aarch64, macOS arm64 and win_amd64 wheels and is absent from the RISE index (404). The
+    jaxlib port is parked (.state/port/jaxlib.yaml): XLA embed_bitcode has no RISC-V LLVM
+    backend arm and needs upstream hunks.
+  - A CPU PJRT plugin. python/diffsol_jax/_native.py lib() calls _find_plugin() and raises
+    DiffsolJaxError when none is found. It looks at DIFFSOL_JAX_PJRT_PLUGIN, then the
+    diffsol_jax_pjrt_cpu module (the [cpu] extra, diffsol-jax-pjrt-cpu==0.12.*), then
+    pjrt_c_api_cpu_plugin.so paths. diffsol-jax-pjrt-cpu 0.12.0.1
+    (https://github.com/jackbmontgomery/diffsol-jax-pjrt-cpu) ships manylinux_2_27
+    x86_64/aarch64 and macOS arm64 wheels plus an sdist. It is not on the RISE index (404) and
+    has no state or package file here. It is an XLA build, so it probably hits the same
+    RISC-V embed_bitcode problem as jaxlib. The upstream tests (docs/how-it-works.md) need
+    this plugin.
+  Other dependencies: jaxtyping and opt_einsum are pure Python. ml-dtypes and numpy have RISE
+  riscv64 wheels.
+
+  Unblock condition: riscv64 wheels of jaxlib (matching the jax pin) and of
+  diffsol-jax-pjrt-cpu on PyPI or pypi.riseproject.dev. The port would then be a py3-none
+  manylinux riscv64 wheel (hatchling with a cargo build hook) and run the upstream pytest suite.
