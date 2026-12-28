@@ -24,3 +24,9 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc and the copyleft libraries bundled in the wheel
+- version: '2.77'
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
