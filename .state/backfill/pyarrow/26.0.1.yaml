@@ -1,31 +1,19 @@
 status: backfilling
 run: 52289359795
+rerun: true
 notes: |
-  Run 52144208845 (attempt 1): 11 of 14 builds passed, 3 test steps failed.
+  Run 52289359795 (attempt 1, head 2418908a9, after the "pyarrow: fix build"
+  commit 2b061d215): 13 of 14 builds passed, including cp315 and cp315t
+  musllinux (the sitecustomize.py stack-limit fix of 2b061d215 works) and
+  cp312 musllinux (its segfault in run 52144208845 did not recur).
 
-  cp315 and cp315t musllinux (jobs 161240008401 and 161240008156), fixed in
-  the "pyarrow: fix build" commit: pytest collection raised RecursionError
-  importing pandas, because the image's CPython 3.15.3 takes the mapped part of
-  the musl main-thread stack as its limit
-  (_Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP is 0). The test step now writes the
-  sitecustomize.py of build-pandas.yml. It only concerns the test interpreter;
-  26.0.0 cp315t musllinux failed the same way (job 160855014563, run
-  52024054980) and uses the same step.
+  The one failure, cp314t manylinux (job 161708950286), is a runner flake:
+  it ran 1.5 minutes and stopped while the build container image was being
+  pulled, with "docker: unexpected EOF" and exit code 125 from docker run,
+  before any build step. No code change; rerun: true so the orchestrator
+  reruns the failed job.
 
-  Validated with the CI wheels in musllinux_1_2_riscv64
-  sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80 under
-  QEMU. Plain QEMU passes without the fix, since its mremap over-reports the
-  stack; an LD_PRELOAD pthread_getattr_np returning 132 KiB for the main thread
-  reproduces the CI error. With the fix, cp315 and cp315t each gave 7814 passed
-  (about 20 min each). Porting image (not used for these runs)
-  sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21.
-
-  cp312 musllinux (job 161240008153), not changed: segfault at about 44% of the
-  tests, around parquet/test_pandas.py, with no Python traceback. The same
-  version and interpreter passed in run 52024054980 (job 160855014558), and
-  parquet/test_pandas.py passed 6 times in a row under QEMU with the failed
-  run's wheel. Treated as intermittent.
-
-  Next: the new build. If only cp312 musllinux (or another musllinux job)
-  segfaults again, rerun it, and if it recurs run the full suite of that wheel
-  with pytest -v to name the crashing test.
+  Next: if the rerun of cp314t manylinux fails the same way again, treat it as
+  a runner image problem (needs-maintainer); if it fails in the build or the
+  tests, repair from that log. If a musllinux job segfaults again, run the
+  full suite of that wheel with pytest -v to name the crashing test.
