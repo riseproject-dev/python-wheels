@@ -1,6 +1,27 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- numba
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: numba<=0.68.1,>=0.58.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against pytensor 3.4.1 (latest on PyPI, tag rel-3.4.1 of
+  https://github.com/pymc-devs/pytensor, BSD-3-Clause, requires-python >=3.12,<3.16).
+  main has no build-pytensor.yml and no docs/packages/pytensor.yaml; no package/pytensor
+  pull request exists; pypi.riseproject.dev/simple/pytensor/ is 404.
 
-  BLOCKED ON NUMBA. Genuine riscv64 gap in pytensor itself: the wheel contains a real Cython extension (scan_perform.cpython-312-x86_64-linux-gnu.so), and PyPI ships it only for x86_64/macOS/Windows, not even aarch64. But pyproject.toml hard-requires numba>=0.58,<=0.68.0 as an unconditional runtime dependency (not an extra), and numba/llvmlite are already parked elsewhere in this file (conda-distributed LLVM, no riscv64 path yet). Building a pytensor wheel would not make `pip install pytensor` succeed on riscv64 until numba unblocks - same shape as the existing sglang/numba-dependent parks. Re-check once numba/llvmlite unblock. No worktree/branch/PR created - none needed.
+  Gap: PyPI ships cp312..cp315 (+cp314t/cp315t) wheels for manylinux/musllinux x86_64,
+  macOS arm64 and Windows only, plus a py2.py3-none-any wheel. The binary wheels carry the
+  Cython extension pytensor.scan.scan_perform (setuptools + cython + numpy>=2.0 build).
+  The universal wheel omits it, so a riscv64 install today would get the universal wheel
+  without the compiled Scan. The riscv64 port is real: build that Cython extension with
+  the usual setuptools wheel build.
+
+  Blocker: numba>=0.58,<=0.68.1 is an unconditional runtime dependency in [project]
+  dependencies, so neither the universal wheel nor a riscv64 wheel can be installed on
+  riscv64. numba (latest 0.68.1) has no riscv64 wheel on PyPI or on pypi.riseproject.dev.
+  numba is itself waiting on llvmlite (no riscv64 wheel anywhere), see .state/port/numba.yaml
+  and .state/port/llvmlite.yaml. The other runtime dependencies (numpy, scipy, setuptools,
+  filelock) are not the obstacle: numpy and scipy are built by this repository.
+
+  Unblocks when a riscv64 numba wheel in >=0.58,<=0.68.1 (or the range the then-latest
+  pytensor requires) is on PyPI or the RISE registry. Then triage again: write the
+  package file with check_versions.py --python-targets (expect 3.12..3.15 manylinux,
+  musllinux and the free-threaded targets upstream publishes).
