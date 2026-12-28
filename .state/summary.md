@@ -2,11 +2,11 @@
 
 Port: 1650 of 2191 packages (75.3 %, target 80 %).
 
-Backfill: 1320 of 10248 declared versions published (12.9 %).
+Backfill: 1320 of 10267 declared versions published (12.9 %).
 
-Pending: 8910 versions of 1553 packages, which would queue 39788 riscv64 jobs.
+Pending: 8929 versions of 1557 packages, which would queue 39844 riscv64 jobs.
 
-Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 72 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 56 versions, with no limit but the riscv64 jobs.
@@ -37,7 +37,7 @@ State files:
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52395075334) |  |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52392306658) |  |  |  |
+| [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52392306658) |  |  |  |
 | [highspy:1.15.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/highspy/1.15.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hoglint/0.3.12.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igraph:0.11.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igraph/0.11.9.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -62,7 +62,7 @@ State files:
 | [passagemath-cliquer:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-glpk/10.8.17.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379796084) |  |  |  |
+| [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-glpk/10.8.17.yaml) | backfilling | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379796084) |  |  |  |
 | [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-homfly:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-homfly/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-libbraiding:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -102,7 +102,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
-| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | triaged |  |  |  |  | pushed: passagemath-ntl: declare 5 versions |
 | [causalml:0.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/causalml.yaml) | triaged |  |  |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | triaged |  |  |  |  |  |
@@ -118,6 +117,7 @@ State files:
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | triaged |  |  |  |  |  |
 | [passagemath-m4ri-m4rie:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-m4ri-m4rie.yaml) | triaged |  |  |  |  |  |
 | [passagemath-meataxe:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-meataxe.yaml) | triaged |  |  |  |  |  |
+| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | triaged |  |  |  |  |  |
 | [passagemath-plantri:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | triaged |  |  |  |  |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | triaged |  |  |  |  |  |
 | [passagemath-rubiks:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-rubiks.yaml) | triaged |  |  |  |  |  |
@@ -138,12 +138,13 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
-| [rdflib-turbo:0.2.57](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rdflib-turbo.yaml) |  |  |  |  |  | pushed: rdflib-turbo: declare v0.2.57 |
-| [sherpa-onnx:2.0.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sherpa-onnx.yaml) |  |  |  |  |  | pushed: sherpa-onnx: declare 4 versions |
-| [sherpa-onnx-core:2.0.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sherpa-onnx-core.yaml) |  |  |  |  |  | pushed: sherpa-onnx-core: declare v2.0.2, v2.0.3, v2.0.4 |
-| [shfmt-py:4.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shfmt-py.yaml) |  |  |  |  |  | pushed: shfmt-py: declare v4.3.0 |
-| [shiboken6:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shiboken6.yaml) |  |  |  |  |  | pushed: shiboken6: declare v6.11.3 |
-| [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shiboken6-generator.yaml) |  |  |  |  |  | pushed: shiboken6-generator: declare v6.11.3, v6.12.0 |
-| [simpleitk:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/simpleitk.yaml) |  |  |  |  |  | pushed: simpleitk: declare v2.5.7, v2.5.8, v2.6.0 |
-| [simplejpeg:1.10.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/simplejpeg.yaml) |  |  |  |  |  | pushed: simplejpeg: declare v1.10.1 |
-| [simplepyble:1.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/simplepyble.yaml) |  |  |  |  |  | pushed: simplepyble: declare v1.4.0, v1.5.0, v1.5.1 |
+| [singlestoredb:1.20.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/singlestoredb.yaml) |  |  |  |  |  | pushed: singlestoredb: declare 8 versions |
+| [skylos:5.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/skylos.yaml) |  |  |  |  |  | pushed: skylos: declare 23 versions |
+| [slatedb:0.18.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/slatedb.yaml) |  |  |  |  |  | pushed: slatedb: declare v0.17.0, v0.18.0 |
+| [slixmpp:1.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/slixmpp.yaml) |  |  |  |  |  | pushed: slixmpp: declare v1.18.0 |
+| [smlibpy:0.6.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/smlibpy.yaml) |  |  |  |  |  | pushed: smlibpy: declare 17 versions |
+| [smoldyn:2.77](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/smoldyn.yaml) |  |  |  |  |  | pushed: smoldyn: declare v2.77 |
+| [snapper-fmt:0.14.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/snapper-fmt.yaml) |  |  |  |  |  | pushed: snapper-fmt: declare 18 versions |
+| [snowflake-code-unit-registry:0.9.43](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/snowflake-code-unit-registry.yaml) |  |  |  |  |  | pushed: snowflake-code-unit-registry: declare 18 versions |
+| [soxr:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/soxr.yaml) |  |  |  |  |  | pushed: soxr: declare v1.2.0 |
+| [spacy-transformers:2.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/spacy-transformers.yaml) |  |  |  |  |  | pushed: spacy-transformers: declare v2.0.3 |
