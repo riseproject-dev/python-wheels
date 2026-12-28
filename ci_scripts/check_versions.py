@@ -269,7 +269,17 @@ def shipped_for_riscv64(files: List[Dict], target: str) -> bool:
     return False
 
 
-def upstream_python_versions(package_info: Dict, target_version: str) -> Optional[List[str]]:
+def ships_riscv64(files: List[Dict]) -> bool:
+    """Whether a release has a riscv64 wheel on PyPI that is not yanked, of any kind."""
+    return any(
+        (tags := _parse_wheel_tags(f.get("filename", ""))) and "riscv64" in tags[2] and not f.get("yanked")
+        for f in files
+    )
+
+
+def upstream_python_versions(
+    package_info: Dict, target_version: str, entries: Optional[List[Dict]] = None
+) -> Optional[List[str]]:
     """
     The Python/Linux targets ("3.11:manylinux", "3.14t:musllinux") RISE
     has to build for target_version: what upstream builds for any Linux
@@ -296,6 +306,12 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
     shipped_for_riscv64()): upstream can ship manylinux and musllinux for
     x86_64 and only manylinux for riscv64, and the musllinux targets are then
     still to build, as is an interpreter that its riscv64 wheels do not cover.
+
+    `entries` are the versions of the package file. With them, a py3-none
+    release loses the musllinux targets that the package never recorded (see
+    recorded_platform_targets()), before what upstream ships is left out: a
+    workflow that never built musllinux does not start to because upstream
+    now ships manylinux for riscv64.
     """
     files = package_info.get("releases", {}).get(target_version)
     if not files:
@@ -349,6 +365,8 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
         ),
         key=target_sort_key,
     )
+    if entries is not None and py3_none_platforms(files):
+        targets = recorded_platform_targets(targets, entries)
     return [target for target in targets if not shipped_for_riscv64(files, target)]
 
 
@@ -434,26 +452,30 @@ def get_new_versions(package_info: Dict, registry_version: str) -> List[str]:
     return result
 
 
-def shipped_upstream(package_info: Dict, target_version: str) -> bool:
+def shipped_upstream(
+    package_info: Dict, target_version: str, entries: Optional[List[Dict]] = None
+) -> bool:
     """
     Whether upstream leaves RISE nothing to build for a version: it is pure
-    Python, or every target of it has a riscv64 wheel on PyPI.
+    Python, or every target of it has a riscv64 wheel on PyPI. The wheel can
+    be a py3-none one. `entries` are the versions of the package file.
     """
     if is_pure_python_wheel(package_info, target_version):
         return True
-    return (
-        has_any_riscv64_wheel(package_info, target_version)
-        and not upstream_python_versions(package_info, target_version)
-    )
+    files = (package_info.get("releases") or {}).get(target_version) or []
+    return ships_riscv64(files) and not upstream_python_versions(package_info, target_version, entries)
 
 
 def versions_to_declare(
     package_info: Dict, registry_version: str, declared: Set[str], since: Optional[datetime] = None,
+    entries: Optional[List[Dict]] = None,
 ) -> tuple:
     """
-    The versions of PyPI that the package YAML does not declare, as two
-    lists: the ones RISE has to build, and the ones it does not, because
-    upstream ships them for riscv64 or as pure Python.
+    The versions of PyPI that the package YAML does not declare, as three
+    lists: the ones RISE has to build, the ones it does not, because
+    upstream ships them for riscv64 or as pure Python, and the ones it
+    cannot, because they have no target at or above the CPython floor.
+    `entries` are the versions of the package file.
 
     We provide the wheels that upstream does not: a version is never built
     here once upstream ships every one of its targets for riscv64, or once it
@@ -465,8 +487,12 @@ def versions_to_declare(
     else:
         latest = get_pypi_latest_version(package_info)
         candidates = [v for v in get_new_versions(package_info, registry_version) or [latest] if v not in declared]
-    upstream = [v for v in candidates if shipped_upstream(package_info, v)]
-    return [v for v in candidates if v not in upstream], upstream
+    upstream = [v for v in candidates if shipped_upstream(package_info, v, entries)]
+    no_target = [
+        v for v in candidates
+        if v not in upstream and not upstream_python_versions(package_info, v, entries)
+    ]
+    return [v for v in candidates if v not in upstream + no_target], upstream, no_target
 
 
 def parse_since(value: str) -> datetime:
@@ -532,10 +558,8 @@ def declare_versions(yaml_file: Path, new_versions: List[str], package_info: Dic
     lines = [content.rstrip("\n")]
     for v in added:
         lines.append(yaml.safe_dump([{"version": v}], default_flow_style=False).rstrip("\n"))
-        pythons = upstream_python_versions(package_info, v)
+        pythons = upstream_python_versions(package_info, v, entries)
         if pythons is not None:
-            if py3_none_platforms(package_info["releases"][v]):
-                pythons = recorded_platform_targets(pythons, entries)
             lines.extend(target_files_lines(pythons))
     yaml_file.write_text("\n".join(lines) + "\n")
     return added
@@ -610,7 +634,7 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
     for start, end in reversed(list(version_blocks(lines))):
         raw = str(yaml.safe_load("\n".join(lines[start:end]))[0].get("version"))
         public = version.parse(raw).public
-        pythons = upstream_python_versions(package_info, public)
+        pythons = upstream_python_versions(package_info, public, entries)
         if pythons is None:
             continue
         block = yaml.safe_load("\n".join(lines[start:end]))[0]
@@ -622,7 +646,7 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
         }
         upstream_files = package_info["releases"][public]
         if py3_none_platforms(upstream_files):
-            new_files = py3_none_files(existing_files, recorded_platform_targets(pythons, entries))
+            new_files = py3_none_files(existing_files, pythons)
         else:
             shipped = [
                 item for item in existing_files
@@ -638,7 +662,7 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
             continue
         if not new_files:
             published = any("filename" in item for item in existing_files)
-            if published or len(entries) == 1 or not shipped_upstream(package_info, public):
+            if published or len(entries) == 1 or not shipped_upstream(package_info, public, entries):
                 continue
             print(f"    [-] {yaml_file.stem}: removed v{raw}, upstream ships every target for riscv64")
             del lines[start:end]
@@ -709,8 +733,13 @@ def drop_shipped_targets(content: str, package_info: Dict) -> tuple:
     return "\n".join(lines) + "\n", dict(reversed(dropped.items()))
 
 
-def undeclarable(package_info: Dict, target: str) -> Optional[str]:
-    """Why RISE cannot declare the release `target` of a package, or None when it can."""
+def undeclarable(
+    package_info: Dict, target: str, entries: Optional[List[Dict]] = None
+) -> Optional[str]:
+    """
+    Why RISE cannot declare the release `target` of a package, or None when
+    it can. `entries` are the versions of the package file.
+    """
     files = (package_info.get("releases") or {}).get(target)
     if not files:
         return f"PyPI has no release {target}"
@@ -718,9 +747,9 @@ def undeclarable(package_info: Dict, target: str) -> Optional[str]:
         return f"{target} is yanked on PyPI"
     if is_pure_python_wheel(package_info, target):
         return f"{target} is pure Python on PyPI"
-    if shipped_upstream(package_info, target):
+    if shipped_upstream(package_info, target, entries):
         return f"{target} has riscv64 wheels on PyPI for every target"
-    if not upstream_python_versions(package_info, target):
+    if not upstream_python_versions(package_info, target, entries):
         return f"{target} has no target at or above the CPython floor"
     return None
 
@@ -748,7 +777,7 @@ def declare_version(package: str, target: str) -> Dict[str, any]:
     if pypi_info is None:
         print(f"[X] Could not get PyPI info for {package}")
         return {"status": "error", "package": package, "error": "Could not get PyPI info"}
-    if reason := undeclarable(pypi_info, target):
+    if reason := undeclarable(pypi_info, target, package_data.get("versions") or []):
         print(f"[X] {package}: {reason}")
         return {"status": "error", "package": package, "error": reason}
     declare_versions(yaml_file, [target], pypi_info)
@@ -814,10 +843,15 @@ def check_package(
         return up_to_date
 
     declared = declared_versions(package_data)
-    new_versions, upstream = versions_to_declare(pypi_info, registry_version, declared, since)
+    new_versions, upstream, no_target = versions_to_declare(
+        pypi_info, registry_version, declared, since, package_data.get("versions") or []
+    )
     if upstream:
         print(f"    [=] {package}: skipping {', '.join(f'v{v}' for v in upstream)}, "
               "already riscv64 for every target, or pure Python, upstream")
+    if no_target:
+        print(f"    [=] {package}: skipping {', '.join(f'v{v}' for v in no_target)}, "
+              "no target at or above the CPython floor")
 
     if not new_versions:
         if since is not None:
@@ -1013,10 +1047,25 @@ def _self_test():
     # A version is left to upstream only once nothing is left to build.
     def info(*wheels):
         return {"info": {"version": "1.0"}, "releases": {"0.9": [], "1.0": files(None, *wheels)}}
-    assert versions_to_declare(info(*both, "cp312-cp312-manylinux_2_39_riscv64"), "0.9", {"0.9"}) == (["1.0"], [])
+    assert versions_to_declare(info(*both, "cp312-cp312-manylinux_2_39_riscv64"), "0.9", {"0.9"}) == (["1.0"], [], [])
     assert versions_to_declare(info(
-        "cp312-cp312", "cp312-cp312-manylinux_2_39_riscv64"), "0.9", {"0.9"}) == ([], ["1.0"])
-    assert versions_to_declare(info("py3-none-any"), "0.9", {"0.9"}) == ([], ["1.0"])
+        "cp312-cp312", "cp312-cp312-manylinux_2_39_riscv64"), "0.9", {"0.9"}) == ([], ["1.0"], [])
+    assert versions_to_declare(info("py3-none-any"), "0.9", {"0.9"}) == ([], ["1.0"], [])
+    # A version with no target at or above the floor is not to build.
+    assert versions_to_declare(info("cp39-cp39", "cp310-cp310"), "0.9", {"0.9"}) == ([], [], ["1.0"])
+    # A py3-none riscv64 wheel ships the version, like any other riscv64 wheel.
+    none = ("py3-none-manylinux_2_28_x86_64", "py3-none-musllinux_1_2_x86_64")
+    assert versions_to_declare(info(
+        *none, "py3-none-manylinux_2_39_riscv64", "py3-none-musllinux_1_2_riscv64"), "0.9", {"0.9"}) == ([], ["1.0"], [])
+    # manylinux only for riscv64: musllinux is left, for a package that builds it.
+    partly = info(*none, "py3-none-manylinux_2_39_riscv64")
+    builds_musllinux = [{"version": "0.9", "files": [{"python": "3.11:manylinux"}, {"python": "3.11:musllinux"}]}]
+    never_musllinux = [{"version": "0.9", "files": [{"python": "3.11:manylinux"}]}]
+    assert versions_to_declare(partly, "0.9", {"0.9"}, None, builds_musllinux) == (["1.0"], [], [])
+    assert upstream_python_versions(partly, "1.0", builds_musllinux) == ["3.11:musllinux"]
+    # A package that never recorded musllinux does not start to build it.
+    assert versions_to_declare(partly, "0.9", {"0.9"}, None, never_musllinux) == ([], ["1.0"], [])
+    assert upstream_python_versions(partly, "1.0", never_musllinux) == []
     # Version-specific wheels shipped next to an abi3 one are kept: pip prefers them.
     assert pythons(None, "cp311-cp311", "cp312-abi3", "cp312-cp312", "cp313-cp313") == [
         "3.11:manylinux", "3.12:manylinux", "3.12-abi3:manylinux", "3.13:manylinux"

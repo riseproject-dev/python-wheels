@@ -136,24 +136,31 @@ def retired(name, data, info):
     if registry is None:
         return None
     declared = check_versions.declared_versions(data)
-    to_build, _ = check_versions.versions_to_declare(info, registry, declared)
-    if to_build or any(map(pending_versions.is_pending, data["versions"])):
+    entries = data["versions"]
+    to_build, _, _ = check_versions.versions_to_declare(
+        info, registry, declared, entries=entries
+    )
+    if to_build or any(map(pending_versions.is_pending, entries)):
         return None
     url = info["info"]["package_url"]
-    if Version(registry) >= Version(latest) and not (
-        check_versions.has_any_riscv64_wheel(info, latest)
-        and check_versions.upstream_python_versions(info, latest) == []
-    ):
+    pure = check_versions.is_pure_python_wheel(info, latest)
+    if not check_versions.shipped_upstream(info, latest, entries):
         return None
-    if check_versions.has_any_riscv64_wheel(info, latest):
-        wheels = check_versions.matching_riscv64_wheels(info, latest)
-        listed = "\n".join(
-            f"- {python}: {file}" for python, files in wheels.items() for file in files
-        )
-        return f"{name} v{latest} has riscv64 wheels on PyPI: {url}\n\n{listed}"
-    if check_versions.is_pure_python_wheel(info, latest):
+    if Version(registry) >= Version(latest):
+        if pure:
+            return None
+    elif pure:
         return f"{name} v{latest} switched to pure Python wheels only: {url}"
-    return None
+    wheels = check_versions.matching_riscv64_wheels(info, latest)
+    listed = "\n".join(
+        f"- {python}: {file}" for python, files in wheels.items() for file in files
+    ) or "\n".join(
+        # A py3-none wheel serves every Python.
+        f"- {file['filename']}"
+        for file in info["releases"][latest]
+        if "riscv64" in file["filename"] and file["filename"].endswith(".whl")
+    )
+    return f"{name} v{latest} has riscv64 wheels on PyPI: {url}\n\n{listed}"
 
 
 def change(name):
