@@ -51,8 +51,21 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.15t:manylinux
 - version: 0.9.5
+  tag: wcwidth-v0.9.5-20261228083056
   files:
   - python: 3.11-abi3:manylinux
+    filename: wcwidth-0.9.5-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 452150c233761d8b1d20e0c4292c02e3d82a12ae60b310b7a85ac21a185d5a40
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: wcwidth-0.9.5-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: bab02185f14ce1bcea027a28e1c474506d37879bdc1c4d3712db31294b1639a9
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: wcwidth-0.9.5-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ee6578397fc2214dd44d6c7722fbf56274ed562422fb7c2492f9a1dd7729ec8a
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: wcwidth-0.9.5-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2d80c6f44f9766085a0a63bd36344bcd72b40bba210ffc738bc5be8a05ca3008
+    requires-python: '>=3.9'
