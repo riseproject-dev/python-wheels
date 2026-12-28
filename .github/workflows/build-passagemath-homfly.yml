@@ -75,6 +75,9 @@ jobs:
     # build-passagemath-cddlib.yml).
     # sagemath-graphs/-repl (the real test extras) are unported, so this
     # replays homfly.pyx's own doctest value for the trefoil knot.
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before creating it.
+    # cibw-environment-linux replaces the CIBW_ENVIRONMENT of
+    # _build-cibuildwheel.yml, so it repeats the RISE index.
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: passagemath-homfly
@@ -99,6 +102,7 @@ jobs:
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-before-all-linux: |-
         set -euo pipefail
+        mkdir -p "$HOME/.sage"
         if command -v apk >/dev/null; then
         apk add --no-cache curl gmp-dev mpfr-dev mpc1-dev
         else
@@ -121,6 +125,8 @@ jobs:
         make install
         ldconfig || true
       cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
         LIBRARY_PATH=/usr/local/lib:$LIBRARY_PATH
         LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
         CPATH=/usr/local/include:$CPATH
