@@ -1,34 +1,27 @@
 status: porting
+run: null
 notes: |
-  Re-triaged: still no branch, no pull request and no workflow on main; 3.63.0 is still the latest on PyPI, license Apache-2.0 verified in the v3.63.0 LICENSE. Package file written (one target, 3.11:manylinux, one matrix row). An earlier port was written and
-  committed locally, and was lost with its runner before it was pushed. The package is triaged
-  again, then ported from the design below.
+  Port of 3.63.0 committed on package/hol-guard (.github/workflows/build-hol-guard.yml only, no patches).
+  3.63.0 is still the latest on PyPI. No riscv64 build of it has completed yet: the next action is to read
+  the dispatched build of the pull request.
 
-  Triage (hol-guard 3.63.0, Apache-2.0, https://github.com/hashgraph-online/hol-guard): a genuine
-  gap. PyPI has py3-none-any plus py3-none platform wheels (manylinux_2_17_x86_64, macosx arm64,
-  win_amd64) that bundle a static Rust hol-guard-runtime. The any wheel has no runtime
-  (native-wheels.json only points at the platform wheels), so riscv64 users get a broken install.
-  Upstream builds the runtime with rust 1.89.0 for x86_64-unknown-linux-musl and
-  aarch64-unknown-linux-musl and packs it with scripts/build_native_hol_guard_wheel.py
-  (release-native-wheel.yml). The wheel builder accepts any platform tag.
+  Design: one py3-none build job (riscv64gc-unknown-linux-musl, musl-gcc, +crt-static), one 3.11 test job,
+  tag manylinux_2_31_riscv64. The approval enrollment root and fingerprint in the workflow are the public
+  values compiled into upstream's 3.63.0 x86_64 runtime; check them again on a version bump.
+  The assemble step needs HOL_GUARD_BUILD_SOURCE_COMPILER, which upstream's workflow does not set there.
 
-  Design that was written and lost (a single py3-none build job, one 3.11:manylinux target, publish via
-  _publish-wheel.yml): checkout v<version> of upstream; rustup 1.89.0 + target
-  riscv64gc-unknown-linux-musl + musl-tools; cargo build --locked --release -p hol-guard-runtime
-  -p guard-command (flags from scripts/verify_agent_network_release.py --cargo-feature); runtime
-  self-test and static check; the runtime compile step of release-native-wheel.yml to produce
-  source-compiled.json; uv build of the base wheel with HOL_GUARD_BUILD_SOURCE_COMPILER and the
-  [project.scripts] rewrite from upstream; build_native_hol_guard_wheel.py with
-  --platform-tag manylinux_2_39_riscv64 --target riscv64gc-unknown-linux-musl; test = install
-  the wheel, hol-guard --help, runtime self-test and capabilities. docs/packages/hol-guard.yaml
-  = package-name, source-code, license Apache-2.0, version 3.63.0, targets filled by
-  check_versions.py --python-targets (3.11:manylinux only).
+  Local validation
+  - Porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+    under QEMU: the workflow's cargo build ran the full 120-minute budget and reached guard-plugin-telemetry
+    with no error. guard-command, guard-runtime, the final link, the riscv64 wheel and its tests were not reached.
+  - Same image and env: a probe crate with the runtime's C dependencies (bundled sqlite with FTS5, zstd, ring,
+    tree-sitter-bash) linked static and ran. No -lgcc was needed for these.
+  - On x86_64, with upstream's released runtime standing in for the built binaries: the gate, program, compile,
+    notices, base wheel and assemble steps pass. The wheel has upstream's file list plus NOTICE.third-party.
+  - On x86_64 against upstream's wheel: the test job's commands give 36 passed, 1 deselected.
+    test_auto_rejects_version_mismatched_runtime fails there, so it is deselected. Upstream's two differential
+    test files also fail there and are not run.
 
-  Local build, porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba:
-  the cargo build under QEMU ran 120 minutes and reached crate 325 of roughly 350 (landlock
-  compiled) with no error, then was stopped as the budget was spent. The runtime link, the
-  self-test, the wheel assembly and the tests were not run. The QEMU build needs more than
-  120 minutes: leave it to CI (timeout 240 minutes in the draft).
-  Open points to verify in CI: the compile step imports upstream src modules and may need extra
-  Python dependencies; the license material the wheel carries for statically linked crates;
-  whether the tests need more than the smoke checks above.
+  Left to CI: the riscv64 link and the second cargo build, and the tests on riscv64 hardware (several have
+  short fixed timeouts). Guard's Linux pytest sandbox refuses to run on riscv64 (x86_64 and aarch64 only in
+  upstream); this is stated in the pull request.
