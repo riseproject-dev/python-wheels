@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 for aim 3.29.1, the latest PyPI release. Its files are an sdist and wheels for Linux x86_64 and macOS only, up to cp312. There is no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/aim/ returns 404. main has no build-aim.yml, and no package/aim pull request exists. The earlier park existed because aimrocks was missing. That is resolved: main builds aimrocks (build-aimrocks.yml), and the RISE registry has aimrocks 0.5.2 cp311 and cp312 manylinux_2_39_riscv64 wheels.
 

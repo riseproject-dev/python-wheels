@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against xberg 1.5.5, the PyPI latest (tag v1.5.5, d558aabc). A maintainer requeued it after an earlier park for size and effort. That park was not a technical block, and this triage found no hard blocker at 1.5.5.
 

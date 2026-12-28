@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against cmeel-autoconf 2.72.0.1, the latest on PyPI. main has no build-cmeel-autoconf.yml, no package/cmeel-autoconf pull request exists, and pypi.riseproject.dev/simple/cmeel-autoconf/ is a 404.
 

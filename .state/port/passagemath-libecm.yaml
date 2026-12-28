@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   TRIAGE 2026-12-28 against tag passagemath-10.8.17, the latest PyPI release (info.version 10.8.17).
   Gap: PyPI 10.8.17 has an sdist plus macOS and manylinux/musllinux x86_64/aarch64 wheels for cp311-cp314 and cp314t, no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-libecm/ is 404. No PR or branch package/passagemath-libecm, and no build workflow on main. The wheel is genuinely compiled: the x86_64 cp312 wheel holds sage/libs/libecm.cpython-312-*.so, bundles libecm, libgmp and libprimesieve in passagemath_libecm.libs, and ships the GMP-ECM program as sage_wheels/bin/ecm.

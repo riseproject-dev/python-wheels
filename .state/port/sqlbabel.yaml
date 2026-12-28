@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Live check 2026-12-27: PyPI latest 0.164.0 (tag v0.164.0 in https://github.com/sqlstack-io/sqlbabel, commit 4946e1ce). Wheels: cp312-abi3 for manylinux_2_28 x86_64/aarch64, macOS x86_64/arm64, win_amd64, plus sdist. No riscv64 wheel. pypi.riseproject.dev has no sqlbabel. No build-sqlbabel.yml on main, no package/sqlbabel PR. Real gap (compiled abi3).
   Build system: maturin (>=1.9,<2; upstream pins 1.16.0), pyo3 0.30.1 with abi3-py312, Rust 1.95 (rust-toolchain.toml), edition 2024. Module sqlbabel._native, features extension-module + bundled (compiles DuckDB C++ via libduckdb-sys, duckdb crate =1.20001.0: expect a long build, needs the C++ toolchain). Requires-Python >=3.12, so the only target is 3.12-abi3:manylinux (one riscv64 job). Upstream already builds cp312-abi3, so no ABI3 clamp is involved.

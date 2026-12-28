@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Re-triaged 2026-12-28 against live PyPI 0.3.12 (latest; tag v0.3.12).
   Source https://github.com/PostHog/hoglint, license MIT (LICENSE at the tag,

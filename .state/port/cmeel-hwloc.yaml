@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triage 2026-12-28. Latest PyPI release is 2.11.2 (releases: 2.9.2, 2.9.3, 2.11.2). PyPI has an sdist
   and py3-none wheels for manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64, plus macOS. There is no

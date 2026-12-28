@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Gap (verified 2026-12-28 against PyPI JSON): wxpython 4.4.0 (requires-python >=3.11) is the
   first release with Linux wheels on PyPI: cp311-cp315 manylinux_2_39_x86_64 only, next to

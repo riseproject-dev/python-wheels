@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Gap: cmeel-openblas 0.3.31 (latest on PyPI, requires-python >=3.10) ships an sdist and
   py3-none wheels for manylinux_2_28 x86_64/aarch64 and macOS only. No riscv64 wheel on PyPI,
