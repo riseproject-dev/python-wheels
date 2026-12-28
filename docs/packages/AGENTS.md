@@ -34,11 +34,14 @@ file paths.
   version's `patches/<pkg>/<ver>/`. With `--base-file` (that package's YAML
   on `main`), versions already on `main` do not get patches copied again.
 - The script neither marks a version that PyPI yanked nor deprecates a
-  package that upstream now ships: a tick of the orchestrator does, for the
-  packages whose turn it is, in a commit to `main` (`pipeline/upstream.py`).
+  package that upstream now ships: every tick of the orchestrator does, for
+  every package, in a commit to `main` (`pipeline/upstream.py`).
   The same commit drops the empty slots, and the unbuilt versions, that
   upstream now ships for riscv64 (`drop_shipped_targets()`).
-  The orchestrator never declares a new version.
+- Every tick also declares the versions that upstream released since
+  2026-09-15, with `declare_in_text()` and `carry_over_patches()` of this
+  script: what `--declare --since 2026-09-15` does. So a version removed by
+  hand comes back, unless `.state/backfill/<pkg>/<version>.yaml` is `parked`.
 - `--declare --version VERSION` with one package: declares exactly that
   version, which need not be the newest, with its target slots and the patches
   of the version declared before it, and does nothing else. It refuses a
