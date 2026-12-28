@@ -197,8 +197,8 @@ only once its package file declares it.
    - For `polars-runtime`, run it for each of the three packages.
    - When the command refuses the version, declare nothing and set `blocked`
      with what it printed. It refuses a version that PyPI does not have, that
-     is yanked, that upstream ships for riscv64 or as pure Python, or that has
-     no target at or above the floor.
+     is yanked, that upstream ships for riscv64 for every target or as pure
+     Python, or that has no target at or above the floor.
 2. **Check what the version needs.** Read its build and runtime requirements.
    When one of them has no riscv64 wheel for a declared target, declare
    nothing and set `blocked-on-dependency` with `blocked_on`.

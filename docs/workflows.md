@@ -329,9 +329,18 @@ detect:
 
 ### Deprecation and yanks
 
-When upstream supplies riscv64 wheels (including a compatible `abi3` wheel) or
-only universal pure-Python wheels for its latest release, the tick deprecates
-the package: the package YAML is marked with `deprecated:`.
+When upstream supplies riscv64 wheels for every target of its latest release
+(a compatible `abi3` wheel counts for the interpreters it serves) or only
+universal pure-Python wheels, the tick deprecates the package: the package YAML
+is marked with `deprecated:`. A release with riscv64 wheels for some targets
+only, such as manylinux without musllinux, deprecates nothing: RISE still
+builds the targets that are left.
+
+RISE builds only what upstream does not ship. The tick drops from the package
+YAML the empty slots of the targets that upstream now ships for riscv64, and
+a version that is left with no file. A published entry stays. Once upstream
+ships every target of its latest release, the package gets no new version,
+whether or not the YAML declares that release.
 
 Deprecation waits until all already-declared versions have been published, so
 a pending build is not silently abandoned. A package with a new version to

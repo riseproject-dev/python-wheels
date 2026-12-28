@@ -225,11 +225,57 @@ def python_allowed(requires_python: Optional[str], minor: int) -> bool:
     return any(spec.contains(f"3.{minor}.{patch}") for patch in (0, 99))
 
 
+def shipped_for_riscv64(files: List[Dict], target: str) -> bool:
+    """
+    Whether upstream ships a riscv64 wheel of a release that serves `target`
+    ("3.12:manylinux", "3.14t:musllinux", "3.11-abi3:manylinux"), given the
+    files of the release on PyPI.
+
+    The wheel has to be for the platform of the target: a manylinux wheel says
+    nothing for musllinux. A cpXY-cpXY wheel serves 3.X, a cpXY-cpXYt wheel
+    3.Xt, and a py3-none wheel every Python that is not free-threaded. An abi3
+    wheel serves the abi3 target at or above its floor, and every Python from
+    its floor that is not free-threaded. A yanked wheel, and one whose
+    Requires-Python leaves the Python of the target out, serve nothing.
+    """
+    python, platform = target.split(":", 1)
+    free_threaded, abi3 = python.endswith("t"), python.endswith("-abi3")
+    minor = int(python[2:].removesuffix("t").removesuffix("-abi3"))
+    interpreter = f"cp3{minor}"
+    for f in files:
+        tags = _parse_wheel_tags(f.get("filename", ""))
+        if not tags or f.get("yanked"):
+            continue
+        riscv64 = ".".join(part for part in tags[2].split(".") if part.endswith("_riscv64"))
+        if platform not in linux_platform_families(riscv64):
+            continue
+        if not python_allowed(f.get("requires_python"), minor):
+            continue
+        pythons, abis = tags[0].split("."), tags[1].split(".")
+        if free_threaded:
+            if interpreter in pythons and interpreter + "t" in abis:
+                return True
+            continue
+        if "abi3" in abis and any(
+            re.fullmatch(r"cp3\d+", py) and int(py[3:]) <= minor for py in pythons
+        ):
+            return True
+        if abi3:
+            continue
+        if interpreter in pythons and interpreter in abis:
+            return True
+        if "py3" in pythons and "none" in abis:
+            return True
+    return False
+
+
 def upstream_python_versions(package_info: Dict, target_version: str) -> Optional[List[str]]:
     """
     The Python/Linux targets ("3.11:manylinux", "3.14t:musllinux") RISE
-    is allowed to build for target_version, derived from what upstream builds.
-    from its wheels on PyPI, or None if PyPI doesn't have that version.
+    has to build for target_version: what upstream builds for any Linux
+    architecture, from its wheels on PyPI, less what it already ships for
+    riscv64. None if PyPI doesn't have that version, and an empty list when
+    nothing is left to build.
 
     A cpXY-cpXY or cpXY-cpXYt wheel means that interpreter, and a cpXY-abi3
     wheel records `3.X-abi3`: its ABI floor, distinct from the interpreter
@@ -246,6 +292,10 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
     Without either (sdist-only or pure wheels), requires_python decides over the
     RISCV64_PYTHONS, leaving out free-threaded builds since nothing says
     upstream supports them: an sdist compiles per interpreter.
+    A target that upstream ships for riscv64 is left out, one by one (see
+    shipped_for_riscv64()): upstream can ship manylinux and musllinux for
+    x86_64 and only manylinux for riscv64, and the musllinux targets are then
+    still to build, as is an interpreter that its riscv64 wheels do not cover.
     """
     files = package_info.get("releases", {}).get(target_version)
     if not files:
@@ -293,12 +343,13 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
         value = f"3.{tag[3:]}"
         return value + ("-abi3" if abi3 else "")
 
-    return sorted(
+    targets = sorted(
         apply_floor_to_targets(
             f"{display(tag)}:{platform}" for platform, tags in built.items() for tag in tags
         ),
         key=target_sort_key,
     )
+    return [target for target in targets if not shipped_for_riscv64(files, target)]
 
 
 def recorded_platform_targets(targets: List[str], entries: List[Dict]) -> List[str]:
@@ -383,6 +434,19 @@ def get_new_versions(package_info: Dict, registry_version: str) -> List[str]:
     return result
 
 
+def shipped_upstream(package_info: Dict, target_version: str) -> bool:
+    """
+    Whether upstream leaves RISE nothing to build for a version: it is pure
+    Python, or every target of it has a riscv64 wheel on PyPI.
+    """
+    if is_pure_python_wheel(package_info, target_version):
+        return True
+    return (
+        has_any_riscv64_wheel(package_info, target_version)
+        and not upstream_python_versions(package_info, target_version)
+    )
+
+
 def versions_to_declare(
     package_info: Dict, registry_version: str, declared: Set[str], since: Optional[datetime] = None,
 ) -> tuple:
@@ -391,19 +455,17 @@ def versions_to_declare(
     lists: the ones RISE has to build, and the ones it does not, because
     upstream ships them for riscv64 or as pure Python.
 
-    We provide wheels up to the point where upstream does: a version that
-    already has a riscv64 wheel for any target Python, or that went pure
-    Python, is never built here, but every gap before it is.
+    We provide the wheels that upstream does not: a version is never built
+    here once upstream ships every one of its targets for riscv64, or once it
+    went pure Python. A version that upstream ships for riscv64 in part is
+    still built, for the targets that are left.
     """
     if since is not None:
         candidates = get_versions_since(package_info, declared, since)
     else:
         latest = get_pypi_latest_version(package_info)
         candidates = [v for v in get_new_versions(package_info, registry_version) or [latest] if v not in declared]
-    upstream = [
-        v for v in candidates
-        if has_any_riscv64_wheel(package_info, v) or is_pure_python_wheel(package_info, v)
-    ]
+    upstream = [v for v in candidates if shipped_upstream(package_info, v)]
     return [v for v in candidates if v not in upstream], upstream
 
 
@@ -532,6 +594,13 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
     """
     Add or update empty target entries under `files` for every version PyPI has,
     preserving published file metadata and return the versions that changed.
+
+    A target that upstream ships for riscv64 loses its empty slot. A published
+    entry of such a target stays: the wheel is in the registry. A version with
+    no published file whose every target upstream ships for riscv64 has
+    nothing left to build, and is removed, unless it is the only version of
+    the file. A version that would otherwise be left with no file is not
+    touched: `files` is never empty.
     """
     content = yaml_file.read_text()
     entries = (yaml.safe_load(content) or {}).get("versions") or []
@@ -551,11 +620,29 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
             for item in existing_files
             if item.get("python")
         }
-        if py3_none_platforms(package_info["releases"][public]):
+        upstream_files = package_info["releases"][public]
+        if py3_none_platforms(upstream_files):
             new_files = py3_none_files(existing_files, recorded_platform_targets(pythons, entries))
         else:
-            new_files = [by_target.get(target, {"python": target}) for target in pythons]
+            shipped = [
+                item for item in existing_files
+                if "filename" in item
+                and item.get("python") not in pythons
+                and shipped_for_riscv64(upstream_files, item["python"])
+            ]
+            new_files = sorted(
+                [by_target.get(target, {"python": target}) for target in pythons] + shipped,
+                key=lambda item: target_sort_key(item["python"]),
+            )
         if existing_files == new_files:
+            continue
+        if not new_files:
+            published = any("filename" in item for item in existing_files)
+            if published or len(entries) == 1 or not shipped_upstream(package_info, public):
+                continue
+            print(f"    [-] {yaml_file.stem}: removed v{raw}, upstream ships every target for riscv64")
+            del lines[start:end]
+            changed.append(raw)
             continue
         block["files"] = new_files
         replacement = yaml.safe_dump([block], sort_keys=False, allow_unicode=True).splitlines()
@@ -566,6 +653,62 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
     return changed[::-1]
 
 
+def drop_shipped_targets(content: str, package_info: Dict) -> tuple:
+    """
+    The text of a package file without what RISE has not built and upstream
+    now ships for riscv64, and what was dropped: the targets of each version,
+    or None for a version that was removed.
+
+    Only an empty slot goes. A published entry stays: its wheel is in the
+    registry. A version that has no file left was never built here and has
+    nothing left to build: it is removed, unless it is the only version of
+    the file. The rest of the file is kept byte for byte.
+    """
+    lines = content.splitlines()
+    releases = package_info.get("releases") or {}
+    blocks = list(version_blocks(lines))
+    left = len(blocks)
+    dropped = {}
+    # Bottom-up so earlier block ranges stay valid after deletions.
+    for start, end in reversed(blocks):
+        block = yaml.safe_load("\n".join(lines[start:end]))[0]
+        raw = str(block.get("version"))
+        try:
+            upstream_files = releases.get(version.parse(raw).public) or []
+        except version.InvalidVersion:
+            continue
+        files = block.get("files") or []
+        shipped = [
+            item["python"] for item in files
+            if "filename" not in item and shipped_for_riscv64(upstream_files, item["python"])
+        ]
+        if not shipped:
+            continue
+        if len(shipped) == len(files):
+            if left > 1:
+                del lines[start:end]
+                left -= 1
+                dropped[raw] = None
+            continue
+        # An empty slot is one line: `  - python: <target>`.
+        slots = {
+            number for number in range(start, end)
+            if (slot := re.fullmatch(r"  - python: ['\"]?([^'\"\s]+)['\"]?\s*", lines[number]))
+            and slot.group(1) in shipped
+        }
+        kept = [line for number, line in enumerate(lines[start:end], start) if number not in slots]
+        wanted = [item for item in files if "filename" in item or item["python"] not in shipped]
+        if yaml.safe_load("\n".join(kept))[0].get("files") != wanted:
+            # The slots are not written that way: write the entry again.
+            block["files"] = wanted
+            kept = yaml.safe_dump([block], sort_keys=False, allow_unicode=True).splitlines()
+        lines[start:end] = kept
+        dropped[raw] = shipped
+    if not dropped:
+        return content, {}
+    return "\n".join(lines) + "\n", dict(reversed(dropped.items()))
+
+
 def undeclarable(package_info: Dict, target: str) -> Optional[str]:
     """Why RISE cannot declare the release `target` of a package, or None when it can."""
     files = (package_info.get("releases") or {}).get(target)
@@ -573,10 +716,10 @@ def undeclarable(package_info: Dict, target: str) -> Optional[str]:
         return f"PyPI has no release {target}"
     if all(f.get("yanked") for f in files):
         return f"{target} is yanked on PyPI"
-    if has_any_riscv64_wheel(package_info, target):
-        return f"{target} has riscv64 wheels on PyPI"
     if is_pure_python_wheel(package_info, target):
         return f"{target} is pure Python on PyPI"
+    if shipped_upstream(package_info, target):
+        return f"{target} has riscv64 wheels on PyPI for every target"
     if not upstream_python_versions(package_info, target):
         return f"{target} has no target at or above the CPython floor"
     return None
@@ -674,7 +817,7 @@ def check_package(
     new_versions, upstream = versions_to_declare(pypi_info, registry_version, declared, since)
     if upstream:
         print(f"    [=] {package}: skipping {', '.join(f'v{v}' for v in upstream)}, "
-              "already riscv64 (full or partial) or pure Python upstream")
+              "already riscv64 for every target, or pure Python, upstream")
 
     if not new_versions:
         if since is not None:
@@ -826,6 +969,54 @@ def _self_test():
     # With every wheel left out, Requires-Python decides as for an sdist.
     assert pythons(">=3.14", "cp311-cp311") == ["3.14:manylinux", "3.15:manylinux"]
     assert python_allowed(None, 11) and python_allowed("not a specifier", 11)
+    # A target that upstream ships for riscv64 is left out, one by one.
+    # manylinux and musllinux for x86_64 and only manylinux for riscv64: the
+    # musllinux targets are still to build.
+    both = ("cp312-cp312", "cp313-cp313",
+            "cp312-cp312-musllinux_1_2_x86_64", "cp313-cp313-musllinux_1_2_x86_64")
+    assert pythons(None, *both) == [
+        "3.12:manylinux", "3.12:musllinux", "3.13:manylinux", "3.13:musllinux"
+    ]
+    assert pythons(None, *both, "cp312-cp312-manylinux_2_39_riscv64",
+                   "cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64") == [
+        "3.12:musllinux", "3.13:musllinux"
+    ]
+    # An interpreter that the riscv64 wheels of upstream do not cover is still to build.
+    assert pythons(None, *both, "cp313-cp313-manylinux_2_39_riscv64",
+                   "cp313-cp313-musllinux_1_2_riscv64") == ["3.12:manylinux", "3.12:musllinux"]
+    assert pythons(None, "cp314-cp314", "cp314-cp314t", "cp314-cp314-manylinux_2_39_riscv64") == [
+        "3.14t:manylinux"
+    ]
+    # Everything shipped for riscv64 leaves nothing to build.
+    assert pythons(None, *both, "cp312-cp312-manylinux_2_39_riscv64", "cp313-cp313-manylinux_2_39_riscv64",
+                   "cp312-cp312-musllinux_1_2_riscv64", "cp313-cp313-musllinux_1_2_riscv64") == []
+    # A riscv64 abi3 wheel serves its abi3 target and every Python from its
+    # floor, but no free-threaded one and no other platform.
+    assert pythons(None, "cp39-abi3", "cp312-cp312", "cp314-cp314t", "cp39-abi3-musllinux_1_2_x86_64",
+                   "cp39-abi3-manylinux_2_39_riscv64") == ["3.11-abi3:musllinux", "3.14t:manylinux"]
+    assert pythons(None, "cp312-abi3", "cp311-cp311", "cp312-abi3-manylinux_2_39_riscv64") == [
+        "3.11:manylinux"
+    ]
+    # Version-specific riscv64 wheels do not serve an abi3 target.
+    assert pythons(None, "cp311-abi3", "cp311-cp311-manylinux_2_39_riscv64") == ["3.11-abi3:manylinux"]
+    # A riscv64 wheel that is yanked, or that the Python of the target cannot
+    # install, serves nothing.
+    assert shipped_for_riscv64([{"filename": "pkg-1.0-cp312-cp312-manylinux_2_39_riscv64.whl"}], "3.12:manylinux")
+    assert not shipped_for_riscv64(
+        [{"filename": "pkg-1.0-cp312-cp312-manylinux_2_39_riscv64.whl", "yanked": True}], "3.12:manylinux")
+    assert not shipped_for_riscv64(
+        [{"filename": "pkg-1.0-cp39-abi3-manylinux_2_39_riscv64.whl", "requires_python": "<3.12"}],
+        "3.12:manylinux")
+    # A py3-none riscv64 wheel serves its platform.
+    assert pythons(">=3.9", "py3-none-manylinux_2_28_x86_64", "py3-none-musllinux_1_2_x86_64",
+                   "py3-none-manylinux_2_39_riscv64") == ["3.11:musllinux"]
+    # A version is left to upstream only once nothing is left to build.
+    def info(*wheels):
+        return {"info": {"version": "1.0"}, "releases": {"0.9": [], "1.0": files(None, *wheels)}}
+    assert versions_to_declare(info(*both, "cp312-cp312-manylinux_2_39_riscv64"), "0.9", {"0.9"}) == (["1.0"], [])
+    assert versions_to_declare(info(
+        "cp312-cp312", "cp312-cp312-manylinux_2_39_riscv64"), "0.9", {"0.9"}) == ([], ["1.0"])
+    assert versions_to_declare(info("py3-none-any"), "0.9", {"0.9"}) == ([], ["1.0"])
     # Version-specific wheels shipped next to an abi3 one are kept: pip prefers them.
     assert pythons(None, "cp311-cp311", "cp312-abi3", "cp312-cp312", "cp313-cp313") == [
         "3.11:manylinux", "3.12:manylinux", "3.12-abi3:manylinux", "3.13:manylinux"
@@ -897,6 +1088,79 @@ def _self_test():
         updated = yaml.safe_load(package_file.read_text())["versions"]
         assert [v["files"] for v in updated] == [published] + [target_files(["3.11:manylinux"])] * 2
         assert fill_python_versions(package_file, musl_info) == []
+
+        # Upstream ships riscv64 wheels: an empty slot of a shipped target
+        # goes, a published entry stays, and the musllinux targets that
+        # upstream does not ship for riscv64 are still to build.
+        def shipped_info(*riscv64):
+            x86 = ("cp312-cp312", "cp313-cp313",
+                   "cp312-cp312-musllinux_1_2_x86_64", "cp313-cp313-musllinux_1_2_x86_64")
+            return {"releases": {v: files(None, *x86, *riscv64) for v in ("1.0", "2.0", "3.0")}}
+        manylinux = ("cp312-cp312-manylinux_2_39_riscv64", "cp313-cp313-manylinux_2_39_riscv64")
+        musllinux = ("cp312-cp312-musllinux_1_2_riscv64", "cp313-cp313-musllinux_1_2_riscv64")
+        published = ("  - python: 3.12:manylinux\n"
+                     "    filename: pkg-cp312.whl\n"
+                     "    sha256: abc\n")
+        declared = (
+            "package-name: pkg\n"
+            "versions:\n"
+            "- version: '1.0'\n"
+            "  tag: pkg-v1.0-1\n"
+            "  files:\n"
+            f"{published}"
+            "  - python: 3.13:manylinux\n"
+            "- version: '2.0'\n"
+            "  files:\n"
+            "  - python: 3.12:manylinux\n"
+            "  - python: 3.13:manylinux\n"
+        )
+        package_file.write_text(declared)
+        assert fill_python_versions(package_file, shipped_info(*manylinux)) == ["1.0", "2.0"]
+        after = yaml.safe_load(package_file.read_text())["versions"]
+        assert [item["python"] for item in after[0]["files"]] == [
+            "3.12:manylinux", "3.12:musllinux", "3.13:musllinux"
+        ]
+        assert after[0]["files"][0]["filename"] == "pkg-cp312.whl"
+        assert [item["python"] for item in after[1]["files"]] == ["3.12:musllinux", "3.13:musllinux"]
+        # Every target shipped: the published entry is all that is left of
+        # 1.0, and 2.0, which has no published file, is removed.
+        package_file.write_text(declared)
+        assert fill_python_versions(package_file, shipped_info(*manylinux, *musllinux)) == ["1.0", "2.0"]
+        after = yaml.safe_load(package_file.read_text())["versions"]
+        assert [str(entry["version"]) for entry in after] == ["1.0"]
+        assert after[0]["files"] == [
+            {"python": "3.12:manylinux", "filename": "pkg-cp312.whl", "sha256": "abc"}
+        ]
+        assert fill_python_versions(package_file, shipped_info(*manylinux, *musllinux)) == []
+        # What the tick drops: the empty slots that upstream ships, and the
+        # version that is left with nothing. The rest is kept byte for byte.
+        text, dropped = drop_shipped_targets(declared, shipped_info(*manylinux))
+        assert dropped == {"1.0": ["3.13:manylinux"], "2.0": None}
+        assert text == (
+            "package-name: pkg\n"
+            "versions:\n"
+            "- version: '1.0'\n"
+            "  tag: pkg-v1.0-1\n"
+            "  files:\n"
+            f"{published}"
+        )
+        assert drop_shipped_targets(text, shipped_info(*manylinux)) == (text, {})
+        # A slot that upstream does not ship for riscv64 stays, and so does its version.
+        mixed = declared + "  - python: 3.13:musllinux\n"
+        text, dropped = drop_shipped_targets(mixed, shipped_info(*manylinux))
+        assert dropped == {"1.0": ["3.13:manylinux"], "2.0": ["3.12:manylinux", "3.13:manylinux"]}
+        assert text.endswith("- version: '2.0'\n  files:\n  - python: 3.13:musllinux\n")
+        assert drop_shipped_targets(declared, shipped_info()) == (declared, {})
+        # The only version of a file is never removed, and `files` is never empty.
+        only = ("package-name: pkg\n"
+                "versions:\n"
+                "- version: '2.0'\n"
+                "  files:\n"
+                "  - python: 3.12:manylinux\n")
+        package_file.write_text(only)
+        assert fill_python_versions(package_file, shipped_info(*manylinux, *musllinux)) == []
+        assert package_file.read_text() == only
+        assert drop_shipped_targets(only, shipped_info(*manylinux)) == (only, {})
     # A package with no targets yet, or with a musllinux one, gets both.
     with tempfile.TemporaryDirectory() as tmp:
         package_file = Path(tmp) / "pkg.yaml"
@@ -935,7 +1199,12 @@ def _self_test():
     assert undeclarable(release(">=3.11", "cp312-cp312"), "1.0") is None
     assert undeclarable(release(">=3.11", "cp312-cp312", yanked=True), "1.0") == "1.0 is yanked on PyPI"
     assert undeclarable(release(">=3.11", "cp312-cp312-manylinux_2_34_riscv64"), "1.0") == \
-        "1.0 has riscv64 wheels on PyPI"
+        "1.0 has riscv64 wheels on PyPI for every target"
+    # A release that upstream ships for riscv64 in part can be declared, for the rest.
+    assert undeclarable(release(
+        ">=3.11", "cp312-cp312", "cp312-cp312-musllinux_1_2_x86_64",
+        "cp312-cp312-manylinux_2_39_riscv64",
+    ), "1.0") is None
     assert undeclarable(release(">=3.11", "py3-none-any"), "1.0") == "1.0 is pure Python on PyPI"
     assert undeclarable(release(">=3.8", "cp39-cp39", "cp310-cp310"), "1.0") == \
         "1.0 has no target at or above the CPython floor"

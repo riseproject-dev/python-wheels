@@ -1037,13 +1037,16 @@ def tick(push):
             for launched in launches:
                 launch_worker(*launched)
 
-        # 7. Upstream. A version that PyPI yanked is marked, and a package
-        # that upstream now ships for riscv64, or as pure Python, is
-        # deprecated: each in a commit of its own, which goes straight to
-        # main and builds nothing. The checkout has no other change here:
-        # the state files are committed. Only the packages whose turn it is
-        # are checked, and none that has a worker or a pull request, whose
-        # commit to the same file could then not be put on main.
+        # 7. Upstream. A version that PyPI yanked is marked, what RISE has
+        # not built and upstream now ships for riscv64 is dropped, and a
+        # package that upstream now ships for riscv64 in full, or as pure
+        # Python, is deprecated: each package in a commit of its own, which
+        # goes straight to main and builds nothing. The checkout has no
+        # other change here: the state files are committed. Only the
+        # packages whose turn it is are checked, and none that has a worker
+        # or a pull request, whose commit to the same file could then not be
+        # put on main. A build that runs on main publishes into the slots of
+        # the file: the package is left alone until it ends.
         for name in upstream.due(sorted(declared)):
             pkg = build_package(name)
             if busy(pkg) or any(build_package(other) == pkg for other in prs):
@@ -1053,7 +1056,14 @@ def tick(push):
                 change = upstream.change(name)
                 if change:
                     subject = change[0].splitlines()[0]
-                    if not push:
+                    try:
+                        building = build_active(pkg)
+                    except github.Error:
+                        # A package that waits for its port has no workflow.
+                        building = False
+                    if building:
+                        actions[name] = f"waits for the build to end: {subject}"
+                    elif not push:
                         actions[name] = f"would push: {subject}"
                     elif upstream.record(name, *change):
                         actions[name] = f"pushed: {subject}"

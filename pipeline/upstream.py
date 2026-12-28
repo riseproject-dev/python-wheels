@@ -8,6 +8,11 @@ reads both from PyPI and records each in docs/packages/<pkg>.yaml: it marks
 the versions `yanked: true` or the package `deprecated:`, in one commit that
 goes straight to main, like a state commit.
 
+RISE builds only what upstream does not ship. So the same commit drops what
+RISE has not built and upstream now ships for riscv64: the empty slot of a
+target, and the version that is left with no file. Once upstream ships every
+target of its latest release, the package gets no new version and is retired.
+
 No version is declared here. A new version upstream is left to the
 maintainer: `ci_scripts/check_versions.py --summary` lists them.
 
@@ -115,20 +120,31 @@ def mark_yanked(text, versions):
 def retired(name, data, info):
     """Why RISE no longer has to build a package, or None when it still has to.
 
-    Upstream ships its latest release for riscv64, for any Python that RISE
-    targets, or as pure Python. The package is only retired once the registry
-    reaches up to that release: no version before it is left to declare, and
-    every declared version is published.
+    Upstream ships its latest release for riscv64, for every target that
+    RISE would build, or as pure Python. The package is only retired once the
+    registry reaches up to that release: no version before it is left to
+    declare, and every declared version is published. A latest release that
+    upstream ships for riscv64 in part is itself a version to declare.
+
+    The latest release can be one that the file declares: upstream uploaded
+    its riscv64 wheels after RISE built it. The package is retired then too,
+    but never for a pure Python release, which RISE may build from the sdist
+    with its extension.
     """
     registry = check_versions.get_registry_latest_version(data)
     latest = info["info"]["version"]
-    if registry is None or Version(registry) >= Version(latest):
+    if registry is None:
         return None
     declared = check_versions.declared_versions(data)
     to_build, _ = check_versions.versions_to_declare(info, registry, declared)
     if to_build or any(map(pending_versions.is_pending, data["versions"])):
         return None
     url = info["info"]["package_url"]
+    if Version(registry) >= Version(latest) and not (
+        check_versions.has_any_riscv64_wheel(info, latest)
+        and check_versions.upstream_python_versions(info, latest) == []
+    ):
+        return None
     if check_versions.has_any_riscv64_wheel(info, latest):
         wheels = check_versions.matching_riscv64_wheels(info, latest)
         listed = "\n".join(
@@ -147,6 +163,9 @@ def change(name):
     message of a deprecation names the `<name> riscv64 support` issue, which
     GitHub links to the commit and leaves open.
     Nothing is written.
+
+    What RISE has not built and upstream now ships for riscv64 is dropped
+    first, so that it neither gets built nor holds a deprecation back.
     """
     text = Path(f"docs/packages/{name}.yaml").read_text()
     data = yaml.safe_load(text) or {}
@@ -155,18 +174,32 @@ def change(name):
     info = pypi(name)
     if info is None:
         return None
+    text, dropped = check_versions.drop_shipped_targets(text, info)
+    if dropped:
+        data = yaml.safe_load(text)
     versions = yanked(data, info)
     reason = retired(name, data, info)
-    if not versions and not reason:
+    if not versions and not reason and not dropped:
         return None
     marked = ", ".join(f"v{version}" for version in versions)
     if versions:
         text = mark_yanked(text, versions)
-    if not reason:
+    shipped = "Upstream ships them for riscv64, and RISE has not built them:\n\n" + "\n".join(
+        f"- v{version}: {', '.join(targets) if targets else 'every target, version removed'}"
+        for version, targets in dropped.items()
+    )
+    if not reason and not dropped:
         return f"{name}: mark {marked} yanked upstream", text
-    message = f"{name}: deprecate our wheel\n\n{reason}\n"
+    if reason:
+        message = f"{name}: deprecate our wheel\n\n{reason}\n"
+        if dropped:
+            message += f"\n{shipped}\n"
+    else:
+        message = f"{name}: drop the targets that upstream ships\n\n{shipped}\n"
     if versions:
         message += f"\n{marked} yanked on PyPI, marked `yanked: true`.\n"
+    if not reason:
+        return message, text
     if issue := open_issue(name):
         message += f"\nFixes #{issue}\n"
     return message, f"deprecated:\n{text}"

@@ -367,12 +367,25 @@ A tick also follows what PyPI changed for the packages that `main` builds
 (`pipeline/upstream.py`). No other workflow does: there is no nightly.
 
 - A published version that PyPI yanked is marked `yanked: true`. A package
-  whose latest release upstream ships for riscv64, or as pure Python, is
-  prefixed with `deprecated:`, once no version before that release is left to
-  declare and every declared version is published.
+  whose latest release upstream ships for riscv64 for every target, or as pure
+  Python, is prefixed with `deprecated:`, once no version before that release
+  is left to declare and every declared version is published. A release that
+  upstream ships for riscv64 in part, such as manylinux without musllinux, is
+  a version to declare for the targets that are left, and deprecates nothing.
+- RISE builds only what upstream does not ship. What RISE has not built and
+  upstream now ships for riscv64 is dropped from the package file: the empty
+  slot of a target, and a version that is left with no file, unless it is the
+  only version of the file. A published entry stays. So a version that
+  upstream ships for every target is never built here, and holds no
+  deprecation back.
+- Once upstream ships every target of its latest release, the package gets no
+  new version. It is deprecated even when the file declares that release,
+  because upstream uploaded its riscv64 wheels after RISE built it. The
+  versions before it that the file declares are still built first.
 - Each change is one commit that touches only `docs/packages/<pkg>.yaml` and
   goes straight to `main`, with no pull request: `<pkg>: mark <versions>
-  yanked upstream` or `<pkg>: deprecate our wheel`. It builds nothing. The
+  yanked upstream`, `<pkg>: drop the targets that upstream ships` or
+  `<pkg>: deprecate our wheel`. It builds nothing. The
   message of a deprecation names the `<pkg> riscv64 support` issue with
   `Fixes #<issue>`. GitHub links the commit to the issue and leaves it open:
   the App has only read access to issues.
@@ -383,9 +396,10 @@ A tick also follows what PyPI changed for the packages that `main` builds
   is checked once a day. PyPI answers with every release of a package: that
   answer is asked for outside the HTTP cache and is not kept.
 - A package is skipped while it has a running worker or an open pull request
-  of the bot.
-- A mark or a deprecation that is reverted on `main` is made again on the
-  next turn of the package, for as long as PyPI says the same.
+  of the bot. A change waits while a build of the package runs on `main`,
+  which publishes into the slots of the file.
+- A mark, a dropped target or a deprecation that is reverted on `main` is made
+  again on the next turn of the package, for as long as PyPI says the same.
 - No version is declared: upgrades stay manual.
   `ci_scripts/check_versions.py --summary` lists the new versions upstream.
 - A tick without `--push` reports the commits it would push.
