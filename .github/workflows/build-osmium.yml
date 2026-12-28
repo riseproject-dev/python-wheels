@@ -112,12 +112,18 @@ jobs:
         run: |
           tar xzf dist/osmium-*.tar.gz --strip-components=1 --wildcards '*/contrib/*'
           cp contrib/libosmium/LICENSE LICENSE.libosmium
-          # upstream's sdist include list names a contrib/protozero/LICENSE that protozero
-          # does not have, so fetch its licences at the commit CMakeLists.txt pins
-          protozero=$(grep -A1 'mapbox/protozero' CMakeLists.txt | grep -oE '[0-9a-f]{40}')
-          for f in LICENSE.md LICENSE.from_folly; do
-            curl -fsSL -o "LICENSE.protozero.$f" "https://raw.githubusercontent.com/mapbox/protozero/$protozero/$f"
-          done
+          if [ -f contrib/protozero/LICENSE.md ]; then
+            for f in LICENSE.md LICENSE.from_folly; do
+              cp "contrib/protozero/$f" "LICENSE.protozero.$f"
+            done
+          else
+            # upstream's sdist include list names a contrib/protozero/LICENSE that protozero
+            # does not have, so fetch its licences at the commit CMakeLists.txt pins
+            protozero=$(grep -A1 'mapbox/protozero' CMakeLists.txt | grep -oE '[0-9a-f]{40}')
+            for f in LICENSE.md LICENSE.from_folly; do
+              curl -fsSL -o "LICENSE.protozero.$f" "https://raw.githubusercontent.com/mapbox/protozero/$protozero/$f"
+            done
+          fi
           cat > collect-licenses.sh <<'COLLECT_EOF'
           #!/bin/bash
           # SPDX-FileCopyrightText: 2026 The RISE Project
@@ -156,13 +162,13 @@ jobs:
           only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
-          CIBW_TEST_REQUIRES: pytest pytest-httpserver
+          CIBW_TEST_REQUIRES: pytest pytest-httpserver${{ startsWith(matrix.version, '4.0.') && ' shapely' || '' }}
           CIBW_TEST_COMMAND: pytest {project}/test
           CIBW_BUILD_FRONTEND: build
           CIBW_BEFORE_BUILD_LINUX: >-
-            yum install -y expat-devel zlib-devel bzip2-devel lz4-devel &&
+            yum install -y expat-devel boost-devel zlib-devel bzip2-devel lz4-devel &&
             bash {project}/collect-licenses.sh {project}
-          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
+          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true
 
       - name: Check the extensions and licences made it into the wheel
         run: |
