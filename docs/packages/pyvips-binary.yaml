@@ -28,3 +28,7 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: libvips, GLib, Pango, librsvg, libheif, libexif, FriBidi
+- version: 8.18.8
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
