@@ -1,10 +1,12 @@
 status: porting
-run: 52388442775
+run: null
 notes: |
-  Port of pygmo 2.20.0 (the version docs/packages/pygmo.yaml declares; also the latest PyPI release on 2026-12-28, which still has no riscv64 wheel on PyPI or pypi.riseproject.dev). No package/pygmo branch or pull request existed; this iteration created the branch with one commit adding .github/workflows/build-pygmo.yml. No patches.
+  Port of pygmo 2.20.0 (the version docs/packages/pygmo.yaml declares; also the latest PyPI release on 2026-12-28, with no riscv64 wheel on PyPI or pypi.riseproject.dev). Draft PR #6618 on package/pygmo; no maintainer comments or reviews.
 
-  Workflow shape: build_pagmo (version matrix) builds ThirdParty-Mumps 3.0.13, Ipopt 3.14.19, NLopt 2.11.0 and pagmo2 (release read from upstream's tools/gha_manylinux.sh, 2.20.0) into /opt/pagmo-deps in quay.io/pypa/manylinux_2_39_riscv64, with Boost 1.83, oneTBB 2021.11, Eigen 3.4 and lapack/blas from dnf, and uploads a tarball. build_wheels (setup matrix, cp311-cp314 manylinux) extracts it at the same path, builds pygmo with CMake and pybind11 3.0.4, runs upstream's setup.py bdist_wheel and auditwheel repair, checks the tag and the payload, then runs upstream's test (ipcluster -n 2, pygmo.test.run_test_suite(1)) in a fresh container with the RISE index and prefer-binary. gpl_sources collects gcc for libgfortran.
+  Run 52388442775 (dispatched on ed37eb57d) failed after 5 min in build_pagmo: under make -j<runner cores>, MUMPS/src/dlr_type.F failed with "Cannot open module file 'mumps_lr_common.mod'". Cause: ThirdParty-Mumps releases/3.0.13 Makefile.in declares the lr_common.lo dependency for "dlr_types.lo" (a typo), so dlr_type.lo is not ordered after lr_common.lo. Upstream fixed it in a7317dae (in releases/3.0.14, which also moves to MUMPS 5.9.1). The earlier local run passed only because it had 4 cores.
 
-  Local validation (QEMU, image quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8, run directly because every workflow step is a docker run of that image): the deps step took 57 min and passed; the cp312 wheel step took 22.5 min and gave pygmo-2.20.0-cp312-cp312-manylinux_2_39_riscv64.whl, which bundles the same libraries as upstream's x86_64 wheel (libpagmo, ipopt, coinmumps, nlopt, tbb, boost_serialization, blas, lapack, gfortran) plus their licence texts; the test step took 13.5 min: 72 tests OK. Every test dependency resolved to a wheel (numpy, scipy, pyzmq, psutil, tornado from RISE). cp311, cp313 and cp314 are left to CI.
+  This iteration commits "pygmo: build MUMPS serially": plain make for ThirdParty-Mumps only, which keeps 3.0.13, the version of upstream's deps image. Ipopt, NLopt and pagmo2 still build with -j.
 
-  Next: the orchestrator dispatches build-pygmo.yml on the pull request branch. If a job is red, read its log; the native deps are the most likely place for a riscv64 runner difference.
+  Local validation (QEMU, quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8, the workflow's own image): make -j32 reproduced the same Fatal Error in dlr_type.lo; a clean serial make passed in 12.5 min and make install gave libcoinmumps.so.3.0.13. The rest of the deps step, the wheels and the tests passed locally in the previous iteration (cp312: 72 tests OK) and were not rerun; cp311, cp313 and cp314 are left to CI.
+
+  Next: the orchestrator dispatches build-pygmo.yml on the new head commit. If build_pagmo fails again, read the log for the next step after MUMPS.
