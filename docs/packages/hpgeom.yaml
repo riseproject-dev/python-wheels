@@ -3,11 +3,33 @@ source-code: https://github.com/lsstdesc/hpgeom
 license: GPL-3.0-or-later
 versions:
 - version: 1.8.0
+  tag: hpgeom-v1.8.0-20261228174245
   files:
   - python: 3.11:manylinux
+    filename: hpgeom-1.8.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e3c8f31a40ce61b3fe8cfc6ba8eaa6fab053bb25d865f3cadac7b60409270602
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
+    filename: hpgeom-1.8.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d1a34a23edc9d62e6ee97340d901308f4c5ee4dd5f83dba1688fe2a212e569a9
+    requires-python: '>=3.7'
   - python: 3.13:manylinux
+    filename: hpgeom-1.8.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9bc6afab24daefba712bef813cb65082410032de7fe47107bb3456dfc0bde60f
+    requires-python: '>=3.7'
   - python: 3.14:manylinux
+    filename: hpgeom-1.8.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 584915e106a4378872bd535f38cfc60870d6d7b4419110f91dbc2775ac0a4373
+    requires-python: '>=3.7'
   - python: 3.14t:manylinux
+    filename: hpgeom-1.8.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b457faad7cf639876c0aacad76b3693f57891c3c440cd8d0376a3d32f57f2cf6
+    requires-python: '>=3.7'
   - python: 3.15:manylinux
+    filename: hpgeom-1.8.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bb189cd09ca0214d60713aa3ae6bad8a6748055164a4cd5ed44cd6cf2385f75a
+    requires-python: '>=3.7'
   - python: 3.15t:manylinux
+    filename: hpgeom-1.8.0-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 731ccd59a6164f33951f26525cafb43849bd2e5edad797ee42c55df6b1448c9e
+    requires-python: '>=3.7'
