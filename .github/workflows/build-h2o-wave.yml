@@ -85,12 +85,22 @@ jobs:
           go-version-file: wave/go.mod
           cache-dependency-path: wave/go.sum
 
-      # nodejs.org publishes no riscv64 build, and the mirror's newest 26.x is
-      # older than the .nvmrc pin.
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
-        with:
-          node-version: '26.0.0'
-          mirror: https://unofficial-builds.nodejs.org/download/release
+      # nodejs.org publishes no riscv64 build, and actions/setup-node appends
+      # /dist to its mirror, a path unofficial-builds does not serve. 26.0.0 is
+      # the newest 26.x riscv64 build there, older than the .nvmrc pin.
+      - name: Install Node.js
+        env:
+          NODE_VERSION: '26.0.0'
+        run: |
+          set -euo pipefail
+          url="https://unofficial-builds.nodejs.org/download/release/v${NODE_VERSION}"
+          tarball="node-v${NODE_VERSION}-linux-riscv64.tar.xz"
+          cd "${RUNNER_TEMP}"
+          curl -fsSL --retry 3 -O "${url}/${tarball}" -O "${url}/SHASUMS256.txt"
+          grep " ${tarball}\$" SHASUMS256.txt | sha256sum -c -
+          mkdir -p node
+          tar xJf "${tarball}" -C node --strip-components=1
+          echo "${RUNNER_TEMP}/node/bin" >> "${GITHUB_PATH}"
 
       - name: Build the UI
         working-directory: wave/ui
@@ -188,7 +198,7 @@ jobs:
           enable-cache: false
 
       - name: Install wheel
-        run: uv pip install --reinstall --no-index --find-links . h2o-wave
+        run: uv pip install ./h2o_wave-*.whl
 
       - name: Check the installed server
         run: |
