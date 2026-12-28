@@ -1,5 +1,5 @@
 package-name: lrcalc
-source-code: https://sites.math.rutgers.edu/~asbuch/lrcalc
+source-code: https://bitbucket.org/asbuch/lrcalc
 license: GPL-3.0-or-later
 versions:
 - version: '2.1'
