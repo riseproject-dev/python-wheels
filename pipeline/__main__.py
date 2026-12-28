@@ -3,6 +3,7 @@
 """Command line of the package porting pipeline. Run it from the repository root."""
 
 import argparse
+import logging
 import os
 import sys
 
@@ -11,6 +12,12 @@ from . import github, migrate, orchestrator, worker
 
 def main():
     parser = argparse.ArgumentParser(prog="python -m pipeline", description=__doc__)
+    parser.add_argument(
+        "--log-level",
+        choices=("debug", "info", "warning", "error"),
+        default="warning",
+        help="what the pipeline logs on stderr; `debug` logs every HTTP request with its answer",
+    )
     commands = parser.add_subparsers(dest="command", required=True)
 
     tick = commands.add_parser(
@@ -54,6 +61,10 @@ def main():
     )
 
     args = parser.parse_args()
+    # The level is the one of the pipeline alone: the libraries it uses log
+    # every connection and every cache lookup at the DEBUG level.
+    logging.basicConfig(format="%(message)s")
+    logging.getLogger(__package__).setLevel(args.log_level.upper())
     if args.command == "tick":
         try:
             report = orchestrator.tick(args.push)

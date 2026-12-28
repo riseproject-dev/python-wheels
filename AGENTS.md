@@ -69,7 +69,9 @@ long-lived session.
   against the rate limit. The orchestrator workflow keeps that cache,
   `github-cache.sqlite`, from one tick to the next. A request that changes
   something waits one second after the one before, and after a rate limit
-  error nothing is sent before the time GitHub gives.
+  error nothing is sent before the time GitHub gives. With `--log-level debug`
+  before the command, which the orchestrator workflow passes, every HTTP
+  request is logged with its answer.
 - A state commit contains only `.state/` files and goes straight to `main`
   (`ci_scripts/safe_push_main.sh`). It never shares a commit with port files
   or with a build fix.

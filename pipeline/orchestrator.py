@@ -38,6 +38,7 @@ not start.
 import datetime as dt
 import functools
 import json
+import logging
 import re
 import subprocess
 import sys
@@ -55,6 +56,8 @@ from . import github, state
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "ci_scripts"))
 import pending_versions
+
+log = logging.getLogger(__name__)
 
 REPO = "riseproject-dev/python-wheels"
 BOT = "riseproject-dev[bot]"
@@ -145,8 +148,23 @@ def session():
 
 
 def fetch(url):
-    """The body of url. A failed request or an error status raises an OSError."""
-    response = session().get(url, timeout=30)
+    """The body of url. A failed request or an error status raises an OSError.
+
+    The request is logged at the DEBUG level with its answer. Nothing is sent
+    for a response that is still fresh.
+    """
+    try:
+        response = session().get(url, timeout=30)
+    except OSError as error:
+        log.debug("GET %s: %s", url, error)
+        raise
+    if not response.from_cache:
+        answer = f"{response.status_code} {response.reason}"
+    elif getattr(response, "revalidated", False):
+        answer = "304 Not Modified"
+    else:
+        answer = "not sent, the response kept is still fresh"
+    log.debug("GET %s: %s", url, answer)
     response.raise_for_status()
     return response.content.decode()
 

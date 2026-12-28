@@ -23,14 +23,16 @@ The rest follows what GitHub asks of a client of its REST API:
   once that is too far away every call fails without a request;
 - a redirect is followed with the same method and the same body;
 - the pages of a list are the ones that the `Link` header of each answer names;
-- a request that failed is reported on stderr and raises Error.
+- a request that failed is logged as an error and raises Error.
+
+Every request is logged at the DEBUG level, with how GitHub answered it.
 """
 
 import datetime as dt
 import functools
 import hashlib
+import logging
 import os
-import sys
 import time
 from collections import Counter
 from urllib.parse import urljoin
@@ -58,6 +60,8 @@ MAX_WAIT = 300
 KEPT = dt.timedelta(days=1)
 
 RATE_HEADERS = ("X-RateLimit-Remaining", "X-RateLimit-Limit", "X-RateLimit-Resource")
+
+log = logging.getLogger(__name__)
 
 # The time until which GitHub wants no request, in seconds since the epoch.
 _limited_until = 0.0
@@ -190,14 +194,18 @@ def wait_asked(response, attempt):
 
 
 def failure(method, url, reason):
-    """Report a failed request on stderr and return the Error to raise."""
+    """Log a failed request and return the Error to raise."""
     message = f"GitHub: {method} {url}: {reason}"
-    print(message, file=sys.stderr)
+    log.error(message)
     return Error(message)
 
 
 def send(method, url, body=None):
-    """Send one request and return its response. A request that fails raises Error."""
+    """Send one request and return its response. A request that fails raises Error.
+
+    Every try is logged with its answer, which is `304 Not Modified` when the
+    answer that was kept still holds.
+    """
     global _limited_until, _last_write
     headers = {
         "Accept": ACCEPT,
@@ -225,8 +233,17 @@ def send(method, url, body=None):
         finally:
             if write:
                 _last_write = time.monotonic()
+        kept = getattr(response, "from_cache", False)
+        answer = f"{response.status_code} {response.reason}"
+        given = response.headers.get("ETag", "").removeprefix("W/")
+        if kept:
+            answer = "304 Not Modified"
+        elif response.ok and given and given != etag(headers, response.content):
+            _usage["other ETag"] += 1
+            answer += ", with another ETag than the one computed"
+        log.debug("GitHub: %s %s: %s", method, url, answer)
         _usage["requests"] += 1
-        _usage["not modified"] += getattr(response, "from_cache", False)
+        _usage["not modified"] += kept
         if "X-RateLimit-Remaining" in response.headers:
             _rate.update((name, response.headers.get(name)) for name in RATE_HEADERS)
         if write and response.is_redirect:
@@ -237,11 +254,12 @@ def send(method, url, body=None):
             break
         if attempt == RETRIES or wait > MAX_WAIT:
             _limited_until = time.time() + wait
-            print(f"GitHub: {method} {url}: rate limited", file=sys.stderr)
-            raise RateLimited(
+            message = (
                 f"GitHub: {method} {url}: the rate is limited for {wait:.0f} seconds"
             )
-        print(f"GitHub limits the rate: waiting {wait:.0f} seconds", file=sys.stderr)
+            log.error(message)
+            raise RateLimited(message)
+        log.warning("GitHub limits the rate: waiting %.0f seconds", wait)
         time.sleep(wait)
     if not response.ok:
         try:
@@ -249,13 +267,6 @@ def send(method, url, body=None):
         except (ValueError, KeyError, TypeError):
             reason = response.reason
         raise failure(method, url, f"{response.status_code} {reason}")
-    given = response.headers.get("ETag", "").removeprefix("W/")
-    if (
-        given
-        and not getattr(response, "from_cache", False)
-        and given != etag(headers, response.content)
-    ):
-        _usage["other ETag"] += 1
     return response
 
 
