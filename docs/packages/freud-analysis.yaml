@@ -10,3 +10,6 @@ versions:
     filename: freud_analysis-3.6.1-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: aab166aa00b9575dce319598a3ca46bf5715124f1da2ae8b0525be293d73403e
     requires-python: '>=3.12'
+- version: 3.6.0
+  files:
+  - python: 3.12-abi3:manylinux
