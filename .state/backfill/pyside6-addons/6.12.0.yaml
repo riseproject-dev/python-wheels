@@ -1,1 +1,16 @@
 status: backfilling
+run: null
+notes: |
+  Declared 2026-12-28 for sciqlopplots, which is blocked on pyside6-addons==6.12.0.
+  Local commit "pyside6-addons: add version 6.12.0": one 3.11-abi3:manylinux target,
+  added with check_versions.py --declare. The copied 6.11.2 patches did not apply at
+  v6.12.0, so patches/pyside6-addons/6.12.0 = 0001-0005 from
+  patches/pyside6-essentials/6.12.0 + 0006 (CPython 3.11 buffer proc typedefs, same
+  as 6.11.2/6.12.1). All six apply at v6.12.0 (f50facb83fc3). Workflow unchanged.
+  Local check: manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU, with the workflow's pw-build.sh (2h14m), produced
+  pyside6_addons-6.12.0-cp311-abi3-manylinux_2_39_riscv64.whl. pw-test.sh passed against
+  pyside6-essentials and shiboken6 6.12.0 from RISE: 26 modules import, and the 5
+  omitted modules raise ImportError as documented.
+  Next: the orchestrator dispatches build-pyside6-addons.yml for 6.12.0. Green CI
+  builds took about 1h45m on the riscv64 runners (timeout 1440).
