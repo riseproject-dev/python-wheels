@@ -11,3 +11,51 @@ versions:
     sha256: 4f2ce221c95222fbecde351041c1286fa56131ea0e51f1cf64f031d018702eb7
     requires-python: '>=3.12'
   - python: 3.12-abi3:musllinux
+- version: 10.0.0
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.1
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.1.post1
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.2
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.3
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.4
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.4.post1
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.6
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.7
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.8
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.9
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.10
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
