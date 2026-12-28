@@ -1,42 +1,36 @@
 status: porting
-run: 52374330469
+run: null
 notes: |
-  Port of 2026-12-28. No PR existed and package/cmeel-hwloc did not exist before this run. The branch
-  was created from origin/main 7738e1844. PyPI latest is still 2.11.2, the version
-  docs/packages/cmeel-hwloc.yaml declares, and pypi.riseproject.dev/simple/cmeel-hwloc/ returns 404.
-  The triage holds.
+  Repair of 2026-12-28 on PR #6612. PyPI latest is still 2.11.2, the version docs/packages/cmeel-hwloc.yaml
+  declares. pypi.riseproject.dev/simple/cmeel-hwloc/ is 404. The PR has no comments or reviews.
 
-  Branch commit "cmeel-hwloc: add riscv64 build workflow" adds:
-  - .github/workflows/build-cmeel-hwloc.yml, using _build-cibuildwheel.yml with the full setup matrix
-    (2 rows: cp311 manylinux and musllinux). It builds the v<version>.c0 tag with
-    cibw-build ${{ matrix.python }}-${{ matrix.platform }}_riscv64, the artifact
-    py3-none-<platform>_riscv64, CMEEL_LOG_LEVEL=DEBUG and no repair, as upstream release.yml does.
-    The test command runs hwloc-info, lstopo-no-graphics (console and XML round trip), hwloc-calc and
-    hwloc-bind from the installed prefix, with LD_LIBRARY_PATH from "python -m cmeel lib", and links a C
-    program against libhwloc. A post-build check asserts that the wheel has libhwloc.so.15, hwloc.h,
-    lstopo-no-graphics and share/cmeel-hwloc/COPYING, and that libhwloc NEEDs only libc/libm.
-  - patches/cmeel-hwloc/2.11.2/0001-build-without-libpciaccess-ship-copying.patch (To upstream) for
-    CMakeLists.txt. (1) It sets DOWNLOAD_EXTRACT_TIMESTAMP ON. With OFF, make reruns aclocal-1.16,
-    which is missing from musllinux_1_2_riscv64 (Error 127). manylinux only passed because its image
-    has automake 1.16. (2) It adds --disable-pci: both riscv64 images ship libpciaccess-devel, so
-    libhwloc and the tools NEEDed an unvendored libpciaccess.so.0, which upstream's x86_64 wheels also
-    have. LinuxIO (sysfs) PCI discovery stays. (3) It installs hwloc's COPYING.
-  - docs/packages/cmeel-hwloc.yaml: patched: true on 2.11.2. No version or target change.
+  Run 52374330469 (attempt 1, head 685e35f9d): musllinux passed. manylinux failed in the wheel test after
+  7 min: the first command, "hwloc-info --version", exited 139 (SIGSEGV) with no output.
+  Diagnosis: the manylinux (Rocky gcc) hwloc tools are non-PIE ET_EXEC, first LOAD at 0x10000. Every
+  other binary that ran in that container (CPython, bash) is PIE, and so are the musllinux tools, which
+  passed (Alpine gcc defaults to PIE). auditwheel repair changed no ELF file: CI shows no graft, and a
+  local repair left the binaries byte-identical. So this is gotcha 595's mechanism without patchelf, and
+  qemu-user does not reproduce the crash: the same wheel passes under QEMU. CI configure results match
+  the local ones except the command-line length.
+  Fix, commit "cmeel-hwloc: link the hwloc tools PIE": cibw-environment-linux adds CPPFLAGS=-fPIE
+  LDFLAGS=-pie on both platforms. It is CPPFLAGS rather than CFLAGS so that autoconf keeps -g -O2, and
+  it is not -Ttext-segment, which breaks on musl per build-packmol.yml. The post-build check now
+  asserts that hwloc-info is a PIE. The PR description gained one "Differs from upstream" bullet.
+  cibw-repair-wheel-command '' still runs the default auditwheel repair, which only retags manylinux to
+  2_38.2_39. It is harmless, so it was left as the sibling cmeel workflows have it.
 
-  Local validation: porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b
-  (linux/riscv64 manifest; index e6639e0e...). qemu-riscv64 binfmt flags POCF. The build ran with
-  cibuildwheel 4.2.0 (the pinned action version) under QEMU, with the workflow's own patch, pre-build,
-  environment and test command, for both rows. Each wheel built and passed the test in about 11 min
-  (cmeel_hwloc-2.11.2-0-py3-none-manylinux_2_39_riscv64.whl and ...-musllinux_1_2_riscv64.whl). The
-  post-build check passed inside the porting image, and "pipeline publish --validate-only" validated
-  the complete wheel set. The configure summary is "Probe / display I/O devices: LinuxIO" on both.
-  Under QEMU, hwloc read the x86 host's sysfs, so the riscv64 sysfs topology is left to CI.
+  Local validation: cibuildwheel 4.2.0 under QEMU (binfmt qemu-riscv64 flags POCF), with the upstream tag
+  v2.11.2.c0, the patch, the pre-build, the new environment and the test command. Both rows built and
+  passed in about 6 min each. Every ELF in cmeel.prefix/bin is ET_DYN on both wheels. The workflow's
+  post-build check passed in the porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  (index digest).
 
-  Known and left as upstream: tools carry a dead build-time RPATH (/tmp/cmeel-*/whl/cmeel.prefix/lib),
-  as upstream's wheels do, so they need cmeel's LD_LIBRARY_PATH. On musllinux, lstopo/lstopo-no-graphics/
-  hwloc-ls NEED libncursesw.so.6, as upstream's musllinux x86_64 wheel does. hwloc's configure has no
-  switch for it, and removing ncurses-dev from the image would take glib-dev and libedit-dev with it.
+  Still from the first port: the patch builds without libpciaccess (LinuxIO PCI stays), sets
+  DOWNLOAD_EXTRACT_TIMESTAMP ON for musllinux's missing aclocal-1.16 and installs hwloc's COPYING.
+  docs/packages has patched: true. Like upstream's wheels, the tools keep a dead build-time RPATH, and on
+  musllinux lstopo NEEDs libncursesw.so.6.
 
-  Next: the orchestrator dispatches build-cmeel-hwloc.yml on the PR branch. If it is red, repair from
-  its log. hwloc-bind pu:0 and the PU count are the steps most likely to differ on real riscv64 sysfs.
+  Next: the orchestrator dispatches the build of the new head. If manylinux still dies at hwloc-info with
+  PIE tools, get a native backtrace in CI (gotcha 115). hwloc-bind pu:0 and the PU count are the next
+  steps that real riscv64 sysfs exercises; musllinux already passed them on the runner.
