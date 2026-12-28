@@ -90,3 +90,6 @@ versions:
     sha256: 970cf5884d86b85267cd81add61d8880a27691984ab7043ec3181223f4f40670
     requires-python: '>=3.9'
   - python: 3.11-abi3:manylinux
+- version: 0.15.0
+  files:
+  - python: 3.11-abi3:manylinux
