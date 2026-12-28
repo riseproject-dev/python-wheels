@@ -66,3 +66,39 @@ versions:
     filename: certbot_dns_multi-5.6.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 818acd407f8c52a88ea3c12b6a5c5fea4f89fe2ea2927b8c3f0ac3e00a51bd6b
     requires-python: '>=3.9'
+- version: 5.7.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 5.8.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 5.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 5.10.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 5.10.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 5.10.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 5.10.3
+  files:
+  - python: 3.11-abi3:manylinux
