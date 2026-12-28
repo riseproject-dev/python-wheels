@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Live check 2026-12-27: PyPI latest 10.8.17 (sdist + cp311, cp312-abi3, cp314t wheels
   for manylinux/musllinux x86_64/aarch64 and macOS). No riscv64 wheel on PyPI, no

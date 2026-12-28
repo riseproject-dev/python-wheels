@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged against PyPI 10.8.17 (live). Real gap: PyPI has an sdist plus cp311-cp314 and cp314t wheels for manylinux/musllinux x86_64/aarch64 and macOS only; no riscv64 wheel on PyPI, and pypi.riseproject.dev has no passagemath-brial. No port workflow or PR on package/passagemath-brial.
   Build: setuptools via sage_setup (setup.py calls sage_setup(['sagemath-brial'], required_modules=('m4ri','libpng'), spkgs=['brial','m4ri','libpng','gmp','mpc','mpfr'])). Cython extensions sage.libs.polybori and sage.rings.polynomial.pbori link the BRiAl C++ library (sage build/pkgs/brial) plus m4ri and libpng, which the wheel bundles via auditwheel. Not abi3: per-interpreter cp311-cp314 and cp314t wheels, requires-python >=3.11,<3.15.

@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Checked 2026-12-27. Latest PyPI 0.20.0 (Microsoft, MIT, no home_page/project_urls). main has no build-onnxruntime-genai-core.yml, no package/onnxruntime-genai-core PR, nothing on pypi.riseproject.dev. Genuine gap: 0.20.0 ships py3-none wheels for macosx arm64, manylinux_2_28 x86_64, manylinux_2_34 aarch64, win_amd64, win_arm64; no riscv64 and no sdist.
   Wheel content: onnxruntime_genai_core/__init__.py (empty), bin/libonnxruntime-genai.so (15 MB), dist-info LICENSE and ThirdPartyNotices.txt. No Requires-Dist. The py3-none tag is honest: a native library with no Python extension, so one build serves every interpreter. The package file therefore lists only 3.11:manylinux (one matrix row), as check_versions derived it.
