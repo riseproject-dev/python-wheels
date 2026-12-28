@@ -1,54 +1,45 @@
 status: porting
+run: null
 notes: |
-  Gap (verified 2026-12-28 against PyPI JSON): wxpython 4.4.0 (requires-python >=3.11) is the
-  first release with Linux wheels on PyPI: cp311-cp315 manylinux_2_39_x86_64 only, next to
-  macOS/Windows wheels and the sdist. No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/wxpython/
-  answers 404. No build-wxpython.yml on main and no package/wxpython PR. The earlier park
-  (4.3.2 shipped no Linux wheel at all, gotcha 50/126) no longer holds.
+  Gap (checked 2026-12-28): PyPI latest is 4.4.0 (the version docs/packages/wxpython.yaml declares),
+  with Linux wheels only as cp311-cp315 manylinux_2_39_x86_64. No riscv64 wheel on PyPI, and
+  pypi.riseproject.dev/simple/wxpython/ returns 404. Before this run there was no package/wxpython
+  branch or PR.
 
-  Upstream recipe (github.com/wxWidgets/Phoenix, tag wxPython-4.4.0):
-  - .github/workflows/ci-build.yml: build-source-dist job (`python build_wxpy.py setrev`,
-    `python build_wxpy.py sdist`, needs `pip install --group codegen` and apt gettext; checkout with
-    submodules recursive - ext/wxWidgets, ext/nanosvg), then build-wheels: extract the sdist,
-    `./buildtools/install_depends.sh` (apt: freeglut3-dev libcurl4-openssl-dev libexpat1-dev
-    libgl1-mesa-dev libglu1-mesa-dev libgtk-3-dev libjpeg-dev libnotify-dev libsdl2-dev libsm-dev
-    libtiff-dev libxtst-dev libunwind-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev,
-    plus libwebkit2gtk-4.1-dev on noble), `python -m build --wheel ./wxpython-src` with
-    WXPYTHON_BUILD_ARGS=--release and LDFLAGS=-Wl,--strip-debug, then
-    `python buildtools/repair_manylinux_wheel.py <whl> manylinux` (auditwheel + patchelf +
-    pyelftools).
-  - The PyPI manylinux wheel is NOT built in a manylinux container: it is built directly on the
-    ubuntu-24.04 host and repaired into manylinux_2_39 linking the system GTK3/GLib/X11/Wayland/
-    WebKit2GTK-4.1/SDL2/libnotify/libcurl stack (only libtiff/jpeg/jbig/deflate/Lerc/webp*/sharpyuv/
-    pcre2-32 are grafted). That maps 1:1 onto the ubuntu-24.04-riscv runner, glibc 2.39. All the
-    apt packages exist for noble/riscv64 (checked libwebkit2gtk-4.1-dev 2.44.0, libunwind-dev,
-    libsdl2-dev, freeglut3-dev, libgstreamer-plugins-base1.0-dev, libnotify-dev, libxtst-dev).
-  - repair_manylinux_wheel.py hardcodes PLATFORM = 'manylinux_2_39_x86_64', and
-    buildtools/manylinux_required_system_libs.txt lists `ld-linux-x86-64.so.2`: both need a riscv64
-    variant (ld-linux-riscv64-lp64d.so.1); patch or sed at run time. The script exits on any
-    direct system dependency not in that list, so expect to adjust it if riscv64 links differ.
-  - Tests: `pip install --group test` (setuptools pytest pytest-xdist pytest-timeout
-    pytest-rerunfailures pillow), then
-    `dbus-run-session -- xvfb-run -a python build_wxpy.py test --verbose --extra_pytest=--rerun-show-tracebacks`
-    with WXPY_TEST_XVFB=1 and GTK_THEME=Adwaita; plus the smoke test importing wx and every
-    submodule (adv aui dataview glcanvas grid html2 html media propgrid ribbon richtext siplib stc
-    xml xrc). Needs xvfb and dbus on the runner.
+  Port (local package/wxpython, one commit): .github/workflows/build-wxpython.yml plus
+  patches/wxpython/4.4.0/0001-buildtools-repair-manylinux-wheels-on-any-architecture.patch.
+  It mirrors upstream ci-build.yml (wxPython-4.4.0). build_sdist runs on GitHub-hosted ubuntu-24.04:
+  `build_wxpy.py setrev` and `sdist`, with gettext. build_wheels runs on ubuntu-24.04-riscv, one row
+  per setup-matrix row (cp311-cp315 manylinux), timeout 720 min. Each row runs install_depends.sh
+  plus doxygen, then `python -m build --wheel` with WXPYTHON_BUILD_ARGS=--release and DOXYGEN=/usr/bin/doxygen
+  (upstream otherwise downloads an x86_64-only doxygen 1.9.1), then repair_manylinux_wheel.py. Next,
+  the licence texts of the grafted Ubuntu libraries (taken from auditwheel's SBOM and
+  /usr/share/doc/<pkg>/copyright) and of nanosvg/scintilla/lexilla go into dist-info/licenses
+  through `wheel unpack/pack`. Then upstream's smoke test and `build_wxpy.py test` under
+  dbus-run-session + xvfb-run. gpl_sources reads the SBOM of the wheels and runs `apt-get source
+  <pkg>=<version>` (jbigkit is GPL-2.0-or-later). The patch makes the repair script use
+  platform.machine() for the tag and allows ld-linux-riscv64-lp64d.so.1.
 
-  Dependencies (all available for riscv64):
-  - runtime: numpy (RISE: 2.5.5 cp312-cp315 incl. 3.14t/3.15t, cp311 up to 2.4.3).
-  - build-system: setuptools>=77, cython>=3.0.10 (RISE riscv64 + py3-none-any), requests,
-    sip>=6.10,<7 (pure, py3-none-any), cmake>=3.25 and ninja (riscv64 wheels on PyPI and RISE).
-  - test: pillow (RISE 13.0.0 cp311-cp315), pytest family pure.
-  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
+  Local validation (image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  binfmt qemu-riscv64 flags POCF):
+  - Full cp312 riscv64 wheel build: the 120-minute budget ran out at 512/830 wxWidgets CMake
+    objects, so it was stopped. No wheel was produced. The linked riscv64 libwx_baseu/core/html
+    need only libraries on upstream's allowed list plus ld-linux-riscv64-lp64d.so.1, which
+    confirms that the patch is needed.
+  - In a separate riscv64 container, `build_wxpy.py --release --nodoc dox etg sip` with Ubuntu
+    doxygen 1.9.8 succeeded (dox 4m, etg 29m, sip 42m, 967 C++ files).
+  - On x86, etg output with doxygen 1.9.8 vs upstream's 1.9.1: same declarations, but a few are in
+    a different order (auibar, auidockart, utils), and two docstrings differ (combobox, propgrid).
+  - An x86_64 ubuntu:24.04 rehearsal of the same build_wheels steps (cp312) passed end to end:
+    repair, licence injection (10 Ubuntu copyright files + 3 vendored), smoke test, and unittests
+    with 2029 passed, 41 skipped, 3 xfailed.
+  - The gpl_sources SBOM parsing and `apt-get source pkg=version` were checked against upstream's
+    x86 wheel SBOM. ports.ubuntu.com serves noble sources.
+  - actionlint: only the repo-wide `$/` reusable-workflow and riscv runner-label notices.
+    check_patch.py, check_port_pr_scope.sh --branch and check_no_ai_attribution.sh pass.
 
-  License: LGPL-2.0-or-later WITH WxWindows-exception-3.1 (pyproject.toml at the tag; the wheel's
-  LICENSE.txt is the wxWindows Library Licence text). Vendored wxWidgets source under ext/wxWidgets
-  is LGPL-family: check whether the gpl_sources job applies (patching-and-licensing.md).
-
-  Risks:
-  - Build cost: a full wxWidgets C++ build plus the sip-generated bindings per interpreter, five
-    interpreters (3.11-3.15). Expect hours per row on riscv64; consider building wxWidgets once
-    and reusing it across interpreters, or ccache, as upstream does for non-release CI.
-  - GUI tests under xvfb on slow runners may hit pytest-timeout; upstream already uses
-    pytest-rerunfailures.
-  - No free-threaded targets upstream (no cp314t/cp315t wheels), none declared.
+  Left to CI: the riscv64 build itself (expect hours per row on the runners), the riscv64
+  unittests under xvfb (pytest-timeout 60s per test, reruns 2), and gpl_sources on the runner.
+  Next worker: if a row fails, read the failing step. A "needs system libraries not listed" error
+  from the repair script means extending the patch's list. Test timeouts may need
+  --pytest_timeout via build_wxpy.py, which keeps every test.
