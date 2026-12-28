@@ -719,7 +719,8 @@ def tick(push):
         it before any other version.
         """
         # A file that the pull request brought itself is not in this checkout:
-        # the run that its merge raises builds its version.
+        # its version is pending on main from the merge on, and is started
+        # like any other pending version.
         for version in newest_first(version_jobs(pkg))[:1]:
             published.append((pkg, version))
             save((pkg, version), {"status": "backfilling", "run": None})
@@ -1069,14 +1070,12 @@ def tick(push):
             actions[key] = (
                 "failed jobs rerun" if push else "would rerun the failed jobs"
             )
-        # The version of a port that was just merged comes first. The run
-        # that the merge raised on main builds nothing and is no reason to
-        # wait.
+        # The version of a port that was just merged comes first.
         for key in [*published, *sorted(dispatches, key=backfill_order)]:
             if total >= MAX_JOBS:
                 actions[key] = "build waits for room"
             # A build someone dispatched by hand: wait for it to end.
-            elif key not in published and build_active(key[0]):
+            elif build_active(key[0]):
                 actions[key] = "build waits for the run active on main"
             elif start(key):
                 total += jobs(*key)

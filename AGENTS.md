@@ -108,6 +108,9 @@ in progress. The aim is to keep 70 of them on the runners.
 - Only a tick dispatches a build or reruns failed jobs, and only while the
   total is below 70. The last build it dispatches can take the total over 70.
   Nothing that runs is ever stopped for the limit.
+- A push to `main` raises no build: no `build-<pkg>.yml` has a `push` trigger.
+  A version that reaches `main` is pending until a tick dispatches its build,
+  or until someone dispatches it by hand.
 - A build that is wanted and not dispatched yet has `run: null` in its state
   file, and a file with no `run` says the same. The fixes can be on the
   branch, or on `main`, with no build running: a later tick dispatches the
@@ -188,8 +191,10 @@ A port adds a package that `main` does not build. It has three stages.
   `porting` and its package file on `main`.
 - A pull request of the bot that brings its own package file, because `main`
   does not have it, is handled as before the triage stage existed: its own run
-  builds the version, it is merged when its checks are green, and the run that
-  the merge raises publishes the version. It holds a place.
+  builds the version, and it is merged when its checks are green. The merge
+  publishes nothing: the version is then pending on `main`, and the backfill
+  flow builds and publishes it like any other pending version. It holds a
+  place.
 - The orchestrator deletes the state file once `build-<pkg>.yml` is on `main`.
 - A package file reaches `main` only with the status `triaged`. A triage that
   ends with any other status pushes no package file, even when the session
@@ -248,8 +253,7 @@ A backfill builds and publishes one pending version of a package that is on
   one, by that tick or by the first one that has room.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
-  dispatches nothing. The one exception is the push of a version it declares:
-  see "Versions to declare". When it judges the failed run a runner flake, it
+  dispatches nothing. When it judges the failed run a runner flake, it
   leaves `rerun: true`, and the next tick reruns the failed jobs of that run,
   once. A run is rerun three times at most: `rerun: true` for a run that was
   already rerun three times makes the version `needs-maintainer`.
@@ -316,11 +320,10 @@ builds it. No other version is declared without a maintainer.
   two differences: the subject, and the version of the worker is the one
   version the commit adds, and must add. That version has no `tag`, no
   published file, and at least one target that can be built.
-- The push raises the build of the version on `main`: that run is the build
-  of the backfill, and the final step records it as `run`. From there the
+- The push builds nothing. The final step writes `run: null`, and a tick
+  dispatches the build of the version when there is room. From there the
   version is followed like any other: a red run gets a repair worker.
-- The version has no riscv64 job until the push that declares it raises its
-  build.
+- The version has no riscv64 job until a tick dispatches its build.
 - While `main` does not declare the version, a tick launches a worker for its
   `backfilling` file whenever none runs. A session that cannot declare it
   leaves another status with the reason, and that file stays as long as the

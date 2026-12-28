@@ -80,11 +80,6 @@ jobs:
             git show "FETCH_HEAD:docs/packages/$PACKAGE.yaml" > "$RUNNER_TEMP/base.yaml" 2>/dev/null \
               || : > "$RUNNER_TEMP/base.yaml"
             args+=(--base-file "$RUNNER_TEMP/base.yaml")
-          elif [[ "${{ github.event_name }}" == push && -n "${{ github.event.before }}" && "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]]; then
-            git fetch --quiet --depth=1 origin "${{ github.event.before }}"
-            git show "${{ github.event.before }}:docs/packages/$PACKAGE.yaml" > "$RUNNER_TEMP/base.yaml" 2>/dev/null \
-              || : > "$RUNNER_TEMP/base.yaml"
-            args+=(--base-file "$RUNNER_TEMP/base.yaml")
           fi
           versions=$(uv run --quiet ci_scripts/pending_versions.py "${args[@]}" "$PACKAGE")
           echo "versions=$versions" >> "$GITHUB_OUTPUT"

@@ -65,7 +65,8 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
     starts. The `pull_request: paths` trigger is what registers the workflow: once one
     run exists the workflow gets an id, and `workflow_dispatch` on the branch starts
     working (that is why an in-flight package PR shows a `pull_request` run first and
-    `workflow_dispatch` runs only after). Keep all three triggers on a new workflow, as
+    `workflow_dispatch` runs only after). Keep both triggers (`workflow_dispatch` and
+    `pull_request`, never `push`) on a new workflow, as
     every workflow on `main` does — the `workflow_dispatch`-only rework (#364) was reverted
     by #391 for exactly this reason. To build a *different version*, declare it in
     `docs/packages/<pkg>.yaml`: the next `pull_request` run builds every pending entry.
@@ -207,7 +208,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
       count.
     - **A merged dependency PR is not a landed dependency.** The registry check
       (`curl --max-redirs 0 .../simple/<dep>/` → 302) stays authoritative long after the
-      merge: publishing happens in the `push` run the merge triggers, and for a heavy
+      merge: publishing happens in the run the orchestrator dispatches on `main` afterwards, and for a heavy
       package that run itself takes hours (pyarrow's is a 24h-timeout Arrow C++ build).
       Read the *publish run's* status, not the PR's `mergedAt`, before deciding a blocked
       port can be unblocked.
@@ -394,7 +395,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/pr-ci-and-maintainer.m
       proven by a real CI run — budget the first riscv64 run as the test of the YAML,
       not of the code.
     - **While you are in the triggers, list `patches/<pkg>/**` alongside the workflow
-      and `docs/packages/<pkg>.yaml`** in both `pull_request: paths` and `push: paths`
+      and `docs/packages/<pkg>.yaml`** in `pull_request: paths`
       (136 of this repo's 188 patched packages already do). Without it a follow-up
       commit that only edits a patch produces no run at all, which looks exactly like
       gotcha 89 and wastes a cycle on the wrong hypothesis.

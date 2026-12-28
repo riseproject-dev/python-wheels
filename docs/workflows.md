@@ -64,8 +64,8 @@ only one of them is invalid.
 
 ### Required package-workflow triggers
 
-Every `build-<pkg>.yml` must have all three triggers, with both the workflow and
-package YAML in the `pull_request` and `push` path filters:
+Every `build-<pkg>.yml` must have both triggers, with both the workflow and
+package YAML in the `pull_request` path filter, and no `push` trigger:
 
 ```yaml
 on:
@@ -85,19 +85,13 @@ on:
     paths:
       - '.github/workflows/build-<pkg>.yml'
       - 'docs/packages/<pkg>.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-<pkg>.yml'
-      - 'docs/packages/<pkg>.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
 ```
 
-The concurrency key serializes runs of the same workflow and branch. Push runs never cancel
-an existing run, because a later push may have no pending versions to build. Pull request and
+The concurrency key serializes runs of the same workflow and branch. Pull request and
 manual runs cancel an existing run by default. Set `cancel-in-progress` to `false` when
 queueing a rebuild that must wait for the active run. GitHub retains at most one pending run
 in a concurrency group, so another dispatch can replace that pending run even when the
@@ -107,9 +101,13 @@ They have distinct purposes:
 
 - `pull_request` registers a brand-new workflow with GitHub and validates the
   pending versions before merge;
-- `push` performs the post-merge build and publication from `main`;
-- `workflow_dispatch` is for an intentional rebuild, selected with a version
-  glob. It is not the normal post-merge mechanism.
+- `workflow_dispatch` on `main` performs the post-merge build and
+  publication. The orchestrator dispatches it for each pending version, within
+  its limit on riscv64 jobs (see `AGENTS.md`). A manual dispatch, selected
+  with a version glob, is for an intentional build or rebuild.
+
+No build workflow has a `push` trigger: a push to `main` builds nothing, so
+that every riscv64 build on `main` is one that was dispatched.
 
 A new workflow cannot be usefully dispatched before GitHub has registered it.
 The first PR run provides that registration. Do not remove the PR trigger to
@@ -206,8 +204,11 @@ push package metadata. Reviewers should verify:
 ## 2. Publishing after merge
 
 Merging the first contribution or an upgrade PR places a pending version on
-`main`. The package workflow's `push` trigger builds and tests it again. This
-second build is intentional: only reviewed code from `main` may publish.
+`main`. The merge itself builds nothing: the orchestrator dispatches the
+package workflow on `main` for that version when the riscv64 runners have
+room, or a maintainer dispatches it by hand. That run builds and tests the
+version again. This second build is intentional: only reviewed code from
+`main` may publish.
 
 For each selected version, `_publish-wheel.yml`:
 
@@ -291,10 +292,9 @@ metadata. It verifies:
 6. no unrelated package files were changed.
 
 Pushing the publication commit places `tag` and `files` on `main`, so the
-version is no longer pending. That push has two effects:
+version is no longer pending. That push raises no package build, because the
+build workflows have no `push` trigger. It has one effect:
 
-- the package build workflow may be triggered by its YAML path, but `_setup.yml`
-  returns `[]`, so all guarded build/publish jobs skip;
 - `website.yml` regenerates package pages and the static PEP 503/691 Simple API,
   builds the Jekyll site, and deploys it to `pypi.riseproject.dev`. Its
   `sync-project-status` job then runs `ci_scripts/sync_project_status.py`, which
@@ -435,8 +435,8 @@ Important failure boundaries:
   immutable release may already exist; rerunning creates another release.
 - If another push reaches `main` first, the documentation updater rebases and
   retries. A real conflict fails publication and requires inspection.
-- Do not dispatch a rebuild merely because the normal post-merge `push` run is
-  still queued or running.
+- Do not dispatch a rebuild merely because the normal post-merge run is not
+  dispatched yet, or is still queued or running.
 
 ## 6. Automation credentials
 

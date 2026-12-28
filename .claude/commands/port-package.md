@@ -312,8 +312,9 @@ under QEMU. Its source is
 - On every iteration that finds an open pull request, compare its
   description with the rule above. Write the corrected one to the file, or
   leave no file to keep the description as it is.
-- Keep the three triggers on the workflow, as every workflow on `main` has
-  them. The run that the pull request raises builds nothing, because `main`
+- Keep the two triggers on the workflow, `workflow_dispatch` and
+  `pull_request`, as every workflow on `main` has them, and add no `push`
+  trigger: every build on `main` is dispatched. The run that the pull request raises builds nothing, because `main`
   already declares the version, but it is what makes GitHub know the new
   workflow. The orchestrator then dispatches the build on the branch. Never
   dispatch it yourself.

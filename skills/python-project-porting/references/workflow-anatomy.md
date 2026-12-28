@@ -18,27 +18,24 @@ on:
   pull_request:
     branches: [main]
     paths: ['.github/workflows/build-<pkg>.yml', 'docs/packages/<pkg>.yaml']
-  push:
-    branches: [main]
-    paths: ['.github/workflows/build-<pkg>.yml', 'docs/packages/<pkg>.yaml']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
 ```
 
-The concurrency key serializes runs of the same workflow and branch. Push runs never cancel
-the previous run, because a later push may have no pending versions to build. Pull request
+The concurrency key serializes runs of the same workflow and branch. Pull request
 and manual runs cancel the previous run by default. Pass `cancel-in-progress=false` when
 dispatching a queue so the active run can finish first. GitHub retains at most one pending
 run per concurrency group, so a third dispatch can still replace the pending run even when
 cancellation is disabled.
 
-**All three triggers, always.** `pull_request: paths` is not optional and is not redundant
+**Both triggers, always, and no `push` trigger.** `pull_request: paths` is not optional and is not redundant
 with `workflow_dispatch`: it is the only thing that can produce a new workflow's first run,
 and without it the workflow is never registered, so `workflow_dispatch` fails with
-`HTTP 404` (gotcha 54; this is why #364 was reverted by #391). `push` is what builds and
-publishes the pending versions once the PR merges. Never ship a `build-<pkg>.yml` with
+`HTTP 404` (gotcha 54; this is why #364 was reverted by #391). A push to `main` builds
+nothing: once the PR merges, the orchestrator dispatches the workflow on `main`, which builds
+and publishes the pending versions. Never ship a `build-<pkg>.yml` with
 `workflow_dispatch` alone, and never bake a version literal into the workflow.
 
 **The versions come from `docs/packages/<pkg>.yaml`.** A port adds that file alongside the

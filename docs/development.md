@@ -67,9 +67,10 @@ with no `tag:` and no `files:` is **pending**: it has not been released yet.
 pending versions to the build jobs as a matrix, so:
 
 - a `pull_request` run builds every pending version and dry-runs the publish;
-- a `push` to `main` builds every pending version and publishes it;
-- a `workflow_dispatch` with a `version` glob (e.g. `2.5.*`) rebuilds every
-  matching version, released or not, and republishes it from `main`;
+- a `push` to `main` builds nothing: the orchestrator dispatches the workflow
+  on `main` for each pending version, which builds and publishes it;
+- a `workflow_dispatch` with a `version` glob (e.g. `2.5.*`) builds every
+  matching version, released or not, and publishes it from `main`;
 - a run with nothing pending (typically the push that lands `tag:`/`files:`)
   skips every job and stays green.
 
@@ -246,11 +247,6 @@ on:
     paths:
       - '.github/workflows/build-numpy.yml'
       - 'docs/packages/numpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-numpy.yml'
-      - 'docs/packages/numpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -390,9 +386,10 @@ in dry-run mode. Review the publish job and confirm that it selected exactly the
 expected wheels and derived the expected normalized package name and version.
 Pull request runs never create releases or push documentation updates.
 
-Merging the pull request pushes the pending version to `main`, which triggers
-the package workflow again through its `push` trigger. The successful `main`
-run:
+Merging the pull request pushes the pending version to `main`. The merge builds
+nothing: the package workflow has no `push` trigger. The orchestrator
+dispatches it on `main` for the pending version when the riscv64 runners have
+room, or a maintainer dispatches it by hand. The successful `main` run:
 
 1. creates a draft GitHub Release targeting the workflow's commit;
 2. names the release `<normalized-package>-v<version>` and gives its tag a UTC

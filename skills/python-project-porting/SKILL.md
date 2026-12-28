@@ -59,11 +59,12 @@ or a repeated ask. Follow them exactly; the reference files explain the why.
   the address from your own session context — it differs). A `pre-commit` hook rejects any
   other identity and any workflow adding `BUILD_VERBOSITY`; if it fires, fix the command,
   don't bypass the hook.
-- **All three workflow triggers, always** (`workflow_dispatch`, `pull_request: paths` **and**
-  `push: paths`, the last two listing both the workflow and `docs/packages/<pkg>.yaml`). The
-  `pull_request` trigger is the only thing that registers a new workflow with GitHub; without
-  it a dispatch 404s (gotchas 45/54). Shipping `workflow_dispatch` alone is why #364 was
-  reverted by #391. The `push` trigger is what publishes after the merge.
+- **Both workflow triggers, always, and no `push` trigger** (`workflow_dispatch` and
+  `pull_request: paths`, the latter listing both the workflow and `docs/packages/<pkg>.yaml`).
+  The `pull_request` trigger is the only thing that registers a new workflow with GitHub;
+  without it a dispatch 404s (gotchas 45/54). Shipping `workflow_dispatch` alone is why #364
+  was reverted by #391. A push to `main` builds nothing: the orchestrator dispatches the
+  workflow on `main`, which is what publishes after the merge.
 - **The version to build lives in `docs/packages/<pkg>.yaml`, never in the workflow.** A
   A version without `tag`, or with any `files` target lacking `filename`, is pending;
   `_setup.yml` turns the pending set

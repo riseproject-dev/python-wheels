@@ -22,9 +22,8 @@ CI or check the runner load. The orchestrator (`pipeline/orchestrator.py`)
 queues every build and every rerun. You leave a fix, or the declaration, as
 one local commit and your conclusion in the state file. The last step of the
 run checks the commit in code, pushes it to `main` and commits the state file.
-After a fix, the orchestrator dispatches the version again, and launches a new
-worker if that run fails too. After a declaration, the push itself raises the
-build of the version, and a worker repairs it if it fails.
+After a fix or a declaration, the orchestrator dispatches the build of the
+version, and launches a new worker if that run fails.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim
@@ -252,10 +251,8 @@ declare: say so in `notes` and follow "One iteration".
 - A commit that fails a check is not pushed and the version becomes
   `needs-maintainer`. If the fix cannot meet these rules, do not commit it:
   set `needs-maintainer` and describe the change in `notes`.
-- The push of a fix queues no riscv64 job. The run that the orchestrator
-  dispatches on `main` afterwards is the first CI test of the fix.
-- The push of a declaration raises the build of the version on `main`. That
-  run is its first CI test, and the last step records it as `run`.
+- The push of a fix or of a declaration queues no riscv64 job. The run that
+  the orchestrator dispatches on `main` afterwards is its first CI test.
 
 ## CPython target policy
 
