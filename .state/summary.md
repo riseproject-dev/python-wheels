@@ -128,7 +128,7 @@ State files:
 | [pygmo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327419044) |  |  |
 | [pykep](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pykep.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327835072) |  |  |
 | [pyside6-qtads](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyside6-qtads.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52328193943) |  |  |
-| [pytesmo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pytesmo.yaml) | queued |  |  |  |  | triage worker launched |
+| [pytesmo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pytesmo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52328686071) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
