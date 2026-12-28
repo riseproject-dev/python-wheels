@@ -65,8 +65,9 @@ jobs:
       # Upstream builds its limited-API wheels with CYTHON_LIMITED_API in its pyproject.toml
       # overrides. The reusable workflow exports CIBW_ENVIRONMENT, which replaces that pyproject
       # environment, so restate the limited API for the cp311-abi3 legs of the setup matrix and
-      # keep the package index that CIBW_ENVIRONMENT would otherwise provide.
-      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple${{ matrix['abi3-floor'] && ' CYTHON_LIMITED_API=true' || '' }}"
+      # keep the package index that CIBW_ENVIRONMENT would otherwise provide. The value is the
+      # floor, not "true": 3.2.x maps "true" to the 3.9 limited API and tags the wheel cp39-abi3.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple${{ matrix['abi3-floor'] && format(' CYTHON_LIMITED_API={0}', matrix['abi3-floor']) || '' }}"
       # The srctrees reach into docs/ and run the root cython.py; Cython/ stays unstaged so
       # those still import the installed wheel. The two embedding tests are excluded: they
       # link -lpython3.X, and manylinux CPython is static-only with no shared libpython.
