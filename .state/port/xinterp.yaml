@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-27. Latest PyPI release 0.2.1 (2026-10-06): cp311-cp315 wheels for x86_64, aarch64, armv7l, ppc64le, s390x, macOS and Windows plus an sdist, no riscv64 wheel; pypi.riseproject.dev/simple/xinterp/ is 404; no workflow on main and no pull request on package/xinterp. Real gap (compiled Rust extension xinterp.rust). xinterp is why seisbench (through xdas) was blocked.
 

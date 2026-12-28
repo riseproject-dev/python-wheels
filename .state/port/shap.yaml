@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against shap 0.54.1, the latest on PyPI (requires_python >=3.12). It has no riscv64 wheel on PyPI or on pypi.riseproject.dev (simple/shap/ is 404). main has no build-shap.yml, and no pull request exists on package/shap. The old park on numba/llvmlite is obsolete: at tag v0.54.1, pyproject.toml no longer lists numba or llvmlite, and shap/ only names numba in comments.
   Gap: upstream ships compiled cp312-abi3 and cp314t/cp315t manylinux_2_28 and musllinux_1_2 wheels for x86_64 and aarch64, plus an sdist. The wheels hold two C++ extensions: _cutils (nanobind, STABLE_ABI + FREE_THREADED, NB_STATIC) and _cext (python_add_library with USE_SABI, numpy headers). There is no CUDA, x86 or vendored blob in the core. The optional "cuda" extra points at the separate shap-cuda distribution (backends/shap-cuda), which is out of scope.
