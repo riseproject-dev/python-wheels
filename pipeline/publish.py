@@ -7,8 +7,8 @@
 a build just made, and records their release under the matching version entry
 of docs/packages/<name>.yaml on `main`.
 
-The version entry must already be declared (the porter or the nightly upgrade
-adds a bare `- version:` line, which is what the build workflow builds); this
+The version entry must already be declared (the porter or an upgrade adds a
+bare `- version:` line, which is what the build workflow builds); this
 fills every declared target slot under `files` and replaces the complete
 release on a rebuild.
 

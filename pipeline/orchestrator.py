@@ -5,8 +5,9 @@
 A tick observes GitHub, the dashboard and the versions that main declares. It
 then builds and merges the package pull requests of the bot, follows the build
 of every version being backfilled, clears the dependency blocks that are
-resolved, launches workers, queues backfill builds, reports and pushes the
-state changes with its report, which it leaves in `.state/summary.md`. It
+resolved, launches workers, records what PyPI changed for the packages whose
+turn it is, queues backfill builds, reports and pushes the state changes with
+its report, which it leaves in `.state/summary.md`. It
 keeps nothing between runs: what is not in `.state/` is read live, and the
 report is never read back. What GitHub, PyPI, the RISE registry and the
 dashboard answer goes through one HTTP cache, which the orchestrator workflow
@@ -49,7 +50,7 @@ from urllib.parse import quote
 import yaml
 from packaging.version import InvalidVersion, Version
 
-from . import github, state
+from . import github, state, upstream
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "ci_scripts"))
 import pending_versions
@@ -715,7 +716,7 @@ def tick(push):
         """Backfill the version of a port that was just merged.
 
         A merge builds nothing: main already declared the version. Its state
-        file says that its build is not dispatched yet, and step 7 dispatches
+        file says that its build is not dispatched yet, and step 8 dispatches
         it before any other version.
         """
         # A file that the pull request brought itself is not in this checkout:
@@ -776,7 +777,7 @@ def tick(push):
             checks = check_state(head_checks)
             if checks == "running":
                 continue
-            # A worker judged the red runs a runner flake. Step 7 reruns the
+            # A worker judged the red runs a runner flake. Step 8 reruns the
             # failed jobs of those that can still be rerun. With none, the
             # request is spent.
             if port and ports.get(pkg, {}).get("rerun"):
@@ -795,7 +796,7 @@ def tick(push):
                 repairs.append(pkg)
             elif checks != "green":
                 continue
-            # Main declares the version, so the checks built nothing: step 7
+            # Main declares the version, so the checks built nothing: step 8
             # dispatches the build on the branch, and its run joins the checks.
             elif port and port_file(pkg) and not built(pkg, head):
                 port_builds.append(pkg)
@@ -1006,7 +1007,32 @@ def tick(push):
             for launched in launches:
                 launch_worker(*launched)
 
-        # 7. Queue builds, while fewer than MAX_JOBS riscv64 jobs are queued
+        # 7. Upstream. A version that PyPI yanked is marked, and a package
+        # that upstream now ships for riscv64, or as pure Python, is
+        # deprecated: each in a commit of its own, which goes straight to
+        # main and builds nothing. The checkout has no other change here:
+        # the state files are committed. Only the packages whose turn it is
+        # are checked, and none that has a worker or a pull request, whose
+        # commit to the same file could then not be put on main.
+        for name in upstream.due(sorted(declared)):
+            pkg = build_package(name)
+            if busy(pkg) or any(build_package(other) == pkg for other in prs):
+                continue
+            # A package that cannot be checked has its turn again tomorrow.
+            try:
+                change = upstream.change(name)
+                if change:
+                    subject = change[0].splitlines()[0]
+                    if not push:
+                        actions[name] = f"would push: {subject}"
+                    elif upstream.record(name, *change):
+                        actions[name] = f"pushed: {subject}"
+                    else:
+                        actions[name] = f"push refused: {subject}"
+            except Exception as error:  # noqa: BLE001
+                log.error("%s: what PyPI changed was not handled: %s", name, error)
+
+        # 8. Queue builds, while fewer than MAX_JOBS riscv64 jobs are queued
         # or in progress. What does not fit waits for a later tick, with
         # `run: null` in its state file. Ports come first, then the versions
         # that have a state file, then new versions.
@@ -1096,7 +1122,7 @@ def tick(push):
             held.add(key[0])
             if not build_active(key[0]) and start(key):
                 total += jobs(*key)
-        # 8. Report. The report goes to main next to the state files, for
+        # 9. Report. The report goes to main next to the state files, for
         # whoever reads the repository and not the run. A tick that fails
         # leaves the one of the tick before.
         text = report(
@@ -1119,7 +1145,7 @@ def tick(push):
         if push:
             state.SUMMARY.write_text(text)
     finally:
-        # 9. Persist. A run that a failed tick dispatched stays recorded.
+        # 10. Persist. A run that a failed tick dispatched stays recorded.
         if push:
             state.push("state: orchestrator tick")
     return text

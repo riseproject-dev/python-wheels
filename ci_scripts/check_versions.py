@@ -6,14 +6,16 @@
 Script to check if packages in the riscv64 registry are up to date with PyPI.
 
 This script compares versions between the riscv64 registry and PyPI to determine
-if packages should be upgraded or can be deprecated.
+if packages should be upgraded, and declares versions and their targets in
+docs/packages/<pkg>.yaml. A tick of the orchestrator marks the versions that
+PyPI yanked and deprecates the packages that upstream now ships
+(pipeline/upstream.py).
 
 It is inspired by the check_versions.py script at:
 
 https://gitlab.com/riseproject/python/wheel_builder/-/blob/main/ci_scripts/check_versions.py
 """
 
-import json
 import re
 import shutil
 import sys
@@ -26,7 +28,7 @@ from pathlib import Path
 import requests
 import yaml
 
-from github_issues import fetch_issues, normalize_name, oldest_open_issue
+from github_issues import normalize_name
 from pending_versions import (
     RISCV64_PYTHONS,
     apply_floor_to_targets,
@@ -40,7 +42,7 @@ DOCS_DIR = ROOT_DIR / "docs" / "packages"
 PATCHES_DIR = ROOT_DIR / "patches"
 
 # Python versions riscv64 can build (cp314t -> "3.14t"); an upstream riscv64
-# wheel for any of them deprecates our own build. "3.14t" is the free-threaded
+# wheel for any of them means that upstream ships the version. "3.14t" is the free-threaded
 # build — a distinct ABI from "3.14", so it needs its own wheel.
 TARGET_PYTHON_VERSIONS = [f"3.{tag[3:]}" for tag in RISCV64_PYTHONS]
 
@@ -327,41 +329,6 @@ def target_files_lines(pythons: List[str]) -> List[str]:
     return [f"  {line}" for line in dumped.splitlines()]
 
 
-_issues: Optional[Dict] = None
-
-
-def find_upstream_issue(package: str) -> Optional[str]:
-    """
-    Number of the package's oldest open "{package} riscv64 support" issue.
-
-    The issues are fetched once and reused for every package of the run.
-    """
-    global _issues
-    if _issues is None:
-        try:
-            # Project fields are not needed here, and the nightly token cannot read them.
-            _issues = fetch_issues(with_project=False)
-        except RuntimeError as e:
-            print(f"warning: {e}", file=sys.stderr)
-            _issues = {}
-    issue = oldest_open_issue(_issues, package)
-    return str(issue["number"]) if issue else None
-
-
-def deprecate_package(package: str) -> bool:
-    """
-    Deprecate our wheel in the working tree by prefixing
-    docs/packages/<pkg>.yaml with `deprecated:`. Returns False when it is
-    already deprecated.
-    """
-    yaml_file = package_yaml(package)
-    content = yaml_file.read_text()
-    if content.startswith("deprecated:"):
-        return False
-    yaml_file.write_text(f"deprecated:\n{content}")
-    return True
-
-
 def get_new_versions(package_info: Dict, registry_version: str) -> List[str]:
     """
     Return sorted list of stable PyPI versions strictly greater than
@@ -389,6 +356,30 @@ def get_new_versions(package_info: Dict, registry_version: str) -> List[str]:
 
     result.sort(key=version.parse)
     return result
+
+
+def versions_to_declare(
+    package_info: Dict, registry_version: str, declared: Set[str], since: Optional[datetime] = None,
+) -> tuple:
+    """
+    The versions of PyPI that the package YAML does not declare, as two
+    lists: the ones RISE has to build, and the ones it does not, because
+    upstream ships them for riscv64 or as pure Python.
+
+    We provide wheels up to the point where upstream does: a version that
+    already has a riscv64 wheel for any target Python, or that went pure
+    Python, is never built here, but every gap before it is.
+    """
+    if since is not None:
+        candidates = get_versions_since(package_info, declared, since)
+    else:
+        latest = get_pypi_latest_version(package_info)
+        candidates = [v for v in get_new_versions(package_info, registry_version) or [latest] if v not in declared]
+    upstream = [
+        v for v in candidates
+        if has_any_riscv64_wheel(package_info, v) or is_pure_python_wheel(package_info, v)
+    ]
+    return [v for v in candidates if v not in upstream], upstream
 
 
 def parse_since(value: str) -> datetime:
@@ -550,51 +541,6 @@ def fill_python_versions(yaml_file: Path, package_info: Dict) -> List[str]:
     return changed[::-1]
 
 
-def get_yanked_versions(package_info: Dict, package_data: Dict) -> List[str]:
-    """
-    Released versions of the YAML whose PyPI release is fully yanked and that
-    are not yet marked `yanked: true` locally.
-    """
-    releases = package_info.get("releases") or {}
-    yanked = []
-    for entry in package_data.get("versions") or []:
-        if not any("filename" in item for item in entry.get("files") or []):
-            continue
-        raw = str(entry["version"])
-        files = releases.get(raw) or []
-        if not files or not all(f.get("yanked") for f in files):
-            continue
-        if "yanked" in entry:
-            continue
-        yanked.append(raw)
-    return yanked
-
-
-def mark_yanked(yaml_file: Path, yanked: List[str]) -> List[str]:
-    """
-    Add `yanked: true` right after `tag:` of each given version, preserving
-    the rest of the file byte-for-byte, and return the versions that were
-    marked. The Simple API renders it as PEP 592's data-yanked.
-    """
-    lines = yaml_file.read_text().splitlines()
-    marked = []
-    # Bottom-up so earlier block ranges stay valid after inserts.
-    for start, end in reversed(list(version_blocks(lines))):
-        raw = str(yaml.safe_load("\n".join(lines[start:end]))[0].get("version"))
-        if raw not in yanked:
-            continue
-        if any(line.startswith("  yanked:") for line in lines[start:end]):
-            continue
-        tag = next((i for i in range(start, end) if lines[i].startswith("  tag:")), None)
-        if tag is None:
-            continue
-        lines.insert(tag + 1, "  yanked: true")
-        marked.append(raw)
-    if marked:
-        yaml_file.write_text("\n".join(lines) + "\n")
-    return marked[::-1]
-
-
 def undeclarable(package_info: Dict, target: str) -> Optional[str]:
     """Why RISE cannot declare the release `target` of a package, or None when it can."""
     files = (package_info.get("releases") or {}).get(target)
@@ -658,19 +604,19 @@ def check_package(
     since: Optional[datetime] = None,
     declare: bool = False,
     base_file: Optional[Path] = None,
-    upgrades: bool = True,
 ) -> Dict[str, any]:
     """
-    Check a single package against PyPI and optionally apply the outcome to
-    the working tree.
+    Check a single package against PyPI for versions to declare, and
+    optionally declare them in the working tree.
 
     With `since`, every stable release uploaded since that date and missing
     from the YAML counts as an upgrade, not just the ones newer than the
-    registry. With `declare`, the upgrade, deprecation or yanked marking is
-    written to docs/packages/<pkg>.yaml for
-    the caller to commit. Versions yanked upstream are reported in the
-    result's `yanked` alongside the upgrade/deprecation status. Without
-    `upgrades`, a new version is reported and never declared.
+    registry. With `declare`, the new versions are written to
+    docs/packages/<pkg>.yaml for the caller to commit.
+
+    A version that PyPI yanked and a package that upstream now ships are not
+    handled here: a tick of the orchestrator marks the one and deprecates the
+    other (pipeline/upstream.py).
     """
 
     package_data = load_package_yaml(package)
@@ -688,160 +634,62 @@ def check_package(
         print(f"[X] Could not get PyPI info for {package}")
         return {"status": "error", "package": package, "error": "Could not get PyPI info"}
 
-    yanked = get_yanked_versions(pypi_info, package_data)
-    if yanked:
-        print(f"[!] {package} {', '.join(f'v{v}' for v in yanked)} yanked on PyPI")
-        if declare:
-            marked = mark_yanked(package_yaml(package), yanked)
-            print(f"    [+] marked {', '.join(f'v{v}' for v in marked)} yanked in {package_yaml(package).relative_to(ROOT_DIR)}")
-
-    result = check_upgrade(package, package_data, pypi_info, registry_version, since, declare, base_file, upgrades)
-    result["yanked"] = yanked
-    return result
-
-
-def check_upgrade(
-    package: str,
-    package_data: Dict,
-    pypi_info: Dict,
-    registry_version: str,
-    since: Optional[datetime],
-    declare: bool,
-    base_file: Optional[Path] = None,
-    upgrades: bool = True,
-) -> Dict[str, any]:
-    """
-    Classify the package as up to date, deprecatable or upgradable, and act on it.
-
-    Without `upgrades`, a package with a new version to declare gets the
-    status `upgrade_off` and nothing is written for it. It is not deprecated
-    either: the versions before the first one upstream ships for riscv64 are
-    still to build.
-    """
     pypi_version = get_pypi_latest_version(pypi_info)
-    pypi_package_url = get_pypi_package_url(pypi_info)
-
     up_to_date = {
         "status": "up_to_date",
         "package": package,
         "registry_version": registry_version,
         "pypi_version": pypi_version,
     }
-    behind = compare_versions(registry_version, pypi_version) < 0
-
-    if not behind and since is None:
+    if compare_versions(registry_version, pypi_version) == 0 and since is None:
         print(f"[+] {package} v{pypi_version} is up to date")
         return up_to_date
 
     declared = declared_versions(package_data)
-    if since is not None:
-        candidates = get_versions_since(pypi_info, declared, since)
-    else:
-        candidates = [v for v in get_new_versions(pypi_info, registry_version) or [pypi_version] if v not in declared]
-
-    # We provide wheels up to the point where upstream does: a version that
-    # already has a riscv64 wheel for any target Python, or that went pure
-    # Python, is never built here, but every gap before it is.
-    upstream = [v for v in candidates if has_any_riscv64_wheel(pypi_info, v) or is_pure_python_wheel(pypi_info, v)]
-    new_versions = [v for v in candidates if v not in upstream]
+    new_versions, upstream = versions_to_declare(pypi_info, registry_version, declared, since)
     if upstream:
         print(f"    [=] {package}: skipping {', '.join(f'v{v}' for v in upstream)}, "
               "already riscv64 (full or partial) or pure Python upstream")
 
-    if new_versions and not upgrades:
-        print(f"[^] {package} can be upgraded: v{registry_version} -> {', '.join(f'v{v}' for v in new_versions)} "
-              "(not declared, upgrades are off)")
-        return {
-            "status": "upgrade_off",
-            "package": package,
-            "registry_version": registry_version,
-            "pypi_version": pypi_version,
-            "new_versions": new_versions,
-        }
-
-    if new_versions:
-        print(f"[^] {package} can be upgraded: v{registry_version} -> {', '.join(f'v{v}' for v in new_versions)}")
-        if declare:
-            added = declare_versions(package_yaml(package), new_versions, pypi_info)
-            print(f"    [+] declared {', '.join(f'v{v}' for v in added)} in {package_yaml(package).relative_to(ROOT_DIR)}")
-            # The package branch can be stale (it is not rebased while its PR is
-            # open), so a version it adds may already be on the base branch, where
-            # it was built with or without patches. Only a version the base does
-            # not declare is new enough to get the previous version's patches.
-            on_base = base_versions(base_file) if base_file else set()
-            fresh = [v for v in added if v not in on_base]
-            if len(fresh) < len(added):
-                print(f"    [=] {package}: {', '.join(f'v{v}' for v in added if v not in fresh)} "
-                      "already declared on the base branch, not copying patches")
-            for created in carry_over_patches(package, fresh, declared):
-                print(f"    [+] copied the patches of the previous version to patches/{created}")
-        return {
-            "status": "need_upgrade",
-            "package": package,
-            "registry_version": registry_version,
-            "pypi_version": pypi_version,
-            "new_versions": new_versions,
-        }
-
-    # Only retire the package once every declared version has been built, so
-    # the registry really does reach up to upstream's first riscv64 release.
-    pending = [
-        str(e["version"])
-        for e in package_data.get("versions") or []
-        if "tag" not in e or any("filename" not in item for item in e.get("files") or [])
-    ]
-    if pending:
-        print(f"[+] {package}: {', '.join(f'v{v}' for v in pending)} already declared, waiting for the build")
+    if not new_versions:
+        if since is not None:
+            print(f"[+] {package}: every release since {since:%Y-%m-%d} is declared or shipped upstream")
+        else:
+            print(f"[+] {package} v{pypi_version} is up to date")
         return up_to_date
 
-    if behind and has_any_riscv64_wheel(pypi_info, pypi_version):
-        wheels_by_version = matching_riscv64_wheels(pypi_info, pypi_version)
-        print(f"[-] {package} v{pypi_version} has riscv64 wheels on PyPI. Can be deprecated.")
-        wheel_lines = [f"- {pv}: {fn}" for pv, files in wheels_by_version.items() for fn in files]
-        for line in wheel_lines:
-            print(f"        {line}")
-        reason = (
-            f"{package} v{pypi_version} has riscv64 wheels on PyPI: "
-            f"{pypi_package_url}\n\n" + "\n".join(wheel_lines)
-        )
-        return deprecation_result(package, registry_version, pypi_version, reason, declare)
-
-    if behind and is_pure_python_wheel(pypi_info, pypi_version):
-        print(f"[-] {package} v{pypi_version} switched to pure Python wheels only. Can be deprecated.")
-        reason = f"{package} v{pypi_version} switched to pure Python wheels only: {pypi_package_url}"
-        return deprecation_result(package, registry_version, pypi_version, reason, declare)
-
-    if since is not None:
-        print(f"[+] {package}: every release since {since:%Y-%m-%d} is declared or shipped upstream")
-    else:
-        print(f"[+] {package} v{pypi_version} is up to date")
-    return up_to_date
-
-
-def deprecation_result(package: str, registry_version: str, pypi_version: str, reason: str, declare: bool) -> Dict[str, any]:
-    upstream_issue = find_upstream_issue(package)
-    if declare and deprecate_package(package):
-        print(f"    [+] deprecated {package} in {package_yaml(package).relative_to(ROOT_DIR)}")
+    print(f"[^] {package} can be upgraded: v{registry_version} -> {', '.join(f'v{v}' for v in new_versions)}")
+    if declare:
+        added = declare_versions(package_yaml(package), new_versions, pypi_info)
+        print(f"    [+] declared {', '.join(f'v{v}' for v in added)} in {package_yaml(package).relative_to(ROOT_DIR)}")
+        # The package branch can be stale (it is not rebased while its PR is
+        # open), so a version it adds may already be on the base branch, where
+        # it was built with or without patches. Only a version the base does
+        # not declare is new enough to get the previous version's patches.
+        on_base = base_versions(base_file) if base_file else set()
+        fresh = [v for v in added if v not in on_base]
+        if len(fresh) < len(added):
+            print(f"    [=] {package}: {', '.join(f'v{v}' for v in added if v not in fresh)} "
+                  "already declared on the base branch, not copying patches")
+        for created in carry_over_patches(package, fresh, declared):
+            print(f"    [+] copied the patches of the previous version to patches/{created}")
     return {
-        "status": "can_deprecate",
+        "status": "need_upgrade",
         "package": package,
         "registry_version": registry_version,
         "pypi_version": pypi_version,
-        "reason": reason,
-        "upstream_issue": upstream_issue,
+        "new_versions": new_versions,
     }
 
 
 def print_summary(results: List[Dict[str, any]]):
     """Print a formatted summary of all results."""
-    up_to_date, can_deprecate, need_upgrade, upgrade_off, errors = [], [], [], [], []
+    up_to_date, need_upgrade, errors = [], [], []
 
     for result in results:
         {
             "up_to_date": up_to_date,
-            "can_deprecate": can_deprecate,
             "need_upgrade": need_upgrade,
-            "upgrade_off": upgrade_off,
             "error": errors,
         }.get(result["status"], []).append(result)
 
@@ -857,41 +705,16 @@ def print_summary(results: List[Dict[str, any]]):
     else:
         print("    (none)")
 
-    print(f"\n[-] CAN BE DEPRECATED ({len(can_deprecate)} packages):")
-    if can_deprecate:
-        max_name_len = max(len(r["package"]) for r in can_deprecate)
-        max_reg_version_len = max(len(f"v{r['registry_version']}") for r in can_deprecate)
-        for result in sorted(can_deprecate, key=lambda x: x["package"]):
-            reg_version = f"v{result['registry_version']}"
-            pypi_version = f"v{result['pypi_version']}"
-            print(f"    {result['package']:<{max_name_len}} {reg_version:>{max_reg_version_len}} -> {pypi_version} ({result['reason']})")
-    else:
-        print("    (none)")
-
     print(f"\n[^] NEED UPGRADE ({len(need_upgrade)} packages):")
     if need_upgrade:
         max_name_len = max(len(r["package"]) for r in need_upgrade)
         max_reg_version_len = max(len(f"v{r['registry_version']}") for r in need_upgrade)
         for result in sorted(need_upgrade, key=lambda x: x["package"]):
             reg_version = f"v{result['registry_version']}"
-            pypi_version = f"v{result['pypi_version']}"
-            print(f"    {result['package']:<{max_name_len}} {reg_version:>{max_reg_version_len}} -> {pypi_version}")
+            versions = ", ".join(f"v{v}" for v in result["new_versions"])
+            print(f"    {result['package']:<{max_name_len}} {reg_version:>{max_reg_version_len}} -> {versions}")
     else:
         print("    (none)")
-
-    if upgrade_off:
-        print(f"\n[^] UPGRADES NOT DECLARED, UPGRADES ARE OFF ({len(upgrade_off)} packages):")
-        max_name_len = max(len(r["package"]) for r in upgrade_off)
-        for result in sorted(upgrade_off, key=lambda x: x["package"]):
-            versions = ", ".join(f"v{v}" for v in result["new_versions"])
-            print(f"    {result['package']:<{max_name_len}} v{result['registry_version']} -> {versions}")
-
-    yanked = [r for r in results if r.get("yanked")]
-    if yanked:
-        print(f"\n[!] YANKED UPSTREAM ({len(yanked)} packages):")
-        max_name_len = max(len(r["package"]) for r in yanked)
-        for result in sorted(yanked, key=lambda x: x["package"]):
-            print(f"    {result['package']:<{max_name_len}} {', '.join(f'v{v}' for v in result['yanked'])}")
 
     if errors:
         print(f"\n[X] ERRORS ({len(errors)} packages):")
@@ -900,114 +723,6 @@ def print_summary(results: List[Dict[str, any]]):
             print(f"    {result['package']:<{max_name_len}} {result['error']}")
 
     print("\n" + "=" * 80)
-
-
-def write_report(results: List[Dict[str, any]], path: Path):
-    """Markdown summary of the whole run, used as the nightly job summary."""
-    upgrades = sorted((r for r in results if r["status"] == "need_upgrade"), key=lambda r: r["package"])
-    off = sorted((r for r in results if r["status"] == "upgrade_off"), key=lambda r: r["package"])
-    deprecations = sorted((r for r in results if r["status"] == "can_deprecate"), key=lambda r: r["package"])
-    yanked = sorted((r for r in results if r.get("yanked")), key=lambda r: r["package"])
-    errors = sorted((r for r in results if r["status"] == "error"), key=lambda r: r["package"])
-
-    lines = [
-        "Automatically generated by the nightly `check_versions.py` run. Each package below gets "
-        "its own PR, whose `build-<pkg>.yml` run builds it; merging publishes the wheels.",
-        "",
-    ]
-    if upgrades:
-        lines += [f"## Upgrades ({len(upgrades)})", ""]
-        lines += [f"- **{r['package']}** v{r['registry_version']} -> "
-                  + ", ".join(f"v{v}" for v in r["new_versions"]) for r in upgrades]
-        lines.append("")
-    if deprecations:
-        lines += [f"## Deprecations ({len(deprecations)})", "",
-                  "Upstream now ships riscv64 wheels; our build is retired.", ""]
-        for r in deprecations:
-            lines += [f"### {r['package']}", "", r["reason"], ""]
-            if r.get("upstream_issue"):
-                lines += [f"Fixes #{r['upstream_issue']}", ""]
-    if yanked:
-        lines += [f"## Yanked upstream ({len(yanked)})", ""]
-        lines += [f"- **{r['package']}** " + ", ".join(f"v{v}" for v in r["yanked"]) for r in yanked]
-        lines.append("")
-    if off:
-        lines += [f"## Upgrades not declared ({len(off)})", "",
-                  "Upgrades are off: these versions get no pull request.", ""]
-        lines += [f"- **{r['package']}** v{r['registry_version']} -> "
-                  + ", ".join(f"v{v}" for v in r["new_versions"]) for r in off]
-        lines.append("")
-    if errors:
-        lines += [f"## Errors ({len(errors)})", ""]
-        lines += [f"- **{r['package']}**: {r['error']}" for r in errors]
-        lines.append("")
-    path.write_text("\n".join(lines))
-
-
-def package_title(result: Dict[str, any]) -> str:
-    """Commit subject and PR title for one package's nightly change."""
-    package = result["package"]
-    if result["status"] == "need_upgrade":
-        versions = result["new_versions"]
-        return f"{package}: Add version{'s' if len(versions) > 1 else ''} {', '.join(versions)}"
-    if result["status"] == "can_deprecate":
-        return f"{package}: deprecate our wheel"
-    return f"{package}: mark {', '.join(f'v{v}' for v in result['yanked'])} yanked upstream"
-
-
-def package_report(result: Dict[str, any]) -> str:
-    """PR body for one package's nightly change."""
-    package = result["package"]
-    slug = normalize_name(package)
-    lines = ["Automatically generated by the nightly `check_versions.py` run.", ""]
-
-    if result["status"] == "need_upgrade":
-        lines += [
-            f"**{package}** v{result['registry_version']} -> "
-            + ", ".join(f"v{v}" for v in result["new_versions"]),
-            "",
-            f"Every `- version:` entry added to `docs/packages/{slug}.yaml` is built by this PR's own "
-            f"`build-{slug}.yml` run; merging publishes the wheels.",
-            "",
-        ]
-    elif result["status"] == "can_deprecate":
-        lines += ["Upstream now ships riscv64 wheels; our build is retired.", "", result["reason"], ""]
-        if result.get("upstream_issue"):
-            lines += [f"Fixes #{result['upstream_issue']}", ""]
-
-    if result.get("yanked"):
-        lines += [
-            "## Yanked upstream",
-            "",
-            ", ".join(f"v{v}" for v in result["yanked"])
-            + f" are yanked on PyPI and marked `yanked: true` in `docs/packages/{slug}.yaml`.",
-            "",
-        ]
-    return "\n".join(lines)
-
-
-def write_reports(results: List[Dict[str, any]], directory: Path) -> List[Dict[str, str]]:
-    """
-    One Markdown body per package the nightly changes, plus a `packages.json`
-    manifest of them, so the workflow can open one PR per package instead of a
-    single batch PR.
-    """
-    directory.mkdir(parents=True, exist_ok=True)
-    manifest = []
-    for result in sorted(results, key=lambda r: r["package"]):
-        if result["status"] not in ("need_upgrade", "can_deprecate") and not result.get("yanked"):
-            continue
-        slug = normalize_name(result["package"])
-        (directory / f"{slug}.md").write_text(package_report(result))
-        manifest.append({
-            "package": result["package"],
-            "slug": slug,
-            "status": result["status"],
-            "title": package_title(result),
-            "body": f"{slug}.md",
-        })
-    (directory / "packages.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    return manifest
 
 
 def _self_test():
@@ -1021,8 +736,8 @@ def _self_test():
         ]
     }
     info = {"releases": releases}
-    # Missing 3.14t, but 3.12/3.13/3.14 are covered -> deprecatable even though
-    # the matrix isn't complete.
+    # Missing 3.14t, but 3.12/3.13/3.14 are covered: upstream ships the
+    # version even though the matrix isn't complete.
     assert has_any_riscv64_wheel(info, "1.0") is True
     assert has_any_riscv64_wheel(info, "1.0", ["3.14t"]) is False
 
@@ -1146,28 +861,6 @@ def _self_test():
             updated = yaml.safe_load(package_file.read_text())["versions"]
             assert updated[1]["files"] == target_files(["3.11:manylinux", "3.11:musllinux"])
 
-    # Per-package PR titles, one PR per package.
-    upgrade = {"status": "need_upgrade", "package": "PyYAML", "registry_version": "6.0",
-               "new_versions": ["6.0.1", "6.0.2"], "yanked": []}
-    assert package_title(upgrade) == "PyYAML: Add versions 6.0.1, 6.0.2"
-    assert package_title({**upgrade, "new_versions": ["6.0.1"]}) == "PyYAML: Add version 6.0.1"
-    assert package_title({"status": "can_deprecate", "package": "citiespy"}) == "citiespy: deprecate our wheel"
-    # With upgrades off, a new version gets no report of its own, and a yanked one still does.
-    off = {"status": "upgrade_off", "package": "PyYAML", "registry_version": "6.0",
-           "pypi_version": "6.1", "new_versions": ["6.1"]}
-    with tempfile.TemporaryDirectory() as tmp:
-        assert write_reports([off], Path(tmp)) == []
-        manifest = write_reports([dict(off, yanked=["5.9"])], Path(tmp))
-        assert [(m["status"], m["title"]) for m in manifest] == \
-            [("upgrade_off", "PyYAML: mark v5.9 yanked upstream")]
-        assert "6.1" not in (Path(tmp) / "pyyaml.md").read_text()
-        write_report([off], Path(tmp) / "report.md")
-        assert "## Upgrades not declared (1)" in (Path(tmp) / "report.md").read_text()
-    assert package_title({"status": "up_to_date", "package": "arch", "yanked": ["1.0"]}) == \
-        "arch: mark v1.0 yanked upstream"
-    # The body names the package YAML by its normalized name, not PyPI's spelling.
-    assert "docs/packages/pyyaml.yaml" in package_report(upgrade)
-
     # Patches are carried over only from the immediately preceding version.
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -1213,11 +906,8 @@ def main():
                         help="Treat every stable release uploaded since this date (YYYY-MM-DD) or duration (e.g. 12m, 90d) "
                              "that docs/packages/<pkg>.yaml does not list as a version to add, uncapped")
     parser.add_argument("--declare", action="store_true",
-                        help="Apply the outcome to the working tree: declare new versions and mark yanked ones in "
-                             "docs/packages/<pkg>.yaml, and deprecate packages in the YAML")
-    parser.add_argument("--no-upgrades", action="store_true",
-                        help="Report a new version without declaring it, and without a per-package report for it. "
-                             "Deprecations and yanked versions are handled as usual")
+                        help="Apply the outcome to the working tree: declare the new versions in "
+                             "docs/packages/<pkg>.yaml")
     parser.add_argument("--version", metavar="VERSION",
                         help="With --declare and one package: declare exactly this version, which need not be "
                              "the newest, and do nothing else")
@@ -1227,10 +917,6 @@ def main():
     parser.add_argument("--python-targets", action="store_true",
                         help="Add or update each version's target entries under files "
                              "from the wheels upstream builds")
-    parser.add_argument("--report", type=Path, metavar="FILE", help="Write a Markdown summary of the whole run")
-    parser.add_argument("--report-dir", type=Path, metavar="DIR",
-                        help="Write one Markdown PR body per changed package, plus a packages.json manifest, "
-                             "so the caller can open one PR per package")
     parser.add_argument("--summary", action="store_true", help="Show detailed summary at the end")
     parser.add_argument("--self-test", action="store_true", help="Run internal sanity checks and exit")
 
@@ -1280,7 +966,7 @@ def main():
     for package in packages:
         try:
             results.append(check_package(package, since=args.since, declare=args.declare,
-                                         base_file=args.base_file, upgrades=not args.no_upgrades))
+                                         base_file=args.base_file))
         except KeyboardInterrupt:
             print("\n[!] Interrupted by user")
             sys.exit(1)
@@ -1290,13 +976,6 @@ def main():
 
     if args.summary or len(packages) > 5:
         print_summary(results)
-
-    if args.report:
-        write_report(results, args.report)
-
-    if args.report_dir:
-        manifest = write_reports(results, args.report_dir)
-        print(f"\nWrote {len(manifest)} per-package report(s) to {args.report_dir}")
 
     if any(r["status"] == "error" for r in results):
         sys.exit(1)
