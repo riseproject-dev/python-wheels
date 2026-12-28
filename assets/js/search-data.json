@@ -24242,7 +24242,7 @@
   },"3463": {
     "doc": "passagemath-categories",
     "title": "passagemath-categories",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-categories . Select version: 10.8.16 (latest) 10.8.13 pip install passagemath-categories --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-categories-v10.8.16-20261226185318 . pip install passagemath-categories==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-categories-v10.8.13-20261227144339 . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-categories . Select version: 10.8.17 (latest) 10.8.16 10.8.13 pip install passagemath-categories --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-categories-v10.8.17-20261228104359 . pip install passagemath-categories==10.8.16 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-categories-v10.8.16-20261226185318 . pip install passagemath-categories==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-categories-v10.8.13-20261227144339 . ",
     "url": "/project/passagemath-categories/#passagemath-categories",
     
     "relUrl": "/project/passagemath-categories/#passagemath-categories"
