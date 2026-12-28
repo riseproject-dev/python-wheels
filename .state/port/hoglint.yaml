@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- meteorjson==3.13.0
+status: queued
 notes: |
   Triaged 2026-12-28 against live PyPI 0.3.12 (tag v0.3.12, license MIT per
   the GitHub repo and the pyproject classifier, source
@@ -24,3 +22,5 @@ notes: |
   Unblock when meteorjson 3.13.0 is no longer pending, then re-triage. When
   porting, the upstream tag is cp312-abi3 while requires-python is >=3.14, so
   check that check_versions.py --python-targets gives sensible targets.
+
+  Unblocked by the orchestrator: meteorjson==3.13.0 now available.
