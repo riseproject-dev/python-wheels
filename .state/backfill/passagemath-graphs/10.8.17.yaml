@@ -1,24 +1,29 @@
 status: backfilling
-run: 52300580933
+run: null
 notes: |
   Declared 2026-12-28 for passagemath-nauty, which is blocked-on-dependency on
-  passagemath-graphs==10.8.17 (its 10.8.17 requires passagemath-graphs~=10.8.17.0).
-  Commit "passagemath-graphs: add version 10.8.17": check_versions.py --declare wrote
-  the entry with the same ten target slots as 10.8.13 (3.11-3.14 and 3.14t, manylinux
-  and musllinux) and copied both 10.8.13 patches unchanged; both apply on the
-  passagemath-10.8.17 tag. Workflow unchanged. Only upstream change relevant to the
-  build: setup.py adds sage.graphs.generators *.pickle.xz package data, which the
-  existing src/sage/graphs sparse-checkout entry already covers.
+  passagemath-graphs==10.8.17 (commit "passagemath-graphs: add version 10.8.17": ten
+  target slots as for 10.8.13, both 10.8.13 patches copied unchanged; passagemath-planarity
+  10.8.17 also waits for this version).
 
-  Local check in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (linux/riscv64
-  sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b) under QEMU:
-  the python_sdist steps produced the sdist (LICENSE, pickle.xz, patched
-  repair-wheel-command present); pip wheel of it for CPython 3.12 with the RISE index and
-  prefer-binary took 44 min and passed the workflow's post-build check and test command
-  (boost_graph ok). Musllinux and other interpreters were not built locally.
-  Dependencies: passagemath-categories and passagemath-objects 10.8.17 have riscv64
-  wheels on RISE for all ten targets.
+  Run 52300580933 (attempt 1): all ten linux jobs failed after ~9 min while installing
+  the build requirements. passagemath-conf 10.8.17 is sdist-only and its build_py opens
+  /root/.sage/sage-10.8.17-Linux-riscv64.lock before ~/.sage exists ([Errno 2]). Not a
+  flake. The earlier declaration check missed it because its plain pip wheel ran with an
+  existing ~/.sage.
 
-  Next: the push raises the build of 10.8.17 on main; the last green build (10.8.13,
-  run 51242670736) took ~45 min manylinux and ~2 h musllinux per job under the 180 min
-  limit. If it fails, repair that run.
+  Fix (first for this problem, local commit "passagemath-graphs: fix build"): mkdir -p
+  "$HOME/.sage" at the start of cibw-before-all-linux, as the passagemath-objects,
+  -categories, -combinat, -cliquer and -libbraiding workflows do.
+
+  Local check under QEMU with cibuildwheel 4.2.0, the workflow's before-all and test
+  command, on the sdist artifact of run 52300580933, in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866
+  (porting image linux/riscv64
+  sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b for reference):
+  without the fix cp312-manylinux failed with the same lock error; with it the wheel built,
+  repaired and passed the test command (boost_graph ok) in 38 min, plus the post-build
+  check. Musllinux and other interpreters not built locally (the error was identical on
+  all ten jobs, musllinux included).
+
+  Next: the push asks for a new build of 10.8.17 on main. If it fails, repair that run.
