@@ -61,3 +61,19 @@ versions:
     filename: sql_impressao-1.14.0-cp315-cp315t-musllinux_1_2_riscv64.whl
     sha256: e9341670d4c7cb35222ac64baa7f07428a0084b9b4166e6662b127171e929129
     requires-python: '>=3.11'
+- version: 1.13.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
