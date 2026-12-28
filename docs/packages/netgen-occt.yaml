@@ -33,3 +33,9 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: 8.0.1
+  files:
+  - python: 3.11:manylinux
+- version: 8.0.1.post1
+  files:
+  - python: 3.11:manylinux
