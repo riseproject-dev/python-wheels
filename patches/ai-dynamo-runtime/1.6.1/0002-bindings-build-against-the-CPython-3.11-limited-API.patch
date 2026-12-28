@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 10 Dec 2026 00:00:00 +0000
+Subject: [PATCH] bindings: build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/lib/bindings/python/Cargo.toml b/lib/bindings/python/Cargo.toml
+index 0055d28..9b085ef 100644
+--- a/lib/bindings/python/Cargo.toml
++++ b/lib/bindings/python/Cargo.toml
+@@ -104,14 +104,14 @@ clap = { version = "4.5", features = ["derive"], optional = true }
+ tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
+ 
+ # "extension-module" tells pyo3 we want to build an extension module (skips linking against libpython.so)
+-# "abi3-py310" tells pyo3 (and maturin) to build using the stable ABI with minimum Python version 3.10, which is the minimum version in pyproject.toml
++# "abi3-py311" tells pyo3 (and maturin) to build using the stable ABI with minimum Python version 3.11
+ pyo3 = { version = "0.23.4", default-features = false, features = [
+   "macros",
+   "experimental-async",
+   "experimental-inspect",
+   "extension-module",
+   "py-clone",
+-  "abi3-py310"
++  "abi3-py311"
+ ] }
+ 
+ pyo3-async-runtimes = { version = "0.23.0", default-features = false, features = [
+-- 
+2.43.0
+
