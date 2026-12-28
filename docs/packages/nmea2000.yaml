@@ -1,0 +1,8 @@
+package-name: nmea2000
+source-code: https://github.com/tomer-w/nmea2000
+license: Apache-2.0
+versions:
+- version: 2026.12.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
