@@ -1,0 +1,18 @@
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the stable ABI wheel is built against the 3.11 limited API and tagged cp311-abi3]
+
+Upstream builds the extension with pyo3's abi3-py39 feature and tags the wheel
+cp39-abi3. RISE does not build or publish targets below CPython 3.11, so build
+against the 3.11 limited API with abi3-py311 and tag the wheel cp311-abi3.
+diff --git a/crates/docling-py/Cargo.toml b/crates/docling-py/Cargo.toml
+index 18bfe86..1b9cf12 100644
+--- a/crates/docling-py/Cargo.toml
++++ b/crates/docling-py/Cargo.toml
+@@ -31,7 +31,7 @@ docling = { path = "../docling", features = ["chunking"] }
+ # Which execution providers this build compiled in — the
+ # `AcceleratorDevice.MPS` → CoreML mapping asks before setting DOCLING_RS_EP.
+ docling-onnx = { path = "../docling-onnx" }
+-pyo3 = { version = "0.29", features = ["abi3-py39", "extension-module"] }
++pyo3 = { version = "0.29", features = ["abi3-py311", "extension-module"] }
+ # The MCP server (#669) — `docling-rs mcp`'s, linked in so the
+ # `docling-rs-mcp` launcher (`docling_rs.mcp`) runs it in-process.
+ docling-cli = { path = "../docling-cli", default-features = false, features = ["mcp"], optional = true }
