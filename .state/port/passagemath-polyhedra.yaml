@@ -1,11 +1,48 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- passagemath-modules==10.8.17
+- passagemath-ppl==0.8.10.3
+- passagemath-glpk==10.8.17
+- memory-allocator==0.1.4
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The blocked_on list named passagemath-environment, which ships a universal py3-none-any wheel on PyPI. Such an entry never becomes available, since it has no riscv64 wheel to wait for, so the package could not return to the queue by itself. The other entries (passagemath-modules, passagemath-ppl, passagemath-glpk) still have no riscv64 wheel: list only those.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triage 2026-12-28. The gap is real. The latest PyPI release is 10.8.17. It ships an sdist plus
+  macOS, manylinux_2_28 and musllinux_1_2 x86_64/aarch64 wheels for cp311-cp314 and cp314t, but no
+  riscv64 wheel. pypi.riseproject.dev/simple/passagemath-polyhedra/ returns 404. main has no
+  build-passagemath-polyhedra.yml and no docs/packages file, and no package/passagemath-polyhedra
+  PR exists. The license is GPL-2.0-or-later. The source is https://github.com/passagemath/passagemath
+  (pkgs/sagemath-polyhedra), tag passagemath-10.8.17. It needs Python >=3.11,<3.15 and builds with
+  Cython/setuptools (sage_setup). It has no CUDA or x86-only paths.
 
-  TRIAGE 2026-12-27. Genuine gap: PyPI latest 10.8.17 (sdist plus macOS, manylinux 2_28 and musllinux x86_64/aarch64 wheels for cp311-cp314 and cp314t; no riscv64). pypi.riseproject.dev/simple/passagemath-polyhedra/ is 404; no build-passagemath-polyhedra.yml on main, no docs/packages file, no package/passagemath-polyhedra PR. License GPL-2.0-or-later (pyproject), repo https://github.com/passagemath/passagemath (pkgs/sagemath-polyhedra), tag passagemath-10.8.17. Python >=3.11,<3.15, Cython/setuptools build (sage_setup), no CUDA/x86 paths.
-  Dependencies (10.8.17 pyproject). Build-system requires: setuptools>=77, passagemath-setup~=10.8.17.0, pkgconfig, passagemath-conf~=10.8.17.0, passagemath-environment~=10.8.17.0, passagemath-modules~=10.8.17.0, cython>=3.1,<3.4, gmpy2, cysignals>=1.11.2 (>=1.12.6 on 3.14), memory_allocator<0.2. Runtime: gmpy2, cysignals, passagemath-ppl, memory_allocator<0.2, passagemath-conf, passagemath-environment, passagemath-glpk~=10.8.17.0, passagemath-modules~=10.8.17.0.
-  Registry state today: absent from RISE (404 or no wheel): passagemath-modules, -environment, -ppl, -glpk, -repl, -flint. passagemath-modules is itself blocked-on-dependency (needs passagemath-categories 10.8.17, not published; objects 10.8.17 is). passagemath-ppl is queued/untriaged. passagemath-glpk is blocked on THIS package (its glpk_backend imports sage.numerical.mip, which lives in the polyhedra distribution) while polyhedra requires glpk: a cycle. A port worker must break it, e.g. build glpk first with its runtime import untested and then polyhedra, or build both in one workflow; ask the maintainer if that is not workable. passagemath-conf and passagemath-setup were not found on the registry or in docs/packages either; check them (they are build-time only, likely pure python). memory_allocator<0.2 excludes 0.2.0, the only version RISE has (cp312+ only); it needs 0.1.x from PyPI sdist (cython, builds from source) or a relaxed pin via patch.
-  Targets for the port: derive with check_versions.py --python-targets at the then-latest version; expect cp311-cp314 manylinux and musllinux plus cp314t (gmpy2 has no musllinux/cp311 riscv64 wheel on RISE, cysignals no cp311).
-  Unblock: passagemath-modules, -environment and -ppl published on pypi.riseproject.dev at the version polyhedra needs, and a plan for the glpk cycle. Then re-triage; this package gates passagemath-glpk, -cmr, -standard-no-symbolics and the rest of the family.
-  Test command upstream: pytest-less doctests via `sage -t` in passagemath's CI (see .github/workflows in the repo); check at port time.
+  Runtime requirements of 10.8.17 (non-extra): gmpy2~=2.1.b999, cysignals>=1.11.2,!=1.12.0
+  (>=1.12.6 on 3.14), passagemath-ppl, memory_allocator<0.2, passagemath-environment~=10.8.17.0,
+  passagemath-glpk~=10.8.17.0, passagemath-modules~=10.8.17.0. Build-system requires add
+  setuptools>=77, passagemath-setup, passagemath-conf, pkgconfig, cython>=3.1,<3.4.
+
+  Availability today:
+  - passagemath-environment and passagemath-setup 10.8.17 are py3-none-any, so they are not blockers.
+    passagemath-conf 10.8.17 is sdist-only. It is a build-time helper that the ported siblings
+    (categories, objects) already handle.
+  - passagemath-categories 10.8.17 is published on RISE.
+  - passagemath-modules 10.8.17 has no riscv64 wheel. Its state is queued. It needs
+    memory_allocator<0.2 itself.
+  - passagemath-ppl 0.8.10.3 has no riscv64 wheel. Its package file is on main, and it is
+    blocked-on-dependency on cysignals 1.12.5/1.13.1 and gmpy2 2.3.2.
+  - passagemath-glpk 10.8.17 has no riscv64 wheel. Its state is queued.
+  - memory-allocator: RISE has only 0.2.0 (cp312+). The pin <0.2 needs 0.1.4, which main does not
+    declare, so the backfill flow should declare it. Risk: 0.1.4's upstream wheels stop at cp312, so
+    it may not build on 3.13/3.14 without a patch. If it cannot be built, the alternative is to
+    patch the pin to allow 0.2.x in passagemath-modules/-glpk/-polyhedra (maintainer decision).
+  - gmpy2 (RISE 2.3.1 manylinux cp312-cp314t only) and cysignals (no cp311) gaps reach this package
+    through ppl and modules. They also limit the targets polyhedra itself can test.
+
+  glpk/polyhedra cycle: polyhedra declares passagemath-glpk as a runtime dependency. glpk's
+  glpk_backend imports sage.numerical.mip, which is in the polyhedra distribution, but glpk does not
+  declare polyhedra. glpk therefore has to be built first, with the GLPKBackend import left
+  untested. Its triage must NOT block on polyhedra, or the two packages deadlock. If that is not
+  acceptable, a maintainer must choose to build both in one workflow or to drop glpk from this entry.
+
+  Unblock condition: passagemath-modules 10.8.17, passagemath-ppl 0.8.10.3, passagemath-glpk 10.8.17
+  and memory-allocator 0.1.4 are published on RISE. Then triage again and derive targets with
+  check_versions.py --python-targets. Expect cp311-cp314 manylinux/musllinux plus cp314t. Upstream
+  tests with `sage -t` doctests in passagemath's CI. This package gates passagemath-cmr,
+  -standard-no-symbolics and the rest of the family.
