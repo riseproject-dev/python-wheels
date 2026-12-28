@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52388758254
 notes: |
   2026-12-28 repair worker. PR #6604. Dispatched build 52370320792 (head 15d08f68): build and
   gpl_sources green, test red. `shiboken6 --version` exited 245 (SIGSEGV) on the native runner
