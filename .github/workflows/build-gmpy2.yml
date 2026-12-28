@@ -87,11 +87,23 @@ jobs:
           export "$pw_key"
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-manylinux_riscv64"
+      # The reusable workflow checks the source out into gmpy2/, so the
+      # container's working directory is /project and the package is
+      # /project/gmpy2. Upstream's before-all and repair-wheel-command call
+      # scripts/ by relative path, and cibw_before_all.sh installs GMP, MPFR
+      # and MPC into $(pwd)/.local, where setup.py looks for them next to
+      # itself: run both from {project}, which this workflow's caller maps
+      # to /project/gmpy2.
+      cibw-before-all-linux: "cd {project} && bash scripts/cibw_before_all.sh"
+      cibw-repair-wheel-command-linux: "cd {project} && bash scripts/cibw_repair_wheel_command.sh {dest_dir} {wheel}"
       # Restates upstream's [tool.cibuildwheel.environment], which
-      # CIBW_ENVIRONMENT replaces wholesale; the patch above leaves the
-      # tree dirty, so pin the version. PIP_EXTRA_INDEX_URL resolves the
-      # numpy/cython test-extras, which have no riscv64 wheel on PyPI.
-      cibw-environment-linux: "LD_LIBRARY_PATH=$(pwd)/.local/lib:$LD_LIBRARY_PATH PKG_CONFIG_PATH=$(pwd)/.local/lib/pkgconfig PYTEST_ADDOPTS=--verbose SETUPTOOLS_SCM_PRETEND_VERSION_FOR_GMPY2=${{ matrix.version }}"
+      # CIBW_ENVIRONMENT replaces wholesale, with /project (mapped to
+      # /project/gmpy2) instead of $(pwd); the patch above leaves the tree
+      # dirty, so pin the version. PIP_EXTRA_INDEX_URL resolves the
+      # numpy/cython test-extras, which have no riscv64 wheel on PyPI; it is
+      # repeated here because CIBW_ENVIRONMENT_LINUX replaces the shared
+      # CIBW_ENVIRONMENT that carries it.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple LD_LIBRARY_PATH=/project/.local/lib:$LD_LIBRARY_PATH PKG_CONFIG_PATH=/project/.local/lib/pkgconfig PYTEST_ADDOPTS=--verbose SETUPTOOLS_SCM_PRETEND_VERSION_FOR_GMPY2=${{ matrix.version }}"
       cibw-test-skip: "${{ matrix.test_skip }}"
 
   verify_wheels:
