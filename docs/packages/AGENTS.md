@@ -64,6 +64,13 @@ public version (`2.13.0`).
   Version-specific wheels shipped next to it are kept: drjit ships
   `cp312-abi3` and `cp312`..`cp314`, and pip prefers the version-specific
   wheel.
+- A wheel counts only for the interpreters that its own `Requires-Python`
+  allows, since no other can install it. megatron-core 0.20.1 ships a
+  `cp311-cp311` wheel that requires Python >=3.12: it gives no `3.11` target.
+  A `cp315` wheel that requires Python <3.15 gives no `3.15` target either.
+  An abi3 floor is raised to the lowest Python that `Requires-Python` allows:
+  a `cp311-abi3` wheel that requires Python >=3.12 records `3.12-abi3`, and
+  its build has to emit a `cp312-abi3` wheel.
 - When every Linux wheel is `py3-none`, upstream's one build serves every
   Python: each platform it is built for gets one target, at the lowest Python
   from 3.11 that `requires_python` allows. A wheel tagged both manylinux and
