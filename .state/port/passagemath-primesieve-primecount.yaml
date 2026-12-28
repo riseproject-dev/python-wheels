@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triage 2026-12-27. Real gap: PyPI latest 0.1.1.3 (sdist plus 57 wheels, cp311-cp315 and t, manylinux/musllinux
   x86_64/i686/aarch64, macOS); no riscv64 wheel on PyPI; pypi.riseproject.dev/simple/ returns 404. No
