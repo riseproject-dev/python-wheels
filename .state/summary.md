@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1306 of 4122 declared versions published (31.7 %).
+Backfill: 1306 of 4123 declared versions published (31.7 %).
 
-Pending: 2800 versions of 1320 packages, which would queue 15854 riscv64 jobs.
+Pending: 2801 versions of 1320 packages, which would queue 15861 riscv64 jobs.
 
-Queued or in progress: 89 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 90 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 12 packages, for a limit of 12.
 - Backfills: 27 versions, with no limit but the riscv64 jobs.
@@ -39,7 +39,7 @@ State files:
 | [mssql-python-rs:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mssql-python-rs/0.6.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52293418695) |  |  |
 | [onnxruntime:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.27.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144188363) |  |  |  |
 | [opengeode-core:20.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opengeode-core/20.10.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52311106898) |  |  |
-| [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openvino/2026.5.1.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52316870464) |  |  |
+| [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openvino/2026.5.1.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52324591680) |  |  |  |
 | [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-brial/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cddlib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cddlib/10.8.17.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52317117281) |  |  |
 | [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52316920484) |  |  |
