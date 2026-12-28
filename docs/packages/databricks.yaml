@@ -29,3 +29,33 @@ versions:
     filename: databricks-1.31.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 78cfabc54a2e49cf308f74cf86636800628c173810c6c486de6194da9b2ec150
     platform: manylinux
+- version: 1.23.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.24.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.25.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.26.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.27.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.28.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.29.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.30.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.32.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.33.0
+  files:
+  - python: 3.11:manylinux
