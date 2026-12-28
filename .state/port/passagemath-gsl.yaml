@@ -1,6 +1,21 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- passagemath-modules==10.8.17
+- memory-allocator==0.1.4
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: memory-allocator<0.2, passagemath-modules~=10.8.17.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  RE-TRIAGE 2026-12-28 (origin/main 46f7805). Still blocked, now with both missing pieces in blocked_on.
 
-  RE-TRIAGE 2026-11-09 after passagemath-objects PR #3274 merged: still blocked, and objects is not actually on the registry yet (its post-merge publish job failed with HTTP 403, simple/passagemath-objects/ is 404; see that entry, now status: publishing). Upstream latest stable is passagemath-10.8.13 (git ls-remote), and PyPI's latest is 10.8.13, so version bumped from 10.8.10.post1 to 10.8.13. The prior analysis still holds and is reconfirmed against the 10.8.13 sdist (39 files, 7 .pyx; setup.py has no spkgs and links system GSL via pkgconfig, with no vendored GSL and no SIMD code). build-system.requires hard-pins BOTH passagemath-categories and passagemath-modules ~= 10.8.13.0 (plus -conf/-setup/-environment and numpy>=2.1). Both are still unported and 404 on the registry, so this is two hops behind objects, not one. Order to unblock: (1) publish objects, (2) port categories, (3) port modules, (4) this. GSL is not on the riscv64 manylinux image (gotcha 401), so the GSL-from-source plan (gpl_sources job, GPL-3.0, as in build-lalsuite.yml) is still the intended shape at that point; musllinux has gsl-dev directly. 2026-12-22: the pause on numpy work was lifted by the maintainer. Remaining blocker: passagemath-modules (https://pypi.riseproject.dev/simple/passagemath-modules/ returns 404); passagemath-categories 10.8.13 is available. Unblock when modules 10.8.13 is published.
+  Current state: PyPI latest is 10.8.17 (requires-python >=3.11,<3.15). Upstream ships cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64, but none for riscv64. pypi.riseproject.dev/simple/passagemath-gsl/ returns 404. main has no build-passagemath-gsl.yml and no docs/packages/passagemath-gsl.yaml, and no PR on package/passagemath-gsl exists. That makes this a real compiled-wheel gap: 7 .pyx files link the system GSL through pkgconfig, with no vendored GSL and no SIMD code.
+
+  Dependencies at 10.8.17. build-system.requires and the runtime requirements are the same set:
+  - passagemath-modules ~=10.8.17.0: MISSING. docs/packages/passagemath-modules.yaml declares 10.8.17 as pending. Its port is in flight (.state/port/passagemath-modules.yaml is porting, with build run 52316927375 on its PR branch). The registry has no passagemath-modules files.
+  - memory_allocator <0.2: MISSING. The registry has only 0.2.0. Version 0.1.4 is declared on main and is backfilling (.state/backfill/memory-allocator/0.1.4.yaml, run 52301187590). Upstream's 0.1.4 wheels stop at cp312, so cp313 and later build it from sdist everywhere.
+  - passagemath-categories 10.8.17: available on RISE (cp312-cp314t, both libcs).
+  - passagemath-environment, -setup, -repl (test extra): pure py3-none-any. passagemath-conf: sdist only, same on every architecture.
+  - cysignals (>=1.12.6 on 3.14), numpy>=2.1, cython, pkgconfig, jinja2, setuptools: available.
+
+  Handoff for the port, once it is unblocked:
+  - Source: https://github.com/passagemath/passagemath, pkgs/sagemath-gsl. License GPL-2.0-or-later (pyproject.toml of the sdist).
+  - Shape: same family and shape as passagemath-modules. Copy its findings. Rocky 10 riscv64 has no gsl or gsl-devel, so before-all builds gsl from the build/pkgs/gsl pin into /usr/local. passagemath-conf accepts a system gsl only when a system openblas is present, so also install openblas-devel (CRB) or openblas-dev (Alpine). A gpl_sources job must include the gsl tarball. Check that auditwheel vendors libgsl.
+
+  Condition to unblock: passagemath-modules 10.8.17 and memory-allocator 0.1.4 are no longer pending on main, that is, both are published to the RISE registry.
