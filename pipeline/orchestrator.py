@@ -1157,7 +1157,6 @@ def tick(push):
         in_flight=in_flight,
         live=live,
         total=total,
-        wanted=wanted,
     )
 
 
@@ -1213,7 +1212,6 @@ def report(
     in_flight,
     live,
     total,
-    wanted,
 ):
     covered = sum(
         1
@@ -1325,22 +1323,6 @@ def report(
         f"| {' | '.join(map(str, cells))} |"
         for _, cells in sorted(rows, key=lambda row: row[0])
     ]
-    # A version that main has to declare and that has no state file yet
-    # waits for a place in the backfill flow.
-    undeclared = [
-        f"- `{pkg}=={version}`, which blocks {', '.join(blocked)}"
-        for (pkg, version), blocked in sorted(wanted.items())
-        if (pkg, version) not in backfills
-    ]
-    if undeclared:
-        lines += [
-            "",
-            "### Versions to declare",
-            "",
-            "Each one gets a backfill worker, which declares it, once it has a place.",
-            "",
-            *undeclared,
-        ]
     jobless = [
         f"- {pkg} {version}"
         for pkg, versions in sorted(pending.items())

@@ -289,8 +289,7 @@ builds it. No other version is declared without a maintainer.
   per package at a time, and not while a build
   run of the package is active on `main`. It writes
   `.state/backfill/<pkg>/<version>.yaml` with `backfilling` and launches a
-  backfill worker. Until then, the report lists it under "Versions to
-  declare".
+  backfill worker.
 - The session adds the version to the package file, with its target slots and
   the patches it needs, and leaves one commit `<pkg>: add version <version>`.
   `ci_scripts/check_versions.py --declare --version <version> <pkg>` writes
