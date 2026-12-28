@@ -21,6 +21,7 @@ on:
     paths:
       - '.github/workflows/build-deltalake.yml'
       - 'docs/packages/deltalake.yaml'
+      - 'patches/deltalake/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -66,6 +67,20 @@ jobs:
           ref: python-v${{ env.DELTALAKE_VERSION }}
           persist-credentials: false
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/deltalake
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          shopt -s nullglob
+          for patch in python-wheels/patches/deltalake/${{ env.DELTALAKE_VERSION }}/*.patch; do
+            git apply -v "$patch"
+          done
+
       # Same OOM guard build-polars-runtime.yml needs on these runners for a
       # comparably sized Rust build (this one links AWS-LC and jemalloc too).
       - name: Set swap space
@@ -98,6 +113,7 @@ jobs:
             MATURIN_PEP517_ARGS="--profile release --strip"
             CARGO_BUILD_JOBS=2
             PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
+            PIP_PREFER_BINARY=true
           # arro3-core (a hard runtime dependency) and arro3-io have no riscv64
           # wheels anywhere, so pip builds them from their sdists against the
           # Rust toolchain installed above. polars and cryptography (pulled in by
