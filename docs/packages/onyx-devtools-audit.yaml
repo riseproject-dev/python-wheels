@@ -26,3 +26,57 @@ versions:
     filename: onyx_devtools_audit-0.13.15-py3-none-manylinux_2_31_riscv64.whl
     sha256: d2c09becde7e04d346b48a6b3ff9b906ddfd227dcb649fe0f2ed89866b06d2dd
     requires-python: '>=3.10'
+- version: 0.13.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.8
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.9
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.10
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.11
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.12
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.13
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.14
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.16
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.17
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.18
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.19
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.20
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.21
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.22
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.23
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.24
+  files:
+  - python: 3.11:manylinux
+- version: 0.13.25
+  files:
+  - python: 3.11:manylinux
