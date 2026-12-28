@@ -1,6 +1,32 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- numba
+- biotite==2.0.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The notes give missing wheels as the only obstacle, which is the status blocked-on-dependency with a blocked_on list, not parked. tmol 1.2.0 requires numba>=0.56 and biotite==2.0.0; numba has no riscv64 wheel (llvmlite is missing too) and the RISE registry has biotite 1.7.1 only. The note states that tmol is the CPU-only build with available build-time dependencies and is parked on runtime dependencies only; openbabel-wheel and llvmlite, which it also names, are no longer direct requirements in 1.2.0. Wheels with no riscv64 build on 2026-12-28: numba, biotite==2.0.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28. Genuine gap: tmol 1.2.0 (latest on PyPI, requires_python >=3.12) ships cp312-cp314
+  manylinux_2_28 x86_64/aarch64 and macOS arm64 wheels (~16 MB, compiled CPU torch extension) plus an sdist;
+  no riscv64 wheel on PyPI, nothing on pypi.riseproject.dev/simple/tmol/. main has no build-tmol.yml and no
+  docs/packages/tmol.yaml; no package/tmol pull request exists.
 
-  Parked on dependencies (gotcha 40/187, the numba wall), not CUDA and not no-gap. Real gap: PyPI 0.2.0 ships cp311-cp314 manylinux_2_28 x86_64/aarch64 plus macOS arm64 wheels and an sdist, zero riscv64; pypi.riseproject.dev/simple/tmol/ has nothing; no tmol PR here and no riscv issue/PR upstream (uw-ipd/tmol, mirrored as RosettaCommons/tmol). CUDA is NOT the blocker: the `tmol` distribution is itself the CPU-only build - CMakeLists.txt has `option(TMOL_ENABLE_CUDA ... OFF)`, CUDA kernels ship separately as tmol-ops-cu12/tmol-ops-cu13 (extras cu12/cu13), and upstream publish.yml builds `tmol` from scripts/release_matrix.py linux-cpu rows via _build_wheel.yml with enable-cuda=false (`pip wheel . --no-build-isolation -Ccmake.define.TMOL_ENABLE_CUDA=OFF` in manylinux_2_28 + auditwheel). Build-time deps would be fine (scikit-build-core/pybind11/ninja + torch>=2.14, and torch 2.14.0+cpu cp312-cp314 riscv64 is on our registry). The wall is runtime Requires-Dist: unconditional `numba>=0.56` and `llvmlite>=0.39`, both parked here (llvmlite needs the numba-channel conda llvmdev, gotcha 40/42/187); tmol/kinematics/_check_fold_forest.py does a module-level `import numba` with @numba.jit kernels, and tmol.kinematics (FoldForest/MoveMap) is reached by every pose/scoring path, including upstream's own wheel smoke test (scripts/test_package_install.py: resolve from index, pip check, score 1ubq.pdb). Secondary gaps: `openbabel-wheel>=3.1.1.23,<4` (no riscv64 wheel on PyPI or our registry; our `openbabel` is a different distribution name) and an exact `biotite==1.6.0` pin (registry has 1.7.1 only; atomworks 3.x carries the same pin). A riscv64 tmol wheel would be uninstallable without --no-deps and untestable, so no partial win. Revisit once numba/llvmlite land; openbabel-wheel and biotite 1.6.0 would then need their own ports or a pin-compatible build. No worktree/branch/PR created.
+  Blockers (runtime Requires-Dist, unconditional, gotchas 40/187):
+  - numba>=0.56: numba 0.68.1 has no riscv64 wheel on PyPI or the RISE registry. .state/port/numba.yaml is
+    blocked-on-dependency on llvmlite==0.50.0, and .state/port/llvmlite.yaml is parked (conda llvmdev).
+    tmol 1.2.0 also requires tmol-core==1.2.0 (py3-none-any), which itself requires numba>=0.56; earlier
+    notes found a module-level `import numba` in tmol/kinematics, reached by every scoring path and by
+    upstream's wheel smoke test (scripts/test_package_install.py). Re-verify where the import lives now
+    that tmol-core is split out.
+  - biotite==2.0.0 (exact pin, also required by tmol-core and atomworks 3.1.2): main builds biotite but
+    docs/packages/biotite.yaml declares 1.7.1 only; the RISE registry has 1.7.1. biotite 2.0.0's own
+    dependency biotraj has riscv64 wheels on the RISE registry (1.2.2).
+
+  Other runtime deps are available on the RISE registry: torch (2.15.0+cpu), scipy, pandas, pillow,
+  zstandard, rdkit (2026.3.6, satisfies >=2024.3.5); atomworks, tmol-core and the rest are pure Python.
+  openbabel-wheel and llvmlite are no longer direct requirements in 1.2.0.
+
+  For the later port (from earlier notes, verify at the tag): the tmol distribution is the CPU-only build
+  (CMake option TMOL_ENABLE_CUDA OFF; CUDA kernels ship as tmol-ops-cu12/cu13 extras); upstream publish.yml
+  builds it via _build_wheel.yml with `pip wheel . --no-build-isolation -Ccmake.define.TMOL_ENABLE_CUDA=OFF`
+  in manylinux_2_28 + auditwheel, build deps scikit-build-core/pybind11/ninja + torch.
+
+  Changes the status: a numba riscv64 wheel on PyPI or the RISE registry (needs llvmlite first), and
+  biotite 2.0.0 built on main.
