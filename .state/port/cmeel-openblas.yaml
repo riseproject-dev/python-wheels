@@ -1,46 +1,28 @@
 status: porting
+run: null
 notes: |
-  Gap: cmeel-openblas 0.3.31 (latest on PyPI, requires-python >=3.10) ships an sdist and
-  py3-none wheels for manylinux_2_28 x86_64/aarch64 and macOS only. No riscv64 wheel on PyPI,
-  pypi.riseproject.dev/simple/cmeel-openblas/ is 404, no package/cmeel-openblas PR, no
-  build-cmeel-openblas.yml on main. The wheel is a real compiled payload (libopenblas.so under
-  the cmeel prefix) tagged py3-none-<platform>, the same shape as cmeel-lapack.
+  Port of cmeel-openblas 0.3.31 (latest on PyPI, and the version that docs/packages/cmeel-openblas.yaml
+  declares). Gap holds: PyPI has py3-none wheels for manylinux_2_28 x86_64/aarch64 and macOS
+  only, pypi.riseproject.dev/simple/cmeel-openblas/ is 404. No PR or branch existed before this one.
 
-  Source: https://github.com/cmake-wheel/cmeel-openblas, release tag v0.3.31.c0 (tag scheme
-  v<version>.c<n>, as cmeel-lapack's v3.12.1.c2). pyproject version 0.3.31, build-backend
-  cmeel (requires cmeel[build]), [tool.cmeel] configure-args = ["-DBUILD_SHARED_LIBS=ON"],
-  run-tests = false, source = "OpenBLAS" (git submodule xianyi/OpenBLAS at commit
-  76f1be470c9b9f80dc6e27407e13b975df436489, Makefile.rule VERSION = 0.3.31). Check out with
-  submodules.
+  Workflow: build-cmeel-openblas.yml, shaped like build-cmeel-lapack.yml. One
+  py3-none-manylinux_riscv64 wheel per version (has-sitelib = false), cibw-build
+  cp313-manylinux_riscv64 like upstream's release.yml (CIBW_BUILD cp313-*), CMEEL_LOG_LEVEL=DEBUG,
+  repair disabled as upstream, ref v<version>.c0 with submodules, timeout 180 min. The only
+  deviation is a pre-build sed that adds license-files = ["OpenBLAS/LICENSE",
+  "OpenBLAS/lapack-netlib/LICENSE"] to [project] of pyproject.toml, because upstream's wheel ships
+  no licence text (cmeel copies license-files into dist-info/licenses/). No patches.
+  Test: upstream's test only installs cmeel and the wheel. verify_wheels does that, and also checks
+  the payload (libopenblas.so.0.3, cblas.h, OpenBLASConfig.cmake, both licence files) and calls
+  openblas_get_config, cblas_ddot and dgesv_ through ctypes.
 
-  Upstream recipe: .github/workflows/release.yml at the tag - cibuildwheel, CIBW_BUILD
-  cp313-*, skip musllinux/i686, manylinux_2_28 images, CIBW_REPAIR_WHEEL_COMMAND "" (no
-  auditwheel), CIBW_ENVIRONMENT CMEEL_LOG_LEVEL=DEBUG. Test = install `cmeel` then
-  `pip install -i file://wheelhouse cmeel-openblas` (install-only smoke test). Mirror
-  build-cmeel-lapack.yml (same cmake-wheel family, same _build-cibuildwheel.yml shape, one
-  py3-none-manylinux_riscv64 wheel per version via setup.outputs.versions). The package file
-  has a single 3.11:manylinux slot, as check_versions.py derived it from the py3-none wheels.
+  Local run: quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (the cibuildwheel image of _build-cibuildwheel.yml) under QEMU, 4 cores, with the pre-build sed applied, then
+  `/opt/python/cp313-cp313/bin/pip wheel . --no-deps`. The porting container was not used. cmeel[build]
+  resolved cmake 4.5.2 riscv64 wheel. OpenBLAS picked CORE=RISCV64_GENERIC (portable,
+  no RVV). Stopped at 87% after the 120 min budget was spent, with no compile errors. No wheel was built,
+  so the link, packaging and smoke test are left to CI. Under QEMU it ran at about 7%/10 min, so
+  the native runner should build well within 180 min.
 
-  riscv64 CPU target: OpenBLAS 0.3.31 CMake recognises riscv64 (cmake/system_check.cmake sets
-  RISCV64 for CMAKE_SYSTEM_PROCESSOR riscv64*). With DYNAMIC_ARCH OFF (default) TARGET comes
-  from getarch, whose cpuid_riscv64.c detect() returns RISCV64_GENERIC for any host except a
-  T-HEAD C910 with 'v' in /proc/cpuinfo isa (then C910V, non-portable). So the earlier concern
-  about host auto-detection is resolved: on the riscv64 runners it picks RISCV64_GENERIC
-  (no RVV, portable). Port worker should verify in the CMEEL DEBUG log which TARGET/CORE was
-  chosen; passing -DTARGET=RISCV64_GENERIC explicitly would need a patch to pyproject
-  configure-args, only if the log shows otherwise. DYNAMIC_ARCH on riscv64 would add
-  ZVL128B/ZVL256B kernels but deviates from upstream; not needed.
-
-  Toolchain: needs gfortran for LAPACK (NOFORTRAN not set; C_LAPACK OFF) - the manylinux
-  riscv64 image ships gcc-gfortran (used by build-cmeel-lapack.yml). OpenBLAS compile is
-  sizeable on riscv64; give a generous timeout (cmeel-lapack uses 180 min).
-
-  Dependencies: runtime requires_dist is only `cmeel` (pure Python). Build: cmeel[build]
-  (cmake etc.), already resolved for cmeel-lapack and the other cmeel-* builds on main. No
-  cmeel-* build dependency. Test: cmeel only.
-
-  License: BSD-3-Clause - wrapper pyproject license = "BSD-3-Clause" (no LICENSE file in the
-  wrapper repo), OpenBLAS/LICENSE is BSD-3-Clause. OpenBLAS bundles reference LAPACK
-  (BSD-3-Clause-style netlib license); libgfortran/libquadmath are linked from the system
-  (GCC runtime exception) and not bundled, because repair is disabled upstream
-  (build-cmeel-lapack.yml keeps cibw-repair-wheel-command '' and has no gpl_sources job).
+  Next: the orchestrator dispatches the build on the PR branch. If it is red, check the libopenblas
+  soname list and the dist-info licence paths in "Check wheel contents" first.
