@@ -1,1 +1,28 @@
 status: backfilling
+run: null
+notes: |
+  Declared 0.2.3 for flowtask, which is blocked-on-dependency on
+  python-calamine==0.2.3. The local commit "python-calamine: add version 0.2.3"
+  adds the entry written by check_versions.py --declare (cp311-cp313,
+  manylinux and musllinux; no patches, none needed). It also fixes
+  build-python-calamine.yml, which could not build this version:
+  - its hard-coded include rows collapsed to cp314t-manylinux only, so the
+    job now uses the setup matrix with its platform, musllinux included
+    (gotcha 636);
+  - the test venv had no RISE index, so pandas never installed. It now gets
+    PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY;
+  - the test requirements pin python-calamine==<version>, so pandas[excel] 3
+    (needs python-calamine>=0.4) cannot replace the wheel;
+  - pandas is skipped on free-threaded rows and for 0.2 on musllinux, which
+    has no musllinux pandas 2.x riscv64 wheel;
+  - pytest runs python-calamine/tests, where _build-cibuildwheel.yml stages
+    the test sources.
+  Local check: porting image
+  sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU, running cibuildwheel 4.2.0 with the workflow's CIBW_* values.
+  cp311-manylinux built in 32 min and its tests passed with pandas 2.3.3
+  (42 passed, 1 xfailed). cp313-musllinux built in 29 min and its tests passed
+  without pandas (35 passed, 8 skipped).
+  Next: the orchestrator dispatches the build of 0.2.3. The workflow change
+  also gives the pending 0.8.2, 0.8.3 and 0.9.0 their cp311-cp314 and musllinux
+  rows the next time they are built.
