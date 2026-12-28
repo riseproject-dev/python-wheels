@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-xinterp.yml'
       - 'docs/packages/xinterp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xinterp.yml'
-      - 'docs/packages/xinterp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
