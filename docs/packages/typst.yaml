@@ -14,3 +14,8 @@ versions:
     filename: typst-0.15.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 42c6eb79da37ff2dda8baa3483e5c8a56f6c14fac11976c4c1b9a47720d3270f
     requires-python: '>=3.8'
+- version: 0.15.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
