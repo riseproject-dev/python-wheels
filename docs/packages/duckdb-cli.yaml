@@ -30,3 +30,66 @@ versions:
     sha256: d8a208b43855efd48aaa71f5b78d05b3468755bd5181a7d7fa65fc0927501737
     platform: manylinux
     requires-python: '>=3.8'
+- version: 1.5.0.post1
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.0.post2
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.0.post3
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.1.post1
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.1.post2
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.2.post1
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.2.post2
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.3
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.3.post1
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.3.post2
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.4.post1
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.4.post2
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.5.post1
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.5.post2
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.6.post1
+  files:
+  - python: 3.11:manylinux
+- version: 1.5.6.post2
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.0.post1
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.0.post2
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.0.post3
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.1
+  files:
+  - python: 3.11:manylinux
