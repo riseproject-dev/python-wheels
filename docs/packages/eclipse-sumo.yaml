@@ -25,3 +25,9 @@ versions:
     filename: eclipse_sumo-1.28.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: dbd779c54c582d5a5dc07358a6f0e7529d330df95796ffd819dc638fe46e7546
     platform: manylinux
+- version: 1.29.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.29.0.1
+  files:
+  - python: 3.11:manylinux
