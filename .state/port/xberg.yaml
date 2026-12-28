@@ -1,34 +1,24 @@
 status: porting
+run: null
 notes: |
-  Triaged 2026-12-28 against xberg 1.5.5, the PyPI latest (tag v1.5.5, d558aabc). A maintainer requeued it after an earlier park for size and effort. That park was not a technical block, and this triage found no hard blocker at 1.5.5.
+  Port of xberg 1.5.5 (PyPI latest, tag v1.5.5). No riscv64 wheel on PyPI or pypi.riseproject.dev. docs/packages/xberg.yaml on main declares 1.5.5 with 3.11-abi3:manylinux and 3.11-abi3:musllinux, and the setup matrix gives two cp311 / cp311-abi3 rows. This iteration commits .github/workflows/build-xberg.yml on package/xberg. There are no patches and no package file change.
 
-  Gap: PyPI 1.5.5 ships cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64, musllinux_1_2 x86_64/aarch64, macOS and win_amd64, plus an sdist. No riscv64 wheel exists on PyPI or on pypi.riseproject.dev (404). main has no build-xberg.yml and no package/xberg pull request. Targets from check_versions.py: 3.11-abi3:manylinux and 3.11-abi3:musllinux. The upstream abi3 floor is already py311 (packages/python/pyproject.toml features pyo3/abi3-py311), so no clamp is needed.
+  Workflow: _build-cibuildwheel.yml with the include matrix. cibw-build is ${{ matrix.python }}-${{ matrix.platform }}_riscv64, the build frontend is `build`, packages/python is the package dir, and the timeout is 1440 minutes. pre-build writes riscv64-before-all.sh into the checkout.
+  - That script installs rustup. Upstream's rust-toolchain.toml then auto-installs 1.100.0.
+  - manylinux: dnf cmake and gcc-c++. ORT comes from our onnxruntime 1.31.0 cp312 manylinux_2_39 wheel (libonnxruntime.so.1.31.0 into /opt/msort/lib with .so/.so.1 symlinks), as build-kreuzberg.yml does.
+  - musllinux: apk cmake make pkgconf perl linux-headers patchelf. gcc, g++, libstdc++ and onnxruntime-dev come from Alpine edge with --upgrade, as upstream's docker/Dockerfile.musl-python does. Without --upgrade the musllinux_1_2 image (Alpine 3.22.8) keeps gcc 14. Then /usr/lib/libonnxruntime.so* is copied to /opt/msort/lib.
+  - Both platforms then build upstream's pinned libde265 1.1.3, libaom 3.15.2 and libheif 1.23.7 tarballs into /usr/local, the xberg-io/actions build-libheif recipe, with -DWITH_X265=OFF.
+  - Env: ORT_STRATEGY=system, ORT_LIB_LOCATION=/opt/msort/lib, ORT_SKIP_DOWNLOAD=1, ORT_PREFER_DYNAMIC_LINK=1, LD_LIBRARY_PATH and PKG_CONFIG_PATH, and CARGO_PROFILE_RELEASE_LTO=thin (upstream's ARM64 setting). musllinux also gets RUSTFLAGS=-C target-feature=-crt-static.
+  - Test: upstream's scripts/ci/smoke_test_python_wheel.py on musl-python-smoke.pdf, then pytest of packages/python/tests (pytest and typing_extensions).
+  - post-build runs upstream's scripts/ci/package-notices.py inject, which adds LICENSE and THIRD_PARTY_LICENSES.md. On musllinux it also adds LICENSE.abseil, LICENSE.protobuf and LICENSE.re2 for Alpine's vendored ORT closure. It then asserts the tag (manylinux_2_39 or musllinux_1_2), _xberg.abi3.so, the vendored libonnxruntime/libheif/libde265/libaom, no x265, and the licence files.
+  - The gpl_sources job (ubuntu-latest) tars the three pinned codec tarballs, and publish attaches them.
 
-  Source and license: github.com/xberg-io/xberg, a Rust monorepo. Root LICENSE and packages/python/LICENSE are MIT, and the wheel METADATA says License-Expression: MIT. The wheel also bundles shared libheif 1.23.7 and libde265 1.1.3 (both LGPL-3.0-or-later) and libaom 3.15.2 (BSD-2-Clause). upstream ships them as replaceable shared objects with THIRD_PARTY_LICENSES.md. x265 (GPL) is only in other artifacts, not the Python wheel. Expect to need the gpl_sources job for the LGPL codecs (licensing-and-gpl.md).
+  Local run, 2026-12-28 19:37-21:37 UTC, the 120-minute budget. cibuildwheel 4.2.0 ran inside porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21 (linux/riscv64) with the Docker socket, driving quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 under QEMU (binfmt flags POCF). It ran the cp311 manylinux row with the workflow's own pre-build and CIBW settings.
+  - before-all passed in about 40 minutes: ORT extracted, and libheif configured with built-in libde265/AOM and x265 disabled. pkg-config version checks passed.
+  - maturin 1.17.2 found abi3-py3.11, and cargo with Rust 1.100.0 compiled about 480 crates with no error. aws-lc-sys, ring and zstd-sys built, and ort-sys emitted rustc-link-lib=onnxruntime and link-search /opt/msort/lib.
+  - The build scripts of xberg-tesseract, libheif-sys and xberg-libwpd were still running when the run was stopped at the budget. It stopped before the rest of the xberg crates, the link, the tests and post-build, which are left to CI.
+  - The musllinux apk step was checked separately in musllinux_1_2_riscv64. edge gives gcc/libstdc++ 16.2.0 and onnxruntime 1.30.0, and libonnxruntime.so.1 loads under cp311. Its NEEDED list is protobuf-lite, re2, abseil, libstdc++ and libgcc_s.
+  - The notice inject and the musl licence rewrite were checked on a dummy wheel.
 
-  Build system: maturin (>=1.15,<2) with packages/python/pyproject.toml, manifest crates/xberg-py/Cargo.toml, module xberg._xberg. The toolchain is pinned to Rust 1.100.0 in rust-toolchain.toml. Off Windows and macOS-Intel (the bucket riscv64 falls in), xberg-py enables the "full" feature list: pdf+pdf-pdfium, ocr (tesseract, vendored via cmake), paddle-ocr, layout, embeddings, reranker, ner-onnx, tree-sitter, office, html, mcp, transcription and others. The x86_64 wheel's _xberg.abi3.so is about 128 MB and the wheel 87 MB. Expect long riscv64 compile times; upstream uses CARGO_PROFILE_RELEASE_LTO=thin on aarch64.
-
-  Upstream recipe: .github/workflows/publish.yaml.
-  - Job python-wheels (manylinux) uses xberg-io/actions/build-python-wheels@v1 (cibuildwheel) with cibw-build cp311-*, build-libheif true and manylinux_2_28 images.
-  - Its before-build installs maturin and uv, sets CFLAGS=-std=gnu11 and CXXFLAGS=-std=gnu++17, and stages Microsoft ORT 1.32.0 into /opt/msort.
-  - Its environment is ORT_STRATEGY=system ORT_LIB_LOCATION=/opt/msort/lib ORT_SKIP_DOWNLOAD=1 ORT_PREFER_DYNAMIC_LINK=1.
-  - After the build, scripts/ci/vendor-native-closure.sh vendors libonnxruntime into the wheel, because auditwheel was seen to drop it. Then scripts/ci/verify-glibc-floor.sh runs.
-  - Job python-wheels-musl builds docker/Dockerfile.musl-python (alpine:3.24.3, apk onnxruntime-dev libheif-dev libde265-dev aom-dev dav1d-dev, ORT_STRATEGY=system ORT_LIB_LOCATION=/usr/lib, RUSTFLAGS -crt-static plus rpath $ORIGIN, then maturin build).
-  - Wheel test, both jobs: scripts/ci/smoke_test_python_wheel.py scripts/ci/fixtures/musl-python-smoke.pdf "XBERG MUSL SMOKE 490" (the musl job goes through scripts/ci/smoke-test-musl-python-wheel.sh). There are also pytest files in packages/python/tests.
-
-  Dependency audit:
-  - No Requires-Dist at runtime. The only Python build dependency is maturin, which has a py3 riscv64 wheel.
-  - ONNX Runtime is the main native payload. Microsoft publishes no riscv64 release. The pinned ort/ort-sys 2.0.0-rc.15 uses feature api-18 (ORT >= 1.18; ort-sys minimum ORT_API_VERSION 17), so any recent ORT works.
-  - For manylinux, the RISE onnxruntime wheels ship onnxruntime/capi/libonnxruntime.so.<ver>. 1.31.0 (cp312/313/314) and 1.30.0 (cp311-cp314t) are published. Extract that .so (any interpreter tag works, the C ABI is the same), point ORT_LIB_LOCATION at it with a libonnxruntime.so symlink, and vendor it like upstream does. The RISE onnxruntime wheels are manylinux_2_39, so the xberg wheel will be manylinux_2_39 riscv64 as well. Headers come from the ort-sys bindings, not from ORT. onnxruntime 1.32.0 (upstream's pin) is declared in docs/packages/onnxruntime.yaml but still pending. It is not required.
-  - For musllinux, Alpine v3.24 community riscv64 has onnxruntime-dev 1.24.4-r1 and libheif-dev 1.23.7-r0, the same versions as x86_64, so upstream's Alpine Dockerfile route should work on riscv64.
-  - PDFium is not bundled on any platform (see gotcha 688). pdf-pdfium compiles with no library and dlopens one lazily. Do not try to provide it.
-  - Tesseract and Leptonica are built from pinned source tarballs by crates/xberg-tesseract/build.rs. libheif, libde265 and libaom are plain CMake source builds in before-all (build-libheif input of xberg-io/actions/build-python-wheels).
-  - Cargo.lock native crates checked: ring 0.17.14, aws-lc-sys 0.47.0, tikv-jemalloc-sys 0.7.1, libmimalloc-sys 0.1.49, zstd-sys, openssl-sys and gemm 0.19 all support riscv64. CUDA paths (candle-cuda and the ORT CUDA EPs) are opt-in features not in the Linux default list.
-
-  Risks for the port worker:
-  - (1) Build time and memory: a 128 MB LTO'd extension. Consider thin LTO like upstream's aarch64 leg.
-  - (2) Linking ORT from the RISE wheel instead of Microsoft's tarball. The soname is libonnxruntime.so.1 and needs a symlink.
-  - (3) build-libheif in xberg-io/actions/build-python-wheels@v1 may assume x86_64/aarch64. Read the action before mirroring it.
-  - (4) The CFLAGS gnu11 workarounds and gcc linker overrides are per-arch env vars for x86_64/aarch64. Add the riscv64 equivalents.
-  - (5) Tree-sitter with 371 grammars adds a lot of compile time. tree-sitter-language-pack is already ported here as a sibling, which is a useful precedent.
-  - (6) The gpl_sources job is needed for the LGPL codecs.
+  Risks for the next worker: the riscv64 compile and thin-LTO link time (kreuzberg 4.10 took about 4 h per wheel on these runners) and link memory. If rustc SIGABRTs, try CARGO_BUILD_JOBS=2 (upstream's .cargo/config.toml sets jobs=4). Also possible: a musllinux auditwheel repair surprise from the edge closure, and test failures in packages/python/tests.
+  Next action: the orchestrator dispatches build-xberg.yml on the PR branch. Repair from that run.
