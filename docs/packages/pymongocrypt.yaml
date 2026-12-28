@@ -71,3 +71,9 @@ versions:
     filename: pymongocrypt-1.21.2-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 72d69b71f1595f03d8fe13037583f68a8ce0d4042d3bfefc9351f68439ae0a9d
     requires-python: '>=3.11'
+- version: 1.21.3
+  files:
+  - python: 3.11:manylinux
+- version: 1.21.4
+  files:
+  - python: 3.11:manylinux
