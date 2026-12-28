@@ -16,10 +16,10 @@ State files:
 - 346 parked
 - 237 no-gap
 - 126 blocked
-- 106 blocked-on-dependency
-- 25 queued
+- 107 blocked-on-dependency
 - 25 backfilling
 - 24 triaged
+- 24 queued
 - 18 not-applicable
 - 11 porting
 - 2 needs-maintainer
@@ -92,7 +92,6 @@ State files:
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [cmeel-casadi-kin-dyn](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-casadi-kin-dyn.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327829019) |  |  |
 | [hoglint](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340991044) |  |  |
-| [opendssdirect-py](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opendssdirect-py.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52320815819) |  |  |
 | [passagemath-gsl](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gsl.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52320821817) |  |  |
 | [passagemath-kissat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52320828214) |  |  |
 | [passagemath-plantri](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321054715) |  |  |
