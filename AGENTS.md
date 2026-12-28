@@ -75,15 +75,18 @@ long-lived session.
 
 ### Limits
 
-The ports and the versions in flight are counted in riscv64 jobs.
+New work is limited by the riscv64 jobs of this repository that are queued or
+in progress. The aim is to keep 70 of them on the runners.
 
-- One job is one row of the setup matrix of a version, as
-  `pending_versions.python_matrix()` gives it from `docs/packages/<pkg>.yaml`
-  on `main`, with no interpreter excluded. Every target of the version counts,
-  published or not: a build makes them all.
-- A port in flight holds the jobs of the version its package file declares. A
-  version in flight in the backfill flow holds its own jobs. A package that is
-  being triaged, or that waits as `triaged`, holds none.
+- A tick reads them from GitHub: the jobs on a riscv64 runner that have not
+  completed, in every run of the repository that has not completed. A build
+  dispatched by hand counts too.
+- A build that ended counts nothing, whatever its result. Neither does a port
+  or a version that waits for a worker, for a maintainer or for a merge.
+- A build that the pipeline dispatched has no riscv64 job until its `setup`
+  job ends. Until then it counts as the setup matrix of its version: one job
+  per row, as `pending_versions.python_matrix()` gives it from
+  `docs/packages/<pkg>.yaml` on `main`, with no interpreter excluded.
 - No package gets a place in the port flow, and no version one in the backfill
   flow, once the total is 70 or more. The last one that gets a place can take
   the total over 70. Nothing in flight is ever stopped for the limit.
@@ -159,7 +162,7 @@ A port adds a package that `main` does not build. It has three stages.
 - A pull request of the bot that brings its own package file, because `main`
   does not have it, is handled as before the triage stage existed: its own run
   builds the version, it is merged when its checks are green, and the run that
-  the merge raises publishes the version. It holds a place and no job.
+  the merge raises publishes the version. It holds a place.
 - The orchestrator deletes the state file once `build-<pkg>.yml` is on `main`.
 - A package file reaches `main` only with the status `triaged`. A triage that
   ends with any other status pushes no package file, even when the session
@@ -234,8 +237,8 @@ A backfill builds and publishes one pending version of a package that is on
   candidate while it is pending on `main`. A version whose only unpublished
   targets are below the CPython floor is not a candidate: no build has a job
   for them. The report lists it.
-- Only `backfilling` holds one of the 12 places, and its riscv64 jobs. One
-  version per package is in flight at a time. A package with a version in
+- Only `backfilling` holds one of the 12 places. One version per package is in
+  flight at a time. A package with a version in
   `needs-maintainer` or `blocked-on-dependency`, a running worker, an open
   pull request of the bot or a build run active on `main` gets no new version
   started.
@@ -290,8 +293,8 @@ builds it. No other version is declared without a maintainer.
 - The push raises the build of the version on `main`: that run is the build
   of the backfill, and the final step records it as `run`. From there the
   version is followed like any other: a red run gets a repair worker.
-- The riscv64 jobs of the version count once `main` declares it. Until then
-  it holds one of the 12 places and no job.
+- The version holds one of the 12 places. It has no riscv64 job until the
+  push that declares it raises its build.
 - While `main` does not declare the version, a tick launches a worker for its
   `backfilling` file whenever none runs. A session that cannot declare it
   leaves another status with the reason, and that file stays as long as the
@@ -361,8 +364,9 @@ checking while it runs:
 Count the entries of `jobs[]` whose `entity_name` is `riseproject-dev`. These
 include jobs from every repository of the organization, not only this one.
 
-The orchestrator is the exception: it does not read the runner load. The
-packages, the versions and the riscv64 jobs in flight are its only limits.
+The orchestrator is the exception: it does not read `usage.json`. Its only
+limits are the packages and the versions in flight, and the riscv64 jobs of
+this repository that GitHub lists as queued or in progress.
 
 - Do not schedule a new package when `pending` + `running` jobs for
   `riseproject-dev` is already 50 or more.

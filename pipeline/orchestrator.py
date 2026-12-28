@@ -22,8 +22,9 @@ a port that was just merged is backfilled at once. A version that a blocked
 package waits for, and that main does not declare, is backfilled too: a worker
 session declares it first.
 
-The ports and the versions in flight are counted in riscv64 jobs: one job per
-row of the setup matrix of a version, as `docs/packages/<pkg>.yaml` gives it.
+New work is limited by the riscv64 jobs of the repository that are queued or in
+progress, as GitHub lists them. A build that ended holds nothing, whatever its
+result, and neither does a port or a version that waits for a worker.
 
 `gh` must be authenticated as the riseproject-dev App: a merge, a push or a
 dispatch made with GITHUB_TOKEN raises no events, so CI and publishing would
@@ -56,9 +57,11 @@ BACKFILL_WORKFLOW = "backfill-worker.yml"
 MAX_PORTS = 12
 MAX_BACKFILLS = 12
 # No package gets a place in the port flow, and no version one in the backfill
-# flow, once the ports and the versions in flight hold that many riscv64 jobs.
-# The last one that gets a place can take the total over it.
+# flow, once that many riscv64 jobs of the repository are queued or in
+# progress. The last one that gets a place can take the total over it.
 MAX_JOBS = 70
+# The statuses of a run that has not completed.
+UNFINISHED = ("queued", "in_progress", "requested", "waiting", "pending")
 # Triage workers that are queued or running at a time. A tick runs on every
 # push to main, so a number for each tick would limit nothing. A triage holds
 # no place and no job.
@@ -320,9 +323,8 @@ def active_workers():
     workers = {}
     for workflow in (TRIAGE_WORKFLOW, PORT_WORKFLOW, BACKFILL_WORKFLOW):
         # One tick can launch more workers than a page of runs holds, so the
-        # runs are asked for by status. These are the statuses of a run that
-        # has not completed.
-        for status in ("queued", "in_progress", "requested", "waiting", "pending"):
+        # runs are asked for by status.
+        for status in UNFINISHED:
             for run in gh_list(
                 f"repos/{REPO}/actions/workflows/{workflow}/runs?status={status}&per_page=100",
                 "workflow_runs",
@@ -330,6 +332,36 @@ def active_workers():
                 pkg, _, version = run["display_title"].partition(" ")
                 workers[pkg] = {**run, "workflow": workflow, "version": version or None}
     return workers
+
+
+def live_jobs():
+    """The riscv64 jobs that are queued or in progress, by run that has not completed.
+
+    It covers every run of the repository but the worker runs, which have no
+    riscv64 job. A run maps to None while it has no riscv64 job at all: its
+    setup job has not ended, so GitHub has not created the jobs of its matrix.
+    """
+    workers = (TRIAGE_WORKFLOW, PORT_WORKFLOW, BACKFILL_WORKFLOW)
+    live = {}
+    for status in UNFINISHED:
+        for run in gh_list(
+            f"repos/{REPO}/actions/runs?status={status}&per_page=100", "workflow_runs"
+        ):
+            if Path(run["path"].partition("@")[0]).name in workers:
+                continue
+            riscv64 = [
+                job
+                for job in gh_list(
+                    f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100", "jobs"
+                )
+                if any("riscv" in label for label in job["labels"])
+            ]
+            live[run["id"]] = (
+                sum(job["status"] != "completed" for job in riscv64)
+                if riscv64
+                else None
+            )
+    return live
 
 
 def bot_prs():
@@ -627,7 +659,8 @@ def tick(push):
     published = set()  # versions whose backfill this tick started at a merge
     in_flight = set()  # port packages in flight
     wanted = {}  # (package, version) that main has to declare -> what waits for it
-    total = 0  # riscv64 jobs of the ports and of the versions in flight
+    live = {}  # run that has not completed -> its riscv64 jobs queued or in progress
+    total = 0  # riscv64 jobs of the repository that are queued or in progress
 
     def status(pkg):
         """The port status of pkg. An open pull request with no state file is a port in flight."""
@@ -804,6 +837,7 @@ def tick(push):
                     continue
                 if run is not None:
                     builds[pkg] = {
+                        "id": run,
                         "status": "queued",
                         "html_url": f"https://github.com/{REPO}/actions/runs/{run}",
                     }
@@ -930,11 +964,20 @@ def tick(push):
             if status(pkg) == "porting" and port_file(pkg) and is_port(pkg)
         }
         in_flight -= merged
-        total = sum(map(jobs, in_flight)) + sum(
-            jobs(*key)
+        # Only the jobs that are queued or in progress count. A build that
+        # this pipeline dispatched counts as the matrix of its version until
+        # GitHub has created its riscv64 jobs.
+        matrix = {run["id"]: jobs(pkg) for pkg, run in builds.items() if run}
+        matrix |= {
+            entry["run"]: jobs(*key)
             for key, entry in backfills.items()
-            if entry["status"] == "backfilling"
-        )
+            if "run" in entry
+        }
+        live = {
+            run: matrix.get(run, 0) if count is None else count
+            for run, count in live_jobs().items()
+        }
+        total = sum(live.values())
         # A port in flight with no pull request goes on.
         for pkg in sorted(in_flight, key=port_order):
             if pkg not in prs and not busy(pkg):
@@ -952,7 +995,6 @@ def tick(push):
                 continue
             launch(pkg)
             in_flight.add(pkg)
-            total += jobs(pkg)
         # Every package that no worker handled yet is triaged, as many as the
         # triage workers that have not completed leave room for. So is one
         # that is `triaged` or `porting` with neither a package file on main
@@ -1028,8 +1070,8 @@ def tick(push):
             # A build someone dispatched by hand: wait for it to end.
             if build_active(key[0]):
                 actions[key] = "build waits for the run active on main"
-            else:
-                start(key)
+            elif start(key):
+                total += jobs(*key)
         candidates = [
             (pkg, version)
             for pkg, versions in pending.items()
@@ -1065,6 +1107,7 @@ def tick(push):
         runs=runs,
         actions=actions,
         in_flight=in_flight,
+        live=live,
         total=total,
         wanted=wanted,
     )
@@ -1111,6 +1154,7 @@ def report(
     runs,
     actions,
     in_flight,
+    live,
     total,
     wanted,
 ):
@@ -1131,7 +1175,6 @@ def report(
     backfilling = {
         key for key, entry in backfills.items() if entry["status"] == "backfilling"
     }
-    backfill_jobs = sum(jobs(*key) for key in backfilling)
     lines = [
         "## Pipeline",
         "",
@@ -1141,10 +1184,10 @@ def report(
         "",
         f"Pending: {sum(map(len, pending.values()))} versions of {len(pending)} packages, which would queue {pending_jobs} riscv64 jobs.",
         "",
-        f"In flight: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No package and no version gets a place at or above it.",
+        f"Queued or in progress: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No package and no version gets a place at or above it.",
         "",
-        f"- Ports: {len(in_flight)} packages, for a limit of {MAX_PORTS}, with {sum(map(jobs, in_flight))} riscv64 jobs.",
-        f"- Backfills: {len(backfilling)} versions, for a limit of {MAX_BACKFILLS}, with {backfill_jobs} riscv64 jobs. The version of a port that was just merged is backfilled whatever the limits.",
+        f"- Ports: {len(in_flight)} packages, for a limit of {MAX_PORTS}.",
+        f"- Backfills: {len(backfilling)} versions, for a limit of {MAX_BACKFILLS}. The version of a port that was just merged is backfilled whatever the limits.",
         "",
         "State files:",
         "",
@@ -1180,7 +1223,7 @@ def report(
         cells = [
             package_link(pkg, version),
             ports.get(pkg, {}).get("status", ""),
-            jobs(pkg) if pkg in in_flight else "",
+            live.get((run or {}).get("id"), ""),
             build,
             worker_link(workers[pkg]) if pkg in port_workers else "",
             f"[#{prs[pkg]['number']}]({prs[pkg]['html_url']})" if pkg in prs else "",
@@ -1204,7 +1247,7 @@ def report(
         cells = [
             package_link(pkg, version),
             entry.get("status", ""),
-            jobs(*key) if key in backfilling else "",
+            live.get(entry.get("run"), ""),
             build,
             worker_link(workers[pkg]) if key in repaired else "",
             "",
