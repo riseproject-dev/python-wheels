@@ -26,3 +26,130 @@ versions:
     filename: enola_cli-0.4.38-py3-none-manylinux_2_39_riscv64.whl
     sha256: f83deb3c4dcb67ce51072a9f83dec3d7764da2990710e384806bc54e51f1b4b0
     requires-python: '>=3.8'
+- version: 0.4.20
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.21
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.22
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.23
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.24
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.25
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.26
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.27
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.28
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.29
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.30
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.31
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.32
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.33
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.34
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.35
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.36
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.37
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.39
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.40
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.10
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
