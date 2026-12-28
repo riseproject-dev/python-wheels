@@ -23,7 +23,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Set
 from packaging import version
-from packaging.specifiers import SpecifierSet
+from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from pathlib import Path
 import requests
 import yaml
@@ -45,6 +45,8 @@ PATCHES_DIR = ROOT_DIR / "patches"
 # wheel for any of them means that upstream ships the version. "3.14t" is the free-threaded
 # build — a distinct ABI from "3.14", so it needs its own wheel.
 TARGET_PYTHON_VERSIONS = [f"3.{tag[3:]}" for tag in RISCV64_PYTHONS]
+# The newest CPython minor that riscv64 can build.
+LAST_MINOR = max(int(tag[3:].removesuffix("t")) for tag in RISCV64_PYTHONS)
 
 
 def read_packages() -> List[str]:
@@ -213,6 +215,16 @@ def py3_none_platforms(files: List[Dict]) -> Set[str]:
     return platforms
 
 
+def python_allowed(requires_python: Optional[str], minor: int) -> bool:
+    """Whether a Requires-Python value lets some CPython 3.<minor> install the file."""
+    try:
+        spec = SpecifierSet(requires_python or "")
+    except InvalidSpecifier:
+        return True
+    # A bound on the patch level (>=3.11.4, <3.13.2) still allows the minor.
+    return any(spec.contains(f"3.{minor}.{patch}") for patch in (0, 99))
+
+
 def upstream_python_versions(package_info: Dict, target_version: str) -> Optional[List[str]]:
     """
     The Python/Linux targets ("3.11:manylinux", "3.14t:musllinux") RISE
@@ -224,6 +236,11 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
     selected to build it on riscv64 (gotcha 11). Upstream may ship both for
     the same interpreters (drjit: cp312-abi3 next to cp312..cp314), and pip
     then prefers the version-specific wheel, so both are kept.
+    A wheel says nothing for an interpreter that its own Requires-Python leaves
+    out, since no such interpreter can install it: megatron-core ships a cp311
+    wheel that requires Python >=3.12. For the same reason an abi3 floor is
+    raised to the lowest Python that Requires-Python allows: a cp311-abi3 wheel
+    that requires Python >=3.12 records `3.12-abi3`.
     A py3-none wheel is one build for every Python, so each platform upstream
     builds it for gets one target, at the lowest supported Python.
     Without either (sdist-only or pure wheels), requires_python decides over the
@@ -240,15 +257,23 @@ def upstream_python_versions(package_info: Dict, target_version: str) -> Optiona
         if not tags:
             continue
         platforms = linux_platform_families(tags[2])
+        requires_python = f.get("requires_python")
         for platform in platforms:
             for py in tags[0].split("."):
                 if not re.fullmatch(r"cp3\d+", py):
                     continue
+                minor = int(py[3:])
                 for abi in tags[1].split("."):
                     if abi in (py, py + "t"):
-                        built[platform].add(abi)
+                        if python_allowed(requires_python, minor):
+                            built[platform].add(abi)
                     elif abi.startswith("abi3"):
-                        abi3_floors[platform].add(py)
+                        floor = next(
+                            (m for m in range(minor, LAST_MINOR + 1) if python_allowed(requires_python, m)),
+                            None,
+                        )
+                        if floor is not None:
+                            abi3_floors[platform].add(f"cp3{floor}")
     for platform, floors in abi3_floors.items():
         if not floors:
             continue
@@ -780,6 +805,27 @@ def _self_test():
     assert pythons(None, "cp38-abi3", "cp311-abi3", "cp314-cp314t") == [
         "3.11-abi3:manylinux", "3.14t:manylinux"
     ]
+    # A wheel says nothing for an interpreter that its Requires-Python leaves
+    # out, below its range or above it: nothing can install it there.
+    assert pythons(">=3.12", "cp311-cp311", "cp312-cp312", "cp313-cp313") == [
+        "3.12:manylinux", "3.13:manylinux"
+    ]
+    assert pythons("<3.15,>=3.10", "cp314-cp314", "cp314-cp314t", "cp315-cp315", "cp315-cp315t") == [
+        "3.14:manylinux", "3.14t:manylinux"
+    ]
+    # A bound on the patch level keeps the minor.
+    assert pythons(">=3.11.4,<3.13.2", "cp311-cp311", "cp312-cp312", "cp313-cp313", "cp314-cp314") == [
+        "3.11:manylinux", "3.12:manylinux", "3.13:manylinux"
+    ]
+    # An abi3 floor below Requires-Python is raised to the lowest Python it allows.
+    assert pythons(">=3.12", "cp311-abi3") == ["3.12-abi3:manylinux"]
+    assert pythons(">=3.9", "cp38-abi3") == ["3.11-abi3:manylinux"]
+    assert pythons(">=3.13", "cp39-abi3", "cp312-cp312", "cp313-cp313") == [
+        "3.13:manylinux", "3.13-abi3:manylinux"
+    ]
+    # With every wheel left out, Requires-Python decides as for an sdist.
+    assert pythons(">=3.14", "cp311-cp311") == ["3.14:manylinux", "3.15:manylinux"]
+    assert python_allowed(None, 11) and python_allowed("not a specifier", 11)
     # Version-specific wheels shipped next to an abi3 one are kept: pip prefers them.
     assert pythons(None, "cp311-cp311", "cp312-abi3", "cp312-cp312", "cp313-cp313") == [
         "3.11:manylinux", "3.12:manylinux", "3.12-abi3:manylinux", "3.13:manylinux"
