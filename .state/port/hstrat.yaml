@@ -1,6 +1,38 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- tqdist
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: tqdist>=1.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28 against live PyPI hstrat 1.27.1 (Requires-Python >=3.10, MIT,
+  https://github.com/mmore500/hstrat). No build-hstrat.yml on origin/main, no
+  docs/packages/hstrat.yaml, RISE /simple/hstrat/ returns 404.
 
-  Triaged 2026-12-21 against live PyPI 1.27.1 (Requires-Python >=3.10, MIT). Genuine gap: upstream ships cp310-cp313 wheels for manylinux_2_17 x86_64/i686, musllinux_1_2 x86_64/i686, macOS arm64, win_amd64 and PyPy, none for aarch64 or riscv64; the wheel carries one compiled pybind11/scikit-build-core C++ extension (_build_tree_searchtable_cpp_impl) imported unconditionally via load_cppimportable_module. CMakeLists.txt hard-codes -msse4.2 for non-MSVC, so a port needs a patch for riscv64. No PR, branch or workflow exists on origin/main; RISE registry /simple/hstrat/ returns 404. Blocker: mandatory runtime dependencies lack RISE riscv64 wheels for the matrix (cp311-cp313, manylinux and musllinux): polars[pyarrow,rt64] needs polars-runtime-64 (RISE has only cp311 manylinux; no cp312/cp313) and polars; astropy (RISE only cp311 manylinux); pyarrow, scikit-learn, statsmodels, mmh3, lru-dict, bitarray (RISE start at cp312, no cp311; statsmodels no cp314); musllinux riscv64 wheels are absent for numpy-stack deps (pandas, scipy, matplotlib, pyarrow, scikit-learn, etc.); fishersrc and tqdist (phyloframe deps) are sdist-only everywhere. Not source-building these in this port. Unblock when: polars-runtime-64/polars, astropy, pyarrow, scikit-learn, statsmodels, mmh3, lru-dict and bitarray riscv64 wheels are published on pypi.riseproject.dev for every cp311-cp313 manylinux and musllinux target hstrat builds (or an agreed narrowed target set), then re-triage and port with a patch replacing -msse4.2. No worktree/branch opened. Re-checked 2026-12-22: RISE now has polars-runtime-64 and astropy for cp311-cp313, and mmh3 and bitarray resolve there. cp311 manylinux still lacks pyarrow, scikit-learn, statsmodels and lru-dict, which all resolve on cp312-cp313. musllinux not rechecked. Still blocked.
+  Gap: real. Upstream ships cp310-cp313 manylinux_2_17 x86_64/i686, musllinux_1_2
+  x86_64/i686, macOS arm64, win_amd64 and PyPy wheels, none for riscv64 or aarch64. The
+  wheel carries one pybind11 C++ extension (_build_tree_searchtable_cpp_impl) built with
+  scikit-build-core. CMakeLists.txt line 33 hard-codes -msse4.2 for non-MSVC compilers, so
+  the port needs a patch for riscv64.
+
+  Blocker: tqdist, a hard runtime requirement of phyloframe>=0.18.1, which hstrat requires
+  unconditionally (phyloframe 0.20.1 still requires tqdist>=1.0). tqdist publishes only an
+  sdist and macOS x86_64 wheels (1.0, 1.1), with no Linux wheel on any architecture. The 1.0
+  sdist cannot build on riscv64. Its setup.py passes extra_compile_args "-m64", an x86-only
+  GCC flag. In the porting image under QEMU
+  (ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  gcc 13.3.0), "gcc -m64" fails with "unrecognized command-line option '-m64'". The same
+  source compiles without the flag. setup.py also imports distutils.core, which CPython 3.12
+  removed. So `pip install hstrat` cannot resolve on riscv64. tqdist has no package file or
+  state file in this repo. It needs its own port (a patch that drops -m64) before hstrat can
+  be ported. Upstream for tqdist is https://github.com/uym2/tripVote/tree/master/tqDist.
+
+  Rest of the runtime closure, resolved for cp311-cp313 riscv64 with the RISE extra index:
+  - Every compiled dependency has RISE manylinux wheels on cp312 and cp313.
+  - On cp311 manylinux, these are still pending in this repo's backfill, with no wheel:
+    pyarrow, statsmodels, lru-dict, biopython (via alifedata-phyloinformatics-convert) and
+    tibs 2.0.2.
+  - musllinux riscv64 wheels are pending or missing for most of the stack: astropy, pyerfa,
+    scikit-learn, pyarrow, statsmodels, contourpy, lru-dict, biopython and others.
+  - fishersrc (Cython plus numpy) and ete3 are sdist-only on every architecture and
+    source-build normally.
+  The cp311 and musllinux gaps are registry gaps, not upstream ones. When tqdist is
+  available, re-triage. Expect full tests only where the stack resolves from wheels
+  (cp312/cp313 manylinux today), and decide the test scope for the other rows then.
