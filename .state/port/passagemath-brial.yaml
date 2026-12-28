@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52291159010
 notes: |
   Port of 10.8.17, the version docs/packages/passagemath-brial.yaml declares on main; PyPI's latest is still 10.8.17. No riscv64 wheel on PyPI or pypi.riseproject.dev. No earlier branch or PR.
   Commit on package/passagemath-brial: build-passagemath-brial.yml (source: pypi-sdist, patches: true, _build-cibuildwheel.yml, setup matrix cp311-cp314 + cp314t, manylinux + musllinux) and patches/passagemath-brial/10.8.17/0001 (GPL-2 LICENSE) and 0002 (LICENSE.brial, LICENSE.cudd, LICENSE.m4ri, LICENSE.libpng). Before-all: mkdir ~/.sage (passagemath-conf lock file), boost/gmp/mpfr/mpc/libpng from dnf or apk, M4RI 20260122 and BRiAl 1.2.15 from the build/pkgs-pinned tarballs into /usr. passagemath-conf's brial/m4ri/libpng-ensure then finds them ("Nothing to (re)build"). gpl_sources archives the BRiAl and M4RI tarballs.
