@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the "Building linux platform wheel sumo-data" steps of upstream's .github/workflows/cibuildwheel.yml.
+name: Build sumo-data wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/sumo-data.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sumo-data.yml'
+      - 'docs/packages/sumo-data.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sumo-data.yml'
+      - 'docs/packages/sumo-data.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: sumo-data
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build sumo-data ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "sumo-data"
+      version: "${{ matrix.version }}"
+      repository: "eclipse-sumo/sumo"
+      ref: ''
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      pre-build: |-
+        version='${{ matrix.version }}'
+        tag="v${version//./_}"
+        git fetch -q --depth=1 origin "+refs/tags/${tag}:refs/tags/${tag}"
+        git checkout -q --detach "${tag}"
+        python3 tools/build_config/version.py --pep440 build_config/pyproject/sumo-data.toml pyproject.toml
+        grep -qx "version = \"${version}\"" pyproject.toml
+
+        cat > riscv64-smoke-test.sh <<'EOF'
+        set -eux
+        SUMO_HOME="$(python -c 'import sumo_data; print(sumo_data.__path__[0])')"
+        export SUMO_HOME
+
+        python - <<'PY'
+        import gettext
+        import importlib.metadata
+        import os
+        import pathlib
+        import sqlite3
+
+        data = pathlib.Path(os.environ["SUMO_HOME"], "data")
+        for name in ("3D", "emissions", "font", "lang", "locale", "po", "proj", "typemap", "xsd"):
+            assert any((data / name).iterdir()), name
+        db = sqlite3.connect(data / "proj" / "proj.db")
+        assert db.execute("SELECT name FROM geodetic_crs WHERE auth_name = 'EPSG' AND code = '4326'").fetchone() == ("WGS 84",)
+        de = gettext.translation("sumo", data / "locale", languages=["de"])
+        assert de.gettext("Quitting (on error).") == "Abbruch wegen Fehler."
+        licenses = sorted(f.name for f in importlib.metadata.files("sumo-data") if f.parent.name == "licenses")
+        assert licenses == ["AUTHORS", "LICENSE", "LICENSE.proj", "NOTICE.md"], licenses
+        PY
+
+        netgenerate --grid --grid.number=3 --xml-validation always -o grid.net.xml
+        sumo -n grid.net.xml --end 10 --xml-validation always
+        printf '%s' '<osm version="0.6"><node id="1" lat="52.5" lon="13.4"/><node id="2" lat="52.501" lon="13.4"/><way id="3"><nd ref="1"/><nd ref="2"/><tag k="highway" v="primary"/></way></osm>' > map.osm
+        # RISE's eclipse-sumo has no PROJ, so OSM import needs the built-in projection.
+        netconvert --osm-files map.osm --simple-projection --type-files "${SUMO_HOME}/data/typemap/osmNetconvert.typ.xml" -o osm.net.xml
+        grep 'type="highway.primary"' osm.net.xml
+        EOF
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # XercesC is required to configure SUMO and Rocky 10 riscv64 does not package it.
+      cibw-before-all-linux: "dnf -y --setopt=install_weak_deps=False install gettext proj-devel && cp /usr/share/doc/proj/COPYING {package}/LICENSE.proj && cd \"$(mktemp -d)\" && curl -fsSL --retry 5 https://archive.apache.org/dist/xerces/c/3/sources/xerces-c-3.3.0.tar.gz | tar xz && cmake -S xerces-c-3.3.0 -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && cmake --build build --parallel \"$(nproc)\" && cmake --install build"
+      # The wheel holds no ELF file, so auditwheel has nothing to repair; upstream retags it instead.
+      cibw-repair-wheel-command-linux: "cp {wheel} {dest_dir}/ && pipx run wheel tags --remove --platform-tag manylinux_2_39_riscv64 {dest_dir}/*.whl"
+      cibw-test-requires: "eclipse-sumo"
+      cibw-test-command: "bash {project}/riscv64-smoke-test.sh"
+
+  publish:
+    name: Publish sumo-data ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: sumo-data
+      version: ${{ matrix.version }}
