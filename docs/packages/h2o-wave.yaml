@@ -3,5 +3,10 @@ source-code: https://github.com/h2oai/wave
 license: Apache-2.0
 versions:
 - version: 1.9.0
+  tag: h2o-wave-v1.9.0-20261228060205
   files:
   - python: 3.11:manylinux
+    filename: h2o_wave-1.9.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: c8931934cc9c7aa4cb487d293cb3d67101c6ac9a380064dc0fa99728e81a383e
+    platform: manylinux
+    requires-python: '>=3.8'
