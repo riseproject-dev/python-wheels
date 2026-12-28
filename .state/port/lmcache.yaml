@@ -2,29 +2,18 @@ status: blocked-on-dependency
 blocked_on:
 - numba
 - grpcio-observability==1.78.0
+- grpcio-tools==1.78.0
 notes: |
-  Triaged 2026-12-28 against lmcache 0.5.9 (latest on PyPI, requires_python <3.15,>=3.10, Apache-2.0
-  per LICENSE in the sdist, source https://github.com/LMCache/LMCache). Genuine gap: PyPI ships
-  manylinux x86_64/aarch64 wheels only (cp310-cp314, cp314t), no riscv64; the RISE registry has no
-  lmcache (simple/lmcache/ 404). main has no build-lmcache.yml and no docs/packages/lmcache.yaml;
-  no package/lmcache pull request exists.
+  Re-triaged 2026-12-28 against lmcache 0.5.9 (latest on PyPI; requires_python >=3.10,<3.15; Apache-2.0, LICENSE in the sdist; source https://github.com/LMCache/LMCache). Genuine gap: PyPI ships only x86_64/aarch64 manylinux wheels (cp310-cp314, cp314t, ~17 MB, compiled torch C++ extensions); pypi.riseproject.dev/simple/lmcache/ is 404; main has no build-lmcache.yml and no package file; no package/lmcache PR.
 
-  Blocking runtime dependencies, both unconditional in requirements/common.txt of the 0.5.9 sdist:
-  - numba: no riscv64 wheel on PyPI (0.68.1) or RISE (404). Its own state file is
-    blocked-on-dependency on llvmlite==0.50.0, and llvmlite is parked (conda-distributed LLVM).
-    numba is really used: lmcache/v1/common/token_hasher.py and
-    lmcache/v1/platform/torch_ops/cachegen_kernels.py import numba (njit CPU kernels).
-  - grpcio-observability==1.78.0 (platform_system == "Linux"): exact pin. main builds
-    grpcio-observability but its package file does not declare 1.78.0 and RISE has no 1.78.0 wheel
-    (it has 1.83.1 onward). grpcio 1.78.0 itself is on RISE.
+  Blockers (each is a hard requirement of the 0.5.9 sdist, not an extra):
+  - numba: requirements/common.txt lists it unconditionally, and lmcache/v1/common/token_hasher.py and lmcache/v1/platform/torch_ops/cachegen_kernels.py do module-level `from numba import njit`. No riscv64 numba wheel on PyPI or RISE (404). numba's own state is blocked-on-dependency on llvmlite==0.50.0, and llvmlite is parked (conda-distributed LLVM, gotchas 40/187).
+  - grpcio-observability==1.78.0 (exact pin in common.txt, platform_system == "Linux"; it requires grpcio==1.78.0). main builds grpcio-observability but declares only 1.83.1+, RISE has only 1.83.1-1.85.0. grpcio 1.78.0 is already on RISE.
+  - grpcio-tools==1.78.0 (exact pin in pyproject.toml [build-system] requires and requirements/build.txt, proto codegen at build time). main builds grpcio-tools but does not declare 1.78.0 (RISE has 1.83.1-1.85.0); no riscv64 wheel on PyPI.
+  Condition to unblock: all three available. Re-triage then against the latest release (pins may move).
 
-  Not blockers: cupy-cuda13x and cuda-python>=13,<14 (and so cuda-core) appear in the PyPI wheel's
-  Requires-Dist only because setup.py adds the GPU build profile's req_file
-  (requirements/cuda13_core.txt) when not BuildProfile.is_gpu_ext_disabled(); a NO_GPU_EXT=1 build
-  drops them and still compiles the platform-neutral lmcache_native/lmcache_redis/lmcache_fs
-  CppExtensions against torch (riscv64 torch is on RISE), like the vllm-cpu precedent. nvtx is on
-  RISE; cufile-python is py3-none-any.
-
-  Condition to unblock: numba gets a riscv64 wheel (needs llvmlite unparked) and
-  grpcio-observability 1.78.0 is built. Then triage again on the latest release and audit the rest
-  of common.txt (awscrt, blake3, msgspec, google-cloud-bigtable, pyzmq, ...) for riscv64 wheels.
+  Handoff for the eventual port (verified on 0.5.9):
+  - Build: setup.py + setup_extensions/ build profiles, torch.utils.cpp_extension. build-system requires ninja, packaging>=24.2, setuptools>=77.0.3,<81, setuptools_scm>=8, grpcio==1.78.0, grpcio-tools==1.78.0, torch==2.14.0, wheel. RISE has torch 2.14.0+cpu riscv64 for cp311-cp314 and cp314t (local version satisfies ==2.14.0).
+  - NO_GPU_EXT=1 skips the GPU backend profile (cuda/rocm/sycl/musa/ascend/...) and still compiles the platform-neutral C++ extensions (vllm-cpu precedent, gotcha 459/284). setup.py adds the profile's req_file (cupy-cuda13x, cuda-python>=13,<14, hence cuda-core) to install_requires only when GPU ext is not disabled, so those PyPI Requires-Dist entries drop out of a NO_GPU_EXT=1 build. lmcache is not CUDA-mandatory.
+  - Other runtime deps: numpy<=2.2.6 for <3.14 (RISE has 2.2.x riscv64), nvtx (on RISE), cufile-python (pure py3-none-any), torch (RISE). The rest of common.txt (blake3, awscrt, cryptography, msgspec, pyzmq, protobuf, safetensors, transformers, httptools, google-cloud-bigtable, opentelemetry-*) still needs a riscv64 wheel audit at port time.
+  - Upstream also has a rust/ tree (lmcache-rust-raw-block-io, extra only) and an lmcache-nixl companion (nixl extra only); neither is needed for the base wheel.
