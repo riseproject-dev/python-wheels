@@ -1,6 +1,24 @@
-status: queued
+status: blocked
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Genuine riscv64 gap, but the compiled core cannot be built
+  from public source on riscv64. The blocker is closed, prebuilt NVIDIA packman
+  binaries, not a PyPI dependency, so there is nothing to list in blocked_on.
 
-  Triaged 2026-12-19, genuine riscv64 gap. Live PyPI JSON: latest 1.4.0, Requires-Python >=3.12,<3.13, releases ship only cp312 manylinux_2_35 x86_64 and aarch64 plus win_amd64 wheels (~61 MB each, compiled C++ core, no sdist, no riscv64). Requires-Dist: usd-exchange>=3.0.1,<4 (RISE registry has riscv64 cp311-cp313 for 3.0.0 and 3.0.1, so satisfiable) and usd-validation-nvidia>=1.22.0 (pure py3-none-any 1.24.0, Apache-2.0). Upstream source build (./repo.sh build) fetches all native inputs through NVIDIA packman: OpenUSD, TBB, MaterialX, CPython, Carbonite carb_sdk_plugins (platform_target_abi), and the non-redist prebuilt binaries omnimesh_ops_usd, autouv-core and shrinkwrap_openvdb (deps/target-deps.packman.xml, docs/developer.rst). The install guide documents only linux-x86_64 and linux-aarch64 drops. Those packages have no riscv64 builds and no public source, so the compiled core cannot be built from upstream source on riscv64. Core is Apache-2.0 per README. No package PR, branch or workflow exists on origin/main; RISE /simple/usd-optimize/ returns 404. Unblock: NVIDIA publishes riscv64 packman packages for omnimesh_ops_usd, autouv-core, shrinkwrap_openvdb and carb_sdk_plugins or releases their sources; reconsider on a new upstream release. Also note upstream pins cp312 only, so any port would be a single cp312 target. Iteration 1 re-verification (2026-12-20): live PyPI still 1.4.0 (cp312 manylinux_2_35 x86_64/aarch64 and win_amd64 only, Requires-Python >=3.12,<3.13); RISE /simple/usd-optimize/ still 404; no PR, branch or workflow exists; upstream deps/target-deps.packman.xml at main still pulls omnimesh_ops_usd, autouv-core, shrinkwrap_openvdb and carb_sdk_plugins via packman with no riscv64 platform. Blocker unchanged.
+  Live state: PyPI latest 1.4.0 (tag v1.4.0), Requires-Python >=3.12,<3.13, only
+  cp312 manylinux_2_35 x86_64 and aarch64 plus win_amd64 wheels, no sdist, no riscv64.
+  pypi.riseproject.dev/simple/usd-optimize/ returns 404. No package/usd-optimize PR in
+  any state, no build-usd-optimize.yml or docs/packages/usd-optimize.yaml on main.
+  Upstream github.com/NVIDIA-Omniverse/usd-optimize, Apache-2.0, not archived.
+
+  Runtime deps are satisfiable: usd-exchange>=3.0.1,<4 (main builds it, RISE has
+  riscv64 wheels) and usd-validation-nvidia>=1.22.0,<2 (pure py3-none-any).
+
+  Blocker: deps/target-deps.packman.xml at v1.4.0 pulls through NVIDIA packman the
+  prebuilt, source-less packages omnimesh_ops_usd, autouv-core, shrinkwrap_openvdb,
+  carb_sdk+plugins.${platform_target_abi}, mesh_tools_lib (platforms limited to
+  windows-x86_64, manylinux_2_35_x86_64, manylinux_2_35_aarch64) and cuda (x86_64 and
+  aarch64 only). None has a riscv64 build or public source.
+
+  Changes the status: NVIDIA publishes riscv64 packman packages for those binaries,
+  releases their sources, or a new upstream release drops them. Any port would be a
+  single cp312 target (upstream pins <3.13).
