@@ -2,23 +2,22 @@ status: blocked-on-dependency
 blocked_on:
 - numba
 notes: |
-  Re-triaged 2026-12-28. Genuine gap: oasislmf 2.5.10 (latest on PyPI, requires_python >=3.10,
-  BSD-3-Clause per PyPI metadata, repo https://github.com/OasisLMF/oasislmf) ships compiled
-  cp310-cp314 wheels for manylinux_2_28 x86_64/aarch64, macOS arm64 and win_amd64, no riscv64.
-  pypi.riseproject.dev/simple/oasislmf/ is 404; main has no build-oasislmf.yml and no
-  docs/packages/oasislmf.yaml; no package/oasislmf pull request exists in any state.
+  Triaged again 2026-12-28. Genuine gap: oasislmf 2.5.10 (latest on PyPI, requires_python >=3.10, BSD-3-Clause,
+  https://github.com/OasisLMF/oasislmf) ships compiled wheels for cp310-cp314 manylinux_2_28 x86_64/aarch64,
+  macOS arm64 and win_amd64, plus an sdist. There is no riscv64 wheel. The RISE registry has no oasislmf
+  (simple/oasislmf/ returns 404). main has no build-oasislmf.yml and no docs/packages/oasislmf.yaml, and no
+  package/oasislmf pull request exists.
 
-  Blocker: requires_dist has the unconditional (non-extra) runtime requirement numba>=0.57.0.
-  numba 0.68.1 has no riscv64 wheel on PyPI and pypi.riseproject.dev/simple/numba/ is 404.
-  numba is itself blocked-on-dependency (.state/port/numba.yaml: blocked_on llvmlite==0.50.0),
-  and llvmlite is parked (conda-distributed LLVM, gotchas 40/42/187). Without numba,
-  `pip install oasislmf` cannot resolve on riscv64 and the wheel cannot be tested.
+  Blocker: requires_dist has an unconditional `numba>=0.57.0` (not behind an extra). numba 0.68.1 has no riscv64
+  wheel on PyPI or pypi.riseproject.dev (404). .state/port/numba.yaml is blocked-on-dependency on llvmlite==0.50.0,
+  and llvmlite is parked behind conda-distributed LLVM (gotchas 40/42/187). Without numba, oasislmf can be neither
+  installed nor tested on riscv64.
 
-  Rest of the runtime audit (2026-12-28), all available for riscv64: pyarrow (RISE 26.0.0),
-  fastparquet (RISE 2026.9.0), numexpr, scipy, pandas, psutil (RISE), msgpack and xxhash (PyPI
-  riscv64 wheels), Cython for build; anytree, argparsetree, tblib, tabulate, websocket-client,
-  requests-toolbelt, ods-tools 5.0.11, oasis-data-manager 0.2.6 are py3-none-any.
+  Every other runtime dependency was available on 2026-12-28. These have riscv64 wheels on PyPI or RISE:
+  fastparquet, msgpack, numexpr, numpy, pandas, psutil, pyarrow, scipy, cramjam, chardet, xxhash, rpds-py and pyyaml.
+  These are pure Python: ods-tools 5.0.11, oasis-data-manager 0.2.6, anytree, argparsetree, tblib, tqdm, requests,
+  requests-toolbelt, tabulate, pytz, websocket-client and jsonschema. Cython>=3.0 is a runtime requirement too.
 
-  Changes the status: a numba riscv64 wheel on PyPI or the RISE registry (which first needs
-  llvmlite). When re-triaging, verify the license and build recipe (setuptools + Cython
-  extension) at the release tag, and re-audit the build and test dependencies.
+  What would change the status: a riscv64 numba wheel on PyPI or RISE, which needs llvmlite first. When that
+  happens, triage again and check the build recipe at the release tag: setuptools with Cython extensions, plus the
+  upstream wheel workflow in .github/workflows. Also check the spatial extras, which are optional.
