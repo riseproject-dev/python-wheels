@@ -1,6 +1,29 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- libcrocoddyl==3.2.1.1
+- pin==4.1.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: libcrocoddyl==3.2.1.1.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. A real gap: crocoddyl 3.2.1.1 (PyPI latest, requires_python >=3.10)
+  ships cp310-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels and an sdist, with no riscv64
+  wheel. Not on pypi.riseproject.dev, no build-crocoddyl.yml on main, no package/crocoddyl branch
+  or PR. The wheels are cmeel builds from cmake-wheel/crocoddyl, a packaging fork of
+  loco-3d/crocoddyl. PyPI says BSD-3-Clause; check it at the release tag when the package is triaged.
 
-  Blocked-on-dependency, same chain as eigenpy (gotcha 338, feasibility-and-triage.md). Verified real PyPI JSON for crocoddyl 3.2.1: 8 Linux wheels upstream (manylinux_2_28 x86_64 + aarch64, cp310-cp314), published by the cmake-wheel/crocoddyl fork of loco-3d/crocoddyl (the real optimal-control/trajectory-optimization library for robotics, BSD-3-Clause) exactly like eigenpy/cmeel-boost - no riscv64. info.requires_dist pins `cmeel-boost~=1.90.0` (runtime, same Boost.Python ABI dependency eigenpy already has, not just a build input) plus its own `libcrocoddyl==3.2.1` C++ core wheel and `example-robot-data-loaders`, both from the same cmeel/cmake-wheel ecosystem. cmeel-boost has no riscv64 wheel on PyPI or pypi.riseproject.dev yet (its own .queue.yml entry: status queued, sequenced behind a dedicated port of Boost itself - a ~10h-class build). crocoddyl therefore cannot resolve on riscv64 until cmeel-boost lands, same as eigenpy (PR #2924, ci-running) and pinocchio would; filing it here rather than duplicating eigenpy's already-thorough cmeel-boost analysis. Revisit once cmeel-boost is on the registry. No worktree/branch/PR created. Re-checked 2026-12-18: still blocked, but cmeel-boost 1.90.0 is now published on pypi.riseproject.dev (the cmeel-boost blocker above is stale). Remaining: libcrocoddyl==3.2.1 (queued, absent from the registry) and example-robot-data-loaders (no queue entry, absent from the registry); upstream crocoddyl is now 3.2.1.1.
+  Runtime requires_dist: cmeel, cmeel-boost~=1.90.0, example-robot-data-loaders,
+  libcrocoddyl==3.2.1.1.
+  - cmeel-boost 1.90.0: on RISE for cp311-cp314 (riscv64). Available.
+  - libcrocoddyl 3.2.1.1: MISSING. It is declared in docs/packages/libcrocoddyl.yaml (pending),
+    its port is in flight (status porting, draft PR #6602 on package/libcrocoddyl,
+    build run 52289206575). crocoddyl links against this C++ core wheel, so it cannot be built
+    or tested without it.
+  - example-robot-data-loaders 6.0.0: pure py3XX-none-any wheels on PyPI. Needs
+    example-robot-data==6.0.0 (py3-none-any; needs cmeel and jrl-cmakemodules, also
+    py3-none-any) and pin. pin 4.1.0 is on RISE for cp312-cp314 only. Its 3.11:manylinux target
+    is still pending (backfill .state/backfill/pin/4.1.0.yaml, backfilling), so the cp311
+    crocoddyl target cannot install its runtime deps until that publishes.
+  Build-extra deps (example-robot-data-loaders[build], ipykernel, matplotlib, nbconvert, nbformat,
+  scipy) are optional tooling. Audit them at port time.
+
+  What changes this status: libcrocoddyl 3.2.1.1 publishes to RISE, and pin 4.1.0 cp311 publishes
+  too. Then triage again. The package file would declare 3.11-3.14 manylinux, derived from
+  upstream's cp310-cp314 with the 3.11 floor applied.
