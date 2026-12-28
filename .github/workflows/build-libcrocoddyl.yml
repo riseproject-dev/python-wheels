@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-libcrocoddyl.yml'
       - 'docs/packages/libcrocoddyl.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-libcrocoddyl.yml'
-      - 'docs/packages/libcrocoddyl.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
