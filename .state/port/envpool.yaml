@@ -1,37 +1,19 @@
 status: porting
+run: null
 notes: |
-  2026-12-28. Draft PR #6582 (head 4cebaaccd), version 1.3.0 (PyPI latest is 1.4.0; declare it only after the port is on main).
+  2026-12-28. Draft PR #6582, version 1.3.0 (PyPI latest is 1.4.0; declare it only after the port is on main). No review comments on the PR.
 
-  Blocker: no riscv64 mujoco 3.11.0 wheel on PyPI or pypi.riseproject.dev. main builds mujoco but docs/packages/mujoco.yaml does not declare 3.11.0 (only cp312 is needed here). envpool builds native MuJoCo 3.11.0 from source, while the mjlab exporter saves model.mjb with the Python mujoco of the "mjl" hub, which patch 0002 moved to 3.12.0. The native loader then rejects every model ("Model and executable use different MuJoCo version"), so mjlab_test in release-test cannot pass. Reproduced on riscv64 under QEMU for all 12 mjlab tasks. The same physics.cc (with fix 3 below) linked against libmujoco 3.12.0 loads, steps and senses all 12, so the version mismatch is the only failure seen there. Moving the native MuJoCo to 3.12.0 instead would change the physics of every MuJoCo env against upstream's 1.3.0.
+  Unblocked: mujoco 3.11.0 riscv64 wheels (cp311-cp314, cp314t) are published (tag mujoco-v3.11.0-20261228132226) and listed on pypi.riseproject.dev/simple/mujoco/.
 
-  Run 52164843156 (all 4 cp jobs failed after about 30 min) and what to commit once unblocked. These fixes are NOT on the branch.
+  This iteration committed on package/envpool, on top of 4cebaaccd, the four fixes for run 52164843156 (all 4 cp jobs failed in about 30 min while resolving the "p" pip hub from sdists):
+  1. 0001 (MODULE.bazel): the four "p" pip.parse calls use experimental_index_url_overrides = _RISCV64_WHEEL_OVERRIDES (contourpy, dm-tree, glfw, kiwisolver, matplotlib, ml-dtypes, mujoco, numpy, pillow, pyyaml, scipy -> RISE) and no extra index, because rules_python 2.5.2 ignores experimental_extra_index_urls once an override is set. optree comes from pypi.org.
+  2. build-envpool.yml: "Upload build log" uses path build.log.
+  3. 0004 (physics.cc): Warp 1.16.0 signatures of wp_apic_register_loaded_cpu_kernel (module hash) and wp_texture_create_host (mip levels), checked against the warp.h, apic.h and texture.h headers at 86ec8b78.
+  4. 0002: mujoco==3.11.0 restored in the mjlab, myosuite and release lock files, so exported model.mjb matches the native MuJoCo 3.11.0.
+  All four patches apply with git apply to v1.3.0.
 
-  1. patches/.../0001 (MODULE.bazel). Cause of the run's failure: rules_python 2.5.2 ignores experimental_extra_index_urls once experimental_index_url_overrides is non-empty, so the optree override sent the whole "p" hub to pypi.org and numpy, pillow, mujoco, dm-tree were built from sdists. Fix: in the four "p" pip.parse calls, drop experimental_extra_index_urls and set experimental_index_url_overrides = _RISCV64_WHEEL_OVERRIDES, defined above the first of them as
-       _RISCV64_WHEEL_OVERRIDES = {
-           package: "https://pypi.riseproject.dev/simple"
-           for package in ["contourpy", "dm-tree", "glfw", "kiwisolver", "matplotlib", "ml-dtypes", "mujoco", "numpy", "pillow", "pyyaml", "scipy"]
-       }
-  optree then comes from pypi.org (RISE lists only old optree). Other hubs keep the extra index. Update the patch description to match.
-  Verified: setup_py312 and setup_py315 analysis pass; contourpy, kiwisolver and matplotlib have no cp315 riscv64 wheel but the cp315 wheel build does not need them.
+  Local validation: the workflow's own "Build and test wheel" script for cp312, in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 under QEMU, with the bazel and Qt artifacts of run 52164843156. In about 3h it got through analysis with no sdist build (the failure CI hit) and through the "Exporting all pinned MJLab tasks and native CPU kernels" action, reaching action 5,645 of 7,822 with no error. The m, mjl and p hubs all use the same mujoco cp312 riscv64 wheel. physics.cc passes g++ -fsyntax-only in that container against the fetched Warp 1.16.0 and MuJoCo 3.11.0 (mjVERSION_HEADER 3011000) headers. Not reached locally: the rest of the C++ build, auditwheel, release-test (including mjlab_test). Left to CI.
 
-  2. build-envpool.yml: "Upload build log" must use path: build.log (tee writes it in the workspace root, not in envpool/).
+  Open points for the next worker: cp315 test-time install may build dm-tree from sdist (dm-env needs it). Once a wheel exists, check that its licenses directory matches upstream's (qt6 LICENSES plus mjlab/Warp notices).
 
-  3. patches/.../0004 (envpool/mujoco/mjlab/physics.cc), Warp 1.16.0 API, else it does not compile:
-       wp_apic_register_loaded_cpu_kernel(
-           graph, key, wp_apic_get_kernel_module_hash(graph, i),
-           reinterpret_cast<void*>(kernel), nullptr);
-     and
-       const auto texture = wp_texture_create_host(
-           2, 1, &shape[0], &shape[1], &shape[2], channels,
-           static_cast<int>(Number(value.at("dtype"))),
-           static_cast<int>(Number(value.at("filter"))),
-           WP_TEXTURE_FILTER_LINEAR, address.data(),
-           value.at("normalized").as_bool(), &pixels);
-
-  4. patches/.../0002: restore upstream's mujoco==3.11.0 in third_party/mjlab/oracle_requirements.txt, third_party/myosuite/oracle_requirements.txt and third_party/pip_requirements/requirements-release-lock.txt.
-
-  Local validation: the workflow's "Build and test wheel" script for cp312 in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8, with the run's bazel and Qt artifacts. Unfixed, it reproduced the sdist errors. With fix 1 it reached about 6,000 of 7,828 actions in 4h20; the only error was physics.cc. All 16 mjlab kernel shards compiled. Not reached: the rest of the C++ build, auditwheel, tests. cp315 test-time install will build dm-tree from sdist (dm-env needs it); not tried. One run job also hit a codeload.github.com read timeout on jaxmarl_upstream (flake).
-
-  Next action: once mujoco 3.11.0 is published for riscv64, commit fixes 1-4 on package/envpool and set porting.
-
-  Unblocked by the orchestrator: mujoco==3.11.0 now available.
+  Next action: the orchestrator dispatches the build on the new head; repair what it reports.
