@@ -5,3 +5,36 @@ versions:
 - version: 5.3.1
   files:
   - python: 3.13:manylinux
+- version: 4.5.14
+  files:
+  - python: 3.11:manylinux
+- version: 4.5.15
+  files:
+  - python: 3.11:manylinux
+- version: 4.5.16
+  files:
+  - python: 3.11:manylinux
+- version: 4.5.17
+  files:
+  - python: 3.11:manylinux
+- version: 4.5.18
+  files:
+  - python: 3.11:manylinux
+- version: 5.2.2
+  files:
+  - python: 3.13:manylinux
+- version: 5.2.3
+  files:
+  - python: 3.13:manylinux
+- version: 5.2.4
+  files:
+  - python: 3.13:manylinux
+- version: 5.2.5
+  files:
+  - python: 3.13:manylinux
+- version: 5.2.6
+  files:
+  - python: 3.13:manylinux
+- version: 5.3.0
+  files:
+  - python: 3.13:manylinux
