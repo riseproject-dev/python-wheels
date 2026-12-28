@@ -51,8 +51,21 @@ versions:
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux
 - version: 0.1.4
+  tag: memory-allocator-v0.1.4-20261228174513
   files:
   - python: 3.11:manylinux
+    filename: memory_allocator-0.1.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 05e0f330e73824e961b970031f8cd28c0c6d0021ce52ac3272b2c2531f92666c
+    requires-python: '>=3.8'
   - python: 3.11:musllinux
+    filename: memory_allocator-0.1.4-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 587698109c0770ec3ee19474db6f38980f23474913fed917f33153e26e8713b0
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: memory_allocator-0.1.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d2097644a4ed85bdcdc6a362553b583ccd32e015bd02f1fe89996849a0e65508
+    requires-python: '>=3.8'
   - python: 3.12:musllinux
+    filename: memory_allocator-0.1.4-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: c8e31f68be2dbca1c71c3a264291d823c0281838cbcdd9755a06aad60661a748
+    requires-python: '>=3.8'
