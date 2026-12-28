@@ -1,28 +1,59 @@
-status: blocked-on-dependency
+status: blocked
 run: 52278339758
 notes: |
-  PR #6596 (draft, head 180db383) ports 2.7.0 (PyPI latest is still 2.7.0). Build run 52278339758
-  (workflow_dispatch, attempt 1): 7 of 8 targets green. cp311-musllinux built, and passed `pytest tests`
-  (2035 passed), then failed 16 itests in itests/test_auth_oidc.py, all with
-  `SystemError: ASN1_INTEGER_to_BN() method: bad call flags`. The error comes from
-  cryptography/hazmat/bindings/openssl/binding.py:51 (getattr on the cffi `lib`) during the first import of
-  cryptography's OpenSSL binding. guardpost calls default_backend() inside loop.run_in_executor, which means
-  a worker thread.
-  The blacksheep wheel is not at fault. The same failure reproduces without blacksheep in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
-  under QEMU, using only the RISE wheels cryptography 46.0.7 cp311-abi3-musllinux_1_2_riscv64 and cffi 2.1.1:
-  start an http.server thread, then run `from cryptography.hazmat.bindings.openssl import binding` in a
-  second thread. It fails intermittently on cp311 and 5/5 on cp312, sometimes with other garbage flags
-  ("METH_METHOD flag but no class"). It also fails with cffi 2.0.0 and/or cryptography 46.0.5.
-  threading.stack_size(1 MiB) does not help. The same import in the main thread passes.
-  The same script passes 5/5 on cp311 and cp312 in quay.io/pypa/manylinux_2_39_riscv64 (RISE manylinux
-  wheels) and on x86_64 musllinux (PyPI wheels). So the defect is in the musllinux riscv64 cffi or
-  cryptography wheels (or the musllinux riscv64 CPython). It is intermittent on hardware too: cp312,
-  cp313 and cp314 musllinux passed in CI.
-  Locally, the full test step of cp311-musllinux was reproduced in that image: the same 16 failures.
-  No commit was made: weakening or skipping the tests is not allowed, and nothing in this package can fix it.
-  blocked_on is left out: the dependency wheels exist, and the fix needs a corrected cffi/cryptography
-  musllinux riscv64 build, which a name==version entry cannot express.
-  To unblock: fix and rebuild the musllinux riscv64 cffi/cryptography wheels (reproducer above), then set
-  `porting` with `rerun: true`, or `run: null` for a new build. Alternatively, the maintainer can accept the
-  failure as a dependency flake and set `porting` with `rerun: true`, since the PR itself needs no change.
+  PR #6596 (draft, head 180db383) ports 2.7.0. Build run 52278339758 (workflow_dispatch, attempt 1): 7 of 8
+  targets green. cp311-musllinux built, passed `pytest tests` (2035 passed), then failed 16 itests in
+  itests/test_auth_oidc.py with `SystemError: ASN1_INTEGER_to_BN() method: bad call flags`, raised by
+  cryptography/hazmat/bindings/openssl/binding.py:51 (getattr on the cffi `lib`) when guardpost first
+  imports cryptography's OpenSSL binding in an executor thread. The blacksheep wheel is not at fault and
+  the PR needs no change.
+
+  ROOT CAUSE (2026-12-28). Two defects that only fail together:
+  1. musl 1.2.5 on riscv64 does not align the stack of a new thread to 16 bytes (clone.s, fixed in musl
+     1.2.6, the defect already recorded for llm-runtime-metrics and crackle-codec). The image
+     quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
+     is Alpine 3.22.5 with musl 1.2.5-r12. A new thread starts with sp % 16 == 8 or 0 depending on the size
+     of the TLS area, so on the set of TLS-carrying modules loaded when it is created: 8 in a bare cp312,
+     0 in a bare cp311, and the other way round after one more such module. That is why only some
+     interpreters fail, and why it looked intermittent.
+  2. The cffi 2.1.1 wheels are compiled at -O0. build-cffi.yml sets
+     `CFLAGS: -Dffi_call=cffistatic_ffi_call` in the environment, as upstream's CI does, and setuptools
+     takes an environment CFLAGS in place of the interpreter's own (`-DNDEBUG -g -O3 -Wall`), not in
+     addition to it (setuptools/_distutils/compilers/C/unix.py: `cflags = os.environ.get('CFLAGS', cflags)`).
+     The RISE manylinux riscv64 wheel and the PyPI musllinux x86_64 wheel of 2.1.1 are -O0 too.
+  At -O0, GCC's alloca() lowers sp by a multiple of 16 and then rounds the address up to 16. With sp 8 mod
+  16 the block starts 8 bytes too high and its last 8 bytes are the lowest local of the frame. In cffi's
+  lib_build_cpython_func() (src/c/lib_obj.c) that local is the `flags` parameter, and the block is
+  `pfargs = alloca(nargs * sizeof(void *))`: for a C function with an even number of arguments, the high
+  half of the last argument's CTypeDescrObject pointer overwrites `flags`, which then goes into
+  PyMethodDef.ml_flags. The value follows the address of that object, hence "bad call flags", sometimes
+  "METH_METHOD flag but no class", and possibly a value that CPython accepts, which gives a builtin with
+  the wrong calling convention. ASN1_INTEGER_to_BN takes two arguments and is the first function that
+  binding.py reads from `lib`. At -O2 and above GCC returns sp itself and nothing overlaps.
+
+  Evidence, all under QEMU in the image above, with the RISE wheels cryptography 46.0.7 and cffi 2.1.1:
+  - cp312, 5/5 failures of
+    `python -c "import threading; t = threading.Thread(target=lambda: __import__('cryptography.hazmat.bindings.openssl.binding')); t.start(); t.join()"`
+    No http.server thread and no blacksheep are needed.
+  - The same command run through the loader of musl 1.2.6-r3 (/lib/ld-musl-riscv64.so.1 of alpine:3.24,
+    copied in and run as `<loader> python ...`): 5/5 pass, and threads start with sp % 16 == 0.
+  - Without cryptography: an API-mode cffi module with `int add2(int a, int b)`, with `lib.add2` read in a
+    thread whose sp is 8 mod 16, fails with `SystemError: add2() method: bad call flags` on cp311 and
+    cp312, and passes with musl 1.2.6 and in the main thread.
+  - Without Python: a C function with an int parameter and alloca(2 * sizeof(void *)), built with gcc -O0
+    and called in a thread of a program with 16 bytes of TLS, returns the parameter overwritten on musl
+    1.2.5, and intact on musl 1.2.6.
+  - cffi 2.1.1 rebuilt in the image for cp312, on musl 1.2.5 with sp % 16 == 8: with
+    `CFLAGS=-D<anything>` both Python reproducers fail as the published wheel does; with no CFLAGS in the
+    environment, and with `CFLAGS="-O3 -DNDEBUG -D<anything>"`, both pass.
+  Not done: the itests of blacksheep were not run again with a rebuilt cffi.
+
+  To unblock, either:
+  A. Rebuild the riscv64 cffi wheels with optimization: put the optimization flags in the CFLAGS of
+     build-cffi.yml, for example `-O3 -DNDEBUG -Dffi_call=cffistatic_ffi_call`. That is enough for this
+     port, on musl 1.2.5 too, and it also fixes cffi for users on Alpine 3.23 and older. It means
+     publishing 2.1.1 again, or waiting for the next cffi release.
+  B. Wait for a quay.io/pypa/musllinux_1_2_riscv64 image with musl 1.2.6 or newer, as decided for
+     llm-runtime-metrics. The -O0 cffi wheel stays broken for users on musl 1.2.5.
+  Then set `porting` with `rerun: true` (run 52278339758 can still be rerun), or `run: null` for a new
+  build. Weakening or skipping the itests is not an option.
