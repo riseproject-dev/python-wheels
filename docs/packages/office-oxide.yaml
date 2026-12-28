@@ -13,3 +13,23 @@ versions:
     filename: office_oxide-0.1.17-cp311-abi3-musllinux_1_2_riscv64.whl
     sha256: 998f54700e097b4ba5f50c60be0fefd815236e9393188f0f196fba9376e61b29
     requires-python: '>=3.11'
+- version: 0.1.12
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.1.13
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.1.14
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.1.15
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.1.16
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
