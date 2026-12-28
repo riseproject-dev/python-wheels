@@ -1,2 +1,29 @@
 status: backfilling
-run: 52266430329
+run: null
+notes: |
+  Run 52266430329 (attempt 1): all four build legs (cp312, cp313, cp314,
+  cp314t manylinux) failed in cibuildwheel before_all after about 4 minutes:
+  "bash: scripts/cibw_before_all.sh: No such file or directory" (exit 127).
+  Cause: since the migration to _build-cibuildwheel.yml (d4225b571), the
+  source is checked out into gmpy2/, so the container's working directory is
+  /project while the package is /project/gmpy2. Upstream's before-all and
+  repair-wheel-command, and its $(pwd)/.local environment, assume the project
+  root. 2.3.1 was built and published before the migration.
+  Fix (first "gmpy2: fix build" commit for this problem): run before-all and
+  repair from {project} (mapped to /project/gmpy2), point LD_LIBRARY_PATH and
+  PKG_CONFIG_PATH at /project/.local, and repeat PIP_EXTRA_INDEX_URL in
+  cibw-environment-linux, because CIBW_ENVIRONMENT_LINUX replaces the shared
+  CIBW_ENVIRONMENT. Without it, the test venv built numpy from its sdist.
+  Local check: cibuildwheel 4.2.0 on an x86_64 host under QEMU (binfmt flags
+  POCF), CIBW_BUILD=cp312-manylinux_riscv64, with the reusable workflow's
+  rewritten CIBW_* values, in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8.
+  It took 28 minutes and passed every step: before_all, build, repair, pytest
+  (367 passed, 7 skipped) and the Cython test suite.
+  Next: the orchestrator rebuilds 2.3.2 on main. If that run is green, the
+  version can still be pending: the workflow matrix only has the cp312, cp313,
+  cp314 and cp314t manylinux legs. The package file also declares 3.11, 3.15,
+  3.15t and every musllinux slot, for 2.3.1 as well. The workflow comment says
+  musllinux was dropped because numpy and cython have no musllinux riscv64
+  wheel. A maintainer has to decide whether to add the cp311, cp315 and cp315t
+  legs and musllinux to the workflow.
