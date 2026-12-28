@@ -22772,7 +22772,7 @@
   },"3253": {
     "doc": "wcwidth",
     "title": "wcwidth",
-    "content": "Source code: https://github.com/jquast/wcwidth . Select version: 0.9.6 (latest) 0.9.5 pip install wcwidth --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: wcwidth-v0.9.6-20261211153206 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/wcwidth/0.9.6 . pip install wcwidth==0.9.5 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: wcwidth-v0.9.5-20261228083056 . ",
+    "content": "Source code: https://github.com/jquast/wcwidth . Select version: 0.9.6 (latest) 0.9.5 0.9.4 pip install wcwidth --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: wcwidth-v0.9.6-20261211153206 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/wcwidth/0.9.6 . pip install wcwidth==0.9.5 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: wcwidth-v0.9.5-20261228083056 . pip install wcwidth==0.9.4 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: wcwidth-v0.9.4-20261228104121 . ",
     "url": "/project/wcwidth/#wcwidth",
     
     "relUrl": "/project/wcwidth/#wcwidth"
