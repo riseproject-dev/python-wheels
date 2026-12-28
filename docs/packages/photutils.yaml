@@ -25,3 +25,6 @@ versions:
     filename: photutils-3.1.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 73d5f88e5b77d454c9c65ff864021f582c746f26d262816d8e68e44974c648db
     requires-python: '>=3.12'
+- version: 3.2.0
+  files:
+  - python: 3.12-abi3:manylinux
