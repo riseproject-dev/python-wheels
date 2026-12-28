@@ -1,6 +1,33 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- pyside6==6.12.0
+- pyside6-addons==6.12.0
+- shiboken6-generator==6.12.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: pyside6==6.12.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28 against live state. PyPI latest 0.54.0 (requires_python >=3.12,<3.15).
+  Wheels: cp312-abi3 for manylinux_2_34_x86_64, manylinux_2_39_aarch64, win_amd64, win_arm64,
+  plus an sdist. No riscv64 wheel on PyPI, pypi.riseproject.dev/simple/sciqlopplots/ has none,
+  no build-sciqlopplots.yml on main and no package/sciqlopplots PR. Genuine gap: a C++
+  (QCustomPlot + shiboken6 bindings) limited-API extension built with meson-python.
 
-  Confirmed via PyPI metadata: requires_dist hard-pins `pyside6==6.11.2` and `shiboken6==6.11.2` as runtime dependencies. pyside6 is already tracked (status: blocked-on-dependency, blocked on both pyside6-essentials and pyside6-addons, neither published; 404 on pypi.riseproject.dev). Set directly to `blocked-on-dependency`: waiting on pyside6, not infeasible. Same family as pyside6-qtads. Re-checked 2026-12-22: latest 0.53.1 requires pyside6==6.12.0 and shiboken6==6.12.0; shiboken6 is on RISE, the pyside6 meta package is not. Still blocked.
+  Exact pins at 0.54.0 (pyproject.toml in the sdist):
+  - runtime: numpy, pyside6==6.12.0, shiboken6==6.12.0
+  - build: meson-python>=0.16, meson>=1.6,<1.13, ninja, numpy, shiboken6==6.12.0,
+    pyside6==6.12.0, shiboken6_generator==6.12.0
+  - test extra: pytest, pytest-qt, pytest-timeout, hypothesis, python-dateutil, numpy,
+    speasy-inventory-store>=0.4.0 (cp310-abi3 wheels, no riscv64; has an sdist)
+
+  Availability on RISE today: numpy yes, shiboken6 6.12.0 yes, pyside6-essentials 6.12.0 yes.
+  Missing:
+  - pyside6 6.12.0: RISE has only 6.11.2; docs/packages/pyside6.yaml declares only 6.11.2
+    (main builds pyside6, so the version can be declared by the backfill flow).
+  - pyside6-addons 6.12.0: RISE has 6.11.2 and 6.12.1 only; not declared in
+    docs/packages/pyside6-addons.yaml. The RISE pyside6 meta wheel needs it.
+  - shiboken6-generator 6.12.0: not on RISE; the package is being ported
+    (PR #6604, package/shiboken6-generator, for 6.12.1 only).
+
+  Unblock when all three are available, then re-triage. Port notes for later: source
+  https://github.com/SciQLop/SciQLopPlots, license GPL-3.0-only per COPYING (verify the
+  "or later" wording at the tag), upstream recipe .github/workflows/build_wheels.yml and
+  test.yml (cibuildwheel, archs auto, meson args include --vsenv and --unity=on). Targets would
+  start at 3.12-abi3 per upstream's cp312-abi3 wheels.
