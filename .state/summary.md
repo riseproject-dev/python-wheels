@@ -2,14 +2,14 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1314 of 4680 declared versions published (28.1 %).
+Backfill: 1314 of 4744 declared versions published (27.7 %).
 
-Pending: 3350 versions of 1352 packages, which would queue 17982 riscv64 jobs.
+Pending: 3414 versions of 1354 packages, which would queue 18176 riscv64 jobs.
 
-Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 81 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
-- Ports: 19 packages, for a limit of 20.
-- Backfills: 53 versions, with no limit but the riscv64 jobs.
+- Ports: 18 packages, for a limit of 20.
+- Backfills: 54 versions, with no limit but the riscv64 jobs.
 
 State files:
 
@@ -17,23 +17,24 @@ State files:
 - 237 no-gap
 - 127 blocked
 - 120 blocked-on-dependency
-- 53 backfilling
+- 54 backfilling
 - 28 triaged
-- 19 porting
+- 18 porting
 - 18 not-applicable
 - 3 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
 | [biotite:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/biotite/2.0.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368414674) |  |  |
+| [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-autoconf/2.72.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  |  |  |  | build waits for room |
 | [deltalake:0.19.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/deltalake/0.19.2.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374741831) |  |  |  |
 | [dipy:1.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dipy/1.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52325918721) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368739600) |  |  |
+| [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368371445) |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  |  |
-| [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  |  |
+| [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling | 0 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  |  |
 | [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368362577) |  |  |
 | [highspy:1.15.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/highspy/1.15.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igraph:0.11.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igraph/0.11.9.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52376194658) |  |  |  |
@@ -71,7 +72,7 @@ State files:
 | [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [scipy:1.17.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scipy/1.17.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [scs:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scs/3.3.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [shap:0.54.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shap/0.54.1.yaml) | backfilling | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52376187264) |  |  |  |
+| [shap:0.54.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shap/0.54.1.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52376187264) |  |  |  |
 | [solders:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/solders/0.26.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [spacy-alignments:0.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/spacy-alignments/0.9.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [statsmodels:0.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/statsmodels/0.15.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -80,7 +81,6 @@ State files:
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368355864) |  |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52282363979) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
-| [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-autoconf.yaml) | porting | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52377203604) |  | [#6611](https://github.com/riseproject-dev/python-wheels/pull/6611) |  |
 | [cmeel-hwloc:2.11.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-hwloc.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374330469) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52379444692) | [#6612](https://github.com/riseproject-dev/python-wheels/pull/6612) |  |
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368313646) |  |  |
@@ -96,7 +96,7 @@ State files:
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52379452590) | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368348235) |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368341744) |  |  |
-| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
+| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | triaged |  |  |  |  |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  |  |  |  |
@@ -129,14 +129,14 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [cedarpy:4.12.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cedarpy.yaml) |  |  |  |  |  | pushed: cedarpy: declare v4.12.3 |
-| [cel-expr-python:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cel-expr-python.yaml) |  |  |  |  |  | pushed: cel-expr-python: declare v0.1.4 |
-| [certbot-dns-multi:5.10.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/certbot-dns-multi.yaml) |  |  |  |  |  | pushed: certbot-dns-multi: declare 7 versions |
-| [cftime:1.6.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cftime.yaml) |  |  |  |  |  | pushed: cftime: declare v1.6.7 |
-| [cgal:6.2.1.post202612162330](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cgal.yaml) |  |  |  |  |  | pushed: cgal: declare v6.2.1.post202612162330 |
-| [chalk-viztracer:1.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chalk-viztracer.yaml) |  |  |  |  |  | pushed: chalk-viztracer: declare v1.1.3 |
-| [chatxdk:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chatxdk.yaml) |  |  |  |  |  | pushed: chatxdk: declare 14 versions |
-| [chematic:1.3.16](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chematic.yaml) |  |  |  |  |  | pushed: chematic: declare 31 versions |
-| [chia-rs:0.56.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chia-rs.yaml) |  |  |  |  |  | pushed: chia-rs: declare 5 versions |
-| [chialisp:0.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chialisp.yaml) |  |  |  |  |  | pushed: chialisp: declare v0.7.0 |
-| [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) | merged |
+| [chiavdf:1.2.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/chiavdf.yaml) |  |  |  |  |  | pushed: chiavdf: declare 5 versions |
+| [circt:1.166.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/circt.yaml) |  |  |  |  |  | pushed: circt: declare 4 versions |
+| [ciris-server:0.7.10](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ciris-server.yaml) |  |  |  |  |  | pushed: ciris-server: declare 28 versions |
+| [ciris-verify:27.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ciris-verify.yaml) |  |  |  |  |  | pushed: ciris-verify: declare 52 versions |
+| [cisco-ai-skill-scanner:2.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cisco-ai-skill-scanner.yaml) |  |  |  |  |  | pushed: cisco-ai-skill-scanner: declare 7 versions |
+| [ciso8601:2.4.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ciso8601.yaml) |  |  |  |  |  | pushed: ciso8601: declare v2.4.1 |
+| [cityhash:0.4.11](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cityhash.yaml) |  |  |  |  |  | pushed: cityhash: declare v0.4.11 |
+| [clang-format:23.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clang-format.yaml) |  |  |  |  |  | pushed: clang-format: declare v23.1.4, v23.1.5 |
+| [clang-tidy:23.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clang-tidy.yaml) |  |  |  |  |  | pushed: clang-tidy: declare v23.1.6, v23.1.7, v23.1.8 |
+| [clevercsv:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/clevercsv.yaml) |  |  |  |  |  | pushed: clevercsv: declare v0.9.0 |
+| [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-autoconf.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52377203604) |  | [#6611](https://github.com/riseproject-dev/python-wheels/pull/6611) | merged |
