@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 125 blocked
-- 92 queued
-- 58 blocked-on-dependency
+- 91 queued
+- 59 blocked-on-dependency
 - 18 not-applicable
 - 17 backfilling
 - 12 porting
@@ -48,7 +48,7 @@ State files:
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289206575) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/onnxruntime-genai-core.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52303855934) |  |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52296568763) | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
-| [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-brial.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52291159010) |  | [#6603](https://github.com/riseproject-dev/python-wheels/pull/6603) |  |
+| [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-brial.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52291159010) |  | [#6603](https://github.com/riseproject-dev/python-wheels/pull/6603) |  |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-modules.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52291152239) |  |  |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting |  |  |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) | build waits for room |
 | [shap:0.54.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shap.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52300275696) |  |  |
@@ -79,10 +79,10 @@ State files:
 | [cmeel-mim-solvers](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mim-solvers.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52306540235) |  |  |
 | [cmeel-mimalloc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52306846367) |  |  |
 | [cmeel-mpc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpc.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52308568415) |  |  |
+| [cmeel-mpfr](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpfr.yaml) | queued |  |  |  |  | triage worker launched |
 | [datagrunt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302909170) |  |  |
-| [diffsol-jax](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/diffsol-jax.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52293411276) |  |  |
 | [dscribe](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dscribe.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52296391545) |  |  |
-| [google-tunix](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/google-tunix.yaml) | queued |  |  |  |  | triage worker launched |
+| [google-tunix](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/google-tunix.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52308734823) |  |  |
 | [hstrat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hstrat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52300283714) |  |  |
 | [kaldi-hmm-gmm](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/kaldi-hmm-gmm.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302135962) |  |  |
 | [lmcache](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lmcache.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52294429642) |  |  |
