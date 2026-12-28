@@ -97,7 +97,8 @@ jobs:
 
           cd /tmp
           git clone --depth 1 -b "releases/$MUMPS_VERSION" https://github.com/coin-or-tools/ThirdParty-Mumps.git
-          (cd ThirdParty-Mumps && ./get.Mumps && ./configure --prefix="$P" && make -j"$(nproc)" && make install)
+          # Serial: releases/3.0.13 misspells the dlr_type.lo -> lr_common.lo dependency, fixed after that release.
+          (cd ThirdParty-Mumps && ./get.Mumps && ./configure --prefix="$P" && make && make install)
 
           curl -fsSL "https://github.com/coin-or/Ipopt/archive/releases/$IPOPT_VERSION.tar.gz" | tar xz
           (cd "Ipopt-releases-$IPOPT_VERSION" && ./configure --prefix="$P" && make -j"$(nproc)" && make install)
