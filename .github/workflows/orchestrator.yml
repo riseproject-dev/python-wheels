@@ -5,10 +5,13 @@ name: Orchestrator
 
 on:
   # A push to main is what a worker, a merge or a published wheel leaves: the
-  # tick follows at once. A tick that changes no state file pushes nothing,
-  # so the tick that its own push raises is the last of the chain.
+  # tick follows at once. A tick that changes no state file pushes only its
+  # report, .state/summary.md, and that push raises no tick: the tick that
+  # the push of a state file raises is the last of the chain.
   push:
     branches: [main]
+    paths-ignore:
+      - .state/summary.md
   # What GitHub reports without a push, like the checks of a pull request or
   # a build that failed, is read on the schedule.
   schedule:
