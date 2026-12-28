@@ -1,6 +1,0 @@
-status: porting
-notes: |
-  PR #6589, branch package/schema-salad, head c1c84315b. Its checks are green. Build run 52220816703 (attempt 1): 13 of 14 jobs passed and publish was skipped. Only cp311-manylinux (job 161486203560, runner rise-riscv-runner-9u4fyimcy) failed, under a minute in, before any build: "Cannot connect to the Docker daemon at unix:///var/run/docker.sock". This is a runner flake, so nothing was committed and a rerun of the failed job is requested.
-  No comments or reviews on the PR, and its description is up to date. PyPI latest is still the declared 8.10.20261106141337.
-  Local, from the earlier MYPYPATH fix, cibuildwheel 4.2.0 inside the porting container (sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba) under QEMU: cp313-manylinux and cp315t-musllinux built and tested, 194 passed, 2 skipped each. Nothing was run locally for the flake.
-  Next: if the rerun passes, the orchestrator merges. If it fails, read the cp311-manylinux log: a build or test error needs a local reproduction and a fix, and a repeated Docker daemon error points to the runners, not to the workflow.
