@@ -31,3 +31,15 @@ versions:
     sha256: db5374d363f6cba4e335c400f04fbf3ca924de35efa45ce43d09d24a39738d11
     platform: manylinux
     requires-python: '>=3.9'
+- version: 1.55.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.56.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.57.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
