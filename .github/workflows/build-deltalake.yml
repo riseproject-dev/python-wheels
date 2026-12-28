@@ -100,7 +100,11 @@ jobs:
           only: cp312-manylinux_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          # Full perl: 0.19.x links reqwest's native-tls-vendored, whose
+          # openssl-src Configure dies on the image's minimal perl-interpreter
+          # with a missing FindBin (gotcha 46).
           CIBW_BEFORE_ALL_LINUX: >-
+            dnf -y install perl &&
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
           # `[tool.maturin] profile = "dev"` would ship an unoptimised wheel, so
           # the profile is selected here the way upstream's release jobs do.
