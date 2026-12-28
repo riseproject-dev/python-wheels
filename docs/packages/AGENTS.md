@@ -27,7 +27,8 @@ file paths.
   reports whether it is up to date or can be upgraded. A version that
   upstream ships for riscv64 for every target, or as pure Python, is no
   upgrade. One that it ships for riscv64 in part is an upgrade, for the
-  targets that are left. Read-only.
+  targets that are left. A version with no target at or above the CPython
+  floor is no upgrade either. Read-only.
 - `--declare`: applies that outcome to the working tree. It appends new
   `- version:` entries with empty target slots, and copies the previous
   version's `patches/<pkg>/<ver>/`. With `--base-file` (that package's YAML
@@ -100,6 +101,10 @@ public version (`2.13.0`).
     wheels do not serve an abi3 target.
   - A yanked wheel serves nothing, and neither does one whose
     `Requires-Python` leaves the Python of the target out.
+  - A `py3-none` riscv64 wheel serves its platform like any other riscv64
+    wheel. A `py3-none` release first loses the musllinux targets that the
+    package never recorded: a workflow that never built musllinux does not
+    start to because upstream now ships manylinux for riscv64.
   - A version with no target left is shipped upstream: it is no upgrade, and
     `--declare --version` refuses it. `--python-targets` removes such a
     version from the file when it has no published wheel, unless it is the
