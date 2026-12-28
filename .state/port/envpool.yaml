@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52374128198
 notes: |
   2026-12-28. Draft PR #6582, version 1.3.0 (PyPI latest is 1.4.0; declare it only after the port is on main). No review comments on the PR.
 
