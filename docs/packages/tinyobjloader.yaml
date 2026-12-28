@@ -11,3 +11,15 @@ versions:
     filename: tinyobjloader-2.0.0rc13-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: deedf14f04f8d71523516bdc6526fe33e298dfb262817184271083818cdb42c6
   - python: 3.12:musllinux
+- version: 2.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 2.0.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
