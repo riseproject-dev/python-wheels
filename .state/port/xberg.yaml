@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52391961485
 notes: |
   Port of xberg 1.5.5 (PyPI latest, tag v1.5.5). No riscv64 wheel on PyPI or pypi.riseproject.dev. docs/packages/xberg.yaml on main declares 1.5.5 with 3.11-abi3:manylinux and 3.11-abi3:musllinux, and the setup matrix gives two cp311 / cp311-abi3 rows. This iteration commits .github/workflows/build-xberg.yml on package/xberg. There are no patches and no package file change.
 
