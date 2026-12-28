@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 17:50:13 +0000
+Subject: [PATCH] package the vendored libraries' licences in the wheel
+
+Upstream-Status: To upstream [not filed upstream from this porting session, which does not open issues or PRs on repos other than riseproject-dev/python-wheels; the same gap exists in every fastsimdjson wheel on PyPI]
+
+The extension statically compiles the vendored simdjson, simdjson_arrow,
+simdjson_msgpack, zmij, zstd and libdeflate sources, each shipped with its
+licence as vendor/*-LICENSE (Apache-2.0, MIT and BSD). The project has no
+top-level LICENSE and declares no license-files, so the built wheel carries
+no licence text at all, although these licences require their text to
+travel with binary redistributions.
+
+Declare vendor/*-LICENSE in license-files so that setuptools places every
+one of them in dist-info/licenses/.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 15bdf0e..b382ce3 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -12,6 +12,7 @@ authors = [
+ ]
+ requires-python = ">=3.10"
+ license = "Apache-2.0"
++license-files = ["vendor/*-LICENSE"]
+ keywords = ["json", "simdjson", "parser", "simd", "performance"]
+ classifiers = [
+     "Development Status :: 5 - Production/Stable",
+-- 
+2.43.0
+
