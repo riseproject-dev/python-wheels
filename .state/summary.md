@@ -2,11 +2,11 @@
 
 Port: 1650 of 2191 packages (75.3 %, target 80 %).
 
-Backfill: 1320 of 10145 declared versions published (13.0 %).
+Backfill: 1320 of 10173 declared versions published (13.0 %).
 
-Pending: 8807 versions of 1545 packages, which would queue 39369 riscv64 jobs.
+Pending: 8835 versions of 1550 packages, which would queue 39503 riscv64 jobs.
 
-Queued or in progress: 75 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 56 versions, with no limit but the riscv64 jobs.
@@ -37,7 +37,7 @@ State files:
 | [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fastavro/1.9.7.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52395075334) |  |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52392306658) |  |  |  |
+| [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52392306658) |  |  |  |
 | [highspy:1.15.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/highspy/1.15.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hoglint/0.3.12.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igraph:0.11.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igraph/0.11.9.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -84,7 +84,7 @@ State files:
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | porting |  |  |  | [#6617](https://github.com/riseproject-dev/python-wheels/pull/6617) | build waits for room |
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52397830315) | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
-| [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52391582840) |  | [#6619](https://github.com/riseproject-dev/python-wheels/pull/6619) | worker launched |
+| [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52391582840) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52406116931) | [#6619](https://github.com/riseproject-dev/python-wheels/pull/6619) |  |
 | [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  |  |  | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) | build waits for room |
@@ -102,7 +102,7 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
-| [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52404747648) |  |  |
+| [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | triaged |  |  |  |  | pushed: passagemath-lcalc: declare 5 versions |
 | [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52404753493) |  |  |
 | [causalml:0.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/causalml.yaml) | triaged |  |  |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
@@ -138,13 +138,12 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
-| [scikit-learn-extra:0.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scikit-learn-extra.yaml) |  |  |  |  |  | pushed: scikit-learn-extra: declare v0.3.1 |
-| [scikit-learn-intelex:2026.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scikit-learn-intelex.yaml) |  |  |  |  |  | pushed: scikit-learn-intelex: declare v2026.2.0, v2026.3.0, v2026.4.0 |
-| [scipp:26.11.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scipp.yaml) |  |  |  |  |  | pushed: scipp: declare v26.9.0, v26.11.0 |
-| [scout-apm:4.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scout-apm.yaml) |  |  |  |  |  | pushed: scout-apm: declare v4.0.0, v4.2.0, v4.2.1 |
-| [scrapli:2026.12.26](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scrapli.yaml) |  |  |  |  |  | pushed: scrapli: declare 5 versions |
-| [scrapli2:2.0.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scrapli2.yaml) |  |  |  |  |  | pushed: scrapli2: declare 5 versions |
-| [scs:3.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scs.yaml) |  |  |  |  |  | pushed: scs: declare v3.3.2, v3.4.0 |
-| [scylla-driver:3.29.14](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scylla-driver.yaml) |  |  |  |  |  | pushed: scylla-driver: declare v3.29.13, v3.29.14 |
-| [sea-g2p:0.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sea-g2p.yaml) |  |  |  |  |  | pushed: sea-g2p: declare 5 versions |
-| [secantusdb:0.7.0b3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/secantusdb.yaml) |  |  |  |  |  | pushed: secantusdb: mark v0.7.0b3 yanked upstream |
+| [segyio:1.9.16](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/segyio.yaml) |  |  |  |  |  | pushed: segyio: declare v1.9.15, v1.9.16 |
+| [semantic-text-splitter:0.33.6](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/semantic-text-splitter.yaml) |  |  |  |  |  | pushed: semantic-text-splitter: declare 5 versions |
+| [semgrep:1.190.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/semgrep.yaml) |  |  |  |  |  | pushed: semgrep: declare 8 versions |
+| [sentencex:1.0.42](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sentencex.yaml) |  |  |  |  |  | pushed: sentencex: declare 11 versions |
+| [sentry-cli:4.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sentry-cli.yaml) |  |  |  |  |  | pushed: sentry-cli: declare 13 versions |
+| [serpyco-rs:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/serpyco-rs.yaml) |  |  |  |  |  | pushed: serpyco-rs: declare 4 versions |
+| [shap:0.54.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shap.yaml) |  |  |  |  |  | pushed: shap: declare v0.53.0 |
+| [shellcheck-py:0.12.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shellcheck-py.yaml) |  |  |  |  |  | pushed: shellcheck-py: declare v0.12.0.1 |
+| [shellsim:0.1.39](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/shellsim.yaml) |  |  |  |  |  | pushed: shellsim: declare 30 versions |
