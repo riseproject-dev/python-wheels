@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 126 blocked
-- 90 blocked-on-dependency
-- 50 queued
+- 91 blocked-on-dependency
+- 49 queued
 - 27 backfilling
 - 18 not-applicable
 - 17 triaged
@@ -87,7 +87,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [cmeel-casadi-kin-dyn](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-casadi-kin-dyn.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327829019) |  |  |
-| [cmeel-mim-solvers](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mim-solvers.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52306540235) |  |  |
 | [cmeel-mimalloc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52306846367) |  |  |
 | [cmeel-mpc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpc.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52308568415) |  |  |
 | [cmeel-mpfr](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpfr.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52308888726) |  |  |
@@ -131,6 +130,7 @@ State files:
 | [python-lzo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/python-lzo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329116740) |  |  |
 | [querysource](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/querysource.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329557292) |  |  |
 | [sciqlopplots](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sciqlopplots.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329754923) |  |  |
+| [spikard](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | queued |  |  |  |  | triage worker launched |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
