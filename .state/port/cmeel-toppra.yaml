@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-27. Latest PyPI release 0.6.8 (build number 1), no riscv64 wheel on PyPI or
   pypi.riseproject.dev; no build-cmeel-toppra.yml on main (build-toppra.yml is the different
