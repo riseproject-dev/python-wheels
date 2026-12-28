@@ -1,52 +1,34 @@
 status: porting
+run: null
 notes: |
-  Triaged 2026-12-28 against PyPI 10.8.17 (latest, tag passagemath-10.8.17,
-  cd2cf90458d6). Genuine gap: PyPI ships sdist plus cp311-cp311, cp312-abi3 and
-  cp314-cp314t wheels for manylinux/musllinux x86_64/aarch64 and macOS only. There is
-  no riscv64 wheel on PyPI, the RISE simple page 404s, main has no
-  build-passagemath-buckygen.yml and there is no package/passagemath-buckygen PR.
-  The earlier park (objects/categories missing on RISE) is resolved.
+  Port committed on package/passagemath-buckygen: build-passagemath-buckygen.yml
+  (modelled on build-passagemath-palp.yml) plus a licence patch (LICENSE with
+  GPL-2.0 for the package, LICENSE.buckygen with buckygen.c's notice and GPL-3.0)
+  for every declared version, 10.8.12 to 10.8.17. The tick declared 10.8.12-10.8.16
+  on main after triage (commit 3f04844af, upstream releases since 2026-09-15); the
+  package file is unchanged by the branch. PyPI latest is still 10.8.17.
 
-  Package file: 10.8.17 with six targets from check_versions.py --python-targets:
-  3.11, 3.12-abi3, 3.14t x manylinux/musllinux (pending_versions --python-matrix
-  prints six rows). requires-python >=3.11,<3.15.
+  Local run (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  cibuildwheel 4.2.0 with the workflow's own inputs, quay.io/pypa/manylinux_2_39_riscv64
+  under QEMU): cp312-abi3 manylinux 10.8.17 built and tested in about 21 minutes,
+  passagemath_buckygen-10.8.17-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl.
+  Build deps came from RISE wheels (categories 10.8.17, cysignals 1.12.6). The post-build
+  check (tag, sage/libs/buckygen .so, sage_wheels/bin/buckygen, licence files) passed and
+  the test passed: `import sage.libs.buckygen` plus buckygen fullerene counts
+  C20..C80 (all and IPR) and planar_code output for C60. The bundled binary is ET_EXEC
+  at 0x10000 but needs only libc, so auditwheel leaves it alone and it runs (no
+  -Ttext-segment LDFLAGS needed, as for palp). `import passagemath_buckygen` needs
+  passagemath-graphs, so the test does not import it. The gpl_sources steps
+  (passagemath-conf sdist plus buckygen-1.1.zip from the Sage mirror, sha256 from
+  checksums.ini) were run locally for 10.8.12 and 10.8.17.
 
-  Shape (same as passagemath-nauty/-cddlib, use build-passagemath-cddlib.yml as the
-  model): source is pkgs/sagemath-buckygen at the tag; use source: pypi-sdist.
-  setup.py calls sage_setup(spkgs=['buckygen'], py_limited_api=True);
-  sage/libs/buckygen.pyx is an empty marker extension. passagemath-conf's make builds
-  the buckygen spkg (1.1, single portable C file buckygen.c + splay.c, plain
-  `$CC -O3 -std=gnu17`, no arch-specific code) into SAGE_LOCAL/bin, and repair_wheel.py
-  (in [tool.cibuildwheel.linux] repair-wheel-command, before auditwheel) tars
-  bin/buckygen into sage_wheels/bin. Keep that repair step, but pin
-  "passagemath-conf~=<version>.0" in the repair command as cddlib does (gotcha 721),
-  and consider LDFLAGS=-Wl,-Ttext-segment=0x200000 on manylinux for the non-PIE
-  bundled binary (gotcha 595, as cddlib). The buckygen tarball (buckygen-1.1.zip,
-  sha256 c151b33078913bed7f72977821d246c6dda5e01b64a53d963b5f95b65852e634) has no
-  upstream_url in build/pkgs/buckygen/checksums.ini; it comes from the Sage mirrors
-  (verified at mirrors.mit.edu/sage/spkg/upstream/buckygen/). host-requires: gmp,
-  mpc, mpfr (devel packages in before-all).
+  Left to CI: the other five targets (cp311, cp314t, musllinux) and the older
+  versions. RISE has categories/objects riscv64 wheels only for 10.8.13, 10.8.16
+  and 10.8.17; building 10.8.12, 10.8.14 and 10.8.15 needs them from source in build
+  isolation, which may be slow or fail. If so, block those versions on
+  passagemath-categories/-objects of the same version rather than drop them.
 
-  Dependencies: [project] dependencies are empty, so the wheel has no runtime
-  dependency. Build requires: setuptools>=77, pkgconfig, passagemath-conf (sdist
-  only, pure), passagemath-setup and -environment (py3-none-any),
-  passagemath-categories and passagemath-objects ~=10.8.17.0 (RISE has riscv64 wheels
-  for cp311-cp314 and cp314t, manylinux and musllinux), cython >=3.1,<3.4 (pure
-  fallback available), cysignals (RISE: 1.12.5 for cp311-cp313, 1.12.6/1.13.0 for
-  cp312+/cp314t). Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
-  PIP_PREFER_BINARY=true.
-
-  Tests: upstream tox runs sage-runtests on sage/graphs/graph_generators.py with the
-  test extra passagemath-graphs~=10.8.17.0 + passagemath-repl. passagemath-graphs
-  10.8.17 is not on RISE yet (backfilling on main, run 52300580933); only 10.8.13 is.
-  Do not source-build graphs in the test: smoke-test the bundled binary instead, e.g.
-  run sage_wheels/bin/buckygen on a small vertex count and check the fullerene count
-  (C30 has 3 isomers; take the exact flags from buckygen-guide.txt, not run here) and import
-  sage.libs.buckygen / passagemath_buckygen. Once graphs 10.8.17 is published, the
-  upstream doctest can be added.
-
-  License: package GPL-2.0-or-later (sdist pyproject at the tag); bundled buckygen.c
-  says GPL v3 or any later version, hence GPL-2.0-or-later AND GPL-3.0-or-later. The
-  sdist ships no LICENSE file: add a licence patch like
-  patches/passagemath-cddlib/10.8.13 (package licence plus buckygen's), and check
-  whether a GPL source-collection job is needed, as for bliss/cliquer.
+  Next: the orchestrator dispatches the build on the PR branch. Once
+  passagemath-graphs 10.8.17 is on RISE, upstream's doctest of
+  sage/graphs/graph_generators.py can replace the smoke test.
