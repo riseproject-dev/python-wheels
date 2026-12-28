@@ -1,0 +1,8 @@
+package-name: aim
+source-code: https://github.com/aimhubio/aim
+license: Apache-2.0
+versions:
+- version: 3.29.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
