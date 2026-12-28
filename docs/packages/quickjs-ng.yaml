@@ -43,3 +43,11 @@ versions:
     requires-python: <4.0,>=3.10
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
+- version: 0.18.0.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.18.0.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
