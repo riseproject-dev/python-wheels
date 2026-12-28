@@ -1,0 +1,185 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-palp is split out of the passagemath/passagemath monorepo at
+# pkgs/sagemath-palp, tagged passagemath-<version>. Upstream builds it with
+# cibuildwheel from the package directory: setup.py's sage_setup(spkgs=['palp'])
+# runs passagemath-conf's `make palp-ensure`, and the repair-wheel-command of
+# its pyproject.toml copies the PALP programs into sage_wheels/bin.
+name: Build passagemath-palp wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-palp.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-palp.yml'
+      - 'docs/packages/passagemath-palp.yaml'
+      - 'patches/passagemath-palp/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-palp.yml'
+      - 'docs/packages/passagemath-palp.yaml'
+      - 'patches/passagemath-palp/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/palp's own pin (package-version.txt, checksums.ini) in
+  # passagemath-conf, which downloads and builds it during the wheel build.
+  PALP_VERSION: '2.21'
+  PALP_SHA256: 7e4a7bf219998a844c0bcce0a176e49d0743cb4b505a0e195329bf2ec196ddd7
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-palp
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-palp ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    env:
+      PASSAGEMATH_PALP_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Fetch pinned PALP source
+        run: |
+          set -euo pipefail
+          curl -fsSLo "palp-${PALP_VERSION}.tar.gz" "https://hep.itp.tuwien.ac.at/~kreuzer/CY/palp/palp-${PALP_VERSION}.tar.gz"
+          echo "${PALP_SHA256}  palp-${PALP_VERSION}.tar.gz" | sha256sum -c -
+
+      # passagemath-conf carries build/pkgs/palp (spkg-install.in and the
+      # patch it applies to PALP before building the bundled programs).
+      - name: Fetch passagemath-conf sdist
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import hashlib, json, os, urllib.request
+          version = os.environ["PASSAGEMATH_PALP_VERSION"]
+          with urllib.request.urlopen(f"https://pypi.org/pypi/passagemath-conf/{version}/json") as r:
+              sdist, = [u for u in json.load(r)["urls"] if u["packagetype"] == "sdist"]
+          data = urllib.request.urlopen(sdist["url"]).read()
+          assert hashlib.sha256(data).hexdigest() == sdist["digests"]["sha256"], sdist["filename"]
+          open(sdist["filename"], "wb").write(data)
+          print(sdist["filename"], "ok")
+          EOF
+
+      - run: tar cf gpl-sources.tar palp-*.tar.gz passagemath_conf-*.tar.gz
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-palp-${{ env.PASSAGEMATH_PALP_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-palp ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before it
+    # creates that directory, so the build fails in a fresh container.
+    # Upstream's own repair-wheel-command pip installs passagemath-conf
+    # unpinned; pin it to the release the build step used, as
+    # build-passagemath-cddlib.yml does.
+    # The test extras (passagemath-polyhedra, -flint, -pari, -repl) are not
+    # built for riscv64, and `import passagemath_palp` needs
+    # passagemath-polyhedra, so the test imports sage.libs.palp alone and
+    # runs PALP's own `make check` suite
+    # against the bundled programs instead, for every dimension upstream
+    # builds, in the C locale its `sort`-based expected outputs assume; the
+    # five mori tests that need Singular are left out.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-palp
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - ${{ matrix.wheel-tag }} $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        assert len(wheels) == 1, wheels
+        for whl in wheels:
+            assert f"-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/palp") and n.endswith(".so") for n in names), whl
+            progs = {f"sage_wheels/bin/{p}{d}.x" for p in ("class", "cws", "mori", "nef", "poly") for d in ("", "-4d", "-5d", "-6d", "-11d")}
+            assert progs <= set(names), (whl, sorted(progs - set(names)))
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.palp"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev curl; fi &&
+        curl -fsSLo /tmp/palp.tar.gz https://hep.itp.tuwien.ac.at/~kreuzer/CY/palp/palp-2.21.tar.gz &&
+        echo "7e4a7bf219998a844c0bcce0a176e49d0743cb4b505a0e195329bf2ec196ddd7  /tmp/palp.tar.gz" | sha256sum -c - &&
+        mkdir -p /tmp/palp-tests && tar xzf /tmp/palp.tar.gz -C /tmp/palp-tests --strip-components=1 &&
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-command: >
+        python -c "import sage.libs.palp; print(sage.libs.palp.__file__)" &&
+        bin=$(python -c "import sysconfig; print(sysconfig.get_path('platlib'))")/sage_wheels/bin &&
+        cd "$(mktemp -d)" && cp -r /tmp/palp-tests/tests . &&
+        for p in class cws mori nef poly; do test -x "$bin/$p.x" || exit 1;
+        for d in 4 5 6 11; do ln -s "$bin/$p-${d}d.x" .; done; done &&
+        for t in $(grep -L SINGULAR tests/*.sh); do
+        for d in 4 5 6 11; do LC_ALL=C DIM=$d sh "$t" || exit 1; done; done
+
+  publish:
+    name: Publish passagemath-palp ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-palp
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-palp-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: PALP
