@@ -1,0 +1,184 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux`, `musllinux` and `python` jobs of
+# https://github.com/xdas-dev/xinterp/blob/0.2.1/.github/workflows/CI.yml
+name: Build xinterp wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/xinterp.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-xinterp.yml'
+      - 'docs/packages/xinterp.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-xinterp.yml'
+      - 'docs/packages/xinterp.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: ./.github/workflows/_setup.yml
+    with:
+      package: xinterp
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build xinterp ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      XINTERP_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout xinterp ${{ env.XINTERP_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: xdas-dev/xinterp
+          ref: ${{ env.XINTERP_VERSION }}
+          persist-credentials: false
+
+      - name: Determine target interpreter
+        id: interp
+        run: |
+          v="${{ matrix.python }}"
+          v="${v#cp}"
+          echo "value=python${{ matrix.python-version }}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v%t}-${{ matrix.wheel-tag }}" >> "$GITHUB_OUTPUT"
+          echo "prefix=/opt/python/cp${v%t}-${{ matrix.wheel-tag }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          args: --release --out dist --interpreter ${{ steps.interp.outputs.value }}
+          sccache: false
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            dist/xinterp-${XINTERP_VERSION}-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | grep -E 'xinterp/rust\..*\.so$'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE$'
+          libs="$(unzip -Z1 "$wheel" | sed -nE 's|^xinterp\.libs/([^-.]+).*|\1|p' | sort -u | tr '\n' ' ')"
+          echo "bundled: ${libs:-none}"
+          [ "$libs" = "${{ matrix.platform == 'musllinux' && 'libgcc_s ' || '' }}" ]
+
+      # tests/test_readme.py runs the examples of ../README.md, and
+      # pyproject.toml carries upstream's pytest and coverage settings. The
+      # xinterp/ source package is left out so that it cannot shadow the wheel.
+      - name: Stage tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/xinterp-tests"
+          cp -r tests README.md pyproject.toml "$RUNNER_TEMP/xinterp-tests/"
+
+      - name: Test wheel
+        if: matrix.platform == 'musllinux'
+        env:
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+          PIP_PREFER_BINARY: 'true'
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" -v "$RUNNER_TEMP/xinterp-tests:/src:ro" \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY -w / "$IMAGE" sh -ec "
+            ${{ steps.interp.outputs.prefix }}/bin/python -m venv /venv
+            /venv/bin/python -m pip install --find-links /dist xinterp 'pytest>=7' 'pytest-cov>=5'
+            cp -r /src /work
+            cd /work
+            /venv/bin/python -c 'import xinterp, xinterp.rust; print(xinterp.rust.__file__)'
+            /venv/bin/python -m pytest -q -p no:cacheprovider"
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          uv pip install xinterp --find-links dist --force-reinstall 'pytest>=7' 'pytest-cov>=5'
+          cd "$RUNNER_TEMP/xinterp-tests"
+          python -c 'import xinterp, xinterp.rust; print(xinterp.rust.__file__)'
+          python -m pytest -q -p no:cacheprovider
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: xinterp-${{ env.XINTERP_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for xinterp ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: ./.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: xinterp
+      version: ${{ matrix.version }}
+      # auditwheel's musllinux policy does not allowlist libgcc_s, so the musl wheels vendor it.
+      packages: gcc
+
+  publish:
+    name: Publish xinterp ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: xinterp
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: xinterp-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
