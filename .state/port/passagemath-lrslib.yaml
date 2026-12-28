@@ -1,6 +1,47 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The notes park the package because passagemath-objects and passagemath-categories were not on the RISE registry. Both are built on main now, and the registry has passagemath-objects 10.8.17 and passagemath-categories 10.8.17. The 10.8.17 sdist of this package build-requires passagemath-categories ~= 10.8.17.0 and passagemath-objects ~= 10.8.17.0, so no wheel it needs to build is missing any more.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against 10.8.17, the latest PyPI release (git tag passagemath-10.8.17 of
+  github.com/passagemath/passagemath; the distribution lives in pkgs/sagemath-lrslib, and its
+  pyproject.toml is generated from pyproject.toml.m4).
 
-  RE-TRIAGED 2026-11-09 against tag passagemath-10.8.13 (latest non-rc per git ls-remote; 10.8.14 is at rc2 only). passagemath-objects is NOT on pypi.riseproject.dev yet: PR #3274 merged, but its post-merge Publish job failed with HTTP 403 and no main run has rebuilt it since (see passagemath-objects/-categories notes; a maintainer must re-dispatch build-passagemath-objects.yml on main with version=10.8.13 - this session's dispatch was also refused by its permission policy). At 10.8.13 [build-system] requires sagemath_categories AND sagemath_objects (plus setuptools, pkgconfig, sage_conf, sage_setup, sagemath_environment, cython, cysignals); blocked on passagemath-categories, which is itself only waiting on the objects publish. License checked and clean: the lrslib that build/pkgs/lrslib pins is passagemath's autotoolized fork (github.com/mkoeppe/lrslib releases, upstream_url pinned in checksums.ini), released under GPL-2.0-or-later per SPKG.rst - not the historical non-commercial terms of some older lrs versions. Port notes for later: sage_setup(spkgs=['lrslib'], py_limited_api=True) -> cp312-abi3 + cp314t; host-requires lrslib + gmp/mpc/mpfr; keep upstream's repair_wheel.py repair-wheel-command; mplrs (MPI) is only built if mpic++ is found, so leave MPI out. Test extra needs passagemath-flint/-polyhedra/-repl, none on riscv64.
+  Gap: PyPI 10.8.17 ships cp311, cp312-abi3 and cp314t wheels for manylinux/musllinux x86_64 and
+  aarch64 plus macOS, with no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-lrslib/ is 404.
+  main has no build-passagemath-lrslib.yml, and there is no package/passagemath-lrslib pull request
+  in any state. The wheels are compiled (Cython extension sage/libs/lrslib.pyx linked to liblrs) and
+  bundle the lrs/nash/redund executables. requires-python >=3.11,<3.15.
+
+  Targets from check_versions.py: 3.11, 3.12-abi3 and 3.14t, each for manylinux and musllinux (6 rows).
+  setup.py calls sage_setup(spkgs=['lrslib'], py_limited_api=True).
+
+  Build dependencies at the sdist ([build-system] requires): setuptools>=77, pkgconfig,
+  passagemath-conf ~=10.8.17.0 (sdist only, as for every passagemath port on main),
+  passagemath-setup and passagemath-environment ~=10.8.17.0 (py3-none-any), passagemath-categories and
+  passagemath-objects ~=10.8.17.0 (RISE has cp311, cp312, cp313, cp314 and cp314t, manylinux and
+  musllinux, for both), cython >=3.1,<3.4, and cysignals >=1.11.2,!=1.12.0 (>=1.12.6 on 3.14). RISE
+  has cysignals 1.12.5 for cp311 and 1.12.6/1.13.x for cp312-cp314t on both platforms. No build
+  dependency is missing. Runtime dependencies: none declared.
+  Native: lrslib (passagemath's autotoolized fork 071b+autotools-2021-07-13, upstream_url
+  github.com/mkoeppe/lrslib releases, see build/pkgs/lrslib) plus gmp, mpfr and mpc, built in the
+  container. mplrs is built only when mpic++ is found, so leave MPI out.
+
+  Recipe: follow build-passagemath-cddlib.yml and build-passagemath-tdlib.yml on main (same sage_setup
+  spkg shape) and upstream .github/workflows/wheels.yml at the tag. Keep the repair-wheel-command from
+  [tool.cibuildwheel.linux] in the pyproject: pip install passagemath-conf auditwheel, then
+  repair_wheel.py {wheel} (copies SAGE_LOCAL/bin/*lrs*, *nash*, redund* into sage_wheels/bin), then
+  auditwheel repair. Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true for categories, objects and cysignals.
+
+  Tests: the test extra needs passagemath-flint, -polyhedra and -repl ~=10.8.17.0. None is on
+  riscv64 (flint and polyhedra are blocked-on-dependency in .state/port). Do as cddlib does: a
+  smoke test that imports sage.libs.lrslib and runs the bundled lrs binary from sage_wheels/bin on a
+  small input.
+
+  License: GPL-2.0-or-later. The sdist pyproject declares it, the Sage library code is GPL v2+
+  (COPYING.txt at the tag), and build/pkgs/lrslib/SPKG.rst says lrslib is GPL v2+. The top-level
+  COPYING.txt says the whole distribution is GPL-3.0 only; this per-distribution wheel follows the
+  cddlib precedent on main. The wheel bundles lrslib and the GMP/MPFR/MPC libraries (LGPL), so add a
+  gpl_sources job.
+
+  Risks: lrslib's autotools build on riscv64 is untested (an old 2021 tarball with an old
+  config.guess may not know riscv64; regenerate it or use autoreconf if configure fails). Also check
+  that the cp312-abi3 tag really comes out and is not cp312-cp312.
