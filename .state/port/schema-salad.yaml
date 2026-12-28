@@ -1,5 +1,4 @@
 status: porting
-rerun: true
 notes: |
   PR #6589, branch package/schema-salad, head c1c84315b. Its checks are green. Build run 52220816703 (attempt 1): 13 of 14 jobs passed and publish was skipped. Only cp311-manylinux (job 161486203560, runner rise-riscv-runner-9u4fyimcy) failed, under a minute in, before any build: "Cannot connect to the Docker daemon at unix:///var/run/docker.sock". This is a runner flake, so nothing was committed and a rerun of the failed job is requested.
   No comments or reviews on the PR, and its description is up to date. PyPI latest is still the declared 8.10.20261106141337.
