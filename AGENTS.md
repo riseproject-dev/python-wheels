@@ -29,9 +29,9 @@ search the entire `gotchas/` directory.
 
 ## Port and backfill pipeline and `.state/`
 
-New packages are ported, the pending versions of the packages on `main` are
-built, and what PyPI yanked or upstream now ships is recorded, by an
-orchestrator workflow and three worker workflows, not by a long-lived session.
+New packages are ported, the versions that upstream releases are declared,
+the pending versions of the packages on `main` are built, and what PyPI yanked
+or upstream now ships is recorded, by an orchestrator workflow and three worker workflows, not by a long-lived session.
 
 - `.github/workflows/orchestrator.yml` runs `python -m pipeline tick --push` on
   a schedule and on every push to `main`. The tick is plain code
@@ -105,10 +105,11 @@ orchestrator workflow and three worker workflows, not by a long-lived session.
   The orchestrator writes a file only when no worker runs for that package.
 - Both queues start what a `blocked_on` list names first, then follow
   `dashboard/results.json`, from the most to the least downloaded package.
-- Upgrades stay manual: the orchestrator never adds a version to
-  `docs/packages/`. A version that is pending on `main` is backfill work. The
-  one version that is declared without a maintainer is a version that a
-  blocked package waits for: see "Versions to declare".
+- Upgrades are automatic: a tick declares in `docs/packages/` the versions
+  that upstream released since 2026-09-15, in a commit to `main`: see "New
+  versions, yanked versions and deprecations". A version that is pending on
+  `main` is backfill work. An older version is declared by a maintainer, or
+  because a blocked package waits for it: see "Versions to declare".
 
 ### Limits
 
@@ -316,7 +317,8 @@ A backfill builds and publishes one pending version of a package that is on
 - The orchestrator deletes the file once the version is no longer pending on
   `main`. A green run that leaves the version pending makes it
   `needs-maintainer`. The file of a version that `main` does not declare is
-  deleted too, unless it is a version to declare.
+  deleted too, unless it is a version to declare or its status is `parked`:
+  a tick never declares a version whose file is `parked`.
 - To answer a `needs-maintainer` question, edit `notes` and set `backfilling`.
   Keep `run` to send a worker to that run again, or set `run: null` to get a
   new build. Deleting a file re-queues the version from scratch; `parked` excludes
@@ -332,7 +334,8 @@ A backfill builds and publishes one pending version of a package that is on
 A package can wait for a version that `main` does not declare: its state file
 is `blocked-on-dependency`, and a `blocked_on` entry names `<name>==<version>`
 of a package that `main` builds. The backfill flow declares that version and
-builds it. No other version is declared without a maintainer.
+builds it. It is how a version from before 2026-09-15 is declared without a
+maintainer: a tick declares the later ones by itself.
 
 - A version is to declare while such an entry names it, no `docs/packages/`
   file of its package declares it, and neither PyPI nor the RISE registry has
@@ -361,11 +364,25 @@ builds it. No other version is declared without a maintainer.
   `blocked-on-dependency` file returns to `backfilling`, and gets a worker,
   once its own `blocked_on` entries are available.
 
-### Yanked versions and deprecations
+### New versions, yanked versions and deprecations
 
-A tick also follows what PyPI changed for the packages that `main` builds
+A tick also follows what PyPI changed for every package that has a
+`docs/packages/` file, with or without a build workflow
 (`pipeline/upstream.py`). No other workflow does: there is no nightly.
 
+- A version that upstream released since 2026-09-15, and that the file does
+  not declare, is declared: the tick does what
+  `ci_scripts/check_versions.py --declare --since 2026-09-15` does, with the
+  same code. The version gets the empty slots of the targets that upstream
+  does not ship for riscv64, and a copy of the patches of the version before
+  it. A version that upstream ships for every target, or as pure Python, is
+  not declared, and neither is one with no target at or above the CPython
+  floor. The date is `SINCE` in `pipeline/upstream.py`.
+- A declared version is pending on `main`: the backfill flow builds it like
+  any other, under its limits. The commit that declares it builds nothing.
+- A version is never declared while `.state/backfill/<pkg>/<version>.yaml`
+  has the status `parked`. Without that file, a version that is removed from
+  a package file is declared again by the next tick.
 - A published version that PyPI yanked is marked `yanked: true`. A package
   whose latest release upstream ships for riscv64 for every target, or as pure
   Python, is prefixed with `deprecated:`, once no version before that release
@@ -382,26 +399,38 @@ A tick also follows what PyPI changed for the packages that `main` builds
   new version. It is deprecated even when the file declares that release,
   because upstream uploaded its riscv64 wheels after RISE built it. The
   versions before it that the file declares are still built first.
-- Each change is one commit that touches only `docs/packages/<pkg>.yaml` and
-  goes straight to `main`, with no pull request: `<pkg>: mark <versions>
+- Each change is one commit for one package, which goes straight to `main`,
+  with no pull request: `<pkg>: declare <versions>`, `<pkg>: mark <versions>
   yanked upstream`, `<pkg>: drop the targets that upstream ships` or
-  `<pkg>: deprecate our wheel`. It builds nothing. The
-  message of a deprecation names the `<pkg> riscv64 support` issue with
-  `Fixes #<issue>`. GitHub links the commit to the issue and leaves it open:
-  the App has only read access to issues.
-- A commit that cannot be put on `main` is dropped, and the package has its
-  turn again the next day.
-- A tick checks only the packages whose turn it is. A day has 96 turns of a
-  quarter of an hour, and a package always has the same one, so every package
-  is checked once a day. PyPI answers with every release of a package: that
-  answer is asked for outside the HTTP cache and is not kept.
-- A package is skipped while it has a running worker or an open pull request
-  of the bot. A change waits while a build of the package runs on `main`,
-  which publishes into the slots of the file.
+  `<pkg>: deprecate our wheel`. It touches only `docs/packages/<pkg>.yaml`,
+  and `patches/<pkg>/<version>/` for a version it declares. It builds
+  nothing. A commit declares versions or does the rest, never both: the next
+  tick makes the other one. The message of a deprecation names the
+  `<pkg> riscv64 support` issue with `Fixes #<issue>`. GitHub links the commit
+  to the issue and leaves it open: the App has only read access to issues.
+- Like every commit of the automation, these are created through the Git
+  Data API and signed by GitHub as the App. A tick makes 200 of them at
+  most, starts none after ten minutes, and pushes them 20 at a time. Its push
+  raises the next tick, which goes on.
+- Commits that cannot be put on `main` are dropped, and the next tick makes
+  them again.
+- Every tick checks every package. PyPI is asked through the HTTP cache, like
+  GitHub: it lets an answer be used for a quarter of an hour, then replies
+  `304 Not Modified` to its ETag until the package changes. PyPI answers with
+  every file of every release of a package, so the cache keeps only what the
+  pipeline reads of an answer (`trim()` in `pipeline/github.py`).
+- No package is left out. One waits for the next tick while a commit to its
+  file could collide with another one: while it has a running worker, while
+  `main` builds it and it has an open pull request of the bot, and while a
+  build of the package runs on `main`, which publishes into the slots of the
+  file.
+- A package that waits for its port gets its new versions too. Its pull
+  request does not hold them back: the branch leaves the package file of
+  `main` alone.
 - A mark, a dropped target or a deprecation that is reverted on `main` is made
-  again on the next turn of the package, for as long as PyPI says the same.
-- No version is declared: upgrades stay manual.
-  `ci_scripts/check_versions.py --summary` lists the new versions upstream.
+  again by the next tick, for as long as PyPI says the same.
+- `ci_scripts/check_versions.py --summary` lists the versions upstream that
+  no file declares, whatever their date.
 - A tick without `--push` reports the commits it would push.
 
 ## Package YAML and `check_versions.py`
