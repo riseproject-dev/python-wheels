@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triage 2026-12-28. PyPI latest eth-event 1.4.10 (Requires-Python >=3.10,<4),
   source https://github.com/iamdefinitelyahuman/eth-event tag v1.4.10 (active,
