@@ -1,13 +1,14 @@
 status: porting
+rerun: true
 notes: |
-  threaded 4.2.0 (Cython-compiled setuptools package, Apache-2.0); upstream ships no riscv64 wheel,
-  nothing on pypi.riseproject.dev, no runtime dependencies. Draft PR #6587 on package/threaded.
-  Repair: dispatched build 52170602447 (head 37d0d004e) failed on cp311 and cp312 at test-command
-  ("file or directory not found: test"). The wrapper stages test-sources under threaded/ in the test
-  directory, so test-command now starts with `cd threaded`.
-  Local: cibuildwheel 4.2.0 with the wrapper's environment, riscv64 under QEMU on
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  (the porting container was not used). The old command on cp312 failed with the same error as CI;
-  the fixed one built and tested cp312 and cp311 (16 passed, 7 skipped each, about 5 minutes each).
-  The verify_wheels check passed on the cp312 wheel. Publish was not run.
-  Next: the orchestrator dispatches a new build on the new head; repair again if red.
+  threaded 4.2.0 (Cython-compiled setuptools package, Apache-2.0); still the latest on PyPI, no riscv64
+  wheel there or on pypi.riseproject.dev, no runtime dependencies. Draft PR #6587 on package/threaded,
+  head c62942030; no comments or reviews.
+  Dispatched build 52197425261 (attempt 1) on that head: cp311 built and tested (16 passed, 7 skipped).
+  cp312 (job 161411176403, runner rise-riscv-runner-y7cr61qbf) failed seconds into cibuildwheel:
+  "Cannot connect to the Docker daemon at unix:///var/run/docker.sock", before any package step.
+  Judged a runner flake, so no commit and a rerun of the failed job.
+  Nothing was run locally this time. An earlier local run of the same test-command under QEMU built and
+  tested cp312 and cp311 on quay.io/pypa/manylinux_2_39_riscv64 (16 passed, 7 skipped each).
+  Next: the rerun of 52197425261. If cp312 fails again with the same Docker error, it is not a one-off:
+  look at the runner pool before changing the workflow.
