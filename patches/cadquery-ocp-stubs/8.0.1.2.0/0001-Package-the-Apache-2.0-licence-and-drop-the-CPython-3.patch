@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Tue, 15 Dec 2026 10:00:00 +0100
+Subject: [PATCH] Package the Apache-2.0 licence and drop the CPython 3.10 floor
+
+The stubs wheels published to PyPI carry no licence file: the legacy
+`license = { text = ... }` table suppresses setuptools' default licence glob
+and the project's `LICENSE` lives one directory above `pypi-stubs/` anyway.
+Declare the licence as a PEP 639 expression, which re-enables `license-files`,
+and glob `LICENSE*` so the `LICENSE` copied beside this file reaches
+`.dist-info/licenses/`. The "License ::" classifier has to go with it:
+setuptools rejects a classifier alongside a license expression.
+
+RISE distributes CPython 3.11 and newer only, so the wheel's
+`Requires-Python` starts at 3.11 instead of 3.10.
+
+Upstream-Status: To upstream [not yet submitted; the licence file location and the 3.10 floor depend on the maintainers' packaging layout]
+---
+ pypi-stubs/pyproject.toml | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/pypi-stubs/pyproject.toml b/pypi-stubs/pyproject.toml
+index 1111111..2222222 100644
+--- a/pypi-stubs/pyproject.toml
++++ b/pypi-stubs/pyproject.toml
+@@ -7,12 +7,10 @@ name = "cadquery-ocp-stubs"
+ version = "0.0.0.0"
+ description = "Typing stubs for cadquery-ocp based on the official CadQuery/OCP sources"
+ authors = [{ name = "Bernhard Walter" }]
+-requires-python = ">=3.10,<3.15"
++requires-python = ">=3.11,<3.15"
+ readme = "README.md"
+-license = { text = "Apache-2.0" }
+-classifiers = [
+-  "License :: OSI Approved :: Apache Software License",
+-]
++license = "Apache-2.0"
++license-files = ["LICENSE*"]
+ 
+ [tool.setuptools]
+ package-dir = { "cadquery_ocp_stubs" = "OCP-stubs" }
+-- 
+2.51.0
