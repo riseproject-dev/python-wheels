@@ -1,31 +1,37 @@
 status: porting
+run: null
 notes: |
-  Live check 2026-12-27: PyPI latest 6.12.1, 5 wheels (cp310-abi3 macOS universal2,
-  manylinux_2_34 x86_64, manylinux_2_39 aarch64, win_amd64, win_arm64), no sdist, no
-  riscv64 wheel. pypi.riseproject.dev has no shiboken6-generator. No build-shiboken6-generator.yml
-  on main, no package/shiboken6-generator PR. Real gap (compiled abi3 wheel with a bundled
-  libclang); target is 3.11-abi3:manylinux (upstream cp310-abi3 clamped to the floor).
+  2026-12-28 port worker: first commit on package/shiboken6-generator (workflow, patches
+  0001/0002 copied from patches/shiboken6/6.12.1, `patched: true` on 6.12.1). PyPI latest is
+  still 6.12.1, with no riscv64 wheel and none on pypi.riseproject.dev. The triage note that
+  the wheel requires shiboken6==6.12.1 is wrong: METADATA has no Requires-Dist.
 
-  Source: pyside-setup (https://code.qt.io/cgit/pyside/pyside-setup.git/) at tag v6.12.1;
-  the wheel is built with `setup.py bdist_wheel --build-type=shiboken6-generator
-  --qtpaths=/usr/bin/qtpaths6 --cmake=/usr/bin/cmake --skip-docs --limited-api=yes`.
-  The same build is already done, unpublished, as a build input in build-shiboken6.yml,
-  build-pyside6.yml, build-pyside6-essentials.yml and build-pyside6-addons.yml on main:
-  reuse their recipe (Rocky 10 manylinux riscv64 image, Qt6 + libclang from AppStream,
-  static libpython tarball /opt/_internal/static-libs-for-embedding-only.tar.xz restored
-  because the generator embeds CPython, auditwheel repair to manylinux_2_39_riscv64,
-  patchelf pin). Look at the patches those workflows apply (patches/shiboken6/).
+  Recipe: pyside-setup tag v6.12.1, `setup.py bdist_wheel --build-type=shiboken6-generator
+  --limited-api=yes` in manylinux_2_39_riscv64 with Rocky Qt 6.10.1 and LLVM 22.1.8, then
+  auditwheel 6.8.2 repair (grafts libclang, libLLVM, Qt6Core, ICU, libsystemd and others,
+  76 MB), then wheel unpack/pack, which adds pyside-setup LICENSES/ and the licence files of
+  every RPM in the auditwheel SBOM and drops the setup.py `-6.10.1` build tag. Result:
+  shiboken6_generator-6.12.1-cp311-abi3-manylinux_2_39_riscv64.whl. gpl_sources: gcc libcap
+  qt6-qtbase systemd-libs.
+  Test (wheel_tester.py samplebinding stage): a clean manylinux container, clang-libs for the
+  Clang built-in headers with LLVM_INSTALL_DIR=/usr (upstream's wheel ships none either),
+  pyside6-essentials 6.12.1 from RISE with --no-deps (Shiboken6ToolsConfig.cmake finds
+  PySide6), and the shiboken6 wheel built in the same job.
 
-  Dependencies: runtime shiboken6==6.12.1 (the generator wheel declares the exact version);
-  shiboken6 6.12.1 is declared and published in docs/packages/shiboken6.yaml (riscv64
-  cp311-abi3 manylinux_2_39). Build deps: Qt6 (qtpaths6, Qt6Core), libclang, cmake, ninja,
-  setuptools, wheel, distro, packaging from the container/PyPI. Install shiboken6 with
-  --no-deps in the build/test env as needed (build-order cycle noted in build-shiboken6.yml).
+  Local validation: under QEMU, in the image above (digest
+  sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8), not the porting
+  container. The build took 19 min and the test 3.5 min, both green: the samplebinding
+  generated, compiled with Py_LIMITED_API=0x030b0000 and main.py ran. The bundled libclang
+  and Qt6Core resolve from shiboken6_generator.libs, and the licence set covers every vendored RPM.
+  CI still has to run the build on a native riscv64 runner and the gpl_sources job.
 
-  License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only (as the sibling packages); the wheel
-  bundles libclang (Apache-2.0 WITH LLVM-exception), so check the gpl_sources / license
-  collection requirements. Test: upstream has no wheel test; smoke-test by running
-  `shiboken6-generator --version` / `import shiboken6_generator` and generating bindings
-  for a tiny header. Risks: wheel size (bundled libclang), auditwheel excludes for Qt/libclang,
-  dependents pyside6, pyside6-essentials and pyside6-addons stay blocked until the PySide6
-  wheels themselves are handled separately.
+  Maintainer follow-up, outside this port: the published RISE wheel
+  shiboken6-6.12.1-6.10.1-cp311-abi3 (tag shiboken6-v6.12.1-20261213210701) predates patch
+  0002 (added 2026-12-16 in #5275), so its bufferprocs_py37.h fails with "'getbufferproc'
+  does not name a type" when bindings are compiled at the 3.11 limited API on CPython 3.11.
+  Locally the samplebinding failed exactly this way against it. That is why the test uses
+  the shiboken6 wheel of the same build, as upstream's wheel_tester.py does. Rebuilding and
+  republishing shiboken6 6.12.1 (and 6.11.2, which has no 0002) would fix it for users.
+
+  Next: the orchestrator dispatches build-shiboken6-generator.yml on the PR branch. On a red
+  build, compare with the local logs above.
