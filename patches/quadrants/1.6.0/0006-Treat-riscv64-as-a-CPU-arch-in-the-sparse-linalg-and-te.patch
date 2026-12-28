@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Tue, 22 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Treat riscv64 as a CPU arch in the sparse linalg and tests
+
+SparseMatrixBuilder, SparseSolver and ConjugateGradient listed x64 and arm64
+as the CPU architectures, so every sparse matrix test failed on riscv64 with
+"SparseMatrix only supports CPU and CUDA for now". Add riscv64 next to them.
+
+The test suite hard-codes the per-arch lists too: the public API listing needs
+qd.riscv64, the clock intrinsic test needs riscv64 among the architectures
+with a 64-bit counter, and the pointer SNode test must not exclude only x64
+and arm64 as the CPU architectures where it is supported.
+
+Upstream-Status: To upstream [blocked on no upstream riscv64 CI to test against]
+---
+  python/quadrants/linalg/sparse_cg.py     | 2 +-
+  python/quadrants/linalg/sparse_matrix.py | 5 +++--
+  python/quadrants/linalg/sparse_solver.py | 3 ++-
+  tests/python/test_api.py                 | 1 +
+  tests/python/test_field.py               | 2 +-
+  tests/python/test_intrinsics.py          | 2 +-
+  6 files changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/python/quadrants/linalg/sparse_cg.py b/python/quadrants/linalg/sparse_cg.py
+index 2772993..0d8c2f1 100644
+--- a/python/quadrants/linalg/sparse_cg.py
++++ b/python/quadrants/linalg/sparse_cg.py
+@@ -29,7 +29,7 @@ class SparseCG:
+         self.b = b
+         if self.qd_arch == _qd_core.Arch.cuda:
+             self.cg_solver = _qd_core.make_cucg_solver(A.matrix, max_iter, atol, True)
+-        elif self.qd_arch == _qd_core.Arch.x64 or self.qd_arch == _qd_core.Arch.arm64:
++        elif self.qd_arch in (_qd_core.Arch.x64, _qd_core.Arch.arm64, _qd_core.Arch.riscv64):
+             if self.dtype == f32:
+                 self.cg_solver = _qd_core.make_float_cg_solver(A.matrix, max_iter, atol, True)
+             elif self.dtype == f64:
+diff --git a/python/quadrants/linalg/sparse_matrix.py b/python/quadrants/linalg/sparse_matrix.py
+index 7eb4f40..05b6a13 100644
+--- a/python/quadrants/linalg/sparse_matrix.py
++++ b/python/quadrants/linalg/sparse_matrix.py
+@@ -253,6 +253,7 @@ class SparseMatrixBuilder:
+             if quadrants_arch in [
+                 _qd_core.Arch.x64,
+                 _qd_core.Arch.arm64,
++                _qd_core.Arch.riscv64,
+                 _qd_core.Arch.cuda,
+             ]:
+                 self.ptr = _qd_core.SparseMatrixBuilder(
+@@ -277,7 +278,7 @@ class SparseMatrixBuilder:
+     def print_triplets(self):
+         """Print the triplets stored in the builder"""
+         quadrants_arch = get_runtime().prog.config().arch
+-        if quadrants_arch in [_qd_core.Arch.x64, _qd_core.Arch.arm64]:
++        if quadrants_arch in [_qd_core.Arch.x64, _qd_core.Arch.arm64, _qd_core.Arch.riscv64]:
+             self.ptr.print_triplets_eigen()
+         elif quadrants_arch == _qd_core.Arch.cuda:
+             self.ptr.print_triplets_cuda()
+@@ -285,7 +286,7 @@ class SparseMatrixBuilder:
+     def build(self, dtype=f32, _format="CSR"):
+         """Create a sparse matrix using the triplets"""
+         quadrants_arch = get_runtime().prog.config().arch
+-        if quadrants_arch in [_qd_core.Arch.x64, _qd_core.Arch.arm64]:
++        if quadrants_arch in [_qd_core.Arch.x64, _qd_core.Arch.arm64, _qd_core.Arch.riscv64]:
+             sm = self.ptr.build()
+             return SparseMatrix(sm=sm, dtype=self.dtype)
+         if quadrants_arch == _qd_core.Arch.cuda:
+diff --git a/python/quadrants/linalg/sparse_solver.py b/python/quadrants/linalg/sparse_solver.py
+index 3544d1a..e180185 100644
+--- a/python/quadrants/linalg/sparse_solver.py
++++ b/python/quadrants/linalg/sparse_solver.py
+@@ -32,6 +32,7 @@ class SparseSolver:
+             assert (
+                 quadrants_arch == _qd_core.Arch.x64
+                 or quadrants_arch == _qd_core.Arch.arm64
++                or quadrants_arch == _qd_core.Arch.riscv64
+                 or quadrants_arch == _qd_core.Arch.cuda
+             ), "SparseSolver only supports CPU and CUDA for now."
+             if quadrants_arch == _qd_core.Arch.cuda:
+@@ -58,7 +59,7 @@ class SparseSolver:
+         if isinstance(sparse_matrix, SparseMatrix):
+             self.matrix = sparse_matrix
+             quadrants_arch = quadrants.lang.impl.get_runtime().prog.config().arch
+-            if quadrants_arch == _qd_core.Arch.x64 or quadrants_arch == _qd_core.Arch.arm64:
++            if quadrants_arch in (_qd_core.Arch.x64, _qd_core.Arch.arm64, _qd_core.Arch.riscv64):
+                 self.solver.compute(sparse_matrix.matrix)
+             elif quadrants_arch == _qd_core.Arch.cuda:
+                 self.analyze_pattern(self.matrix)
+diff --git a/tests/python/test_api.py b/tests/python/test_api.py
+index 8eda78a..a79d94c 100644
+--- a/tests/python/test_api.py
++++ b/tests/python/test_api.py
+@@ -225,6 +225,7 @@ user_api[qd] = [
+     "reset",
+     "root",
+     "round",
++    "riscv64",
+     "rsqrt",
+     "select",
+     "set_logging_level",
+diff --git a/tests/python/test_field.py b/tests/python/test_field.py
+index 42cde42..22e23f2 100644
+--- a/tests/python/test_field.py
++++ b/tests/python/test_field.py
+@@ -395,7 +395,7 @@ def test_matrix_mult_field():
+         foo()
+ 
+ 
+-@test_utils.test(exclude=[qd.x64, qd.arm64, qd.cuda])
++@test_utils.test(exclude=[qd.x64, qd.arm64, qd.riscv64, qd.cuda])
+ def test_sparse_not_supported():
+     with pytest.raises(qd.QuadrantsRuntimeError, match="Pointer SNode is not supported on this backend."):
+         qd.root.pointer(qd.i, 10)
+diff --git a/tests/python/test_intrinsics.py b/tests/python/test_intrinsics.py
+index d3075d0..61d8d74 100644
+--- a/tests/python/test_intrinsics.py
++++ b/tests/python/test_intrinsics.py
+@@ -16,7 +16,7 @@ def _arch_supports_clock(arch):
+             qd._lib.core.DeviceCapability.spirv_has_int64
+         )
+     # CPU and CUDA/AMDGPU always support int64
+-    return arch in (qd.cuda, qd.amdgpu, qd.x64, qd.arm64)
++    return arch in (qd.cuda, qd.amdgpu, qd.x64, qd.arm64, qd.riscv64)
+ 
+ 
+ @test_utils.test()

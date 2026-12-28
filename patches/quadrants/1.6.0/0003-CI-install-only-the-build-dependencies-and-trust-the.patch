@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RISE Project CI <ci@riseproject.dev>
+Date: Sat, 12 Dec 2026 00:00:00 +0000
+Subject: [PATCH] CI: install only the build dependencies and trust the
+ checkout on riscv64
+
+The dev dependency group pulls pyright, which has no riscv64 wheel or sdist,
+and pip has no partial-success mode. Install only what build.py needs. cmake
+is pinned to the release that has a riscv64 wheel on the RISE registry, as
+PyPI's cmake has no riscv64 wheel and an sdist build needs OpenSSL headers.
+The checkout path is not upstream's /__w/quadrants/quadrants, so mark
+$GITHUB_WORKSPACE safe instead; submodules are already fetched by checkout.
+
+Upstream-Status: Inappropriate [riscv64 has no pyright wheel and the checkout path differs from upstream CI]
+Signed-off-by: RISE Project CI <ci@riseproject.dev>
+---
+ .../manylinux_wheel/1_prerequisites.sh          | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+diff --git a/.github/workflows/scripts_new/manylinux_wheel/1_prerequisites.sh b/.github/workflows/scripts_new/manylinux_wheel/1_prerequisites.sh
+index 03ca845..b316b48 100644
+--- a/.github/workflows/scripts_new/manylinux_wheel/1_prerequisites.sh
++++ b/.github/workflows/scripts_new/manylinux_wheel/1_prerequisites.sh
+@@ -3,12 +3,21 @@
+ set -ex
+ 
+ pip install -U pip
+-pip install --group dev
++if [[ "$(uname -m)" == "riscv64" ]]; then
++    pip install "cmake==3.31.6" "ninja==1.11.1.3" "nanobind>=2.12.0,<2.14.0" "scikit-build-core>=0.10" \
++        "setuptools_scm>=6.0" "numpy>=2.0.0" psutil requests
++else
++    pip install --group dev
++fi
+ 
+ yum install -y git wget
+-# Note: following depends on the name of the repo:
+-git config --global --add safe.directory /__w/quadrants/quadrants
+-git submodule update --init --jobs 2
++if [[ "$(uname -m)" == "riscv64" ]]; then
++    git config --global --add safe.directory "$GITHUB_WORKSPACE"
++else
++    # Note: following depends on the name of the repo:
++    git config --global --add safe.directory /__w/quadrants/quadrants
++    git submodule update --init --jobs 2
++fi
+ 
+ LLVM_DIR=$(python download_llvm.py | tail -n 1)
+ export PATH=${LLVM_DIR}/bin:$PATH
