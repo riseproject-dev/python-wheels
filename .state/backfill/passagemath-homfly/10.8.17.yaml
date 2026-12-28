@@ -1,21 +1,24 @@
 status: backfilling
-run: 52323658260
+run: null
 notes: |
-  Declared 10.8.17 for passagemath-standard-no-symbolics (blocked_on
-  passagemath-homfly==10.8.17). Commit "passagemath-homfly: add version 10.8.17"
-  adds the entry (cp311-cp314 + cp314t, manylinux/musllinux, via
-  check_versions.py --declare) and patches/passagemath-homfly/10.8.17/.
-  The 10.8.17 sdist only differs from 10.8.13 in version pins and README.
-  Patch change: both licence patches now target the sdist root (LICENSE,
-  LICENSE.gc, LICENSE.libhomfly) instead of pkgs/sagemath-homfly/; the
-  workflow builds from the PyPI sdist since #5002, where the old paths miss
-  the wheel. Same fix as passagemath-objects 10.8.17 (2ba4347f2).
-  Build deps: passagemath-objects 10.8.17, cython, cysignals and gmpy2 all
-  have RISE riscv64 wheels.
+  Run 52323658260 (attempt 1): all ten 10.8.17 jobs failed while they
+  installed the build dependencies. cibw-environment-linux replaces the
+  CIBW_ENVIRONMENT of _build-cibuildwheel.yml, so the build lost the RISE
+  index and pip built passagemath-objects 10.8.17 from its sdist. That pulled
+  in the passagemath-conf 10.8.17 sdist, whose build opens
+  /root/.sage/sage-10.8.17-Linux-riscv64.lock before ~/.sage exists (ENOENT).
+  Fix commit "passagemath-homfly: fix build" (first fix for this problem):
+  mkdir -p "$HOME/.sage" in cibw-before-all-linux, plus
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true in cibw-environment-linux. This is the same fix as
+  passagemath-cliquer 10.8.17 (2478b24fe). RISE has passagemath-objects
+  10.8.17 wheels for every target.
   Local check, porting image
-  ubuntu-24.04-riscv@sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b
-  under QEMU, about 20 min: gc + libhomfly from source, pip wheel cp312 glibc,
-  licence assertion, install and trefoil test all passed. (A non-root
-  container needs ~/.sage to exist for the passagemath-conf sdist build;
-  cibuildwheel runs as root, so not a CI concern.)
-  Next: the push raises the build on main; repair it if it fails.
+  ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
+  (linux/riscv64) under QEMU, as root: the ENOENT reproduced without
+  ~/.sage. With the fix, gc and libhomfly were built from source, then
+  `python -m build --wheel` of the patched sdist (cp312, ~45 min,
+  passagemath-objects built from its sdist because that image's system
+  Python accepts no manylinux tag). The licence assertion and the trefoil
+  test passed.
+  Next: a tick dispatches the build on main. Repair it if it fails.
