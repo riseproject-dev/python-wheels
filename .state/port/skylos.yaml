@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Re-triaged 2026-12-27: no PR, no branch, no workflow on main; package file written (one target 3.11:manylinux, matrix 1 row). Earlier port attempt was lost.
   Triage (2026-12-27): skylos 5.13.0 (PyPI latest, Apache-2.0, requires-python >=3.11) is pure Python, but upstream's Linux/macOS/Windows wheels

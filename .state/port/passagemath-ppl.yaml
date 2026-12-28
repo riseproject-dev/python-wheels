@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-27 against live PyPI 0.8.10.3 (sdist plus cp311-cp315 and cp314t/cp315t wheels for manylinux/musllinux x86_64/i686/aarch64 and macOS). No riscv64 wheel on PyPI, no pypi.riseproject.dev entry, no build workflow on main, no package/passagemath-ppl PR. Real gap. Package file declares 14 targets (3.11-3.15 plus 3.14t/3.15t, manylinux and musllinux; ordinary per-interpreter cpXY wheels, not abi3), 14 riscv64 jobs.
   Source/license: https://github.com/passagemath/passagemath-ppl (fork of sagemath/pplpy), tag 0.8.10.3. GPL-3.0 (LICENSE.txt is the GNU GPL text; pyproject says "GPL v3"), so the gpl_sources job applies, and the wheel bundles libppl, libgmp and libgmpxx (GPL/LGPL).

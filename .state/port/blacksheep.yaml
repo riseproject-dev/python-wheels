@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Latest PyPI release 2.7.0 (tag v2.7.0, commit f109e648c8a171eb76a183a3b2f1b67aff57d42a). Triaged 2026-12-27.
   Gap: PyPI ships cp310-cp314 compiled wheels for manylinux/musllinux x86_64 and aarch64, macOS and Windows, plus

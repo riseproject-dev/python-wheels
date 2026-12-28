@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Genuine gap: sunpy 8.0.2 (PyPI latest, requires-python >=3.12) ships cp312-abi3 wheels for
   x86_64, aarch64, macOS and Windows plus a py3-none-any wheel, and no riscv64 wheel on PyPI or

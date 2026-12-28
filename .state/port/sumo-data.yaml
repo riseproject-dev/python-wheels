@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Genuine riscv64 gap, checked 2026-12-27. Latest PyPI release is 1.29.0.1 (also 1.29.0). Both publish only
   py3-none-manylinux_2_28_{x86_64,aarch64} (plus macOS/Windows for 1.29.0), no sdist, no riscv64 wheel on PyPI.
