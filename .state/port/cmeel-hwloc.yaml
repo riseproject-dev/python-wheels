@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52374330469
 notes: |
   Port of 2026-12-28. No PR existed and package/cmeel-hwloc did not exist before this run. The branch
   was created from origin/main 7738e1844. PyPI latest is still 2.11.2, the version
