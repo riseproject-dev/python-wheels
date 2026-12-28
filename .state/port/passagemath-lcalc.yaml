@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-modules
-- passagemath-categories==10.8.17
+status: queued
 notes: |
   TRIAGE 2026-12-27. Live PyPI latest is 10.8.17: sdist plus cp311-cp314 and cp314t wheels for
   macOS, manylinux_2_28 and musllinux x86_64/aarch64. No riscv64 wheel on PyPI, nothing on
@@ -30,3 +27,5 @@ notes: |
   upstream test command is the sage doctests of the package (python -m sage.... via
   sage -t), unverified. Mirror the sibling passagemath ports (libbraiding, objects) for the
   workflow shape, and expect the same musllinux drop where gmpy2 is needed.
+
+  Unblocked by the orchestrator: passagemath-modules, passagemath-categories==10.8.17 now available.
