@@ -1,6 +1,25 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- numba
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: numba>=0.49.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Genuine gap: dscribe 2.1.3 (latest on PyPI, requires-python >=3.10)
+  ships per-interpreter compiled wheels (cp310-cp314, cp314t; manylinux_2_28 and musllinux_1_2
+  for x86_64/aarch64, plus macOS and Windows), no riscv64. Nothing on pypi.riseproject.dev,
+  no build-dscribe.yml or docs/packages/dscribe.yaml on main, no package/dscribe PR.
 
-  Blocked-on-dependency: numba (parked entry above, llvmlite/conda-LLVM wall, gotchas 40/42/187), via sparse - same wall and same sparse path as the econml entry. dscribe 2.1.2 Requires-Dist lists sparse unconditionally (no marker), and sparse 0.19.2 hard-requires numba>=0.49 (its default numba_backend imports numba). It is a real import-time need: dscribe/descriptors/descriptor.py (base class), descriptorglobal.py, descriptormatrix.py, lmbtr.py and kernels/localsimilaritykernel.py all do module-level `import sparse`, and dscribe/descriptors/__init__.py eagerly imports every descriptor, so `import dscribe.descriptors` fails without numba. Own build is not the problem: a single pybind11 Pybind11Extension dscribe.ext (dscribe/ext/*.cpp, C++11, -O3, header-only Eigen vendored under dependencies/eigen, no -march/SIMD intrinsics, no OpenMP), setuptools+pybind11 build, per-interpreter cp39-cp314t upstream. Other hard deps are fine: numpy, scipy, scikit-learn are on pypi.riseproject.dev; ase and joblib are py3-none-any. Unblock order: llvmlite -> numba -> sparse usable -> dscribe; then a plain cibuildwheel job (note: upstream git has no v2.1.2 tag, latest is v2.1.1, and Eigen is a git submodule at dependencies/eigen; the real source repo is https://github.com/SINGROUP/dscribe, not the docs URL in this entry's repo field) with PIP_EXTRA_INDEX_URL + PIP_ONLY_BINARY for the scientific stack and upstream's pytest tests/. No worktree/branch/PR created; diagnosed from the PyPI sdist.
+  Blocker: numba. dscribe 2.1.3 Requires-Dist has sparse>=0.15 with no marker. sparse 0.19.3 is
+  py2.py3-none-any (.state/port/sparse.yaml no-gap) but hard-requires numba>=0.49. The need is
+  real at import time: module-level `import sparse` in dscribe/descriptors/descriptor.py,
+  descriptormatrix.py, lmbtr.py and kernels/localsimilaritykernel.py (checked in the 2.1.3 sdist),
+  and dscribe/descriptors/__init__.py eagerly imports every descriptor. numba 0.68.1 has no
+  riscv64 wheel on PyPI and pypi.riseproject.dev/simple/numba/ is 404. numba itself is
+  blocked-on-dependency on llvmlite==0.50.0 (.state/port/numba.yaml), and llvmlite is parked on
+  the conda-distributed LLVM build (gotchas 40/42/187). Unblock order: llvmlite -> numba -> dscribe.
+
+  Changes the status: a riscv64 numba wheel on PyPI or the RISE registry. Then the port looks
+  simple: setuptools + pybind11, one Pybind11Extension dscribe.ext (dscribe/ext/*.cpp, C++11,
+  header-only Eigen vendored at dependencies/eigen as a git submodule, no SIMD intrinsics, no
+  OpenMP). Other runtime deps are fine: numpy, scipy, scikit-learn are on pypi.riseproject.dev;
+  ase and joblib are pure Python. Source repo https://github.com/SINGROUP/dscribe (verify the
+  release tag for 2.1.3 when re-triaging). License Apache-2.0 per the 2.1.3 sdist LICENSE and
+  pyproject.toml; confirm it at the tag.
