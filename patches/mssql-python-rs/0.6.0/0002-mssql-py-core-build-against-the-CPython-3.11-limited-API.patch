@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 28 Dec 2026 00:00:00 +0000
+Subject: [PATCH] mssql-py-core: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature in 0.6.0, so maturin emits a
+cp310-abi3 wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel
+must not promise installation on CPython 3.10. Upstream made the same
+change after 0.6.0, when it dropped Python 3.10, and moved its wheel
+install test to the cp311-abi3 wheel along with it.
+
+Upstream-Status: Backport [https://github.com/microsoft/mssql-rs/commit/cf7b5cfb86992982fb10bffb3db29f7ed484ba19]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/mssql-py-core/Cargo.toml b/mssql-py-core/Cargo.toml
+index 814d73ce..2e395e99 100644
+--- a/mssql-py-core/Cargo.toml
++++ b/mssql-py-core/Cargo.toml
+@@ -9,7 +9,7 @@ name = "mssql_py_core"
+ crate-type = ["cdylib"]
+ 
+ [dependencies]
+-pyo3 = { version = "0.29.0", features = ["abi3-py310"] }
++pyo3 = { version = "0.29.0", features = ["abi3-py311"] }
+ pyo3-async-runtimes = { version = "0.29", features = ["tokio-runtime"] }
+ mssql-tds = { path = "../mssql-tds" }
+ tokio = { version = "1", features = ["full", "rt-multi-thread"] }
+diff --git a/mssql-py-core/pyproject.toml b/mssql-py-core/pyproject.toml
+index 5d9e9c59..ddcb5229 100644
+--- a/mssql-py-core/pyproject.toml
++++ b/mssql-py-core/pyproject.toml
+@@ -7,7 +7,7 @@ name = "mssql-python-rs"
+ version = "0.6.0"
+ description = "Rust-based native runtime (TDS core and ODBC driver) consumed by the mssql-python driver."
+ readme = "README.md"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ license = { text = "MIT" }
+ authors = [{ name = "Microsoft Corporation" }]
+ keywords = ["sqlserver", "azure-sql", "tds", "odbc", "mssql"]
+diff --git a/scripts/test-python-wheel-installs-linux.sh b/scripts/test-python-wheel-installs-linux.sh
+index 47dd5e87..79adad89 100644
+--- a/scripts/test-python-wheel-installs-linux.sh
++++ b/scripts/test-python-wheel-installs-linux.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ set -euo pipefail
+ 
+-PYTHON_TAGS=(cp310 cp311 cp312 cp313 cp314)
++PYTHON_TAGS=(cp311 cp312 cp313 cp314)
+ PLATFORM_TAGS=(manylinux_2_34 manylinux_2_28 musllinux_1_2)
+ 
+ if [ "${1:-}" = "--container" ]; then
+@@ -9,13 +9,13 @@ if [ "${1:-}" = "--container" ]; then
+     platform_tag="$3"
+     architecture="$4"
+ 
+-    # The wheel is a single stable-ABI (cp310-abi3) build per platform,
++    # The wheel is a single stable-ABI (cp311-abi3) build per platform,
+     # forward-compatible with every interpreter below - it is not rebuilt or
+     # reselected per Python version.
+     mapfile -t wheels < <(find "$wheel_dir" -maxdepth 1 -type f \
+-        -name "mssql_python_rs-*-cp310-abi3-${platform_tag}_${architecture}.whl")
++        -name "mssql_python_rs-*-cp311-abi3-${platform_tag}_${architecture}.whl")
+     if [ "${#wheels[@]}" -ne 1 ]; then
+-        echo "Expected one cp310-abi3 ${platform_tag}_${architecture} wheel, found ${#wheels[@]}" >&2
++        echo "Expected one cp311-abi3 ${platform_tag}_${architecture} wheel, found ${#wheels[@]}" >&2
+         printf '  %s\n' "${wheels[@]}" >&2
+         exit 1
+     fi
+-- 
+2.43.0

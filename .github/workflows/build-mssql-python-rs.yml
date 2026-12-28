@@ -37,12 +37,6 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
-  # Upstream cuts releases without git tags: this is the main commit the 0.4.0
-  # wheels were built from (its SBOM is stamped 40 minutes later). Update it
-  # alongside the version in docs/packages/mssql-python-rs.yaml.
-  MSSQL_PYTHON_RS_REF: 5fb832bbc397c53e83b00f1f7095db366acbfd43
-
 jobs:
   setup:
     uses: $/.github/workflows/_setup.yml
@@ -62,6 +56,10 @@ jobs:
     timeout-minutes: 360
     env:
       MSSQL_PYTHON_RS_VERSION: ${{ matrix.version }}
+      # Upstream cuts releases without git tags: each version maps to the main
+      # commit its PyPI wheels were built from, the tip when their SBOM was stamped.
+      MSSQL_PYTHON_RS_REF: ${{ fromJSON('{"0.4.0":"5fb832bbc397c53e83b00f1f7095db366acbfd43","0.6.0":"18a2cc67a4049c0914c5b3827029d6f052b112f2"}')[matrix.version] }}
+      WHEEL_TAG: ${{ matrix.wheel-tag }}
       LIBC: ${{ matrix.platform == 'musllinux' && 'musl' || 'glibc' }}
       WHEEL_PLAT: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_34' }}
       BUILD_IMAGE: quay.io/pypa/${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}_riscv64
@@ -143,6 +141,7 @@ jobs:
           /opt/python/cp312-cp312/bin/python - target/wheels/*.whl <<EOF
           import sys, zipfile
           for whl in sys.argv[1:]:
+              assert "-$WHEEL_TAG-" in whl, whl
               names = zipfile.ZipFile(whl).namelist()
               assert "mssql_py_core/mssql_py_core.abi3.so" in names, names
               assert "mssql_py_core/libs/linux/$LIBC/riscv64/lib/mssqlodbc.so" in names, names
@@ -166,7 +165,7 @@ jobs:
           if [ "$LIBC" = glibc ]; then
             extra_test_deps=pyarrow
           fi
-          /venv/bin/pip install target/wheels/*.whl mock-wheels/*.whl pytest pytest-asyncio python-dotenv $extra_test_deps
+          /venv/bin/pip install "$(echo target/wheels/*.whl)[azure-async]" mock-wheels/*.whl pytest pytest-asyncio python-dotenv $extra_test_deps
           cd mssql-py-core
           /venv/bin/python -m pytest tests/ -v -m "not integration and not longhaul and not smoke" --ignore=tests/mssql_python
           SCRIPT
@@ -180,6 +179,7 @@ jobs:
             -e MSSQL_PYTHON_RS_VERSION="$MSSQL_PYTHON_RS_VERSION" \
             -e LIBC="$LIBC" \
             -e WHEEL_PLAT="$WHEEL_PLAT" \
+            -e WHEEL_TAG="$WHEEL_TAG" \
             -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ \
             -e PIP_ONLY_BINARY=pyarrow \
             "$BUILD_IMAGE" \
