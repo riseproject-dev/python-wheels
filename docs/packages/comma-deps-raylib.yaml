@@ -9,3 +9,39 @@ versions:
     filename: comma_deps_raylib-6.0.0.1.post116-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: d2cd42227001033efeb0f288fd2a15e4c719c3febf5be32489b4ccd89b1089e0
     requires-python: '>=3.12'
+- version: 6.0.0.1.post104
+  files:
+  - python: 3.12:manylinux
+- version: 6.0.0.1.post105
+  files:
+  - python: 3.12:manylinux
+- version: 6.0.0.1.post106
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post107
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post108
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post109
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post111
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post112
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post115
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post119
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post120
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 6.0.0.1.post121
+  files:
+  - python: 3.12-abi3:manylinux
