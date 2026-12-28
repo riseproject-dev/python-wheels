@@ -1,0 +1,146 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/shap/shap/blob/v0.54.1/.github/workflows/build_wheels.yml
+name: Build shap wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/shap.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-shap.yml'
+      - 'docs/packages/shap.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-shap.yml'
+      - 'docs/packages/shap.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: shap
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build shap ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: shap
+      version: ${{ matrix.version }}
+      repository: shap/shap
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      pre-build: |-
+        sed -i 's/^cuda = \["shap-cuda"\]$/cuda = ["shap-cuda==${{ matrix.version }}"]/' pyproject.toml
+        grep -qx 'cuda = \["shap-cuda==${{ matrix.version }}"\]' pyproject.toml
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # _cutils links nanobind and its bundled robin_map statically.
+      cibw-before-build-linux: |-
+        python -m pip install nanobind && python -c "
+        import importlib.metadata, pathlib, re
+        dist = importlib.metadata.distribution('nanobind')
+        root = pathlib.Path('{project}')
+        license = next(f for f in dist.files if f.name == 'LICENSE' and 'licenses' in f.parts)
+        (root / 'LICENSE.nanobind').write_text(dist.locate_file(license).read_text())
+        header = dist.locate_file('nanobind/ext/robin_map/include/tsl/robin_map.h').read_text()
+        notice = header.split('/**', 1)[1].split('*/', 1)[0].strip('\n').splitlines()
+        (root / 'LICENSE.robin_map').write_text('\n'.join(re.sub(r'^ ?\* ?', '', line) for line in notice) + '\n')
+        "
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        SETUPTOOLS_SCM_PRETEND_VERSION_FOR_SHAP=${{ matrix.version }}
+      cibw-test-environment: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-groups: test-core plots
+      cibw-test-command: pytest -v {project}/tests --import-mode=append
+      # scikit-learn, a runtime dependency, has no musllinux riscv64 wheel (upstream's own commented-out test-skip).
+      cibw-test-skip: '*-musllinux*'
+      post-build: |-
+        python3 - '${{ matrix.wheel-tag }}' '${{ matrix.platform }}' <<'PY'
+        import pathlib
+        import sys
+        import zipfile
+
+        tag, platform = sys.argv[1:]
+        wheels = sorted(pathlib.Path('../wheelhouse').glob('*.whl'))
+        assert len(wheels) == 1, wheels
+        wheel = wheels[0]
+        python, _, abi = tag.partition('-')
+        parts = wheel.name[:-len('.whl')].split('-')
+        assert parts[2:4] == [python.rstrip('t'), abi or python], wheel.name
+        assert parts[4].startswith(f'{platform}_') and parts[4].endswith('_riscv64'), wheel.name
+        names = zipfile.ZipFile(wheel).namelist()
+        for module in ('_cext', '_cutils'):
+            libraries = [n for n in names if n.startswith(f'shap/{module}.') and n.endswith('.so')]
+            assert len(libraries) == 1, (module, libraries)
+            assert abi != 'abi3' or libraries[0].endswith('.abi3.so'), libraries
+        for license in ('LICENSE', 'LICENSE.nanobind', 'LICENSE.robin_map'):
+            assert any(n.endswith(f'.dist-info/licenses/{license}') for n in names), license
+        print(wheel.name)
+        PY
+
+  gpl_sources:
+    name: Collect GPL sources for shap ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: shap
+      version: ${{ matrix.version }}
+      # auditwheel vendors libstdc++ and libgcc_s into the musllinux wheels.
+      packages: gcc
+
+  publish:
+    name: Publish shap ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: shap
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: shap-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
