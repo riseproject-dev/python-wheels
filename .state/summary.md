@@ -2,9 +2,9 @@
 
 Port: 1650 of 2191 packages (75.3 %, target 80 %).
 
-Backfill: 1320 of 10636 declared versions published (12.4 %).
+Backfill: 1320 of 10853 declared versions published (12.2 %).
 
-Pending: 9298 versions of 1574 packages, which would queue 40822 riscv64 jobs.
+Pending: 9515 versions of 1575 packages, which would queue 41601 riscv64 jobs.
 
 Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -99,7 +99,7 @@ State files:
 | [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | porting |  |  |  | [#6625](https://github.com/riseproject-dev/python-wheels/pull/6625) | build waits for room |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52396425564) |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) |  |
 | [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | porting | 13 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52401488033) |  | [#6624](https://github.com/riseproject-dev/python-wheels/pull/6624) |  |
-| [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
+| [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [causalml:0.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/causalml.yaml) | triaged |  |  |  |  |  |
@@ -138,13 +138,13 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
-| [tcod:21.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tcod.yaml) |  |  |  |  |  | pushed: tcod: declare 4 versions |
-| [tdewolff-minify:2.25.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tdewolff-minify.yaml) |  |  |  |  |  | pushed: tdewolff-minify: declare v2.25.0 |
-| [tensor-grep:2.1.34](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tensor-grep.yaml) |  |  |  |  |  | pushed: tensor-grep: declare 85 versions |
-| [tensorfs:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tensorfs.yaml) |  |  |  |  |  | pushed: tensorfs: declare 51 versions |
-| [tensorstore:0.1.87](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tensorstore.yaml) |  |  |  |  |  | pushed: tensorstore: declare v0.1.87 |
-| [teptris:0.3.40.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/teptris.yaml) |  |  |  |  |  | pushed: teptris: declare 70 versions |
-| [tesserocr:2.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tesserocr.yaml) |  |  |  |  |  | pushed: tesserocr: declare v2.13.0 |
-| [thinc:10.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/thinc.yaml) |  |  |  |  |  | pushed: thinc: declare v8.3.14 |
-| [thriftpy2:0.7.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/thriftpy2.yaml) |  |  |  |  |  | pushed: thriftpy2: declare v0.7.2, v0.7.3 |
-| [tilelang:0.1.16](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tilelang.yaml) |  |  |  |  |  | pushed: tilelang: declare v0.1.16 |
+| [tinker:0.43.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tinker.yaml) |  |  |  |  |  | pushed: tinker: declare 6 versions |
+| [tinyobjloader:2.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tinyobjloader.yaml) |  |  |  |  |  | pushed: tinyobjloader: declare v2.0.0, v2.0.1 |
+| [tokie:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tokie.yaml) |  |  |  |  |  | pushed: tokie: declare v0.2.0, v0.3.0 |
+| [toktok-rs:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/toktok-rs.yaml) |  |  |  |  |  | pushed: toktok-rs: declare v0.2.0, v0.4.0, v0.5.0 |
+| [tombi:1.12.10](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tombi.yaml) |  |  |  |  |  | pushed: tombi: declare 19 versions |
+| [topk-sdk:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/topk-sdk.yaml) |  |  |  |  |  | pushed: topk-sdk: declare v0.17.0, v0.17.1, v0.17.2 |
+| [toppra:0.6.11](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/toppra.yaml) |  |  |  |  |  | pushed: toppra: declare v0.6.11 |
+| [torch:2.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/torch.yaml) |  |  |  |  |  | pushed: torch: declare v2.14.1, v2.15.0, v2.16.0 |
+| [torchcodec:1.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/torchcodec.yaml) |  |  |  |  |  | pushed: torchcodec: declare v1.0.0 |
+| [torchft:0.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/torchft.yaml) |  |  |  |  |  | pushed: torchft: declare v0.3.0, v0.3.1 |
