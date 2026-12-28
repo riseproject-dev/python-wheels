@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 00:00:00 +0000
+Subject: [PATCH] libshiboken: declare the buffer proc typedefs for CPython 3.11 headers
+
+Upstream-Status: Inappropriate [upstream builds the limited API at 3.10 so this branch is never compiled; RISE builds against CPython 3.11 headers]
+
+With Py_LIMITED_API >= 0x030B0000 bufferprocs_py37.h relies on the CPython
+headers for getbufferproc and releasebufferproc, but the 3.11 headers only
+declare them outside the limited API (cpython/object.h); 3.12 moved them to
+pybuffer.h. Compiling libshiboken against CPython 3.11 therefore fails with
+"'getbufferproc' does not name a type" and, as PepBufferProcs is then
+malformed, "too many initializers for PyBufferProcs" in voidptr.cpp.
+Declare the two typedefs when the headers are older than 3.12.
+---
+diff --git a/sources/shiboken6/libshiboken/bufferprocs_py37.h b/sources/shiboken6/libshiboken/bufferprocs_py37.h
+index 5727c3a..b45f85c 100644
+--- a/sources/shiboken6/libshiboken/bufferprocs_py37.h
++++ b/sources/shiboken6/libshiboken/bufferprocs_py37.h
+@@ -85,6 +85,12 @@ using Py_buffer = Pep_buffer;
+ 
+ using Pep_buffer = Py_buffer;
+ 
++#    if PY_VERSION_HEX < 0x030C0000
++// CPython 3.11 headers declare these typedefs outside the limited API.
++using getbufferproc = int (*)(PyObject *, Py_buffer *, int);
++using releasebufferproc = void (*)(PyObject *, Py_buffer *);
++#    endif
++
+ #  endif // >= 3.11
+ 
+ // The structs below are not part of the limited API.
