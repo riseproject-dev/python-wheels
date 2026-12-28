@@ -1,23 +1,21 @@
 status: porting
+run: null
 notes: |
-  Genuine gap: hpgeom 1.8.0 (latest on PyPI, tag 1.8.0 at https://github.com/lsstdesc/hpgeom)
-  ships compiled C extension wheels for x86_64, aarch64, macOS and Windows, plus an sdist,
-  and no riscv64 wheel on pypi.org or pypi.riseproject.dev. No workflow on main, no
-  package/hpgeom pull request.
-  Build system: setuptools (setup.py + setup.cfg, pyproject.toml requires setuptools>=46,
-  wheel, numpy, setuptools_scm, setuptools_scm_git_archive). Version comes from git via
-  setuptools_scm, so build from the sdist or set SETUPTOOLS_SCM_PRETEND_VERSION=1.8.0.
-  Upstream release recipe: .github/workflows/python-package-publish.yml, cibuildwheel with
-  CIBW_BUILD cp3{10,11,12,13,14,14t,15,15t} manylinux (x86_64, aarch64); no custom
-  before-build and no CIBW_TEST_COMMAND. Mirror it for riscv64 and apply the 3.11 floor.
-  Tests upstream runs on the built package: `pip install .[test,test_with_healpy]`, then
-  `cd tests && pytest` (flake8 also runs in the build_and_test job). healpy and astropy are
-  only the test_with_healpy extra: check them on riscv64 before using them, and skip those
-  tests when unavailable.
-  Dependencies: runtime numpy only (has riscv64 wheels via the RISE registry or PyPI; verify
-  per target, including cp314t and cp315t). No native libraries.
-  License: GPL-3.0-or-later (LICENSE is GPLv3 and setup.cfg says GPL-3.0-or-later). This is
-  a copyleft license: follow patching-and-licensing.md. Source is public.
-  Targets declared: cp311, cp312, cp313, cp314, cp314t, cp315, cp315t manylinux (7 jobs).
-  Risks: free-threaded and cp315 builds need a numpy build for those interpreters.
-  This package is a missing dependency of other blocked packages.
+  Genuine gap: hpgeom 1.8.0 (latest on PyPI on 2026-12-28) has no riscv64 wheel on pypi.org or
+  pypi.riseproject.dev.
+  Branch package/hpgeom adds .github/workflows/build-hpgeom.yml (cibuildwheel from the upstream
+  tag, manylinux only, 7 rows, no patches). The project is GPL-3.0-or-later and the wheel vendors
+  no library, so there is no gpl_sources job.
+  healpy is installed for tests on cp312-cp314 only (no riscv64 healpy wheel for the other rows);
+  astropy on cp311-cp314. The tests skip those comparisons when the module is absent.
+  Local run (cibuildwheel 4.2.0 from
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  manylinux_2_39_riscv64 under QEMU):
+  - cp312: wheel built, full suite 2625 passed, 1 skipped; tests took 64 min.
+  - cp314t: wheel built; test_free_threading, test_angle_to_pixel and test_neighbors passed
+    (36 passed, 29 skipped), serially and with --parallel-threads=4; 9 min in total.
+  Binary dependency resolution checked for all 7 rows. Left to CI: cp311, cp313, cp314, cp315,
+  cp315t and the full free-threaded suite.
+  timeout-minutes is 180 because of the suite's length under emulation; native runner time is
+  not measured yet.
+  Next: wait for the dispatched build on the branch.
