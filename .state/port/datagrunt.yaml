@@ -1,6 +1,22 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- pyarrow==26.0.1
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against live PyPI 5.8.2 (MIT, Requires-Python >=3.11,
+  source https://github.com/pmgraham/datagrunt). Genuine gap: upstream ships one
+  cp311-abi3 maturin wheel (rust/datagrunt-python) for manylinux x86_64/aarch64,
+  macOS arm64 and win_amd64 plus an sdist; no riscv64 wheel on PyPI or
+  pypi.riseproject.dev (404), no docs/packages entry and no build workflow on
+  main. Expected target: one 3.11-abi3 manylinux row, tested on cp311.
 
-  Triaged 2026-12-26 against live PyPI 5.8.2 (MIT, Requires-Python >=3.11, source pmgraham/datagrunt). Genuine gap: upstream ships one cp311-abi3 wheel (maturin, rust/datagrunt-python) for manylinux x86_64/aarch64, macOS arm64 and win_amd64 plus an sdist; no riscv64 on PyPI, pypi.riseproject.dev (404) and no PR, branch, workflow or docs entry. Target: one cp311-abi3 manylinux row, tested on cp311. Blocker: runtime dependency pyarrow>=24.0.0 has no cp311 riscv64 wheel on PyPI or pypi.riseproject.dev (registry has 24+ only for cp312 and newer). duckdb (cp311), polars-runtime-32 (cp311-abi3), fastexcel 0.21.0 (cp310-abi3) and xlsxwriter (universal) resolve. pyarrow 3.11 slots are already declared; build-pyarrow run 51741289604 (in progress) built the cp311 manylinux wheels for 25.0.1, 26.0.0 and 26.0.1, but its musllinux legs failed and the publish job needs every build leg to succeed, so that run will not publish them. Unblock when pypi.riseproject.dev/simple/pyarrow/ lists a cp311 manylinux riscv64 wheel >=24.0.0; this needs the pyarrow musllinux failures repaired (or a successful publish) under the pyarrow package. No datagrunt worktree or branch was opened for the port.
+  Runtime dependencies: duckdb>=1.5.3 (RISE 2.0.1 cp311), polars>=1.41.2 via
+  polars-runtime-32 (RISE 2.1.0 cp311-abi3), fastexcel>=0.20.2 (RISE 0.21.0
+  cp310-abi3) and xlsxwriter (universal) resolve on riscv64 cp311.
+
+  Blocker: pyarrow>=24.0.0 has no cp311 riscv64 wheel on PyPI (27.0.0 latest,
+  no riscv64) or on pypi.riseproject.dev, which only has 25.0.1/26.0.0 for
+  cp312-cp314. docs/packages/pyarrow.yaml declares 3.11 manylinux slots for
+  25.0.1, 26.0.0 and the pending 26.0.1; .state/backfill/pyarrow/26.0.1.yaml is
+  backfilling (run 52289359795). Unblocks when pyarrow 26.0.1 is published
+  (or any cp311 manylinux riscv64 pyarrow >=24 appears on the RISE index);
+  triage again then and write the package file.
