@@ -74,9 +74,25 @@ versions:
     sha256: fc9fb108a61424721ae9f8499cef9bfb12ae495d95f86b0be073911dedb95265
     requires-python: <3.16,>=3.11
 - version: 0.14.1
+  tag: pybammsolvers-v0.14.1-20261228185931
   files:
   - python: 3.11:manylinux
+    filename: pybammsolvers-0.14.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 24963241675afe7e827492791b9d9a4b011e92a637db9bdd47f038c3319d16ec
+    requires-python: <3.16,>=3.11
   - python: 3.12:manylinux
+    filename: pybammsolvers-0.14.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 71bb4d9596f1b64812c0a45a0f50c680d516ad381b165829baa0f3638b56e7a6
+    requires-python: <3.16,>=3.11
   - python: 3.13:manylinux
+    filename: pybammsolvers-0.14.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: b3482b8641d086ac1da37a8c0879469103470cc580df1cafc94d0bfca162b50a
+    requires-python: <3.16,>=3.11
   - python: 3.14:manylinux
+    filename: pybammsolvers-0.14.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: f9cbe34d6165d09de650fd180a78fae8d0f7d8929a05ab6bc63515bc1e8bae4c
+    requires-python: <3.16,>=3.11
   - python: 3.15:manylinux
+    filename: pybammsolvers-0.14.1-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: a7e8951f9d025964b8cbe0477cb99b01c0c7ddc8a1e2bc3df0f275c26fbaf46d
+    requires-python: <3.16,>=3.11
