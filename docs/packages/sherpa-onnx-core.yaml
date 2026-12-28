@@ -92,3 +92,12 @@ versions:
   - python: 3.15:manylinux
     filename: sherpa_onnx_core-2.0.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 2bddd70de2062541595628631c87c95a1fecc6a97943cb96bebfb124078c72c7
+- version: 2.0.2
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.3
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.4
+  files:
+  - python: 3.11:manylinux
