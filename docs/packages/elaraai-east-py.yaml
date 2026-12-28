@@ -13,3 +13,321 @@ versions:
     filename: elaraai_east_py-1.0.147-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: cd417b463dcacce0e87e185ac55fd033be51405d56a165411aa7d9e70bb0ce09
     requires-python: '>=3.12'
+- version: 1.0.76
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.77
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.78
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.79
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.80
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.81
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.82
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.83
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.84
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.85
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.86
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.87
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.88
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.89
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.90
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.91
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.92
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.93
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.94
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.95
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.96
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.97
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.98
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.99
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.100
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.101
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.102
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.103
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.104
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.105
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.106
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.107
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.108
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.109
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.110
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.111
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.112
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.113
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.114
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.115
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.116
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.117
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.118
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.119
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.120
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.121
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.122
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.123
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.124
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.125
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.126
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.127
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.128
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.129
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.130
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.131
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.132
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.133
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.134
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.135
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.136
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.137
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.138
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.139
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.140
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.141
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.142
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.143
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.144
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.145
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 1.0.146
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
