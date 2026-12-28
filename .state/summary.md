@@ -2,31 +2,31 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1309 of 4131 declared versions published (31.7 %).
+Backfill: 1310 of 4131 declared versions published (31.7 %).
 
-Pending: 2806 versions of 1322 packages, which would queue 15886 riscv64 jobs.
+Pending: 2805 versions of 1322 packages, which would queue 15882 riscv64 jobs.
 
-Queued or in progress: 80 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 79 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 10 packages, for a limit of 20.
-- Backfills: 25 versions, with no limit but the riscv64 jobs.
+- Backfills: 24 versions, with no limit but the riscv64 jobs.
 
 State files:
 
 - 346 parked
 - 237 no-gap
 - 127 blocked
-- 113 blocked-on-dependency
+- 114 blocked-on-dependency
 - 35 triaged
-- 25 backfilling
+- 24 backfilling
 - 18 not-applicable
 - 10 porting
-- 6 queued
+- 5 queued
 - 2 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [hpgeom:1.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/hpgeom.yaml) |  |  |  |  |  | no longer pending, state file deleted |
+| [memory-allocator:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/memory-allocator.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52122806807) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52344287171) |  |  |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325918721) |  |  |  |
 | [faster-hexbytes:1.3.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.8.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325284312) |  |  |  |
@@ -35,7 +35,6 @@ State files:
 | [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  |  |
 | [kaldifst:1.9.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/kaldifst/1.9.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [memory-allocator:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/memory-allocator/0.1.4.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52301187590) |  |  |  |
 | [mssql-python-rs:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mssql-python-rs/0.6.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52330886262) |  |  |  |
 | [onnxruntime:1.27.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.27.0.yaml) | backfilling |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52144188363) |  |  | rerun waits for room |
 | [opengeode-core:20.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opengeode-core/20.10.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52311106898) |  |  |
@@ -59,7 +58,7 @@ State files:
 | [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/onnxruntime-genai-core.yaml) | porting |  |  |  | [#6610](https://github.com/riseproject-dev/python-wheels/pull/6610) | build waits for room |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | rerun waits for room |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting |  |  |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) | build waits for room |
-| [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52320850966) |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) |  |
+| [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52320850966) |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52311112434) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52348597497) | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [k-means-constrained](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/k-means-constrained.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340280106) |  |  |
@@ -100,8 +99,7 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [hoglint](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340991044) |  |  |
-| [lsst-sphgeom](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lsst-sphgeom.yaml) | queued |  |  |  |  | triage worker launched |
-| [tmol](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tmol.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52331027488) |  |  |
+| [lsst-sphgeom](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lsst-sphgeom.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52350494362) |  |  |
 | [torch-xla](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/torch-xla.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52331450133) |  |  |
 | [vineyard](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52331625547) |  |  |
 | [zfpy](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52333113693) |  |  |
