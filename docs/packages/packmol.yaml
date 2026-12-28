@@ -48,3 +48,21 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: 100.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 100.1.0
+  files:
+  - python: 3.11:manylinux
+- version: 100.1.1
+  files:
+  - python: 3.11:manylinux
+- version: 100.2.0
+  files:
+  - python: 3.11:manylinux
+- version: 100.3.0
+  files:
+  - python: 3.11:manylinux
+- version: 100.4.0
+  files:
+  - python: 3.11:manylinux
