@@ -147,3 +147,19 @@ versions:
     filename: faster_eth_utils-5.3.28-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 0c055d35535c8afdedb538bc2200480458c744ef3fb3c68da229edfb04dae67b
     requires-python: '>=3.10, <4'
+- version: 5.3.31
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
