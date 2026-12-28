@@ -17,10 +17,10 @@ State files:
 - 237 no-gap
 - 126 blocked
 - 108 blocked-on-dependency
-- 29 triaged
+- 30 triaged
 - 25 backfilling
-- 18 queued
 - 18 not-applicable
+- 17 queued
 - 11 porting
 - 2 needs-maintainer
 
@@ -91,13 +91,13 @@ State files:
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | triaged |  |  |  |  |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | triaged |  |  |  |  |  |
 | [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | triaged |  |  |  |  |  |
+| [pybloomfiltermmap3:0.6.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | triaged |  |  |  |  |  |
 | [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | triaged |  |  |  |  |  |
 | [sqlbabel:0.164.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | triaged |  |  |  |  |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [cmeel-casadi-kin-dyn](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-casadi-kin-dyn.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327829019) |  |  |
 | [hoglint](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340991044) |  |  |
-| [pybloomfiltermmap3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52322333095) |  |  |
 | [pycalphad](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycalphad.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52325903380) |  |  |
 | [pycatch22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycatch22.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52326277328) |  |  |
 | [pyfvs](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyfvs.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52326939264) |  |  |
