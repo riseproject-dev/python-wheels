@@ -6,7 +6,7 @@ Backfill: 1308 of 4130 declared versions published (31.7 %).
 
 Pending: 2806 versions of 1322 packages, which would queue 15883 riscv64 jobs.
 
-Queued or in progress: 87 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 86 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 11 packages, for a limit of 20.
 - Backfills: 25 versions, with no limit but the riscv64 jobs.
@@ -59,13 +59,12 @@ State files:
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | rerun waits for room |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting |  |  |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) | build waits for room |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-modules.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52316927375) |  | [#6608](https://github.com/riseproject-dev/python-wheels/pull/6608) |  |
-| [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52320850966) |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) |  |
+| [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52320850966) |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52311112434) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [k-means-constrained](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/k-means-constrained.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340280106) |  |  |
 | [oasislmf](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/oasislmf.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52341470516) |  |  |
-| [vmecpp](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vmecpp.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52326269352) |  |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329748688) |  |  |
 | [nmea2000:2026.12.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nmea2000.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52341189412) |  |  |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | triaged |  |  |  |  |  |
