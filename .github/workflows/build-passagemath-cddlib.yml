@@ -67,6 +67,7 @@ jobs:
     # The importable module pulls in passagemath-polyhedra (and upstream's
     # doctests need -flint/-pari/-repl), none built for riscv64; exercise
     # the cddlib programs repair_wheel.py bundles into sage_wheels/bin.
+    # passagemath-conf >= 10.8.17 opens ~/.sage/sage-<version>-<arch>.lock before it creates ~/.sage.
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: passagemath-cddlib
@@ -77,7 +78,8 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-before-all-linux: >
         if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
-        else apk add gmp-dev mpfr-dev mpc1-dev; fi
+        else apk add gmp-dev mpfr-dev mpc1-dev; fi;
+        mkdir -p "$HOME/.sage"
       cibw-environment-linux: >
         LDFLAGS="${{ matrix.platform == 'manylinux' && '-Wl,-Ttext-segment=0x200000' || '' }}"
       cibw-repair-wheel-command-linux: >
