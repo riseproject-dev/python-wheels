@@ -25,3 +25,12 @@ versions:
     filename: dnaio-1.2.4-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: f011de744575671c6f03d3cdf6f3de241f93fefd57e0790e1318c76cd06304f4
     requires-python: '>=3.10'
+- version: 1.2.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
