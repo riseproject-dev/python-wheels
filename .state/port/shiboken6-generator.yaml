@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Live check 2026-12-27: PyPI latest 6.12.1, 5 wheels (cp310-abi3 macOS universal2,
   manylinux_2_34 x86_64, manylinux_2_39 aarch64, win_amd64, win_arm64), no sdist, no
