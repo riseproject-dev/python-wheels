@@ -1,2 +1,20 @@
-status: backfilling
+status: blocked-on-dependency
 run: 52273631648
+blocked_on:
+- coal==3.0.3
+notes: |
+  Run 52273631648 (attempt 1): every build job succeeded, including
+  cp311 (job 161656605690). Only "Test pin 4.1.0 cp311-manylinux_riscv64"
+  (job 161862760573) failed, at `uv pip install wheelhouse/*.whl
+  example-robot-data`: pin 4.1.0 requires coal>=3.0.3,<4, and coal 3.0.3
+  has riscv64 wheels for cp312, cp313 and cp314 only, on PyPI and on
+  pypi.riseproject.dev. cp312, cp313 and cp314 are already published.
+  docs/packages/coal.yaml on main declares the 3.11:manylinux target of
+  3.0.3, and it is unpublished, so that version is still pending. Every
+  other runtime dependency already has a cp311 riscv64 wheel or a py3
+  riscv64 wheel: cmeel-boost 1.90.0, cmeel-urdfdom 6.0.0, libcoal 3.0.3,
+  eigenpy 3.13.0, and example-robot-data 6.0.0 (pure Python).
+  No workflow change is needed and no fix commit was made.
+  Next: once coal 3.0.3 cp311 is published, dispatch a new build of pin
+  4.1.0 (run: null). That build only needs to build and publish the cp311
+  target.
