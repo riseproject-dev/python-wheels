@@ -1,0 +1,184 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/microsoft/onnxruntime-genai/blob/v0.20.0/.pipelines/stages/jobs/steps/core-linux-step.yml
+# and https://github.com/microsoft/onnxruntime-genai/blob/v0.20.0/.pipelines/stages/jobs/steps/sdk-python-core-linux-step.yml
+name: Build onnxruntime-genai-core wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/onnxruntime-genai-core.yaml not released yet'
+        required: false
+        default: ''
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-onnxruntime-genai-core.yml'
+      - 'docs/packages/onnxruntime-genai-core.yaml'
+      - 'patches/onnxruntime-genai-core/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-onnxruntime-genai-core.yml'
+      - 'docs/packages/onnxruntime-genai-core.yaml'
+      - 'patches/onnxruntime-genai-core/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # Upstream's Linux arm64 core builds against ORT 1.30.0; ours comes from our own riscv64 onnxruntime wheel.
+  ONNXRUNTIME_VERSION: 1.30.0
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: onnxruntime-genai-core
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build onnxruntime-genai-core ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      ONNXRUNTIME_GENAI_CORE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout onnxruntime-genai v${{ env.ONNXRUNTIME_GENAI_CORE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: microsoft/onnxruntime-genai
+          ref: v${{ env.ONNXRUNTIME_GENAI_CORE_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/onnxruntime-genai-core/${{ env.ONNXRUNTIME_GENAI_CORE_VERSION }}/*.patch
+
+      - name: Write container script
+        run: |
+          cat > riscv64-core.sh <<'EOF'
+          #!/bin/bash
+          set -euxo pipefail
+          PY=/opt/python/cp311-cp311/bin/python3.11
+          export PATH="/opt/python/cp311-cp311/bin:${HOME}/.cargo/bin:${PATH}"
+
+          case "$1" in
+          build)
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            $PY -m pip install requests wheel
+
+            # The core dlopens ORT at runtime; the build needs its headers and a libonnxruntime.so to link against.
+            $PY -m pip download --no-deps --only-binary=:all: --index-url https://pypi.riseproject.dev/simple/ \
+              -d /tmp/ort_pkg "onnxruntime==${ONNXRUNTIME_VERSION}"
+            unzip -q /tmp/ort_pkg/*.whl -d /tmp/ort_pkg/extracted
+            mkdir -p /work/ort_home/lib /work/ort_home/include
+            cp "/tmp/ort_pkg/extracted/onnxruntime/capi/libonnxruntime.so.${ONNXRUNTIME_VERSION}" /work/ort_home/lib/
+            ln -sf "libonnxruntime.so.${ONNXRUNTIME_VERSION}" /work/ort_home/lib/libonnxruntime.so
+            curl -fsSL --retry 5 "https://github.com/microsoft/onnxruntime/releases/download/v${ONNXRUNTIME_VERSION}/onnxruntime-linux-aarch64-${ONNXRUNTIME_VERSION}.tgz" \
+              | tar xz -C /work/ort_home --wildcards --strip-components=1 \
+                "onnxruntime-linux-aarch64-${ONNXRUNTIME_VERSION}/include/*.h" \
+                "onnxruntime-linux-aarch64-${ONNXRUNTIME_VERSION}/include/*.inc"
+
+            # build.py --parallel runs make with an unbounded -j; this cap keeps the build in the runner's 15GB of RAM.
+            export CMAKE_BUILD_PARALLEL_LEVEL=4
+            $PY build.py \
+              --config Release \
+              --skip_tests \
+              --skip_examples \
+              --skip_wheel \
+              --use_guidance \
+              --no_telemetry \
+              --ort_home /work/ort_home \
+              --cmake_extra_defines ENABLE_PYTHON=OFF ENABLE_TESTS=OFF CPACK_STRIP_FILES=ON \
+              --build_dir build/core \
+              --install_dir /work/install \
+              --package \
+              --strip_install
+
+            cmake \
+              -DLIBRARY=/work/install/lib/libonnxruntime-genai.so \
+              -DNM=/usr/bin/nm \
+              -DAPI_HEADER=/work/install/include/ort_genai_c.h \
+              -P test/cmake/check-shared-library-exports.cmake
+            cmake -S .pipelines/consumer-smoke-test -B /tmp/probe-build \
+              -Donnxruntime-genai_DIR=/work/install/lib/cmake/onnxruntime-genai
+            cmake --build /tmp/probe-build
+            test -f /tmp/probe-build/genai_probe
+
+            $PY -m pip install -r tools/python/requirements-core-packaging.txt
+            $PY tools/python/generate_core_wheel.py \
+              --core_dir /work/install \
+              --rid linux-riscv64 \
+              --package_version "${ONNXRUNTIME_GENAI_CORE_VERSION}" \
+              --output_dir /work/wheelhouse
+            ;;
+          test)
+            $PY -m pip install -r tools/python/requirements-core-packaging.txt
+            $PY tools/python/verify_core_wheel.py \
+              --wheel_dir /work/wheelhouse \
+              --arch riscv64 \
+              --ort_home /work/ort_home
+            test -f "/work/wheelhouse/onnxruntime_genai_core-${ONNXRUNTIME_GENAI_CORE_VERSION}-py3-none-manylinux_2_39_riscv64.whl"
+            ;;
+          esac
+          EOF
+
+      - name: Pull manylinux_riscv64 image
+        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
+
+      - name: Build the core library and the wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e ONNXRUNTIME_VERSION -e ONNXRUNTIME_GENAI_CORE_VERSION \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/riscv64-core.sh build
+
+      - name: Test the wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -e ONNXRUNTIME_VERSION -e ONNXRUNTIME_GENAI_CORE_VERSION \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/riscv64-core.sh test
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: onnxruntime-genai-core-${{ env.ONNXRUNTIME_GENAI_CORE_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish onnxruntime-genai-core ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: onnxruntime-genai-core
+      version: ${{ matrix.version }}
