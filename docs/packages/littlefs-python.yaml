@@ -25,3 +25,23 @@ versions:
   - python: 3.14:musllinux
     filename: littlefs_python-0.19.0-cp314-cp314-musllinux_1_2_riscv64.whl
     sha256: 4d1902dc073dfb02dd9e6002c8791df0761cd91298f00bd27d611ef8b0b11dc8
+- version: 0.19.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 0.19.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
