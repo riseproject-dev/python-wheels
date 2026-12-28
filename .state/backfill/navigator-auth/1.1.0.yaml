@@ -1,1 +1,23 @@
 status: backfilling
+run: null
+notes: |
+  Declared 1.1.0 for querysource, which is blocked-on-dependency on
+  navigator-auth==1.1.0 (it requires navigator-auth[otel]>=1.0.0,<2). The local
+  commit "navigator-auth: add version 1.1.0" adds the entry written by
+  check_versions.py --declare: cp311-cp314 manylinux, no tag, no files. 0.29.6
+  has no patches, so there was nothing to copy. The workflow is unchanged:
+  upstream 1.1.0 builds the same five extensions with the same before-build
+  recipe. It drops cp310 and adds only pure-Python runtime dependencies
+  (navigator-session 1.2.x, navigator-eventbus, aiosmtplib).
+
+  Local check under QEMU with porting image
+  sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21:
+  cibuildwheel 4.2.0 with the workflow's CIBW_* settings built
+  cp312-manylinux_riscv64 in 11 min (manylinux_2_39_riscv64 image
+  sha256:41197d59...). The result was
+  navigator_auth-1.1.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl.
+  The workflow's verify_wheels script passed on it. The last green native build
+  (run 52017008161, 0.29.6) took about 12 min per target.
+
+  Next: a tick dispatches the build of 1.1.0 on main. If it fails, a repair
+  worker reads that run.
