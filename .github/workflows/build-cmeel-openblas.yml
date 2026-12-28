@@ -88,7 +88,7 @@ jobs:
           import sys, zipfile
           names = zipfile.ZipFile(sys.argv[1]).namelist()
           assert "cmeel.prefix/lib/libopenblas.so.0.3" in names, names
-          assert "cmeel.prefix/include/cblas.h" in names, names
+          assert "cmeel.prefix/include/openblas/cblas.h" in names, names
           assert "cmeel.prefix/lib/cmake/OpenBLAS/OpenBLASConfig.cmake" in names, names
           assert f"cmeel_openblas-{sys.argv[2]}.dist-info/licenses/OpenBLAS/LICENSE" in names, names
           assert f"cmeel_openblas-{sys.argv[2]}.dist-info/licenses/OpenBLAS/lapack-netlib/LICENSE" in names, names
