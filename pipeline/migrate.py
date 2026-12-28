@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from . import orchestrator, state
+from . import github, orchestrator, state
 
 # Work that had started is in flight; the pull request says how far it is.
 PORTING = ("queued", "ci-running", "publishing")
@@ -22,7 +22,7 @@ def migrate():
     # pull request someone else opened would get a new worker on every tick.
     foreign = {
         pr["head"]["ref"].removeprefix("package/"): pr
-        for pr in orchestrator.gh_list(
+        for pr in github.get_all(
             f"repos/{orchestrator.REPO}/pulls?state=open&per_page=100"
         )
         if pr["head"]["ref"].startswith("package/")

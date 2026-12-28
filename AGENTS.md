@@ -61,6 +61,15 @@ long-lived session.
   name, and a version exactly as `docs/packages/<pkg>.yaml` writes it. Pull
   requests, checks, build runs, running workers, pending versions and the
   backlog are read live.
+- A tick and the final step of a worker run call the GitHub API from Python
+  (`pipeline/github.py`), with the token of `GH_TOKEN`, and never through `gh`.
+  Every GET goes through an HTTP cache and is revalidated: it carries the ETag
+  of the answer that is kept, and its `Last-Modified` date when it has one, and
+  GitHub replies `304 Not Modified` when nothing changed, which does not count
+  against the rate limit. The orchestrator workflow keeps that cache,
+  `github-cache.sqlite`, from one tick to the next. A request that changes
+  something waits one second after the one before, and after a rate limit
+  error nothing is sent before the time GitHub gives.
 - A state commit contains only `.state/` files and goes straight to `main`
   (`ci_scripts/safe_push_main.sh`). It never shares a commit with port files
   or with a build fix.

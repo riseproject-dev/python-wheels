@@ -4,8 +4,9 @@
 
 import argparse
 import os
+import sys
 
-from . import migrate, orchestrator, worker
+from . import github, migrate, orchestrator, worker
 
 
 def main():
@@ -54,7 +55,10 @@ def main():
 
     args = parser.parse_args()
     if args.command == "tick":
-        report = orchestrator.tick(args.push)
+        try:
+            report = orchestrator.tick(args.push)
+        finally:
+            print(github.usage(), file=sys.stderr)
         print(report)
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(summary, "a") as stream:

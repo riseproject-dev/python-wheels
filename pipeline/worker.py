@@ -50,7 +50,7 @@ from pathlib import Path
 
 import yaml
 
-from . import orchestrator, state
+from . import github, orchestrator, state
 from .orchestrator import pending_versions
 
 # Many workers can end together and push to main at the same time.
@@ -379,8 +379,8 @@ def raised_build(pkg, commit, attempts=12, wait=10):
         if attempt:
             time.sleep(wait)
         try:
-            runs = orchestrator.gh(path)["workflow_runs"]
-        except (subprocess.CalledProcessError, KeyError, TypeError):
+            runs = github.get(path)["workflow_runs"]
+        except (github.Error, KeyError, TypeError):
             continue
         if runs:
             return runs[0]["id"]
@@ -438,7 +438,7 @@ def push_branch(pkg, dry_run):
 def open_pull_request(pkg):
     """The open pull request of package/<pkg> against main, or None."""
     owner = orchestrator.REPO.partition("/")[0]
-    found = orchestrator.gh(
+    found = github.get(
         f"repos/{orchestrator.REPO}/pulls?state=open&base=main&head={owner}:package/{pkg}"
     )
     return found[0] if found else None
@@ -467,20 +467,13 @@ def pull_request(pkg, tip, description, dry_run):
                 print(f"Draft pull request that a run on main would open, `{title}`:")
                 print(body)
                 return True
-            orchestrator.gh(
-                "--method",
-                "POST",
+            github.post(
                 f"repos/{orchestrator.REPO}/pulls",
-                "-f",
-                f"title={title}",
-                "-f",
-                f"head=package/{pkg}",
-                "-f",
-                "base=main",
-                "-f",
-                f"body={body}",
-                "-F",
-                "draft=true",
+                title=title,
+                head=f"package/{pkg}",
+                base="main",
+                body=body,
+                draft=True,
             )
             return True
         changes = {}
@@ -497,15 +490,9 @@ def pull_request(pkg, tip, description, dry_run):
             )
             print(body)
             return False
-        fields = [arg for item in changes.items() for arg in ("-f", "=".join(item))]
-        orchestrator.gh(
-            "--method",
-            "PATCH",
-            f"repos/{orchestrator.REPO}/pulls/{pr['number']}",
-            *fields,
-        )
-    # The error would quote the whole description.
-    except subprocess.CalledProcessError:
+        github.patch(f"repos/{orchestrator.REPO}/pulls/{pr['number']}", **changes)
+    # The reason is in the log of the step.
+    except github.Error:
         raise Refused("GitHub refused the request") from None
     return False
 
@@ -523,7 +510,7 @@ def can_rerun(pkg):
         if pr is None:
             return False
         runs = orchestrator.checks_of(orchestrator.head_runs(pr["head"]["sha"]))
-    except subprocess.CalledProcessError:
+    except github.Error:
         return False
     return any(
         run["run_attempt"] <= orchestrator.MAX_RERUNS

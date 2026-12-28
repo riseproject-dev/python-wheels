@@ -1,0 +1,319 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+"""The GitHub API, as the pipeline calls it.
+
+Every call is an HTTP request made from here with the token of GH_TOKEN, one at
+a time, through a session that keeps what GitHub answered in
+`github-cache.sqlite`. The orchestrator workflow keeps that file from one tick
+to the next.
+
+No answer is used without asking GitHub: a GET for which an answer is kept is
+sent with the ETag of that answer in `If-None-Match` and with its
+`Last-Modified` date in `If-Modified-Since`, and GitHub replies `304 Not
+Modified`, with no body, when nothing changed. Such a reply does not count
+against the rate limit. Every answer has an ETag and few have a date: GitHub
+goes by the ETag when it gets both. An answer with neither is not kept, and
+neither is an error.
+
+The rest follows what GitHub asks of a client of its REST API:
+
+- a request that changes something is sent at least WRITE_PAUSE seconds after
+  the one before;
+- after a rate limit error nothing is sent before the time GitHub gives, and
+  once that is too far away every call fails without a request;
+- a redirect is followed with the same method and the same body;
+- the pages of a list are the ones that the `Link` header of each answer names;
+- a request that failed is reported on stderr and raises Error.
+"""
+
+import datetime as dt
+import functools
+import hashlib
+import os
+import sys
+import time
+from collections import Counter
+from urllib.parse import urljoin
+
+import requests
+import requests_cache
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
+
+API = "https://api.github.com"
+# The version of the REST API that the pipeline was written against.
+API_VERSION = "2022-11-28"
+ACCEPT = "application/vnd.github+json"
+# Tries after the first one of a request: of a GET that a server error
+# answered, and of any request that a rate limit error answered or that was
+# redirected.
+RETRIES = 3
+# Seconds between two requests that change something.
+WRITE_PAUSE = 1
+# The longest wait, in seconds, that a rate limit error can ask for. A tick
+# holds the place of the next one while it waits.
+MAX_WAIT = 300
+# An answer that no request asked for in that long is dropped: the runs and
+# the commits that a tick asks about change all the time.
+KEPT = dt.timedelta(days=1)
+
+RATE_HEADERS = ("X-RateLimit-Remaining", "X-RateLimit-Limit", "X-RateLimit-Resource")
+
+# The time until which GitHub wants no request, in seconds since the epoch.
+_limited_until = 0.0
+# When the last request that changes something was sent, on the monotonic clock.
+_last_write = float("-inf")
+# What usage() reports.
+_usage = Counter()
+_rate = {}
+
+
+class Error(Exception):
+    """A request to GitHub failed. The message names the request and the reason."""
+
+
+class RateLimited(Error):
+    """GitHub limits the rate of the requests for longer than a call can wait."""
+
+
+def etag(headers, body):
+    """The ETag that GitHub gives to an answer, from the headers of its request and its body.
+
+    GitHub documents none of this. Its ETag is the SHA-256 of the Accept and
+    Authorization headers of the request, each followed by a colon, and of the
+    body. So the ETag of an answer changes with the token, even when the
+    answer does not.
+    """
+    digest = hashlib.sha256()
+    for name in ("Accept", "Authorization"):
+        if name in headers:
+            digest.update(headers[name].encode() + b":")
+    digest.update(body)
+    return f'"{digest.hexdigest()}"'
+
+
+class Adapter(HTTPAdapter):
+    """Sends the requests of the session to GitHub.
+
+    Every run of the pipeline has a token of its own, and the ETag of an answer
+    depends on the token. Asking with the ETag that another token got would
+    get the whole answer again every time. So a conditional request also
+    carries the ETag that the answer kept would have with the token of this
+    run: GitHub replies 304 when either matches. When GitHub computes its
+    ETag otherwise, neither matches and it sends the whole answer.
+    """
+
+    def __init__(self, cache, **kwargs):
+        super().__init__(**kwargs)
+        self.cache = cache
+
+    def send(self, request, *args, **kwargs):
+        known = request.headers.get("If-None-Match")
+        kept = known and self.cache.get_response(self.cache.create_key(request))
+        if kept:
+            expected = etag(request.headers, kept.content)
+            if expected not in known:
+                request.headers["If-None-Match"] = f"{known}, {expected}"
+        return super().send(request, *args, **kwargs)
+
+    def build_response(self, req, resp):
+        """Let an answer be offered again to a request with another token.
+
+        GitHub says that its answer varies with the Authorization header, and
+        the session does not keep that header, so it would never use an answer
+        again. It can: the token is the one of the same App on every run, and
+        GitHub is asked whether the answer still holds.
+        """
+        response = super().build_response(req, resp)
+        varies = response.headers.get("Vary", "").split(",")
+        if any(name.strip().lower() == "authorization" for name in varies):
+            response.headers["Vary"] = ", ".join(
+                name.strip()
+                for name in varies
+                if name.strip().lower() != "authorization"
+            )
+        return response
+
+
+@functools.cache
+def session():
+    """The HTTP session of the GitHub API, which keeps the answers in `github-cache.sqlite`.
+
+    A GET that GitHub answered with a server error, or did not answer, is made
+    again a few times before it fails. A request that changes something is
+    made again only when it did not reach GitHub.
+    """
+    cached = requests_cache.CachedSession(
+        "github-cache",
+        expire_after=KEPT,
+        always_revalidate=True,
+        filter_fn=lambda response: (
+            "ETag" in response.headers or "Last-Modified" in response.headers
+        ),
+    )
+    # The second try is immediate, the next ones wait 4 and 8 seconds.
+    retries = Retry(
+        total=RETRIES,
+        backoff_factor=2,
+        status_forcelist=(500, 502, 503, 504),
+        allowed_methods=("GET",),
+    )
+    cached.mount(f"{API}/", Adapter(cached.cache, max_retries=retries))
+    cached.cache.delete(expired=True)
+    return cached
+
+
+def token():
+    value = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not value:
+        raise SystemExit(
+            "GH_TOKEN must hold a token for the GitHub API, like the one that `gh auth token` prints"
+        )
+    return value
+
+
+def wait_asked(response, attempt):
+    """The seconds that GitHub asks to wait after a rate limit error, or None for any other response."""
+    if response.status_code not in (403, 429):
+        return None
+    headers = response.headers
+    if headers.get("Retry-After", "").isdigit():
+        return int(headers["Retry-After"])
+    if headers.get("X-RateLimit-Remaining") == "0":
+        reset = headers.get("X-RateLimit-Reset", "")
+        return max(int(reset) - time.time(), 0) + 1 if reset.isdigit() else 60
+    # A secondary rate limit that gives no time: a minute, then twice as long
+    # after each try.
+    if response.status_code == 429 or "rate limit" in response.text.lower():
+        return 60 * 2**attempt
+    return None
+
+
+def failure(method, url, reason):
+    """Report a failed request on stderr and return the Error to raise."""
+    message = f"GitHub: {method} {url}: {reason}"
+    print(message, file=sys.stderr)
+    return Error(message)
+
+
+def send(method, url, body=None):
+    """Send one request and return its response. A request that fails raises Error."""
+    global _limited_until, _last_write
+    headers = {
+        "Accept": ACCEPT,
+        "Authorization": f"Bearer {token()}",
+        "X-GitHub-Api-Version": API_VERSION,
+    }
+    write = method != "GET"
+    for attempt in range(RETRIES + 1):
+        if time.time() < _limited_until:
+            raise RateLimited(f"GitHub: {method} {url}: not sent, the rate is limited")
+        if write:
+            time.sleep(max(_last_write + WRITE_PAUSE - time.monotonic(), 0))
+        try:
+            response = session().request(
+                method,
+                url,
+                json=body,
+                headers=headers,
+                timeout=30,
+                # requests would repeat a redirected POST as a GET.
+                allow_redirects=not write,
+            )
+        except requests.RequestException as error:
+            raise failure(method, url, error) from error
+        finally:
+            if write:
+                _last_write = time.monotonic()
+        _usage["requests"] += 1
+        _usage["not modified"] += getattr(response, "from_cache", False)
+        if "X-RateLimit-Remaining" in response.headers:
+            _rate.update((name, response.headers.get(name)) for name in RATE_HEADERS)
+        if write and response.is_redirect:
+            url = urljoin(url, response.headers["Location"])
+            continue
+        wait = wait_asked(response, attempt)
+        if wait is None:
+            break
+        if attempt == RETRIES or wait > MAX_WAIT:
+            _limited_until = time.time() + wait
+            print(f"GitHub: {method} {url}: rate limited", file=sys.stderr)
+            raise RateLimited(
+                f"GitHub: {method} {url}: the rate is limited for {wait:.0f} seconds"
+            )
+        print(f"GitHub limits the rate: waiting {wait:.0f} seconds", file=sys.stderr)
+        time.sleep(wait)
+    if not response.ok:
+        try:
+            reason = response.json()["message"]
+        except (ValueError, KeyError, TypeError):
+            reason = response.reason
+        raise failure(method, url, f"{response.status_code} {reason}")
+    given = response.headers.get("ETag", "").removeprefix("W/")
+    if (
+        given
+        and not getattr(response, "from_cache", False)
+        and given != etag(headers, response.content)
+    ):
+        _usage["other ETag"] += 1
+    return response
+
+
+def call(method, path, **fields):
+    """Call the REST API and return the decoded response, None when it has no body."""
+    response = send(method, f"{API}/{path}", fields or None)
+    return response.json() if response.content.strip() else None
+
+
+def get(path):
+    return call("GET", path)
+
+
+def get_all(path, key=None):
+    """Every item of a paginated list. `key` names the list in a wrapped response."""
+    items, url = [], f"{API}/{path}"
+    while url:
+        response = send("GET", url)
+        page = response.json()
+        items += page[key] if key else page
+        url = response.links.get("next", {}).get("url")
+    return items
+
+
+def post(path, **fields):
+    return call("POST", path, **fields)
+
+
+def put(path, **fields):
+    return call("PUT", path, **fields)
+
+
+def patch(path, **fields):
+    return call("PATCH", path, **fields)
+
+
+def graphql(query, **variables):
+    """Run a query of the GraphQL API and return its data. An error in the response raises Error."""
+    url = f"{API}/graphql"
+    response = send("POST", url, {"query": query, "variables": variables}).json()
+    if response.get("errors"):
+        reasons = "; ".join(error.get("message", "") for error in response["errors"])
+        raise failure("POST", url, reasons)
+    return response["data"]
+
+
+def usage():
+    """One line on the requests of this run, for the log."""
+    line = (
+        f"GitHub API: {_usage['requests']} requests, "
+        f"{_usage['not modified']} answered `304 Not Modified`"
+    )
+    if all(_rate.get(name) for name in RATE_HEADERS):
+        remaining, limit, resource = (_rate[name] for name in RATE_HEADERS)
+        line += f", {remaining} of {limit} left in the rate limit of `{resource}`"
+    if _usage["other ETag"]:
+        line += (
+            f". {_usage['other ETag']} answers have an ETag that is not the one "
+            "computed here: a run with another token gets them whole again"
+        )
+    return line

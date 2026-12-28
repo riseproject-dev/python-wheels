@@ -7,8 +7,10 @@ then builds and merges the package pull requests of the bot, follows the build
 of every version being backfilled, clears the dependency blocks that are
 resolved, launches workers, queues backfill builds, pushes the state changes
 and reports. It keeps nothing between runs: what is not in `.state/` is read
-live. What PyPI, the RISE registry and the dashboard answer goes through an
-HTTP cache, which the orchestrator workflow keeps from one tick to the next.
+live. What GitHub, PyPI, the RISE registry and the dashboard answer goes
+through an HTTP cache, which the orchestrator workflow keeps from one tick to
+the next. GitHub is asked every time whether its answer still holds: see
+`github.py`.
 
 There are two flows. A port adds a package that main does not build. A triage
 worker decides whether the package needs a port and, when it does, leaves
@@ -28,7 +30,7 @@ that ended holds nothing, whatever its result, and neither does a port or a
 version that waits for a worker. A build that is wanted and not dispatched yet
 has `run: null` in its state file: a later tick dispatches it.
 
-`gh` must be authenticated as the riseproject-dev App: a merge, a push or a
+GH_TOKEN must hold a token of the riseproject-dev App: a merge, a push or a
 dispatch made with GITHUB_TOKEN raises no events, so CI and publishing would
 not start.
 """
@@ -43,10 +45,13 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+import requests_cache
 import yaml
 from packaging.version import InvalidVersion, Version
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 
-from . import state
+from . import github, state
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "ci_scripts"))
 import pending_versions
@@ -112,23 +117,9 @@ REPORT_ORDER = (
 )
 
 
-def gh(*args):
-    """Call the GitHub API with `gh api` and return the decoded response."""
-    out = subprocess.run(
-        ["gh", "api", *args], check=True, stdout=subprocess.PIPE, text=True
-    ).stdout
-    return json.loads(out) if out.strip() else None
-
-
-def gh_list(path, key=None):
-    """Every item of a paginated list. `key` names the list in a wrapped response."""
-    pages = gh("--paginate", "--slurp", path)
-    return [item for page in pages for item in (page[key] if key else page)]
-
-
 @functools.cache
 def session():
-    """The HTTP session of a tick, which keeps its responses in `http-cache.sqlite`.
+    """The HTTP session of a tick for every server but the GitHub API. It keeps its responses in `http-cache.sqlite`.
 
     A response is served from the file for as long as the Cache-Control header
     of its server allows. After that it is asked for again with its ETag, and
@@ -139,11 +130,6 @@ def session():
     A request that gets no answer, or the answer of a server that is
     overloaded, is made again a few times before it fails.
     """
-    # Only a tick fetches: a worker run does not install requests-cache.
-    import requests_cache
-    from requests.adapters import HTTPAdapter
-    from urllib3.util import Retry
-
     cached = requests_cache.CachedSession(
         "http-cache", cache_control=True, expire_after=requests_cache.EXPIRE_IMMEDIATELY
     )
@@ -345,7 +331,7 @@ def active_workers():
         # One tick can launch more workers than a page of runs holds, so the
         # runs are asked for by status.
         for status in UNFINISHED:
-            for run in gh_list(
+            for run in github.get_all(
                 f"repos/{REPO}/actions/workflows/{workflow}/runs?status={status}&per_page=100",
                 "workflow_runs",
             ):
@@ -364,14 +350,14 @@ def live_jobs():
     workers = (TRIAGE_WORKFLOW, PORT_WORKFLOW, BACKFILL_WORKFLOW)
     live = {}
     for status in UNFINISHED:
-        for run in gh_list(
+        for run in github.get_all(
             f"repos/{REPO}/actions/runs?status={status}&per_page=100", "workflow_runs"
         ):
             if Path(run["path"].partition("@")[0]).name in workers:
                 continue
             riscv64 = [
                 job
-                for job in gh_list(
+                for job in github.get_all(
                     f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100", "jobs"
                 )
                 if any("riscv" in label for label in job["labels"])
@@ -388,7 +374,7 @@ def bot_prs():
     """The open pull requests of the bot on package/<pkg> branches of this repository, by package."""
     return {
         pr["head"]["ref"].removeprefix("package/"): pr
-        for pr in gh_list(f"repos/{REPO}/pulls?state=open&per_page=100")
+        for pr in github.get_all(f"repos/{REPO}/pulls?state=open&per_page=100")
         if pr["user"]["login"] == BOT
         and pr["head"]["ref"].startswith("package/")
         # head.repo is null once the fork a pull request came from is deleted.
@@ -398,7 +384,7 @@ def bot_prs():
 
 def head_runs(sha):
     """Every workflow run on sha."""
-    return gh_list(
+    return github.get_all(
         f"repos/{REPO}/actions/runs?head_sha={sha}&per_page=100", "workflow_runs"
     )
 
@@ -430,7 +416,9 @@ def checks_of(runs):
         run
         for run in newest.values()
         if run["status"] != "completed"
-        or gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=1")["total_count"]
+        or github.get(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=1")[
+            "total_count"
+        ]
     ]
 
 
@@ -454,14 +442,14 @@ def check_state(checks):
 def has_new_feedback(pr):
     """Whether a non-bot user commented or reviewed after the head commit."""
     number = pr["number"]
-    commit = gh(f"repos/{REPO}/commits/{pr['head']['sha']}")["commit"]
+    commit = github.get(f"repos/{REPO}/commits/{pr['head']['sha']}")["commit"]
     since = commit["committer"]["date"]
     for path, date in (
         (f"issues/{number}/comments", "created_at"),
         (f"pulls/{number}/comments", "created_at"),
         (f"pulls/{number}/reviews", "submitted_at"),
     ):
-        for item in gh_list(f"repos/{REPO}/{path}?per_page=100"):
+        for item in github.get_all(f"repos/{REPO}/{path}?per_page=100"):
             # A pending review has no submitted_at.
             if item["user"]["type"] != "Bot" and (item.get(date) or "") > since:
                 return True
@@ -474,20 +462,21 @@ def merge(pr):
     Returns False when GitHub rejects it; the next tick tries again. The
     repository deletes the head branch of a merged pull request by itself.
     """
-    number = str(pr["number"])
     try:
         if pr["draft"]:
-            subprocess.run(["gh", "pr", "ready", number, "--repo", REPO], check=True)
-        gh(
-            "--method",
-            "PUT",
-            f"repos/{REPO}/pulls/{number}/merge",
-            "-f",
-            "merge_method=squash",
-            "-f",
-            f"sha={pr['head']['sha']}",
+            # The REST API cannot mark a pull request ready.
+            github.graphql(
+                "mutation($id: ID!) {"
+                " markPullRequestReadyForReview(input: {pullRequestId: $id})"
+                " { pullRequest { isDraft } } }",
+                id=pr["node_id"],
+            )
+        github.put(
+            f"repos/{REPO}/pulls/{pr['number']}/merge",
+            merge_method="squash",
+            sha=pr["head"]["sha"],
         )
-    except subprocess.CalledProcessError:
+    except github.Error:
         return False
     return True
 
@@ -561,17 +550,14 @@ def wanted_versions(entries, declared):
 def launch_worker(pkg, version=None, triage=False):
     """Dispatch a worker: the triage or the port of pkg, or the repair of one of its versions."""
     workflow = TRIAGE_WORKFLOW if triage else PORT_WORKFLOW
-    inputs = ["-f", f"inputs[package]={pkg}"]
+    inputs = {"package": pkg}
     if version:
         workflow = BACKFILL_WORKFLOW
-        inputs += ["-f", f"inputs[version]={version}"]
-    gh(
-        "--method",
-        "POST",
+        inputs["version"] = version
+    github.post(
         f"repos/{REPO}/actions/workflows/{workflow}/dispatches",
-        "-f",
-        "ref=main",
-        *inputs,
+        ref="main",
+        inputs=inputs,
     )
 
 
@@ -581,18 +567,11 @@ def dispatch_build(pkg, version):
     Returns None when GitHub accepted the dispatch and its response has no run
     id. GitHub answers with the id only when the request asks for it.
     """
-    response = gh(
-        "--method",
-        "POST",
+    response = github.post(
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/dispatches",
-        "-f",
-        "ref=main",
-        "-f",
-        f"inputs[version]={version}",
-        "-f",
-        "inputs[cancel-in-progress]=false",
-        "-F",
-        "return_run_details=true",
+        ref="main",
+        inputs={"version": version, "cancel-in-progress": "false"},
+        return_run_details=True,
     )
     run = response.get("workflow_run_id") if isinstance(response, dict) else None
     return run if type(run) is int else None
@@ -605,16 +584,11 @@ def dispatch_pr_build(pkg):
     on an older commit of the branch is of no use: this one cancels it.
     Returns the id of the run, or None when the response of GitHub has none.
     """
-    response = gh(
-        "--method",
-        "POST",
+    response = github.post(
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/dispatches",
-        "-f",
-        f"ref=package/{pkg}",
-        "-f",
-        "inputs[cancel-in-progress]=true",
-        "-F",
-        "return_run_details=true",
+        ref=f"package/{pkg}",
+        inputs={"cancel-in-progress": "true"},
+        return_run_details=True,
     )
     run = response.get("workflow_run_id") if isinstance(response, dict) else None
     return run if type(run) is int else None
@@ -640,21 +614,21 @@ def pr_build(pkg, runs):
 def build_run(run):
     """The build run with that id, or None when GitHub does not return it."""
     try:
-        return gh(f"repos/{REPO}/actions/runs/{run}")
-    except subprocess.CalledProcessError:
+        return github.get(f"repos/{REPO}/actions/runs/{run}")
+    except github.Error:
         return None
 
 
 def build_active(pkg):
     """Whether a run of the build workflow of pkg is queued or in progress on main."""
-    runs = gh(
+    runs = github.get(
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/runs?branch=main&per_page=20"
     )
     return any(run["status"] != "completed" for run in runs["workflow_runs"])
 
 
 def rerun_failed_jobs(run):
-    gh("--method", "POST", f"repos/{REPO}/actions/runs/{run}/rerun-failed-jobs")
+    github.post(f"repos/{REPO}/actions/runs/{run}/rerun-failed-jobs")
 
 
 def tick(push):
@@ -741,7 +715,7 @@ def tick(push):
         if push:
             try:
                 run = dispatch_build(*key)
-            except subprocess.CalledProcessError:
+            except github.Error:
                 actions[key] = "dispatch failed"
                 return False
             if run is None:
@@ -1059,7 +1033,7 @@ def tick(push):
             else:
                 try:
                     run = dispatch_pr_build(pkg)
-                except subprocess.CalledProcessError:
+                except github.Error:
                     actions[pkg] = "build dispatch failed"
                 else:
                     actions[pkg] = "build dispatched"
@@ -1085,7 +1059,7 @@ def tick(push):
                 try:
                     for run in flaky:
                         rerun_failed_jobs(run["id"])
-                except subprocess.CalledProcessError:
+                except github.Error:
                     actions[pkg] = "rerun refused"
                     continue
                 del ports[pkg]["rerun"]
@@ -1101,7 +1075,7 @@ def tick(push):
             if push:
                 try:
                     rerun_failed_jobs(entry["run"])
-                except subprocess.CalledProcessError:
+                except github.Error:
                     actions[key] = "rerun refused"
                     continue
                 del entry["rerun"]
