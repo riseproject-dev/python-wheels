@@ -65,3 +65,10 @@ versions:
     filename: pyodps-0.13.3-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 25afa7fd1d74fa0fe2c29b4dbec46dd3a8c0660235074cd311948a0b11b6537a
     requires-python: '>=3.7'
+- version: 0.13.3.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
