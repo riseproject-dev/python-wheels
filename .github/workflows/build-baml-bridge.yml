@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-baml-bridge.yml'
       - 'docs/packages/baml-bridge.yaml'
       - 'patches/baml-bridge/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-baml-bridge.yml'
-      - 'docs/packages/baml-bridge.yaml'
-      - 'patches/baml-bridge/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
