@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 06:29:53 +0000
+Subject: [PATCH] tests: keep XML noncharacters out of the string roundtrip
+ strategy
+
+test_string_roundtrip writes its strings with openpyxl. XML forbids U+FFFE
+and U+FFFF, and openpyxl with lxml raises ValueError for them when it saves
+the workbook, before openrsxl reads anything. Hypothesis draws them only
+on some runs, so the test fails at random.
+
+Upstream-Status: To upstream [test-only fix, not submitted yet]
+---
+ tests/test_fuzz.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/tests/test_fuzz.py b/tests/test_fuzz.py
+index 84ecbcb..b276e39 100644
+--- a/tests/test_fuzz.py
++++ b/tests/test_fuzz.py
+@@ -219,7 +219,10 @@ def test_string_writing(values):
+ @SETTINGS
+ @given(
+     st.lists(
+-        st.text(alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\x00"), max_size=20),
++        st.text(
++            alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\x00\ufffe\uffff"),
++            max_size=20,
++        ),
+         min_size=1,
+         max_size=10,
+     )

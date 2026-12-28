@@ -66,6 +66,16 @@ jobs:
           ref: v${{ env.OPENRSXL_VERSION }}
           persist-credentials: false
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/openrsxl
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v "python-wheels/patches/openrsxl/${OPENRSXL_VERSION}"/*.patch
+
       - name: Determine target interpreter
         id: interp
         run: |
