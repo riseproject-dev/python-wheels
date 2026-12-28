@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1308 of 4130 declared versions published (31.7 %).
+Backfill: 1308 of 4131 declared versions published (31.7 %).
 
-Pending: 2806 versions of 1322 packages, which would queue 15883 riscv64 jobs.
+Pending: 2807 versions of 1323 packages, which would queue 15893 riscv64 jobs.
 
-Queued or in progress: 77 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 88 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 10 packages, for a limit of 20.
 - Backfills: 26 versions, with no limit but the riscv64 jobs.
@@ -16,12 +16,12 @@ State files:
 - 346 parked
 - 237 no-gap
 - 126 blocked
-- 113 blocked-on-dependency
+- 114 blocked-on-dependency
 - 34 triaged
 - 26 backfilling
 - 18 not-applicable
 - 10 porting
-- 8 queued
+- 7 queued
 - 2 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
@@ -100,7 +100,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [hoglint](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340991044) |  |  |
-| [querysource](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/querysource.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329557292) |  |  |
 | [sciqlopplots](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sciqlopplots.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329754923) |  |  |
 | [spikard](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52330452159) |  |  |
 | [tmol](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tmol.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52331027488) |  |  |
@@ -110,4 +109,3 @@ State files:
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-modules.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52316927375) |  | [#6608](https://github.com/riseproject-dev/python-wheels/pull/6608) | merged |
