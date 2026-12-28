@@ -1,6 +1,30 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- pyqt6-webengine-qt6
+- pyqt6
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The notes give missing wheels as the only obstacle, which is the status blocked-on-dependency with a blocked_on list, not parked. PyQt6-WebEngine 6.140.1 requires PyQt6-WebEngine-Qt6<6.141.0,>=6.140.0 and PyQt6>=6.12.0; neither has a riscv64 wheel (pyqt6-webengine-qt6 is parked, pyqt6 is blocked-on-dependency). The note states that building the SIP bindings is not the blocker, only that there is nothing to install them against. Wheels with no riscv64 build on 2026-12-28: pyqt6-webengine-qt6, pyqt6.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Genuine gap, blocked on the two runtime companions.
+  Live state: PyPI latest is 6.140.1 (requires_python >=3.10), with cp310-abi3
+  wheels for manylinux_2_34_x86_64, manylinux_2_39_aarch64, macOS universal2,
+  win_amd64, win_arm64, plus an sdist. No riscv64 wheel on PyPI, and
+  pypi.riseproject.dev/simple/pyqt6-webengine/ is 404. main has no
+  build-pyqt6-webengine.yml and there is no package/pyqt6-webengine pull request.
 
-  2 Linux wheels upstream (abi: cp310); no riscv64 on PyPI or pypi.riseproject.dev. Parked after read-only triage; no branch, workflow or PR created. This is the thin SIP bindings package, not the Qt6 libs repackager - but its own install_requires pins PyQt6-WebEngine-Qt6>=6.11.0,<6.12.0 (= pyqt6-webengine-qt6, parked on gotcha 385/627: no riscv64 Qt6-online-installer payload to repackage, same wall the pyqt6-webengine-qt6 note already anticipated this exact entry under "Consumer side") and PyQt6>=6.2.0 (pyqt6 is itself blocked-on-dependency, same family). Building the bindings themselves (SIP, small) is not the blocker; nothing to install them against is. Re-triage trigger: same as pyqt6-webengine-qt6 - a Qt 6.11.x-for-riscv64 SDK plus a riscv64 WebEngine build land, and PyQt6 unblocks.
+  The published wheel requires PyQt6-sip<14,>=13.13, PyQt6-WebEngine-Qt6>=6.140.0,<6.141.0
+  and PyQt6>=6.12.0. pyqt6-sip is built by this repository (build-pyqt6-sip.yml).
+  The other two have no riscv64 wheel on PyPI nor on pypi.riseproject.dev
+  (both /simple/ pages 404 on 2026-12-28):
+  - pyqt6-webengine-qt6 (latest 6.140.1, x86_64/aarch64 py3 wheels only, no sdist)
+    is parked: it is a pyqt-qt-wheel repackaging of the Qt Company's prebuilt
+    WebEngine tree, which has no riscv64 build (gotchas 385 and 627; see its state file).
+  - pyqt6 (latest 6.12.2) is itself waiting for pyqt6-qt6 (latest 6.12.1, parked
+    for the same reason, gotcha 385). See gotcha 393 for the bindings-half pattern.
+  The bindings in this package link the Qt libraries through a RUNPATH into the
+  sibling wheels' install directory, so building the SIP bindings alone (small,
+  not the blocker) would give a wheel with nothing to load.
+
+  Condition to change: riscv64 wheels of pyqt6-webengine-qt6 (6.140.x) and of
+  pyqt6 (>=6.12.0, which brings pyqt6-qt6) exist. The port is then an sdist build
+  with sip and PyQt-builder, keeping upstream's single cp310-abi3 wheel clamped
+  to cp311-abi3 under the RISE floor. The license must be verified in the
+  sdist at that time.
