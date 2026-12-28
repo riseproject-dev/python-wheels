@@ -37,3 +37,15 @@ versions:
     filename: postgast-0.2.0-cp314-cp314-musllinux_1_2_riscv64.whl
     sha256: 212052a70abb9dfabdd0e5652e28dafca67ab64db9053fb0b0cad024ea9997b5
     requires-python: '>=3.10'
+- version: 0.3.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.4.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
