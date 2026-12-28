@@ -1,6 +1,27 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- itk-numerics==5.4.8
+- itk-core==5.4.8
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: itk-numerics==5.4.8.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triage 2026-12-28. Live PyPI latest is itk-filtering 5.4.8 (requires-python >=3.8,
+  Requires-Dist itk-numerics==5.4.8; Linux wheels cp39, cp310 and cp311-abi3 for
+  manylinux_2_17/2_28 x86_64 and aarch64, no riscv64; RISE floor leaves cp311-abi3).
+  pypi.riseproject.dev/simple/itk-filtering/, /itk-numerics/, /itk-core/ and /itk/
+  all answer 404. itk-numerics 5.4.8 pins itk-core==5.4.8; neither has a riscv64
+  wheel on PyPI or RISE. main has no build-itk*.yml and no docs/packages/itk*.yaml;
+  no package/itk* branch; the only PR, #4798 (build-itk.yml, 5.4.7), is CLOSED
+  unmerged.
 
-  Depends on itk-core, which is blocked (the itk-core entry records why), so this cannot be ported until itk-core is published.
+  itk-filtering is not a standalone port: it is one of the 7 wheels (itk, itk-core,
+  itk-numerics, itk-io, itk-filtering, itk-registration, itk-segmentation) produced
+  by ONE ITK Python wrapping build (InsightSoftwareConsortium/ITK, Apache-2.0). That
+  build is blocked at the itk-core entry (status blocked) and the itk entry (parked):
+  ITK builds CastXML + LLVM/Clang 18.1.3 from source, and CastXML --castxml-cc-gnu
+  fails on riscv64 on the glibc __iseqsig_type<_Float128> collision and on _Float32
+  lacking Clang 18 riscv64 support. See .state/port/itk-core.yaml for the evidence
+  and the reconsideration conditions.
+
+  Unblocks when itk-numerics==5.4.8 and itk-core==5.4.8 have riscv64 wheels, which
+  only happens when the combined ITK family workflow (owned by itk-core) is ported.
+  At that point re-triage: the combined workflow should already build itk-filtering,
+  so this package is then most likely no-gap rather than a separate port.
