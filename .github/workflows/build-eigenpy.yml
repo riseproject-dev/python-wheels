@@ -78,7 +78,7 @@ jobs:
       cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_CMAKE_ARGS=\"-DBUILD_TESTING_SCIPY=OFF\" PIP_ONLY_BINARY=numpy,scipy"
       # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
       cibw-repair-wheel-command: ''
-      cibw-test-command: "cd {project}/unittest/python && for t in BDCSVD ComplexEigenSolver ComplexSchur EigenSolver FullPivLU GeneralizedEigenSolver GeneralizedSelfAdjointEigenSolver HessenbergDecomposition JacobiSVD LDLT LLT MINRES PartialPivLU QR RealQZ RealSchur SelfAdjointEigenSolver Tridiagonalization dimensions id version; do echo \"test_$t.py\" && python \"test_$t.py\" || exit 1; done"
+      cibw-test-command: "cd {project}/unittest/python && for t in ${{ case(matrix.version == '3.5.1', 'LDLT LLT MINRES dimensions eigen_solver self_adjoint_eigen_solver version', 'BDCSVD ComplexEigenSolver ComplexSchur EigenSolver FullPivLU GeneralizedEigenSolver GeneralizedSelfAdjointEigenSolver HessenbergDecomposition JacobiSVD LDLT LLT MINRES PartialPivLU QR RealQZ RealSchur SelfAdjointEigenSolver Tridiagonalization dimensions id version') }}; do echo \"test_$t.py\" && python \"test_$t.py\" || exit 1; done"
 
   verify_wheels:
     name: Test eigenpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
