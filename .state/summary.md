@@ -6,7 +6,7 @@ Backfill: 1314 of 4135 declared versions published (31.8 %).
 
 Pending: 2805 versions of 1320 packages, which would queue 15882 riscv64 jobs.
 
-Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 80 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 52 versions, with no limit but the riscv64 jobs.
@@ -64,7 +64,7 @@ State files:
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-palp/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pillow-avif-plugin:1.5.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pillow-avif-plugin/1.5.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368422203) |  |  |
-| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  |  |
+| [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  |  |
 | [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368394336) |  |  |
 | [python-calamine:0.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-calamine/0.2.3.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368379355) |  |  |
 | [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -93,10 +93,10 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52368455636) |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) |  |
 | [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368282134) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368320787) |  |  |
-| [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
+| [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370320792) |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build dispatched |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368348235) |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52368341744) |  |  |
-| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  |  |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) | build waits for room |
+| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) | build dispatched |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | triaged |  |  |  |  |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  |  |  |  |

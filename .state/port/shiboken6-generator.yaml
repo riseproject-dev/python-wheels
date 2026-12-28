@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52370320792
 notes: |
   2026-12-28 port worker: first commit on package/shiboken6-generator (workflow, patches
   0001/0002 copied from patches/shiboken6/6.12.1, `patched: true` on 6.12.1). PyPI latest is
