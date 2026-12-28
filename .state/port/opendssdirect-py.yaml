@@ -1,6 +1,31 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- dss-python-backend==0.14.5
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: dss-python-backend==0.14.5.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28 against live PyPI. Still blocked on the native backend; now recorded
+  in blocked_on so the orchestrator re-queues the package once it is available.
 
-  Blocked-on-dependency, same shape as gotcha 341 (feasibility-and-triage.md, the prophet/stanc3 case). Energy-grid/power-systems candidate considered under the energy-grid sweep, distinct from pandapower/pypsa: OpenDSSDirect.py is a direct-mode Python interface to the DSS-Extensions reimplementation of EPRI's OpenDSS distribution-grid simulator. PyPI 0.9.4 ships only a `py3-none-any` wheel (Alliance for Sustainable Energy / NREL licence text present, permissive). It and its hard dependency `dss-python` (also `py3-none-any`) are both pure-Python shims: the real native engine is `dss-python-backend==0.14.5` (`Requires-Dist` of dss-python), which ships manylinux x86_64/aarch64/i686 + macOS/Windows wheels, no riscv64 - the genuine gap. `dss-python-backend` wraps DSS_CAPI (github.com/dss-extensions/dss_capi, BSD-3-Clause), a large Object Pascal/Lazarus codebase compiled with the Free Pascal Compiler (FPC) - a third language ecosystem this repo has never built with, same shape as gotcha 341's stanc3/OCaml case. dss_capi's own README states it supports "Intel x86, x86-64, ARM32, and ARM64" only; no riscv64 claim anywhere in its own documentation or release history. Bootstrapping and validating an FPC riscv64 cross-compiler for a nontrivial, previously-unexercised Pascal codebase is a novel cross-ecosystem toolchain bring-up, not a narrowing of an existing recipe (goal 2) - out of scope for a single round. No worktree/branch/PR created.
+  Current state: opendssdirect-py 0.9.4 (latest, Requires-Python >=3.7) ships only
+  opendssdirect_py-0.9.4-py3-none-any.whl plus an sdist. Licence is the NREL/Alliance for
+  Sustainable Energy BSD-style text. main has no build-opendssdirect-py.yml or
+  docs/packages/opendssdirect-py.yaml, no PR exists, and
+  pypi.riseproject.dev/simple/opendssdirect-py/ returns 404.
+
+  Dependency chain: opendssdirect-py 0.9.4 requires dss-python==0.15.7, which is also
+  py3-none-any (pure-Python, BSD-3-Clause). dss-python 0.15.7 requires the exact pin
+  dss-python-backend==0.14.5 (and numpy, typing-extensions, both available on riscv64).
+  dss-python-backend 0.14.5 ships cp37-abi3 wheels for manylinux aarch64/i686/x86_64,
+  macOS and Windows only, with no riscv64 wheel on PyPI, and
+  pypi.riseproject.dev/simple/dss-python-backend/ returns 404. That backend is the whole gap.
+  opendssdirect-py itself has nothing to compile, so once the backend has a riscv64 wheel
+  the stack installs from its existing universal wheels. That re-triage should end in no-gap
+  unless something else changes.
+
+  Why the backend is missing: .state/port/dss-python-backend.yaml is `blocked` (technical,
+  2026-12-16). The backend packages libdss_capi from dss-extensions/dss_capi, an Object
+  Pascal codebase built with Free Pascal 3.2.2. FPC 3.2.2 has no riscv64 target, and
+  dss_capi lists only x86, x86-64, ARM32 and ARM64 as supported architectures (same shape as
+  gotcha 341). Condition that changes this status: a riscv64 dss-python-backend==0.14.5 wheel
+  on PyPI or the RISE registry. Upstream could ship one, or the backend port could be
+  unblocked because a riscv64-capable FPC proves able to compile dss_capi. If opendssdirect-py
+  or dss-python bumps its exact pins, the version in blocked_on must follow.
