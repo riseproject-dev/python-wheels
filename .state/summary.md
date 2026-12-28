@@ -6,7 +6,7 @@ Backfill: 1306 of 4130 declared versions published (31.6 %).
 
 Pending: 2808 versions of 1323 packages, which would queue 15900 riscv64 jobs.
 
-Queued or in progress: 106 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 105 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 11 packages, for a limit of 20.
 - Backfills: 27 versions, with no limit but the riscv64 jobs.
@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 236 no-gap
 - 126 blocked
-- 100 blocked-on-dependency
-- 33 queued
+- 101 blocked-on-dependency
+- 32 queued
 - 27 backfilling
 - 22 triaged
 - 18 not-applicable
@@ -61,7 +61,7 @@ State files:
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) | rerun waits for room |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting |  |  |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) | build waits for room |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-modules.yaml) | porting | 6 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52316927375) |  | [#6608](https://github.com/riseproject-dev/python-wheels/pull/6608) |  |
-| [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52320850966) |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) |  |
+| [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52320850966) |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) |  |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52311112434) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
@@ -101,7 +101,6 @@ State files:
 | [passagemath-gsl](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gsl.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52320821817) |  |  |
 | [passagemath-kissat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52320828214) |  |  |
 | [passagemath-plantri](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321054715) |  |  |
-| [passagemath-plot](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52314904888) |  |  |
 | [passagemath-rubiks](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-rubiks.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321365035) |  |  |
 | [passagemath-sympow](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52321699785) |  |  |
 | [pvapy](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52322085298) |  |  |
