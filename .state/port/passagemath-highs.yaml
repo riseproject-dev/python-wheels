@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-categories==10.8.17
+status: queued
 notes: |
   Triage 2026-12-27. Real gap: PyPI latest 10.8.17 ships compiled cp311-cp314 (and cp314t) wheels for
   manylinux/musllinux x86_64 and aarch64, macOS and win_arm64, plus an sdist. There is no riscv64 wheel
@@ -32,3 +30,5 @@ notes: |
   sage/libs/highs). HiGHS itself comes from the sage build/pkgs/highs tarball, built in the wheel
   build and bundled. Follow the sibling workflows build-passagemath-cddlib.yml and -cliquer.yml.
   License: GPL-2.0-or-later (pyproject). HiGHS itself is MIT.
+
+  Unblocked by the orchestrator: passagemath-categories==10.8.17 now available.
