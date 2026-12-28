@@ -1,34 +1,38 @@
-status: queued
+status: triaged
 notes: |
-  Triage 2026-12-27. Real gap: PyPI latest 10.8.17 ships compiled cp311-cp314 (and cp314t) wheels for
-  manylinux/musllinux x86_64 and aarch64, macOS and win_arm64, plus an sdist. There is no riscv64 wheel
-  on PyPI, and pypi.riseproject.dev/simple/passagemath-highs/ returns 404. No build-passagemath-highs.yml
-  on main and no pull request. Per-interpreter wheels (cpXY), not abi3.
+  Triage 2026-12-28. Real gap: PyPI latest 10.8.17 (requires-python >=3.11,<3.15) ships compiled
+  per-interpreter wheels cp311-cp314 and cp314t for manylinux_2_28 and musllinux_1_2 on x86_64 and
+  aarch64, plus macOS, win_arm64 and an sdist. No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/passagemath-highs/
+  is 404. No build-passagemath-highs.yml on main and no pull request on package/passagemath-highs.
+  docs/packages/passagemath-highs.yaml declares 10.8.17 with 10 targets (3.11-3.14 and 3.14t, manylinux
+  and musllinux), from check_versions.py --python-targets.
 
-  Blocker: [build-system] requires passagemath-categories ~= 10.8.17.0 (also passagemath-objects,
-  passagemath-environment and passagemath-setup at ~=10.8.17.0, passagemath-conf, cython >=3.1,<3.4,
-  memory_allocator <0.2, cysignals >=1.11.2, pkgconfig). passagemath-objects 10.8.17 is declared in
-  docs/packages/passagemath-objects.yaml and published on RISE. passagemath-categories is declared and published only
-  at 10.8.13 and 10.8.16, so no riscv64 wheel of 10.8.17 exists. Building it from the sdist inside the
-  highs build is a heavy Cython build and should not be done. passagemath-environment and passagemath-setup are
-  py3-none wheels on PyPI. passagemath-conf is sdist-only (pure Python). memory-allocator 0.2.0 and cysignals 1.13.1
-  are on RISE.
+  Source: https://github.com/passagemath/passagemath, tag passagemath-10.8.17 (cd2cf904), distribution
+  directory pkgs/sagemath-highs (pyproject.toml.m4 rendered by ./bootstrap, see gotchas 715/722).
+  License: GPL-2.0-or-later in the rendered pyproject of the sdist; bundled HiGHS is MIT. Follow the
+  GPL-sources handling of the sibling passagemath workflows.
 
-  Runtime dependencies: passagemath-objects ~=10.8.17.0, memory_allocator <0.2, cysignals. The
-  test extra needs passagemath-repl and passagemath-polyhedra, both unported (404 on RISE), so the
-  tests need a reduced smoke test.
+  Build: setuptools via sage_setup(['sagemath-highs'], required_modules=('highs',), spkgs=['highs']).
+  One Cython extension, sage/numerical/backends/highs_backend.pyx (plus sage/libs/highs pxd). The highs
+  spkg (build/pkgs/highs, HiGHS 1.16.0 from ERGO-Code/HiGHS v1.16.0 tarball) is built by passagemath-conf
+  during the wheel build with CMake/Ninja (BUILD_SHARED_LIBS=ON, ZLIB=ON) and bundled by repair_wheel.py.
+  Plain C++ CMake; HiGHS already builds on riscv64 here (build-highspy.yml). Start from
+  build-passagemath-cddlib.yml / -cliquer.yml, which use the same passagemath-conf + sage_setup +
+  repair_wheel pipeline; pin passagemath-conf ~= matrix.version (build-tool-drift gotcha on cddlib).
 
-  Unblock when: a maintainer declares passagemath-categories 10.8.17 (upgrades are manual) and it is published.
-  Then retriage to write docs/packages/passagemath-highs.yaml at 10.8.17. If a newer highs release has
-  appeared by then, use that one and the matching categories. Alternative: a maintainer may allow highs at
-  10.8.16 (objects and categories 10.8.16 are both published), but triage must declare the latest PyPI
-  version.
+  Build-system requires (sdist): setuptools>=77, pkgconfig, passagemath-conf ~=10.8.17.0 (sdist only,
+  pure Python), passagemath-setup and passagemath-environment ~=10.8.17.0 (py3-none on PyPI),
+  passagemath-categories ~=10.8.17.0 and passagemath-objects ~=10.8.17.0 (both published on RISE for
+  all 10 targets; categories release passagemath-categories-v10.8.17-20261228104359 - the simple index
+  page may lag the release), cython >=3.1,<3.4, memory_allocator <0.2 (resolves to 0.1.4, which has
+  no riscv64 wheel on PyPI or RISE - RISE only has 0.2.0 - so pip builds the small Cython sdist; the
+  same pin is a runtime dependency of passagemath-categories 10.8.17, already built and tested here, so
+  it builds on riscv64), cysignals >=1.11.2,!=1.12.0 (>=1.12.6 on 3.14; RISE has 1.13.1).
+  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
 
-  Port notes: source is https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-highs (tag
-  passagemath-10.8.17). Build is setuptools via sage_setup(['sagemath-highs'], spkgs=['highs']), with
-  required_modules highs, and one Cython extension (sage/numerical/backends/highs_backend.pyx,
-  sage/libs/highs). HiGHS itself comes from the sage build/pkgs/highs tarball, built in the wheel
-  build and bundled. Follow the sibling workflows build-passagemath-cddlib.yml and -cliquer.yml.
-  License: GPL-2.0-or-later (pyproject). HiGHS itself is MIT.
-
-  Unblocked by the orchestrator: passagemath-categories==10.8.17 now available.
+  Runtime: passagemath-objects ~=10.8.17.0, memory_allocator <0.2, cysignals. Test extra needs
+  passagemath-repl and passagemath-polyhedra, both unported (404 on RISE), so upstream's doctest run
+  (tox sage-runtests) cannot be mirrored as is; use a reduced smoke test that imports
+  sage.numerical.backends.highs_backend and solves a tiny LP via the backend without
+  MixedIntegerLinearProgram if that pulls unported modules (see feasibility gotcha on module-scope
+  imports of unported distributions).
