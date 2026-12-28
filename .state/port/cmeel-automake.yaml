@@ -1,6 +1,46 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- cmeel-autoconf
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The notes give missing wheels as the only obstacle, which is the status blocked-on-dependency with a blocked_on list, not parked. The note withdraws the GPL reason and gives one obstacle: the build dependencies cmeel-autoconf and cmeel-m4 must be ported first. cmeel-m4 1.4.20 has a riscv64 wheel on the RISE registry today; cmeel-autoconf (latest 2.72.0.1) has no riscv64 wheel on PyPI or the RISE registry, and cmeel-automake 1.18 needs it at build time. Wheels with no riscv64 build on 2026-12-28: cmeel-autoconf.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28. Latest PyPI release: cmeel-automake 1.18 (sdist plus
+  cmeel_automake-1.18-0-py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,
+  macosx_10_9_x86_64,macosx_11_0_arm64}.whl). No riscv64 wheel on PyPI or on
+  pypi.riseproject.dev (simple page 404). main has no build-cmeel-automake.yml,
+  no docs/packages/cmeel-automake.yaml, and no pull request exists on
+  package/cmeel-automake.
 
-  Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. GPL-3.0-or-later (confirmed via the wrapper's pyproject.toml). Build-time tool, declares cmeel-autoconf and cmeel-m4 as build deps (both parked GPL above). Re-scoped per cmeel-m4/cmeel-glpk's finding: no special GPL procedure exists beyond the standard LICENSE-patch path. Genuinely blocked on cmeel-autoconf/cmeel-m4 porting first regardless (dependency order).
+  Gap: the wheel holds no ELF at all (135 files: the Perl scripts automake,
+  aclocal, their -1.18 aliases, share/automake-1.18 and share/aclocal-1.18 .m4
+  files; WHEEL Root-Is-Purelib false, Generator cmeel 0.57.3, has-sitelib =
+  false). The x86_64 and aarch64 wheels differ only in build-time /tmp paths
+  baked into the scripts. So the content is arch-independent (gotcha 27 shape),
+  but upstream publishes no -any wheel: on riscv64 pip falls back to the sdist,
+  whose build needs cmeel-autoconf, cmeel-m4 and cmeel[build] and runs GNU
+  automake's configure/make. Downstream cmeel packages (cmeel-gettext's build
+  extra) need an installable wheel, so a single py3-none-manylinux riscv64 wheel
+  is the port, the same shape as cmeel-m4 on main.
+
+  Blocker: cmeel-autoconf (latest 2.72.0.1) has no riscv64 wheel on PyPI or on
+  the RISE registry; it is a mandatory build-system requirement
+  (pyproject.toml [build-system] requires = ["cmeel-autoconf", "cmeel-m4",
+  "cmeel[build]"]), and the CMakeLists.txt reads autom4te.cfg, autoconf,
+  autoheader and autom4te from its cmeel.prefix. cmeel-m4 1.4.20 is available
+  (cmeel_m4-1.4.20-0-py3-none-manylinux_2_39_riscv64.whl on the RISE registry,
+  built on main). Runtime dependency: cmeel only (pure). Triage again once
+  cmeel-autoconf has a riscv64 wheel.
+
+  Handoff for the port: source https://github.com/cmake-wheel/cmeel-automake,
+  release tag v1.18.c0 (branch cmeel). License GPL-3.0-or-later, from the
+  sdist's pyproject.toml (GNU automake itself is GPL-2.0-or-later with
+  exceptions for the installed helper scripts). Build: cmeel backend,
+  CMakeLists.txt ExternalProject_Add downloads
+  https://ftpmirror.gnu.org/gnu/automake/automake-1.18.tar.xz (SHA256
+  5bdccca96b007a7e344c24204b9b9ac12ecd17f5971931a9063bdee4887f4aaf), seds the
+  autoconf share path into a copied autom4te.cfg, then configure/make/make
+  install; tests are disabled (run-tests = false, make check commented out).
+  Requires CMake >= 3.30, perl and make in the build image. has-sitelib =
+  false, so one job builds the wheel every interpreter installs (gotcha 487),
+  as for cmeel-m4. Requires-Python >= 3.9, so targets start at 3.11.
+  Risk: the scripts embed build-time /tmp paths (upstream's wheels do too);
+  a smoke test should run automake --version and aclocal --version from the
+  installed wheel.
