@@ -73,3 +73,10 @@ versions:
     filename: pybammsolvers-0.14.0-cp315-cp315-manylinux_2_39_riscv64.whl
     sha256: fc9fb108a61424721ae9f8499cef9bfb12ae495d95f86b0be073911dedb95265
     requires-python: <3.16,>=3.11
+- version: 0.14.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
