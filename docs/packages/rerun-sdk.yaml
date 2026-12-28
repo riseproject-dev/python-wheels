@@ -63,3 +63,30 @@ versions:
     filename: rerun_sdk-0.41.0-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: fd18850d89f19e43a097d7463540ad0d937d23d247975bac8a5e9418eb2280ce
     requires-python: '>=3.11'
+- version: 0.42.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.43.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.43.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.43.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.44.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.45.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.46.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.46.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.47.0
+  files:
+  - python: 3.11-abi3:manylinux
