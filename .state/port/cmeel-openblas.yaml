@@ -1,28 +1,30 @@
 status: porting
-run: 52391582840
+run: null
 notes: |
-  Port of cmeel-openblas 0.3.31 (latest on PyPI, and the version that docs/packages/cmeel-openblas.yaml
-  declares). Gap holds: PyPI has py3-none wheels for manylinux_2_28 x86_64/aarch64 and macOS
-  only, pypi.riseproject.dev/simple/cmeel-openblas/ is 404. No PR or branch existed before this one.
+  Port of cmeel-openblas 0.3.31 (latest on PyPI, and the version the package file on main
+  declares). PR #6619 (draft), branch package/cmeel-openblas. pypi.riseproject.dev has no
+  cmeel-openblas yet.
 
-  Workflow: build-cmeel-openblas.yml, shaped like build-cmeel-lapack.yml. One
-  py3-none-manylinux_riscv64 wheel per version (has-sitelib = false), cibw-build
-  cp313-manylinux_riscv64 like upstream's release.yml (CIBW_BUILD cp313-*), CMEEL_LOG_LEVEL=DEBUG,
-  repair disabled as upstream, ref v<version>.c0 with submodules, timeout 180 min. The only
-  deviation is a pre-build sed that adds license-files = ["OpenBLAS/LICENSE",
-  "OpenBLAS/lapack-netlib/LICENSE"] to [project] of pyproject.toml, because upstream's wheel ships
-  no licence text (cmeel copies license-files into dist-info/licenses/). No patches.
-  Test: upstream's test only installs cmeel and the wheel. verify_wheels does that, and also checks
-  the payload (libopenblas.so.0.3, cblas.h, OpenBLASConfig.cmake, both licence files) and calls
-  openblas_get_config, cblas_ddot and dgesv_ through ctypes.
+  Build run 52391582840 on 1a8ae76b1: the wheel built in 52 min
+  (cmeel_openblas-0.3.31-0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl,
+  CORE=RISCV64_GENERIC). Only "Check wheel contents" failed, 31 s in: it expected
+  cmeel.prefix/include/cblas.h, but OpenBLAS installs its headers in include/openblas/, as
+  upstream's x86_64 wheel also does.
 
-  Local run: quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  (the cibuildwheel image of _build-cibuildwheel.yml) under QEMU, 4 cores, with the pre-build sed applied, then
-  `/opt/python/cp313-cp313/bin/pip wheel . --no-deps`. The porting container was not used. cmeel[build]
-  resolved cmake 4.5.2 riscv64 wheel. OpenBLAS picked CORE=RISCV64_GENERIC (portable,
-  no RVV). Stopped at 87% after the 120 min budget was spent, with no compile errors. No wheel was built,
-  so the link, packaging and smoke test are left to CI. Under QEMU it ran at about 7%/10 min, so
-  the native runner should build well within 180 min.
+  This iteration:
+  - The contents check now asserts cmeel.prefix/include/openblas/cblas.h.
+  - `cibw-repair-wheel-command: ''` means the default auditwheel repair, not repair disabled as the
+    earlier notes said. The wheel bundles cmeel_openblas.libs/libgfortran-*.so.5.0.0 from the
+    image. Upstream disables repair and its wheel needs libgfortran.so.5 from the system. Repair
+    was kept, so a gpl_sources job (packages: gcc, the same shape as build-camb.yml) was added,
+    and publish now needs it and gets gpl-sources-artifact/description. The PR description
+    records both points.
+  - Local run: the CI wheel artifact of run 52391582840, under QEMU in
+    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba.
+    It reproduced the failed assertion first. With the fix, both verify_wheels steps
+    (the contents check, then the smoke test of venv + cmeel + wheel and ctypes
+    openblas_get_config/cblas_ddot/dgesv_) passed in about 4 min. The build itself was not rerun
+    locally because it was already green in CI. The gpl_sources job is left to CI.
 
-  Next: the orchestrator dispatches the build on the PR branch. If it is red, check the libopenblas
-  soname list and the dist-info licence paths in "Check wheel contents" first.
+  Next: the orchestrator dispatches the build of the new head commit. If gpl_sources fails, compare
+  its packages input with build-camb.yml and _collect-gpl-sources.yml.
