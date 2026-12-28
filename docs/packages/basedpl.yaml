@@ -17,3 +17,68 @@ versions:
     filename: basedpl-0.1.82-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: 17720044b87a289c8223d476d050b2b30a971d2ba9f4e0281edcbd9f58084770
     requires-python: '>=3.11'
+- version: 0.1.90
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 0.1.91
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 0.1.92
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 0.1.93
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 0.1.94
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+- version: 0.1.95
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 0.1.96
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.97
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.98
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.99
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.100
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.101
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.102
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.103
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.104
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.105
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.106
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.107
+  files:
+  - python: 3.11-abi3:manylinux
