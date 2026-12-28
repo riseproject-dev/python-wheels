@@ -121,10 +121,11 @@ jobs:
       # The session leaves its fix or its declaration as one local commit and
       # .state/backfill/<package>/<version>.yaml in the checkout. Check the
       # commit in code and push it to main, then commit the state file alone
-      # to main. The push of a declaration raises the build of the version,
-      # and that run goes in the state file. Record needs-maintainer when the
-      # commit fails a check, or when the session failed or left no valid
-      # state file. Nothing is pushed with git: GitHub creates the commits
+      # to main. That push builds nothing: the state file gets `run: null`,
+      # and a tick of the orchestrator dispatches the build. Record
+      # needs-maintainer when the commit fails a check, or when the session
+      # failed or left no valid state file. Nothing is pushed with git: GitHub
+      # creates the commits
       # again through its API, with GH_TOKEN, and signs them
       # (pipeline/signed_push.py).
       # A run dispatched on another branch is a trial: it pushes nothing and
