@@ -66,7 +66,8 @@ jobs:
         CMEEL_LOG_LEVEL=DEBUG
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
-      cibw-repair-wheel-command: ''
+      # Upstream disables the repair with an empty value, which this reusable workflow drops; auditwheel rejects a wheel with no ELF file.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
 
   verify_wheels:
     name: Test cmeel-autoconf ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
