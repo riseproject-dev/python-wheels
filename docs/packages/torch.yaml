@@ -135,3 +135,28 @@ versions:
     filename: torch-2.15.0+cpu-cp315-cp315t-manylinux_2_39_riscv64.whl
     sha256: 485d46e9eb6e9a754b26159d598a107cc515e53dd3014a851abda15d8ddb4f18
     requires-python: '>=3.11'
+- version: 2.14.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+- version: 2.15.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
+- version: 2.16.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
