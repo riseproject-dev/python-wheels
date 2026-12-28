@@ -1,6 +1,24 @@
-status: queued
+status: parked
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Superseded by `coal`, which main already builds and publishes. Checked 2026-12-28.
 
-  coal-library is the older/alternate PyPI name for the same coal-library/coal project already tracked as `coal` (the cmeel-packaging-fork name, cmake-wheel/coal) -- confirmed via PyPI JSON: coal-library's requires_dist is the identical cmeel dependency set (cmeel, cmeel-assimp, cmeel-boost, cmeel-octomap, cmeel-qhull, eigenpy). Same blocking chain documented in detail in the `coal` entry's notes: cmeel-assimp (itself needs cmeel-zlib) -> libcoal / eigenpy -> coal. Set directly to `blocked-on-dependency`, mirroring `coal`'s own status -- see that entry for the full, actively-maintained frontier analysis (gotcha 470/523). Revisit together with `coal` once cmeel-assimp, eigenpy and libcoal are on the registry. Re-checked 2026-12-18: cmeel-assimp 6.0.5, eigenpy 3.13.0, libcoal 3.0.3, cmeel-octomap and cmeel-qhull are on pypi.riseproject.dev, but coal-library 3.0.1 pins cmeel-boost~=1.87.0 and cmeel-assimp<6,>=5.3.1; the registry has only cmeel-boost 1.90.0 and cmeel-assimp 6.0.5, so those versions are missing. Still blocked. Re-checked 2026-12-22: cmeel-boost 1.87.0.1 and cmeel-assimp 5.4.3.1 are now on RISE. Remaining: eigenpy is only at 3.13.0, which conflicts with cmeel-boost~=1.87.0; an eigenpy built for 1.87 is missing. Still blocked.
+  - coal-library is the former PyPI name of the cmeel packaging of coal-library/coal
+    (https://github.com/cmake-wheel/coal). pyproject.toml has name = "coal-library" at
+    tag v3.0.1.c0 and name = "coal" from v3.0.1.c1 on (v3.0.3.c0 too). The rename is upstream's.
+  - coal-library on PyPI: 3.0.0 (2025-01-03) and 3.0.1 (2025-02-12) only, no release since.
+    The same project has been published as `coal` since then: 3.0.1 (2025-03-22), 3.0.2, 3.0.3
+    (2026-05-21). coal 3.0.1 has the same requires_dist as coal-library 3.0.1.
+  - main has .github/workflows/build-coal.yml and docs/packages/coal.yaml. pypi.riseproject.dev
+    has coal 3.0.3 riscv64 wheels for cp312, cp313 and cp314 (cp311 is still pending in coal.yaml).
+    That release is what a riscv64 user installs for this library today.
+  - No PR on package/coal-library. pypi.riseproject.dev has no coal-library wheels.
+  - Porting the dead name would also need the old dependency set that coal-library 3.0.1 pins:
+    cmeel-boost~=1.87.0 (the RISE registry has 1.87.0.1 for cp313 musllinux and cp314 manylinux only)
+    and an eigenpy built against boost 1.87 (eigenpy 3.10.3 pins cmeel-boost~=1.87.0; main declares
+    only eigenpy 3.13.0, which pins cmeel-boost~=1.90.0). So an old-name port means a whole older
+    stack (eigenpy 3.10.3 and cmeel-boost 1.87.0.1 for every interpreter) just to ship a release
+    that upstream replaced.
+
+  What would change this: upstream publishing a new coal-library release, or a maintainer asking
+  for the legacy name anyway. In that case set `queued`. When it is triaged again it will need
+  blocked_on: eigenpy==3.10.3 and cmeel-boost==1.87.0.1.
