@@ -25,3 +25,21 @@ versions:
     filename: astral_dev_toolchain_cargo_nextest-0.9.149-py3-none-manylinux_2_39_riscv64.whl
     sha256: eac4b792e7a437f13f868c4066a0f7e49619b20963b279c6d77c19a6632e24aa
     platform: manylinux
+- version: 0.9.145
+  files:
+  - python: 3.11:manylinux
+- version: 0.9.146
+  files:
+  - python: 3.11:manylinux
+- version: 0.9.148
+  files:
+  - python: 3.11:manylinux
+- version: 0.9.150
+  files:
+  - python: 3.11:manylinux
+- version: 0.9.151
+  files:
+  - python: 3.11:manylinux
+- version: 0.9.152
+  files:
+  - python: 3.11:manylinux
