@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 00:00:00 +0000
+Subject: [PATCH] tests: backport the test updates for Pillow 12 and libavif 1.4
+
+The RISE build links every version against libavif 1.4.2, and the test
+environment installs the current Pillow. Pillow 12 removed
+ImageMath.eval, which tests/helper.py calls, and with the libaom that
+libavif 1.4.2 bundles the aq-mode/enable-chroma-deltaq options no longer
+change the encoded output of the test image. Upstream changed both
+tests in the commit that moved its wheels to libavif 1.4.2, released in
+1.6.0: helper.py uses ImageMath.lambda_eval when it exists, and the
+advanced codec options test sets tune=psnr in each accepted form.
+
+Upstream-Status: Backport [https://github.com/fdintino/pillow-avif-plugin/commit/d05fcae3a9]
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/tests/helper.py b/tests/helper.py
+index 3ef548c..2d6bdcb 100644
+--- a/tests/helper.py
++++ b/tests/helper.py
+@@ -82,7 +82,12 @@ def assert_image_similar(a, b, epsilon, msg=None):
+ 
+     diff = 0
+     for ach, bch in zip(a.split(), b.split()):
+-        chdiff = ImageMath.eval("abs(a - b)", a=ach, b=bch).convert("L")
++        if hasattr(ImageMath, "lambda_eval"):
++            chdiff = ImageMath.lambda_eval(
++                lambda args: abs(args["a"] - args["b"]), a=ach, b=bch
++            ).convert("L")
++        else:
++            chdiff = ImageMath.eval("abs(a - b)", a=ach, b=bch).convert("L")
+         diff += sum(i * num for i, num in enumerate(chdiff.histogram()))
+ 
+     ave_diff = diff / (a.size[0] * a.size[1])
+diff --git a/tests/test_file_avif.py b/tests/test_file_avif.py
+index 07aca73..24c76dc 100644
+--- a/tests/test_file_avif.py
++++ b/tests/test_file_avif.py
+@@ -435,7 +435,15 @@ class TestFileAvif:
+ 
+     @skip_unless_avif_encoder("aom")
+     @skip_unless_avif_version_gte((0, 8, 2))
+-    def test_encoder_advanced_codec_options(self):
++    @pytest.mark.parametrize(
++        "advanced",
++        [
++            {"tune": "psnr"},
++            (("tune", "psnr"),),
++            [("tune", "psnr")],
++        ],
++    )
++    def test_encoder_advanced_codec_options(self, advanced):
+         with Image.open(TEST_AVIF_FILE) as im:
+             ctrl_buf = BytesIO()
+             im.save(ctrl_buf, "AVIF", codec="aom")
+@@ -444,10 +452,7 @@ class TestFileAvif:
+                 test_buf,
+                 "AVIF",
+                 codec="aom",
+-                advanced={
+-                    "aq-mode": "1",
+-                    "enable-chroma-deltaq": "1",
+-                },
++                advanced=advanced,
+             )
+             assert ctrl_buf.getvalue() != test_buf.getvalue()
+ 
