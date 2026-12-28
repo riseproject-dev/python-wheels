@@ -1,6 +1,67 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The note says "left for a future session, not ruled infeasible": 0.1.3.0 has manylinux/musllinux x86_64 and aarch64 wheels and no riscv64 wheel, and the package was set aside only because the source host gitlab.irstea.fr was unreachable at the time. 0.1.3.0 is still the latest release and PyPI carries its sdist (GPLv3), so the source and the licence text can be read from the sdist.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Genuine riscv64 gap. PyPI 0.1.3.0 (latest; its wheels were built 2026-03-09) has compiled
+  cp38-cp314/cp314t wheels for manylinux_2_24/2_28 and musllinux_1_2 on x86_64 and
+  aarch64, plus macOS and Windows, and no riscv64 wheel. Each wheel holds one
+  pybind11 extension, evalhyd/_evalhyd.*.so, and no bundled shared library.
+  Nothing on pypi.riseproject.dev (404), no build-evalhyd-python.yml on main, and
+  no package/evalhyd-python pull request.
 
-  Parked, not no-gap - left for a future session, not ruled infeasible. Hydrological-model-evaluation candidate (INRAE/HYCAR-Hydro's C++ core for evaluating deterministic/probabilistic streamflow predictions, pybind11 bindings vendoring xtl/xtensor/xtensor-python plus the separate evalhyd-cpp submodule) considered under the ocean/hydrology sweep. PyPI 0.1.3.0 ships a very wide manylinux_2_24/2_28 x86_64 and aarch64 matrix (cp38-cp314/cp314t) plus macOS/Windows/musllinux, no riscv64 - a genuine-looking gap, GPLv3 (LICENCE.rst present per gitlab tree listings found via search). Could not go further: the canonical and only source host, gitlab.irstea.fr (INRAE's pre-2025 institutional GitLab, HYCAR-Hydro group), is unreachable from this sandbox's network entirely - plain curl through the environment's proxy returns a 502 CONNECT-tunnel failure and the WebFetch tool gets a DNS NXDOMAIN (getaddrinfo ENOTFOUND) for the same host. No GitHub mirror exists (searched; only the hydrogr.github.io *documentation* site is on GitHub, not the source), and INRAE's metadata registries note the institutional forge has been migrating since mid-2025 with no evidence evalhyd-python has a reachable successor URL yet. Without reaching the actual repository, the CI recipe to narrow (goal 2) and the LICENCE.rst contents (gotcha 646) cannot be verified directly - only inferred secondhand from search-engine caches of gitlab.irstea.fr tree/commit pages. Revisit if/when this host (or an INRAE forge successor) becomes reachable from the build sandbox. No worktree/branch/PR created.
+  Source: the old gitlab.irstea.fr host is dead. The project moved to
+  https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-python (public GitLab, project id
+  21537; read-only mirror on GitHub at ThibHlln/evalhyd-python, which has no tags).
+  Tag v0.1.3.0 = fa92372fc8ccdbb78fc13cc0d5d512109ac0ccce.
+
+  Build system at the tag: setuptools + pybind11.setup_helpers.Pybind11Extension
+  (setup.py; pyproject requires setuptools, wheel, scikit-build, cmake, pybind11>=2.8,
+  ninja, numpy>1.16). One C++20 source file, evalhyd/src/evalhyd.cpp, header-only
+  dependencies from git submodules under deps/ (vendored unless the
+  EVALHYD_PYTHON_VENDOR_<DEP>=FALSE env vars are set):
+    deps/xtl            github.com/xtensor-stack/xtl            f3ca44e9 (BSD-3-Clause)
+    deps/xtensor        github.com/xtensor-stack/xtensor        f115228a (BSD-3-Clause)
+    deps/xtensor-python github.com/xtensor-stack/xtensor-python 7065f733 (BSD-3-Clause)
+    deps/evalhyd-cpp    evalhyd-cpp bfea257e (GPL-3, same authors)
+  CMakeLists.txt at the tag is not used by setup.py.
+
+  RISKS for the port worker:
+  - The PyPI sdist cannot be built: it has no deps/ directory (upstream built it
+    with a checkout that had no submodules). Build from a recursive git clone of
+    tag v0.1.3.0.
+  - At the tag, .gitmodules points deps/evalhyd-cpp at
+    https://gitlab.irstea.fr/HYCAR-Hydro/evalhyd/evalhyd-cpp.git, which no longer
+    resolves. Upstream fixed the URL on dev (commit 8a35eb20) to
+    https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-cpp.git (project id 21538). The
+    pinned commit bfea257ebb62446430cfe10bb1eab61d37ba90e1 exists there. A
+    `git config url.<new>.insteadOf <old>` or `git submodule set-url` before
+    `submodule update` avoids a patch.
+  - The wheels' Generator is setuptools 82.0.0, so they were built with the
+    setup.py of the tag. Upstream's dev branch later moved to scikit-build-core and
+    pixi; that change is not part of 0.1.3.0.
+
+  Upstream wheel recipe: .github/workflows/build+deploy.yml on the dev branch of
+  forge.inrae.fr (run on the GitHub mirror, push to a "deploy" branch). It is
+  actions/checkout with submodules: recursive, then `pip install cibuildwheel==3.4.0`
+  and `python -m cibuildwheel --output-dir dist` with default options (no
+  [tool.cibuildwheel] config, no test-command, CIBW_SKIP only for windows-11-arm).
+  Mirror that, narrowed to riscv64.
+
+  Tests: upstream .gitlab-ci.yml runs `(cd tests && python run_all_tests.py)`
+  (unittest discovery of test_determinist.py and test_probabilist.py against CSVs in
+  tests/data and tests/expected). The only runtime and test dependency is
+  numpy>=1.16. Run the tests from a copy of tests/ outside the checkout so they import
+  the installed wheel.
+
+  Dependency audit: runtime numpy has riscv64 wheels on pypi.riseproject.dev for
+  cp311-cp314t, manylinux and musllinux (2.4.x covers cp311). Build deps setuptools,
+  wheel, pybind11 and scikit-build are pure Python. cmake and ninja have riscv64
+  wheels on PyPI (setup.py does not use them, but the build isolation installs them).
+
+  License: GPL-3.0-only. LICENCE.rst at the tag is the GPLv3 text. The headers of
+  evalhyd-cpp say "Distributed under the terms of the GPL-3 Licence", and nothing at
+  the tag grants "or later". The dev branch now declares GPL-3.0-or-later in
+  pyproject, which is not part of this release. The vendored xtensor-stack headers are
+  BSD-3-Clause. The wheel ships only LICENCE.rst, so check whether their licence
+  texts need to be added.
+
+  Targets come from check_versions.py: 3.11-3.14 and 3.14t, manylinux and musllinux
+  (10 rows).
