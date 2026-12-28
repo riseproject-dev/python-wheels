@@ -1,6 +1,30 @@
-status: queued
+status: blocked
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Genuine gap: live PyPI latest is 6.12.1.140 with 5 wheels
+  (cp310-abi3 macosx_14_0_universal2, manylinux_2_34_x86_64, manylinux_2_39_aarch64,
+  win_amd64, win_arm64), no sdist, no riscv64 wheel on PyPI or pypi.riseproject.dev
+  (/simple/pyside6-webengine/ has none). No PR on package/pyside6-webengine, no
+  build-pyside6-webengine.yml and no docs/packages/pyside6-webengine.yaml on main.
 
-  Triaged 2026-12-13 (live PyPI 6.12.1.140; no PR, branch or workflow exists). Genuine gap: 5 wheels upstream (cp310-abi3 macosx_14_0_universal2, manylinux_2_34_x86_64, manylinux_2_39_aarch64, win_amd64, win_arm64), no riscv64 on PyPI or pypi.riseproject.dev. Blockers: (1) exact version-locked companion chain pyside6-webengine==6.12.1.140 -> PySide6_Addons==6.12.1 -> PySide6_Essentials==6.12.1 -> shiboken6==6.12.1; the RISE registry has no pyside6-addons at all, pyside6-essentials only 6.11.2, shiboken6 only 6.11.2 and 6.12.0 (queue shows pyside6-essentials published at 6.11.2; no 6.12.1 build or docs entry exists). (2) The Rocky 10 riscv64 AppStream repo (manylinux_2_39_riscv64 base) ships no qt6-qtwebengine package (checked the Packages/q listing 2026-12-13), and QtWebEngine bundles Chromium, which has no supported riscv64 build path here; the pyside6-essentials triage already recorded WebEngine/Pdf/Graphs/HttpServer/WebView as uncovered by Rocky 10 riscv64. Unblock when: shiboken6, pyside6-essentials and pyside6-addons 6.12.1 are published on pypi.riseproject.dev AND a riscv64 QtWebEngine (Qt 6.12 qtwebengine built for riscv64, from-source or distro package) is available to build against. Reconsider after the pyside6-addons port lands. No worktree/branch opened for the port. Decision 2026-12-13 (revised): ship the reduced 32-of-41-module wheel; the 9 modules with no riscv64 Qt provider are omitted; the port MUST add a user-facing note about this to docs/packages/pyside6-addons.yaml. pyside6-webengine requires the QtWebEngine modules in pyside6-addons, which the reduced wheel omits, so it stays blocked until a riscv64 QtWebEngine provider exists. Re-checked 2026-12-18: shiboken6, pyside6-essentials and the reduced pyside6-addons 6.12.1 are now on pypi.riseproject.dev; the remaining blocker is the missing riscv64 QtWebEngine provider.
+  Python dependencies are all available now: Requires-Dist is PySide6_Addons==6.12.1
+  (requires_python >=3.10,<3.16), and pypi.riseproject.dev has pyside6-addons 6.12.1,
+  pyside6-essentials 6.12.1 and shiboken6 6.12.1 riscv64 wheels (cp311-abi3
+  manylinux_2_39). So nothing can be named in blocked_on.
+
+  Remaining blocker (non-dependency, infrastructure): there is no riscv64 Qt WebEngine
+  to build or bundle against. build-pyside6-addons.yml builds PySide6 against Rocky 10's
+  distro Qt 6.10.1 ("qt6-qt*-devel" in the manylinux_2_39_riscv64 image). Re-checked
+  2026-12-28: Rocky 10 AppStream riscv64 Packages/q/ lists qtbase, qtdeclarative,
+  qtwebchannel, qtpositioning etc. but still no qt6-qtwebengine; CRB has none; EPEL 10
+  has no riscv64 tree at all. Upstream Qt does not support QtWebEngine on riscv64
+  (QTBUG-132451 unresolved). Building qtwebengine (Chromium ~140) from source on
+  riscv64 with the Arch Linux RISC-V patch set is possible in principle but is
+  gotcha-186 scale (V8 alone took ~23h30m in build-mini-racer.yml), and it must match
+  the exact Qt build pyside6-addons links (QtWebEngine uses Qt private API).
+
+  Condition that changes this: a riscv64 QtWebEngine that matches the Qt used by the
+  RISE pyside6-addons build becomes available (e.g. Rocky/EPEL 10 riscv64 ships
+  qt6-qtwebengine-devel, or a maintainer approves an in-repo from-source Qt WebEngine
+  build), then re-triage; the port would build the WebEngine bindings from the shared
+  pyside-setup tree like build-pyside6-addons.yml and keep only the WebEngine wheel.
+  License when ported: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only (pyside-setup).
