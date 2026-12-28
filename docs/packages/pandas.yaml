@@ -244,30 +244,48 @@ versions:
   - python: 3.12:musllinux
 - version: 3.0.5
   patched: true
-  tag: pandas-v3.0.5-20260924004833
+  tag: pandas-v3.0.5-20261228114944
   files:
   - python: 3.11:manylinux
     filename: pandas-3.0.5-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9c26c2f55d7bf7ec6e6ca86111394062583b9350f0afccbd8b6311547e9f3de3
+    sha256: 2efdd383a18001a58669fd6f5e93d31b3ab00b252aad7e300b7469b59a7c9e7e
     requires-python: '>=3.11'
   - python: 3.11:musllinux
+    filename: pandas-3.0.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 6711eb0e0267d1f122545fc97d8bb3975de2046954f95f266720351f471f3a6e
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: pandas-3.0.5-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 41f0637b7c4c1fa099d3fdb8ab2f1389861b13a86a922f30d58239198da282a5
+    sha256: bcca73a50e31a021116eb1c9676d1f887c05fdba285892bc6dcbeac767018948
     requires-python: '>=3.11'
   - python: 3.12:musllinux
+    filename: pandas-3.0.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 0b0dcc95e6d3634251a46ab31ca93a77d68be6e9bbe1da2c17ce2ff1af8dae40
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: pandas-3.0.5-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 610d060b9b90f172747305aaab2e63102c760713a1747cd5b574d876558eadac
+    sha256: 0d5d41ccdf604833eee7f01721561e7d62481c9368919a4002a991bd065eb3c8
     requires-python: '>=3.11'
   - python: 3.13:musllinux
+    filename: pandas-3.0.5-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a9e104975ef5dfa1056ce6cfa31c8ab2ba4acb9954b7d7616b73bc97a1177c3a
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: pandas-3.0.5-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 197fceb6ebe589cb1f4d3bea026fa250ac23a25f0a3701d24b072b883535bc5d
+    sha256: 3ae66c84ec0de96f5d90aabfa8c7b4365565ba0530c043528071c13216955cb6
     requires-python: '>=3.11'
   - python: 3.14:musllinux
+    filename: pandas-3.0.5-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 48546961f5beef251c86486e078c6f1c0c5f8d57c2631862551df637bde95d12
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: pandas-3.0.5-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0898f13abf0e68f3bae7aa531dde2ac31adefa8f73e1f737e95385b79a7fda7b
+    requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: pandas-3.0.5-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 0c12132279ca4c27b05e31093dc6fa36e0110e57ed361cba09eedb42851e9440
+    requires-python: '>=3.11'
 - version: 3.0.6
   patched: true
   tag: pandas-v3.0.6-20261227180336
