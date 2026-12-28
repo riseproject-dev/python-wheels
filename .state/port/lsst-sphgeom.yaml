@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52396857322
 notes: |
   Port worker 2026-12-28. PyPI latest is still 30.2026.5100, the version main declares (7
   manylinux rows, cp311-cp315t). No package/lsst-sphgeom branch or PR existed; this run left
