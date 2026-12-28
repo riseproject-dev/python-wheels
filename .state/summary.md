@@ -17,12 +17,12 @@ State files:
 - 235 no-gap
 - 126 blocked
 - 95 blocked-on-dependency
-- 42 queued
+- 41 queued
 - 27 backfilling
 - 20 triaged
 - 18 not-applicable
 - 11 porting
-- 1 needs-maintainer
+- 2 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -87,7 +87,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [cmeel-casadi-kin-dyn](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-casadi-kin-dyn.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327829019) |  |  |
-| [cmeel-texinfo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-texinfo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52311262616) |  |  |
 | [coqui-tts](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/coqui-tts.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52311596721) |  |  |
 | [crocoddyl](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crocoddyl.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52311775304) |  |  |
 | [cyrk](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cyrk.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52312058592) |  |  |
