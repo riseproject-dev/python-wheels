@@ -1,4 +1,4 @@
-status: backfilling
+status: needs-maintainer
 run: 52324394656
 notes: |
   Declared 10.8.17 (for passagemath-standard-no-symbolics, blocked-on-dependency on it)
@@ -14,3 +14,5 @@ notes: |
   the cp312-abi3 wheel, abi3audit --strict, the test command and the vendoring check passed
   (10 min). musllinux and cp314t were not built locally.
   Next: the push raises the build on main; if it fails, repair from that run.
+
+  Build run https://github.com/riseproject-dev/python-wheels/actions/runs/52324394656 succeeded and left the version pending.
