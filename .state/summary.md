@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1317 of 8742 declared versions published (15.1 %).
+Backfill: 1317 of 8775 declared versions published (15.0 %).
 
-Pending: 7407 versions of 1498 packages, which would queue 33308 riscv64 jobs.
+Pending: 7440 versions of 1501 packages, which would queue 33434 riscv64 jobs.
 
-Queued or in progress: 71 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 19 packages, for a limit of 20.
 - Backfills: 57 versions, with no limit but the riscv64 jobs.
@@ -94,7 +94,7 @@ State files:
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mavsdk.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52391444410) |  |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52389803122) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52396704519) |  |  |
-| [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52385525965) |  | [#6616](https://github.com/riseproject-dev/python-wheels/pull/6616) |  |
+| [passagemath-libecm:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-libecm.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52385525965) |  | [#6616](https://github.com/riseproject-dev/python-wheels/pull/6616) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52396037020) |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
 | [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385274936) |  |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52396425564) |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) |  |
@@ -102,6 +102,7 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
+| [pycatch22:1.0.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycatch22.yaml) | triaged |  |  |  |  | pushed: pycatch22: declare v0.6.0, v1.0.0, v1.0.1 |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | triaged |  |  |  |  |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | triaged |  |  |  |  |  |
@@ -118,7 +119,6 @@ State files:
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | triaged |  |  |  |  |  |
 | [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | triaged |  |  |  |  |  |
 | [pybloomfiltermmap3:0.6.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | triaged |  |  |  |  |  |
-| [pycatch22:1.0.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycatch22.yaml) | triaged |  |  |  |  |  |
 | [pyfvs:0.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyfvs.yaml) | triaged |  |  |  |  |  |
 | [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/python-lzo.yaml) | triaged |  |  |  |  |  |
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
@@ -131,14 +131,13 @@ State files:
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-modules.yaml) |  |  |  |  |  | waits for the build to end: passagemath-modules: declare 5 versions |
-| [pya2ldb:1.0.360](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pya2ldb.yaml) |  |  |  |  |  | pushed: pya2ldb: declare 6 versions |
-| [pyaga8:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyaga8.yaml) |  |  |  |  |  | pushed: pyaga8: declare v0.2.0 |
-| [pyagrum:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyagrum.yaml) |  |  |  |  |  | pushed: pyagrum: declare v3.4.0, v3.5.0, v3.5.1 |
-| [pyamg:5.4.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyamg.yaml) |  |  |  |  |  | pushed: pyamg: declare v5.4.0, v5.4.1 |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [pyavd-utils:0.0.15](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyavd-utils.yaml) |  |  |  |  |  | pushed: pyavd-utils: declare 7 versions |
-| [pybammsolvers:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pybammsolvers.yaml) |  |  |  |  |  | pushed: pybammsolvers: declare v0.10.0, v0.12.0, v0.13.0 |
-| [pybgpkit-parser:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pybgpkit-parser.yaml) |  |  |  |  |  | pushed: pybgpkit-parser: declare v0.24.0, v0.25.0, v0.26.0 |
-| [pybigwig:0.3.30](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pybigwig.yaml) |  |  |  |  |  | pushed: pybigwig: declare v0.3.29, v0.3.30 |
-| [pyboolector:3.2.4.38488416565](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyboolector.yaml) |  |  |  |  |  | pushed: pyboolector: declare v3.2.4.38485682399, v3.2.4.38487093147, v3.2.4.38488416565 |
-| [pyboy:2.9.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyboy.yaml) |  |  |  |  |  | pushed: pyboy: declare v2.8.0, v2.8.1, v2.9.1 |
+| [pycapnp:2.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycapnp.yaml) |  |  |  |  |  | pushed: pycapnp: declare v2.3.0 |
+| [pycauset:0.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycauset.yaml) |  |  |  |  |  | pushed: pycauset: declare v0.8.0 |
+| [pycdfpp:0.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycdfpp.yaml) |  |  |  |  |  | pushed: pycdfpp: declare 12 versions |
+| [pycrdt:0.14.13](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycrdt.yaml) |  |  |  |  |  | pushed: pycrdt: declare v0.14.13 |
+| [pycryptodome:4.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycryptodome.yaml) |  |  |  |  |  | pushed: pycryptodome: declare v4.8.0, v4.8.1 |
+| [pycryptosat:5.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycryptosat.yaml) |  |  |  |  |  | pushed: pycryptosat: declare 5 versions |
+| [pycurl:7.49.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycurl.yaml) |  |  |  |  |  | pushed: pycurl: declare v7.49.1 |
+| [pydantic-monty-client:1.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pydantic-monty-client.yaml) |  |  |  |  |  | pushed: pydantic-monty-client: declare v1.5.0, v1.6.0, v1.7.0 |
+| [pydantic-monty-runtime:1.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pydantic-monty-runtime.yaml) |  |  |  |  |  | pushed: pydantic-monty-runtime: declare 4 versions |
