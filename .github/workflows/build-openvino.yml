@@ -62,10 +62,16 @@ jobs:
 
     env:
       OPENVINO_VERSION: ${{ matrix.version }}
-      # Upstream builds the runtime once, then loops the interpreters over src/bindings/python.
-      PYTHON_TAGS: cp311 cp312 cp313 cp314 cp314t
+      SETUP_MATRIX: ${{ needs.setup.outputs.matrix }}
 
     steps:
+      - name: Interpreters of the central setup matrix
+        run: |
+          # Upstream builds the runtime once, then loops the interpreters over src/bindings/python.
+          tags=$(jq -r --arg v "$OPENVINO_VERSION" '[.[] | select(.version == $v) | .python] | join(" ")' <<<"$SETUP_MATRIX")
+          test -n "$tags"
+          echo "PYTHON_TAGS=$tags" >> "$GITHUB_ENV"
+
       - name: Checkout openvino ${{ matrix.version }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
