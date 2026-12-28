@@ -16,6 +16,7 @@ versions:
     requires-python: '>=3.8'
 - version: 0.1.13.post2
   tag: apache-tvm-ffi-v0.1.13.post2-20260917070943
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
@@ -29,6 +30,7 @@ versions:
     requires-python: '>=3.9'
 - version: 0.1.13.post3
   tag: apache-tvm-ffi-v0.1.13.post3-20260917071012
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
@@ -58,6 +60,7 @@ versions:
     requires-python: '>=3.9'
 - version: 0.1.14.post0
   tag: apache-tvm-ffi-v0.1.14.post0-20260917071033
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
@@ -72,6 +75,7 @@ versions:
     requires-python: '>=3.9'
 - version: 0.1.14.post1
   tag: apache-tvm-ffi-v0.1.14.post1-20260925092846
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
@@ -120,6 +124,7 @@ versions:
   - python: 3.15t:manylinux
 - version: 0.1.15.post1
   tag: apache-tvm-ffi-v0.1.15.post1-20261028103232
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
