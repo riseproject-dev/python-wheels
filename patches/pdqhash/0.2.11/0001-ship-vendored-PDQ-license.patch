@@ -1,0 +1,18 @@
+Upstream-Status: To upstream [not yet submitted]
+
+The extension statically compiles Facebook's PDQ C++ sources from the ThreatExchange
+submodule, which are BSD-licensed (ThreatExchange/LICENSE), but the wheel only carries the
+bindings' own MIT LICENSE. Name both files so the wheel's dist-info/licenses/ ships the
+vendored code's license too.
+--- a/setup.cfg
++++ b/setup.cfg
+@@ -11,6 +11,9 @@ long_description = file: README.md
+ long_description_content_type = text/markdown
+ url = https://github.com/faustomorales/pdqhash-python
+ license = MIT
++license_files =
++    LICENSE
++    ThreatExchange/LICENSE
+ classifiers =
+     Development Status :: 5 - Production/Stable
+     Programming Language :: Python :: 3
