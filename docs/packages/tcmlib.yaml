@@ -39,3 +39,6 @@ versions:
   - python: 3.15:manylinux
     filename: tcmlib-1.6.0-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: 227ada2a53504f64f3485dc64ff55b06c754d39ebfaf3f2f6bac61d1e9ddfefe
+- version: 1.7.0
+  files:
+  - python: 3.11:manylinux
