@@ -60,6 +60,10 @@ jobs:
       artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 120
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's command; the shared workflow points {project} at the checkout.
+      cibw-test-command: >-
+        python -c "import dotted; assert dotted.native.active(), 'the compiled engine did not load'" &&
+        pytest {project}/tests -q -p no:cacheprovider --import-mode=importlib
 
   publish:
     name: Publish dotted-notation ${{ matrix.version }}
