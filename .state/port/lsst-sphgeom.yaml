@@ -1,6 +1,26 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- hpgeom==1.8.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: hpgeom>=1.8.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
-
-  Triaged 2026-12-20 against live PyPI 30.2026.5100 (Requires-Python >=3.11, BSD-3-Clause OR GPL-3.0-or-later, pybind11 C++ extension, setuptools backend). Genuine gap: upstream ships compiled cp311-cp315 and cp314t/cp315t wheels for manylinux_2_28 x86_64 and aarch64 plus macOS, and no riscv64 wheel on PyPI; pypi.riseproject.dev /simple/lsst-sphgeom/ returns 404. No PR, branch, workflow or docs entry exists on origin/main. Blocker: mandatory runtime dependency hpgeom>=1.8.0 (compiled; PyPI ships only x86_64/aarch64 manylinux wheels, 1.8.0 latest) has no riscv64 wheel on pypi.riseproject.dev (/simple/hpgeom/ returns 404) and no queue entry, PR, branch or workflow in this repo. numpy>=2 is available on the RISE registry. Unblock when: hpgeom is ported and published on pypi.riseproject.dev for the full cp311-cp315/cp314t/cp315t matrix (queue hpgeom first). Then port lsst-sphgeom from the upstream checkout. No worktree or port branch opened.
+  Re-triaged 2026-12-28 against live PyPI 30.2026.5100 (latest; Requires-Python >=3.11).
+  Genuine gap: upstream ships compiled cp311, cp312, cp313, cp314, cp314t, cp315 and cp315t
+  wheels for manylinux_2_28 x86_64/aarch64 and macOS only. No riscv64 wheel on PyPI, and
+  pypi.riseproject.dev/simple/lsst-sphgeom/ has none. No package/lsst-sphgeom PR, no
+  docs/packages/lsst-sphgeom.yaml and no build-lsst-sphgeom.yml on origin/main.
+  Blocker: mandatory runtime dependency hpgeom>=1.8.0 (compiled). hpgeom was ported in #6601
+  (merged 2026-12-28) and main declares 1.8.0 in docs/packages/hpgeom.yaml. Its backfill build
+  on main (run 52300291421) was still queued, and the RISE registry had no hpgeom riscv64 wheel
+  yet. The block lifts when hpgeom 1.8.0 is no longer pending on main. Other runtime dependency:
+  numpy>=2, which has RISE riscv64 wheels for cp311-cp315 including the free-threaded builds.
+  Port handoff for the next triage:
+  - Source: https://github.com/lsst/sphgeom. Version 30.2026.5100 maps to the weekly tag
+    w.2026.51 through lsst-versions (dynamic version from lsst_versions.get_lsst_version).
+  - License: BSD-3-Clause OR GPL-3.0-or-later (pyproject license, plus COPYRIGHT,
+    bsd_license.txt and gpl-v3.0.txt in the sdist).
+  - Build: setuptools plus a pybind11 C++ extension (src/, include/). The build requires
+    setuptools, lsst-versions>=1.3.0 (py3-none-any), wheel, pybind11>=2.13 and numpy>=1.18.
+  - Upstream recipe: .github/workflows/build.yaml runs cibuildwheel on tags with CIBW_BUILD
+    cp{311,312,313,314,314t,315,315t}-manylinux_{x86_64,aarch64}. Tests are `pytest -r a -v`,
+    and on free-threaded rows also `pytest -r a --parallel-threads=4` with pytest-run-parallel.
+  - Risk: the tests import hpgeom, so the test environment needs the RISE index for hpgeom and
+    numpy.
