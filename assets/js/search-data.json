@@ -162,7 +162,7 @@
   },"23": {
     "doc": "guppy3",
     "title": "guppy3",
-    "content": "Source code: https://github.com/zhuyifei1999/guppy3/ . Select version: 3.1.7 (latest) pip install guppy3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: guppy3-v3.1.7-20260908121102 . ",
+    "content": "This package is deprecated. PyPI now publishes newer versions of this package for riscv64, and we will no longer maintain this package. Please use the version from PyPI instead. If you need a specific version between the latest available here and the first available on PyPI, please open an Issue and select Package build request. Source code: https://github.com/zhuyifei1999/guppy3/ . Select version: 3.1.7 (latest) pip install guppy3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: guppy3-v3.1.7-20260908121102 . ",
     "url": "/project/guppy3/#guppy3",
     
     "relUrl": "/project/guppy3/#guppy3"
