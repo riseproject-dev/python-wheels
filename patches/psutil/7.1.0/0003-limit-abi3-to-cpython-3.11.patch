@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 11 Dec 2026 00:00:00 +0000
+Subject: [PATCH] limit abi3 to CPython 3.11
+
+RISE distributes wheels for CPython 3.11 and newer only, so the abi3 wheel
+must not promise installation on older interpreters. Compile against the
+CPython 3.11 limited API (Py_LIMITED_API 0x030B0000) and tag the wheel
+cp311-abi3 instead of cp36-abi3.
+
+Python.h no longer pulls in the C standard headers under the 3.11 limited
+API, so init.h includes the ones psutil's sources rely on.
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only]
+---
+ psutil/arch/all/init.h | 6 ++++++
+ setup.py                | 4 ++--
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/setup.py b/setup.py
+--- a/setup.py
++++ b/setup.py
+@@ -158,8 +158,8 @@
+ # python versions, including unreleased ones.
+ if setuptools and CP36_PLUS and (MACOS or LINUX) and not Py_GIL_DISABLED:
+     py_limited_api = {"py_limited_api": True}
+-    options = {"bdist_wheel": {"py_limited_api": "cp36"}}
+-    macros.append(('Py_LIMITED_API', '0x03060000'))
++    options = {"bdist_wheel": {"py_limited_api": "cp311"}}
++    macros.append(('Py_LIMITED_API', '0x030B0000'))
+ elif setuptools and CP37_PLUS and WINDOWS and not Py_GIL_DISABLED:
+     # PyErr_SetFromWindowsErr / PyErr_SetFromWindowsErrWithFilename are
+     # part of the stable API/ABI starting with CPython 3.7
+diff --git a/psutil/arch/all/init.h b/psutil/arch/all/init.h
+--- a/psutil/arch/all/init.h
++++ b/psutil/arch/all/init.h
+@@ -7,6 +7,12 @@
+ // Global names shared by all platforms.
+ 
+ #include <Python.h>
++#include <errno.h>
++#include <limits.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
+ 
+ // We do this so that all .c files have to include only one header
+ // (ourselves, init.h).
+-- 
+2.52.0
