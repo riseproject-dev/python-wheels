@@ -1,6 +1,33 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- cmeel-automake
+- cmeel-texinfo
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. Genuine gap: cmeel-mpfr 4.2.2 (latest on PyPI) ships
+  py3-none wheels for manylinux_2_28 x86_64/aarch64 and macOS only, plus an
+  sdist; each wheel holds a real compiled libmpfr.so.6 (MPFR built by
+  ExternalProject ./configure && make && make check && make install against the
+  cmeel-gmp prefix). Nothing on pypi.riseproject.dev, no build-cmeel-mpfr.yml on
+  main, no package/cmeel-mpfr pull request in any state. Source:
+  https://github.com/cmake-wheel/cmeel-mpfr (tag v4.2.2.c0), license
+  LGPL-3.0-or-later (pyproject.toml), requires-python >= 3.10.
 
-  Re-checked: cmeel-gmp IS now confirmed published (200) - that blocker cleared. Correction to this entry's earlier note: the wrapper's build-system.requires (not an optional extra) is exactly ["cmeel-automake", "cmeel-gmp", "cmeel-texinfo", "cmeel[build]"] - all three are HARD build-time requirements, not "extra == build" deps as previously stated. cmeel-automake is parked GPL-3.0-or-later (not published here) and cmeel-texinfo is itself blocked-on-dependency (needs cmeel-gettext + cmeel-help2man, both parked GPL) - so cmeel-mpfr is still genuinely blocked, just on a fuller dependency chain than gmp alone. Wrapper CMakeLists.txt pins CMake >= 3.30 (well above the 3.5 floor); MPFR's own ./configure && make && make check && make install as separate ExternalProject steps, no gklib/GSL-style ordering gotcha expected once unblocked. Verified via the real published x86_64 wheel that the lib file is libmpfr.so.6.2.2 and mpfr_get_version/mpfr_init are real exported symbols. Revisit once cmeel-automake and cmeel-texinfo's GPL chain gets a dedicated licensing-aware pass.
+  Blocker: the sdist's [build-system] requires is exactly
+  ["cmeel-automake", "cmeel-gmp", "cmeel-texinfo", "cmeel[build]"], hard
+  build-time requirements (upstream release.yml also installs
+  DEPS="cmeel-automake cmeel-gmp cmeel-texinfo" for the build and the test).
+  - cmeel-gmp 6.3.0: riscv64 wheel on RISE, built on main. Available.
+  - cmeel-automake 1.18: no riscv64 wheel on PyPI or RISE (sdist exists; needs
+    cmeel-autoconf, itself unported, and cmeel-m4, which RISE has).
+  - cmeel-texinfo: no riscv64 wheel anywhere and no sdist on PyPI at any
+    version (7.1 is macOS arm64 only; upstream's Linux builds resolve 7.0.3's
+    manylinux wheels). Its own build needs cmeel-gettext and cmeel-help2man,
+    and help2man needs texinfo back: a cycle (see their state files).
+  The status changes once both cmeel-automake and cmeel-texinfo have a riscv64
+  wheel on RISE; then re-triage and write the package file.
+
+  Maintainer option, not taken here: MPFR release tarballs ship a generated
+  configure and mpfr.info, so automake/makeinfo are likely never invoked; a
+  patch dropping cmeel-automake and cmeel-texinfo from build-system.requires
+  would unblock this (and cmeel-mpc, which waits on it) but diverges from
+  upstream's recipe. Choose it by setting status queued with that instruction.
