@@ -61,3 +61,371 @@ versions:
     filename: best_driver-0.4.1-cp315-cp315t-musllinux_1_2_riscv64.whl
     sha256: ac260cd8e9e5be57069f8274b47b0ffca34598637003fb0aaee2ffe9bd7d1736
     requires-python: '>=3.8'
+- version: 0.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.1.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.1.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.1.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.1.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.1.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.1.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.1.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.2.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.3.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.3.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.3.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.3.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.3.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.4.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.5.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
