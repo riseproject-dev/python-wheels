@@ -74,3 +74,12 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: 3.4.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.5.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 3.5.1
+  files:
+  - python: 3.11-abi3:manylinux
