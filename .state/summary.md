@@ -9,16 +9,16 @@ Pending: 2797 versions of 1319 packages, which would queue 15830 riscv64 jobs.
 Queued or in progress: 75 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 12 packages, for a limit of 12.
-- Backfills: 25 versions, with no limit but the riscv64 jobs.
+- Backfills: 24 versions, with no limit but the riscv64 jobs.
 
 State files:
 
 - 346 parked
 - 235 no-gap
 - 126 blocked
-- 76 blocked-on-dependency
+- 77 blocked-on-dependency
 - 72 queued
-- 25 backfilling
+- 24 backfilling
 - 18 not-applicable
 - 12 porting
 - 8 triaged
@@ -45,7 +45,6 @@ State files:
 | [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52300580933) |  |  |  |
 | [passagemath-homfly:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-homfly/10.8.17.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52316877063) |  |  |
 | [passagemath-libbraiding:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.17.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52316897382) |  |  |
-| [passagemath-planarity:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-planarity/10.8.17.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52316904590) |  |  |
 | [pin:4.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pin/4.1.0.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52273631648) |  |  |  |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling | 13 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  |  |
 | [pybammsolvers:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pybammsolvers/0.14.1.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52315169652) |  |  |  |
