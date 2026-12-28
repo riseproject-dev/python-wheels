@@ -1,6 +1,24 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- cmeel-omniorb
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: cmeel-omniorb~=4.3.1.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28. Genuine gap: cmeel-omniorbpy 4.3.1 (latest on PyPI; the
+  GitHub repo also has a tag v4.3.4.c0 that is not released to PyPI) ships cp38-cp312
+  manylinux_2_28 x86_64/aarch64, musllinux x86_64 and macOS wheels, plus an sdist.
+  It has no riscv64 wheel, and pypi.riseproject.dev has no project page for it (404).
+  main has no package file or workflow for it, and no package/cmeel-omniorbpy PR exists.
 
-  Not in .queue.yml at all; found in the same untracked-pool sweep as cmeel-libomp. requires_dist is cmeel + cmeel-omniorb~=4.3.1 - cmeel-omniorb was already parked a prior cycle for an unclear wrapper build mechanism, so this is blocked transitively on that pass happening first.
+  Blocker: build-system.requires is cmeel[build] + cmeel-omniorb[build] ~= 4.3.1,
+  and the runtime requirement is cmeel-omniorb ~= 4.3.1. The build is
+  `./configure --with-omniorb=<cmeel prefix>` for omniORBpy, run as a CMake
+  ExternalProject from the sourceforge tarball. It needs the omniORB C++ libraries
+  and omniidl from the cmeel-omniorb wheel. cmeel-omniorb (latest 4.3.4, which
+  satisfies ~=4.3.1) has no riscv64 wheel on PyPI or the RISE registry (404). It is
+  not on main, and it has its own .state/port/cmeel-omniorb.yaml (queued).
+  cmeel itself is py3-none-any.
+
+  Unblocks once cmeel-omniorb has a riscv64 wheel (port it first). Port notes for
+  later: repo https://github.com/cmake-wheel/cmeel-omniorbpy (tag v4.3.1.c0, build
+  number 0, run-tests = false). License: LGPL-2.0-or-later, from pyproject.toml at
+  the tag. Upstream uses the cmeel release.yml workflow. Python 3.11/3.12 targets
+  would be derived from upstream's cp311/cp312 wheels.
