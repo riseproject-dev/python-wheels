@@ -9,7 +9,8 @@ pending work.
 A file with `versions: []` declares nothing to build. That is the state of a
 package whose upstream ships no target at or above the CPython floor
 (cyhunspell, diffq, spatial-access): its workflow and its patches stay as a
-reference, a push that touches it builds nothing, and the nightly skips it.
+reference, a push that touches it builds nothing, and no tick checks it
+against PyPI.
 To build it again, declare a version with the targets to build by hand.
 
 ## `ci_scripts/check_versions.py`
@@ -23,14 +24,16 @@ deprecated and declares at least one version. Names are package names, not
 file paths.
 
 - No options: compares each package's latest declared version with PyPI and
-  reports whether it is up to date, can be upgraded, or can be deprecated
-  (upstream now ships riscv64 wheels, or went pure Python). Read-only.
+  reports whether it is up to date or can be upgraded. A version that
+  upstream ships for riscv64, or as pure Python, is no upgrade. Read-only.
 - `--declare`: applies that outcome to the working tree. It appends new
-  `- version:` entries with empty target slots, copies the previous version's
-  `patches/<pkg>/<ver>/`, marks versions yanked on PyPI with `yanked: true`,
-  and prefixes deprecated packages with `deprecated:`. The nightly runs it per
-  package with `--base-file` (that package's YAML on `main`), so versions
-  already on `main` do not get patches copied again.
+  `- version:` entries with empty target slots, and copies the previous
+  version's `patches/<pkg>/<ver>/`. With `--base-file` (that package's YAML
+  on `main`), versions already on `main` do not get patches copied again.
+- The script neither marks a version that PyPI yanked nor deprecates a
+  package that upstream now ships: a tick of the orchestrator does, for the
+  packages whose turn it is, in a commit to `main` (`pipeline/upstream.py`).
+  The orchestrator never declares a new version.
 - `--declare --version VERSION` with one package: declares exactly that
   version, which need not be the newest, with its target slots and the patches
   of the version declared before it, and does nothing else. It refuses a
@@ -38,19 +41,13 @@ file paths.
   riscv64 or as pure Python, or that has no target at or above the CPython
   floor. A backfill worker uses it for a version that another package waits
   for.
-- `--no-upgrades`: reports a new version without declaring it, with or
-  without `--declare`, and writes no per-package report for it. A package with
-  a new version to declare is not deprecated either. Deprecations and yanked
-  versions are handled as usual. The nightly passes it while upgrades are off.
 - `--since DATE|Nd|Nm`: also treats every stable release uploaded since then
   and missing from the YAML as an upgrade. This includes point releases on
   older lines, and it is not capped at the latest version.
 - `--python-targets`: rewrites the `files:` of every declared version from the
   wheels upstream publishes on PyPI (see below). It never contacts the
   registry and never adds versions.
-- `--report FILE`, `--report-dir DIR`, `--summary`: Markdown summary, one PR
-  body per changed package plus `packages.json`, and a console summary. The
-  nightly uses these.
+- `--summary`: a console summary of the whole run.
 - `--self-test`: runs the internal checks. Run it after every change to the
   script.
 
@@ -144,7 +141,7 @@ from `HEAD`. Save it as `.git/pw-scratch/stage_python_targets.py`:
 import subprocess, sys, yaml
 sys.path.insert(0, "ci_scripts")
 from check_versions import target_sort_key
-from update_doc import version_blocks
+from pending_versions import version_blocks
 
 def git(*args, stdin=None):
     return subprocess.run(["git", *args], input=stdin, capture_output=True, text=True, check=True).stdout

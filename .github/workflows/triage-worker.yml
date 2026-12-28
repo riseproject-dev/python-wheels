@@ -50,7 +50,7 @@ jobs:
         # that changes the pipeline and is being tried out.
         with:
           # The session step does not remove the GITHUB_TOKEN that checkout
-          # persists, and git would push with it instead of the App token.
+          # persists.
           persist-credentials: false
 
       # The last step puts its commits on top of main. fetch-depth: 0 would
@@ -106,10 +106,11 @@ jobs:
       # docs/packages/<package>.yaml when its status is `triaged`. Check the
       # package file in code and commit it alone to main, then commit the state
       # file alone to main. Record needs-maintainer when the package file fails
-      # a check, or when the session failed or left no valid state file. git
-      # takes GH_TOKEN through the credential helper the session step
-      # configured. A run dispatched on another branch is a trial: it pushes
-      # nothing and prints what a run on main would have pushed.
+      # a check, or when the session failed or left no valid state file.
+      # Nothing is pushed with git: GitHub creates the commits again through
+      # its API, with GH_TOKEN, and signs them (pipeline/signed_push.py). A
+      # run dispatched on another branch is a trial: it pushes nothing and
+      # prints what a run on main would have pushed.
       - name: Push the package file and the state file
         if: always()
         env:

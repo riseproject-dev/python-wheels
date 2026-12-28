@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
-      group: publish-wheel # never merge while nightly.yml or a publish job pushes
+      group: publish-wheel # never push or merge while a publish job pushes
       cancel-in-progress: false
       queue: max
     steps:
@@ -58,7 +58,8 @@ jobs:
       # ticks before. A tick asks PyPI, the RISE registry and the dashboard
       # again only for what is no longer fresh. It asks GitHub every time. Each
       # of them answers with no body when nothing changed, which GitHub does
-      # not count against the rate limit.
+      # not count against the rate limit. What PyPI lists for a whole package
+      # is not kept: see pipeline/upstream.py.
       - name: Restore the HTTP cache
         id: http-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0

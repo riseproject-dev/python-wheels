@@ -60,8 +60,8 @@ jobs:
       - name: Checkout python-wheels
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Publishing only reads these paths. Start with one commit; the docs
-          # updater fetches additional history only for the branches it rebases.
+          # Publishing only reads these paths. Start with one commit; the
+          # publish command fetches additional history only when it rebases.
           fetch-depth: 1
           token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
 
@@ -83,15 +83,16 @@ jobs:
         with:
           python-version: '3'
 
+      # What `python -m pipeline` imports.
       - name: Install publishing dependencies
-        run: pip install pyyaml
+        run: pip install pyyaml packaging requests-cache
 
       - name: Validate complete wheel set
         env:
           BUILD_MATRIX: ${{ inputs.matrix }}
-          RELEASE_TAG: validation-only
-          DRY_RUN: 'true'
-        run: python3 ci_scripts/update_doc.py --validate-only
+        run: >-
+          python3 -m pipeline publish --artifacts "$ARTIFACTS_PATH"
+          --release-tag validation-only --validate-only
 
       - name: Inspect wheels and prepare release
         id: release
@@ -206,6 +207,8 @@ jobs:
             exit 1
           fi
 
+      # The commit is not pushed with git: GitHub creates it again on main
+      # through its API, with GH_TOKEN, and signs it (pipeline/signed_push.py).
       - name: Update package documentation
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
@@ -213,5 +216,8 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
           GPL_SOURCES_DESCRIPTION: ${{ inputs.gpl-sources-description }}
           BUILD_MATRIX: ${{ inputs.matrix }}
-          DRY_RUN: ${{ github.ref != 'refs/heads/main' && 'true' || 'false' }}
-        run: python3 ci_scripts/update_doc.py
+          DRY_RUN: ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
+        run: >-
+          python3 -m pipeline publish --artifacts "$ARTIFACTS_PATH"
+          --release-tag="$RELEASE_TAG"
+          --gpl-sources-description="$GPL_SOURCES_DESCRIPTION" $DRY_RUN

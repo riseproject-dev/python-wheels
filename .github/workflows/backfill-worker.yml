@@ -56,7 +56,7 @@ jobs:
         # that changes the pipeline and is being tried out.
         with:
           # The session step does not remove the GITHUB_TOKEN that checkout
-          # persists, and git would push with it instead of the App token.
+          # persists.
           persist-credentials: false
 
       # The last step rebases the fix commit of the session on main.
@@ -124,8 +124,9 @@ jobs:
       # to main. The push of a declaration raises the build of the version,
       # and that run goes in the state file. Record needs-maintainer when the
       # commit fails a check, or when the session failed or left no valid
-      # state file. git takes GH_TOKEN through the credential helper the
-      # session step configured.
+      # state file. Nothing is pushed with git: GitHub creates the commits
+      # again through its API, with GH_TOKEN, and signs them
+      # (pipeline/signed_push.py).
       # A run dispatched on another branch is a trial: it pushes nothing and
       # prints what a run on main would have pushed.
       - name: Push the fix commit and the state file
