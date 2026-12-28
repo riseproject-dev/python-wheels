@@ -324,3 +324,21 @@ versions:
     filename: dprint_py-0.64.3.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 53bd338d22de658cedf134d92d0c52a2915504add05d8c87bf17e3f9725aa53f
     requires-python: '>=3.8'
+- version: 0.65.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.66.1.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.66.2.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.66.3.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.67.1.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.67.2.0
+  files:
+  - python: 3.11:manylinux
