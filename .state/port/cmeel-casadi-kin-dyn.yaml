@@ -1,6 +1,16 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- cmeel-casadi==0.1.1
 notes: |
-  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: cmeel-casadi==0.1.1, pin==2.6.20, eigenpy==3.1.3, cmeel-urdfdom==3.1.1.1.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Re-triaged 2026-12-28. There is a real gap. cmeel-casadi-kin-dyn 1.6.14 is the latest PyPI release, and it ships only cp39/cp310/cp311 manylinux_2_28_x86_64 wheels, with no sdist. Nothing is on pypi.riseproject.dev, main has no build workflow and no package/cmeel-casadi-kin-dyn pull request exists. Source: github.com/lvjonok/casadi_kin_dyn (a fork of ADVRHumanoids/casadi_kin_dyn), tag v1.6.14, cmeel build backend (cmeel.build, CMake), last push 2024-05-23. Of the CPython 3.11+ targets, only cp311 is published upstream.
 
-  Not in .queue.yml at all; found in the same untracked-pool sweep as cmeel-libomp. requires_dist (live PyPI JSON): cmeel, cmeel_casadi==0.1.1, pin==2.6.20, eigenpy==3.1.3, cmeel-tinyxml==2.6.2.3, cmeel-eigen==3.4.0.2, cmeel-urdfdom_headers==1.1.0, cmeel-urdfdom==3.1.1.1 - six distinct dependencies, none of which are cmeel-* packages already confirmed published on this registry (pin/eigenpy are the pinocchio robotics stack, not yet ported here). Genuinely blocked, not a disk-constrained triage shortcut. Re-checked 2026-12-22: cmeel-tinyxml 2.6.2.3 is on RISE; the exact pins cmeel-casadi==0.1.1, pin==2.6.20, eigenpy==3.1.3 and cmeel-urdfdom==3.1.1.1 are still missing. Still blocked.
+  The runtime and build requirements at v1.6.14 (pyproject.toml) are exact pins: cmeel_casadi==0.1.1, pin==2.6.20, eigenpy==3.1.3, cmeel-tinyxml==2.6.2.3, cmeel-eigen==3.4.0.2, cmeel-urdfdom_headers==1.1.0, cmeel-urdfdom==3.1.1.1. Their availability on 2026-12-28:
+  - cmeel-tinyxml 2.6.2.3 is on RISE. cmeel-eigen 3.4.0.2 and cmeel-urdfdom-headers 1.1.0 (build 4) are py3-none-any. All three are available.
+  - cmeel-casadi==0.1.1 has no riscv64 wheel anywhere, and .state/port/cmeel-casadi.yaml is parked (about 30 vendored solver .so files, OpenBLAS and IPOPT, per-interpreter wheels, an unmaintained wrapper). This is the gating blocker.
+  - pin==2.6.20 has no riscv64 wheel. main builds pin but declares only 4.1.0. 2.6.20 also needs hpp-fcl>=2.3.4,<4 (.state/port/hpp-fcl.yaml is blocked-on-dependency) and cmeel-boost~=1.82.0 (RISE has only 1.83.0, 1.87.0.1 and 1.90.0).
+  - eigenpy==3.1.3 has no riscv64 wheel. main declares 3.13.0 and 3.5.1. It also needs cmeel-boost~=1.82.0.
+  - cmeel-urdfdom==3.1.1.1 has no riscv64 wheel. main declares only 6.0.0.
+  blocked_on deliberately names only cmeel-casadi==0.1.1. Naming the other three would have backfill workers declare and build pin 2.6.20, eigenpy 3.1.3 and cmeel-urdfdom 3.1.1.1 (and pull in boost 1.82 and hpp-fcl) for a package that cannot build while cmeel-casadi stays parked. When cmeel-casadi 0.1.1 becomes available, re-triage and add pin==2.6.20, eigenpy==3.1.3 and cmeel-urdfdom==3.1.1.1 to blocked_on.
+
+  License risk for the eventual port: the v1.6.14 tree has no LICENSE file. pyproject.toml says `license = "MIT License"`, which is not a valid SPDX expression. The upstream ADVRHumanoids/casadi_kin_dyn license has to be confirmed before the package file is written.
+  To unblock sooner, a maintainer can unpark cmeel-casadi, or set this package to parked because it is an unmaintained fork that pins a 2023-era robotics stack.
