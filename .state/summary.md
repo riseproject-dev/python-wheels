@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1310 of 4132 declared versions published (31.7 %).
+Backfill: 1310 of 4133 declared versions published (31.7 %).
 
-Pending: 2806 versions of 1323 packages, which would queue 15888 riscv64 jobs.
+Pending: 2807 versions of 1324 packages, which would queue 15898 riscv64 jobs.
 
-Queued or in progress: 77 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 76 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 9 packages, for a limit of 20.
 - Backfills: 24 versions, with no limit but the riscv64 jobs.
@@ -41,7 +41,7 @@ State files:
 | [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-brial/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52324717136) |  |  |  |
 | [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52316891239) |  |  |
-| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52300580933) |  |  |  |
+| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52300580933) |  |  |  |
 | [passagemath-homfly:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-homfly/10.8.17.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52323658260) |  |  |  |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-palp/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -59,7 +59,6 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glpk.yaml) | porting |  |  |  | [#6609](https://github.com/riseproject-dev/python-wheels/pull/6609) | build waits for room |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  |  |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) | build waits for room |
-| [oasislmf](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/oasislmf.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52341470516) |  |  |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | triaged |  |  |  |  |  |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-autoconf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
