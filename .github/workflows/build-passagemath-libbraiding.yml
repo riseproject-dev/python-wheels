@@ -170,7 +170,9 @@ jobs:
         only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       env:
         CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+        # passagemath-conf 10.8.17 opens its lock file in ~/.sage before creating it.
         CIBW_BEFORE_ALL_LINUX: >-
+          mkdir -p "$HOME/.sage" &&
           cd /tmp &&
           curl -fsSL -o libbraiding.tar.gz "${{ env.LIBBRAIDING_URL }}" &&
           echo "${{ env.LIBBRAIDING_SHA256 }}  libbraiding.tar.gz" | sha256sum -c - &&
