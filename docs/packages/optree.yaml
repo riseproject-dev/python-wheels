@@ -6,7 +6,6 @@ versions:
 - version: 0.11.0
   tag: optree-v0.11.0-20260902125649
   files:
-  - python: 3.8:manylinux
   - python: 3.9:manylinux
     filename: optree-0.11.0-cp39-cp39-linux_riscv64.whl
     sha256: 3c6f278b2b6100ecfdcb685d317b748f55e5c789c0de33960c523422f526b6a5
@@ -26,7 +25,6 @@ versions:
 - version: 0.12.0
   tag: optree-v0.12.0-20260902125649
   files:
-  - python: 3.8:manylinux
   - python: 3.9:manylinux
     filename: optree-0.12.0-cp39-cp39-manylinux_2_35_riscv64.whl
     sha256: acf67584d9911858b6bd152063692259e4a364a36444971099643ffa80f40712
@@ -46,7 +44,6 @@ versions:
 - version: 0.12.1
   tag: optree-v0.12.1-20260902125649
   files:
-  - python: 3.8:manylinux
   - python: 3.9:manylinux
     filename: optree-0.12.1-cp39-cp39-manylinux_2_35_riscv64.whl
     sha256: 3bcd4aefedcd1c2ad1dee8217d4cce58f03deb8365944b9903c2a0df3af2f548
@@ -66,8 +63,6 @@ versions:
 - version: 0.13.0
   tag: optree-v0.13.0-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
   - python: 3.10:manylinux
     filename: optree-0.13.0-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 826d9e2972209d37c4a8b2cc370db4135a1a9a852a755d0a9f7edec622892150
@@ -91,8 +86,6 @@ versions:
 - version: 0.13.1
   tag: optree-v0.13.1-20260902125649
   files:
-  - python: 3.8:manylinux
-  - python: 3.9:manylinux
   - python: 3.10:manylinux
     filename: optree-0.13.1-cp310-cp310-manylinux_2_34_riscv64.manylinux_2_35_riscv64.whl
     sha256: 22a4fa9b480db107fdc4d0dd62be58b2957314fd6930961928089c8ea67c432d

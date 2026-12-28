@@ -5,7 +5,6 @@ versions:
 - version: 0.56.1.dev0+gd8ef0e319.d20260908
   tag: uharfbuzz-v0.56.1.dev0+gd8ef0e319.d20260908-20260908113943
   files:
-  - python: 3.10:manylinux
   - python: 3.10-abi3:manylinux
     filename: uharfbuzz-0.56.1.dev0+gd8ef0e319.d20260908-cp310-abi3-manylinux_2_39_riscv64.whl
     sha256: 338314400a1834aedf794670789724bfe46a6be0c67ba4fc22d35b7ec8250723
