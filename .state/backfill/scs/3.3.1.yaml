@@ -1,0 +1,8 @@
+status: backfilling
+run: null
+notes: |
+  Wanted for cvxpy 1.9.3, which is blocked-on-dependency on scs==3.3.1: cvxpy
+  requires scs>=3.2.4.post1, which has riscv64 wheels for cp312, cp313 and cp314
+  manylinux only.
+  Pending: 3.11:manylinux, every musllinux slot, and the 3.14t, 3.15 and 3.15t
+  slots. cvxpy needs the 3.11 and 3.14t manylinux ones.

@@ -1,0 +1,11 @@
+status: backfilling
+run: null
+notes: |
+  python-exclude was removed from build-spacy-alignments.yml on 2026-12-28: it
+  excluded cp314 and cp315 because 0.9.2 caps Python below 3.14 and uses
+  pyo3 0.24. That holds for 0.9.2 only: 0.9.3 allows Python below 3.16 and
+  upstream ships cp314 and cp315 wheels of it.
+  Pending: 3.11, 3.14 and 3.15, manylinux and musllinux. The build of 0.9.3 now
+  has the cp314 and cp315 legs, which no run has tried yet.
+  0.9.2 has its 3.11 slots pending, as an ordinary pending version: its package
+  file lists neither 3.14 nor 3.15.

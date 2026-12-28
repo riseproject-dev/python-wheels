@@ -1,0 +1,8 @@
+status: backfilling
+run: null
+notes: |
+  python-exclude was removed from build-mujoco-core.yml on 2026-12-28: it excluded cp315 and cp315t
+  because numpy had no riscv64 wheel for CPython 3.15. numpy 2.5.2 to 2.5.5 now
+  have cp315 and cp315t wheels on pypi.riseproject.dev.
+  Pending: 3.15:manylinux and 3.15t:manylinux. The build of 4.1.0 now has both
+  legs. mujoco-studio 4.1.0 is blocked-on-dependency on this version.

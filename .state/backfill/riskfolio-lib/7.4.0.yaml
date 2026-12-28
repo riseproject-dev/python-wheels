@@ -1,0 +1,11 @@
+status: blocked-on-dependency
+blocked_on:
+- cvxpy==1.9.3
+- statsmodels==0.15.0
+notes: |
+  python-exclude was removed from build-riskfolio-lib.yml on 2026-12-28: it excluded cp311 and cp314
+  because cvxpy (>=1.7.2) has no cp311 riscv64 wheel and statsmodels (>=0.14.5)
+  has neither a cp311 nor a cp314 one.
+  Pending: 3.11:manylinux and 3.14:manylinux. cvxpy 1.9.3 waits for the 3.11
+  wheels of osqp, scs and highspy, and statsmodels 0.15.0 is being backfilled.
+  Build once both are published.

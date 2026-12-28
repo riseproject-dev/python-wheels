@@ -1,0 +1,11 @@
+status: backfilling
+run: null
+notes: |
+  Wanted for riskfolio-lib 7.4.0, which is blocked-on-dependency on
+  statsmodels==0.15.0: riskfolio-lib requires statsmodels>=0.14.5, which has
+  riscv64 wheels for cp312 and cp313 manylinux only.
+  Pending: 3.11 and 3.14 to 3.15t manylinux, and every musllinux slot.
+  riskfolio-lib needs the 3.11 and 3.14 manylinux ones. numpy 2.5 and scipy 1.18
+  have no cp311 wheel upstream: for cp311 the newest ones on pypi.riseproject.dev
+  are numpy 2.4.3 and scipy 1.15.2 (scipy 1.17.1 has its 3.11 slot pending).
+  0.14.6 has the same slots pending, as an ordinary pending version.

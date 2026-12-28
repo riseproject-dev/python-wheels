@@ -1,0 +1,7 @@
+status: backfilling
+run: null
+notes: |
+  python-exclude was removed from build-torchft.yml on 2026-12-28: it excluded cp311 because torch
+  had riscv64 wheels for cp312 and newer only. torch 2.11.0+cpu to 2.15.0+cpu
+  now have cp311 wheels on pypi.riseproject.dev.
+  Pending: 3.11:manylinux. The build of 0.2.0 now has a cp311 leg.

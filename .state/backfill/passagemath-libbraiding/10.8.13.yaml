@@ -1,0 +1,9 @@
+status: backfilling
+run: null
+notes: |
+  python-exclude was removed from build-passagemath-libbraiding.yml on 2026-12-28: it excluded cp311 because cysignals had no
+  cp311 riscv64 wheel. cysignals 1.12.5 now has cp311 manylinux and musllinux
+  wheels on pypi.riseproject.dev, and it satisfies the requirement of this
+  package (cysignals >=1.11.2, !=1.12.0).
+  Pending: 3.11:manylinux and 3.11:musllinux. The build of 10.8.13 now has both
+  cp311 legs. 10.8.17 has a state file of its own.

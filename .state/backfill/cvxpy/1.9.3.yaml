@@ -1,0 +1,14 @@
+status: blocked-on-dependency
+blocked_on:
+- osqp==1.1.3
+- scs==3.3.1
+- highspy==1.15.1
+notes: |
+  Wanted for riskfolio-lib 7.4.0, which is blocked-on-dependency on
+  cvxpy==1.9.3: riskfolio-lib requires cvxpy>=1.7.2, which has riscv64 wheels
+  for cp312, cp313 and cp314 only.
+  Pending: 3.11:manylinux and 3.14t:manylinux. cvxpy requires osqp, scs and
+  highspy, and none of them has a cp311 riscv64 wheel yet: their 3.11 slots are
+  being backfilled. clarabel is abi3 and installs on cp311.
+  For the 3.14t slot: osqp 1.1.3 has a cp314t wheel, scs 3.3.1 has its 3.14t
+  slot pending, and docs/packages/highspy.yaml declares no 3.14t target.

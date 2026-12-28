@@ -1,0 +1,6 @@
+status: backfilling
+run: null
+notes: |
+  Wanted for cvxpy 1.9.3, which is blocked-on-dependency on osqp==1.1.3: cvxpy
+  requires osqp>=1.0.0, which has riscv64 wheels for cp312 to cp314t only.
+  Pending: 3.11:manylinux.

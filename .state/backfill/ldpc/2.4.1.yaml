@@ -1,0 +1,10 @@
+status: blocked-on-dependency
+blocked_on:
+- stim==1.16.0
+- pymatching==2.4.0
+notes: |
+  python-exclude was removed from build-ldpc.yml on 2026-12-28: it excluded cp311 because stim and
+  pymatching, both hard runtime dependencies, have riscv64 wheels for cp312,
+  cp313 and cp314 only.
+  Pending: 3.11:manylinux. The 3.11 slots of stim 1.16.0 and pymatching 2.4.0
+  are being backfilled. Build once both are published.

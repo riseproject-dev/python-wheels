@@ -1,0 +1,13 @@
+status: needs-maintainer
+notes: |
+  python-exclude was removed from build-megatron-core.yml on 2026-12-28: it
+  excluded cp311 because megatron-core 0.20.1 requires Python >=3.12.
+  Pending: 3.11:manylinux, the one slot left. A build cannot publish it:
+  upstream ships a cp311 wheel on PyPI, which is where the slot comes from, but
+  its Requires-Python is >=3.12, so no CPython 3.11 can install it. The cp311
+  leg of a build would end in cibuildwheel, which selects no build identifier
+  for a project that requires Python >=3.12. No build was dispatched for that
+  reason.
+  Question: drop the 3.11:manylinux slot from docs/packages/megatron-core.yaml?
+  The version is then published in full and this file goes away. Set
+  backfilling with run: null instead to try the build as it is.

@@ -1,0 +1,7 @@
+status: backfilling
+run: null
+notes: |
+  Wanted for ldpc 2.4.1 and pymatching 2.4.0, which are blocked-on-dependency on
+  stim==1.16.0: both need stim on CPython 3.11, and stim has riscv64 wheels for
+  cp312, cp313 and cp314 only.
+  Pending: 3.11:manylinux.

@@ -1,4 +1,5 @@
-status: needs-maintainer
+status: backfilling
+run: null
 notes: |
   Declared 10.8.17 (passagemath-standard-no-symbolics waits for it) in the commit
   "passagemath-cddlib: add version 10.8.17": check_versions.py --declare gave the same
@@ -19,3 +20,12 @@ notes: |
   Next: the push raises the build on main; if it fails, repair from that run.
 
   The commit was not pushed, it does not rebase on main: https://github.com/riseproject-dev/python-wheels/actions/runs/52317117281
+
+  2026-12-28: main declares 10.8.17 now, with patches/passagemath-cddlib/10.8.17, so
+  the question above is answered. python-exclude was removed from build-passagemath-cddlib.yml on 2026-12-28:
+  it excluded cp311 because cysignals had no
+  cp311 riscv64 wheel. cysignals 1.12.5 now has cp311 manylinux and musllinux
+  wheels on pypi.riseproject.dev, and it satisfies the requirement of this
+  package (cysignals >=1.11.2, !=1.12.0).
+  Set back to backfilling with no run: the build of 10.8.17 has every leg,
+  cp311 included.

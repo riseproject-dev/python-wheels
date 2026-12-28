@@ -1,0 +1,8 @@
+status: backfilling
+run: null
+notes: |
+  Wanted for cvxpy 1.9.3, which is blocked-on-dependency on highspy==1.15.1:
+  cvxpy requires highspy>=1.14.0, which has riscv64 wheels for cp312, cp313 and
+  cp314 manylinux only.
+  Pending: 3.11:manylinux and every musllinux slot. cvxpy needs the 3.11
+  manylinux one.

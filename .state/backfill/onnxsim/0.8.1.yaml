@@ -1,0 +1,8 @@
+status: backfilling
+run: null
+notes: |
+  python-exclude was removed from build-onnxsim.yml on 2026-12-28: it listed cp39 and cp310 only,
+  which the CPython 3.11 floor already drops, so the matrix is unchanged.
+  Pending: 3.11:manylinux, 3.12-abi3:manylinux and 3.14t:manylinux. The newest onnx with a cp311 riscv64 wheel is 1.21.0: the
+  3.11 slots of onnx 1.22.0 to 1.23.2 are still pending. onnx 1.21.0 to 1.23.2
+  have a cp314t wheel.

@@ -1,5 +1,5 @@
 status: backfilling
-run: 52324717136
+run: null
 notes: |
   Declared 10.8.17 in the local commit "passagemath-cliquer: add version 10.8.17"
   (2026-12-28). passagemath-standard-no-symbolics is blocked-on-dependency on it.
@@ -32,3 +32,14 @@ notes: |
 
   Next: the push raises the build of 10.8.17 on main. If it fails, repair from that
   run. The cp314t and manylinux legs are the untested ones.
+
+  2026-12-28: run 52324717136 was dispatched while the workflow still excluded cp311.
+  It has four legs (cp312 and cp314t, manylinux and musllinux) and none for the
+  3.11:manylinux and 3.11:musllinux slots, so it cannot finish the version.
+  python-exclude was removed from build-passagemath-cliquer.yml on 2026-12-28:
+  it excluded cp311 because cysignals had no
+  cp311 riscv64 wheel. cysignals 1.12.5 now has cp311 manylinux and musllinux
+  wheels on pypi.riseproject.dev, and it satisfies the requirement of this
+  package (cysignals >=1.11.2, !=1.12.0).
+  Set to no run: once run 52324717136 has ended, the version gets a new build
+  with both cp311 legs.

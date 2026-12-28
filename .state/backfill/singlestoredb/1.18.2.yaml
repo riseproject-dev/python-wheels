@@ -1,0 +1,11 @@
+status: blocked-on-dependency
+blocked_on:
+- pyarrow==26.0.1
+notes: |
+  python-exclude was removed from build-singlestoredb.yml on 2026-12-28: it excluded cp311 because
+  the test installs pyarrow, which has no cp311 riscv64 wheel. The other test
+  dependency, polars, installs on cp311: polars-runtime-32 2.1.0 has a
+  cp311-abi3 manylinux wheel.
+  Pending: 3.11-abi3:manylinux, which is now built and tested on cp311.
+  pyarrow 26.0.1 is being backfilled (.state/backfill/pyarrow/26.0.1.yaml), with
+  its 3.11 slots. Build once it is published.

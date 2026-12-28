@@ -1,0 +1,10 @@
+status: blocked-on-dependency
+blocked_on:
+- stim==1.16.0
+notes: |
+  Wanted for ldpc 2.4.1, which is blocked-on-dependency on pymatching==2.4.0:
+  ldpc requires pymatching, which has riscv64 wheels for cp312, cp313 and cp314
+  only.
+  Pending: 3.11:manylinux. The test of build-pymatching.yml installs stim
+  (cibw-test-requires), and stim 1.16.0 has no cp311 riscv64 wheel yet: its
+  3.11 slot is being backfilled.

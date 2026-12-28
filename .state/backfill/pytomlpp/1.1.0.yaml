@@ -1,0 +1,8 @@
+status: backfilling
+run: null
+notes: |
+  Wanted for navconfig 3.0.0, which is blocked-on-dependency on pytomlpp==1.1.0:
+  navconfig requires pytomlpp>=1.0.13, and no pytomlpp has a cp311 riscv64 wheel
+  (1.0.13 has cp312, cp313 and cp314 only).
+  Pending: every slot, 3.11 to 3.13, manylinux and musllinux. 1.0.13 also has
+  its 3.11 slots pending, as an ordinary pending version.

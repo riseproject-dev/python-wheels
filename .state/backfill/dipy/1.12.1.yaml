@@ -1,0 +1,7 @@
+status: backfilling
+run: null
+notes: |
+  python-exclude was removed from build-dipy.yml on 2026-12-28: it excluded cp311 because h5py had no
+  cp311 riscv64 wheel. h5py 3.16.0 now has cp311 manylinux and musllinux wheels
+  on pypi.riseproject.dev.
+  Pending: 3.11:manylinux. The build of 1.12.1 now has a cp311 leg.

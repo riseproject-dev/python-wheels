@@ -1,0 +1,9 @@
+status: blocked-on-dependency
+blocked_on:
+- pytomlpp==1.1.0
+notes: |
+  python-exclude was removed from build-navconfig.yml on 2026-12-28: it excluded cp311 because
+  pytomlpp, a hard runtime dependency (pytomlpp>=1.0.13), has no cp311 riscv64
+  wheel.
+  Pending: 3.11:manylinux. pytomlpp 1.1.0 is being backfilled, with its 3.11
+  slots. Build once it is published.
