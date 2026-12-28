@@ -71,14 +71,17 @@ versions:
     requires-python: '>=3.6'
   - python: 3.11-abi3:manylinux
 - version: 7.1.1
-  tag: psutil-v7.1.1-20260902125649
   patched: true
+  tag: psutil-v7.1.1-20261228075610
   files:
-  - python: 3.6-abi3:manylinux
-    filename: psutil-7.1.1-cp36-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 48b2b374d3109b053c40dcd86376b3086e64dcd4401b4dae7e14a5fbbf1269f3
+  - python: 3.11-abi3:manylinux
+    filename: psutil-7.1.1-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9ea26f13207266c2b3e4049702098228cfed03d5b4eb1bda3e3bf66c4d421a4a
     requires-python: '>=3.6'
   - python: 3.11-abi3:manylinux
+    filename: psutil-7.1.1-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9ea26f13207266c2b3e4049702098228cfed03d5b4eb1bda3e3bf66c4d421a4a
+    requires-python: '>=3.6'
 - version: 7.1.2
   patched: true
   tag: psutil-v7.1.2-20261215093552
