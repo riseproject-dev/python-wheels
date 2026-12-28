@@ -6,7 +6,7 @@ Backfill: 1305 of 4117 declared versions published (31.7 %).
 
 Pending: 2796 versions of 1318 packages, which would queue 15829 riscv64 jobs.
 
-Queued or in progress: 75 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 12 packages, for a limit of 12.
 - Backfills: 18 versions, with no limit but the riscv64 jobs.
@@ -49,7 +49,7 @@ State files:
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52289206575) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [onnxruntime-genai-core:0.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/onnxruntime-genai-core.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52303855934) |  |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52274552372) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52296568763) | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
-| [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-brial.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52291159010) |  | [#6603](https://github.com/riseproject-dev/python-wheels/pull/6603) |  |
+| [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-brial.yaml) | porting | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52291159010) |  | [#6603](https://github.com/riseproject-dev/python-wheels/pull/6603) |  |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-modules.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52291152239) |  |  |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-palp.yaml) | porting |  |  |  | [#6605](https://github.com/riseproject-dev/python-wheels/pull/6605) | build waits for room |
 | [shap:0.54.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shap.yaml) | porting | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52314111099) |  | [#6607](https://github.com/riseproject-dev/python-wheels/pull/6607) |  |
@@ -98,7 +98,7 @@ State files:
 | [eth-brownie](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52312713824) |  |  |
 | [evalhyd-python](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/evalhyd-python.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52313041671) |  |  |
 | [fast-plaid](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fast-plaid.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52313945179) |  |  |
-| [flowtask](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/flowtask.yaml) | queued |  |  |  |  | triage worker launched |
+| [flowtask](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/flowtask.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52314274549) |  |  |
 | [hstrat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hstrat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52300283714) |  |  |
 | [kaldi-hmm-gmm](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/kaldi-hmm-gmm.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302135962) |  |  |
 | [mirage-solana](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mirage-solana.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302154205) |  |  |
