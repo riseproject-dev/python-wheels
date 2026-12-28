@@ -1,6 +1,5 @@
 status: backfilling
 run: 52236094602
-rerun: true
 notes: |
   Run 52236094602, attempt 1: job 161534724565 (Build matplotlib 3.11.2 sdist)
   failed after 5 seconds, before any step ran. GitHub kept no log. The only
