@@ -1,2 +1,31 @@
 status: backfilling
-run: 52144216622
+run: null
+notes: |
+  Run 52144216622 (run_attempt 1) was cancelled. Its only failed job,
+  161240051892 (cp312-musllinux, machine riscv-runner-12), was stopped at
+  timeout-minutes 1440. The other nine targets succeeded in 4 to 5 hours.
+  The job printed nothing from 2026-12-27T21:28:35Z, about 35 minutes into
+  "Building wheel..." and mid g++ compile, until the cancel at
+  2026-12-28T20:48:59Z. That is a stall with no output (gotcha 365), not a
+  slow build.
+
+  Fix commit "grpcio: fix build" raises build_wheels timeout-minutes from
+  1440 to 2880, the last rung of the ladder. Checked with a YAML load and
+  actionlint 1.7.7 (the same findings as on main). There was no local
+  build: the rule for timeouts asks for none.
+
+  Earlier timeout raises for the same pattern, all on 1.78.2 musllinux jobs
+  that stalled silently on different machines:
+  - 4f31bc94b raised 480 to 720 after run 51726719056 (cp314-musllinux).
+  - 56d180626 raised 720 to 1440 after run 51939055957 (cp313-musllinux).
+  In each run, the targets that stalled built in the other run. The stall
+  is intermittent and affects about 1 in 5 musllinux jobs. A larger limit
+  does not stop a job from stalling, so a stalled job can now hold a
+  runner for 48 hours.
+
+  Next action: if this version's next run times out again at 2880, set
+  needs-maintainer. The question for the maintainer is whether to diagnose
+  the musllinux compile stall. One option is to cap grpc's parallel compile
+  with GRPC_PYTHON_BUILD_EXT_COMPILER_JOBS. Another is to lower the limit
+  back to about 480 and rely on reruns, since a healthy job ends in under
+  5 hours.
