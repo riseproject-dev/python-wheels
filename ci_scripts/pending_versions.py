@@ -146,6 +146,18 @@ def load_versions(package):
     return versions
 
 
+def version_blocks(lines):
+    """Yield the [start, end) line ranges of each `versions:` list item."""
+    start = None
+    for i, line in enumerate(lines):
+        if line.startswith("- "):
+            if start is not None:
+                yield start, i
+            start = i
+    if start is not None:
+        yield start, len(lines)
+
+
 def is_pending(entry):
     return "tag" not in entry or any("filename" not in item for item in entry.get("files") or [])
 

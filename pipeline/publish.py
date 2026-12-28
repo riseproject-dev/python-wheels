@@ -1,26 +1,29 @@
-#!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025 BayLibre, SAS
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""
-Extract metadata from a just-built riscv64 wheel and record its release under
-the matching version entry of docs/packages/<name>.yaml on `main`.
+"""The publish job of a build: record the release of its wheels on main.
+
+`python -m pipeline publish` extracts the metadata of the riscv64 wheels that
+a build just made, and records their release under the matching version entry
+of docs/packages/<name>.yaml on `main`.
 
 The version entry must already be declared (the porter or the nightly upgrade
 adds a bare `- version:` line, which is what the build workflow builds); this
-script fills every declared target slot under `files` and replaces the complete
+fills every declared target slot under `files` and replaces the complete
 release on a rebuild.
 
 generate_packages_doc.py renders this YAML into the published
-Markdown pages under docs/project/<name>/, so this script only needs to
-maintain the YAML source of truth; it never touches a generated page directly.
+Markdown pages under docs/project/<name>/, so this only needs to maintain the
+YAML source of truth; it never touches a generated page directly.
+
+The commit is made on the latest main and put there through the Git Data API,
+where GitHub signs it (signed_push.py). GH_TOKEN holds the token of the App,
+or of GitHub Actions. Paths are relative to the repository root, which is
+where `python -m pipeline` runs.
 """
 
-import argparse
 import difflib
 import hashlib
-import json
-import os
 import re
 import subprocess
 import sys
@@ -31,17 +34,10 @@ from pathlib import Path
 
 import yaml
 
-from github_issues import REPO, normalize_name
-from pending_versions import apply_floor, wheel_target_is_supported
+from . import state
+from .orchestrator import pending_versions
 
-CI_SCRIPTS_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
-DOCS_DIR = (CI_SCRIPTS_DIR / ".." / "docs" / "packages").resolve()
-ARTIFACTS_PATH = os.environ.get("ARTIFACTS_PATH", "dist")
-RELEASE_TAG = os.environ.get("RELEASE_TAG")
-GPL_SOURCES_DESCRIPTION = os.environ.get("GPL_SOURCES_DESCRIPTION", "").strip()
-DRY_RUN = os.environ.get("DRY_RUN", "false").strip().lower() == "true"
-GH_TOKEN = os.environ.get("GH_TOKEN", "")
-BUILD_MATRIX = json.loads(os.environ.get("BUILD_MATRIX", "[]"))
+DOCS_DIR = Path("docs/packages")
 
 
 def find_wheel_files(path):
@@ -110,7 +106,10 @@ def python_version_from_wheel(filename):
     platform = platforms.pop()
     if abi_tag == "abi3" and re.fullmatch(r"cp3\d+", python_tag):
         target = f"3.{python_tag[3:]}-abi3"
-    elif re.fullmatch(r"cp3\d+", python_tag) and abi_tag in (python_tag, python_tag + "t"):
+    elif re.fullmatch(r"cp3\d+", python_tag) and abi_tag in (
+        python_tag,
+        python_tag + "t",
+    ):
         target = f"3.{abi_tag[3:]}"
     elif python_tag in ("py3", "py2.py3") and abi_tag == "none":
         target = None
@@ -128,7 +127,7 @@ def extract_metadata_from_whl(whl_path):
         content = z.read(metadata_file).decode()
         message: Message = Parser().parsestr(content)
         python_version, platform = python_version_from_wheel(whl_path.name)
-        if not wheel_target_is_supported(python_version):
+        if not pending_versions.wheel_target_is_supported(python_version):
             raise SystemExit(
                 f"{whl_path.name} targets {python_version}, below the RISE "
                 "CPython 3.11 floor"
@@ -187,26 +186,12 @@ def yaml_line(key, value):
     ).rstrip("\n")
 
 
-def version_blocks(lines):
-    """Yield the [start, end) line ranges of each `versions:` list item."""
-    start = None
-    for i, line in enumerate(lines):
-        if line.startswith("- "):
-            if start is not None:
-                yield start, i
-            start = i
-    if start is not None:
-        yield start, len(lines)
-
-
 def merge_publication_files(declared_files, published_files, effective_targets):
     """Fill target slots and require completeness for this run's effective matrix."""
     if not effective_targets:
         raise SystemExit("effective target list is empty or was not provided")
     published_by_target = {
-        item["python"]: item
-        for item in published_files
-        if item.get("python")
+        item["python"]: item for item in published_files if item.get("python")
     }
     pure_by_platform = {
         item["platform"]: item for item in published_files if item.get("platform")
@@ -242,7 +227,14 @@ def merge_publication_files(declared_files, published_files, effective_targets):
 
 
 def append_version(
-    content, package_data, version, license, patch_dir, publication, comment=None
+    content,
+    package_data,
+    version,
+    license,
+    patch_dir,
+    publication,
+    matrix,
+    comment=None,
 ):
     """
     Fill in the publication metadata of the declared `versions:` entry for
@@ -253,6 +245,9 @@ def append_version(
     metadata replaced by the latest tag: older immutable GitHub Releases remain
     available for tracking, but only the latest release is exposed through the
     package YAML and Simple API.
+
+    `matrix` is the setup matrix of the build: the targets it has for this
+    version are the ones that the wheels have to cover.
     """
     existing_version = next(
         (
@@ -270,7 +265,7 @@ def append_version(
 
     declared_files = []
     for file_slot in existing_version.get("files") or []:
-        target = apply_floor(file_slot["python"])
+        target = pending_versions.apply_floor(file_slot["python"])
         if target is not None:
             declared_files.append({**file_slot, "python": target})
     if not declared_files:
@@ -279,7 +274,7 @@ def append_version(
         )
     effective_targets = {
         item["target"]
-        for item in BUILD_MATRIX
+        for item in matrix
         if str(item.get("version")) == str(version) and item.get("target")
     }
     publication["files"] = merge_publication_files(
@@ -304,7 +299,7 @@ def append_version(
     block = next(
         (
             (start, end)
-            for start, end in version_blocks(lines)
+            for start, end in pending_versions.version_blocks(lines)
             if str(yaml.safe_load("\n".join(lines[start:end]))[0].get("version"))
             == str(version)
         ),
@@ -348,42 +343,31 @@ def checkout_main():
     git_run("switch", "--force-create", "main", "origin/main")
 
 
-def push_main():
-    """Push HEAD to main, rebasing and retrying when another push wins a race."""
-    remote = (
-        f"https://x-access-token:{GH_TOKEN}@github.com/{REPO}" if GH_TOKEN else "origin"
-    )
-    for attempt in range(1, 6):
-        result = git_run("push", remote, "HEAD:main", check=False)
-        if result.returncode == 0:
-            return
-        if attempt == 5:
-            break
-        print(f"push rejected; rebasing onto the latest main ({attempt}/5)")
-        git_run(
-            "fetch", "--depth=100", "origin", "+refs/heads/main:refs/remotes/origin/main"
-        )
-        if git_run("rebase", "origin/main", check=False).returncode != 0:
-            git_run("rebase", "--abort", check=False)
-            raise SystemExit("could not rebase the publication commit onto main")
-    raise SystemExit("could not push the publication commit to main after 5 attempts")
-
-
 def configure_git_identity():
-    subprocess.run([CI_SCRIPTS_DIR / "git-identity.sh"], check=True)
+    subprocess.run(["ci_scripts/git-identity.sh"], check=True)
 
 
-def main(validate_only=False):
-    wheel_files = find_wheel_files(ARTIFACTS_PATH)
+def publish(
+    artifacts,
+    release_tag,
+    matrix,
+    gpl_sources_description="",
+    validate_only=False,
+    dry_run=False,
+):
+    """Record the release `release_tag` of the wheels in `artifacts` on main.
+
+    `matrix` is the setup matrix of the build. With `validate_only`, only
+    check that the wheels are a complete release of a declared version. With
+    `dry_run`, print the change and push nothing.
+    """
+    wheel_files = find_wheel_files(artifacts)
     if not wheel_files:
-        print(f"No .whl file found in {ARTIFACTS_PATH}")
-        sys.exit(1)
-    if not RELEASE_TAG:
-        print("RELEASE_TAG must be set")
+        print(f"No .whl file found in {artifacts}")
         sys.exit(1)
 
     wheel_metadata = [extract_metadata_from_whl(path) for path in wheel_files]
-    names = {normalize_name(item["name"]) for item in wheel_metadata if item["name"]}
+    names = {state.normalize(item["name"]) for item in wheel_metadata if item["name"]}
     versions = {item["version"] for item in wheel_metadata if item["version"]}
     if len(names) != 1 or len(versions) != 1:
         print("Wheels contain mixed or missing package names or versions")
@@ -394,10 +378,10 @@ def main(validate_only=False):
     version = metadata["version"]
     license = metadata["license"]
     publication = publication_metadata(
-        RELEASE_TAG, wheel_metadata, GPL_SOURCES_DESCRIPTION
+        release_tag, wheel_metadata, gpl_sources_description
     )
 
-    slug = normalize_name(display_name)
+    slug = state.normalize(display_name)
     patch_dir = find_patch_dir(slug, version)
     comment = None
     yaml_path = DOCS_DIR / f"{slug}.yaml"
@@ -418,6 +402,7 @@ def main(validate_only=False):
             license,
             patch_dir,
             publication,
+            matrix,
             comment,
         )
         return old_content, new_content
@@ -430,7 +415,7 @@ def main(validate_only=False):
             print(f"Validated complete wheel set for {slug} {version}")
         return
 
-    if DRY_RUN:
+    if dry_run:
         old_content, new_content = compute_content()
         if new_content is None:
             print(f"{slug} {version} is already documented; nothing to do")
@@ -461,11 +446,9 @@ def main(validate_only=False):
 
     git_run("commit", "-s", "-m", f"docs: update {slug}\n\nAdd version {version}")
 
-    push_main()
-    print(f"[+] Pushed publication metadata for {slug} {version} to main")
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--validate-only", action="store_true")
-    main(parser.parse_args().validate_only)
+    # main gets another commit than this one: GitHub creates it again, and
+    # signs it. A push that loses a race is rebased and made again.
+    commit = state.push_main()
+    if commit is None:
+        raise SystemExit("could not put the publication commit on main")
+    print(f"[+] Pushed publication metadata for {slug} {version} to main: {commit}")

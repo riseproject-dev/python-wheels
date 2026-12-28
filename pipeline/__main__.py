@@ -3,11 +3,12 @@
 """Command line of the package porting pipeline. Run it from the repository root."""
 
 import argparse
+import json
 import logging
 import os
 import sys
 
-from . import github, migrate, orchestrator, worker
+from . import github, migrate, orchestrator, publish, worker
 
 
 def main():
@@ -56,6 +57,33 @@ def main():
         help="push nothing and print what would be pushed",
     )
 
+    published = commands.add_parser(
+        "publish",
+        help="record the release of the wheels of a build in docs/packages/<pkg>.yaml on main",
+        description="The setup matrix of the build is the JSON of the BUILD_MATRIX environment variable.",
+    )
+    published.add_argument(
+        "--artifacts", default="dist", help="the directory of the wheels of the build"
+    )
+    published.add_argument(
+        "--release-tag", required=True, help="the tag of the release of the wheels"
+    )
+    published.add_argument(
+        "--gpl-sources-description",
+        default="",
+        help="what the GPL sources of the release are, when it has some",
+    )
+    published.add_argument(
+        "--validate-only",
+        action="store_true",
+        help="only check that the wheels are a complete release of a declared version",
+    )
+    published.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="push nothing and print what would be pushed",
+    )
+
     commands.add_parser(
         "migrate", help="one-time split of .queue.yml into .state/port/"
     )
@@ -83,6 +111,15 @@ def main():
             args.dry_run,
             args.triage,
             args.description,
+        )
+    elif args.command == "publish":
+        publish.publish(
+            args.artifacts,
+            args.release_tag,
+            json.loads(os.environ.get("BUILD_MATRIX") or "[]"),
+            args.gpl_sources_description.strip(),
+            args.validate_only,
+            args.dry_run,
         )
     else:
         migrate.migrate()

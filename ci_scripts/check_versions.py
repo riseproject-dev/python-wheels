@@ -31,8 +31,8 @@ from pending_versions import (
     RISCV64_PYTHONS,
     apply_floor_to_targets,
     base_versions,
+    version_blocks,
 )
-from update_doc import version_blocks
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
