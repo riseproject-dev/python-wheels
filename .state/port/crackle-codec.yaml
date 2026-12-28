@@ -1,6 +1,54 @@
-status: porting
+status: needs-maintainer
 notes: |
-  Draft PR 6584 (package/crackle-codec, head c12771a49) replaces closed PR 5419. Live PyPI latest 0.55.3, a genuine riscv64 gap, not on pypi.riseproject.dev. This worker rebased the branch on main and removed the temporary valgrind step (cibw-before-test and the valgrind prefix of cibw-test-command), so the musllinux jobs run the plain test command again. Nothing else changed.
-  Open problem: musllinux_riscv64 test jobs segfault intermittently in test_apply_binary_mask (cp312, cp315, cp314t seen); gdb showed musl mallocng asserting on a double-free check (free.c:134) while pack_codepoints released a buffer. Valgrind cannot run on musl riscv64 (it segfaults in the dynamic loader). x86_64 musllinux (with -funsigned-char, _GLIBCXX_ASSERTIONS, valgrind memcheck), glibc ASan and TSan runs were all clean. Source review of apply_binary_mask, ThreadPool and pack_codepoints found no defect.
-  Local this run: built the cp312 musllinux_1_2 riscv64 wheel in quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80 under QEMU in 8m40s. Installing the test dependencies there compiles them from source and exceeded the budget, so the test loop did not run locally; the tests are left to CI.
-  Next: read the checks of PR 6584. If the musllinux jobs pass, the intermittent failure is gone; if they segfault again, set needs-maintainer or blocked with the failing runs. Never drop a musllinux target or deselect test_apply_binary_mask. Do not mark ready until all 12 targets are green.
+  Question: how should the port proceed while the musllinux_riscv64 wheels
+  crash or hang on the runners, and the failure does not show off them?
+
+  Draft PR 6584 (package/crackle-codec, head 6a4f85067, no comments or
+  reviews), build run 52163340433, attempt 1:
+  - all 6 manylinux jobs passed;
+  - musllinux cp311, cp313 and cp314 passed (231 passed, 3 deselected);
+  - musllinux cp315 segfaulted in compress, inside test_apply_binary_mask;
+  - musllinux cp314t hit the 120 minute timeout in test_apply_binary_mask;
+  - musllinux cp312 hit the same timeout much earlier, after
+    test_compress_decompress_random[0-uint8] (7%). So the fault is not limited
+    to test_apply_binary_mask: ordinary compress/decompress can hang.
+
+  Earlier evidence: a gdb trace of a cp314t job (run 51507929633) stops on the
+  mallocng assertion at musl free.c:134 while pack_codepoints frees a buffer.
+  The registers show the slot already marked free just after musl had checked
+  that it was not, so the same slot seems to have been freed twice at once.
+
+  Local, under QEMU on x86_64, in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
+  with a cp312 wheel built from 0.55.3: no failure.
+  - The workflow's test command on the auditwheel-repaired wheel: 231 passed,
+    3 deselected, 69 minutes.
+  - 77 rounds of compressa and apply_binary_mask on random 512x512x64 data.
+  Also 161 rounds on x86_64 glibc with ASan, UBSan, container annotations,
+  unsigned char and the portable crc32c, on random 512x512x16 data: clean.
+  No fix was committed because the failure could not be reproduced. A memory
+  error in crackle is not ruled out, and neither is the runner kernel or CPU
+  (kernel version unknown; the job logs do not print it).
+
+  Separate musl bug found on the way: the image's musl 1.2.5-r12 does not align
+  a new thread's stack to 16 bytes (fixed in musl 1.2.6, commit 5e03c03f), and
+  threads started after importing crackle had sp % 16 == 8. It is not shown to
+  be the cause: the thread in the gdb trace was aligned, and the local rounds
+  did not fail. Untested idea: a 16-byte aligned thread_local in the extension
+  should align the threads started after it is loaded.
+
+  Options:
+  A. (preferred) Test on the runner hardware: record uname -r, loop the tests
+     in the musllinux image, and loop a multithreaded C++ allocation stress
+     that does not use crackle. If that stress also fails, the fault is in the
+     platform and the port can resume once the runners are fixed. If only
+     crackle fails, there is a real crash to debug or report upstream.
+  B. Set blocked until the runners or the image change. Nothing is published,
+     the passing manylinux wheels included.
+  C. Rerun the failed jobs until they pass. This costs up to 2 hours per hung
+     job and may publish musllinux wheels that crash or hang for users.
+  Dropping the musllinux targets or deselecting tests is not an option.
+
+  To resume, record the decision here and set porting or triaged. The next
+  worker needs a fix to commit, or rerun: true (run 52163340433 can still be
+  rerun).
