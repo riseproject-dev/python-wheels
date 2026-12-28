@@ -30,3 +30,102 @@ versions:
     sha256: 21a1ebd274d2b5cbfe0cf34515c1b85cfab0d47f5ed8896d831e677c7328f716
     platform: manylinux
     requires-python: '>=3.10'
+- version: 0.100.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.101.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.102.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.103.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.104.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.104.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.104.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.104.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.105.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.106.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.108.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.108.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.111.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.111.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.112.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.112.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.113.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.113.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.114.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.115.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.116.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.117.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.118.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.119.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.120.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.121.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.121.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.121.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.122.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.122.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.122.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.122.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.123.0
+  files:
+  - python: 3.11:manylinux
