@@ -9,3 +9,282 @@ versions:
     filename: cc_transcript-14.48.0-cp313-abi3-manylinux_2_39_riscv64.whl
     sha256: 7ef089e79e307a0e3cd15d42e189a08619ecddd3e2f85979133dd40cd34771e7
     requires-python: '>=3.13'
+- version: 14.18.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.19.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.20.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.24.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.25.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.26.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.28.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.28.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.28.3
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.28.5
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.29.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.30.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.31.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.32.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.32.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.33.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.33.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.34.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.35.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.36.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.37.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.37.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.37.2
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.38.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.39.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.40.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.40.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.41.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.42.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.43.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.44.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.2
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.3
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.4
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.5
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.6
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.7
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.8
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.9
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.10
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.11
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.12
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.13
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.14
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.15
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.16
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.17
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.18
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.19
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.20
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.21
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.22
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.23
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.27
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.28
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.29
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.30
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.31
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.32
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.33
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.34
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.35
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.36
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.45.38
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.2
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.3
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.4
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.5
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.6
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.7
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.8
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.9
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.10
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.11
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.12
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.13
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.14
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.15
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.16
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.17
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.18
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.19
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.20
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.21
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.22
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.23
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.46.24
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.47.0
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.48.1
+  files:
+  - python: 3.13-abi3:manylinux
+- version: 14.49.0
+  files:
+  - python: 3.13-abi3:manylinux
