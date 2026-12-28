@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- faster-hexbytes==1.3.8
+status: queued
 notes: |
   Live check 2026-12-27: PyPI latest eth-event 1.4.10 (MIT, repo
   https://github.com/iamdefinitelyahuman/eth-event, Requires-Python >=3.10,<4).
@@ -23,3 +21,5 @@ notes: |
   the upstream test command.
   Condition to change: faster-hexbytes 1.3.8 has a riscv64 wheel. The
   orchestrator then re-queues the package for triage.
+
+  Unblocked by the orchestrator: faster-hexbytes==1.3.8 now available.
