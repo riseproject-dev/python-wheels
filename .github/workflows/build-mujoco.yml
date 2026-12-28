@@ -93,7 +93,8 @@ jobs:
 
           MUJOCO_VERSION="${MUJOCO_VERSION:?must be set, e.g. 3.12.0}"
           PIP_EXTRA_INDEX_URL="${PIP_EXTRA_INDEX_URL:?riscv64 wheel registry index URL}"
-          PYBIN=/opt/python/${{ matrix.python }}/bin
+          PYTAG=${{ matrix.python }}
+          PYBIN=/opt/python/${PYTAG%t}-$PYTAG/bin
 
           # ninja/git aren't in the base image; the X11/Wayland headers are the same
           # set the glfw port (build-glfw.yml) already validated on this image.
@@ -178,7 +179,8 @@ jobs:
           set -euxo pipefail
 
           PIP_EXTRA_INDEX_URL="${PIP_EXTRA_INDEX_URL:?riscv64 wheel registry index URL}"
-          PYBIN=/opt/python/${{ matrix.python }}/bin
+          PYTAG=${{ matrix.python }}
+          PYBIN=/opt/python/${PYTAG%t}-$PYTAG/bin
 
           # mujoco.sysid.tests (collected by `pytest --pyargs mujoco`) imports the whole
           # `[sysid]` extra upstream declares in pyproject.toml; installing it explicitly
