@@ -137,14 +137,12 @@ def retired(name, data, info):
         return None
     declared = check_versions.declared_versions(data)
     entries = data["versions"]
-    to_build, _, _ = check_versions.versions_to_declare(
-        info, registry, declared, entries=entries
-    )
+    to_build, _, _ = check_versions.versions_to_declare(info, registry, declared)
     if to_build or any(map(pending_versions.is_pending, entries)):
         return None
     url = info["info"]["package_url"]
     pure = check_versions.is_pure_python_wheel(info, latest)
-    if not check_versions.shipped_upstream(info, latest, entries):
+    if not check_versions.shipped_upstream(info, latest):
         return None
     if Version(registry) >= Version(latest):
         if pure:
