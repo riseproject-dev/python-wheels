@@ -18,3 +18,9 @@ versions:
     filename: ydf-0.16.1-cp313-cp313-manylinux_2_39_riscv64.whl
     sha256: 618444c913b277268a7a3acb46df18dd1df9944082a5b0f8434e186be659e47b
     requires-python: '>=3.9'
+- version: 0.17.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
