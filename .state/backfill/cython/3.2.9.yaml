@@ -1,2 +1,19 @@
 status: backfilling
 run: 52122806807
+rerun: true
+notes: |
+  Run 52122806807 attempt 1: the only failed job is 161171494992
+  (cp311-abi3-musllinux_riscv64, runner rise-riscv-runner-3qitnegus). The
+  runner died in "Build wheels": that step is still in_progress, the job has no
+  log (404 BlobNotFound), and its one annotation is "Fatal glibc error:
+  pthread_mutex_lock.c:130 (___pthread_mutex_lock): assertion failed:
+  mutex->__data.__owner == 0" (gotcha 458). Judged a runner flake; nothing was
+  changed. It ended 2h00m after it started, far below the 1440 minute limit.
+
+  The other five 3.2.9 legs passed. The run was dispatched with no version
+  glob, so it also built 3.3.0, whose six legs passed; its publish job was
+  skipped and waits on the rerun too.
+
+  Next: rerun the failed job. If it fails again with a log, diagnose from the
+  log. If it dies again with no log at about 2h, treat that as a repeatable
+  failure and reproduce the musllinux abi3 leg of 3.2.9 locally.
