@@ -1,7 +1,0 @@
-status: backfilling
-run: 52293123527
-notes: |
-  Fixed by the `psutil: fix build` commit that adds patches/psutil/7.1.0/ (the four 7.1.1 patches, unchanged). Run 52262272770, job "Build psutil 7.1.0 cp311-abi3-manylinux_riscv64", failed at "Apply patches" because that directory did not exist. The dispatched build of this commit is its first native test.
-  Checked under QEMU, image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba: the patch step fails without the patches and passes with them. cibuildwheel 4.2.0 with the workflow's settings built the cp311-abi3 wheel in about 5 minutes including tests; abi3audit --strict passed. Tests: 463 passed, 14 failed, then 88 passed, 1 failed (both passes run regardless). The failures come from emulation or the x86 host (SIOCETHTOOL ENOTTY, qemu-riscv64 as the process name and cmdline, zero /proc CPU times, a host sensor at -273.15). The 7.1.1 wheel passed both passes natively (run 52244419993).
-  Next action: if the new run fails in the tests, compare the failing names with that list before patching anything.
-  Not part of this version: 6.1.0, 6.1.1 and 7.0.0 are `patched: true` with no patch directory either, and neither the 6.0.0 nor the 7.1.1 patches apply to their tags.
