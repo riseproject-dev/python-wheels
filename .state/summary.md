@@ -6,7 +6,7 @@ Backfill: 1310 of 4132 declared versions published (31.7 %).
 
 Pending: 2806 versions of 1323 packages, which would queue 15888 riscv64 jobs.
 
-Queued or in progress: 79 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 77 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 9 packages, for a limit of 20.
 - Backfills: 24 versions, with no limit but the riscv64 jobs.
@@ -60,7 +60,6 @@ State files:
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/shiboken6-generator.yaml) | porting |  |  |  | [#6604](https://github.com/riseproject-dev/python-wheels/pull/6604) | build waits for room |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  |  |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) | build waits for room |
 | [oasislmf](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/oasislmf.yaml) | blocked-on-dependency |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52341470516) |  |  |
-| [nmea2000:2026.12.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nmea2000.yaml) | triaged |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52341189412) |  |  |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/aim.yaml) | triaged |  |  |  |  |  |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-autoconf.yaml) | triaged |  |  |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
@@ -76,6 +75,7 @@ State files:
 | [klampt:0.10.1.post1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/klampt.yaml) | triaged |  |  |  |  |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | triaged |  |  |  |  |  |
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mavsdk.yaml) | triaged |  |  |  |  |  |
+| [nmea2000:2026.12.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nmea2000.yaml) | triaged |  |  |  |  |  |
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | triaged |  |  |  |  |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | triaged |  |  |  |  |  |
 | [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | triaged |  |  |  |  |  |
