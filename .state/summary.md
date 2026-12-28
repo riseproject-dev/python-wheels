@@ -6,7 +6,7 @@ Backfill: 1308 of 4130 declared versions published (31.7 %).
 
 Pending: 2806 versions of 1322 packages, which would queue 15883 riscv64 jobs.
 
-Queued or in progress: 83 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 82 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 11 packages, for a limit of 20.
 - Backfills: 25 versions, with no limit but the riscv64 jobs.
@@ -16,12 +16,12 @@ State files:
 - 346 parked
 - 237 no-gap
 - 126 blocked
-- 110 blocked-on-dependency
+- 111 blocked-on-dependency
 - 33 triaged
 - 25 backfilling
 - 18 not-applicable
-- 12 queued
 - 11 porting
+- 11 queued
 - 2 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
@@ -32,7 +32,7 @@ State files:
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  |  |
 | [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  |  |
-| [hpgeom:1.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hpgeom/1.8.0.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52300291421) |  |  |  |
+| [hpgeom:1.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hpgeom/1.8.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52300291421) |  |  |  |
 | [kaldifst:1.9.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/kaldifst/1.9.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [memory-allocator:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/memory-allocator/0.1.4.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52301187590) |  |  |  |
@@ -99,7 +99,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [hoglint](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52340991044) |  |  |
-| [pykep](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pykep.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327835072) |  |  |
 | [pyside6-qtads](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyside6-qtads.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52328193943) |  |  |
 | [pytesmo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pytesmo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52328686071) |  |  |
 | [python-lzo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/python-lzo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52329116740) |  |  |
