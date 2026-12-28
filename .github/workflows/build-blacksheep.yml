@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the `build-wheels` and `build` jobs of
+# https://github.com/Neoteroi/BlackSheep/blob/v2.7.0/.github/workflows/main.yml
+name: Build blacksheep wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/blacksheep.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-blacksheep.yml'
+      - 'docs/packages/blacksheep.yaml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-blacksheep.yml'
+      - 'docs/packages/blacksheep.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: blacksheep
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build blacksheep ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: blacksheep
+      version: ${{ matrix.version }}
+      repository: Neoteroi/BlackSheep
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      patches: true
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-build: >-
+        python3 -m pip install setuptools wheel Cython==3.1.4 &&
+        cd {project} &&
+        make clean &&
+        make compile
+      cibw-test-environment: PIP_PREFER_BINARY=true
+      # requirements.txt pins an httptools older than the wheel's own requirement
+      cibw-before-test: >-
+        sed '/^httptools==/d' {project}/requirements.txt > /tmp/requirements-test.txt &&
+        pip install -r /tmp/requirements-test.txt
+      cibw-test-sources: tests itests pytest.ini
+      cibw-test-command: >-
+        cd blacksheep &&
+        python -c "import importlib;
+        names = 'url exceptions headers cookies contents messages scribe baseapp'.split();
+        assert all(importlib.import_module('blacksheep.' + name).__file__.endswith('.so') for name in names)" &&
+        pytest tests &&
+        APP_DEFAULT_ROUTER=false pytest itests &&
+        APP_DEFAULT_ROUTER=false ASGI_SERVER=hypercorn pytest itests/test_server.py
+
+  publish:
+    name: Publish blacksheep ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: blacksheep
+      version: ${{ matrix.version }}
