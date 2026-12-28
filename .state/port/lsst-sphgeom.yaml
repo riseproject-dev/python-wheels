@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- hpgeom==1.8.0
+status: queued
 notes: |
   Re-triaged 2026-12-28 against live PyPI 30.2026.5100 (latest; Requires-Python >=3.11).
   Genuine gap: upstream ships compiled cp311, cp312, cp313, cp314, cp314t, cp315 and cp315t
@@ -24,3 +22,5 @@ notes: |
     and on free-threaded rows also `pytest -r a --parallel-threads=4` with pytest-run-parallel.
   - Risk: the tests import hpgeom, so the test environment needs the RISE index for hpgeom and
     numpy.
+
+  Unblocked by the orchestrator: hpgeom==1.8.0 now available.
