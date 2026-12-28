@@ -138,5 +138,5 @@ jobs:
             cp "$state" "$record/$state"
           fi
           cd "$record"
-          uv run --with pyyaml --with packaging python -m pipeline record "$PACKAGE" \
+          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline record "$PACKAGE" \
             --description "$RUNNER_TEMP/pull-request.md" --run-url "$RUN_URL" $FAILED $DRY_RUN

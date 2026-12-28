@@ -136,5 +136,5 @@ jobs:
           DRY_RUN: ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
-          uv run --with pyyaml --with packaging python -m pipeline record "$PACKAGE"
+          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline record "$PACKAGE"
           --version "$VERSION" --run-url "$RUN_URL" $FAILED $DRY_RUN
