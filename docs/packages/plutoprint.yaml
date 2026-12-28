@@ -28,3 +28,10 @@ versions:
     filename: plutoprint-0.24.0-cp315-cp315-manylinux_2_39_riscv64.whl
     sha256: 98a6ee73f82c34210ab98e8ecc1826291a5297674c303b719894bed2d0a1e392
     requires-python: '>=3.10'
+- version: 0.23.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
