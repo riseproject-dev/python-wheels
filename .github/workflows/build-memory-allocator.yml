@@ -41,8 +41,10 @@ env:
   # The v0.2.0 tag was left behind by a history rewrite around the meson
   # migration and predates the version bump (pyproject.toml there still
   # reads 0.1.4); this commit's tree is byte-identical to the released
-  # 0.2.0 PyPI sdist. It is used for 0.2.0 only: later releases (0.2.1) are
-  # built from their own v<version> tag.
+  # 0.2.0 PyPI sdist. The v0.1.4 tag was later moved to a post-release
+  # commit (1a1ec83) that changes the metadata; b717379 ("Version 0.1.4")
+  # is byte-identical to the released 0.1.4 PyPI sdist. Later releases
+  # (0.2.1) are built from their own v<version> tag.
   MEMORY_ALLOCATOR_REF: 879b51b922d0ef31ef7bbc6c9d287f600a20bfbd
   MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
@@ -67,7 +69,7 @@ jobs:
       package: "memory-allocator"
       version: "${{ matrix.version }}"
       repository: "sagemath/memory_allocator"
-      ref: "${{ matrix.version == '0.2.0' && '879b51b922d0ef31ef7bbc6c9d287f600a20bfbd' || format('v{0}', matrix.version) }}"
+      ref: "${{ matrix.version == '0.2.0' && '879b51b922d0ef31ef7bbc6c9d287f600a20bfbd' || matrix.version == '0.1.4' && 'b717379e91106536a4cf489fb0b3558ca0667cb6' || format('v{0}', matrix.version) }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 30
       pre-build: |-
@@ -77,7 +79,11 @@ jobs:
         git -C "python-wheels" fetch -q --no-tags --depth=1 origin "${{ github.sha }}"
         git -C "python-wheels" checkout -q --detach FETCH_HEAD
 
-        git apply python-wheels/patches/memory-allocator/${{ matrix.version }}/*.patch
+        shopt -s nullglob
+        pw_patches=(python-wheels/patches/memory-allocator/${{ matrix.version }}/*.patch)
+        if (( ${#pw_patches[@]} )); then
+          git apply "${pw_patches[@]}"
+        fi
         while IFS='=' read -r pw_key pw_value; do
           [[ $pw_key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
           printf -v "$pw_key" '%s' "$pw_value"
