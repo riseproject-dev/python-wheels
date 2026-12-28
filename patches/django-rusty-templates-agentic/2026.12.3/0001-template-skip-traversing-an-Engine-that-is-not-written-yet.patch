@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 24 Dec 2026 09:32:33 +0000
+Subject: [PATCH] template: skip traversing an Engine that is not written yet
+
+On CPython 3.11, object_new allocates a new Engine and tracks it for
+garbage collection, then creates its __dict__, before PyO3 writes the
+struct. Creating the dict can start a collection, which calls __traverse__
+on memory that is still zeroed. PyEngine.engine is then a null pointer,
+which Gc::trace passes to the visitor, and the interpreter segfaults:
+
+    Fatal Python error: Segmentation fault
+      Garbage-collecting
+
+It is not specific to riscv64: the released x86_64 cp311 wheel crashes the
+same way. It depends on the collection counters, so it is intermittent. It
+hit upstream's test suite on riscv64 in
+tests/test_custom_compiler_parity.py, and this reproduces it reliably:
+
+    keep = []
+    for threshold in range(1, 120):
+        gc.set_threshold(threshold)
+        for _ in range(20):
+            keep.append([{} for _ in range(100)])
+            django_rusty_templates.Engine()
+        del keep[:]
+
+Report nothing to the collector until the field holds its pointer. An
+object in that state holds no references, so none are missed, and the field
+is never null afterwards. It is PyEngine's only field, so nothing else in
+the struct is read.
+
+Upstream-Status: To upstream [not reported yet; sending it upstream needs a maintainer's go-ahead]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ src/gc.rs       | 17 +++++++++++++++++
+ src/template.rs |  5 +++++
+ 2 files changed, 22 insertions(+)
+
+diff --git a/src/gc.rs b/src/gc.rs
+index 0e0ed61..927b20b 100644
+--- a/src/gc.rs
++++ b/src/gc.rs
+@@ -91,6 +91,23 @@ impl<T: Trace + Any + Send + Sync + Debug> Gc<T> {
+         self.shared.get().native_owners.load(Ordering::Acquire) == 1
+     }
+ 
++    /// Whether this handle has been written. It has not in the zeroed memory
++    /// of a Python object which `CPython` tracks before `PyO3` initialises it.
++    pub fn is_written(value: &Self) -> bool {
++        const {
++            assert!(size_of::<Py<Shared>>() == size_of::<*mut pyo3::ffi::PyObject>());
++        }
++        // SAFETY: `Py<Shared>` is one non-null object pointer, checked above to
++        // be pointer-sized. Reading its bytes as a raw pointer is valid for
++        // zeroed memory too, where reading it as `Py` would not be.
++        let pointer = unsafe {
++            (&raw const value.shared)
++                .cast::<*mut pyo3::ffi::PyObject>()
++                .read()
++        };
++        !pointer.is_null()
++    }
++
+     pub fn ptr_eq(left: &Self, right: &Self) -> bool {
+         left.shared.as_ptr() == right.shared.as_ptr()
+     }
+diff --git a/src/template.rs b/src/template.rs
+index 274ba37..910ad35 100644
+--- a/src/template.rs
++++ b/src/template.rs
+@@ -1185,6 +1185,11 @@ pub mod django_rusty_templates {
+         }
+ 
+         fn __traverse__(&self, visit: PyVisit<'_>) -> Result<(), PyTraverseError> {
++            // CPython 3.11 tracks the new object before PyO3 writes its fields,
++            // and creating `__dict__` in between can start a collection.
++            if !Gc::is_written(&self.engine) {
++                return Ok(());
++            }
+             self.engine.trace(&visit)
+         }
+ 
