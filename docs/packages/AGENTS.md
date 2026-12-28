@@ -65,6 +65,12 @@ public version (`2.13.0`).
 
 - `cpXY-cpXY` means that interpreter, and `cpXY-cpXYt` means its
   free-threaded build. manylinux and musllinux are tracked separately.
+- RISE ships a musllinux target when upstream ships it for x86_64 and does
+  not ship it for riscv64, and never otherwise. So a musllinux target comes
+  from a musllinux wheel for x86_64 only: one for aarch64 alone makes no
+  target. A manylinux target comes from a manylinux wheel for any
+  architecture. The rule holds for every kind of wheel, `py3-none` included,
+  and for every package, whatever it built before.
 - `cpXY-abi3` records one `3.X-abi3` target at the lowest abi3 floor.
   Version-specific wheels shipped next to it are kept: drjit ships
   `cp312-abi3` and `cp312`..`cp314`, and pip prefers the version-specific
@@ -79,10 +85,10 @@ public version (`2.13.0`).
 - When every Linux wheel is `py3-none`, upstream's one build serves every
   Python: each platform it is built for gets one target, at the lowest Python
   from 3.11 that `requires_python` allows. A wheel tagged both manylinux and
-  musllinux counts once, as manylinux. A package that records targets but never
-  a musllinux one stays manylinux-only, because publishing fails on a declared
-  target that got no wheel. To start building musllinux, add its slot and teach
-  the workflow to build it.
+  musllinux counts once, as manylinux. A package that never built musllinux
+  gets the musllinux slot too, once upstream ships a `py3-none` musllinux
+  wheel for x86_64: publishing fails on a declared target that got no wheel,
+  so its workflow has to learn to build it.
 - With no CPython or `py3-none` Linux wheels (sdist-only or pure),
   `requires_python` picks ordinary, non-free-threaded manylinux targets: an
   sdist compiles once per interpreter.
@@ -102,9 +108,8 @@ public version (`2.13.0`).
   - A yanked wheel serves nothing, and neither does one whose
     `Requires-Python` leaves the Python of the target out.
   - A `py3-none` riscv64 wheel serves its platform like any other riscv64
-    wheel. A `py3-none` release first loses the musllinux targets that the
-    package never recorded: a workflow that never built musllinux does not
-    start to because upstream now ships manylinux for riscv64.
+    wheel, and a `py3-none` target is to build as long as upstream does not
+    ship it for riscv64.
   - A version with no target left is shipped upstream: it is no upgrade, and
     `--declare --version` refuses it. `--python-targets` removes such a
     version from the file when it has no published wheel, unless it is the
