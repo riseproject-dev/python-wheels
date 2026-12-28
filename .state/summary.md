@@ -2,11 +2,11 @@
 
 Port: 1650 of 2191 packages (75.3 %, target 80 %).
 
-Backfill: 1320 of 10895 declared versions published (12.1 %).
+Backfill: 1320 of 10922 declared versions published (12.1 %).
 
-Pending: 9557 versions of 1579 packages, which would queue 41711 riscv64 jobs.
+Pending: 9584 versions of 1580 packages, which would queue 41766 riscv64 jobs.
 
-Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 56 versions, with no limit but the riscv64 jobs.
@@ -94,9 +94,9 @@ State files:
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52389803122) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | porting |  |  |  | [#6628](https://github.com/riseproject-dev/python-wheels/pull/6628) | build waits for room |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting |  |  |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) | build waits for room |
-| [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52399783459) | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) |  |
+| [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting |  |  |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) | build waits for room |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52396037020) |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
-| [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52410059250) |  | [#6625](https://github.com/riseproject-dev/python-wheels/pull/6625) | build dispatched |
+| [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52410059250) |  | [#6625](https://github.com/riseproject-dev/python-wheels/pull/6625) |  |
 | [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pygmo.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52396425564) |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) |  |
 | [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | porting | 13 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52401488033) |  | [#6624](https://github.com/riseproject-dev/python-wheels/pull/6624) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
@@ -134,17 +134,17 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
+| [mars-agents:0.55.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mars-agents.yaml) |  |  |  |  |  | pushed: mars-agents: declare v0.55.17 |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
-| [torchmonarch:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/torchmonarch.yaml) |  |  |  |  |  | pushed: torchmonarch: declare v0.8.0, v0.8.1 |
-| [torchrl:0.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/torchrl.yaml) |  |  |  |  |  | pushed: torchrl: declare v0.15.0 |
-| [torchvision:0.29.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/torchvision.yaml) |  |  |  |  |  | pushed: torchvision: declare v0.29.2 |
-| [tosa-tools:2026.11.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tosa-tools.yaml) |  |  |  |  |  | pushed: tosa-tools: declare v2026.11.0, v2026.11.1 |
-| [tower:0.3.75](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tower.yaml) |  |  |  |  |  | pushed: tower: declare v0.3.75 |
-| [transformations:2026.12.6](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/transformations.yaml) |  |  |  |  |  | pushed: transformations: declare v2026.12.6 |
-| [tree-sitter-c-sharp:0.25.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-c-sharp.yaml) |  |  |  |  |  | pushed: tree-sitter-c-sharp: declare v0.24.0, v0.25.0, v0.25.1 |
-| [tree-sitter-fsharp:0.3.13](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-fsharp.yaml) |  |  |  |  |  | pushed: tree-sitter-fsharp: declare v0.3.13 |
-| [tree-sitter-haskell:0.24.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-haskell.yaml) |  |  |  |  |  | pushed: tree-sitter-haskell: declare v0.24.0 |
-| [tree-sitter-language-pack:2.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-language-pack.yaml) |  |  |  |  |  | pushed: tree-sitter-language-pack: declare 14 versions |
+| [tree-sitter-php:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-php.yaml) |  |  |  |  |  | pushed: tree-sitter-php: declare v0.25.2, v0.25.3, v0.26.0 |
+| [tree-sitter-scala:0.26.15](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-scala.yaml) |  |  |  |  |  | pushed: tree-sitter-scala: declare 12 versions |
+| [tree-sitter-sql:0.3.13](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-sql.yaml) |  |  |  |  |  | pushed: tree-sitter-sql: declare v0.3.12, v0.3.13 |
+| [tree-sitter-swift:0.7.6](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-swift.yaml) |  |  |  |  |  | pushed: tree-sitter-swift: declare v0.7.5, v0.7.6 |
+| [treelite:5.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/treelite.yaml) |  |  |  |  |  | pushed: treelite: declare v5.0.0 |
+| [triton:3.9.0+gitbbe38e57](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/triton.yaml) |  |  |  |  |  | pushed: triton: declare v3.9.0 |
+| [truss-transfer:0.0.46](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/truss-transfer.yaml) |  |  |  |  |  | pushed: truss-transfer: declare v0.0.45, v0.0.46 |
+| [tskit:1.0.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tskit.yaml) |  |  |  |  |  | pushed: tskit: declare v1.0.4 |
+| [turbohtml:1.18.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/turbohtml.yaml) |  |  |  |  |  | pushed: turbohtml: declare 34 versions |
