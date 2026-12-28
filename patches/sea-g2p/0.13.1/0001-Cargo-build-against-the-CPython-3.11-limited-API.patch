@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 17 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Cargo: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a
+cp310-abi3 wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel
+must not promise installation on older CPython.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise older CPython compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -17,7 +17,7 @@ python = ["dep:pyo3", "dep:pyo3-build-config"]
+ capi = []
+ 
+ [dependencies]
+-pyo3 = { version = "0.23", features = ["extension-module", "abi3-py310", "generate-import-lib"], optional = true }
++pyo3 = { version = "0.23", features = ["extension-module", "abi3-py311", "generate-import-lib"], optional = true }
+ regex = "1.10"
+ fancy-regex = "0.13"
+ once_cell = "1.19"
+-- 
+2.43.0
+
