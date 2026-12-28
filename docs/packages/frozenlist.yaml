@@ -41,19 +41,30 @@ versions:
     requires-python: '>=3.9'
   - python: 3.13:musllinux
 - version: 1.6.1
-  tag: frozenlist-v1.6.1-20260902125649
   yanked: true
   patched: true
+  tag: frozenlist-v1.6.1-20261228064911
   files:
-  - python: 3.10:manylinux
-    filename: frozenlist-1.6.1-cp310-cp310-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 17142b49a5766bd5ff7ac80eb62b6797eb14d98a0ce9d529948996216631074a
-    requires-python: '>=3.9'
   - python: 3.11:manylinux
+    filename: frozenlist-1.6.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0c0d68470f851514a3cb41dfb8df38c20a5efe159232d2f6ac27cdcc1838a00d
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: frozenlist-1.6.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7a1e1bc6fd6561c77c8c5da7a89dc76e1f75ed2eda49aadb99241e78031be50e
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: frozenlist-1.6.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e8748904e93f40796606d03c52b558f035c42d04c28a8408e62f911e7026c99d
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
+    filename: frozenlist-1.6.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2da22debac3b8cdca8f34923e74d603eba27dd845944b430756b8808cce5ebff
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: frozenlist-1.6.1-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5cc58b42a6755e09b81b289b22bdb09bcfa355b6b4147e5140bba02537206a1c
+    requires-python: '>=3.9'
 - version: 1.6.2
   tag: frozenlist-v1.6.2-20260902125649
   patched: true
