@@ -25,3 +25,12 @@ versions:
     filename: astral_dev_toolchain_cargo_codspeed-6.1.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 9923253cb20ebc2f81d88dbee55e809bf908ac57d313448d22c1b9fb5120959d
     platform: manylinux
+- version: 5.0.2
+  files:
+  - python: 3.11:manylinux
+- version: 5.0.3
+  files:
+  - python: 3.11:manylinux
+- version: 6.0.0
+  files:
+  - python: 3.11:manylinux
