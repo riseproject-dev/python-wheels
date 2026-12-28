@@ -1,38 +1,39 @@
-status: porting
+status: blocked-on-dependency
+blocked_on:
+- passagemath-polyhedra
 notes: |
-  Triage 2026-12-28. Real gap: PyPI latest 10.8.17 (requires-python >=3.11,<3.15) ships compiled
-  per-interpreter wheels cp311-cp314 and cp314t for manylinux_2_28 and musllinux_1_2 on x86_64 and
-  aarch64, plus macOS, win_arm64 and an sdist. No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/passagemath-highs/
-  is 404. No build-passagemath-highs.yml on main and no pull request on package/passagemath-highs.
-  docs/packages/passagemath-highs.yaml declares 10.8.17 with 10 targets (3.11-3.14 and 3.14t, manylinux
-  and musllinux), from check_versions.py --python-targets.
+  Port worker 2026-12-28. Genuine gap still holds: PyPI latest is 10.8.17 (the version
+  docs/packages/passagemath-highs.yaml declares, 10 targets cp311-cp314 + cp314t, manylinux and
+  musllinux), no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/passagemath-highs/ is 404, no
+  package/passagemath-highs branch or pull request, no build-passagemath-highs.yml on main.
 
-  Source: https://github.com/passagemath/passagemath, tag passagemath-10.8.17 (cd2cf904), distribution
-  directory pkgs/sagemath-highs (pyproject.toml.m4 rendered by ./bootstrap, see gotchas 715/722).
-  License: GPL-2.0-or-later in the rendered pyproject of the sdist; bundled HiGHS is MIT. Follow the
-  GPL-sources handling of the sibling passagemath workflows.
+  Blocker (missed by the triage): the only compiled module, sage/numerical/backends/highs_backend.pyx,
+  does a module-scope `from sage.numerical.mip import MIPSolverException` (line 25), and sage.numerical.mip
+  lives in passagemath-polyhedra, which is unported (RISE 404, .state/port/passagemath-polyhedra.yaml is
+  blocked-on-dependency). Same shape as passagemath-glpk. MIPSolverException is really raised by the
+  backend, so patching the import out would be a divergence, not a fix. Reproduced on upstream's own
+  x86_64 cp312 wheel in a clean venv: with only the declared deps (passagemath-objects) the import fails
+  on sage.numerical.backends.generic_backend; adding passagemath-categories (it ships generic_backend,
+  undeclared at runtime, available on RISE) it fails with "No module named 'sage.numerical.mip'"; adding
+  passagemath-polyhedra, get_solver(solver='HiGHS') solves a 2-variable LP (objective 8.0). So without
+  polyhedra the wheel cannot be imported or tested at all. No local riscv64 build was started and no
+  branch was left.
 
-  Build: setuptools via sage_setup(['sagemath-highs'], required_modules=('highs',), spkgs=['highs']).
-  One Cython extension, sage/numerical/backends/highs_backend.pyx (plus sage/libs/highs pxd). The highs
-  spkg (build/pkgs/highs, HiGHS 1.16.0 from ERGO-Code/HiGHS v1.16.0 tarball) is built by passagemath-conf
-  during the wheel build with CMake/Ninja (BUILD_SHARED_LIBS=ON, ZLIB=ON) and bundled by repair_wheel.py.
-  Plain C++ CMake; HiGHS already builds on riscv64 here (build-highspy.yml). Start from
-  build-passagemath-cddlib.yml / -cliquer.yml, which use the same passagemath-conf + sage_setup +
-  repair_wheel pipeline; pin passagemath-conf ~= matrix.version (build-tool-drift gotcha on cddlib).
+  Plan for the next port worker once passagemath-polyhedra is on RISE: start from
+  build-passagemath-cddlib.yml (source: pypi-sdist, patches: true). setup.py is
+  sage_setup(['sagemath-highs'], spkgs=['highs']), so passagemath-conf's make('highs-ensure') builds
+  HiGHS 1.16.0 (build/pkgs/highs, CMake/Ninja, shared, ZLIB=ON) into SAGE_LOCAL and setenv() adds
+  -Wl,-rpath to SAGE_LOCAL/lib, so auditwheel can bundle libhighs (upstream's wheel ships
+  passagemath_highs.libs/libhighs-*.so.1.16.0). Before-all: mkdir -p $HOME/.sage (as categories) plus
+  cmake, ninja-build/ninja, zlib-devel/zlib-dev, gmp/mpfr/mpc devel so Sage's configure picks the system
+  tools. No repair_wheel.py in this split: plain auditwheel repair. cibw-environment-linux replaces
+  CIBW_ENVIRONMENT, so restate PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true there. memory_allocator <0.2 builds from its sdist (RISE has only 0.2.0).
+  Licence patch patches/passagemath-highs/10.8.17/: root LICENSE (GPL-2.0, copy of
+  patches/passagemath-categories/10.8.17) plus LICENSE.highs (HiGHS v1.16.0 LICENSE.txt, MIT); the sdist
+  ships neither. HiGHS is MIT, so no gpl_sources job. Test: cibw-test-requires passagemath-polyhedra
+  (plus categories), then get_solver(solver='HiGHS') LP solve and the highs_backend doctests if
+  passagemath-repl is available by then.
 
-  Build-system requires (sdist): setuptools>=77, pkgconfig, passagemath-conf ~=10.8.17.0 (sdist only,
-  pure Python), passagemath-setup and passagemath-environment ~=10.8.17.0 (py3-none on PyPI),
-  passagemath-categories ~=10.8.17.0 and passagemath-objects ~=10.8.17.0 (both published on RISE for
-  all 10 targets; categories release passagemath-categories-v10.8.17-20261228104359 - the simple index
-  page may lag the release), cython >=3.1,<3.4, memory_allocator <0.2 (resolves to 0.1.4, which has
-  no riscv64 wheel on PyPI or RISE - RISE only has 0.2.0 - so pip builds the small Cython sdist; the
-  same pin is a runtime dependency of passagemath-categories 10.8.17, already built and tested here, so
-  it builds on riscv64), cysignals >=1.11.2,!=1.12.0 (>=1.12.6 on 3.14; RISE has 1.13.1).
-  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
-
-  Runtime: passagemath-objects ~=10.8.17.0, memory_allocator <0.2, cysignals. Test extra needs
-  passagemath-repl and passagemath-polyhedra, both unported (404 on RISE), so upstream's doctest run
-  (tox sage-runtests) cannot be mirrored as is; use a reduced smoke test that imports
-  sage.numerical.backends.highs_backend and solves a tiny LP via the backend without
-  MixedIntegerLinearProgram if that pulls unported modules (see feasibility gotcha on module-scope
-  imports of unported distributions).
+  Unblock condition: passagemath-polyhedra (~=10.8.17) published on pypi.riseproject.dev for the
+  targets above.
