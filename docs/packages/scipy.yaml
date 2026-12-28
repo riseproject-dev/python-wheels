@@ -189,29 +189,41 @@ versions:
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
 - version: 1.18.0
-  tag: scipy-v1.18.0-20260902125649
   patched: true
+  tag: scipy-v1.18.0-20261228083701
   files:
   - python: 3.12:manylinux
     filename: scipy-1.18.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 478c75b44a13e3c9bdb807a3ecc928f8aa6d25a9299347233def7be73cbe6c9b
+    sha256: 9f546f443f8fdeb38aaece84353fde190eebb9409f0bfafbf2132d754ff7d824
     requires-python: '>=3.12'
   - python: 3.12:musllinux
+    filename: scipy-1.18.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 73f3f947b5f6b2f87c97679d0d8bb8e587847b0b1d4e75937623b58234cf7fe7
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
     filename: scipy-1.18.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: cb7eb492012098ff12ce0d41a8b6ceda9034cc8e59dd8477c16d0871c4897d3f
+    sha256: 9608680211bd2615a58ba747b4686c933615f8bbf0253606323103e0b405ef0d
     requires-python: '>=3.12'
   - python: 3.13:musllinux
+    filename: scipy-1.18.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 5919f523c36813491f474f852c137649714112a6721da5df32d4aeb7990e1a57
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
     filename: scipy-1.18.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: c3556b353b9e8c960f31fc9a64ac89bac46c31327c0370023b24ab3491b36b20
+    sha256: 04e99064a20972e0fd828336a2db860806b67223c6aa43d7266e8d472e26601e
     requires-python: '>=3.12'
   - python: 3.14:musllinux
+    filename: scipy-1.18.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 07a09643950c35c36a13916a040078a07f432ac5c82cda5e3c1505b300524bf5
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
     filename: scipy-1.18.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 1d389504e74a95c4b1f71747d13399762055fc3454602ca43c693259e5051b68
+    sha256: df558b9c56c557aa2872e42ef407e9622b09c85f0b9c0a351267a7ce05637f6d
     requires-python: '>=3.12'
   - python: 3.14t:musllinux
+    filename: scipy-1.18.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 8cfb965a2c119e3c18174258e8df3147143cd5ee7121116d4aef067b54845bfd
+    requires-python: '>=3.12'
 - version: 1.18.1
   patched: true
   tag: scipy-v1.18.1-20261226143547
