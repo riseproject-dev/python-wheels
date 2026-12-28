@@ -1,36 +1,19 @@
 status: triaged
 notes: |
-  Triage 2026-12-28 against 10.8.17, the latest PyPI release (requires-python >=3.11,<3.15).
-  Gap: PyPI 10.8.17 has the sdist plus macOS and manylinux/musllinux x86_64/aarch64 wheels for
-  cp311-cp314 and cp314t, and no riscv64 wheel. https://pypi.riseproject.dev/simple/passagemath-meataxe/
-  returns 404. No pull request on package/passagemath-meataxe and no build workflow on main.
-  Real compiled content: the x86_64 wheel holds sage/libs/meataxe and sage/matrix/matrix_gfpn_dense
-  extensions, a bundled passagemath_meataxe.libs/libmtx-*.so (SharedMeatAxe) and generated
-  arithmetic tables sage_wheels/share/meataxe/p*.zzz. Its dist-info has no license file.
+  Triage 2026-12-28 against PyPI latest 10.8.17 (requires-python >=3.11,<3.15). Needs a port, nothing known prevents it.
 
-  Source: monorepo https://github.com/passagemath/passagemath, tag passagemath-10.8.17,
-  pkgs/sagemath-meataxe. License GPL-2.0-or-later (pyproject.toml of the sdist; SharedMeatAxe
-  itself is GPL-2.0-or-later per build/pkgs/meataxe/SPKG.rst).
+  Gap: PyPI 10.8.17 ships an sdist plus cp311-cp314 and cp314t wheels for macOS and manylinux_2_28/musllinux_1_2 x86_64/aarch64, no riscv64. pypi.riseproject.dev/simple/passagemath-meataxe/ returns 404. No build-passagemath-meataxe.yml on main, no PR on package/passagemath-meataxe in any state. Real compiled gap: two Cython extensions (sage/libs/meataxe.pyx, sage/matrix/matrix_gfpn_dense.pyx) linking libmtx (SharedMeatAxe), which auditwheel vendors as passagemath_meataxe.libs/libmtx-*.so. The upstream wheel also carries 71 multiplication-table files under sage_wheels/share/meataxe, added by repair_wheel.py. docs/packages/passagemath-meataxe.yaml declares 10.8.17 with 10 targets (3.11-3.14 and 3.14t, manylinux and musllinux).
 
-  Dependency audit at 10.8.17:
-  - Build: setuptools>=77, passagemath-conf~=10.8.17.0 (sdist only on PyPI, pure; build-passagemath-modules
-    installs it the same way), passagemath-setup and passagemath-environment (py3-none-any),
-    passagemath-modules~=10.8.17.0 (published on RISE for cp311-cp314 and cp314t, both libcs),
-    cython>=3.1,<3.4, cysignals>=1.11.2,!=1.12.0 (>=1.12.6 on 3.14; RISE has 1.13.x incl. cp314t),
-    pkgconfig.
-  - Runtime: passagemath-conf, passagemath-modules. Both available.
-  - Test extra: passagemath-pari (not on RISE; blocked-on-dependency) and passagemath-repl
-    (pure, but pulls ipykernel). Use a python -c smoke test over sage.all__sagemath_meataxe and
-    Matrix_gfpn_dense arithmetic, as build-passagemath-modules.yml does, instead of the doctest runner.
+  Dependencies at 10.8.17 (sdist pyproject.toml), all available now:
+  - passagemath-modules ~=10.8.17.0 (build and runtime, the former blocker): on RISE for cp311-cp314t, manylinux and musllinux.
+  - passagemath-conf (build and runtime, sdist only, as on every arch; repair_wheel.py strips the Requires-Dist), passagemath-setup and passagemath-environment (py3-none-any).
+  - cysignals (>=1.12.6 on 3.14): on RISE cp311-cp314t. cython >=3.1,<3.4, setuptools>=77, pkgconfig: available.
+  - Test extra: passagemath-pari (no RISE wheel; blocked-on-dependency itself) and passagemath-repl (pure). Not a build or runtime dependency, so use a smoke test, as the m4ri-m4rie and modules triages do.
+  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true in build and test environments.
 
-  Port notes: setup.py is sage_setup(['sagemath-meataxe'], spkgs=['meataxe'], ...). The native library is
-  the meataxe spkg: SharedMeatAxe 1.0.3, shared_meataxe-1.0.3.tar.bz2 from
-  https://github.com/simon-king-jena/SharedMeatAxe/releases/download/v1.0.3/, sha256
-  3b2fe10d44379e8bc749e586449dfa0ccf993bbd30490d64a99645ca4884c4c3 (build/pkgs/meataxe/checksums.ini).
-  It is not packaged in Rocky or Alpine: build it from source in before-all (autotools), and ship its
-  source in a gpl_sources job. The sdist ships repair_wheel.py, which upstream's CIBW_REPAIR_WHEEL_COMMAND
-  runs (needs passagemath-conf). Follow build-passagemath-modules.yml / build-passagemath-categories.yml
-  (_build-cibuildwheel.yml, source: pypi-sdist, patches: true, license-file patch since the sdist has no
-  LICENSE, mkdir ~/.sage for passagemath-conf, PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY for modules and
-  cysignals). Risks: the .zzz tables are generated at build time by a meataxe program, so check they are
-  produced and packaged on riscv64; cp314t needs the free-threaded modules wheel, which RISE has.
+  Handoff for the port:
+  - Source: https://github.com/passagemath/passagemath, pkgs/sagemath-meataxe, tag passagemath-10.8.17. License GPL-2.0-or-later (pyproject.toml license field). The sdist ships no licence file: reuse the add-licence-file patch of passagemath-categories. Follow build-passagemath-modules.yml / build-passagemath-categories.yml (_build-cibuildwheel.yml, source: pypi-sdist, patches: true).
+  - setup.py: sage_setup(['sagemath-meataxe'], spkgs=['meataxe'], package_data .pxd files). PEP 725 host-requires pkg:generic/meataxe. The meataxe spkg is SharedMeatAxe 1.0.3 (build/pkgs/meataxe: shared_meataxe-1.0.3.tar.bz2 from github.com/simon-king-jena/SharedMeatAxe releases, sha256 3b2fe10d44379e8bc749e586449dfa0ccf993bbd30490d64a99645ca4884c4c3; GPL-2.0-or-later). Its spkg-install runs configure --enable-tables --with-mtxlib=$SAGE_SHARE/meataxe with ZZZ=0. Not in Rocky or Alpine. Either let passagemath-conf's make(meataxe-ensure) build it into SAGE_LOCAL (gotcha 716, cddlib shape), or build it explicitly in before-all (gotcha 716 prefers this for a library needed at Cython compile time). repair_wheel.py reads SAGE_LOCAL/share/meataxe from sage.config, so the tables must end up there either way; the repair command needs passagemath-conf pinned ~=10.8.17.0 plus auditwheel (gotcha in build-tool-drift-and-pins, the cddlib case). A gpl_sources job must include the SharedMeatAxe tarball.
+  - Smoke test: prime fields only (GF(p) needs no pari), e.g. MatrixSpace(GF(7), 3) with implementation='meataxe', checking type Matrix_gfpn_dense, multiplication, rank, inverse. Non-prime GF(q) may pull pari/givaro.
+  - Assert in post-build: both .so extensions, a vendored libmtx, and the sage_wheels/share/meataxe tables.
+  - Risks: SharedMeatAxe configure on riscv64 and musl (old autotools, config.guess may need refreshing); table generation at build time runs riscv64 binaries; cp314t support of the dependencies.
