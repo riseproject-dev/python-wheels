@@ -6,7 +6,7 @@ Backfill: 1313 of 4134 declared versions published (31.8 %).
 
 Pending: 2805 versions of 1321 packages, which would queue 15887 riscv64 jobs.
 
-Queued or in progress: 90 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 88 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 9 packages, for a limit of 20.
 - Backfills: 42 versions, with no limit but the riscv64 jobs.
@@ -18,18 +18,17 @@ State files:
 - 127 blocked
 - 121 blocked-on-dependency
 - 42 backfilling
-- 38 triaged
+- 39 triaged
 - 18 not-applicable
 - 9 porting
 - 1 needs-maintainer
-- 1 queued
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  |  |  |  | build waits for room |
 | [dipy:1.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dipy/1.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325918721) |  |  |  |
-| [faster-hexbytes:1.3.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.8.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325284312) |  |  |  |
+| [faster-hexbytes:1.3.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.8.yaml) | backfilling | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325284312) |  |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52144216622) |  |  |  |
 | [grpcio-observability:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-observability/1.78.0.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52322364490) |  |  | rerun waits for room |
@@ -104,6 +103,7 @@ State files:
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | triaged |  |  |  |  |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | triaged |  |  |  |  |  |
 | [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | triaged |  |  |  |  |  |
+| [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | triaged |  |  |  |  |  |
 | [pybloomfiltermmap3:0.6.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | triaged |  |  |  |  |  |
 | [pycatch22:1.0.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pycatch22.yaml) | triaged |  |  |  |  |  |
 | [pyfvs:0.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyfvs.yaml) | triaged |  |  |  |  |  |
@@ -115,7 +115,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [pybamm](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybamm.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52363938284) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52278339758) |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
