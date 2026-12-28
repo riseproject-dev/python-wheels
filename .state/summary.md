@@ -2,9 +2,9 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1317 of 8805 declared versions published (15.0 %).
+Backfill: 1317 of 8824 declared versions published (14.9 %).
 
-Pending: 7470 versions of 1503 packages, which would queue 33697 riscv64 jobs.
+Pending: 7489 versions of 1505 packages, which would queue 33877 riscv64 jobs.
 
 Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -132,13 +132,13 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-modules.yaml) |  |  |  |  |  | waits for the build to end: passagemath-modules: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [pydevd:4.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pydevd.yaml) |  |  |  |  |  | pushed: pydevd: declare v4.0.0 |
-| [pydivsufsort:0.0.23](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pydivsufsort.yaml) |  |  |  |  |  | pushed: pydivsufsort: declare v0.0.21, v0.0.22, v0.0.23 |
-| [pye57:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pye57.yaml) |  |  |  |  |  | pushed: pye57: declare v0.5.0, v0.6.0 |
-| [pyexiv2:2.16.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyexiv2.yaml) |  |  |  |  |  | pushed: pyexiv2: declare v2.16.1 |
-| [pyfamsa:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyfamsa.yaml) |  |  |  |  |  | pushed: pyfamsa: declare v0.7.1 |
-| [pyfaup-rs:0.4.33](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyfaup-rs.yaml) |  |  |  |  |  | pushed: pyfaup-rs: declare 6 versions |
-| [pyffish:0.0.91](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyffish.yaml) |  |  |  |  |  | pushed: pyffish: declare v0.0.91 |
-| [pyfixest:0.70.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyfixest.yaml) |  |  |  |  |  | pushed: pyfixest: declare v0.70.0, v0.70.1 |
-| [pygame-ce:2.5.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pygame-ce.yaml) |  |  |  |  |  | pushed: pygame-ce: declare v2.5.9 |
-| [pygeohash:3.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pygeohash.yaml) |  |  |  |  |  | pushed: pygeohash: declare v3.6.0 |
+| [pyglm:2.8.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyglm.yaml) |  |  |  |  |  | pushed: pyglm: declare v2.8.4, v2.8.5 |
+| [pygohcl:1.2.10](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pygohcl.yaml) |  |  |  |  |  | pushed: pygohcl: declare v1.2.9 |
+| [pyiceberg-core:0.11.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyiceberg-core.yaml) |  |  |  |  |  | pushed: pyiceberg-core: declare v0.11.0 |
+| [pyinstrument:5.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyinstrument.yaml) |  |  |  |  |  | pushed: pyinstrument: declare v5.1.4 |
+| [pyjls:0.19.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyjls.yaml) |  |  |  |  |  | pushed: pyjls: declare v0.19.3, v0.19.4 |
+| [pyjoulescope-driver:2.5.9](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyjoulescope-driver.yaml) |  |  |  |  |  | pushed: pyjoulescope-driver: declare 5 versions |
+| [pykcs11:1.5.21](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pykcs11.yaml) |  |  |  |  |  | pushed: pykcs11: declare v1.5.21 |
+| [pykvfinder:0.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pykvfinder.yaml) |  |  |  |  |  | pushed: pykvfinder: declare v0.9.6, v0.9.7 |
+| [pylance:15.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pylance.yaml) |  |  |  |  |  | pushed: pylance: declare v14.0.3, v15.0.0 |
+| [pylerc:4.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pylerc.yaml) |  |  |  |  |  | pushed: pylerc: declare v4.3.0, v4.3.1 |
