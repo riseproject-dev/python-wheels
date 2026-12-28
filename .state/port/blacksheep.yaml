@@ -1,14 +1,28 @@
-status: porting
+status: blocked-on-dependency
 run: 52278339758
 notes: |
-  2026-12-28: build-blacksheep.yml for 2.7.0 (tag v2.7.0, f109e648) committed on package/blacksheep, with
-  patches/blacksheep/2.7.0/0001 (server startup sleep in itests 2s -> 10s) and patched: true on the version.
-  Without the patch, itests fail with "Connection refused" (8 failed) under QEMU; not tried without it on
-  real riscv64 hardware. PyPI latest is 2.7.0.
-  Ran locally, cibuildwheel 4.2.0 inside the porting container
-  (ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba)
-  with the workflow's own settings and the patch applied: cp312 manylinux and cp314 musllinux both built and
-  passed (tests 2035 passed 1 skipped, itests 174 passed 1 skipped, hypercorn 72 passed), about 17 minutes each
-  under QEMU. All 8 modules are riscv64 .so, LICENSE is in the wheel, test dependencies resolved to wheels.
-  Left to CI: the other six targets.
-  Next: the orchestrator dispatches the build on the branch once the checks are green.
+  PR #6596 (draft, head 180db383) ports 2.7.0 (PyPI latest is still 2.7.0). Build run 52278339758
+  (workflow_dispatch, attempt 1): 7 of 8 targets green. cp311-musllinux built, and passed `pytest tests`
+  (2035 passed), then failed 16 itests in itests/test_auth_oidc.py, all with
+  `SystemError: ASN1_INTEGER_to_BN() method: bad call flags`. The error comes from
+  cryptography/hazmat/bindings/openssl/binding.py:51 (getattr on the cffi `lib`) during the first import of
+  cryptography's OpenSSL binding. guardpost calls default_backend() inside loop.run_in_executor, which means
+  a worker thread.
+  The blacksheep wheel is not at fault. The same failure reproduces without blacksheep in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
+  under QEMU, using only the RISE wheels cryptography 46.0.7 cp311-abi3-musllinux_1_2_riscv64 and cffi 2.1.1:
+  start an http.server thread, then run `from cryptography.hazmat.bindings.openssl import binding` in a
+  second thread. It fails intermittently on cp311 and 5/5 on cp312, sometimes with other garbage flags
+  ("METH_METHOD flag but no class"). It also fails with cffi 2.0.0 and/or cryptography 46.0.5.
+  threading.stack_size(1 MiB) does not help. The same import in the main thread passes.
+  The same script passes 5/5 on cp311 and cp312 in quay.io/pypa/manylinux_2_39_riscv64 (RISE manylinux
+  wheels) and on x86_64 musllinux (PyPI wheels). So the defect is in the musllinux riscv64 cffi or
+  cryptography wheels (or the musllinux riscv64 CPython). It is intermittent on hardware too: cp312,
+  cp313 and cp314 musllinux passed in CI.
+  Locally, the full test step of cp311-musllinux was reproduced in that image: the same 16 failures.
+  No commit was made: weakening or skipping the tests is not allowed, and nothing in this package can fix it.
+  blocked_on is left out: the dependency wheels exist, and the fix needs a corrected cffi/cryptography
+  musllinux riscv64 build, which a name==version entry cannot express.
+  To unblock: fix and rebuild the musllinux riscv64 cffi/cryptography wheels (reproducer above), then set
+  `porting` with `rerun: true`, or `run: null` for a new build. Alternatively, the maintainer can accept the
+  failure as a dependency flake and set `porting` with `rerun: true`, since the PR itself needs no change.
