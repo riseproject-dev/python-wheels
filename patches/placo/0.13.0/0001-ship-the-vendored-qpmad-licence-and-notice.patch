@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 28 Dec 2026 21:09:48 +0000
+Subject: [PATCH] Ship the vendored qpmad licence and notice in the wheel
+
+libplaco compiles in the qpmad QP solver from thirdparty/qpmad, which is
+distributed under the Apache License 2.0 with a NOTICE file. Apache-2.0
+section 4 requires both to travel with a binary redistribution, but cmeel
+only globs the project root, so the wheel carries the MIT LICENSE alone.
+
+List the three files explicitly in license-files so cmeel copies them into
+dist-info/licenses.
+
+Upstream-Status: To upstream [not yet submitted; rhoban/placo main still ships only LICENSE]
+---
+ pyproject.toml | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 9b9b129..dbebb52 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -25,6 +25,7 @@ dependencies = [
+ ]
+ description = "PlaCo: Rhoban Planning and Control"
+ license = "MIT"
++license-files = ["LICENSE", "thirdparty/qpmad/LICENSE", "thirdparty/qpmad/NOTICE"]
+ name = "placo"
+ requires-python = ">= 3.10"
+ version = "0.13.0"
+-- 
+2.56.1
+
