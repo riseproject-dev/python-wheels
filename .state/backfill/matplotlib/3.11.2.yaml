@@ -1,2 +1,21 @@
 status: backfilling
-run: 52144180441
+notes: |
+  Run 52144180441, job 161239938409 (Test matplotlib 3.11.2, step Run pytest):
+  11 failed, 10096 passed. All 11 were test_websocket_rejects_cross_origin
+  ("'WebSocket' object has no attribute 'application'"), a test that does not
+  work with Tornado 6.6. All 14 wheel builds and the sdist of that run passed.
+
+  Fix: patches/matplotlib/3.11.2/0002, the backport of
+  matplotlib/matplotlib#32516 (commit 3bd292013e on v3.11.x). No earlier
+  "matplotlib: fix build" commit addressed this.
+
+  Checked under QEMU (ubuntu-24.04-riscv linux/riscv64
+  sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21):
+  Python dependency and editable install steps, then
+  lib/matplotlib/tests/test_backend_webagg.py. Without the patch 11 failed,
+  with it 11 passed, 1 skipped. The full suite was not run again.
+
+  v3.11.0 and v3.11.1 have the same old test, so a rebuild of either is
+  likely to need the same patch.
+
+  Next: build 3.11.2 again from main.
