@@ -2,11 +2,11 @@
 
 Port: 1648 of 2191 packages (75.2 %, target 80 %).
 
-Backfill: 1315 of 6461 declared versions published (20.4 %).
+Backfill: 1315 of 6504 declared versions published (20.2 %).
 
-Pending: 5130 versions of 1411 packages, which would queue 25128 riscv64 jobs.
+Pending: 5173 versions of 1412 packages, which would queue 25479 riscv64 jobs.
 
-Queued or in progress: 72 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 71 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 54 versions, with no limit but the riscv64 jobs.
@@ -64,7 +64,7 @@ State files:
 | [passagemath-homfly:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-homfly/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-libbraiding:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-libbraiding:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling | 8 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52349051987) |  |  |  |
+| [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling | 7 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52349051987) |  |  |  |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-palp/10.8.17.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52351092803) |  |  |  |
 | [pillow-avif-plugin:1.5.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pillow-avif-plugin/1.5.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52368422203) |  |  |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/26.0.1.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52289359795) |  |  | rerun waits for room |
@@ -87,7 +87,7 @@ State files:
 | [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-event.yaml) | porting | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52379590423) |  | [#6614](https://github.com/riseproject-dev/python-wheels/pull/6614) |  |
 | [hoglint:0.3.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hoglint.yaml) | porting |  |  |  | [#6613](https://github.com/riseproject-dev/python-wheels/pull/6613) | build waits for room |
-| [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
+| [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) | pushed: hol-guard: declare 97 versions |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385286193) |  |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting |  |  |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) | build waits for room |
 | [lsst-sphgeom:30.2026.5100](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lsst-sphgeom.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52385292456) |  |  |
@@ -128,13 +128,11 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [grpcio-tools:1.86.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/grpcio-tools.yaml) |  |  |  |  |  | pushed: grpcio-tools: declare 10 versions |
-| [gseapy:1.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/gseapy.yaml) |  |  |  |  |  | pushed: gseapy: declare v1.3.2 |
-| [guppy3:3.1.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/guppy3.yaml) |  |  |  |  |  | pushed: guppy3: deprecate our wheel |
-| [h2o-wave:1.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/h2o-wave.yaml) |  |  |  |  |  | pushed: h2o-wave: declare 6 versions |
-| [h3:4.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/h3.yaml) |  |  |  |  |  | pushed: h3: declare v4.5.1 |
-| [habluetooth:10.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/habluetooth.yaml) |  |  |  |  |  | pushed: habluetooth: declare 13 versions |
-| [harmonypy:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/harmonypy.yaml) |  |  |  |  |  | pushed: harmonypy: declare v2.0.2 |
-| [hdiffpatch:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/hdiffpatch.yaml) |  |  |  |  |  | pushed: hdiffpatch: declare 4 versions |
-| [headroom-ai:0.46.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/headroom-ai.yaml) |  |  |  |  |  | pushed: headroom-ai: declare 6 versions |
-| [hidapi:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/hidapi.yaml) |  |  |  |  |  | pushed: hidapi: declare v0.16.0 |
+| [hifitime:4.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/hifitime.yaml) |  |  |  |  |  | pushed: hifitime: declare v4.3.2, v4.3.3 |
+| [highspy:1.16.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/highspy.yaml) |  |  |  |  |  | pushed: highspy: declare v1.16.0, v1.16.1 |
+| [hotcoco:1.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/hotcoco.yaml) |  |  |  |  |  | pushed: hotcoco: declare 11 versions |
+| [hpgeom:1.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/hpgeom.yaml) |  |  |  |  |  | pushed: hpgeom: declare v1.6.0, v1.6.1, v1.7.1 |
+| [html-to-markdown:4.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/html-to-markdown.yaml) |  |  |  |  |  | pushed: html-to-markdown: declare 23 versions |
+| [httpcloak:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/httpcloak.yaml) |  |  |  |  |  | pushed: httpcloak: declare v1.7.3 |
+| [httpunk:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/httpunk.yaml) |  |  |  |  |  | pushed: httpunk: declare 6 versions |
+| [hugr:0.18.10](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/hugr.yaml) |  |  |  |  |  | pushed: hugr: declare v0.18.7, v0.18.9, v0.18.10 |
