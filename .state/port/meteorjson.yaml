@@ -1,9 +1,0 @@
-status: porting
-run: 52262709551
-notes: |
-  Draft pull request #6577. Build run 52236647516 on ae36186c3: eight of ten jobs passed; cp314-manylinux and cp315-manylinux failed in `test/test_issue19.py::test_deep_loads_with_small_stack` with SIGSEGV (-11), 1 failed and all other tests passed.
-  Cause: the test runs under `ulimit -s 96`, and the riscv64 CPython of the manylinux image needs about that much before meteorjson runs (3.14.11 `-c pass` crashes most of the time at 92 KiB, importing an extension from a package needs about 120 KiB). meteorjson needs no measurable extra stack at 1024 levels.
-  Repair commit f9f63955b: patch `0001-test_issue19-...` raises the limit to 160 KiB on riscv64, `patches: true` and the patches path in the workflow, `patched: true` in the package file. The patched test still catches a recursive parser: orjson 3.12.0 segfaults on 1024 nested objects up to 192 KiB.
-  Local validation: cp314 and cp315 manylinux wheels built with cibuildwheel 4.2.0 and the workflow environment in the porting container (linux/riscv64 digest sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21). qemu-user does not enforce the stack limit, so the failure was reproduced on those wheels under qemu-system-riscv64 (Ubuntu kernel, manylinux_2_39 root filesystem): upstream test 15/15 failures, patched 0/20 on cp311 to cp315. The full `pytest test` with the patch passed there: cp314 1643 passed, 32 skipped; cp315 1651 passed, 24 skipped. Not rebuilt: a full cibuildwheel run with the patch applied (`git apply --check` passes on v3.13.0).
-  PyPI latest is 3.13.0, the declared version.
-  Next: the build of the pull request on the new head commit.
