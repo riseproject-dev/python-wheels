@@ -1,14 +1,15 @@
 status: porting
-run: 52389376390
+run: null
 notes: |
-  Port of aim 3.29.1, the version that docs/packages/aim.yaml declares on main and still the latest PyPI release (2026-12-28). There is no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/aim/ returns 404. No package/aim branch or pull request existed before this iteration.
+  Port of aim 3.29.1, the version that docs/packages/aim.yaml declares on main and still the latest PyPI release (2026-12-28). No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/aim/ returns 404. Draft PR #6617 on package/aim, no review comments.
 
-  Branch package/aim has one commit, "aim: add riscv64 build workflow", which adds .github/workflows/build-aim.yml only. It builds from the v3.29.1 checkout (commit 753f4b18) through _build-cibuildwheel.yml, one job per setup-matrix row (cp311 and cp312, manylinux). PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY=true supply aimrocks 0.5.2, a build requirement and runtime dependency with riscv64 wheels only on RISE. The repair is `auditwheel repair --exclude librocksdb.so`, as upstream's build-wheels.sh does it. The verify job checks the wheel tag, the 17 aim/storage extensions, that librocksdb is not bundled, and the LICENSE file (Apache-2.0, nothing vendored).
+  Build run 52389376390 (head 18f6c5cf) failed on cp311 and cp312 in the test step after about 21 minutes: the wheels built and repaired, but pytest exited with code 4, "file or directory not found: tests". _build-cibuildwheel.yml prefixes CIBW_TEST_SOURCES with the package directory, so the suite is staged at aim/tests in the test directory.
 
-  Local run in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba under QEMU (binfmt flags POCF), with cibuildwheel 4.2.0 driving quay.io/pypa/manylinux_2_39_riscv64 through the Docker socket, cp312 only. That took about 95 minutes over two runs:
-  - Each build plus repair took about 15 minutes and produced aim-3.29.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl. Installing the test dependencies (torch from RISE) took about 35 minutes.
-  - On riscv64 the full upstream suite, minus the two tensorboard modules that import tensorflow (no riscv64 wheel), gave 34 passed, 34 failed, 6 skipped and 63 errors. upstream's own x86_64 PyPI wheel gives exactly the same list of failures and errors. Cause: aimhubio/aim#3317, part of 3.29.1, removed Run.finalize(), and tests/utils.py plus two test modules still call it. Replacing it with close() does not help, because the runs then disappear from queries. So upstream's suite is broken at the tag on every architecture.
-  - The workflow therefore ignores the eight modules with no passing test upstream, plus test_run_images_api.py, which has a single passing test. It deselects the failing tests of four mixed modules with -k. That exact command gives 33 passed, 5 skipped and 8 deselected on x86_64 with the upstream wheel. It was not rerun on riscv64, because the remaining local budget was too short for another 50-minute run. Every test in it passed in the riscv64 full run above.
+  Fix, commit "aim: run the tests from the staged test sources": the test command now starts with `cd aim &&`, so the ignore and -k paths stay as they were and no aim/ directory sits next to the tests.
 
-  Left to CI: cp311, and the narrowed test command on riscv64.
-  Next action: if the dispatched build fails, compare the failing test with the x86_64 behaviour of upstream's wheel before changing the selection.
+  Reproduced and validated locally in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba under QEMU (binfmt flags POCF), cibuildwheel 4.2.0 driving quay.io/pypa/manylinux_2_39_riscv64 through the Docker socket, cp312 only, with the workflow's exact CIBW_* values (CIBW_TEST_SOURCES=aim/tests as the reusable workflow passes it). 24 minutes: aim-3.29.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl built, and the narrowed suite gave 33 passed, 5 skipped, 8 deselected (same as upstream's x86_64 wheel with that selection).
+
+  Background from the first iteration: tensorboard tests need tensorflow (no riscv64 wheel); the ignored and deselected tests fail on x86_64 with upstream's own wheel too, because aimhubio/aim#3317 removed Run.finalize() that tests/utils.py still calls. aimrocks 0.5.2 comes from RISE.
+
+  Left to CI: cp311 and the verify and publish dry-run jobs.
+  Next action: if the new build fails, compare the failing test with the x86_64 behaviour of upstream's wheel before changing the selection.
