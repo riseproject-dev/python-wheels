@@ -25,3 +25,12 @@ versions:
     filename: aggdraw-1.4.1-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4ffa548d45cfec3559a92178100ab33bf7d33285b64d2023e9c6fab2fa610f02
     requires-python: '>=3.11'
+- version: 1.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
