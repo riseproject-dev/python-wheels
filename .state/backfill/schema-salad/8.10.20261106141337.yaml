@@ -1,6 +1,5 @@
 status: backfilling
 run: 52257375324
-rerun: true
 notes: |
   Run 52257375324 attempt 1 (main at 68552aeb2): the only failed job is
   161602791908 (cp311-manylinux_riscv64, runner rise-riscv-runner-ev7k3m37i).
