@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52408564085
 notes: |
   Port of aim 3.29.1, the version that docs/packages/aim.yaml declares on main and still the latest PyPI release (2026-12-28). No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/aim/ returns 404. Draft PR #6617 on package/aim, no review comments.
 
