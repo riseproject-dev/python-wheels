@@ -1,5 +1,5 @@
 status: porting
-run: null
+run: 52389072644
 notes: |
   Port of hoglint 0.3.12 (PyPI latest on 2026-12-28, tag v0.3.12), the one
   version docs/packages/hoglint.yaml on main declares (3.12-abi3:manylinux,
