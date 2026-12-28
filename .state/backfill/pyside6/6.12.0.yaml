@@ -1,1 +1,42 @@
-status: backfilling
+status: needs-maintainer
+notes: |
+  Declaration worker, 2026-12-28. docs/packages/pyside6.yaml declares only 6.11.2,
+  so this session was asked to declare 6.12.0. sciqlopplots
+  (.state/port/sciqlopplots.yaml, blocked-on-dependency) waits for it. Nothing
+  was declared and no commit was left, because 6.12.0 adds a requirement that
+  riscv64 cannot meet without a decision.
+
+  Evidence: PyPI JSON for pyside6 6.12.0 (not yanked, cp310-abi3 for x86_64,
+  aarch64, macOS and Windows) gives Requires-Dist PySide6_Essentials==6.12.0,
+  PySide6_Addons==6.12.0, PySide6_WebEngine==6.12.0.140 and
+  PySide6_Pdf==6.12.0.140. 6.12.1 has the same split. 6.11.2, the version RISE
+  publishes, required only shiboken6, Essentials and Addons. In pyside-setup
+  v6.12.0, create_wheels.py hard-codes the meta wheel's dependencies in WHEEL_DEPENDENCIES as
+  "PySide6": ["PySide6_Essentials", "PySide6_Addons", "PySide6_WebEngine",
+  "PySide6_Pdf"], and the WebEngine and Pdf wheels get the Chromium-based
+  version 6.12.0.140. .state/port/pyside6-webengine.yaml and
+  .state/port/pyside6-pdf.yaml are both `blocked`: they need Qt WebEngine and
+  QtPdf (Chromium and pdfium), and the Rocky 10 riscv64 build image has no
+  provider for them. Built as upstream defines it, the RISE pyside6 6.12.0 meta
+  wheel could not be installed on riscv64, and the workflow's test step
+  (pip install, then pip check) would fail.
+  Other pieces checked on pypi.riseproject.dev: shiboken6 6.12.0 and
+  pyside6-essentials 6.12.0 are published. pyside6-addons has only 6.12.1
+  published, and its 6.12.0 has its own backfill file
+  (.state/backfill/pyside6-addons/6.12.0.yaml, backfilling, to be declared).
+
+  Question for the maintainer: should the RISE pyside6 6.12.x meta wheel leave
+  out the WebEngine and Pdf requirements?
+  - Yes: the declaration worker adds a patch to create_wheels.py that removes
+    PySide6_WebEngine and PySide6_Pdf from the "PySide6" entry of WHEEL_DEPENDENCIES,
+    then declares 6.12.0. The package file's `warning`
+    already says those modules are missing on riscv64, so this matches what
+    6.11.2 ships. Installed metadata would differ from upstream's. Set
+    `backfilling` and record the decision here. The version also needs
+    pyside6-addons 6.12.0 to be published, which its own backfill is handling.
+  - No: pyside6 6.12.x stays unbuildable until pyside6-webengine and
+    pyside6-pdf can be built for riscv64. Set `blocked` (or `parked`).
+    sciqlopplots then stays blocked, unless its port can build against
+    pyside6-essentials and pyside6-addons without the meta wheel.
+  While this file is needs-maintainer, the orchestrator starts no other
+  pyside6 version. None is pending today.
