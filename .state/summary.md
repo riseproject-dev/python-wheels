@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 235 no-gap
 - 126 blocked
-- 83 queued
-- 65 blocked-on-dependency
+- 82 queued
+- 66 blocked-on-dependency
 - 19 backfilling
 - 18 not-applicable
 - 12 porting
@@ -90,7 +90,8 @@ State files:
 | [cmeel-openblas](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52310377834) |  |  |
 | [cmeel-spral](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-spral.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52311082577) |  |  |
 | [cmeel-texinfo](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-texinfo.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52311262616) |  |  |
-| [coqui-tts](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/coqui-tts.yaml) | queued |  |  |  |  | triage worker launched |
+| [coqui-tts](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/coqui-tts.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52311596721) |  |  |
+| [crocoddyl](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crocoddyl.yaml) | queued |  |  |  |  | triage worker launched |
 | [datagrunt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302909170) |  |  |
 | [dscribe](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dscribe.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52296391545) |  |  |
 | [hstrat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hstrat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52300283714) |  |  |
@@ -107,7 +108,6 @@ State files:
 | [passagemath-coxeter3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-coxeter3.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52297095982) |  |  |
 | [passagemath-glucose](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-glucose.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302717798) |  |  |
 | [passagemath-lrslib](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302160062) |  |  |
-| [passagemath-sirocco](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sirocco.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52295842354) |  |  |
 | [passagemath-standard-no-symbolics](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-standard-no-symbolics.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52297808848) |  |  |
 | [perspective-python](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302325982) |  |  |
 | [ripser](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ripser.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52300545523) |  |  |
