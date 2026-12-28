@@ -12,3 +12,9 @@ versions:
   - python: 3.13:manylinux
     filename: arc4-0.5.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: c871eb5ac88b8f76af0286458e5b56d267b131cece25b9226fc067fa8899dfc5
+- version: 0.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
