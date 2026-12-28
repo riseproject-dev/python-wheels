@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against live PyPI pybamm 26.12.1.0 (Requires-Python >=3.11,<3.16).
   Gap: upstream ships only cp311-abi3 wheels (macOS x86_64/arm64, manylinux_2_28 x86_64,

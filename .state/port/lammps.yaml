@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 for lammps 2025.7.22.4.0, the latest release on PyPI (uploaded 2026-04-19).
   The earlier park was due to the build-time `mpich` dependency. That is resolved: main builds

@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against live PyPI 30.2026.5100 (latest; Requires-Python >=3.11).
   Genuine gap: upstream ships compiled cp311, cp312, cp313, cp314, cp314t, cp315 and cp315t

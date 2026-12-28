@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against live PyPI placo 0.13.0 (latest, Requires-Python >=3.10).
   Gap: PyPI has cp310-cp314 wheels for macOS and manylinux_2_28 x86_64/aarch64 plus an sdist,
