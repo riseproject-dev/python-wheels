@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Genuine gap: hpgeom 1.8.0 (latest on PyPI, tag 1.8.0 at https://github.com/lsstdesc/hpgeom)
   ships compiled C extension wheels for x86_64, aarch64, macOS and Windows, plus an sdist,
