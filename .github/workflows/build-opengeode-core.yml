@@ -57,6 +57,9 @@ jobs:
       OPENGEODE_CORE_VERSION: ${{ matrix.version }}
       # The image's CMake 4 refuses the old cmake_minimum_required of several superbuild deps.
       CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+      # numpy, a requirement since 20.x, has its riscv64 wheels only on the RISE index.
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      PIP_PREFER_BINARY: 'true'
 
     steps:
       - name: Get info
@@ -94,7 +97,7 @@ jobs:
             exit 0
           fi
           pip install pip-tools typing_extensions
-          pip-compile -v --upgrade $file
+          pip-compile -v --upgrade --no-emit-index-url $file
           sed -i -E 's/==(.+)\.(.+)\.(.+)/==\1\.*,>=\1\.\2\.\3/' bindings/python/requirements.txt
 
       - name: Compile
@@ -142,22 +145,63 @@ jobs:
           set -euo pipefail
           python -m venv /tmp/venv
           /tmp/venv/bin/pip install wheelhouse/*.whl
+          src=$GITHUB_WORKSPACE
+          build=$GITHUB_WORKSPACE/build/opengeode
+          cmake=$(command -v cmake)
           cd /tmp
           /tmp/venv/bin/python -c "import opengeode"
-          lib64=$(/tmp/venv/bin/python -c "import opengeode, os; print(os.path.join(os.path.dirname(opengeode.__file__), 'lib64'))")
           /tmp/venv/bin/python -c "import importlib.metadata as md; files = [str(p) for p in md.files('opengeode-core')]; assert any(p.endswith('licenses/LICENSE') for p in files), files"
+          if [ -d "$build/python_modules" ]; then
+            # As upstream's ctest: a Python without opengeode-core, the flat modules of the build tree, and the extension modules and libraries of the repaired wheel in a build-tree lib64
+            python -m venv /tmp/testvenv
+            tools=$(sed -n -E 's/^set\(GEODE_(STUBGEN|MYPY)_REQUIREMENT "(.+)"\)$/\2/p' "$src/cmake/PythonTargets.cmake")
+            /tmp/testvenv/bin/pip install -r "$src/bindings/python/requirements.txt" $tools
+            python -m zipfile -e "$GITHUB_WORKSPACE"/wheelhouse/*.whl /tmp/unpacked
+            mkdir -p /tmp/unpacked/tree/lib64
+            cp -a /tmp/unpacked/opengeode/*.so /tmp/unpacked/opengeode/lib64/. /tmp/unpacked/tree/lib64/
+            test_python=/tmp/testvenv/bin/python
+            pythonpath=$build/python_modules:/tmp/unpacked/tree/lib64:$src/cmake
+            export LD_LIBRARY_PATH=/tmp/unpacked/tree/lib64
+          else
+            test_python=/tmp/venv/bin/python
+            pythonpath=$(/tmp/venv/bin/python -c "import opengeode, os; print(os.path.join(os.path.dirname(opengeode.__file__), 'lib64'))")
+          fi
           mkdir -p /tmp/pytests
           cd /tmp/pytests
           failed=0
-          for t in "$GITHUB_WORKSPACE"/bindings/python/tests/*/test-py-*.py; do
-            echo "::group::$(basename "$t")"
-            if PYTHONPATH="$lib64" /tmp/venv/bin/python "$t"; then
-              echo "::endgroup::"
-            else
-              echo "::endgroup::"
-              echo "::error::$(basename "$t") failed"
-              failed=1
-            fi
+          for t in "$src"/bindings/python/tests/*/test-py-*.py; do
+            name=$(basename "$t")
+            # The arguments of upstream's ctest registration in bindings/python/tests/basic/CMakeLists.txt
+            case $name in
+              test-py-stub-gates.py|test-py-generic-api-typing.py) set -- "$src/cmake/check_python_stubs.py" ;;
+              test-py-generate-docstrings.py) set -- "$src/cmake/generate_docstrings.py" ;;
+              test-py-migrate-docstrings.py) set -- "$src/cmake/migrate_docstrings.py" ;;
+              test-py-package-tools.py) set -- "$src/cmake/geode_python_package.py" ;;
+              test-py-wheel-layout.py) set -- "$build/wheel/opengeode" ;;
+              test-py-package-docs.py) set -- "$src/bindings/python/opengeode_doc.txt" "$build/wheel/opengeode" ;;
+              test-py-python-requirements.py)
+                set -- "$src/bindings/python/requirements.in" "$(ls "$build"/lib*/cmake/OpenGeode/OpenGeode_python_requirements.in)" \
+                  "$build/python_requirements.txt" "$build/python_geode_requirements.txt" ;;
+              test-py-installed-wheels.py) set -- "$cmake" "$src/cmake/PythonTargets.cmake" Ninja ;;
+              test-py-python-environments.py) set -- "$cmake" "$src/cmake/PythonTargets.cmake" ;;
+              test-py-helpers-python-off.py) set -- "$cmake" "$src/bindings/python/helpers" "$src/bindings/python/src" "$src/cmake/OpenGeode.cmake" Ninja ;;
+              # Their test module and compile flags are generated only by a configuration with OPENGEODE_WITH_TESTS.
+              test-py-import-dependency.py|test-py-installed-helpers.py)
+                echo "::notice::$name skipped: needs a build with OPENGEODE_WITH_TESTS"
+                continue ;;
+              *) set -- ;;
+            esac
+            echo "::group::$name"
+            status=0
+            PYTHONPATH="$pythonpath" "$test_python" "$t" "$@" || status=$?
+            echo "::endgroup::"
+            case $name:$status in
+              *:0) ;;
+              test-py-generate-docstrings.py:77|test-py-migrate-docstrings.py:77) echo "::notice::$name skipped: no doxygen" ;;
+              *)
+                echo "::error::$name failed"
+                failed=1 ;;
+            esac
           done
           exit $failed
 

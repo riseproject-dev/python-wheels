@@ -75,3 +75,10 @@ versions:
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
+- version: 20.10.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
