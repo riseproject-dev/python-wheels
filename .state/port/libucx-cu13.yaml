@@ -1,2 +1,6 @@
-status: parked
-notes: PR 5266 was closed unmerged by the maintainer because a -cu13 distribution built without CUDA support is not a meaningful port. Do not retry unless a CUDA-capable riscv64 build is possible.
+status: blocked
+notes: |
+  Set to blocked 2026-12-28 (was parked): The package requires CUDA. libucx-cu13 is the CUDA 13 variant of the UCX library wheel; PR 5266 was closed unmerged by the maintainer because a -cu13 distribution built without CUDA support is not a meaningful port.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  PR 5266 was closed unmerged by the maintainer because a -cu13 distribution built without CUDA support is not a meaningful port. Do not retry unless a CUDA-capable riscv64 build is possible.

@@ -1,2 +1,6 @@
-status: blocked-on-dependency
-notes: 'Depends on this queue''s librmm-cu13 entry, which is parked (confirmed CUDA-hard-required: strings on librmm.so shows a statically-linked CUDA runtime, cpp/CMakeLists.txt requires the CUDA Toolkit unconditionally, no riscv64 CUDA toolkit exists anywhere - see that entry''s notes for full evidence). Set to `blocked-on-dependency` rather than parked outright since rmm-cu13 itself (the thin Python wheel over librmm-cu13) has not been independently investigated - but it cannot be ported while its sole native dependency is parked for a certain, permanent reason. If librmm-cu13 is ever unparked (unlikely - no riscv64 CUDA toolkit exists), revisit this entry too.'
+status: blocked
+notes: |
+  Set to blocked 2026-12-28 (was blocked-on-dependency): The package requires CUDA. The Python wheel over librmm-cu13, which statically links the CUDA runtime and whose build requires the CUDA toolkit unconditionally.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Depends on this queue's librmm-cu13 entry, which is parked (confirmed CUDA-hard-required: strings on librmm.so shows a statically-linked CUDA runtime, cpp/CMakeLists.txt requires the CUDA Toolkit unconditionally, no riscv64 CUDA toolkit exists anywhere - see that entry's notes for full evidence). Set to `blocked-on-dependency` rather than parked outright since rmm-cu13 itself (the thin Python wheel over librmm-cu13) has not been independently investigated - but it cannot be ported while its sole native dependency is parked for a certain, permanent reason. If librmm-cu13 is ever unparked (unlikely - no riscv64 CUDA toolkit exists), revisit this entry too.

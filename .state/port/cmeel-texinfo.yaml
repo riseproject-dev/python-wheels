@@ -1,2 +1,6 @@
-status: blocked-on-dependency
-notes: Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. LGPL-3.0-only itself (confirmed via the wrapper's pyproject.toml - weak copyleft, would be fine on its own), but declares both cmeel-gettext and cmeel-help2man as build-time deps, both parked GPL-3.0-or-later above. Blocked on those two actually being ported first (dependency order), not a licensing issue with texinfo itself nor with a "dedicated GPL pass" - see cmeel-m4/cmeel-glpk's entries for the corrected understanding of what patching-and-licensing.md actually requires (standard missing-LICENSE patch, not a special procedure).
+status: queued
+notes: |
+  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. LGPL-3.0-only itself (confirmed via the wrapper's pyproject.toml - weak copyleft, would be fine on its own), but declares both cmeel-gettext and cmeel-help2man as build-time deps, both parked GPL-3.0-or-later above. Blocked on those two actually being ported first (dependency order), not a licensing issue with texinfo itself nor with a "dedicated GPL pass" - see cmeel-m4/cmeel-glpk's entries for the corrected understanding of what patching-and-licensing.md actually requires (standard missing-LICENSE patch, not a special procedure).

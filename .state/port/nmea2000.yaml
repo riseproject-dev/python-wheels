@@ -1,2 +1,6 @@
-status: no-gap
-notes: 'No-gap (gotcha 27/50/126 shape). Marine-navigation NMEA2000 message-parsing candidate considered under the fish-finder/sonar/marine-navigation sweep. Verified not already tracked: no docs/packages/nmea2000.yaml, no `pkg: nmea2000` in .queue.yml. Confirmed via real PyPI JSON (nmea2000 2026.10.0): ships only a py3-none-any wheel plus sdist, zero compiled extensions - pure-Python PGN/NMEA2000 frame decoder. No riscv64-specific gap exists; installs cleanly on riscv64 today via the sdist/py3-none-any wheel. No worktree/branch/PR created.'
+status: queued
+notes: |
+  Requeued 2026-12-28 for a new triage (was no-gap): The notes record no gap for 2026.10.0, a py3-none-any wheel plus sdist. The latest release 2026.12.2 (2026-12-22) ships compiled cp311-abi3 manylinux and musllinux wheels for x86_64, aarch64 and armv7l plus an sdist and no universal wheel, with no riscv64 wheel on PyPI or the RISE registry.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  No-gap (gotcha 27/50/126 shape). Marine-navigation NMEA2000 message-parsing candidate considered under the fish-finder/sonar/marine-navigation sweep. Verified not already tracked: no docs/packages/nmea2000.yaml, no `pkg: nmea2000` in .queue.yml. Confirmed via real PyPI JSON (nmea2000 2026.10.0): ships only a py3-none-any wheel plus sdist, zero compiled extensions - pure-Python PGN/NMEA2000 frame decoder. No riscv64-specific gap exists; installs cleanly on riscv64 today via the sdist/py3-none-any wheel. No worktree/branch/PR created.

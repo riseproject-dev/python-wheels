@@ -1,2 +1,6 @@
-status: parked
-notes: 'Parked: Mooncake''s CUDA 13 transfer-engine build is fundamentally NVIDIA-GPU-only (links the CUDA 12/13 toolkit''s runtime/driver libraries at build and/or import time). NVIDIA does not ship a CUDA toolkit for riscv64 at all today (see the onnxruntime-gpu/cupy-cuda12x/cuda-tile entries for the same finding), so there is no toolchain to build this against and no driver for a resulting wheel to load on riscv64 hardware even if it did build. Revisit if/when NVIDIA ships a riscv64 CUDA toolkit.'
+status: blocked
+notes: |
+  Set to blocked 2026-12-28 (was parked): The package requires CUDA. This is the CUDA 13 build of the Mooncake transfer engine, linked against the CUDA toolkit runtime and driver libraries, and NVIDIA ships no CUDA toolkit for riscv64.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Parked: Mooncake's CUDA 13 transfer-engine build is fundamentally NVIDIA-GPU-only (links the CUDA 12/13 toolkit's runtime/driver libraries at build and/or import time). NVIDIA does not ship a CUDA toolkit for riscv64 at all today (see the onnxruntime-gpu/cupy-cuda12x/cuda-tile entries for the same finding), so there is no toolchain to build this against and no driver for a resulting wheel to load on riscv64 hardware even if it did build. Revisit if/when NVIDIA ships a riscv64 CUDA toolkit.

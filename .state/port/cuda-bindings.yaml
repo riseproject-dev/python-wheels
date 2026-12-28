@@ -1,5 +1,8 @@
-status: parked
+status: blocked
 notes: |
+  Set to blocked 2026-12-28 (was parked): The package requires CUDA. cuda-bindings is the Python binding layer to the NVIDIA CUDA driver and toolkit: its extensions dlopen libcuda, libnvrtc and the other CUDA libraries at run time, and NVIDIA ships no CUDA driver or toolkit for riscv64.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
   Parked by the maintainer (2026-12-27): a CUDA package, and CUDA does not
   support riscv64. NVIDIA ships no CUDA driver or toolkit for riscv64 (its
   redist manifests list linux-x86_64, linux-sbsa and Windows only), so a

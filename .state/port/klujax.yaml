@@ -1,2 +1,6 @@
-status: blocked-on-dependency
-notes: '8 Linux wheels upstream (abi: cp311,cp312,cp313,cp314); no riscv64 on PyPI or pypi.riseproject.dev. UPDATE: requires jax>=0.5.0,jaxlib>=0.5.0 at runtime (per PyPI requires_dist); jaxlib is parked (PR #526, XLA embed_bitcode genrule has no RISC-V branch), and neither jax nor jaxlib has a riscv64 wheel on the registry (both 404). Blocked-on-dependency on jaxlib landing, not on klujax''s own build (not yet checked).'
+status: queued
+notes: |
+  Requeued 2026-12-28 for a new triage (was blocked-on-dependency): The file was blocked-on-dependency with no blocked_on list, so nothing returned the package to the queue once its dependency was published. Check whether each dependency the notes name is still missing. When the package is still blocked, write every missing wheel that can be named in blocked_on. Runtime requirements of the latest release with no usable riscv64 wheel on 2026-12-28, from an automatic check that does not backtrack: jaxlib>=0.5.1.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  8 Linux wheels upstream (abi: cp311,cp312,cp313,cp314); no riscv64 on PyPI or pypi.riseproject.dev. UPDATE: requires jax>=0.5.0,jaxlib>=0.5.0 at runtime (per PyPI requires_dist); jaxlib is parked (PR #526, XLA embed_bitcode genrule has no RISC-V branch), and neither jax nor jaxlib has a riscv64 wheel on the registry (both 404). Blocked-on-dependency on jaxlib landing, not on klujax's own build (not yet checked).

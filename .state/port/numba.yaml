@@ -1,2 +1,6 @@
-status: parked
-notes: Depends on llvmlite, which pins to conda-distributed LLVM builds; conda riscv64 support is being handled elsewhere. Parked until that lands. No worktree/branch/PR created.
+status: queued
+notes: |
+  Requeued 2026-12-28 for a new triage (was parked): The notes give missing wheels as the only obstacle, which is the status blocked-on-dependency with a blocked_on list, not parked. numba 0.68.1 requires llvmlite<0.51,>=0.50.0dev0, and llvmlite has no riscv64 wheel on PyPI or the RISE registry (state parked). The note gives the llvmlite dependency as the only obstacle. Wheels with no riscv64 build on 2026-12-28: llvmlite.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Depends on llvmlite, which pins to conda-distributed LLVM builds; conda riscv64 support is being handled elsewhere. Parked until that lands. No worktree/branch/PR created.

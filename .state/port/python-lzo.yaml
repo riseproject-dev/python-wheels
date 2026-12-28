@@ -1,2 +1,6 @@
-status: parked
-notes: Parked, no gap to close (gotcha 126 shape, feasibility-and-triage.md). Confirmed via real PyPI JSON that python-lzo has never published a Linux wheel at any release (1.08-1.15) - only Windows wheels/eggs and a couple of old macOS eggs, plus sdist every release. setup.py links the system `lzo2` library (`libraries = ["lzo2"]`), so Linux installs - riscv64 included - already build from source against the host's own liblzo2-dev, same as x86_64. Confirmed liblzo2-dev exists for riscv64 on Ubuntu noble (packages.ubuntu.com 200). No arch-specific gap to close. No worktree/branch/PR created.
+status: queued
+notes: |
+  Requeued 2026-12-28 for a new triage (was parked): The note says python-lzo never published a Linux wheel in any release (1.08-1.15), so riscv64 builds from source like x86_64. PyPI 1.16 and 1.17 (latest, 2026-12-22) ship cp38-abi3 manylinux2014/manylinux_2_28 and musllinux_1_2 wheels for x86_64 and aarch64 plus an sdist, with no riscv64 wheel on PyPI or the RISE registry.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Parked, no gap to close (gotcha 126 shape, feasibility-and-triage.md). Confirmed via real PyPI JSON that python-lzo has never published a Linux wheel at any release (1.08-1.15) - only Windows wheels/eggs and a couple of old macOS eggs, plus sdist every release. setup.py links the system `lzo2` library (`libraries = ["lzo2"]`), so Linux installs - riscv64 included - already build from source against the host's own liblzo2-dev, same as x86_64. Confirmed liblzo2-dev exists for riscv64 on Ubuntu noble (packages.ubuntu.com 200). No arch-specific gap to close. No worktree/branch/PR created.
