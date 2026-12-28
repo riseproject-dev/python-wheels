@@ -48,12 +48,13 @@ log = logging.getLogger(__name__)
 
 # A release that upstream made on this day or later is declared by the tick.
 SINCE = dt.datetime(2026, 9, 15, tzinfo=dt.timezone.utc)
-# The commits that one tick puts on main for what PyPI changed, at most. The
+# The commits that one tick puts on main for what PyPI changed, at most. They
+# are few, so that the push is short and seldom races with another one. The
 # push of a tick raises the next one, which goes on.
-MAX_COMMITS = 200
+MAX_COMMITS = 10
 # The commits of one push. GitHub creates each of them again, which takes a
 # few seconds, and a push that loses a race with another one is made again.
-BATCH = 20
+BATCH = 10
 # The seconds after which a tick starts no other commit. The workflow gives a
 # tick half an hour, and the builds are queued after this step.
 MAX_SECONDS = 10 * 60
