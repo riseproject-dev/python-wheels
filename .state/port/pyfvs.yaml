@@ -1,6 +1,48 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The note records a genuine gap (0.3.10 ships manylinux_2_28_x86_64 cp310-cp314 wheels and an sdist, MIT, no riscv64) and states there is no hard architectural blocker (Meson/F2PY with gfortran, already proven in the riscv64 image, no arch-gated flags); it was parked only because the FVS variant selection and submodule pipeline were not pinned down within that round's time budget. 0.3.10 is still the latest release and has no riscv64 wheel on PyPI or the RISE registry.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Genuine gap. PyPI 0.3.10 (latest, 2026-10-08) ships cp310-cp314 manylinux_2_28_x86_64 and
+  win_amd64 wheels plus a self-contained sdist (19 MB, includes the `fvs` submodule tree); no
+  riscv64 wheel on PyPI or pypi.riseproject.dev. No PR on package/pyfvs. Targets: 3.11-3.14
+  manylinux (check_versions.py --python-targets), 4 matrix rows.
 
-  Parked, not no-gap - left for a future session with more build time. Forestry native-library candidate considered under this round's forestry/retail/drone sweep - PyFVS (forest-modeling org, successor to tharen/PyFVS which the README says "will eventually be archived") is a Meson+Meson-Python/F2PY wrapper around a fork of the USDA Forest Service's Fortran Forest Vegetation Simulator (FVS), the standard US forest-growth-and-yield model. Verified real upstream (MIT, LICENSE present), actively maintained (0.3.10 released 2026-10-08). PyPI 0.3.10 ships manylinux_2_28_x86_64 and win_amd64 wheels (cp310-cp314) plus sdist; no riscv64/aarch64 at all - a genuine gap. Upstream's own `.github/workflows/python-package.yml` builds via cibuildwheel + `fortran-lang/setup-fortran` (gfortran) against a manylinux_2_28 image, with no `-march`/arch-gated flags in `meson.build` - gfortran is already proven in this repo's manylinux_riscv64 image (build-scikit-misc.yml/build-fckitlib.yml), so there is no hard architectural blocker. What makes this a time-box park rather than an immediate build: FVS ships as ~20 separate per-region "variant" codes (pn/wc/ca/...) selected via the `fvsvariants` Meson option, each pulling in its own slice of the `fvs` git submodule (a fork of the actual, large, legacy government FVS Fortran source tree) and its own `FVS<variant>_sourceList.txt`; upstream's own CI matrix (and which variant(s) its published wheel actually ships) was not fully pinned down within this round's time budget, and `meson.build` has a live bug of its own (an FVS root path hardcoded with a Windows `\\fvs` separator) that would need to be read past correctly rather than assumed portable. Buildable in principle - gfortran precedent exists, no SIMD/arch gates found - but settling the right variant(s) and the submodule/F77-to-F90 (`_build_utils/convert_f77.py`) pipeline needs a dedicated session rather than a rushed match. No worktree/branch/PR created.
+  Source: https://github.com/forest-modeling/PyFVS, tag v0.3.10 (e95172ba). Submodule `fvs` =
+  forest-modeling/ForestVegetationSimulator (fork of USDAForestService FVS, branch pyfvs-features,
+  ef5fa847). License: PyFVS LICENSE is MIT; fvs/license.txt declares the FVS Fortran sources US
+  public domain (federal work) -> MIT AND LicenseRef-Public-Domain. Ship both license files.
+
+  Build system: meson-python (build-backend mesonpy) + F2PY (`src/pyfvs/wrapper.pyf`), gfortran +
+  C (vendored fvs/dbsqlite/sqlite3.c, portable). One extension per FVS variant; the default
+  `fvsvariants` option builds all 13 (pn wc so op oc ec ca nc bm ie ci ak ws), and the published
+  x86_64 wheel ships exactly those 13 fvs<variant>.so (~7 MB each) plus auditwheel-grafted
+  libgfortran and libquadmath. Sources per variant come from fvs/bin/FVS<variant>_sourceList.txt,
+  F77 files converted at build time by _build_utils/convert_f77.py. Version via setuptools_scm
+  (needs git tag or sdist PKG-INFO).
+
+  Upstream recipe: .github/workflows/python-package.yml - cibuildwheel v3.4.1,
+  CIBW_BUILD=cpXY-*, CIBW_SKIP musllinux, manylinux_2_28 image,
+  CIBW_BEFORE_BUILD_LINUX: `dnf install -y gcc-gfortran ninja-build && pip install click numpy
+  pandas build wheel setuptools setuptools_scm meson-python ninja patchelf`, CIBW_BUILD_FRONTEND
+  build, checkout with submodules: recursive and fetch-depth 0. Drop its CIBW_BUILD_VERBOSITY.
+  Tests ([tool.cibuildwheel] in pyproject): test-requires pytest openpyxl, test-command
+  `pytest {project}/tests`. Builds the 13 variants serially-ish per interpreter: expect long
+  riscv64 compile times (large legacy Fortran tree x13); consider a generous timeout.
+
+  Arch audit: no -march/SIMD flags; all arch-specific meson blocks (-static -lquadmath,
+  -mlong-double-64, MS_WIN64, stdcall alias) are Windows-only. `fvs_root = ... + '\\fvs'`
+  (meson.build:107) is only used for `git -C` metadata calls with check:false, so on Linux it just
+  yields 'unknown' git fields - harmless. libquadmath does not exist on riscv64 (128-bit long
+  double is native); nothing on Linux links it explicitly, so expect auditwheel to graft only
+  libgfortran. Only x86 hits in sources: sqlite3.c (generic ifdefs) and volume/NVEL/volMT mk4.h
+  (not in the build).
+
+  Dependencies: runtime confuse, click, typing-extensions (pure), numpy and pandas (RISE riscv64
+  wheels: numpy 2.5.5, pandas 3.1.2). Build: meson, meson-python>=0.20, numpy, ninja (riscv64 on
+  PyPI), patchelf (riscv64 on PyPI), setuptools, setuptools_scm, wheel, build. Test: pytest,
+  openpyxl (pure). Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple +
+  PIP_PREFER_BINARY=true for numpy/pandas. gfortran precedent in this repo: build-scikit-misc.yml,
+  build-fckitlib.yml.
+
+  Risks: build time/memory for 13 Fortran variants per interpreter; gfortran version in the
+  riscv64 manylinux image vs upstream's gcc 15 (legacy FVS code may need -std=legacy style flags
+  already in meson.build); test suite numeric regression comparisons (tests/reg_test) could be
+  sensitive to FP differences on riscv64.
