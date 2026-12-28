@@ -1,39 +1,21 @@
 status: porting
+run: null
 notes: |
-  Genuine riscv64 gap, checked 2026-12-27. Latest PyPI release is 1.29.0.1 (also 1.29.0). Both publish only
-  py3-none-manylinux_2_28_{x86_64,aarch64} (plus macOS/Windows for 1.29.0), no sdist, no riscv64 wheel on PyPI.
-  pypi.riseproject.dev has no sumo-data (simple page 404). Through 1.28.0 it was a universal py3-none-any
-  wheel (no gap); from 1.29.0 upstream retags it to a platform wheel, so riscv64 pip falls back to 1.28.0
-  today and eclipse-sumo 1.29.x (depends on sumo-data==<same version>) cannot be installed on riscv64.
-  main has build-eclipse-sumo.yml (declares 1.28.0, cp312 py3 wheel, tests with cibw-test-requires sumo-data)
-  but nothing builds sumo-data; no build-sumo-data.yml, no PR on package/sumo-data.
+  build-sumo-data.yml for 1.29.0.1 is committed on package/sumo-data. No patches, no change to the package file.
+  Next: the orchestrator opens the draft PR and dispatches the build; repair only if that goes red.
 
-  Upstream: https://github.com/eclipse-sumo/sumo, tag v1_29_0_1, license EPL-2.0 OR GPL-2.0-or-later
-  (pyproject metadata, matches eclipse-sumo.yaml). Recipe: .github/workflows/cibuildwheel.yml (build-wheels job,
-  steps "Preparing wheel sumo-data" -> "Building linux platform wheel sumo-data" -> "Retagging linux wheel
-  sumo-data"). Config build_config/pyproject/sumo-data.toml (generated into pyproject.toml with
-  `python tools/build_config/version.py --pep440 build_config/pyproject/sumo-data.toml pyproject.toml`):
-  scikit-build-core, build targets install_mo/install_dll, components data/dll/proj_data, wheel.py-api=py3,
-  ENABLE_FFMPEG=OFF, ENABLE_OSG=OFF, cibuildwheel build cp312*manylinux_*, repair-wheel-command="" (no ELF at
-  build time), before-all build_config/install_dependencies.sh with SKIP_JUPEDSIM=1 (the port can likely use
-  a lighter before-all: data only needs gettext/msgfmt for .mo files and proj data; verify). After build upstream
-  runs `python -m wheel tags --remove --platform-tag manylinux_2_28_<arch>` to make it platform-specific.
-  Matching riscv64 tag should follow the repo's manylinux_2_39_riscv64 image, as eclipse-sumo does.
+  Local validation (2026-12-28): ran the workflow's own pre-build and cibuildwheel 4.2.0 settings for
+  cp311-manylinux_riscv64 under QEMU in quay.io/pypa/manylinux_2_39_riscv64
+  (sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8), 28 minutes. Built
+  sumo_data-1.29.0.1-py3-none-manylinux_2_39_riscv64.whl (8 MB, no ELF) and passed the smoke test with
+  eclipse-sumo 1.28.0 from the RISE index. The smoke test was iterated in the porting container
+  (sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba). actionlint passed.
+  Publish is left to CI.
 
-  IMPORTANT coupling: the published x86_64 sumo-data 1.29.0.1 wheel contains sumo_data/.libs/ with ~111 vendored
-  shared libs (FOX, GLU, X11, arrow, armadillo, ...). Upstream's "Relocating libs ... to sumo-data" step
-  (tools/build_config/relocate.py) moves auditwheel-bundled libs of eclipse-sumo/libsumo into sumo-data AFTER
-  those wheels are built. A data-only sumo-data built alone would have no .libs; eclipse-sumo here builds
-  headless (CHECK_OPTIONAL_LIBS=OFF, no GUI) so it needs none, but the port worker must check that the riscv64
-  eclipse-sumo 1.29 wheel does not expect libs in sumo_data/.libs (RPATH) and that sumo.SUMO_HOME resolves.
-  The wheel's py3-none tag works for every CPython, so one target in the package file (3.11:manylinux,
-  one riscv64 job).
+  File list matches upstream's x86_64 wheel apart from .libs (relocated application libraries, not needed by
+  RISE's eclipse-sumo), the PROJ datum grids (Rocky 10's PROJ 9.6 ships GeoTIFF grids, which upstream's
+  install rule excludes) and the added LICENSE.proj.
 
-  Dependencies: none at runtime (no requires_dist). Build: scikit-build-core, cmake, gettext, proj data,
-  python>=3.8. Test: upstream test-wheels.yml installs the wheels with eclipse-sumo and runs sumo/netconvert;
-  here, test by installing with the riscv64 eclipse-sumo wheel (or check import sumo_data and file layout:
-  sumo_data/data/{xsd,po,proj,typemap,...}).
-
-  Risks: version coupling with eclipse-sumo (exact == pin; eclipse-sumo on main is still 1.28.0, which uses
-  the universal sumo-data 1.28.0); the port should publish 1.29.0.1 and eclipse-sumo upgrade to 1.29.x is a
-  separate manual step. Python floor: py3 wheel, declared as 3.11 only.
+  RISE's eclipse-sumo 1.28.0 requires sumo-data>=1.28.0, so riscv64 installs of it will pick 1.29.0.1 once
+  published (the smoke test covers this pair). That wheel is built without PROJ and gettext, so OSM import
+  there needs --simple-projection. Upgrading eclipse-sumo to 1.29.x stays a separate manual step.
