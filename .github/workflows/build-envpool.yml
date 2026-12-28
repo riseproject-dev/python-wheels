@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-envpool.yml'
       - 'docs/packages/envpool.yaml'
       - 'patches/envpool/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-envpool.yml'
-      - 'docs/packages/envpool.yaml'
-      - 'patches/envpool/**'
 
 run-name: build-envpool ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 
