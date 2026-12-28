@@ -44,3 +44,30 @@ versions:
     filename: vortex_data-0.90.0-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: 6c65d2d8f76fed00211753c678acf695731652d611529e729f4da316d88fec65
     requires-python: '>=3.11'
+- version: 0.91.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.92.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.93.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.94.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.95.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.96.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.97.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.98.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.99.0
+  files:
+  - python: 3.11-abi3:manylinux
