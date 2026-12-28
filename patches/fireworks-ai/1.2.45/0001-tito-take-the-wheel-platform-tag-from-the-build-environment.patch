@@ -1,0 +1,30 @@
+From 89aa75c11b422fd40d8069502b66b6127bf9ffec Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 13 Dec 2026 09:24:42 +0000
+Subject: [PATCH] tito: take the wheel platform tag from the build environment
+
+Upstream-Status: Inappropriate [the SDK wheel hook hard-codes manylinux_2_34_x86_64, which would mislabel a riscv64 build]
+
+The TITO platform wheel hook always tags the wheel manylinux_2_34_x86_64. Read
+the platform from FIREWORKS_TITO_WHEEL_PLATFORM, keeping the x86_64 default, so
+the same hook produces a riscv64 platform wheel.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ src/fireworks/training/sdk/_build_tito_wheel.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/fireworks/training/sdk/_build_tito_wheel.py b/src/fireworks/training/sdk/_build_tito_wheel.py
+index d13880d..d8ba489 100644
+--- a/src/fireworks/training/sdk/_build_tito_wheel.py
++++ b/src/fireworks/training/sdk/_build_tito_wheel.py
+@@ -18,5 +18,5 @@ class CustomBuildHook(BuildHookInterface):
+         if extension.name != "_native.abi3.so":
+             raise ValueError("Expected an audited TITO extension named _native.abi3.so")
+         build_data["pure_python"] = False
+-        build_data["tag"] = "cp311-abi3-manylinux_2_34_x86_64"
++        build_data["tag"] = f"cp311-abi3-{os.environ.get('FIREWORKS_TITO_WHEEL_PLATFORM', 'manylinux_2_34_x86_64')}"
+         build_data["force_include"][str(extension)] = f"fireworks/training/sdk/tito/{extension.name}"
+-- 
+2.43.0
+

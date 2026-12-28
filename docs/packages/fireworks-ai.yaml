@@ -10,3 +10,42 @@ versions:
     filename: fireworks_ai-1.2.44-cp311-abi3-manylinux_2_34_riscv64.whl
     sha256: 735ac89d4044cda16ce6680bbae9dc90f55ec57e815bf15eb922166d1444d955
     requires-python: '>=3.9'
+- version: 1.2.36
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.37
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.38
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.39
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.40
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.41
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.42
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.43
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.45
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.46
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.47
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.48
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.2.49
+  files:
+  - python: 3.11-abi3:manylinux
