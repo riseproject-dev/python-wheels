@@ -38,3 +38,9 @@ versions:
     filename: cadquery_ocp_novtk-8.0.1.1.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 412ef02057dd937856b1177b4d06022812291be93606efa7a10e8de02ea804f6
     requires-python: <3.15,>=3.11
+- version: 8.0.1.2.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
