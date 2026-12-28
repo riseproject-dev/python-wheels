@@ -124,9 +124,24 @@ jobs:
           assert info.value == 0 and abs(b[0] - 0.8) < 1e-12 and abs(b[1] - 1.4) < 1e-12, (info.value, list(b))
           EOF
 
+  gpl_sources:
+    name: Collect GPL sources for cmeel-openblas ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: cmeel-openblas
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's libgfortran into the wheel.
+      packages: gcc
+
   publish:
     name: Publish cmeel-openblas ${{ matrix.version }}
-    needs: [setup, build_wheels, verify_wheels]
+    needs: [setup, build_wheels, verify_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -142,3 +157,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: cmeel-openblas
       version: ${{ matrix.version }}
+      gpl-sources-artifact: cmeel-openblas-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
