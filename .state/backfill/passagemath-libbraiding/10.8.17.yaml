@@ -1,1 +1,16 @@
 status: backfilling
+run: 52324394656
+notes: |
+  Declared 10.8.17 (for passagemath-standard-no-symbolics, blocked-on-dependency on it)
+  in one local commit "passagemath-libbraiding: add version 10.8.17": the package-file entry
+  from check_versions.py --declare (3.11, 3.12-abi3, 3.14t x manylinux/musllinux), the
+  10.8.13 licence patch copied unchanged (applies cleanly), and mkdir -p "$HOME/.sage" in
+  CIBW_BEFORE_ALL_LINUX, because passagemath-conf 10.8.17 (sdist-only build requirement)
+  opens ~/.sage/sage-10.8.17-Linux-riscv64.lock before creating ~/.sage (same workaround as
+  the passagemath-objects/categories/combinat/brial workflows).
+  Local check under QEMU: sdist built in porting image linux/riscv64
+  sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b; cibuildwheel
+  4.2.0 --only cp312-manylinux_riscv64 reproduced the lock error, then after the fix built
+  the cp312-abi3 wheel, abi3audit --strict, the test command and the vendoring check passed
+  (10 min). musllinux and cp314t were not built locally.
+  Next: the push raises the build on main; if it fails, repair from that run.
