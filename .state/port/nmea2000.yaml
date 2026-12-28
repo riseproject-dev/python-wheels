@@ -1,6 +1,36 @@
-status: queued
+status: triaged
 notes: |
-  Requeued 2026-12-28 for a new triage (was no-gap): The notes record no gap for 2026.10.0, a py3-none-any wheel plus sdist. The latest release 2026.12.2 (2026-12-22) ships compiled cp311-abi3 manylinux and musllinux wheels for x86_64, aarch64 and armv7l plus an sdist and no universal wheel, with no riscv64 wheel on PyPI or the RISE registry.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Genuine riscv64 gap (triaged 2026-12-28). Latest PyPI release 2026.12.2 (requires-python >=3.11) ships
+  only cp311-abi3 wheels: manylinux2014 x86_64/aarch64/armv7l, musllinux_1_2 x86_64/aarch64, macOS,
+  win_amd64, plus an sdist. No universal wheel, no riscv64 wheel on PyPI, and pypi.riseproject.dev has no
+  nmea2000 project. Earlier releases (2026.10.0) were pure py3-none-any; the compiled core is new.
+  No build-nmea2000.yml on main and no package/nmea2000 PR.
 
-  No-gap (gotcha 27/50/126 shape). Marine-navigation NMEA2000 message-parsing candidate considered under the fish-finder/sonar/marine-navigation sweep. Verified not already tracked: no docs/packages/nmea2000.yaml, no `pkg: nmea2000` in .queue.yml. Confirmed via real PyPI JSON (nmea2000 2026.10.0): ships only a py3-none-any wheel plus sdist, zero compiled extensions - pure-Python PGN/NMEA2000 frame decoder. No riscv64-specific gap exists; installs cleanly on riscv64 today via the sdist/py3-none-any wheel. No worktree/branch/PR created.
+  Build system: maturin (>=1.9,<2) + PyO3 0.29 with abi3-py311. pyproject [tool.maturin]: manifest-path
+  rust/Cargo.toml, module-name nmea2000._canboat, features pyo3/extension-module. The Rust core is
+  mandatory: nmea2000/{backend,decoder,encoder,consts,device,ioclient,...}.py all import `_canboat`; no
+  pure-Python fallback. rust/Cargo.toml sets edition 2024 and rust-version 1.96, so the job needs a
+  current stable rustup toolchain (not a distro rustc). rust/Cargo.lock is in the sdist. Crates: canboat
+  10.1.0 (Apache-2.0, features decode,node; build.rs only runs vergen-gitcl for a git SHA, non-fatal
+  outside git, and hashes generated tables), pyo3, bon, darling, time, vergen*, syn etc.: all pure Rust,
+  no C/asm, no download in build.rs.
+  Upstream recipe: .github/workflows/python-publish.yml at tag v2026.12.2 (tags are v-prefixed). Job
+  `wheels` uses PyO3/maturin-action@v1 with `args: --release --out dist`, `manylinux: auto` for manylinux
+  and `manylinux: musllinux_1_2` for musllinux. Job `verify` installs the wheel, copies tests/,
+  canboat2python.py and .github/workflows/copy-canboat-json.yml out of the tree to $RUNNER_TEMP and runs
+  `python -m pytest -o asyncio_mode=auto tests` on Python 3.11 and 3.14 (needs pytest, pytest-asyncio).
+  Mirror that: build from the git tag, not the sdist (the sdist lacks tests/ and those helper files).
+  Target matrix from check_versions: 3.11-abi3:manylinux and 3.11-abi3:musllinux (2 rows). Assert the
+  wheel tag is cp311-abi3.
+
+  Dependency audit (runtime): orjson>=3.10,<4 (compiled; no riscv64 wheel on PyPI; RISE has orjson 3.13.0
+  cp312/cp313/cp314 manylinux_2_39 only, cp311 and all musllinux rows still pending in
+  docs/packages/orjson.yaml), pyserial-asyncio 0.6 / pyserial 3.5 / tenacity / packaging /
+  typing-extensions (pure), python-can 4.7.0 (pure; needs wrapt, which ships riscv64 wheels on PyPI).
+  Build deps: maturin 1.17.1 has a riscv64 wheel on PyPI. Test deps pytest, pytest-asyncio are pure.
+  Risks: testing on 3.11 or musllinux has no orjson wheel and will source-build orjson (Rust; works but
+  slow). Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true, and test
+  the abi3 wheel on an interpreter RISE covers (for example 3.12+) where that matches upstream's
+  3.11/3.14 verify. The optional `cansub` extra (python-can-cansub) is not needed.
+  License: Apache-2.0 (LICENSE at tag v2026.12.2, pyproject license = "Apache-2.0", Cargo.toml license
+  Apache-2.0; canboat crate Apache-2.0). Repo is active, not archived.
