@@ -2,9 +2,9 @@
 
 Port: 1650 of 2191 packages (75.3 %, target 80 %).
 
-Backfill: 1320 of 10613 declared versions published (12.4 %).
+Backfill: 1320 of 10636 declared versions published (12.4 %).
 
-Pending: 9275 versions of 1571 packages, which would queue 40666 riscv64 jobs.
+Pending: 9298 versions of 1574 packages, which would queue 40822 riscv64 jobs.
 
 Queued or in progress: 70 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -86,13 +86,13 @@ State files:
 | [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52379583053) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52397830315) | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-openblas.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52408558954) |  | [#6619](https://github.com/riseproject-dev/python-wheels/pull/6619) |  |
 | [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
-| [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
+| [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  |  |  | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) | build waits for room |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52388099893) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [lsst-sphgeom:30.2026.5100](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lsst-sphgeom.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52396857322) |  | [#6622](https://github.com/riseproject-dev/python-wheels/pull/6622) |  |
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mavsdk.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52391444410) |  |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52389803122) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
-| [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | porting |  |  |  | [#6628](https://github.com/riseproject-dev/python-wheels/pull/6628) |  |
+| [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | porting |  |  |  | [#6628](https://github.com/riseproject-dev/python-wheels/pull/6628) | build waits for room |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting |  |  |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) | build waits for room |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52399783459) |  |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52396037020) |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
@@ -138,13 +138,13 @@ State files:
 | [passagemath-glpk:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-glpk.yaml) |  |  |  |  |  | waits for the build to end: passagemath-glpk: declare 5 versions |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
-| [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/symengine.yaml) |  |  |  |  |  | pushed: symengine: declare v0.15.0 |
-| [syntaqlite:0.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/syntaqlite.yaml) |  |  |  |  |  | pushed: syntaqlite: declare 4 versions |
-| [ta-lib:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ta-lib.yaml) |  |  |  |  |  | pushed: ta-lib: declare v0.8.3, v0.8.3.post1, v0.8.4 |
-| [tables:3.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tables.yaml) |  |  |  |  |  | pushed: tables: declare v3.12.0 |
-| [tabmat:4.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tabmat.yaml) |  |  |  |  |  | pushed: tabmat: declare v4.3.0, v4.3.1, v4.3.2 |
-| [tapo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tapo.yaml) |  |  |  |  |  | pushed: tapo: declare 6 versions |
-| [tbb:2023.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tbb.yaml) |  |  |  |  |  | pushed: tbb: declare v2023.3.0 |
-| [tbb-devel:2023.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tbb-devel.yaml) |  |  |  |  |  | pushed: tbb-devel: declare v2023.2.0, v2023.3.0 |
-| [tblite:0.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tblite.yaml) |  |  |  |  |  | pushed: tblite: declare v0.8.0 |
-| [tcmlib:1.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tcmlib.yaml) |  |  |  |  |  | pushed: tcmlib: declare v1.7.0 |
+| [tcod:21.2.5](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tcod.yaml) |  |  |  |  |  | pushed: tcod: declare 4 versions |
+| [tdewolff-minify:2.25.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tdewolff-minify.yaml) |  |  |  |  |  | pushed: tdewolff-minify: declare v2.25.0 |
+| [tensor-grep:2.1.34](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tensor-grep.yaml) |  |  |  |  |  | pushed: tensor-grep: declare 85 versions |
+| [tensorfs:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tensorfs.yaml) |  |  |  |  |  | pushed: tensorfs: declare 51 versions |
+| [tensorstore:0.1.87](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tensorstore.yaml) |  |  |  |  |  | pushed: tensorstore: declare v0.1.87 |
+| [teptris:0.3.40.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/teptris.yaml) |  |  |  |  |  | pushed: teptris: declare 70 versions |
+| [tesserocr:2.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tesserocr.yaml) |  |  |  |  |  | pushed: tesserocr: declare v2.13.0 |
+| [thinc:10.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/thinc.yaml) |  |  |  |  |  | pushed: thinc: declare v8.3.14 |
+| [thriftpy2:0.7.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/thriftpy2.yaml) |  |  |  |  |  | pushed: thriftpy2: declare v0.7.2, v0.7.3 |
+| [tilelang:0.1.16](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tilelang.yaml) |  |  |  |  |  | pushed: tilelang: declare v0.1.16 |
