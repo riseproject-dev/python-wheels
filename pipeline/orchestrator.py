@@ -53,9 +53,9 @@ BOT = "riseproject-dev[bot]"
 TRIAGE_WORKFLOW = "triage-worker.yml"
 PORT_WORKFLOW = "port-worker.yml"
 BACKFILL_WORKFLOW = "backfill-worker.yml"
-# Port packages in flight, and (package, version) pairs being backfilled.
+# Port packages in flight. The backfill flow has no such limit: it starts
+# versions until MAX_JOBS riscv64 jobs are queued or in progress.
 MAX_PORTS = 12
-MAX_BACKFILLS = 12
 # No package gets a place in the port flow, and no version one in the backfill
 # flow, once that many riscv64 jobs of the repository are queued or in
 # progress. The last one that gets a place can take the total over it.
@@ -1026,14 +1026,10 @@ def tick(push):
             | set(workers)
             | {build_package(pkg) for pkg in prs}
         )
-        backfilling = sum(
-            entry["status"] == "backfilling" for entry in backfills.values()
-        )
-        # A version that main has to declare gets a place in the backfill
-        # flow, and the worker that declares it. Its riscv64 jobs count once
-        # main declares it.
+        # A version that main has to declare gets the worker that declares
+        # it. It has no riscv64 job until main declares it.
         for key in sorted(wanted, key=lambda key: (dashboard_order(key[0]), key[1])):
-            if backfilling >= MAX_BACKFILLS or total >= MAX_JOBS:
+            if total >= MAX_JOBS:
                 break
             # One version per package at a time, and none next to a build
             # dispatched by hand.
@@ -1042,7 +1038,6 @@ def tick(push):
             held.add(key[0])
             save(key, {"status": "backfilling"})
             launch(*key)
-            backfilling += 1
         # `porting` is on main before a port worker starts, and so is the
         # state file of a version to declare before its worker does. The last
         # step of that worker writes the same file: it must come after this
@@ -1080,7 +1075,7 @@ def tick(push):
             if queued and (pkg, version) not in backfills
         ]
         for key in sorted(candidates, key=backfill_order):
-            if backfilling >= MAX_BACKFILLS or total >= MAX_JOBS:
+            if total >= MAX_JOBS:
                 break
             if key[0] in held:
                 continue
@@ -1088,7 +1083,6 @@ def tick(push):
             # dispatched by hand.
             held.add(key[0])
             if not build_active(key[0]) and start(key):
-                backfilling += 1
                 total += jobs(*key)
     finally:
         # 8. Persist and report. A run that a failed tick dispatched stays recorded.
@@ -1187,7 +1181,7 @@ def report(
         f"Queued or in progress: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No package and no version gets a place at or above it.",
         "",
         f"- Ports: {len(in_flight)} packages, for a limit of {MAX_PORTS}.",
-        f"- Backfills: {len(backfilling)} versions, for a limit of {MAX_BACKFILLS}. The version of a port that was just merged is backfilled whatever the limits.",
+        f"- Backfills: {len(backfilling)} versions, with no limit but the riscv64 jobs.",
         "",
         "State files:",
         "",

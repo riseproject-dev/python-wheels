@@ -90,15 +90,16 @@ in progress. The aim is to keep 70 of them on the runners.
 - No package gets a place in the port flow, and no version one in the backfill
   flow, once the total is 70 or more. The last one that gets a place can take
   the total over 70. Nothing in flight is ever stopped for the limit.
-- At most 12 packages are in flight in the port flow, and at most 12 (package,
-  version) pairs in the backfill flow.
+- At most 12 packages are in flight in the port flow. The backfill flow has
+  no limit of its own: a tick starts versions until 70 riscv64 jobs are queued
+  or in progress.
 - Ports come before backfills. A tick gives places to packages before it
   queues backfill builds.
 - What is in flight is never held back: a repair worker, the build of a pull
   request, a rerun of the runs of a pull request, and a new dispatch or a
   rerun of a version being backfilled.
 - The version of a port that was just merged is backfilled whatever the
-  limits. It counts afterwards, so the backfill flow can be above 12.
+  limits.
 - At most 50 triage workers are queued or running at a time: a tick launches
   only as many as the ones that have not completed leave room for. One of
   them runs at a time, and the others wait for their turn. Triage is outside
@@ -237,8 +238,7 @@ A backfill builds and publishes one pending version of a package that is on
   candidate while it is pending on `main`. A version whose only unpublished
   targets are below the CPython floor is not a candidate: no build has a job
   for them. The report lists it.
-- Only `backfilling` holds one of the 12 places. One version per package is in
-  flight at a time. A package with a version in
+- One version per package is in flight at a time. A package with a version in
   `needs-maintainer` or `blocked-on-dependency`, a running worker, an open
   pull request of the bot or a build run active on `main` gets no new version
   started.
@@ -276,12 +276,12 @@ builds it. No other version is declared without a maintainer.
 - A version is to declare while such an entry names it, no `docs/packages/`
   file of its package declares it, and neither PyPI nor the RISE registry has
   a riscv64 wheel of it.
-- The tick gives it a place in the backfill flow under the same limits as a
-  pending version, one version per package at a time, and not while a build
+- The tick starts it under the same limit as a pending version, one version
+  per package at a time, and not while a build
   run of the package is active on `main`. It writes
   `.state/backfill/<pkg>/<version>.yaml` with `backfilling` and launches a
-  backfill worker. Until it has a place, the report lists it under "Versions
-  to declare".
+  backfill worker. Until then, the report lists it under "Versions to
+  declare".
 - The session adds the version to the package file, with its target slots and
   the patches it needs, and leaves one commit `<pkg>: add version <version>`.
   `ci_scripts/check_versions.py --declare --version <version> <pkg>` writes
@@ -293,8 +293,8 @@ builds it. No other version is declared without a maintainer.
 - The push raises the build of the version on `main`: that run is the build
   of the backfill, and the final step records it as `run`. From there the
   version is followed like any other: a red run gets a repair worker.
-- The version holds one of the 12 places. It has no riscv64 job until the
-  push that declares it raises its build.
+- The version has no riscv64 job until the push that declares it raises its
+  build.
 - While `main` does not declare the version, a tick launches a worker for its
   `backfilling` file whenever none runs. A session that cannot declare it
   leaves another status with the reason, and that file stays as long as the
