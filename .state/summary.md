@@ -6,7 +6,7 @@ Backfill: 1310 of 4132 declared versions published (31.7 %).
 
 Pending: 2806 versions of 1323 packages, which would queue 15888 riscv64 jobs.
 
-Queued or in progress: 83 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 82 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 9 packages, for a limit of 20.
 - Backfills: 24 versions, with no limit but the riscv64 jobs.
@@ -26,7 +26,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [passagemath-libbraiding:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.17.yaml) | needs-maintainer |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52324394656) |  |  | green run left the version pending |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52122806807) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52344287171) |  |  |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325918721) |  |  |  |
 | [faster-hexbytes:1.3.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.8.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52325284312) |  |  |  |
@@ -42,7 +41,7 @@ State files:
 | [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-brial/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52324717136) |  |  |  |
 | [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52316891239) |  |  |
-| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52300580933) |  |  |  |
+| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling | 8 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52300580933) |  |  |  |
 | [passagemath-homfly:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-homfly/10.8.17.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52323658260) |  |  |  |
 | [passagemath-modules:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-modules/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-palp:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-palp/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
