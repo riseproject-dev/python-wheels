@@ -6,7 +6,7 @@ Backfill: 1303 of 4117 declared versions published (31.6 %).
 
 Pending: 2798 versions of 1319 packages, which would queue 15836 riscv64 jobs.
 
-Queued or in progress: 79 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 78 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 12 packages, for a limit of 12.
 - Backfills: 16 versions, with no limit but the riscv64 jobs.
@@ -25,8 +25,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [psutil:7.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/psutil.yaml) |  |  |  |  |  | no longer pending, state file deleted |
-| [cysignals:1.12.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cysignals/1.12.5.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52280480855) |  |  |  |
+| [cysignals:1.12.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cysignals/1.12.5.yaml) | backfilling | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52280480855) |  |  |  |
 | [cython:3.2.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cython/3.2.9.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52122806807) |  |  |  |
 | [faster-hexbytes:1.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/faster-hexbytes/1.3.10.yaml) | backfilling | 14 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52293616232) |  |  |  |
 | [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -81,6 +80,7 @@ State files:
 | [cmeel-mimalloc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52306846367) |  |  |
 | [cmeel-mpc](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpc.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52308568415) |  |  |
 | [cmeel-mpfr](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpfr.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52308888726) |  |  |
+| [cmeel-omniorb](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | queued |  |  |  |  | triage worker launched |
 | [datagrunt](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52302909170) |  |  |
 | [dscribe](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dscribe.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52296391545) |  |  |
 | [hstrat](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hstrat.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52300283714) |  |  |
@@ -113,4 +113,3 @@ State files:
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52163347696) |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52163340433) |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [pyside6-webengine](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyside6-webengine.yaml) | blocked |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52293609925) |  |  |
