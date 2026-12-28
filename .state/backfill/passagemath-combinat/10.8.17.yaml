@@ -1,1 +1,28 @@
 status: backfilling
+run: null
+notes: |
+  Declared 10.8.17 for passagemath-standard-no-symbolics, which is
+  blocked-on-dependency on passagemath-combinat==10.8.17. The commit
+  "passagemath-combinat: add version 10.8.17" adds the entry written by
+  check_versions.py --declare: cp311-cp314 and cp314t, manylinux and
+  musllinux, the same slots as 10.8.16. It copies patches 0001-0004 of
+  10.8.16 unchanged; all four apply to the passagemath-10.8.17 tag. The
+  workflow is unchanged: upstream changed only Python sources of
+  sage/combinat plus README/tox.ini/known-test-failures.json.
+
+  Dependencies: the build env needs passagemath-categories 10.8.17 (RISE has
+  riscv64 wheels for every declared target), passagemath-setup/-environment
+  (pure), passagemath-conf (sdist only, as for 10.8.16), memory_allocator<0.2
+  (built from its sdist, as for 10.8.16), cysignals and gmpy2.
+
+  Local check, porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
+  under QEMU (binfmt flags POCF). The python_sdist steps built the sdist
+  in about 25 minutes, with pip in place of uv. cibuildwheel 4.2.0 then
+  built cp312-manylinux_riscv64 with the workflow's before-all,
+  environment and test in 2h02m. The test printed "symmetrica ok 2" and the
+  post-build wheel check passed. On CI, 10.8.16 took 1.7-3.3 h per target
+  (run 52026853472), all under the 240-minute timeout.
+
+  Next: the push raises the build of 10.8.17 on main. If it fails, repair
+  that run.
