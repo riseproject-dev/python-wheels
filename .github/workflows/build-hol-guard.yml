@@ -22,11 +22,13 @@ on:
     paths:
       - '.github/workflows/build-hol-guard.yml'
       - 'docs/packages/hol-guard.yaml'
+      - 'patches/hol-guard/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-hol-guard.yml'
       - 'docs/packages/hol-guard.yaml'
+      - 'patches/hol-guard/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -78,6 +80,18 @@ jobs:
           repository: hashgraph-online/hol-guard
           ref: v${{ matrix.version }}
           persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/hol-guard
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          git apply -v python-wheels/patches/hol-guard/${{ matrix.version }}/*.patch
+          rm -rf python-wheels
 
       - name: Install Python
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1

@@ -1,0 +1,46 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] guard-runtime: build the archive-inspect seccomp filter on riscv64
+
+The libc crate defines neither SYS_renameat nor SYS_kexec_file_load for
+riscv64 musl, so the runtime does not compile there. riscv64 uses Linux's
+asm-generic syscall table, like aarch64: kexec_file_load is 294, and
+renameat does not exist (renameat2, already denied, is the only rename
+syscall). Use 294 on riscv64 as on aarch64, and deny renameat only on the
+architectures that have it.
+
+Upstream-Status: To upstream [upstream builds and tests the native runtime only for x86_64 and aarch64]
+---
+diff --git a/rust/crates/guard-runtime/src/archive_inspect_containment.rs b/rust/crates/guard-runtime/src/archive_inspect_containment.rs
+index e4cd1d20..ef9f3979 100644
+--- a/rust/crates/guard-runtime/src/archive_inspect_containment.rs
++++ b/rust/crates/guard-runtime/src/archive_inspect_containment.rs
+@@ -342,9 +342,9 @@ fn apply_seccomp_deny_list() -> Result<(), ()> {
+     // ARM64 uses Linux's asm-generic syscall table. musl's libc bindings omit
+     // this constant, but the syscall must remain in the containment deny list.
+     // include/uapi/asm-generic/unistd.h defines __NR_kexec_file_load as 294.
+-    #[cfg(target_arch = "aarch64")]
++    #[cfg(any(target_arch = "aarch64", target_arch = "riscv64"))]
+     const KEXEC_FILE_LOAD: libc::c_long = 294;
+-    #[cfg(not(target_arch = "aarch64"))]
++    #[cfg(not(any(target_arch = "aarch64", target_arch = "riscv64")))]
+     const KEXEC_FILE_LOAD: libc::c_long = libc::SYS_kexec_file_load;
+ 
+     let mut rules: BTreeMap<i64, Vec<SeccompRule>> = BTreeMap::new();
+@@ -374,7 +374,6 @@ fn apply_seccomp_deny_list() -> Result<(), ()> {
+         libc::SYS_io_uring_register,
+         libc::SYS_mkdirat,
+         libc::SYS_unlinkat,
+-        libc::SYS_renameat,
+         libc::SYS_renameat2,
+         libc::SYS_linkat,
+         libc::SYS_symlinkat,
+@@ -408,6 +407,9 @@ fn apply_seccomp_deny_list() -> Result<(), ()> {
+     ] {
+         rules.insert(syscall, deny(syscall).1);
+     }
++    // riscv64 has no renameat; renameat2 above covers it there.
++    #[cfg(not(target_arch = "riscv64"))]
++    rules.insert(libc::SYS_renameat, deny(libc::SYS_renameat).1);
+     // Legacy single-argument syscalls absent on aarch64/riscv64 (the *at
+     // variants above already cover their semantics there).
+     #[cfg(target_arch = "x86_64")]
