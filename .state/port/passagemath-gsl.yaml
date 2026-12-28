@@ -1,20 +1,18 @@
-status: queued
+status: triaged
 notes: |
-  RE-TRIAGE 2026-12-28 (origin/main 46f7805). Still blocked, now with both missing pieces in blocked_on.
+  Triage 2026-12-28. Needs a port, nothing known prevents it.
 
-  Current state: PyPI latest is 10.8.17 (requires-python >=3.11,<3.15). Upstream ships cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64, but none for riscv64. pypi.riseproject.dev/simple/passagemath-gsl/ returns 404. main has no build-passagemath-gsl.yml and no docs/packages/passagemath-gsl.yaml, and no PR on package/passagemath-gsl exists. That makes this a real compiled-wheel gap: 7 .pyx files link the system GSL through pkgconfig, with no vendored GSL and no SIMD code.
+  Current state: PyPI latest is 10.8.17 (requires-python >=3.11,<3.15). Upstream ships cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64, none for riscv64. pypi.riseproject.dev/simple/passagemath-gsl/ has no files. main has no build-passagemath-gsl.yml, and no PR on package/passagemath-gsl exists. A real compiled-wheel gap: 7 .pyx files link the system GSL through pkgconfig, with no vendored GSL and no SIMD code. docs/packages/passagemath-gsl.yaml declares 10.8.17 with 10 targets (3.11-3.14 and 3.14t, manylinux and musllinux).
 
-  Dependencies at 10.8.17. build-system.requires and the runtime requirements are the same set:
-  - passagemath-modules ~=10.8.17.0: MISSING. docs/packages/passagemath-modules.yaml declares 10.8.17 as pending. Its port is in flight (.state/port/passagemath-modules.yaml is porting, with build run 52316927375 on its PR branch). The registry has no passagemath-modules files.
-  - memory_allocator <0.2: MISSING. The registry has only 0.2.0. Version 0.1.4 is declared on main and is backfilling (.state/backfill/memory-allocator/0.1.4.yaml, run 52301187590). Upstream's 0.1.4 wheels stop at cp312, so cp313 and later build it from sdist everywhere.
-  - passagemath-categories 10.8.17: available on RISE (cp312-cp314t, both libcs).
+  Dependencies at 10.8.17 (build-system.requires and runtime requirements are the same set), all available now:
+  - passagemath-modules 10.8.17: on RISE, cp311-cp314t, both libcs.
+  - passagemath-categories 10.8.17: on RISE, cp311-cp314t, both libcs.
+  - memory_allocator <0.2: RISE has 0.1.4 for cp311 and cp312 on both libcs. cp313 and later build 0.1.4 from sdist, as on every architecture (upstream's 0.1.4 wheels stop at cp312).
   - passagemath-environment, -setup, -repl (test extra): pure py3-none-any. passagemath-conf: sdist only, same on every architecture.
-  - cysignals (>=1.12.6 on 3.14), numpy>=2.1, cython, pkgconfig, jinja2, setuptools: available.
+  - cysignals (>=1.12.6 on 3.14), numpy>=2.1, cython >=3.1,<3.4, pkgconfig, jinja2, setuptools>=77: available.
+  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true in build and test environments.
 
-  Handoff for the port, once it is unblocked:
-  - Source: https://github.com/passagemath/passagemath, pkgs/sagemath-gsl. License GPL-2.0-or-later (pyproject.toml of the sdist).
-  - Shape: same family and shape as passagemath-modules. Copy its findings. Rocky 10 riscv64 has no gsl or gsl-devel, so before-all builds gsl from the build/pkgs/gsl pin into /usr/local. passagemath-conf accepts a system gsl only when a system openblas is present, so also install openblas-devel (CRB) or openblas-dev (Alpine). A gpl_sources job must include the gsl tarball. Check that auditwheel vendors libgsl.
-
-  Condition to unblock: passagemath-modules 10.8.17 and memory-allocator 0.1.4 are no longer pending on main, that is, both are published to the RISE registry.
-
-  Unblocked by the orchestrator: passagemath-modules==10.8.17, memory-allocator==0.1.4 now available.
+  Handoff for the port:
+  - Source: https://github.com/passagemath/passagemath, pkgs/sagemath-gsl, tag passagemath-10.8.17. License GPL-2.0-or-later (pyproject.toml of the sdist). Upstream builds its wheels with cibuildwheel from the monorepo's own CI (.github/workflows of passagemath/passagemath); test extra is passagemath-repl (sage doctests).
+  - Shape: same family and shape as build-passagemath-modules.yml. Copy its findings. PEP 725 host-requires: gmp, gsl, mpc, mpfr. Rocky 10 riscv64 has no gsl or gsl-devel, so before-all builds gsl from the build/pkgs/gsl pin (2.9, see GSL_VERSION/GSL_SHA256 in build-passagemath-modules.yml) into /usr/local, plus gmp, mpfr, mpc devel packages. passagemath-conf accepts a system gsl only when a system openblas is present, so also install openblas-devel (CRB) or openblas-dev (Alpine). A gpl_sources job must include the gsl tarball. Check that auditwheel vendors libgsl.
+  - Risk: memory_allocator 0.1.4 sdist build on cp313+ inside the build isolation env; cp314t free-threaded support of the dependencies.
