@@ -1,6 +1,44 @@
-status: queued
+status: blocked-on-dependency
+blocked_on:
+- mssql-python-odbc==18.7.2.1
+- mssql-python-rs==0.6.0
 notes: |
-  Requeued 2026-12-28 for a new triage (was parked): The notes give missing wheels as the only obstacle, which is the status blocked-on-dependency with a blocked_on list, not parked. mssql-python 1.20.0 requires mssql-python-odbc==18.7.2.1 and mssql-python-rs==0.6.0 unconditionally. mssql-python-odbc has no riscv64 wheel of any version (proprietary Microsoft ODBC driver repackage with no source, state parked) and the RISE registry has mssql-python-rs 0.4.0 only; the note finds the package's own MIT binding source recompilable and names the missing driver wheel as the obstacle. Wheels with no riscv64 build on 2026-12-28: mssql-python-odbc==18.7.2.1, mssql-python-rs==0.6.0.
-  The earlier notes follow. They are a snapshot: verify them against the live state.
+  Triaged 2026-12-28 against mssql-python 1.20.0 (latest on PyPI, requires-python >=3.10).
+  State: main has no docs/packages/mssql-python.yaml and no build-mssql-python.yml, no pull
+  request on package/mssql-python in any state, and pypi.riseproject.dev has no
+  mssql-python index.
 
-  Not feasible: hard runtime dependency on mssql-python-odbc==18.6.2.1 (pinned exactly, unconditional Requires-Dist for every platform), the same proprietary Microsoft ODBC driver repackage already parked above -- no riscv64 build exists and there is no source to compile one (gotcha 342 shape, feasibility-and-triage.md). Confirmed by downloading and unzipping the real manylinux_2_28_cp312 1.13.0 wheel rather than assuming from the name: it ships two native extensions. (1) mssql_python/ddbc_bindings.cp312-arm64.so is the pybind11 C++ layer that connection.py, cursor.py, helpers.py and pooling.py all call for every single operation (connect, execute, fetchone/many/all, pooling) -- `strings` on it shows the literal filename `libmsodbcsql-18.6.so.2.1` plus `LoadDriverLibrary: dlopen failed for path=%s` and `msodbcsql driver api bindings for Python`, i.e. it dlopen()s Microsoft's proprietary driver .so at runtime rather than linking it at build time (no NEEDED entry for it), and connection.py:910 hardcodes `Driver=ODBC Driver 18 for SQL Server` with no way to point it at an alternative/open driver. (2) mssql_py_core/mssql_py_core.*.so is a separate, newer Rust extension (strings reveal `/workspace/mssql-tds/src/security/unix/gssapi_ffi.rs`, i.e. built from an mssql-tds crate that reimplements TDS itself, no msodbcsql dlopen, only libssl/libcrypto/libc) but cursor.py only wires it in for the optional bulkcopy()/bulkcopy_arrow() bulk-insert path (`_bulkcopy_core_and_validate`), not as a general Connection/Cursor backend -- it cannot stand in for ddbc_bindings without a from-scratch rewrite of the entire driver, which is out of scope for a wheel port (goal 2: mirror upstream, do not fork its architecture). ddbc_bindings.py's own architecture map also raises ImportError for any arch other than x86_64/arm64 on Linux, with no riscv64 branch. Even setting that aside and recompiling ddbc_bindings' MIT-licensed source for riscv64 (legally fine, since it only dlopens the driver at runtime), the wheel would be non-functional out of the box: pip cannot resolve the hard-pinned mssql-python-odbc==18.6.2.1 dependency on riscv64 (no wheel, no buildable source -- see that package's own parked entry, which cites Microsoft's install docs explicitly rejecting riscv64 for every msodbcsql version 11-18), and every SQL operation would fail at runtime with no driver .so to dlopen. Same root cause and same wait-on-upstream verdict as mssql-python-odbc: Microsoft does not ship, and has not open-sourced, the ODBC driver this package's core native layer requires. No worktree/branch opened -- diagnosed read-only against the real 1.13.0 wheel contents (manylinux_2_28_cp312 aarch64), its METADATA, and its Python/native source.
+  Gap: genuine. PyPI ships only platform wheels (cp310-cp315 for manylinux_2_28 and
+  musllinux_1_2 on x86_64/aarch64, macOS universal2, Windows) and no sdist. Each wheel
+  carries the pybind11 C++ extension mssql_python/ddbc_bindings.*.so. The source is
+  github.com/microsoft/mssql-python at tag v1.20.0. Its LICENSE is MIT, except the Windows
+  DLLs under mssql_python/libs/win, which a Linux wheel does not ship. It is built with
+  CMake (mssql_python/pybind/build.sh) and setup.py. build.sh, setup.py and
+  ddbc_bindings.py only know x86_64 and arm64 on Linux, so a riscv64 build needs patches.
+
+  Blockers: the 1.20.0 METADATA requires both of these for every platform, with no marker:
+  - mssql-python-odbc==18.7.2.1. This is Microsoft's proprietary msodbcsql18 driver,
+    repackaged as py3-none wheels for x86_64 and aarch64 only. There is no sdist and no
+    source (see .state/port/mssql-python-odbc.yaml, parked). Microsoft does not build
+    msodbcsql for riscv64. No wheel exists on PyPI or RISE.
+  - mssql-python-rs==0.6.0. main builds this package (build-mssql-python-rs.yml), but
+    docs/packages/mssql-python-rs.yaml declares only 0.4.0. PyPI 0.6.0 has no riscv64
+    wheel. A backfill worker can declare and build it.
+
+  New since the last triage: 1.20.0 adds a second ODBC provider (mssql_python/odbc_provider.py).
+  'msodbcsql18' is the default and dlopens libmsodbcsql-18.7.so.2.1 from mssql_python_odbc.
+  'mssql-odbc' is a Rust driver shipped in mssql_py_core, inside the mssql-python-rs wheel. It
+  is selected with MSSQL_PYTHON_NATIVE_PROVIDER=mssql-odbc or the
+  mssql_python.native_provider property. A comment upstream says a later release ("Phase 2")
+  will make mssql-odbc the default. Once that happens, and the mssql-python-odbc pin becomes
+  conditional or optional, only mssql-python-rs==<pin> is left to build. The port then
+  becomes feasible without diverging from upstream.
+
+  Question for the maintainer: should the port run on the Rust provider now? That would mean
+  patching the metadata to put a platform_machine != "riscv64" marker on mssql-python-odbc,
+  patching the arch maps in build.sh, setup.py and ddbc_bindings.py, and making mssql-odbc the
+  riscv64 default.
+  - Yes: set triaged after mssql-python-rs 0.6.0 is built. The wheel then differs from
+    upstream's dependency metadata.
+  - No: keep this status. The package unblocks only when Microsoft ships a riscv64
+    mssql-python-odbc wheel, or when upstream drops the pin. Retriage then.
