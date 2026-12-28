@@ -16,8 +16,8 @@ State files:
 - 346 parked
 - 236 no-gap
 - 126 blocked
-- 95 blocked-on-dependency
-- 40 queued
+- 96 blocked-on-dependency
+- 39 queued
 - 27 backfilling
 - 20 triaged
 - 18 not-applicable
@@ -87,7 +87,6 @@ State files:
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | triaged |  |  |  |  |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | triaged |  |  |  |  |  |
 | [cmeel-casadi-kin-dyn](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-casadi-kin-dyn.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52327829019) |  |  |
-| [crocoddyl](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crocoddyl.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52311775304) |  |  |
 | [cyrk](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cyrk.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52312058592) |  |  |
 | [cysimdjson](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cysimdjson.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52312350230) |  |  |
 | [eth-brownie](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52312713824) |  |  |
