@@ -82,9 +82,9 @@ or a repeated ask. Follow them exactly; the reference files explain the why.
   `needs.setup.outputs.versions` for `py3-none`, fixed ABI3, build-once native
   dependencies, GPL collection, and publish jobs; otherwise identical work is
   repeated for every target row. For interpreter-specific builds, derive both
-  interpreter rows and expected tags from `needs.setup.outputs.matrix`. A
-  package-specific `python-exclude` may narrow that matrix with a "why" comment,
-  but may never lower its floor. Hard-code a Python matrix only when extra axes
+  interpreter rows and expected tags from `needs.setup.outputs.matrix`. The
+  `setup` job takes no list of interpreters to exclude: only the `files[].python`
+  targets of the package file narrow that matrix. Hard-code a Python matrix only when extra axes
   cannot fit, and keep it derived from the central target policy (see
   workflow-anatomy.md).
 - **Default to NO comments in workflows** — they are read as reference. One "why" line only for

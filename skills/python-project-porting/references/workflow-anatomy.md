@@ -163,12 +163,10 @@ Do not remove those targets from package metadata: `files` records everything up
 publishes, including experimental or otherwise unsupported targets such as 3.13t. Update
 `RISCV64_PYTHONS` when bumping cibuildwheel; it is a technical build limit, not a metadata policy.
 
-Override in two ways, each with a comment saying why. Edit a version's `files[].python` targets to
-build more or fewer interpreter/platform targets than upstream for that version (e.g. add
-`'3.14t:manylinux'`). Use the
-`python-exclude` input to drop cibuildwheel tags (globs) for every version. It defaults to
-`"cp39"`; setting it replaces that default, so `python-exclude: ""` also builds Python 3.9,
-and `"cp39 cp31[01] cp315*"` drops 3.10, 3.11, and 3.15.
+Override in one way: edit a version's `files[].python` targets to build more or fewer
+interpreter/platform targets than upstream for that version (e.g. add `'3.14t:manylinux'`).
+The `setup` job takes no list of interpreters to exclude. A target that stays declared and
+has no job leaves its version pending for good.
 
 **Choose the matrix by whether the output varies.** For a per-interpreter or per-platform
 wheel/test job, make sure the new version has target slots under `files`, and use

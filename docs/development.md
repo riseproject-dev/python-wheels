@@ -169,9 +169,8 @@ free-threaded targets without inventing a replacement.
 To build fewer interpreter/platform targets than the central policy permits for
 one version, edit its `files[].python` targets only when upstream does not
 support that target or a verified dependency constraint prevents it. The
-`python-exclude` input of `setup` takes shell-style cibuildwheel tag globs for
-such package-specific exclusions. It can only narrow the central matrix, never
-lower the Python floor.
+targets of the package file are the only way to narrow the matrix of a
+package: the `setup` job takes no list of interpreters to exclude.
 
 Do not retain or add a hard-coded interpreter list as a second source of
 policy. Workflows must derive their target rows and expected wheel tags from
@@ -281,7 +280,7 @@ cibuildwheel can build for riscv64. Use this full matrix only when the job comma
 artifact varies by Python/platform. Interpreter-independent jobs, including `py3-none`
 wheels, one fixed ABI3 wheel, native dependencies built once, GPL collection, and publish,
 use the version-only `needs.setup.outputs.versions` matrix. Otherwise GitHub repeats the
-same work for every target row. The `python-exclude` input drops interpreters for a package.
+same work for every target row.
 Job outputs are not
 per matrix leg, so a job must not hand its version to another through
 `outputs:`; use `matrix.version` (or an artifact named after it) instead.

@@ -1126,7 +1126,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/cibuildwheel-matrix-an
       and no support will be provided") — setting it to force a `cp314` build substitutes our
       own untested guess for upstream's own tested ceiling, exactly the divergence goal 2
       (mirror upstream's own recipe) exists to prevent. Trim the matrix instead
-      (drop `'3.14'` from `python-versions`, `python-exclude: "cp314*"`, or `python:
+      (drop the `3.14` targets from the version's `files[].python`, or `python:
       ["cp312", "cp313"]` in an unconverted workflow) with a one-line comment citing the
       guard.
     - **Generalizes past cocotb**: any pure-setuptools project that gates its own supported

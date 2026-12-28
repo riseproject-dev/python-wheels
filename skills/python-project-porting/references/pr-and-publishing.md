@@ -60,7 +60,7 @@ Mirrors [upstream's `<workflow>.yml`](<link>).
 **Differs from upstream**
 - <what> - <why>
 
-**Matrix**: <only if the workflow uses `python-exclude`, edits `python-versions` away from upstream's, or hard-codes `python:` - say which and why>
+**Matrix**: <only if the package file's `files[].python` targets differ from upstream's, or the workflow hard-codes `python:` - say which and why>
 
 **Testing**
 - same as upstream
