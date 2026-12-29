@@ -60,8 +60,9 @@ jobs:
       cibw-build: "${{ fromJSON(needs.setup.outputs.matrix)[0].python }}-manylinux_riscv64"
       # BUILD_BENCHMARK=OFF: the benchmark executables are neither run nor shipped.
       cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_MULTITHREADS=ON -DBUILD_BENCHMARK=OFF\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
-      # cmeel installs into a shared prefix that auditwheel must not vendor from.
-      cibw-repair-wheel-command: ''
+      # Upstream disables repair, but an empty value falls back to auditwheel,
+      # which cannot locate libpinocchio_parsers.so in the cmeel prefix.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
 
   verify_wheels:
     name: Test libcrocoddyl ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
