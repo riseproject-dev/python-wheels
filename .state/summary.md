@@ -2,11 +2,11 @@
 
 Port: 1653 of 2196 packages (75.3 %, target 80 %).
 
-Backfill: 1326 of 11497 declared versions published (11.5 %).
+Backfill: 1326 of 11498 declared versions published (11.5 %).
 
-Pending: 10153 versions of 1627 packages, which would queue 44921 riscv64 jobs.
+Pending: 10154 versions of 1628 packages, which would queue 44922 riscv64 jobs.
 
-Queued or in progress: 58 riscv64 jobs, for a limit of 55. No build is dispatched at or above it.
+Queued or in progress: 56 riscv64 jobs, for a limit of 55. No build is dispatched at or above it.
 
 - Ports: 9 packages, for a limit of 8.
 - Backfills: 196 versions, with no limit but the riscv64 jobs.
@@ -73,7 +73,7 @@ State files:
 | [gpudb:7.2.3.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gpudb/7.2.3.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [greenify:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/greenify/0.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52473758708) |  |  |  |
+| [grpcio-tools:1.78.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio-tools/1.78.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52473758708) |  |  |  |
 | [gstools-cython:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gstools-cython/1.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [hifitime:4.3.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/hifitime/4.3.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [highspy:1.15.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/highspy/1.15.1.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -227,7 +227,7 @@ State files:
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | porting |  |  |  | [#6642](https://github.com/riseproject-dev/python-wheels/pull/6642) | build waits for room |
 | [cysimdjson:26.27](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cysimdjson.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52483267018) |  | [#6641](https://github.com/riseproject-dev/python-wheels/pull/6641) | rerun waits for room |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
-| [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/evalhyd-python.yaml) | porting | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52485016048) |  | [#6643](https://github.com/riseproject-dev/python-wheels/pull/6643) |  |
+| [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/evalhyd-python.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52485016048) |  | [#6643](https://github.com/riseproject-dev/python-wheels/pull/6643) |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52410789235) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52462837736) | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) |  |
 | [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52465289977) |  | [#6638](https://github.com/riseproject-dev/python-wheels/pull/6638) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52463641295) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
@@ -261,5 +261,4 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/libcrocoddyl.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52462209670) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) | merged |
 | [openvino](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
