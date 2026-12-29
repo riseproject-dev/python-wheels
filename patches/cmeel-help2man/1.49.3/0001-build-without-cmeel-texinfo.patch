@@ -1,0 +1,36 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] build without cmeel-texinfo
+
+cmeel-texinfo has no riscv64 wheel and lists cmeel-help2man as a build
+dependency of its own, so the two can never be built in order. help2man does
+not need makeinfo: the release tarball ships help2man.info already built and
+newer than help2man.texi. Keep the timestamps of the tarball when it is
+extracted, so that make does not run makeinfo again.
+
+Upstream-Status: Inappropriate [breaks the cmeel-texinfo/cmeel-help2man build cycle on a platform where neither has a wheel yet]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5a3bee8..6425703 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -8,7 +8,7 @@ include(ExternalProject)
+ ExternalProject_Add(
+   help2man
+   URL "https://ftpmirror.gnu.org/gnu/help2man/help2man-${HELP2MAN_VERSION}.tar.xz"
+-  DOWNLOAD_EXTRACT_TIMESTAMP OFF
++  DOWNLOAD_EXTRACT_TIMESTAMP ON
+   BUILD_IN_SOURCE ON
+   CONFIGURE_COMMAND "./configure" "--prefix=${CMAKE_INSTALL_PREFIX}"
+   #"--with-bugurl=https://github.com/cmake-wheel/cmeel-help2man/issues"
+diff --git a/pyproject.toml b/pyproject.toml
+index dd270c5..a08a211 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [build-system]
+ build-backend = "cmeel.build"
+-requires = ["cmeel-texinfo", "cmeel[build]"]
++requires = ["cmeel[build]"]
+ 
+ [project]
+ description = "cmeel distribution for help2man"
