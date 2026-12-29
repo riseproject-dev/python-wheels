@@ -1,58 +1,34 @@
 status: porting
 version: 5.13.1
-run: 52583419950
-worker: 52617575176
+run: null
 notes: |
-  Port of 5.13.1 committed on package/perspective-python (first iteration,
-  2026-12-29). PyPI's latest is still 5.13.1; the package file also declares
-  5.5.0-5.13.0, which are built on main once the port is merged (each needs its
-  own patches/perspective-python/<version>/ copy of the patch).
+  Repair of PR #6651 (2026-12-29). No maintainer feedback on the PR.
 
-  Workflow shape, after upstream's build.yaml at v5.13.1:
-  - sdist (ubuntu-latest): upstream's lint_and_docs metadata build, build_js
-    WebAssembly build and build_python_sdist steps (pnpm 12, node 22, the
-    rust-toolchain.toml nightly, emsdk from pnpm install), then
-    `cargo package` of perspective-client/server/migrate from the patched
-    checkout. Uploads the sdist and the .crate files. Also copies the licences
-    of the statically linked C++ deps (Arrow + NOTICE, protobuf, utf8_range,
-    abseil, re2, Boost, RapidJSON, exprtk, date, hopscotch-map, ordered-map)
-    out of rust/perspective-server/build/release as LICENSE_<dep>.txt, which the
-    sdist's LICENSE_* include and maturin's LICENSE* glob put in dist-info.
-    Upstream's own wheels ship none of these.
-  - build_wheels (riscv64, cibuildwheel, manylinux_2_39): upstream's
-    test_python_sdist recipe. before-all installs rustup, builds protoc at the
-    DEFAULT_PROTOBUF_VERSION of the packaged perspective-server crate (36.2,
-    the same as protoc-bin-vendored 3.3.0), and writes [patch.crates-io] for
-    the three packaged crates. MATURIN_PEP517_ARGS=--features=abi3 because the
-    sdist's pyproject leaves abi3 off. Tests: upstream's
-    `pytest -v --pyargs perspective.tests --timeout=300` with upstream's pins,
-    except numpy 2.2.2, pandas 2.3.3, pyarrow 26.0.1 and polars 2.1.0 (the
-    nearest releases with cp311 riscv64 wheels). Plus an assertion on the
-    abi3 .so, the labextension and the licence files.
-  - Patch 0001: perspective-server build.rs takes protoc from PROTOC and falls
-    back to protoc_bin_path() (Upstream-Status: To upstream).
+  Build run 52583419950 (attempt 1, head 00c2ec508): sdist job green (23
+  min). The cp311-abi3-manylinux_riscv64 job failed after 2h36m in the
+  perspective-server CMake build: protoc failed on perspective.proto with
+  `Import "google/protobuf/struct.proto" was not found`. protoc looks for
+  the well-known protos in <bin>/../include; protoc-bin-vendored ships them,
+  but before-all installed only the source-built protoc binary.
 
-  Dependency audit (pip download for cp311 manylinux riscv64, PyPI + RISE):
-  every test dependency resolves to a wheel except watchdog (robyn's
-  dependency), which is pure Python and builds from its sdist. clickhouse
-  is not imported by the tests; test_postgres skips without psycopg.
+  Fix (commit "install the protobuf well-known protos with protoc"):
+  before-all also installs every non-test google/**/*.proto of the protobuf
+  v36.2 checkout into /usr/local/include, next to /usr/local/bin/protoc.
 
-  Local validation:
-  - sdist job steps in node:22-bookworm on x86_64 (2 CPUs): passed end to end
-    in 31 min. The sdist has the same file list as the PyPI sdist (only the
-    content-hashed labextension chunk names differ), the licence step puts the
-    12 LICENSE_*.txt files in it, and cargo package produced the 3 crates.
-  - riscv64: porting image
-    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-    under QEMU (binfmt flags POCF), with our sdist and crates, pip wheel with
-    PROTOC set. In the 120-minute budget: protoc 36.2 built from source (58
-    min), the Rust deps compiled, and the perspective-server CMake configure
-    completed with Protobuf_EXECUTABLE=/work/protoc-install/bin/protoc and
-    protobuf v36.2 selected. Stopped after 99 Arrow objects compiled with no
-    error. Left to CI: the rest of the C++ build, the link, auditwheel and the
-    tests.
+  Local reproduction: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU (binfmt flags POCF), run as root as in cibuildwheel's
+  container, with the crates of run 52583419950. The workflow's commands built
+  protoc 36.2 in 61 min. The exact command that CMake runs
+  (`protoc --cpp_out ... --proto_path <perspective-client crate>
+  perspective.proto`) failed with the CI error. After the fix step it
+  generated perspective.pb.cc/.pb.h. Left to CI: the rest of the C++ build,
+  the link, auditwheel and the tests.
 
-  Next: the orchestrator dispatches the build of 5.13.1 on the branch. Expect
-  the riscv64 job to take hours (Arrow, protobuf and abseil from source;
-  timeout is 720 min). If the sdist job fails, compare it with upstream's
-  install-deps action (cmake 3.29.6 pin, playwright install).
+  Earlier history: the first iteration validated the sdist job end to end and
+  the riscv64 build up to the Arrow compile; see the PR description for the
+  workflow shape. The package file also declares 5.5.0-5.13.0, which get built
+  on main after the merge (each needs its own patches/perspective-python/<version>/ copy of the patch).
+
+  Next: the orchestrator dispatches the build of 5.13.1 on the new head commit.
+  Expect several hours for the riscv64 job.
