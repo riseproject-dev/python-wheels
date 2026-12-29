@@ -1,27 +1,44 @@
-status: porting
+status: blocked-on-dependency
 run: null
+blocked_on:
+- pin==3.8.0
+- cmeel-urdfdom==4.0.1
+- cmeel-tinyxml2==10.0.0
 notes: |
-  Port of placo 0.13.0, PyPI's latest on 2026-12-29. Draft PR #6623 on package/placo.
-  pypi.riseproject.dev/simple/placo/ is still 404. main has since declared six more versions
-  (0.9.26 to 0.12.0) in docs/packages/placo.yaml; the branch leaves that file alone, so its build
-  covers 0.13.0 only and the others are built on main after the merge.
+  Port of placo 0.13.0 (PyPI's latest on 2026-12-29). Draft PR #6623 on package/placo, head
+  b9b55d2b0 ("placo: use a no-op wheel repair command" on top of the workflow commit), base
+  ca1a378ae. pypi.riseproject.dev/simple/placo/ is still 404.
 
-  Run 52396037020 (dispatched on 0c0027328) failed all four rows after a 20-25 minute build, in
-  "Repairing wheel": auditwheel could not locate libboost_serialization / libjsoncpp /
-  libtinyxml2. _build-cibuildwheel.yml drops an empty input, so cibw-repair-wheel-command: ''
-  left cibuildwheel's default auditwheel repair. Upstream sets CIBW_REPAIR_WHEEL_COMMAND "" (no
-  repair; cmeel sets $ORIGIN RPATHs into its prefix). New commit on the branch: "placo: use a
-  no-op wheel repair command", cibw-repair-wheel-command "cp {wheel} {dest_dir}", as the
-  cmeel-autoconf, cmeel-assimp and cmeel-glslang workflows do.
+  Why blocked: main now declares seven pending versions in docs/packages/placo.yaml (0.13.0, plus
+  0.9.26, 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.12.0 from "placo: declare 6 versions", 9920ba64d).
+  The PR's own run 52420740498 (pull_request on b9b55d2b0) built those six, because its event
+  base.sha 568db6f04 predates that commit while the merge ref has main's file. It failed fast on
+  "patch pattern matched no files: patches/placo/0.10.1/*.patch". A rebase onto main moves
+  base.sha to main's tip, as PR #6606 shows, which makes that run build nothing. But
+  dispatch_pr_build passes no version, so the branch build then covers all seven versions
+  (28 rows), and every one must be green before the merge. placo 0.9.26 to 0.10.2 build-require
+  pin[build]==3.8.0, cmeel-urdfdom==4.0.1 and cmeel-tinyxml2==10.0.0 (upstream pyproject.toml at
+  those tags). PyPI has only sdists of these three for riscv64. RISE has only pin 4.1.0,
+  cmeel-urdfdom 6.0.0 and cmeel-tinyxml2 11.0.0. main builds all three packages but does not
+  declare these versions. 0.11.0 and 0.12.0 have the same build requirements as 0.13.0
+  (eigenpy 3.13.0, libcoal 3.0.3, cmeel-tinyxml2 11.0.0, rhoban-cmeel-jsoncpp), and those
+  wheels are on RISE.
 
-  Local validation, 2026-12-29: porting container
+  0.13.0 itself: run 52396037020 failed in auditwheel repair. The fix, a no-op repair command
+  as upstream uses, was validated locally on 2026-12-29 in porting container
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  under QEMU, cibuildwheel 4.2.0 through the host Docker socket, manylinux image
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
-  with the workflow's CIBW_* values and the patch applied. cp311 row: 32 minutes. The wheel built
-  in 22 minutes, the repair copied it, 93 upstream tests passed, and the post-build check passed.
-  On that same wheel, auditwheel repair in the same image fails with "Cannot repair wheel ...
-  libboost_python311.so.1.90.0 could not be located", which is the CI error. CI does cp312-cp314.
+  (manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866).
+  The cp311 row took 32 minutes, and 93 upstream tests and the post-build check passed. No build
+  ran on the new head yet. Nothing was built locally in this iteration.
 
-  Next: the orchestrator dispatches build-placo.yml on the new head commit. If it is red, repair
-  from that run's log.
+  Next worker, once unblocked:
+  1. Rebase package/placo onto main. Every commit is by the bot identity, so this is safe.
+  2. Add patches/placo/<v>/0001-ship-the-vendored-qpmad-licence-and-notice.patch for 0.10.0 to
+     0.12.0. thirdparty/qpmad/LICENSE and NOTICE exist at those tags. Regenerate each patch,
+     because the 0.13.0 one has the version line in its context.
+  3. Handle 0.9.26: it has no thirdparty/qpmad and uses eiquadprog (RISE has 1.3.2). It needs no
+     licence patch, so patches-required or the per-version patch glob and the post-build
+     licence assertion must allow for it.
+  Alternative for a maintainer: remove 0.9.26 to 0.10.2 from docs/packages/placo.yaml on main
+  and park their .state/backfill/placo/<v>.yaml files, so that a tick does not declare them
+  again. That unblocks the port without the old pins.
