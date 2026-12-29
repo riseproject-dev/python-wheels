@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1658 of 2196 packages ported
-- 1345 of 11611 declared versions published
-- 10248 versions of 1636 packages pending, which would queue 45253 riscv64 jobs
+- 1345 of 11613 declared versions published
+- 10250 versions of 1636 packages pending, which would queue 45255 riscv64 jobs
 
 State files:
 
@@ -239,5 +239,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [pyqrack](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack.yaml) |  |  |  |  |  | pushed: pyqrack: declare v2.36.1 |
-| [pyqrack-cpu](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack-cpu.yaml) |  |  |  |  |  | pushed: pyqrack-cpu: declare v2.36.1 |
