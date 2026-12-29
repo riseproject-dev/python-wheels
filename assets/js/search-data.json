@@ -16122,7 +16122,7 @@
   },"2303": {
     "doc": "onnxruntime",
     "title": "onnxruntime",
-    "content": "Source code: https://github.com/microsoft/onnxruntime . Select version: 1.31.0 (latest) 1.30.0 1.29.0 pip install onnxruntime --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: onnxruntime-v1.31.0-20261013012723 . pip install onnxruntime==1.30.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: onnxruntime-v1.30.0-20261226202509 . pip install onnxruntime==1.29.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: onnxruntime-v1.29.0-20260902125649 . ",
+    "content": "Source code: https://github.com/microsoft/onnxruntime . Select version: 1.31.0 (latest) 1.30.0 1.29.0 1.27.0 pip install onnxruntime --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: onnxruntime-v1.31.0-20261013012723 . pip install onnxruntime==1.30.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: onnxruntime-v1.30.0-20261226202509 . pip install onnxruntime==1.29.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: onnxruntime-v1.29.0-20260902125649 . pip install onnxruntime==1.27.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: onnxruntime-v1.27.0-20261229044207 . ",
     "url": "/project/onnxruntime/#onnxruntime",
     
     "relUrl": "/project/onnxruntime/#onnxruntime"
