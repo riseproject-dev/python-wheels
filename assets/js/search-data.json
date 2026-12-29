@@ -2542,7 +2542,7 @@
   },"363": {
     "doc": "pillow-avif-plugin",
     "title": "pillow-avif-plugin",
-    "content": "Source code: https://github.com/fdintino/pillow-avif-plugin/ . Select version: 1.6.0 (latest) pip install pillow-avif-plugin --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: pillow-avif-plugin-v1.6.0-20260906135258 . ",
+    "content": "Source code: https://github.com/fdintino/pillow-avif-plugin/ . Select version: 1.6.0 (latest) 1.5.2 pip install pillow-avif-plugin --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: pillow-avif-plugin-v1.6.0-20260906135258 . pip install pillow-avif-plugin==1.5.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: pillow-avif-plugin-v1.5.2-20261229151955 . Sources of bundled GPL libraries (gcc) . ",
     "url": "/project/pillow-avif-plugin/#pillow-avif-plugin",
     
     "relUrl": "/project/pillow-avif-plugin/#pillow-avif-plugin"
