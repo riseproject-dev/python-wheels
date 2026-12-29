@@ -1,7 +1,6 @@
 status: porting
 version: 2025.7.22.4.0
 run: 52410789235
-worker: 52469449084
 notes: |
   Port of lammps 2025.7.22.4.0, the version docs/packages/lammps.yaml declares on main and still the
   latest on PyPI (2026-12-28). No package/lammps branch or pull request existed before this run, and
