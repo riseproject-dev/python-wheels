@@ -1,0 +1,205 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-m4ri-m4rie is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-m4ri-m4rie, tagged passagemath-<version>.
+name: Build passagemath-m4ri-m4rie wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-m4ri-m4rie.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-m4ri-m4rie.yml'
+      - 'docs/packages/passagemath-m4ri-m4rie.yaml'
+      - 'patches/passagemath-m4ri-m4rie/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # build/pkgs/m4ri and m4rie's own pins (checksums.ini).
+  M4RI_VERSION: '20260122'
+  M4RI_SHA256: 7e033ca1fd36be8861e2f67d9d124c398fc0d830209bb0226462485876346404
+  M4RIE_VERSION: '20250128'
+  M4RIE_SHA256: 96f1adafd50e6a0b51dc3aa1cb56cb6c1361ae7c10d97dc35c3fa70822a55bd7
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-m4ri-m4rie
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-m4ri-m4rie ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # M4RI and M4RIE are built from the release tarballs build/pkgs pins, into
+    # the system prefix for auditwheel to bundle; passagemath-conf builds libgd
+    # from its spkg, as upstream's wheels do. Upstream's test extra
+    # (passagemath-repl, -pari) has no riscv64 wheel, and GF(2^e) needs pari to
+    # construct, so the test drives the GF(2) classes and only loads the M4RIE
+    # one. gmpy2, a build requirement through passagemath-categories, has no
+    # riscv64 musllinux wheel and is built against mpfr and mpc there.
+    # passagemath-conf opens its lock file in ~/.sage before creating it.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-m4ri-m4rie
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 360
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            for module in ("sage/matrix/matrix_mod2_dense.", "sage/matrix/matrix_gf2e_dense.", "sage/modules/vector_mod2_dense.", "sage/modules/numpy_util."):
+                assert any(n.startswith(module) and n.endswith(".so") for n in names), (whl, module)
+            libs = {n.rsplit("/", 1)[1].split("-")[0] for n in names if n.startswith("passagemath_m4ri_m4rie.libs/")} - {""}
+            assert {"libm4ri", "libm4rie", "libgd", "libpng16", "libgmp"} <= libs, (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.m4ri", "LICENSE.m4rie", "LICENSE.libgd", "LICENSE.libpng", "LICENSE.gmp"}, (whl, licences)
+            print(whl, "ok", sorted(libs))
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache curl gmp-dev mpfr-dev mpc1-dev libpng-dev zlib-dev pkgconf
+        libdir=/usr/lib
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel libpng-devel zlib-devel pkgconf-pkg-config
+        libdir=/usr/lib64
+        fi
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/m4ri.tar.gz "https://github.com/malb/m4ri/releases/download/20260122/m4ri-20260122.tar.gz"
+        echo "7e033ca1fd36be8861e2f67d9d124c398fc0d830209bb0226462485876346404  /tmp/m4ri.tar.gz" | sha256sum -c -
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/m4rie.tar.gz "https://github.com/malb/m4rie/releases/download/20250128/m4rie-20250128.tar.gz"
+        echo "96f1adafd50e6a0b51dc3aa1cb56cb6c1361ae7c10d97dc35c3fa70822a55bd7  /tmp/m4rie.tar.gz" | sha256sum -c -
+        mkdir /tmp/m4ri /tmp/m4rie
+        tar xzf /tmp/m4ri.tar.gz -C /tmp/m4ri --strip-components=1
+        tar xzf /tmp/m4rie.tar.gz -C /tmp/m4rie --strip-components=1
+        cd /tmp/m4ri
+        ./configure --prefix=/usr --libdir="$libdir" --enable-shared --disable-static
+        make -j"$(nproc)"
+        make install
+        cd /tmp/m4rie
+        ./configure --prefix=/usr --libdir="$libdir" --enable-shared --disable-static
+        make -j"$(nproc)"
+        make install
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-requires: numpy
+      cibw-test-command: |-
+        python - <<'EOF'
+        from sage.rings.integer import Integer
+        from sage.all__sagemath_modules import GF, matrix, vector, MatrixSpace
+        import numpy
+        from sage.matrix.matrix_gf2e_dense import Matrix_gf2e_dense
+        from sage.modules.numpy_util import set_matrix_mod2_from_numpy
+        F2 = GF(2)
+        A = matrix(F2, [[1, 1, 0], [0, 1, 1], [1, 0, 1]])
+        assert type(A).__name__ == "Matrix_mod2_dense"
+        assert A.rank() == 2 and A.det() == 0
+        assert A.echelon_form() == matrix(F2, [[1, 0, 1], [0, 1, 1], [0, 0, 0]])
+        assert A.right_kernel().basis() == [vector(F2, [1, 1, 1])]
+        B = matrix(F2, [[1, 1], [0, 1]])
+        assert B * B == 1 and ~B == B
+        M = MatrixSpace(F2, 200, 200).random_element()
+        assert M * (M + 1) == M * M + M
+        assert (M * M.transpose()).transpose() == M * M.transpose()
+        v = vector(F2, [1, 0, 1])
+        assert type(v).__name__ == "Vector_mod2_dense"
+        assert A * v == vector(F2, [1, 1, 0]) and v * v == 0
+        N = matrix(F2, 2, 3)
+        assert set_matrix_mod2_from_numpy(N, numpy.array([[1, 0, 1], [0, 1, 0]], dtype=numpy.int8)) == 1
+        assert N == matrix(F2, [[1, 0, 1], [0, 1, 0]])
+        assert (A.numpy() == numpy.array([[1, 1, 0], [0, 1, 1], [1, 0, 1]])).all()
+        print("m4ri-m4rie ok")
+        EOF
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-m4ri-m4rie ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_M4RI_M4RIE_VERSION: ${{ matrix.version }}
+
+    # auditwheel vendors M4RI and M4RIE (GPL) and gmp (LGPL).
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gmp
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/m4ri-${M4RI_VERSION}.tar.gz" "https://github.com/malb/m4ri/releases/download/${M4RI_VERSION}/m4ri-${M4RI_VERSION}.tar.gz"
+          echo "${M4RI_SHA256}  gpl-sources/m4ri-${M4RI_VERSION}.tar.gz" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/m4rie-${M4RIE_VERSION}.tar.gz" "https://github.com/malb/m4rie/releases/download/${M4RIE_VERSION}/m4rie-${M4RIE_VERSION}.tar.gz"
+          echo "${M4RIE_SHA256}  gpl-sources/m4rie-${M4RIE_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-m4ri-m4rie-${{ env.PASSAGEMATH_M4RI_M4RIE_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish passagemath-m4ri-m4rie ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-m4ri-m4rie
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-m4ri-m4rie-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gmp, M4RI and M4RIE
