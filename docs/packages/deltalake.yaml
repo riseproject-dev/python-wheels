@@ -3,8 +3,12 @@ source-code: https://github.com/delta-io/delta-rs
 license: Apache-2.0
 versions:
 - version: 0.19.2
+  tag: deltalake-v0.19.2-20261229131456
   files:
   - python: 3.11-abi3:manylinux
+    filename: deltalake-0.19.2-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 5c13c43d3405b5c384d9bf75388d204887ece30ae5d52cf4f8d2176d5927c790
+    requires-python: '>=3.8'
 - version: 1.6.3
   tag: deltalake-v1.6.3-20260902125649
   files:
