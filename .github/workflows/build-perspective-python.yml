@@ -1,0 +1,258 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `lint_and_docs`, `build_js`, `build_python_sdist` and
+# `test_python_sdist` jobs of
+# https://github.com/perspective-dev/perspective/blob/v5.13.1/.github/workflows/build.yaml
+name: Build perspective-python wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/perspective-python.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-perspective-python.yml'
+      - 'docs/packages/perspective-python.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: perspective-python
+      version: ${{ inputs.version }}
+
+  # The sdist carries the WebAssembly anywidget bundle and the JupyterLab extension,
+  # which only upstream's emscripten build produces; none of it is architecture-specific.
+  sdist:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build perspective-python ${{ matrix.version }} sdist
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      PERSPECTIVE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout perspective v${{ env.PERSPECTIVE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: perspective-dev/perspective
+          ref: v${{ env.PERSPECTIVE_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/perspective-python
+          persist-credentials: false
+
+      - name: Apply perspective-python patches
+        run: git apply -v python-wheels/patches/perspective-python/${{ env.PERSPECTIVE_VERSION }}/*.patch
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
+        with:
+          node-version: 22
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: '3.11'
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install dependencies
+        run: |
+          npm install -g pnpm@12
+          pnpm install
+          uv pip install -r rust/perspective-python/requirements.txt
+
+      - name: Metadata Build
+        run: pnpm run build --ci
+        env:
+          PACKAGE: metadata
+
+      - name: WebAssembly Build
+        run: pnpm run build --ci
+        env:
+          PACKAGE: server,client,viewer,viewer-datagrid,viewer-charts,viewer-summary,react,anywidget
+
+      - name: Build extension
+        run: pnpm run build
+        env:
+          PACKAGE: anywidget,jupyterlab
+
+      # Upstream's wheels ship no notice for the C++ libraries the server links statically.
+      - name: Collect the licenses of the C++ dependencies
+        working-directory: rust/perspective-server/build/release
+        run: |
+          set -euo pipefail
+          dest="$GITHUB_WORKSPACE/rust/perspective-python"
+          cp arrow-src/LICENSE.txt "$dest/LICENSE_arrow.txt"
+          cp arrow-src/NOTICE.txt "$dest/LICENSE_arrow_NOTICE.txt"
+          cp Boost-src/LICENSE_1_0.txt "$dest/LICENSE_boost.txt"
+          cp date-src/LICENSE.txt "$dest/LICENSE_date.txt"
+          cp exprtk-src/license.txt "$dest/LICENSE_exprtk.txt"
+          cp hopscotch-src/LICENSE "$dest/LICENSE_hopscotch-map.txt"
+          cp ordered-map-src/LICENSE "$dest/LICENSE_ordered-map.txt"
+          cp rapidjson-src/license.txt "$dest/LICENSE_rapidjson.txt"
+          cp re2-src/LICENSE "$dest/LICENSE_re2.txt"
+          cp protobuf-src/LICENSE "$dest/LICENSE_protobuf.txt"
+          cp protobuf-src/third_party/utf8_range/LICENSE "$dest/LICENSE_utf8_range.txt"
+          cp _deps/absl-src/LICENSE "$dest/LICENSE_abseil-cpp.txt"
+
+      - name: Python Build sdist
+        run: pnpm run build
+        env:
+          PACKAGE: python
+          PSP_BUILD_SDIST: 1
+
+      # The sdist depends on the perspective-{client,server,migrate} crates; packaging
+      # them from this checkout carries the patches and the generated sources.
+      - name: Package
+        run: cargo package --config .cargo/release.toml --no-verify --allow-dirty -p perspective-client -p perspective-server -p perspective-migrate
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: perspective-python-${{ env.PERSPECTIVE_VERSION }}-sdist
+          path: rust/target/wheels/*.tar.gz
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: perspective-python-${{ env.PERSPECTIVE_VERSION }}-crates
+          path: rust/target/package/*.crate
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, sdist]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build perspective-python ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PERSPECTIVE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Download sdist
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: perspective-python-${{ env.PERSPECTIVE_VERSION }}-sdist
+          path: dist
+
+      - name: Download crates
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: perspective-python-${{ env.PERSPECTIVE_VERSION }}-crates
+          path: crates
+
+      - name: Extract sdist and crates
+        run: |
+          set -euo pipefail
+          tar xzf dist/perspective_python-*.tar.gz
+          for crate in crates/*.crate; do tar xzf "$crate" -C crates; done
+
+      # protoc-bin-vendored has no riscv64 protoc, so build the release the
+      # perspective-server crate pins and hand it over through PROTOC (see the patch).
+      - name: Build wheel
+        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
+        with:
+          package-dir: perspective_python-${{ env.PERSPECTIVE_VERSION }}
+          output-dir: wheelhouse
+        env:
+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          CIBW_BEFORE_ALL_LINUX: >-
+            set -eux &&
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+            server=$(ls -d /project/crates/perspective-server-*/) &&
+            protobuf=$(sed -n 's/^set(DEFAULT_PROTOBUF_VERSION "\(.*\)")$/\1/p' "$server/cmake/modules/FindProtoc.cmake") &&
+            git clone --depth 1 --branch "v$protobuf" https://github.com/protocolbuffers/protobuf.git /tmp/protobuf &&
+            cmake -S /tmp/protobuf -B /tmp/protobuf-build -DCMAKE_BUILD_TYPE=Release
+            -Dprotobuf_BUILD_TESTS=OFF -Dprotobuf_FORCE_FETCH_DEPENDENCIES=ON &&
+            cmake --build /tmp/protobuf-build --target protoc --parallel "$(nproc)" &&
+            install -m 755 /tmp/protobuf-build/protoc /usr/local/bin/protoc &&
+            protoc --version &&
+            mkdir -p "$HOME/.cargo" &&
+            printf '[patch.crates-io]\n' > "$HOME/.cargo/config.toml" &&
+            for crate in perspective-client perspective-server perspective-migrate; do
+            printf '%s = { path = "%s" }\n' "$crate" "$(ls -d /project/crates/$crate-[0-9]*/)" >> "$HOME/.cargo/config.toml";
+            done &&
+            cat "$HOME/.cargo/config.toml"
+          # Upstream's release wheels are abi3; the sdist's pyproject leaves the feature off.
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$PATH:$HOME/.cargo/bin"
+            PROTOC=/usr/local/bin/protoc
+            MATURIN_PEP517_ARGS="--features=abi3"
+            PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+            PIP_PREFER_BINARY=true
+          # Upstream's requirements.txt, narrowed to what perspective.tests imports;
+          # numpy, pandas and pyarrow move to the nearest release with a riscv64 wheel.
+          CIBW_TEST_REQUIRES: >-
+            anywidget==0.11.0 duckdb==2.0.0 Faker==26.0.0 numpy==2.2.2 pandas==2.3.3
+            polars==2.1.0 psutil==6.0.0 pyarrow==26.0.1 pytest==8.2.2 pytest-asyncio==0.25.3
+            pytest-timeout==2.3.1 python-dateutil==2.9.0.post0 robyn==0.88.0
+            starlette==1.6.0 tornado==6.5.8 websocket-client==1.8.0
+          CIBW_TEST_COMMAND: >-
+            python -c "import importlib.metadata as m, perspective;
+            names = {p.name for p in m.files('perspective-python') if '.dist-info/' in str(p)};
+            need = {'LICENSE.md', 'LICENSE_THIRDPARTY_cargo.yml', 'LICENSE_arrow.txt', 'LICENSE_protobuf.txt', 'LICENSE_abseil-cpp.txt', 'LICENSE_re2.txt', 'LICENSE_boost.txt'};
+            assert need <= names, need - names;
+            files = {str(p) for p in m.files('perspective-python')};
+            assert 'perspective/perspective.abi3.so' in files, sorted(files);
+            assert any('labextensions/@perspective-dev/jupyterlab/package.json' in f for f in files)" &&
+            python -m pytest -v --pyargs perspective.tests --timeout=300
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: perspective-python-${{ env.PERSPECTIVE_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish perspective-python ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: perspective-python
+      version: ${{ matrix.version }}
