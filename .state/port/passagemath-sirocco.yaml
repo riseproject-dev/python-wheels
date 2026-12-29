@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   TRIAGE 2026-12-28. Latest PyPI release 10.8.17 (requires_python >=3.11,<3.15). PyPI ships an sdist plus macOS and manylinux/musllinux x86_64/aarch64 wheels for cp311-cp314 and cp314t, no riscv64. pypi.riseproject.dev/simple/passagemath-sirocco/ is 404, there is no package/passagemath-sirocco branch or PR and no build workflow on main: genuine gap. Package file declares 10.8.17 with 10 targets (3.11-3.14 and 3.14t, manylinux and musllinux).
   Dependencies: runtime and build-system requirement passagemath-modules~=10.8.17.0 is now on RISE for cp311-cp314t manylinux and musllinux. cysignals 1.13.1 and cython 3.3.2 have riscv64 wheels on RISE; passagemath-setup, passagemath-environment and pkgconfig are py3-none-any; passagemath-conf 10.8.17 is sdist-only, as for the other passagemath ports. Test extras (combinat, graphs, groups, polyhedra, repl, schemes) are not runtime requirements and only some are on RISE, so keep the test to an import/doctest set that needs modules alone (follow the sibling ports).

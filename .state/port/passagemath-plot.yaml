@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triage 2026-12-28, passagemath-plot 10.8.17 (PyPI latest, requires-python >=3.11,<3.15).
   Gap: upstream ships compiled cp311-cp314 and cp314t wheels for manylinux and musllinux on x86_64 and aarch64, plus an sdist. No riscv64 wheel on PyPI or on RISE. main has no build-passagemath-plot.yml, and no PR exists on package/passagemath-plot. The sdist compiles 7 Cython extensions (sage/plot/complex_plot.pyx and sage/plot/plot3d/*.pyx); nothing CUDA, x86-only or vendored-binary.

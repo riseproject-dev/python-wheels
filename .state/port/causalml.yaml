@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triaged 2026-12-28 against causalml 0.18.0, the latest on PyPI (requires_python >=3.11). No riscv64 wheel on PyPI; pypi.riseproject.dev/simple/causalml/ is 404. main had no build-causalml.yml and no package file; no pull request on package/causalml.
   Gap: upstream ships cp311 and cp312 wheels for manylinux_2_28 x86_64, macOS arm64 and win_amd64, plus an sdist. They hold 8 Cython extensions (inference/tree/uplift.pyx, tree/causal/{_criterion,_builder}.pyx, tree/_tree/{_typedefs,_criterion,_splitter,_utils,_tree}.pyx), scikit-learn style. Package file targets from check_versions.py: 3.11:manylinux and 3.12:manylinux (upstream skips musllinux).
