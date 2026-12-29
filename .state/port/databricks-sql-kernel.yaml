@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- pyarrow==26.0.1
+status: queued
 notes: |
   Re-triaged 2026-12-28. Genuine gap, still blocked on pyarrow for CPython 3.11.
 
@@ -29,3 +27,5 @@ notes: |
   cp311-manylinux. Unblock when pyarrow 26.0.1 is no longer pending (cp311
   riscv64 wheel published); then triage again and write
   docs/packages/databricks-sql-kernel.yaml for the latest release.
+
+  Unblocked by the orchestrator: pyarrow==26.0.1 now available.

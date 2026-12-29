@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- pyarrow==26.0.1
+status: queued
 notes: |
   Triaged 2026-12-28 against live PyPI 5.8.2 (MIT, Requires-Python >=3.11,
   source https://github.com/pmgraham/datagrunt). Genuine gap: upstream ships one
@@ -20,3 +18,5 @@ notes: |
   backfilling (run 52289359795). Unblocks when pyarrow 26.0.1 is published
   (or any cp311 manylinux riscv64 pyarrow >=24 appears on the RISE index);
   triage again then and write the package file.
+
+  Unblocked by the orchestrator: pyarrow==26.0.1 now available.

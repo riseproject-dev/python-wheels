@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- pyarrow==26.0.1
+status: queued
 notes: |
   Triaged 2026-12-28. The gap is real and nothing but the cp311 pyarrow wheel stops a port.
 
@@ -45,3 +43,5 @@ notes: |
   tests, then runs `pytest -v -s` (python/tests/test_session.py, 50 tests). Several tests are skipif
   on polars, and polars-runtime riscv64 wheels are on RISE. S3/localstack tests have to be
   deselected or skipped on riscv64.
+
+  Unblocked by the orchestrator: pyarrow==26.0.1 now available.

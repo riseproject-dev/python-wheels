@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- pyarrow==26.0.1
+status: queued
 notes: |
   Rechecked 2026-12-28. The vineyard port has a real gap. Only one runtime
   dependency is still missing: pyarrow for cp311 riscv64.
@@ -42,3 +40,5 @@ notes: |
   libcuckoo submodules. The sources have no x86 intrinsics.
   USE_LIBUNWIND is soft-optional. Boost, etcd-cpp-apiv3 and the redis libraries
   are needed only by the server build, which vineyard-bdist covers.
+
+  Unblocked by the orchestrator: pyarrow==26.0.1 now available.
