@@ -1,41 +1,28 @@
 status: porting
 version: 2.4.118
-run: 52469563597
-worker: 52488942805
+run: null
 notes: |
-  2026-12-29. Answer to the question below: set back to porting. Build 52469563597 was
-  dispatched on head 3a9a92dfe with version 2.4.118 and is the build of the head commit:
-  `run` keeps it. Nothing to repair unless that build ends red.
+  2026-12-29. Repair of PR #6642 after build 52469563597 (head 3a9a92dfe,
+  version 2.4.118) failed on both targets after about 6 minutes each. The
+  wheels built and libdrm's meson suite passed (6 OK, 2 SKIP), but the
+  post-build check failed: `cibw-repair-wheel-command: ''` is dropped by
+  _build-cibuildwheel.yml, so cibuildwheel ran its default auditwheel
+  repair, which found the system libdrm of the image (2.4.128 on
+  manylinux_2_39, 2.4.124 on musllinux_1_2) and grafted it as
+  libdrm-<hash>.so, rewriting the NEEDED of libdrm_amdgpu and the others.
+  Upstream's release.yml (cmeel docker = pip wheel) never repairs.
 
-  Duplicate port worker, nothing to repair: set `status: porting` again
-  (keep `run: null`) so that the orchestrator dispatches the build of PR
-  #6642. Leaving it needs-maintainer holds the port.
+  Fix, one new commit "cmeel-libdrm: keep the wheel unrepaired": the repair
+  command is now `cp {wheel} {dest_dir}`, as in build-cmeel-autoconf.yml and
+  build-cmeel-glslang.yml.
 
-  This worker run (52462553613) was dispatched by the 06:13 tick on
-  2026-12-29 together with run 52462842761, which ported the package and
-  opened draft PR #6642 (head 3a9a92dfe, one commit: build-cmeel-libdrm.yml,
-  patches/cmeel-libdrm/2.4.118/0001-ship-the-licence-notices.patch,
-  `patched: true` on 2.4.118). When this session started, the PR checks were
-  green (setup, check_commit_messages, check_patches, check_packages_yaml;
-  the pull_request run 52465066224 built nothing, as expected), there was no
-  workflow_dispatch build on the head commit yet, and there were no comments
-  or reviews. With no red run, no feedback and no flake, this session made no
-  commit and asked for no rerun. The rules make that needs-maintainer.
+  Local reproduction (about 5 min, QEMU) in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  with the patch applied: pip wheel, then auditwheel repair reproduced the
+  exact CI assertion (libdrm-f2b1a012.so.2.128.0); the unrepaired wheel
+  passed the workflow's post-build check (NEEDED libc.so.6, libdrm.so.2)
+  and the smoke test (format=XR24 modifier=X_TILED). musllinux was not run
+  locally; it failed the same way in CI and gets the same fix.
 
-  Review of the PR, no defect found: matrix from setup (3.11:manylinux,
-  3.11:musllinux), py3-none-${platform}_riscv64 artifacts, ref
-  v<version>.c1, both triggers, no push trigger. Upstream's ExternalProject
-  runs `ninja test` (libdrm's meson suite) in the build. The smoke test links
-  libdrm, amdgpu, radeon and nouveau. The post-build check asserts RISC-V ELF,
-  NEEDED, COPYING and no libdrm_intel. The description matches the template.
-
-  Evidence from the first worker (local QEMU, about 3.5 min per wheel): both
-  wheels built in manylinux_2_39_riscv64 and musllinux_1_2_riscv64, with
-  meson tests 6 OK and 2 SKIP (they need a DRM device). The post-build check
-  and smoke test passed. Porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba.
-  This session ran nothing locally.
-
-  Next once porting: the orchestrator dispatches build-cmeel-libdrm.yml with
-  version 2.4.118 on package/cmeel-libdrm. On red, read the failing job of
-  that run.
+  Next: the orchestrator dispatches build-cmeel-libdrm.yml with 2.4.118 on
+  the new head. On red, read the failing job of that run.
