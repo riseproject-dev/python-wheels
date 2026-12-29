@@ -3,9 +3,18 @@ source-code: https://github.com/cmake-wheel/cmeel-tinyxml2.git
 license: Zlib
 versions:
 - version: 10.0.0
+  tag: cmeel-tinyxml2-v10.0.0-20261229153620
   files:
   - python: 3.11:manylinux
+    filename: cmeel_tinyxml2-10.0.0-0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 45f337487b900b6fadab45c4ab3126737c32982df8801a11bca8cbcd8448596f
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.11:musllinux
+    filename: cmeel_tinyxml2-10.0.0-0-py3-none-musllinux_1_2_riscv64.whl
+    sha256: 28fb02705dcc49ff5684b2243da83ab6f3fd746a97680e2af8410a9104c59ab1
+    platform: musllinux
+    requires-python: '>= 3.8'
 - version: 11.0.0
   tag: cmeel-tinyxml2-v11.0.0-20260921081643
   files:
