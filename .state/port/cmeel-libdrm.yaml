@@ -1,42 +1,36 @@
-status: porting
+status: needs-maintainer
 version: 2.4.118
 run: null
 notes: |
-  Port of 2.4.118 (PyPI latest, only release; no riscv64 wheel on PyPI,
-  pypi.riseproject.dev/simple/cmeel-libdrm/ 404). No branch or PR existed
-  before this run; this run leaves the first commit on package/cmeel-libdrm.
+  Duplicate port worker, nothing to repair: set `status: porting` again
+  (keep `run: null`) so that the orchestrator dispatches the build of PR
+  #6642. Leaving it needs-maintainer holds the port.
 
-  Workflow: build-cmeel-libdrm.yml, modelled on build-cmeel-hwloc.yml.
-  _build-cibuildwheel.yml from tag v<version>.c1 (build-number 1), matrix
-  from setup (3.11:manylinux, 3.11:musllinux), py3-none-<platform>_riscv64
-  artifacts, repair disabled like the other cmeel ports, test command links
-  a program against libdrm, libdrm_amdgpu, libdrm_radeon and libdrm_nouveau
-  and checks drmGetFormatName/drmGetFormatModifierName; post-build asserts
-  the libraries, RISC-V ELF, NEEDED within libc/libm/libpthread/libdrm,
-  COPYING, amdgpu.ids, and no libdrm_intel.
-  Correction to the triage: on riscv64 libdrm's meson auto-disables
-  freedreno, etnaviv, vc4 (arm/aarch64 only) and intel (x86 only), so the
-  wheel has libdrm, amdgpu, radeon, nouveau, like upstream's x86_64 wheel
-  minus intel. No flags added.
+  This worker run (52462553613) was dispatched by the 06:13 tick on
+  2026-12-29 together with run 52462842761, which ported the package and
+  opened draft PR #6642 (head 3a9a92dfe, one commit: build-cmeel-libdrm.yml,
+  patches/cmeel-libdrm/2.4.118/0001-ship-the-licence-notices.patch,
+  `patched: true` on 2.4.118). When this session started, the PR checks were
+  green (setup, check_commit_messages, check_patches, check_packages_yaml;
+  the pull_request run 52465066224 built nothing, as expected), there was no
+  workflow_dispatch build on the head commit yet, and there were no comments
+  or reviews. With no red run, no feedback and no flake, this session made no
+  commit and asked for no rerun. The rules make that needs-maintainer.
 
-  Patch 0001-ship-the-licence-notices.patch (To upstream): libdrm and the
-  wrapper have no licence file, so at install time CMake collects the
-  distinct MIT header of every .c/.h of the tarball (97 notices) into
-  share/cmeel-libdrm/COPYING. docs/packages/cmeel-libdrm.yaml gets
-  patched: true on 2.4.118, nothing else.
+  Review of the PR, no defect found: matrix from setup (3.11:manylinux,
+  3.11:musllinux), py3-none-${platform}_riscv64 artifacts, ref
+  v<version>.c1, both triggers, no push trigger. Upstream's ExternalProject
+  runs `ninja test` (libdrm's meson suite) in the build. The smoke test links
+  libdrm, amdgpu, radeon and nouveau. The post-build check asserts RISC-V ELF,
+  NEEDED, COPYING and no libdrm_intel. The description matches the template.
 
-  Local validation (QEMU, ~3.5 min per wheel, porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  pulled; builds ran directly in the cibuildwheel images
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  and quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80
-  with python3.11 -m pip wheel, patch applied): both wheels built
-  (cmeel_libdrm-2.4.118-1-py3-none-manylinux_2_39_riscv64.whl and
-  ...-musllinux_1_2_riscv64.whl). libdrm's own meson tests run inside the
-  build (ExternalProject TEST_COMMAND): 6 OK, 2 SKIP (threaded, drmdevice
-  need a DRM device), 0 fail. The workflow's post-build check and smoke
-  test pass on both wheels. Not run locally: cibuildwheel itself and the
-  publish job, left to CI.
+  Evidence from the first worker (local QEMU, about 3.5 min per wheel): both
+  wheels built in manylinux_2_39_riscv64 and musllinux_1_2_riscv64, with
+  meson tests 6 OK and 2 SKIP (they need a DRM device). The post-build check
+  and smoke test passed. Porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba.
+  This session ran nothing locally.
 
-  Next: the orchestrator dispatches the build on the PR branch; on red,
-  read the failing job of that run.
+  Next once porting: the orchestrator dispatches build-cmeel-libdrm.yml with
+  version 2.4.118 on package/cmeel-libdrm. On red, read the failing job of
+  that run.
