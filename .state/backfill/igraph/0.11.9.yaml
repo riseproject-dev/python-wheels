@@ -1,6 +1,5 @@
 status: backfilling
 run: 52550573451
-rerun: true
 notes: |
   Run 52550573451 (attempt 1), after 7a7140755 "igraph: fix build" (RISE index
   repeated in cibw-environment-linux): the manylinux job 162591690033 passed
