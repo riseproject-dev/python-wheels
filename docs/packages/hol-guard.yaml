@@ -294,5 +294,6 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 3.63.0
+  patched: true
   files:
   - python: 3.11:manylinux
