@@ -3,5 +3,13 @@ source-code: https://github.com/njzjz/lammps-wheel
 license: GPL-2.0-only
 versions:
 - version: 2025.7.22.4.0
+  tag: lammps-v2025.7.22.4.0-20261229171752
   files:
   - python: 3.11:manylinux
+    filename: lammps-2025.7.22.4.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: 3006d17cd54c3985ee154a3ccaf1cfd7465660c2312f0ea98745c72e9dc95643
+    platform: manylinux
+    requires-python: '>=3.7'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
