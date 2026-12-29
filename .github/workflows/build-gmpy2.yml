@@ -41,23 +41,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build gmpy2 ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build gmpy2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python: ["cp312", "cp313", "cp314", "cp314t"]
-        include:
-          # Cython, a hard test-only requirement (test-extras builds and imports
-          # a Cython extension against gmpy2's headers), publishes no
-          # free-threaded wheel on any architecture, so the suite cannot run
-          # under cp314t.
-          - python: "cp314t"
-            test_skip: "*"
-        # musllinux dropped: test-extras' numpy and cython both have no
-        # musllinux riscv64 wheel on PyPI or our registry, so CIBW_TEST_EXTRAS
-        # cannot resolve in a musl venv (same reasoning as the tree-sitter-*
-        # family dropping musllinux for its own test dependency).
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -65,7 +53,7 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "gmpy2/gmpy2"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
       pre-build: |-
         rm -rf "python-wheels"
@@ -80,7 +68,7 @@ jobs:
           printf -v "$pw_key" '%s' "$pw_value"
           export "$pw_key"
         done < "$GITHUB_ENV"
-      cibw-build: "${{ matrix.python }}-manylinux_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # The reusable workflow checks the source out into gmpy2/, so the
       # container's working directory is /project and the package is
       # /project/gmpy2. Upstream's before-all and repair-wheel-command call
@@ -97,11 +85,15 @@ jobs:
       # numpy/cython test-extras, which have no riscv64 wheel on PyPI; it is
       # repeated here because CIBW_ENVIRONMENT_LINUX replaces the shared
       # CIBW_ENVIRONMENT that carries it.
-      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple LD_LIBRARY_PATH=/project/.local/lib:$LD_LIBRARY_PATH PKG_CONFIG_PATH=/project/.local/lib/pkgconfig PYTEST_ADDOPTS=--verbose SETUPTOOLS_SCM_PRETEND_VERSION_FOR_GMPY2=${{ matrix.version }}"
-      cibw-test-skip: "${{ matrix.test_skip }}"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true LD_LIBRARY_PATH=/project/.local/lib:$LD_LIBRARY_PATH PKG_CONFIG_PATH=/project/.local/lib/pkgconfig PYTEST_ADDOPTS=--verbose SETUPTOOLS_SCM_PRETEND_VERSION_FOR_GMPY2=${{ matrix.version }}"
+      # Cython, a hard test-only requirement (test-extras builds and imports
+      # a Cython extension against gmpy2's headers), publishes no
+      # free-threaded wheel on any architecture, so the suite cannot run on a
+      # free-threaded interpreter.
+      cibw-test-skip: "${{ endsWith(matrix.python, 't') && '*' || '' }}"
 
   verify_wheels:
-    name: Test gmpy2 ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Test gmpy2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -109,26 +101,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python: ["cp312", "cp313", "cp314", "cp314t"]
-        include:
-          # Cython, a hard test-only requirement (test-extras builds and imports
-          # a Cython extension against gmpy2's headers), publishes no
-          # free-threaded wheel on any architecture, so the suite cannot run
-          # under cp314t.
-          - python: "cp314t"
-            test_skip: "*"
-        # musllinux dropped: test-extras' numpy and cython both have no
-        # musllinux riscv64 wheel on PyPI or our registry, so CIBW_TEST_EXTRAS
-        # cannot resolve in a musl venv (same reasoning as the tree-sitter-*
-        # family dropping musllinux for its own test dependency).
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       GMPY2_VERSION: ${{ matrix.version }}
     steps:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: gmpy2-${{ env.GMPY2_VERSION }}-${{ matrix.python }}-manylinux_riscv64
+          name: gmpy2-${{ env.GMPY2_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
       - name: Check the extension made it into the wheel
