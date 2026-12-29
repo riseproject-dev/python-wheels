@@ -1,0 +1,6 @@
+status: parked
+notes: |
+  2026-12-29. Not built by RISE. 3.17.4 is the last release of the 3.x line: a py3-none wheel
+  that bundles a prebuilt mavsdk_server binary, with no C++ extension in its tree.
+  build-mavsdk.yml builds the 4.x extension and fails on it (`The source directory "/io/cpp"
+  does not exist`, run 52417671521).
