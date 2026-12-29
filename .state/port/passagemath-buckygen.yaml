@@ -38,7 +38,14 @@ notes: |
   dependency and a Docker flake, nothing to reproduce.
 
   Next: once those six versions are published, the package returns to
-  porting with PR #6627 open. The next worker should request a rebuild
+  porting with PR #6627 open.
+
+  Rechecked 2026-12-29 05:00 UTC (a second worker, launched by a tick that
+  read the porting state before the previous worker's commit landed): RISE
+  still has only 10.8.13, 10.8.16 and 10.8.17 of passagemath-categories and
+  passagemath-objects, no backfill state exists for the missing versions,
+  PR #6627 is unchanged at 82e89ab36 with no comment or review, PyPI latest
+  is 10.8.17. Nothing to change; nothing was run locally. The next worker should request a rebuild
   (rerun: true on run 52410795116, attempt 1, or a fresh dispatch) and expect
   every row green with the 60-minute timeout. Unchanged follow-up: once
   passagemath-graphs 10.8.17 is on RISE, upstream's doctest of
