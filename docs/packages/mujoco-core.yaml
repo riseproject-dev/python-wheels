@@ -2,6 +2,24 @@ package-name: mujoco-core
 source-code: https://github.com/google-deepmind/mujoco
 license: Apache-2.0
 versions:
+- version: 4.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
+- version: 4.0.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
 - version: 4.1.0
   tag: mujoco-core-v4.1.0-20261212190847
   files:
@@ -25,24 +43,6 @@ versions:
     filename: mujoco_core-4.1.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: f494a845b8a47b8b6ed9f03cf1cd8dc9a57792964b14515a51dc7cf2de43d1e3
     requires-python: '>=3.11'
-  - python: 3.15:manylinux
-  - python: 3.15t:manylinux
-- version: 4.0.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-  - python: 3.14t:manylinux
-  - python: 3.15:manylinux
-  - python: 3.15t:manylinux
-- version: 4.0.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-  - python: 3.14t:manylinux
   - python: 3.15:manylinux
   - python: 3.15t:manylinux
 - version: 4.2.0

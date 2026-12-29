@@ -2,6 +2,12 @@ package-name: hugr
 source-code: https://github.com/quantinuum/hugr/tree/main/hugr-py
 license: Apache-2.0
 versions:
+- version: 0.18.7
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 0.18.8
   tag: hugr-v0.18.8-20261017124245
   files:
@@ -15,12 +21,6 @@ versions:
     filename: hugr-0.18.8-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 9917df608637894be5f5413f4b1b964407d35a11223dc895a9fbf34275410c29
     requires-python: '>=3.10'
-  - python: 3.14t:musllinux
-- version: 0.18.7
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-  - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 0.18.9
   files:

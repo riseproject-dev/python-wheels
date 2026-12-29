@@ -2,9 +2,6 @@ package-name: mavsdk
 source-code: https://github.com/mavlink/MAVSDK
 license: BSD-3-Clause
 versions:
-- version: 4.7.0
-  files:
-  - python: 3.11-abi3:manylinux
 - version: 3.17.4
   files:
   - python: 3.11:manylinux
@@ -45,5 +42,8 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 4.6.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 4.7.0
   files:
   - python: 3.11-abi3:manylinux

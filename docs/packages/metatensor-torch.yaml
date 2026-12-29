@@ -2,6 +2,15 @@ package-name: metatensor-torch
 source-code: https://github.com/metatensor/metatensor
 license: BSD-3-Clause
 versions:
+- version: 0.10.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.10.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.10.8
+  files:
+  - python: 3.11:manylinux
 - version: 0.10.9
   tag: metatensor-torch-v0.10.9-20261218123929
   files:
@@ -30,12 +39,3 @@ versions:
     sha256: 84c9923459a3c851d8a7036b19a3da00892aeb8537e17589faee322496d6159e
     platform: manylinux
     requires-python: '>=3.11'
-- version: 0.10.6
-  files:
-  - python: 3.11:manylinux
-- version: 0.10.7
-  files:
-  - python: 3.11:manylinux
-- version: 0.10.8
-  files:
-  - python: 3.11:manylinux

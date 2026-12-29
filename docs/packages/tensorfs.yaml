@@ -2,13 +2,6 @@ package-name: tensorfs
 source-code: https://github.com/cozy-creator/cozy-creator
 license: MIT
 versions:
-- version: 0.28.0
-  tag: tensorfs-v0.28.0-20261218105633
-  files:
-  - python: 3.11-abi3:manylinux
-    filename: tensorfs-0.28.0-cp311-abi3-manylinux_2_39_riscv64.whl
-    sha256: 831fdd5bbadf21c02912415828366817b38525d545de1757ec4cc260813abfa9
-    requires-python: '>=3.10'
 - version: 0.10.0
   files:
   - python: 3.12-abi3:manylinux
@@ -162,3 +155,10 @@ versions:
 - version: 0.27.0
   files:
   - python: 3.11-abi3:manylinux
+- version: 0.28.0
+  tag: tensorfs-v0.28.0-20261218105633
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: tensorfs-0.28.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 831fdd5bbadf21c02912415828366817b38525d545de1757ec4cc260813abfa9
+    requires-python: '>=3.10'

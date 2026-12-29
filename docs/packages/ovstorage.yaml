@@ -2,6 +2,9 @@ package-name: ovstorage
 source-code: https://github.com/NVIDIA-Omniverse/ovstorage
 license: Apache-2.0
 versions:
+- version: 0.3.0
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 0.5.0
   patched: true
   tag: ovstorage-v0.5.0-20261218213556
@@ -10,6 +13,3 @@ versions:
     filename: ovstorage-0.5.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: b2e16d34a99e1d85693a47e992442e80da4deb380a178a73e6103477978f1ca8
     requires-python: '>=3.11'
-- version: 0.3.0
-  files:
-  - python: 3.11-abi3:manylinux

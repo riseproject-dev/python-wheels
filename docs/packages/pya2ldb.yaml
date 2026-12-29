@@ -2,6 +2,13 @@ package-name: pya2ldb
 source-code: https://github.com/christoph2/pyA2L
 license: GPLv2
 versions:
+- version: 1.0.354
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
 - version: 1.0.355
   tag: pya2ldb-v1.0.355-20261103044649
   files:
@@ -25,13 +32,6 @@ versions:
     filename: pya2ldb-1.0.355-cp315-cp315-manylinux_2_39_riscv64.whl
     sha256: 6c44b6d927f03944f219bf7d763a79a08e78eea4dfc8f6d04a9779da7fa47f57
     requires-python: <3.16,>=3.11
-- version: 1.0.354
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-  - python: 3.15:manylinux
 - version: 1.0.356
   files:
   - python: 3.11:manylinux

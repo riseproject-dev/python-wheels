@@ -2,6 +2,10 @@ package-name: bustapi
 source-code: https://github.com/RUSTxPY/BustAPI
 license: MIT
 versions:
+- version: 0.15.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 0.16.0
   tag: bustapi-v0.16.0-20261225192422
   files:
@@ -16,7 +20,3 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
-- version: 0.15.0
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux

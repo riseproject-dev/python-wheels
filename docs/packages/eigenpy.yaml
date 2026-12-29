@@ -2,6 +2,12 @@ package-name: eigenpy
 source-code: https://github.com/cmake-wheel/eigenpy.git
 license: BSD-2-Clause
 versions:
+- version: 3.5.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
 - version: 3.13.0
   patched: true
   tag: eigenpy-v3.13.0-20261117175939
@@ -22,9 +28,3 @@ versions:
     filename: eigenpy-3.13.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 35f0c457020ac28b5773c955e2f5ed875bc94d7db9b47cef0153eb40fb848c46
     requires-python: '>= 3.10'
-- version: 3.5.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux

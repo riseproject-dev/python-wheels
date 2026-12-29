@@ -2,9 +2,6 @@ package-name: hol-guard
 source-code: https://github.com/hashgraph-online/hol-guard
 license: Apache-2.0
 versions:
-- version: 3.63.0
-  files:
-  - python: 3.11:manylinux
 - version: 3.0.183
   files:
   - python: 3.11:manylinux
@@ -294,5 +291,8 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 3.62.0
+  files:
+  - python: 3.11:manylinux
+- version: 3.63.0
   files:
   - python: 3.11:manylinux

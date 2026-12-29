@@ -2,6 +2,22 @@ package-name: scout-apm
 source-code: https://github.com/scoutapp/scout_apm_python
 license: MIT
 versions:
+- version: 4.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
 - version: 4.1.0
   tag: scout-apm-v4.1.0-20261109154352
   files:
@@ -61,22 +77,6 @@ versions:
     filename: scout_apm-4.1.0-cp315-cp315t-musllinux_1_2_riscv64.whl
     sha256: 8dd7579a35101b03ac7f8764b5767621e5a10bef8f83bddc3704c0a168eb5122
     requires-python: '>=3.10, <4'
-- version: 4.0.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux
-  - python: 3.15t:manylinux
-  - python: 3.15t:musllinux
 - version: 4.2.0
   files:
   - python: 3.11:manylinux

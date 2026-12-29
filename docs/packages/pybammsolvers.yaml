@@ -2,6 +2,12 @@ package-name: pybammsolvers
 source-code: https://github.com/pybamm-team/PyBaMM
 license: BSD-3-Clause
 versions:
+- version: 0.10.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 0.11.0
   patched: true
   license: Unknown
@@ -48,6 +54,20 @@ versions:
     filename: pybammsolvers-0.11.1-cp315-cp315-manylinux_2_39_riscv64.whl
     sha256: da5a4ed96f09c137d24974f2ec43d38f5123d2b07635785eae1e94de5994fe7c
     requires-python: <3.16,>=3.10
+- version: 0.12.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 0.13.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
 - version: 0.14.0
   patched: true
   license: Unknown
@@ -96,23 +116,3 @@ versions:
     filename: pybammsolvers-0.14.1-cp315-cp315-manylinux_2_39_riscv64.whl
     sha256: a7e8951f9d025964b8cbe0477cb99b01c0c7ddc8a1e2bc3df0f275c26fbaf46d
     requires-python: <3.16,>=3.11
-- version: 0.10.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-- version: 0.12.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-  - python: 3.15:manylinux
-- version: 0.13.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-  - python: 3.15:manylinux

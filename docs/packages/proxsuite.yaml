@@ -8,6 +8,24 @@ versions:
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
+- version: 0.8.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.8.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.8.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 0.8.4
   tag: proxsuite-v0.8.4-20261225055819
   files:
@@ -27,21 +45,3 @@ versions:
     filename: proxsuite-0.8.4-0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 53476a71569703b65a449e2ec95426253b6655a95a4b6beee78729fe08d80716
     requires-python: '>= 3.10'
-- version: 0.8.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-- version: 0.8.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-- version: 0.8.2
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux

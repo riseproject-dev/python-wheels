@@ -2,6 +2,22 @@ package-name: neo4j-rust-ext
 source-code: https://github.com/neo4j/neo4j-python-driver-rust-ext
 license: Apache-2.0 AND MIT
 versions:
+- version: 5.28.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+- version: 5.28.8.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
 - version: 6.2.0.0
   tag: neo4j-rust-ext-v6.2.0.0-20260928164550
   files:
@@ -106,19 +122,3 @@ versions:
   - python: 3.14:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux
-- version: 5.28.6.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-- version: 5.28.8.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux

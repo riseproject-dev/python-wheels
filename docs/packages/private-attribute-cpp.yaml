@@ -2,6 +2,66 @@ package-name: private-attribute-cpp
 source-code: https://github.com/Locked-chess-official/private_attribute_cpp
 license: MIT
 versions:
+- version: 2.1.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 2.1.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 2.1.15
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 2.1.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
 - version: 2.1.17
   tag: private-attribute-cpp-v2.1.17-20261021191702
   files:
@@ -271,66 +331,6 @@ versions:
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux
 - version: 2.2.7
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux
-  - python: 3.15t:manylinux
-  - python: 3.15t:musllinux
-- version: 2.1.13
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-- version: 2.1.14
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux
-  - python: 3.15t:manylinux
-  - python: 3.15t:musllinux
-- version: 2.1.15
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux
-  - python: 3.15t:manylinux
-  - python: 3.15t:musllinux
-- version: 2.1.16
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux

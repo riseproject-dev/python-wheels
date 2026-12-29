@@ -11,6 +11,18 @@ versions:
     filename: pyarrow-16.1.0-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: 37f4a7b56c55fe434c6ad070247f3d630169e48cf67baaaf49d1ce9cb41d5c74
     requires-python: '>=3.8'
+- version: 23.0.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 25.0.1
   tag: pyarrow-v25.0.1-20260902125649
   files:
@@ -140,15 +152,3 @@ versions:
   - python: 3.15:musllinux
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux
-- version: 23.0.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux

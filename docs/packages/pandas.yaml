@@ -2,6 +2,19 @@ package-name: pandas
 source-code: https://github.com/pandas-dev/pandas
 license: BSD-3-Clause
 versions:
+- version: 2.2.2+0.gd9cdd2ee5a.dirty
+  tag: pandas-v2.2.2+0.gd9cdd2ee5a.dirty-20260902125649
+  files:
+  - python: 3.11:manylinux
+    filename: pandas-2.2.2+0.gd9cdd2ee5a.dirty-cp311-cp311-manylinux_2_35_riscv64.whl
+    sha256: 36254db877e3411db1abcfdef9e5567cda858d60f0813605386661f7291963ce
+    requires-python: '>=3.9'
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+    filename: pandas-2.2.2+0.gd9cdd2ee5a.dirty-cp312-cp312-manylinux_2_35_riscv64.whl
+    sha256: 777d888a0c041405751601cdb86dd214247a97714473f9d1a96312186616c2f8
+    requires-python: '>=3.9'
+  - python: 3.12:musllinux
 - version: 2.2.3
   tag: pandas-v2.2.3-20260902125649
   warning: We disable test_rolling_var_numerical_issues and test_value_counts_nat.
@@ -229,19 +242,6 @@ versions:
   - python: 3.14:musllinux
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
-- version: 2.2.2+0.gd9cdd2ee5a.dirty
-  tag: pandas-v2.2.2+0.gd9cdd2ee5a.dirty-20260902125649
-  files:
-  - python: 3.11:manylinux
-    filename: pandas-2.2.2+0.gd9cdd2ee5a.dirty-cp311-cp311-manylinux_2_35_riscv64.whl
-    sha256: 36254db877e3411db1abcfdef9e5567cda858d60f0813605386661f7291963ce
-    requires-python: '>=3.9'
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-    filename: pandas-2.2.2+0.gd9cdd2ee5a.dirty-cp312-cp312-manylinux_2_35_riscv64.whl
-    sha256: 777d888a0c041405751601cdb86dd214247a97714473f9d1a96312186616c2f8
-    requires-python: '>=3.9'
-  - python: 3.12:musllinux
 - version: 3.0.5
   patched: true
   tag: pandas-v3.0.5-20261228114944

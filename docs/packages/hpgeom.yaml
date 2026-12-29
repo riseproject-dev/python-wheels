@@ -2,6 +2,24 @@ package-name: hpgeom
 source-code: https://github.com/lsstdesc/hpgeom
 license: GPL-3.0-or-later
 versions:
+- version: 1.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.6.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.7.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 1.8.0
   tag: hpgeom-v1.8.0-20261228174245
   files:
@@ -33,21 +51,3 @@ versions:
     filename: hpgeom-1.8.0-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 731ccd59a6164f33951f26525cafb43849bd2e5edad797ee42c55df6b1448c9e
     requires-python: '>=3.7'
-- version: 1.6.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-- version: 1.6.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-- version: 1.7.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux

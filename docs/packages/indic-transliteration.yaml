@@ -2,9 +2,6 @@ package-name: indic-transliteration
 source-code: https://github.com/indic-transliteration/indic_transliteration_py
 license: MIT
 versions:
-- version: 2.7.6
-  files:
-  - python: 3.11-abi3:manylinux
 - version: 2.5.0
   files:
   - python: 3.12-abi3:manylinux
@@ -27,5 +24,8 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 2.7.5
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.7.6
   files:
   - python: 3.11-abi3:manylinux

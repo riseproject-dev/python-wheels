@@ -52,76 +52,6 @@ versions:
     sha256: fc65c7bccde9fa12f92ad01cfc02afdb244eba66ecc6eb3fbbb7a7e964514713
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
-- version: 1.0.0
-  tag: uuid-utils-v1.0.0-20260918201700
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-    filename: uuid_utils-1.0.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 01061f987f1529d9bf191c4dc274e28c2e681fd49b3f6f07b487faad355f467b
-    requires-python: '>=3.10'
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-    filename: uuid_utils-1.0.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 728938e6bfa38e76ee18589b4ba4af45f7493da494f185f60498b460c98adc0e
-    requires-python: '>=3.10'
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-    filename: uuid_utils-1.0.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 08ff1161ef7e8ddbf46f5b2fb53ea625c18abce9cb41e15b7cb5bac1397b59b7
-    requires-python: '>=3.10'
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-    filename: uuid_utils-1.0.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4a96f27dc129c1c21048c032a5b45eb39a13f4de1ac7b8712ca91b36ecc0625d
-    requires-python: '>=3.10'
-  - python: 3.14t:musllinux
-- version: 1.1.0
-  tag: uuid-utils-v1.1.0-20261021131813
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-    filename: uuid_utils-1.1.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 9c0eed9a28c4b82cba4f99bf5c784d1090cbe210d087fc093e13542bae7b2408
-    requires-python: '>=3.10'
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-    filename: uuid_utils-1.1.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 03d2c7e4bc6792d77d590fc2d567704880031f581df1d48ba3a425ac69ba1905
-    requires-python: '>=3.10'
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-    filename: uuid_utils-1.1.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: b37eb2b5ae529a57d2a39353b2d27aaaa6bc24d515d6c3fce6f37780ccb6bf0e
-    requires-python: '>=3.10'
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-    filename: uuid_utils-1.1.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 7e9115f60fe6cb307eedc819fe5dff8d6a695556f193bcabcb34a95c0ebd8c1b
-    requires-python: '>=3.10'
-  - python: 3.14t:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux
-  - python: 3.15t:manylinux
-  - python: 3.15t:musllinux
-- version: 1.2.0
-  tag: uuid-utils-v1.2.0-20261031204938
-  files:
-  - python: 3.10-abi3:manylinux
-    filename: uuid_utils-1.2.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4b7a6f23a3ce84beb093121b38c218f3bc9799086c9acfe0a7e1ce310316ab9f
-    requires-python: '>=3.10'
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-  - python: 3.14t:manylinux
-    filename: uuid_utils-1.2.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 89d4feacc6016667928a8bbc6d9627f25f9b8c36731642581e565f51927a33c5
-    requires-python: '>=3.10'
-  - python: 3.14t:musllinux
-  - python: 3.15t:manylinux
-  - python: 3.15t:musllinux
 - version: 0.18.0
   tag: uuid-utils-v0.18.0-20261221082714
   files:
@@ -212,6 +142,76 @@ versions:
   files:
   - python: 3.11-abi3:musllinux
   - python: 3.14t:musllinux
+  - python: 3.15t:musllinux
+- version: 1.0.0
+  tag: uuid-utils-v1.0.0-20260918201700
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+    filename: uuid_utils-1.0.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 01061f987f1529d9bf191c4dc274e28c2e681fd49b3f6f07b487faad355f467b
+    requires-python: '>=3.10'
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+    filename: uuid_utils-1.0.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 728938e6bfa38e76ee18589b4ba4af45f7493da494f185f60498b460c98adc0e
+    requires-python: '>=3.10'
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+    filename: uuid_utils-1.0.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 08ff1161ef7e8ddbf46f5b2fb53ea625c18abce9cb41e15b7cb5bac1397b59b7
+    requires-python: '>=3.10'
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+    filename: uuid_utils-1.0.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4a96f27dc129c1c21048c032a5b45eb39a13f4de1ac7b8712ca91b36ecc0625d
+    requires-python: '>=3.10'
+  - python: 3.14t:musllinux
+- version: 1.1.0
+  tag: uuid-utils-v1.1.0-20261021131813
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+    filename: uuid_utils-1.1.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9c0eed9a28c4b82cba4f99bf5c784d1090cbe210d087fc093e13542bae7b2408
+    requires-python: '>=3.10'
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+    filename: uuid_utils-1.1.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 03d2c7e4bc6792d77d590fc2d567704880031f581df1d48ba3a425ac69ba1905
+    requires-python: '>=3.10'
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+    filename: uuid_utils-1.1.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b37eb2b5ae529a57d2a39353b2d27aaaa6bc24d515d6c3fce6f37780ccb6bf0e
+    requires-python: '>=3.10'
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+    filename: uuid_utils-1.1.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7e9115f60fe6cb307eedc819fe5dff8d6a695556f193bcabcb34a95c0ebd8c1b
+    requires-python: '>=3.10'
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 1.2.0
+  tag: uuid-utils-v1.2.0-20261031204938
+  files:
+  - python: 3.10-abi3:manylinux
+    filename: uuid_utils-1.2.0-cp310-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4b7a6f23a3ce84beb093121b38c218f3bc9799086c9acfe0a7e1ce310316ab9f
+    requires-python: '>=3.10'
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+    filename: uuid_utils-1.2.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 89d4feacc6016667928a8bbc6d9627f25f9b8c36731642581e565f51927a33c5
+    requires-python: '>=3.10'
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
   - python: 3.15t:musllinux
 - version: 1.3.0
   files:

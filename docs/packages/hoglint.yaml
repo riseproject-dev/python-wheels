@@ -2,9 +2,6 @@ package-name: hoglint
 source-code: https://github.com/PostHog/hoglint
 license: MIT
 versions:
-- version: 0.3.12
-  files:
-  - python: 3.12-abi3:manylinux
 - version: 0.1.0
   files:
   - python: 3.14-abi3:manylinux
@@ -68,3 +65,6 @@ versions:
 - version: 0.3.11
   files:
   - python: 3.14-abi3:manylinux
+- version: 0.3.12
+  files:
+  - python: 3.12-abi3:manylinux

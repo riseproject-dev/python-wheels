@@ -2,9 +2,6 @@ package-name: bpy
 source-code: https://projects.blender.org/blender/blender
 license: GPL-3.0-or-later
 versions:
-- version: 5.3.1
-  files:
-  - python: 3.13:manylinux
 - version: 4.5.14
   files:
   - python: 3.11:manylinux
@@ -36,5 +33,8 @@ versions:
   files:
   - python: 3.13:manylinux
 - version: 5.3.0
+  files:
+  - python: 3.13:manylinux
+- version: 5.3.1
   files:
   - python: 3.13:manylinux

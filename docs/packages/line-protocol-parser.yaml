@@ -2,6 +2,18 @@ package-name: line-protocol-parser
 source-code: https://github.com/Penlect/line-protocol-parser
 license: MIT
 versions:
+- version: 2.0.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
 - version: 2.0.2
   tag: line-protocol-parser-v2.0.2-20261221142009
   files:
@@ -45,15 +57,3 @@ versions:
     filename: line_protocol_parser-2.0.2-cp315-cp315-musllinux_1_2_riscv64.whl
     sha256: a029c985b4edfc223507f20efbd7872e34b52c1db54bca66e621ac55af55827b
     requires-python: '>=3.10'
-- version: 2.0.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux

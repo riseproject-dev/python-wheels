@@ -2,6 +2,12 @@ package-name: opendal
 source-code: https://github.com/apache/opendal
 license: Apache-2.0
 versions:
+- version: 0.47.9
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 0.47.10
   tag: opendal-v0.47.10-20261027130002
   files:
@@ -13,12 +19,6 @@ versions:
     requires-python: '>=3.10'
   - python: 3.14t:musllinux
 - version: 0.47.12
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-- version: 0.47.9
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux

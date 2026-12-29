@@ -2,6 +2,14 @@ package-name: pillow-avif-plugin
 source-code: https://github.com/fdintino/pillow-avif-plugin/
 license: MIT License
 versions:
+- version: 1.5.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
 - version: 1.6.0
   tag: pillow-avif-plugin-v1.6.0-20260906135258
   files:
@@ -23,11 +31,3 @@ versions:
     filename: pillow_avif_plugin-1.6.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4c7c0a6fe798f5bcacad0bfb02feda7c9709148d693727c8b3c292190eb08062
   - python: 3.14t:musllinux
-- version: 1.5.2
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux

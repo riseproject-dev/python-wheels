@@ -2,14 +2,6 @@ package-name: phono3py
 source-code: https://github.com/phonopy/phono3py
 license: BSD-3-Clause
 versions:
-- version: 4.8.2
-  patched: true
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-  - python: 3.14t:manylinux
 - version: 4.7.0
   files:
   - python: 3.11:manylinux
@@ -25,6 +17,14 @@ versions:
   - python: 3.14:manylinux
   - python: 3.14t:manylinux
 - version: 4.8.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+- version: 4.8.2
+  patched: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux

@@ -2,6 +2,18 @@ package-name: passagemath-graphs
 source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-graphs
 license: GPL-2.0-or-later
 versions:
+- version: 10.8.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 10.8.13
   tag: passagemath-graphs-v10.8.13-20261223082016
   files:
@@ -45,30 +57,6 @@ versions:
     filename: passagemath_graphs-10.8.13-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 2e04a15ecef927c7fa9024fb533e1415822827546b97bd1e8358adef1f42b21c
     requires-python: <3.15,>=3.11
-- version: 10.8.17
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-- version: 10.8.12
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
 - version: 10.8.14
   files:
   - python: 3.11:manylinux
@@ -94,6 +82,18 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 10.8.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.17
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux

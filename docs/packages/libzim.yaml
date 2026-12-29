@@ -2,6 +2,26 @@ package-name: libzim
 source-code: https://github.com/openzim/python-libzim
 license: GPL-3.0-or-later
 versions:
+- version: 3.13.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 4.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
 - version: 4.1.0
   tag: libzim-v4.1.0-20261218100900
   files:
@@ -23,23 +43,3 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: libzim, xapian-core, gcc
-- version: 3.13.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-- version: 4.0.0
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-  - python: 3.14t:manylinux
-  - python: 3.14t:musllinux
-  - python: 3.15t:manylinux
-  - python: 3.15t:musllinux

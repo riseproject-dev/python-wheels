@@ -20,6 +20,10 @@ versions:
     filename: litellm-1.98.0-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 00f1bf2dcfa323a14efae00e3322844a58c38ce4a033df833c5032c7a53a0796
     requires-python: '>=3.10, <3.15'
+- version: 1.98.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.99.0
   tag: litellm-v1.99.0-20260919024020
   files:
@@ -29,6 +33,18 @@ versions:
     filename: litellm-1.99.0-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 054e6b16fbcc9352ab47b90b07f08067e75ef4c395d50dbb7a90f7840b587fa4
     requires-python: '>=3.10, <3.15'
+- version: 1.99.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.99.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.99.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.100.0
   tag: litellm-v1.100.0-20260919023929
   files:
@@ -47,6 +63,22 @@ versions:
     filename: litellm-1.100.1-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: dd56aaf0531879df1b6fd49d6093f4cc8f9de4513cb015864598408dc31133fe
     requires-python: '>=3.10, <3.15'
+- version: 1.100.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.100.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.100.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.100.5
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.101.0
   tag: litellm-v1.101.0-20260919023842
   files:
@@ -56,6 +88,30 @@ versions:
     filename: litellm-1.101.0-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 5fc86eadd09ef88b10654292b6060427062a4035c11f5ed0c4a79eb2d284bf38
     requires-python: '>=3.10, <3.15'
+- version: 1.101.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.101.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.101.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.101.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.101.5
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.101.6
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.102.0
   tag: litellm-v1.102.0-20260921223925
   files:
@@ -74,6 +130,18 @@ versions:
     filename: litellm-1.102.1-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: ca42ecdf458e5f66e5e2a293de03781d0c65234f9635955f54c9215afb46cf18
     requires-python: '>=3.10, <3.15'
+- version: 1.102.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.102.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.102.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.103.0
   tag: litellm-v1.103.0-20260928152534
   files:
@@ -121,6 +189,22 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
+- version: 1.103.8
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.103.9
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.103.10
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.103.11
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.104.0
   files:
   - python: 3.11-abi3:manylinux
@@ -145,6 +229,22 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
+- version: 1.104.6
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.104.7
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.104.8
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.104.9
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.105.0
   files:
   - python: 3.11-abi3:manylinux
@@ -161,6 +261,22 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
+- version: 1.105.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.105.5
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.105.6
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 1.105.7
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.106.0
   files:
   - python: 3.11-abi3:manylinux
@@ -173,30 +289,6 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
-- version: 1.103.8
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.103.9
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.104.6
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.104.7
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.105.4
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.105.5
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
 - version: 1.106.3
   files:
   - python: 3.11-abi3:manylinux
@@ -205,103 +297,11 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
-- version: 1.103.10
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.104.8
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.105.6
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.105.7
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
 - version: 1.106.5
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
 - version: 1.106.6
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.98.1
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.99.2
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.99.3
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.99.4
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.100.2
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.100.3
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.100.4
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.100.5
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.101.1
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.101.2
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.101.3
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.101.4
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.101.5
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.101.6
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.102.2
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.102.3
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.102.4
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.103.11
-  files:
-  - python: 3.11-abi3:manylinux
-  - python: 3.11-abi3:musllinux
-- version: 1.104.9
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux

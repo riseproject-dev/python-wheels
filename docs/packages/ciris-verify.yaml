@@ -2,6 +2,39 @@ package-name: ciris-verify
 source-code: https://github.com/CIRISAI/CIRISVerify
 license: AGPL-3.0-or-later
 versions:
+- version: 15.2.0
+  files:
+  - python: 3.11:manylinux
+- version: 16.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 16.1.0
+  files:
+  - python: 3.11:manylinux
+- version: 16.2.0
+  files:
+  - python: 3.11:manylinux
+- version: 16.2.1
+  files:
+  - python: 3.11:manylinux
+- version: 16.3.0
+  files:
+  - python: 3.11:manylinux
+- version: 17.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 17.1.0
+  files:
+  - python: 3.11:manylinux
+- version: 18.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 19.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 20.0.0
+  files:
+  - python: 3.11:manylinux
 - version: 20.1.0
   tag: ciris-verify-v20.1.0-20261026155839
   files:
@@ -94,39 +127,6 @@ versions:
     filename: ciris_verify-22.0.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 791cd0301d9c8ac2b271d701e0234b110025766191a18a1f3b0e61e6d51236d5
     requires-python: '>=3.10'
-- version: 15.2.0
-  files:
-  - python: 3.11:manylinux
-- version: 16.0.0
-  files:
-  - python: 3.11:manylinux
-- version: 16.1.0
-  files:
-  - python: 3.11:manylinux
-- version: 16.2.0
-  files:
-  - python: 3.11:manylinux
-- version: 16.2.1
-  files:
-  - python: 3.11:manylinux
-- version: 16.3.0
-  files:
-  - python: 3.11:manylinux
-- version: 17.0.0
-  files:
-  - python: 3.11:manylinux
-- version: 17.1.0
-  files:
-  - python: 3.11:manylinux
-- version: 18.0.0
-  files:
-  - python: 3.11:manylinux
-- version: 19.0.0
-  files:
-  - python: 3.11:manylinux
-- version: 20.0.0
-  files:
-  - python: 3.11:manylinux
 - version: 22.1.0
   files:
   - python: 3.11:manylinux

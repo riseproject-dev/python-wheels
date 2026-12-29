@@ -16,6 +16,12 @@ versions:
   - python: 3.14:manylinux
     filename: chia_rs-0.48.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 6d138736443b90bb92c04226ab370d4c78edfa5a2963cd0cf80cfcdd90d161f3
+- version: 0.48.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 0.49.0
   license: Unknown
   tag: chia-rs-v0.49.0-20261002104615
@@ -57,12 +63,6 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 0.52.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12:manylinux
-  - python: 3.13:manylinux
-  - python: 3.14:manylinux
-- version: 0.48.1
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux

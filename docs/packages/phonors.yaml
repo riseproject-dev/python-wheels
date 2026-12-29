@@ -2,6 +2,12 @@ package-name: phonors
 source-code: https://github.com/phonopy/phonors
 license: BSD-3-Clause
 versions:
+- version: 0.4.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.5.0
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 0.6.0
   tag: phonors-v0.6.0-20261221141616
   files:
@@ -9,6 +15,12 @@ versions:
     filename: phonors-0.6.0-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: b664d528b7dc002143e9cdd72bec7bec830e013f19c199953dea5ecad5265f0c
     requires-python: '>=3.10'
+- version: 0.7.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.8.0
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 0.9.0
   tag: phonors-v0.9.0-20261221085745
   files:
@@ -16,18 +28,6 @@ versions:
     filename: phonors-0.9.0-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: fc50fa9b95eb03aca262e950449ba26c756dfe2f258b14fdb85b882956202abc
     requires-python: '>=3.10'
-- version: 0.4.0
-  files:
-  - python: 3.11-abi3:manylinux
-- version: 0.5.0
-  files:
-  - python: 3.11-abi3:manylinux
-- version: 0.7.0
-  files:
-  - python: 3.11-abi3:manylinux
-- version: 0.8.0
-  files:
-  - python: 3.11-abi3:manylinux
 - version: 0.9.1
   files:
   - python: 3.11-abi3:manylinux

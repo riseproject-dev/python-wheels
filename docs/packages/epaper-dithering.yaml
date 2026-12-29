@@ -2,6 +2,20 @@ package-name: epaper-dithering
 source-code: https://github.com/OpenDisplay-org/epaper-dithering
 license: MIT
 versions:
+- version: 6.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
 - version: 6.1.1
   tag: epaper-dithering-v6.1.1-20261016194439
   files:
@@ -26,20 +40,6 @@ versions:
     filename: epaper_dithering-6.1.1-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 721f7aacab8130d7c283d30f9ce972919e67dfb87c146cca2618e3d579c03fe6
     requires-python: '>=3.11'
-  - python: 3.14t:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15t:manylinux
-- version: 6.1.0
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.14t:manylinux
   - python: 3.14t:musllinux
   - python: 3.15:manylinux
   - python: 3.15t:manylinux

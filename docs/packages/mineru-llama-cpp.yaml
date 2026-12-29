@@ -2,16 +2,6 @@ package-name: mineru-llama-cpp
 source-code: https://github.com/opendatalab/mineru-llama-cpp
 license: MIT
 versions:
-- version: 0.2.3
-  tag: mineru-llama-cpp-v0.2.3-20261218105828
-  files:
-  - python: 3.11-abi3:manylinux
-    filename: mineru_llama_cpp-0.2.3-cp311-abi3-manylinux_2_39_riscv64.whl
-    sha256: e87cd39bbd1285d2486574261802120747264d73578942c57c8183082b7ba276
-    requires-python: '>=3.11'
-  gpl-sources:
-    filename: gpl-sources.tar
-    description: gcc
 - version: 0.1.3
   files:
   - python: 3.11-abi3:manylinux
@@ -30,6 +20,16 @@ versions:
 - version: 0.2.2
   files:
   - python: 3.11-abi3:manylinux
+- version: 0.2.3
+  tag: mineru-llama-cpp-v0.2.3-20261218105828
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: mineru_llama_cpp-0.2.3-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: e87cd39bbd1285d2486574261802120747264d73578942c57c8183082b7ba276
+    requires-python: '>=3.11'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
 - version: 0.2.4
   files:
   - python: 3.11-abi3:manylinux

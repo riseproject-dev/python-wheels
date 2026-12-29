@@ -2,13 +2,6 @@ package-name: docvortex
 source-code: https://github.com/myhloli/DocVortex
 license: MIT AND Apache-2.0 AND BSD-3-Clause
 versions:
-- version: 0.6.11
-  tag: docvortex-v0.6.11-20261117233256
-  files:
-  - python: 3.11-abi3:manylinux
-    filename: docvortex-0.6.11-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1ce037a39b6770fde3d32d15cd881debb982e60b5f5d5077b33f2fc920adf3e4
-    requires-python: <3.15,>=3.11
 - version: 0.5.0
   files:
   - python: 3.11-abi3:manylinux
@@ -96,6 +89,13 @@ versions:
 - version: 0.6.10
   files:
   - python: 3.11-abi3:manylinux
+- version: 0.6.11
+  tag: docvortex-v0.6.11-20261117233256
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: docvortex-0.6.11-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1ce037a39b6770fde3d32d15cd881debb982e60b5f5d5077b33f2fc920adf3e4
+    requires-python: <3.15,>=3.11
 - version: 0.6.12
   files:
   - python: 3.11-abi3:manylinux

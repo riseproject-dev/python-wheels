@@ -2,13 +2,6 @@ package-name: sqlload
 source-code: https://github.com/sqlstack-io/sqlload
 license: Apache-2.0
 versions:
-- version: 0.107.0
-  tag: sqlload-v0.107.0-20261220124429
-  files:
-  - python: 3.11-abi3:manylinux
-    filename: sqlload-0.107.0-cp311-abi3-manylinux_2_39_riscv64.whl
-    sha256: e169b4ea1fd79b472f382502fa031617cade55856e7e8c4cf1e5f216f7eea839
-    requires-python: '>=3.10'
 - version: 0.100.0
   files:
   - python: 3.11-abi3:manylinux
@@ -39,6 +32,13 @@ versions:
 - version: 0.106.0
   files:
   - python: 3.11-abi3:manylinux
+- version: 0.107.0
+  tag: sqlload-v0.107.0-20261220124429
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: sqlload-0.107.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: e169b4ea1fd79b472f382502fa031617cade55856e7e8c4cf1e5f216f7eea839
+    requires-python: '>=3.10'
 - version: 0.108.0
   files:
   - python: 3.11-abi3:manylinux
