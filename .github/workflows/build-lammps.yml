@@ -59,7 +59,9 @@ jobs:
       # EL10 has no libpng12, which upstream's EL8 image installs but its CMake never uses.
       cibw-before-all-linux: "dnf install -y wget zlib-devel libjpeg-turbo-devel"
       # The mpich build requirement only has a riscv64 wheel on the RISE index.
-      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}"
+      # lmp and the tools link non-PIE at riscv64's 0x10000; auditwheel's patchelf then
+      # prepends a segment below vm.mmap_min_addr and they SIGSEGV at exec (gotcha 595).
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }} LDFLAGS=\"-Wl,-Ttext-segment=0x200000\""
       # patchelf<0.17 has no riscv64 wheel and its sdist does not build under uvx; use the image's auditwheel.
       cibw-repair-wheel-command-linux: "auditwheel repair -w {dest_dir} {wheel} --exclude libmpi.so* --exclude libucp.so* --exclude libuct.so* --exclude libucs.so* --exclude libucm.so*"
       cibw-test-command: "lmp -h && python {project}/tests/test_import.py"
