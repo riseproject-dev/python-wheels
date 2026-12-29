@@ -1,17 +1,15 @@
 status: porting
 version: 1.5.5
 run: 52468285537
-worker: 52565678811
+rerun: true
 notes: |
-  Port of xberg 1.5.5 (PyPI latest, tag v1.5.5), PR #6620. Still no riscv64 wheel on PyPI or pypi.riseproject.dev. The setup matrix has two rows: cp311 / cp311-abi3 manylinux and musllinux.
+  Port of xberg 1.5.5 (PyPI latest, tag v1.5.5), PR #6620, head 3e27aa90b ("xberg: stage test fixtures, keep fat LTO on musllinux"). Still no riscv64 wheel on PyPI or pypi.riseproject.dev. The setup matrix has two rows: cp311 / cp311-abi3 manylinux and musllinux. The PR has no comments or reviews, and its checks are green.
 
-  Build run 52391961485 (attempt 1, head 32cd5404a) failed on both legs after about 7 h each:
-  - manylinux: cargo finished in 402 min, auditwheel tagged cp311-abi3-manylinux_2_39_riscv64, and the smoke test passed. pytest then gave 5 failed, 23 passed. All five failures were FileNotFoundError in test_ocr_callback_exceptions.py: the test reads fixtures/images/test_hello_world.png and fixtures/repros/label-scan-over-image-budget/label-scan-two-pages.pdf from the upstream root (parents[3] / "fixtures"), and the test sources did not copy them.
-  - musllinux: every dependency crate built. Then `rustc --crate-name _xberg` (xberg-py, thin LTO, codegen-units=1) died with signal 11, SIGSEGV, after 3 h 27 min and printed nothing. That matches gotcha 639: the riscv64 musl-hosted rustc segfaults or hangs on a very large cdylib, and on longbridge thin LTO did worse there (0 of 4 green) than fat LTO (3 of 5 green).
+  Build run 52468285537, attempt 1, on head 3e27aa90b:
+  - manylinux: success after 7 h 20 min. With the staged fixtures the tests now pass.
+  - musllinux (job 162313662014, runner rise-riscv-runner-0wj9vqorf): failure 9 h 28 min in, during "Build wheels". It has the dead-runner shape of gotcha 458. The step was never completed, the job log answers 404 BlobNotFound, and the only annotation is the job-level "The self-hosted runner lost communication with the server". No compiler output survives. It could be a runner loss or fat LTO starving the runner on the final xberg-py cdylib (gotcha 639). A sweep of the failed jobs since 2026-12-27 found no other riscv64 job with this shape.
+  - Earlier run 52391961485 (head 32cd5404a): musllinux under thin LTO died in rustc on _xberg with SIGSEGV after 3 h 27 min. That led to the switch to fat LTO on musllinux.
 
-  Repair commit on package/xberg, "xberg: stage test fixtures, keep fat LTO on musllinux":
-  - cibw-test-sources also copies the two fixture files. cibuildwheel 4.2.0's copy_into creates the parent directory for a file source.
-  - CARGO_PROFILE_RELEASE_LTO=thin is now set on manylinux only. musllinux gets upstream's [profile.release] lto = "fat", which is also what upstream's docker/Dockerfile.musl-python uses.
-  No local reproduction: both jobs ran more than five hours, so the repair was made from the CI log. The YAML parses, the scope and attribution checks pass, and the PR description now says that thin LTO is manylinux only.
+  Nothing was committed this iteration. The job ran more than five hours, so a local reproduction does not fit, and the porting container was not used. rerun: true asks the orchestrator for one rerun of the failed musllinux job.
 
-  Next action: the orchestrator dispatches the build of the new head commit. If musllinux segfaults or hangs in rustc on xberg-py again under fat LTO, rerun it once (gotcha 636/639). If it fails a second time, set needs-maintainer: the musl-hosted rustc cannot build this cdylib. Targets cannot be dropped from the package file, so the maintainer has to decide about the musllinux slot. Fat LTO on the riscv64 runner may take far longer than thin LTO's 4 h for xberg-py. The job timeout is 1440 min.
+  Next action: if the rerun of musllinux passes, the PR can merge. If it dies again (lost runner, SIGSEGV, SIGKILL or a hang in rustc on _xberg), set needs-maintainer. The musl-hosted rustc then cannot reliably build this cdylib on the riscv64 runner (gotcha 639), and targets cannot be dropped from the package file. The maintainer has to decide about the musllinux slot. If a log survives, look for OOM signs first (SIGKILL, "memory allocation of N bytes failed"). Those would point to fat LTO memory, not to the musl rustc.
