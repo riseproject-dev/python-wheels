@@ -2,9 +2,9 @@
 
 Port: 1651 of 2191 packages (75.4 %, target 80 %).
 
-Backfill: 1324 of 11384 declared versions published (11.6 %).
+Backfill: 1324 of 11394 declared versions published (11.6 %).
 
-Pending: 10042 versions of 1610 packages, which would queue 44332 riscv64 jobs.
+Pending: 10052 versions of 1612 packages, which would queue 44371 riscv64 jobs.
 
 Queued or in progress: 104 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -25,7 +25,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [fastavro:1.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fastavro.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | needs-maintainer |  |  |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [biotite:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/biotite/2.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-autoconf/2.72.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -132,7 +131,6 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-openblas.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52408558954) |  | [#6619](https://github.com/riseproject-dev/python-wheels/pull/6619) | merged |
-| [lsst-sphgeom:30.2026.5100](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/lsst-sphgeom.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52396857322) |  | [#6622](https://github.com/riseproject-dev/python-wheels/pull/6622) | merged |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
+| [rdflib-turbo:0.2.58](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rdflib-turbo.yaml) |  |  |  |  |  | pushed: rdflib-turbo: declare v0.2.58 |
