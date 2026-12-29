@@ -6,9 +6,9 @@ Backfill: 1326 of 11496 declared versions published (11.5 %).
 
 Pending: 10152 versions of 1627 packages, which would queue 44919 riscv64 jobs.
 
-Queued or in progress: 63 riscv64 jobs, for a limit of 55. No build is dispatched at or above it.
+Queued or in progress: 62 riscv64 jobs, for a limit of 55. No build is dispatched at or above it.
 
-- Ports: 11 packages, for a limit of 10.
+- Ports: 10 packages, for a limit of 10.
 - Backfills: 195 versions, with no limit but the riscv64 jobs.
 
 State files:
@@ -17,10 +17,10 @@ State files:
 - 237 no-gap
 - 195 backfilling
 - 128 blocked
-- 110 blocked-on-dependency
+- 111 blocked-on-dependency
 - 22 triaged
 - 18 not-applicable
-- 11 porting
+- 10 porting
 - 3 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
@@ -224,16 +224,16 @@ State files:
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52469563597) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52488942805) | [#6642](https://github.com/riseproject-dev/python-wheels/pull/6642) |  |
-| [cysimdjson:26.27](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cysimdjson.yaml) | porting |  | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52483267018) |  | [#6641](https://github.com/riseproject-dev/python-wheels/pull/6641) |  |
+| [cysimdjson:26.27](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cysimdjson.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52483267018) |  | [#6641](https://github.com/riseproject-dev/python-wheels/pull/6641) | worker launched |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/evalhyd-python.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52485016048) |  | [#6643](https://github.com/riseproject-dev/python-wheels/pull/6643) |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52410789235) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52462837736) | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462209670) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
-| [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52488388255) | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
-| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52465289977) |  | [#6638](https://github.com/riseproject-dev/python-wheels/pull/6638) |  |
+| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52465289977) |  | [#6638](https://github.com/riseproject-dev/python-wheels/pull/6638) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52463641295) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | blocked-on-dependency |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
+| [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
 | [biobear:0.23.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/biobear.yaml) | triaged |  |  |  |  |  |
 | [cmeel-texinfo:7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-texinfo.yaml) | triaged |  |  |  |  |  |
