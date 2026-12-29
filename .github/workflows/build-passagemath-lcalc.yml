@@ -1,0 +1,207 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-lcalc is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-lcalc, tagged passagemath-<version>.
+name: Build passagemath-lcalc wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-lcalc.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-lcalc.yml'
+      - 'docs/packages/passagemath-lcalc.yaml'
+      - 'patches/passagemath-lcalc/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # build/pkgs/lcalc and pari's own pins (checksums.ini),
+  # which passagemath-conf builds from source.
+  LCALC_VERSION: 2.2.2
+  LCALC_SHA256: 27a58d6862ccc2bed3dd487dc7284f6a688bc37639980e085baf1675a1f83980
+  PARI_VERSION: 2.19.1
+  PARI_SHA256: 419553b11ff8c3ecb8e9031b7d91d7cee003a5d721e685fcb499565c96fe2943
+  # build/pkgs/ntl and gf2x's own pins, built before the wheel: the extension links -lntl.
+  NTL_VERSION: 11.6.0
+  NTL_SHA256: bc0ef9aceb075a6a0673ac8d8f47d5f8458c72fe806e4468fbd5d3daff056182
+  GF2X_VERSION: 1.3.0
+  GF2X_SHA256: 9472cd651972a1de38e3c4c47697a86e0ecf19d7d33454d4bc2a62bc85841b59
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-lcalc
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-lcalc ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_LCALC_VERSION: ${{ matrix.version }}
+
+    # auditwheel vendors lcalc, PARI and gf2x (GPL), NTL, gmp and mpfr (LGPL), and on musllinux the GCC runtime.
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp mpfr
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/lcalc-${LCALC_VERSION}.tar.xz" "https://gitlab.com/-/project/12934202/uploads/79611ba9b2a4ca214df935f43978e2de/lcalc-${LCALC_VERSION}.tar.xz"
+          echo "${LCALC_SHA256}  gpl-sources/lcalc-${LCALC_VERSION}.tar.xz" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/pari-${PARI_VERSION}.tar.gz" "https://pari.math.u-bordeaux.fr/pub/pari/unix/pari-${PARI_VERSION}.tar.gz"
+          echo "${PARI_SHA256}  gpl-sources/pari-${PARI_VERSION}.tar.gz" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/ntl-${NTL_VERSION}.tar.gz" "https://libntl.org/ntl-${NTL_VERSION}.tar.gz"
+          echo "${NTL_SHA256}  gpl-sources/ntl-${NTL_VERSION}.tar.gz" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/gf2x-${GF2X_VERSION}.tar.gz" "https://gitlab.inria.fr/gf2x/gf2x/uploads/c46b1047ba841c20d1225ae73ad6e4cd/gf2x-${GF2X_VERSION}.tar.gz"
+          echo "${GF2X_SHA256}  gpl-sources/gf2x-${GF2X_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-lcalc-${{ env.PASSAGEMATH_LCALC_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-lcalc ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # The lcalc program bundled into sage_wheels/bin links non-PIE at riscv64's 0x10000; auditwheel's
+    # patchelf then maps a segment below mmap_min_addr and it SIGSEGVs at exec (gotcha 595).
+    # Upstream's own repair-wheel-command pip installs passagemath-conf unpinned; pin it
+    # to the release the build step used (gotcha 719).
+    # passagemath-conf opens ~/.sage/sage-<version>-<arch>.lock before it creates ~/.sage.
+    # gf2x and NTL predate riscv64 in their config.guess, and gf2x's CC_FOR_BUILD probe fails
+    # under GCC 14 and falls back to c89; Sage replaces the former and patches the latter.
+    # Upstream's tox doctests without the test extra's passagemath-schemes, which has no
+    # riscv64 wheel: its modules are not installed and '# needs sage.schemes' lines are skipped.
+    # No pyzmq wheel exists for musllinux riscv64, so passagemath-repl builds it against Alpine's zeromq.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-lcalc
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 360
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl and "${{ matrix.platform }}_" in whl and whl.endswith("_riscv64.whl"), whl
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/lcalc/lcalc_Lfunction.") and n.endswith(".so") for n in names), whl
+            assert "sage_wheels/bin/lcalc" in names, whl
+            libs = {n.rsplit("/", 1)[1].split("-")[0].split(".")[0] for n in names if n.startswith("passagemath_lcalc.libs/")} - {""}
+            assert {"libLfunction", "libpari", "libntl", "libgf2x", "libgmp"} <= libs, (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.lcalc", "LICENSE.pari", "LICENSE.ntl", "LICENSE.gf2x", "LICENSE.gmp", "LICENSE.mpfr"}, (whl, licences)
+            print(whl, "ok", sorted(libs))
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache gmp-dev mpfr-dev mpc1-dev zeromq-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel
+        fi
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/gf2x.tar.gz "https://gitlab.inria.fr/gf2x/gf2x/uploads/c46b1047ba841c20d1225ae73ad6e4cd/gf2x-1.3.0.tar.gz"
+        echo "9472cd651972a1de38e3c4c47697a86e0ecf19d7d33454d4bc2a62bc85841b59  /tmp/gf2x.tar.gz" | sha256sum -c -
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/ntl.tar.gz "https://libntl.org/ntl-11.6.0.tar.gz"
+        echo "bc0ef9aceb075a6a0673ac8d8f47d5f8458c72fe806e4468fbd5d3daff056182  /tmp/ntl.tar.gz" | sha256sum -c -
+        mkdir /tmp/gf2x /tmp/ntl
+        tar xzf /tmp/gf2x.tar.gz -C /tmp/gf2x --strip-components=1
+        tar xzf /tmp/ntl.tar.gz -C /tmp/ntl --strip-components=1
+        aux="$(dirname "$(find /usr/local/share /usr/share -name config.guess | head -n1)")"
+        find /tmp/gf2x /tmp/ntl \( -name config.guess -o -name config.sub \) -exec sh -c 'cp "$0/${1##*/}" "$1"' "$aux" {} \;
+        cd /tmp/gf2x
+        ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static --disable-hardware-specific-code CC_FOR_BUILD="gcc -Wno-error=implicit-function-declaration"
+        make -j"$(nproc)"
+        make install
+        cd /tmp/ntl/src
+        ./configure PREFIX=/usr/local SHARED=on NTL_GMP_LIP=on NTL_GF2X_LIB=on GF2X_PREFIX=/usr/local NTL_THREADS=off NATIVE=off
+        make -j"$(nproc)"
+        make install
+        ldconfig || true
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        LDFLAGS="${{ matrix.platform == 'manylinux' && '-Wl,-Ttext-segment=0x200000' || '' }}"
+        NTL_INCDIR=/usr/local/include
+        NTL_LIBDIR=/usr/local/lib
+        LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-requires: passagemath-repl~=${{ matrix.version }}.0
+      cibw-test-command: >
+        python -c 'import sage.libs.lcalc' &&
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_lcalc --optional=sage
+        sage/lfunctions/lcalc.py sage/libs/lcalc &&
+        sage_wheels/bin/lcalc --zeros 3 | tee /dev/stderr | grep -q '^14.1347'
+
+  publish:
+    name: Publish passagemath-lcalc ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-lcalc
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-lcalc-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gmp, mpfr, lcalc, PARI, NTL and gf2x
