@@ -1,32 +1,50 @@
-status: porting
+status: needs-maintainer
 version: 3.63.0
 run: 52374534452
-worker: 52477748724
 notes: |
-  Repair of PR #6600 (3.63.0, still the latest on PyPI). Build run 52374534452 (attempt 1) on head
-  824793822: the riscv64 build job passed (3h25m, runtime self-test and wheel assembly green); the
-  test job failed after 4 minutes in the second pytest of "Run native runtime tests":
-  test_native_runtime_recovery.py::test_resident_runtime_restarts_after_contained_shutdown
-  (second request after close_native_residents() returned None under its 3.0 s deadline) and
-  ::test_native_clients_share_one_generation_across_processes (close_native_residents(root)
-  returned False; upstream caps each resident-stop at 3.0 s). Binary, rule-contract and the other
-  three recovery tests passed. The third pytest group never ran because the step exits on the
-  first failure.
+  Question: how should PR #6600 (3.63.0, still the latest on PyPI) handle two upstream recovery
+  tests that only fail because of a fixed 3 s wall-clock cap that the riscv64 runner cannot meet?
 
-  Diagnosis: both failures are fixed 3 s wall-clock budgets on the resident stop/restart path, not
-  a riscv64 code path. The runtime's only arch-specific code is the seccomp deny list (patched,
-  archive inspection only) and library-search/Mach-O tables that these tests do not use. Judged
-  load/timing dependent on a first attempt; rerun: true to establish whether it is deterministic.
+  Evidence. Build run 52374534452 on head 824793822. The riscv64 build passed (3h25m). The test job
+  failed identically on attempt 1 and on its rerun (attempt 2), so the failure is deterministic.
+  The failing tests in ci/native_runtime/test_native_runtime_recovery.py are
+  test_resident_runtime_restarts_after_contained_shutdown (the second request after
+  close_native_residents() gets None under its 3.0 s deadline) and
+  test_native_clients_share_one_generation_across_processes (the native_hook_client_support.py:117
+  `assert close_native_residents(root)` fails). The library caps each resident stop at 3.0 s
+  (native_resident_client.py:360, `min(3.0, ...)`), only 1 s above the runtime's own 2 s
+  MANAGED_STOP_TIMEOUT. Every runtime process start also hashes its own 115 MB executable with
+  sha256 (resident_state.rs runtime_digest). Upstream's scripts/native_resident_stop_bound.py
+  says that a bound this close "kills healthy stops on slow runners" and uses 10 s in its own
+  harness.
+  - x86_64, upstream's PyPI wheel, same tests run natively: 5 passed in 8.4 s. Each
+    resident-stop took 0.24-0.44 s, and one took 2.11 s.
+  - The riscv64 runner is 15x slower on the binary/rule-contract group (27.3 s vs 1.8 s) and 5.6x
+    slower on the recovery file (46.7 s vs 8.4 s). At those factors the stop overshoots 3 s.
+  - The only riscv64-specific code is the seccomp patch (archive inspection), which these tests
+    do not reach.
+  - Local runs could not reach the failing assertion. The riscv64 artifact under QEMU (porting
+    image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba, about 40 min of
+    probing) fails earlier, at native_guard_store_unavailable, because the store call's own
+    deadline expires under emulation. An x86_64 container with --cpus 0.25/0.5 fails a third
+    way (native_resident_lease_busy among 8 concurrent clients). Neither models the runner, so
+    no fix can be validated before CI.
 
-  Local: wheel artifact of run 52374534452 tested in the porting image (sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba)
-  under QEMU, about 15 minutes. The same recovery tests fail, plus the poisoned-socket one, but earlier:
-  native_policy_snapshot's 25 s publisher-ready wait expires because emulated Python is too slow
-  (runtime `capabilities` alone answers in 0.29 s). QEMU therefore cannot validate a timing fix.
-  Upstream has no timeout-scaling knob.
+  Options:
+  1. Patch the library cap from 3.0 s to upstream's own 10 s RESIDENT_STOP_TIMEOUT_SECONDS
+     (Upstream-Status: To upstream), and patch the test's 3.0 s restart deadline to match. The
+     test comment says it proves functional recovery, not latency. Waits return early, so fast
+     hosts pay nothing. On riscv64 hardware, the shipped 3 s cap would otherwise make
+     close_native_residents() fail routinely. This changes shipped shutdown timing of a
+     security tool, it is unvalidated, and each try costs a 3.5 h riscv64 build. 10 s may still
+     be short at 15x.
+  2. Deselect the two tests as host-speed bounds, as test_auto_rejects_version_mismatched_runtime
+     already is, and say so in the PR. This builds green, but the wheel ships with a stop cap
+     that riscv64 hardware misses.
+  3. Park the package until upstream makes the bound configurable or scales it.
 
-  Next action if the rerun fails the same way: the failure is deterministic. Then split the three
-  pytest invocations into separate steps with `if: ${{ !cancelled() }}` as upstream's
-  nightly-native.yml does, so the managed-resident/hook-client group also reports, and decide
-  between a test-only patch that lengthens the 3.0 s restart deadline (the test says it proves
-  functional recovery, not latency) and asking the maintainer to deselect the two tests as
-  host-speed SLOs. The library's 3.0 s resident-stop cap is shipped behaviour and must not be patched.
+  Either way, the next worker should also split the three pytest invocations of "Run native
+  runtime tests" into separate steps with `if: ${{ !cancelled() }}`, as upstream's
+  nightly-native.yml does. The managed-resident/hook-client group has never run, because the step
+  stops at the first failing pytest. That group can hide further timing failures.
+  To answer: set `porting` and name the option in these notes.
