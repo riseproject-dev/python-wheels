@@ -102,8 +102,11 @@ jobs:
       # two pybip39-dependent tests with skipif so the other tests in that
       # file still run.
       cibw-test-requires: "pytest based58 typing-extensions jsonalias"
+      # _build-cibuildwheel.yml prefixes test-sources with the checkout
+      # directory, so cibuildwheel stages them as solders/tests in its test
+      # directory: run from there.
       cibw-test-sources: "tests"
-      cibw-test-command: "python -c \"import solders.solders as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest -v tests"
+      cibw-test-command: "cd solders && python -c \"import solders.solders as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest -v tests"
 
   publish:
     name: Publish solders ${{ matrix.version }}
