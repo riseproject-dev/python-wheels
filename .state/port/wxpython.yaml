@@ -1,45 +1,46 @@
 status: porting
-run: 52394299753
+run: null
 notes: |
-  Gap (checked 2026-12-28): PyPI latest is 4.4.0 (the version docs/packages/wxpython.yaml declares),
-  with Linux wheels only as cp311-cp315 manylinux_2_39_x86_64. No riscv64 wheel on PyPI, and
-  pypi.riseproject.dev/simple/wxpython/ returns 404. Before this run there was no package/wxpython
-  branch or PR.
+  Gap (checked 2026-12-28): PyPI latest is 4.4.0, with Linux wheels only for x86_64. No riscv64
+  wheel on PyPI or pypi.riseproject.dev. PR #6621 (draft) on package/wxpython ports 4.4.0.
+  main now also declares 4.3.2 (tick commit fdc2dbe69). The branch was deliberately left on its
+  old base, whose package file has only 4.4.0, because the PR build builds every pending version
+  of the branch's file and 4.3.2 has no patches/wxpython/4.3.2/ yet. 4.3.2 becomes backfill work
+  after the merge (its patches must be copied from 4.4.0 and checked).
 
-  Port (local package/wxpython, one commit): .github/workflows/build-wxpython.yml plus
-  patches/wxpython/4.4.0/0001-buildtools-repair-manylinux-wheels-on-any-architecture.patch.
-  It mirrors upstream ci-build.yml (wxPython-4.4.0). build_sdist runs on GitHub-hosted ubuntu-24.04:
-  `build_wxpy.py setrev` and `sdist`, with gettext. build_wheels runs on ubuntu-24.04-riscv, one row
-  per setup-matrix row (cp311-cp315 manylinux), timeout 720 min. Each row runs install_depends.sh
-  plus doxygen, then `python -m build --wheel` with WXPYTHON_BUILD_ARGS=--release and DOXYGEN=/usr/bin/doxygen
-  (upstream otherwise downloads an x86_64-only doxygen 1.9.1), then repair_manylinux_wheel.py. Next,
-  the licence texts of the grafted Ubuntu libraries (taken from auditwheel's SBOM and
-  /usr/share/doc/<pkg>/copyright) and of nanosvg/scintilla/lexilla go into dist-info/licenses
-  through `wheel unpack/pack`. Then upstream's smoke test and `build_wxpy.py test` under
-  dbus-run-session + xvfb-run. gpl_sources reads the SBOM of the wheels and runs `apt-get source
-  <pkg>=<version>` (jbigkit is GPL-2.0-or-later). The patch makes the repair script use
-  platform.machine() for the tag and allows ld-linux-riscv64-lp64d.so.1.
+  Build 52394299753 (head 15d33db7e, attempt 1): sdist OK. cp311-cp314 built, repaired, licensed
+  and smoke-tested on riscv64 (about 4h per row). Each row had the same test result: 2028 passed,
+  1 failed. The failure was test_lib_agw_piectrlMethods, which hit the 60 s pytest-timeout on all
+  3 attempts. cp315 failed after 76 min in waf configure ("Checking for header Python.h: Broken
+  python installation").
+
+  Fixes in this iteration (one new commit):
+  - cp315: CPython 3.15.3 (uv, riscv64) sysconfig CFLAGS contain -mno-omit-leaf-frame-pointer,
+    which Ubuntu GCC 13.3 rejects on riscv64. The workflow now installs g++-14 and sets
+    CC=gcc-14/CXX=g++-14 only when gcc rejects the interpreter's CFLAGS (cp311-cp314 keep GCC 13).
+  - piectrl: an endless repaint loop on GTK (each paint refreshes the legend, which repaints the
+    parent). On slow hosts it starves idle processing, so tearDown never finishes. Upstream fixed
+    it after 4.4.0 in 7bb03cf3 (PR wxWidgets/Phoenix#3069). That fix is backported as patch 0002,
+    with its new test. The sdist is made with git archive and is unpatched, so the workflow now
+    also applies patches/wxpython/<ver>/*.patch to the extracted sdist (dist/wxpython-src).
+  - docs/packages/wxpython.yaml: `patched: true` on 4.4.0.
 
   Local validation (image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
-  binfmt qemu-riscv64 flags POCF):
-  - Full cp312 riscv64 wheel build: the 120-minute budget ran out at 512/830 wxWidgets CMake
-    objects, so it was stopped. No wheel was produced. The linked riscv64 libwx_baseu/core/html
-    need only libraries on upstream's allowed list plus ld-linux-riscv64-lp64d.so.1, which
-    confirms that the patch is needed.
-  - In a separate riscv64 container, `build_wxpy.py --release --nodoc dox etg sip` with Ubuntu
-    doxygen 1.9.8 succeeded (dox 4m, etg 29m, sip 42m, 967 C++ files).
-  - On x86, etg output with doxygen 1.9.8 vs upstream's 1.9.1: same declarations, but a few are in
-    a different order (auibar, auidockart, utils), and two docstrings differ (combobox, propgrid).
-  - An x86_64 ubuntu:24.04 rehearsal of the same build_wheels steps (cp312) passed end to end:
-    repair, licence injection (10 Ubuntu copyright files + 3 vendored), smoke test, and unittests
-    with 2029 passed, 41 skipped, 3 xfailed.
-  - The gpl_sources SBOM parsing and `apt-get source pkg=version` were checked against upstream's
-    x86 wheel SBOM. ports.ubuntu.com serves noble sources.
-  - actionlint: only the repo-wide `$/` reusable-workflow and riscv runner-label notices.
-    check_patch.py, check_port_pr_scope.sh --branch and check_no_ai_attribution.sh pass.
+  binfmt qemu-riscv64 flags POCF, about 25 min in total):
+  - waf 2.1.8 configure (check_python_headers pyext) with uv CPython 3.15.3 riscv64: reproduced
+    "g++: error: unrecognized command-line option '-mno-omit-leaf-frame-pointer'" with GCC 13,
+    and it passes with CC=gcc-14 CXX=g++-14 in a venv. The compiler-selection snippet picks gcc-14
+    for 3.15 and keeps gcc for 3.12.
+  - piectrl: with Ubuntu's riscv64 python3-wxgtk4.0 (4.2.1) plus 4.4.0's piectrl.py and unittests,
+    test_lib_agw_piectrlMethods hangs: thousands of Draw calls at 20x20, with tearDown stuck in
+    MainLoop. With patch 0002 applied, all 4 piectrl tests pass in 4.6 s under QEMU. On x86_64 the
+    unpatched test passes, but it still repaints every frame.
+  - Both patches apply to the 4.4.0 checkout and, with --directory, to the extracted PyPI sdist.
+  - No full riscv64 wheel build was run locally: one row takes about 4h natively on the runners.
+  - check_patch.py, check_port_pr_scope.sh --branch and check_no_ai_attribution.sh pass.
 
-  Left to CI: the riscv64 build itself (expect hours per row on the runners), the riscv64
-  unittests under xvfb (pytest-timeout 60s per test, reruns 2), and gpl_sources on the runner.
-  Next worker: if a row fails, read the failing step. A "needs system libraries not listed" error
-  from the repair script means extending the patch's list. Test timeouts may need
-  --pytest_timeout via build_wxpy.py, which keeps every test.
+  Other test crashes (segfaults in test_defs, test_dcscreen and test_filedlgcustomize) passed on
+  upstream's configured reruns and did not fail any row.
+  Next worker: check the new PR build. If cp315 fails later in its compile, look at GCC 14 vs
+  wxWidgets. If another test times out the same way, look for a GTK repaint loop first, before
+  you suspect slowness.
