@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on upstream's own wheel builder and CI:
+#   https://github.com/TeskaLabs/cysimdjson/blob/1928d5dc269fda45fba99916234b3f1a8ada8317/build-linux-wheel.sh
+#   https://github.com/TeskaLabs/cysimdjson/blob/1928d5dc269fda45fba99916234b3f1a8ada8317/.github/workflows/py314.yaml
+name: Build cysimdjson wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cysimdjson.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cysimdjson.yml'
+      - 'docs/packages/cysimdjson.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cysimdjson
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cysimdjson ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: cysimdjson
+      version: ${{ matrix.version }}
+      repository: TeskaLabs/cysimdjson
+      # The 26.27 tag still says 24.12; this later commit is the one PyPI's 26.27 sdist was built from
+      ref: 1928d5dc269fda45fba99916234b3f1a8ada8317
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # setuptools only globs licence files at the root; these two are compiled into the extension
+      pre-build: |-
+        grep -qE '^[[:space:]]+version="${{ matrix.version }}",$' setup.py
+        cp cysimdjson/simdjson/LICENSE LICENSE.simdjson
+        cp cysimdjson/pysimdjson/LICENSE LICENSE.pysimdjson
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-test-sources: test
+      cibw-test-command: |-
+        python -c "
+        import importlib.metadata
+        import cysimdjson.cysimdjson as m
+        assert m.__file__.endswith('.so'), m.__file__
+        licenses = {p.name for p in importlib.metadata.files('cysimdjson') if '.dist-info/licenses/' in str(p)}
+        assert licenses == {'LICENSE', 'LICENSE.simdjson', 'LICENSE.pysimdjson'}, licenses
+        " &&
+        python -m unittest -v test
+      timeout-minutes: 60
+
+  publish:
+    name: Publish cysimdjson ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cysimdjson
+      version: ${{ matrix.version }}
