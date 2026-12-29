@@ -1,18 +1,24 @@
 status: porting
-run: 52388099893
+run: null
 notes: |
-  build-libcrocoddyl.yml on package/libcrocoddyl builds 3.2.1.1 from cmake-wheel/libcrocoddyl
-  v3.2.1.1.c0, mirroring upstream release.yml (no patches). PyPI latest was 3.2.1.1 on 2026-12-28.
-  Validated locally on 2026-12-28 under QEMU: cibuildwheel 4.2.0 run from the porting container
+  PR #6602 (package/libcrocoddyl) builds 3.2.1.1 from cmake-wheel/libcrocoddyl v3.2.1.1.c0,
+  mirroring upstream release.yml (no patches). PyPI latest is still 3.2.1.1.
+  Build run 52388099893 (head 6d9417854) compiled the wheel in about 3 h with CMEEL_JOBS=1,
+  then failed in auditwheel repair: "required library libpinocchio_parsers.so could not be
+  located". cibw-repair-wheel-command '' is dropped by _build-cibuildwheel.yml, so cibuildwheel
+  runs its default auditwheel repair, which cannot see the cmeel prefix of the dependencies.
+  Fix committed: cibw-repair-wheel-command "cp {wheel} {dest_dir}", as build-cmeel-glslang.yml
+  and build-cmeel-assimp.yml do; upstream sets CIBW_REPAIR_WHEEL_COMMAND "" to skip repair.
+  Reproduced on 2026-12-29 under QEMU in the porting container
   (ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv linux/riscv64
-  sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba) built
-  libcrocoddyl-3.2.1.1-0-py3-none-manylinux_2_39_riscv64.whl in about 1 h with CMEEL_JOBS=4
-  (the workflow uses upstream's 1). The wheel has as many entries (220) as upstream's x86_64 one,
-  and the verify_wheels steps passed on CPython 3.11 in the porting container.
-  Left to CI: the build with CMEEL_JOBS=1 on the riscv64 runner. Expect several hours
-  (roughly 4 core-hours under QEMU); the job timeout is 1440 minutes. One multibody
-  translation unit peaked at 5.4 GB RSS under QEMU, so do not raise CMEEL_JOBS without
-  knowing the runner's memory.
-  libcrocoddyl.so has no RPATH, like upstream's x86_64 wheel, hence LD_LIBRARY_PATH in the test.
-  Next: the orchestrator dispatches the build on the pull request branch.
+  sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba), cibuildwheel 4.2.0
+  with CMEEL_JOBS=4: about 1 h 25 min to the repair step, where auditwheel failed the same way
+  (on liburdfdom_model.so.6, another cmeel-prefix library); the cp command then produced
+  libcrocoddyl-3.2.1.1-0-py3-none-manylinux_2_39_riscv64.whl (220 entries). The workflow's
+  verify_wheels steps (content check, uv install on CPython 3.11 with the RISE index, ctypes
+  load of libcrocoddyl.so) passed on it.
+  Left to CI: the full build with CMEEL_JOBS=1 (about 3 h on the runner) and the test job.
+  Do not raise CMEEL_JOBS without knowing the runner's memory (one TU peaks at 5.4 GB RSS).
+  The branch has a commit by another author (6d9417854): do not rebase it.
+  Next: the orchestrator dispatches the build of the new head commit.
   Downstream: crocoddyl (.state/port/crocoddyl.yaml) also needs example-robot-data-loaders.
