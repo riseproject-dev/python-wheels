@@ -6,7 +6,7 @@ Backfill: 1324 of 11412 declared versions published (11.6 %).
 
 Pending: 10070 versions of 1614 packages, which would queue 44502 riscv64 jobs.
 
-Queued or in progress: 91 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 90 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 15 packages, for a limit of 20.
 - Backfills: 60 versions, with no limit but the riscv64 jobs.
@@ -86,7 +86,7 @@ State files:
 | [stim:1.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stim/1.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symengine/0.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 4 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52417666398) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
+| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-omniorb.yaml) | porting | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52417666398) |  | [#6615](https://github.com/riseproject-dev/python-wheels/pull/6615) |  |
 | [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) | rerun waits for room |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52410789235) |  | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) |  |
@@ -100,7 +100,7 @@ State files:
 | [passagemath-m4ri-m4rie:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-m4ri-m4rie.yaml) | porting |  |  |  | [#6631](https://github.com/riseproject-dev/python-wheels/pull/6631) | build waits for room |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
-| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52415615203) | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
+| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) | rerun waits for room |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
 | [causalml:0.18.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/causalml.yaml) | triaged |  |  |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | triaged |  |  |  |  |  |
