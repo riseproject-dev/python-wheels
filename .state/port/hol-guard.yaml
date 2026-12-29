@@ -1,23 +1,31 @@
 status: porting
 run: 52374534452
+rerun: true
 notes: |
-  Repair of PR #6600 (3.63.0, still the latest on PyPI). The build of head 3bf79576c was never
-  dispatched: the check_packages_yaml check (run 52357185644) failed with "remove the push trigger".
-  main removed the push trigger of every build workflow (ff3be8659) after the branch was cut.
+  Repair of PR #6600 (3.63.0, still the latest on PyPI). Build run 52374534452 (attempt 1) on head
+  824793822: the riscv64 build job passed (3h25m, runtime self-test and wheel assembly green); the
+  test job failed after 4 minutes in the second pytest of "Run native runtime tests":
+  test_native_runtime_recovery.py::test_resident_runtime_restarts_after_contained_shutdown
+  (second request after close_native_residents() returned None under its 3.0 s deadline) and
+  ::test_native_clients_share_one_generation_across_processes (close_native_residents(root)
+  returned False; upstream caps each resident-stop at 3.0 s). Binary, rule-contract and the other
+  three recovery tests passed. The third pytest group never ran because the step exits on the
+  first failure.
 
-  Fix: rebased package/hol-guard on origin/main (both commits by the configured identity) and added
-  "hol-guard: drop the push trigger", which leaves workflow_dispatch and pull_request only.
-  Locally: pending_versions.py --check hol-guard passes, the workflow parses, has no push trigger,
-  check_port_pr_scope.sh --branch and check_no_ai_attribution.sh pass. No riscv64 job failed, so
-  no QEMU run this iteration. PR description already matches the template; left unchanged.
+  Diagnosis: both failures are fixed 3 s wall-clock budgets on the resident stop/restart path, not
+  a riscv64 code path. The runtime's only arch-specific code is the seccomp deny list (patched,
+  archive inspection only) and library-search/Mach-O tables that these tests do not use. Judged
+  load/timing dependent on a first attempt; rerun: true to establish whether it is deterministic.
 
-  Earlier handoff still applies: the seccomp patch (0001-guard-runtime-seccomp-riscv64.patch) makes
-  hol-guard-runtime compile for riscv64 musl; under QEMU (porting image
-  sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba) the patched cargo check
-  passed and the release build reached hol-guard-runtime codegen with no error before the 5.5-hour
-  limit. One py3-none build job (musl-gcc, +crt-static), one 3.11 test job, tag
-  manylinux_2_31_riscv64; enrollment root and fingerprint are upstream's public 3.63.0 values;
-  test_auto_rejects_version_mismatched_runtime is deselected (fails on x86_64 too).
+  Local: wheel artifact of run 52374534452 tested in the porting image (sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba)
+  under QEMU, about 15 minutes. The same recovery tests fail, plus the poisoned-socket one, but earlier:
+  native_policy_snapshot's 25 s publisher-ready wait expires because emulated Python is too slow
+  (runtime `capabilities` alone answers in 0.29 s). QEMU therefore cannot validate a timing fix.
+  Upstream has no timeout-scaling knob.
 
-  Next action: read the build the orchestrator dispatches on the new head commit; left to CI: the
-  runtime link, self-test, wheel assembly and tests.
+  Next action if the rerun fails the same way: the failure is deterministic. Then split the three
+  pytest invocations into separate steps with `if: ${{ !cancelled() }}` as upstream's
+  nightly-native.yml does, so the managed-resident/hook-client group also reports, and decide
+  between a test-only patch that lengthens the 3.0 s restart deadline (the test says it proves
+  functional recovery, not latency) and asking the maintainer to deselect the two tests as
+  host-speed SLOs. The library's 3.0 s resident-stop cap is shipped behaviour and must not be patched.
