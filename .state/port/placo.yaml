@@ -1,36 +1,27 @@
 status: porting
-run: 52396037020
+run: null
 notes: |
-  Port of placo 0.13.0, the one version of docs/packages/placo.yaml on main. On 2026-12-28 it is
-  also PyPI's latest. pypi.riseproject.dev/simple/placo/ returns 404. Before this run there was no
-  package/placo branch and no pull request.
+  Port of placo 0.13.0, PyPI's latest on 2026-12-29. Draft PR #6623 on package/placo.
+  pypi.riseproject.dev/simple/placo/ is still 404. main has since declared six more versions
+  (0.9.26 to 0.12.0) in docs/packages/placo.yaml; the branch leaves that file alone, so its build
+  covers 0.13.0 only and the others are built on main after the merge.
 
-  Branch package/placo has one commit, based on main:
-  - .github/workflows/build-placo.yml follows upstream wheels.yml at v0.13.0. It is
-    _build-cibuildwheel.yml over the setup matrix (cp311-cp314 manylinux, 4 rows), with an empty
-    repair command (cmeel $ORIGIN RPATH) and PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY in
-    CIBW_ENVIRONMENT_LINUX. Its tests are upstream's: CIBW_TEST_REQUIRES matplotlib and
-    `python -m unittest discover {project}/python/tests/ "*_test.py"`. Upstream's
-    pyproject `yum install -y doxygen` before-all works in manylinux_2_39_riscv64 (Rocky 10.3
-    AppStream has doxygen 1.13.2). A post-build step checks liblibplaco.so, placo.*.so and the
-    three licence files.
-  - patches/placo/0.13.0/0001: adds license-files = LICENSE plus thirdparty/qpmad/{LICENSE,NOTICE}
-    to [project]. qpmad (Apache-2.0, with a NOTICE) is vendored and compiled into libplaco, and
-    upstream's wheel ships only LICENSE. Upstream-Status: To upstream. rhoban/placo main still
-    declares only license = "MIT".
+  Run 52396037020 (dispatched on 0c0027328) failed all four rows after a 20-25 minute build, in
+  "Repairing wheel": auditwheel could not locate libboost_serialization / libjsoncpp /
+  libtinyxml2. _build-cibuildwheel.yml drops an empty input, so cibw-repair-wheel-command: ''
+  left cibuildwheel's default auditwheel repair. Upstream sets CIBW_REPAIR_WHEEL_COMMAND "" (no
+  repair; cmeel sets $ORIGIN RPATHs into its prefix). New commit on the branch: "placo: use a
+  no-op wheel repair command", cibw-repair-wheel-command "cp {wheel} {dest_dir}", as the
+  cmeel-autoconf, cmeel-assimp and cmeel-glslang workflows do.
 
-  Local validation, 2026-12-28: cibuildwheel 4.2.0 ran in the porting container
+  Local validation, 2026-12-29: porting container
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  through the host Docker socket, with the image
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU. The build was the cp314 row, the riskiest one. It took 40 minutes: 38 for the wheel,
-  then the tests. All 93 upstream tests passed and none were skipped. The post-build check
-  passed. The resolver found eigenpy 3.13.0, libcoal 3.0.3, cmeel-boost 1.90.0, matplotlib
-  3.11.2, numpy and the viser deps as riscv64 wheels. As expected, rhoban-cmeel-jsoncpp 1.9.4.9
-  was built from its sdist: no cp314 wheel of it exists on any architecture. The result was
-  placo-0.13.0-0-cp314-cp314-manylinux_2_39_riscv64.whl with RISC-V ELF, License-File entries for
-  all three files, and placo.so NEEDED libjsoncpp/libtinyxml2/libcoal/libeigenpy/boost. CI does
-  cp311-cp313.
+  under QEMU, cibuildwheel 4.2.0 through the host Docker socket, manylinux image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
+  with the workflow's CIBW_* values and the patch applied. cp311 row: 32 minutes. The wheel built
+  in 22 minutes, the repair copied it, 93 upstream tests passed, and the post-build check passed.
+  On that same wheel, auditwheel repair in the same image fails with "Cannot repair wheel ...
+  libboost_python311.so.1.90.0 could not be located", which is the CI error. CI does cp312-cp314.
 
-  Next: the orchestrator dispatches build-placo.yml on the branch. If it is red, repair from that
-  run's log. The timeout is 480 minutes.
+  Next: the orchestrator dispatches build-placo.yml on the new head commit. If it is red, repair
+  from that run's log.
