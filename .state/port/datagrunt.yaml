@@ -1,6 +1,6 @@
 status: triaged
 notes: |
-  Re-triaged 2026-12-29 against live PyPI 5.8.2 (latest). Genuine gap:
+  Re-triaged 2026-12-29 against live PyPI 5.8.2 (latest), re-confirmed unchanged later that day. Genuine gap:
   upstream ships one cp311-abi3 maturin wheel for manylinux x86_64/aarch64,
   macOS arm64 and win_amd64 plus an sdist; no riscv64 wheel on PyPI or
   pypi.riseproject.dev (404). No build workflow, package file or
