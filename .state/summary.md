@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1653 of 2196 packages ported
-- 1329 of 11512 declared versions published
-- 10165 versions of 1630 packages pending, which would queue 45009 riscv64 jobs
+- 1329 of 11513 declared versions published
+- 10166 versions of 1630 packages pending, which would queue 45016 riscv64 jobs
 
 State files:
 
@@ -253,4 +253,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [openvino](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | pushed: openvino: declare v2026.5.0 |
