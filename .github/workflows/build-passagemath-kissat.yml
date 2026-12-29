@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-kissat is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-kissat, tagged passagemath-<version>; built from its PyPI
+# sdist like build-passagemath-palp.yml.
+name: Build passagemath-kissat wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-kissat.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-kissat.yml'
+      - 'docs/packages/passagemath-kissat.yaml'
+      - 'patches/passagemath-kissat/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-kissat
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-kissat ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before it
+    # creates that directory, so the build fails in a fresh container.
+    # Upstream's own repair-wheel-command pip installs passagemath-conf
+    # unpinned; pin it to the release the build step used, as
+    # build-passagemath-cddlib.yml does.
+    # Upstream's doctests need passagemath-combinat and -repl, which
+    # `import passagemath_kissat` also pulls in, so the test imports
+    # sage.libs.kissat alone and runs the bundled kissat binary on
+    # satisfiable and unsatisfiable DIMACS formulas instead.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-kissat
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - ${{ matrix.wheel-tag }} $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        assert len(wheels) == 1, wheels
+        for whl in wheels:
+            assert f"-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/kissat.") and n.endswith(".so") for n in names), whl
+            assert "sage_wheels/bin/kissat" in names, whl
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.kissat"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev; fi &&
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-command: >
+        python -c "import sage.libs.kissat; print(sage.libs.kissat.__file__)" &&
+        bin=$(python -c "import sysconfig; print(sysconfig.get_path('platlib'))")/sage_wheels/bin &&
+        "$bin/kissat" --version &&
+        cd "$(mktemp -d)" &&
+        printf 'p cnf 3 5\n1 2 0\n-1 3 0\n-2 -3 0\n1 -3 0\n1 -2 0\n' > sat.cnf &&
+        printf 'p cnf 2 4\n1 2 0\n-1 2 0\n1 -2 0\n-1 -2 0\n' > unsat.cnf &&
+        { "$bin/kissat" -q sat.cnf > sat.out; test $? -eq 10; } &&
+        cat sat.out && grep -qx 's SATISFIABLE' sat.out && grep -Eqx 'v 1 -2 3 0' sat.out &&
+        { "$bin/kissat" -q unsat.cnf > unsat.out; test $? -eq 20; } &&
+        cat unsat.out && grep -qx 's UNSATISFIABLE' unsat.out
+
+  publish:
+    name: Publish passagemath-kissat ${{ matrix.version }}
+    needs: [setup, linux]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-kissat
+      version: ${{ matrix.version }}
