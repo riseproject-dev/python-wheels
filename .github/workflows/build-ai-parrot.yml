@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own release workflow (jobs build-core and smoke-sdd-foreign):
+#   https://github.com/phenobarbital/ai-parrot/blob/3.1.3/.github/workflows/release.yml
+name: Build ai-parrot wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ai-parrot.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ai-parrot.yml'
+      - 'docs/packages/ai-parrot.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ai-parrot
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ai-parrot ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: ai-parrot
+      version: ${{ matrix.version }}
+      repository: phenobarbital/ai-parrot
+      ref: ${{ matrix.version }}
+      checkout-sparse-checkout: packages/ai-parrot
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      # The wheel is built from packages/ai-parrot, so setuptools never sees the MIT LICENSE at the repo root
+      pre-build: cp LICENSE packages/ai-parrot/
+      cibw-package-dir: packages/ai-parrot
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      post-build: |-
+        python3 - <<'PY'
+        import glob
+        import zipfile
+
+        wheels = glob.glob("../wheelhouse/*.whl")
+        assert len(wheels) == 1, wheels
+        expected = "ai_parrot-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-"
+        name = wheels[0].rsplit("/", 1)[-1]
+        assert name.startswith(expected) and name.endswith("_riscv64.whl"), name
+        members = zipfile.ZipFile(wheels[0]).namelist()
+        for module in ("parrot/utils/types", "parrot/utils/parsers/toml"):
+            assert any(m.startswith(module + ".cpython-") and m.endswith("-riscv64-linux-gnu.so") for m in members), module
+        assert "ai_parrot-${{ matrix.version }}.dist-info/licenses/LICENSE" in members, members[-10:]
+        PY
+      # pip backtracks the 226-package runtime tree onto sdists (grpcio); uv resolves it wheel-only
+      cibw-build-frontend: build[uv]
+      cibw-before-test: |-
+        printf '%s\n' '[pip]' 'only-binary = [":all:"]' 'no-binary = ["watchdog"]' 'extra-index-url = ["https://pypi.riseproject.dev/simple"]' 'index-strategy = "unsafe-best-match"' > /tmp/ai-parrot-uv.toml
+      cibw-test-environment: UV_CONFIG_FILE=/tmp/ai-parrot-uv.toml
+      cibw-test-requires: pytest
+      cibw-test-sources: packages/ai-parrot/tests/sdd/test_wheel_only_foreign_repo.py
+      cibw-test-command: >-
+        parrot sdd --help >/dev/null &&
+        env -u PYTHONPATH -u PYTHONHOME -u VIRTUAL_ENV -u PARROT_VENV -u PARROT_PROJECT PARROT_WHEEL_PATH={wheel}
+        python -m pytest ai-parrot/packages/ai-parrot/tests/sdd/test_wheel_only_foreign_repo.py -q --noconftest
+      # Upstream tests 3.12 only; several cp311 runtime dependencies (asyncdb, navconfig, navigator-api, python-datamodel, ...) have no riscv64 cp311 wheel yet
+      cibw-test-skip: cp311-*
+      timeout-minutes: 120
+
+  publish:
+    name: Publish ai-parrot ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: ai-parrot
+      version: ${{ matrix.version }}
