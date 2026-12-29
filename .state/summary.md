@@ -1,12 +1,12 @@
 ## Pipeline
 
-Port: 1650 of 2191 packages (75.3 %, target 80 %).
+Port: 1651 of 2191 packages (75.4 %, target 80 %).
 
-Backfill: 1322 of 11372 declared versions published (11.6 %).
+Backfill: 1322 of 11373 declared versions published (11.6 %).
 
-Pending: 10032 versions of 1606 packages, which would queue 44265 riscv64 jobs.
+Pending: 10033 versions of 1607 packages, which would queue 44269 riscv64 jobs.
 
-Queued or in progress: 76 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 75 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 19 packages, for a limit of 20.
 - Backfills: 56 versions, with no limit but the riscv64 jobs.
@@ -91,7 +91,7 @@ State files:
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52388099893) |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
 | [lsst-sphgeom:30.2026.5100](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lsst-sphgeom.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52396857322) |  | [#6622](https://github.com/riseproject-dev/python-wheels/pull/6622) |  |
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mavsdk.yaml) | porting |  |  |  | [#6630](https://github.com/riseproject-dev/python-wheels/pull/6630) | build waits for room |
-| [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52389803122) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
+| [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openrsxl.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52389803122) |  | [#6579](https://github.com/riseproject-dev/python-wheels/pull/6579) |  |
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | porting |  |  |  | [#6628](https://github.com/riseproject-dev/python-wheels/pull/6628) | build waits for room |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting | 34 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting |  |  |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) | build waits for room |
@@ -135,5 +135,4 @@ State files:
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pygmo.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52396425564) |  | [#6618](https://github.com/riseproject-dev/python-wheels/pull/6618) | merged |
 | [python-calamine:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-calamine.yaml) |  |  |  |  |  | waits for the build to end: python-calamine: declare v0.9.1 |
