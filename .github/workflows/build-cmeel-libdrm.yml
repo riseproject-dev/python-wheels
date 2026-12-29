@@ -92,7 +92,8 @@ jobs:
         SH
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG
-      cibw-repair-wheel-command: ''
+      # Upstream builds with plain pip wheel and no repair; auditwheel would graft the image's own libdrm.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
       cibw-test-command: sh {package}/riscv64-smoke-test.sh {package}
       post-build: |-
         python3 - ../wheelhouse/*.whl <<'PY'
