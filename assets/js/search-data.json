@@ -11936,7 +11936,7 @@
   },"1705": {
     "doc": "deltalake",
     "title": "deltalake",
-    "content": "Source code: https://github.com/delta-io/delta-rs . Select version: 1.6.6 (latest) 1.6.5 1.6.4 1.6.3 pip install deltalake --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.6-20260926041625 . pip install deltalake==1.6.5 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.5-20260924014837 . pip install deltalake==1.6.4 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.4-20260920074543 . pip install deltalake==1.6.3 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.3-20260902125649 . ",
+    "content": "Source code: https://github.com/delta-io/delta-rs . Select version: 1.6.6 (latest) 1.6.5 1.6.4 1.6.3 0.19.2 pip install deltalake --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.6-20260926041625 . pip install deltalake==1.6.5 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.5-20260924014837 . pip install deltalake==1.6.4 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.4-20260920074543 . pip install deltalake==1.6.3 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v1.6.3-20260902125649 . pip install deltalake==0.19.2 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: deltalake-v0.19.2-20261229131456 . ",
     "url": "/project/deltalake/#deltalake",
     
     "relUrl": "/project/deltalake/#deltalake"
