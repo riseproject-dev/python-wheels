@@ -57,7 +57,7 @@ State files:
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52528359441) |  |  |  |
 | [elixcee:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/elixcee/1.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eth-event/1.4.10.yaml) | backfilling |  |  |  |  | build waits for room |
-| [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/evalhyd-python/0.1.3.0.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52538747445) |  |  |  |
+| [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/evalhyd-python/0.1.3.0.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52538747445) |  |  |  |
 | [eventio:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eventio/2.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [evtx:0.19.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/evtx/0.19.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fbuild:2.5.61](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fbuild/2.5.61.yaml) | backfilling |  |  |  |  | build waits for room |
