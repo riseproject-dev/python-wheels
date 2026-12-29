@@ -516,3 +516,9 @@ versions:
 - version: 0.56.11
   files:
   - python: 3.11:manylinux
+- version: 0.56.12
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.13
+  files:
+  - python: 3.11:manylinux
