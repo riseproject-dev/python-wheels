@@ -1,5 +1,6 @@
 status: porting
 version: 2.7.6
+worker: 52538498231
 notes: |
   Gap: PyPI 2.7.6 (latest, 2026-12-25) ships one wheel,
   indic_transliteration-2.7.6-cp310-abi3-manylinux_2_34_x86_64.whl, and no
