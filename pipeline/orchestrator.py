@@ -73,7 +73,7 @@ MAX_PORTS = 10
 # No build is dispatched and no failed job is rerun once that many riscv64
 # jobs of the repository are queued or in progress. The last build dispatched
 # can take the total over it. A place in the port flow does not depend on it.
-MAX_JOBS = 70
+MAX_JOBS = 55
 # The statuses of a run that has not completed.
 UNFINISHED = ("queued", "in_progress", "requested", "waiting", "pending")
 # Triage workers that are queued or running at a time. A tick runs on every

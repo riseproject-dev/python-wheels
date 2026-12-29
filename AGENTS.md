@@ -147,7 +147,7 @@ on GitHub, and never tells the package of a run from its name.
 ### Limits
 
 New work is limited by the riscv64 jobs of this repository that are queued or
-in progress. The aim is to keep 70 of them on the runners.
+in progress. The aim is to keep 55 of them on the runners.
 
 - A tick reads them from GitHub: the jobs on a riscv64 runner that have not
   completed, in every run of the repository that has not completed. A build
@@ -159,7 +159,7 @@ in progress. The aim is to keep 70 of them on the runners.
   per row, as `pending_versions.python_matrix()` gives it from
   `docs/packages/<pkg>.yaml` on `main`, with no interpreter excluded.
 - Only a tick dispatches a build or reruns failed jobs, and only while the
-  total is below 70. The last build it dispatches can take the total over 70.
+  total is below 55. The last build it dispatches can take the total over 55.
   Nothing that runs is ever stopped for the limit.
 - A push to `main` raises no build: no `build-<pkg>.yml` has a `push` trigger.
   A version that reaches `main` is pending until a tick dispatches its build,
@@ -180,7 +180,7 @@ in progress. The aim is to keep 70 of them on the runners.
   queues no riscv64 job, and the build of its pull request waits for room
   like any other build.
 - At most 10 packages are in flight in the port flow. The backfill flow has
-  no limit of its own: a tick starts versions until 70 riscv64 jobs are queued
+  no limit of its own: a tick starts versions until 55 riscv64 jobs are queued
   or in progress.
 - Ports come before backfills. A tick gives places to packages before it
   queues backfill builds.
