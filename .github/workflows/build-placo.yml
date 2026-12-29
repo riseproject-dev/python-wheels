@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/rhoban/placo/blob/v0.13.0/.github/workflows/wheels.yml
+name: Build placo wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/placo.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-placo.yml'
+      - 'docs/packages/placo.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: placo
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build placo ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "placo"
+      version: "${{ matrix.version }}"
+      repository: "rhoban/placo"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 480
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      # Upstream's empty repair command: cmeel sets $ORIGIN RPATHs into the shared prefix itself.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+      cibw-test-requires: "matplotlib"
+      cibw-test-command: "python -m unittest discover {project}/python/tests/ \"*_test.py\""
+      post-build: |-
+        python3 - ../wheelhouse/placo-*-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-*_riscv64.whl <<'EOF'
+        import sys, zipfile
+        names = zipfile.ZipFile(sys.argv[1]).namelist()
+        assert "cmeel.prefix/lib/liblibplaco.so" in names, names
+        assert any("/site-packages/placo." in n and n.endswith(".so") for n in names), names
+        for lic in ("LICENSE", "thirdparty/qpmad/LICENSE", "thirdparty/qpmad/NOTICE"):
+            assert any(n.endswith(".dist-info/licenses/" + lic) for n in names), lic
+        EOF
+
+  publish:
+    name: Publish placo ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: placo
+      version: ${{ matrix.version }}
