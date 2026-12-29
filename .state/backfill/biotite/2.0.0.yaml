@@ -1,1 +1,29 @@
 status: backfilling
+run: null
+notes: |
+  Declared 2.0.0 for tmol (.state/port/tmol.yaml, blocked_on biotite==2.0.0, an exact pin of
+  tmol 1.2.0, tmol-core and atomworks). Commit "biotite: add version 2.0.0": the entry from
+  `check_versions.py --declare` (cp312-cp315 manylinux, as upstream's CIBW_BUILD); no patches
+  (1.7.1 has none). Three workflow changes for 2.0.0:
+  - build_sdist: `cargo install --locked cargo-bundle-licenses`. 2.0.0's rust-toolchain.toml pins
+    rustc 1.95.0 and the latest cargo-bundle-licenses needs cargo-platform 0.3.5, which requires
+    rustc 1.97. Reproduced locally; --locked fixes it.
+  - build_wheels: PIP_PREFER_BINARY=true in CIBW_ENVIRONMENT. Without it the test install builds
+    numpy 2.6.0 from its PyPI sdist instead of the RISE numpy 2.5.5 riscv64 wheel.
+  - build_wheels: --deselect tests/structure/test_connect.py::test_connect_via_distances_small_molecules.
+    The test samples 100 residues with a fixed seed from the CCD that setup_ccd downloads when the
+    sdist is built. With today's CCD its 7FM and 9LF cases fail on x86_64 too (extra bonds).
+  2.0.0 dropped Cython and the numpy build requirement: the extension is pure pyo3 0.29.
+
+  Local check (x86_64 host, QEMU binfmt flags POCF), cibuildwheel 4.2.0 with the workflow env,
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  - cp315-manylinux_riscv64 built and repaired (about 45 min under QEMU). The test install takes
+    numpy 2.5.5 from RISE and builds biotraj 1.2.2 from its sdist (RISE has cp311-cp313 only).
+  - riscv64 tests: everything from benchmarks/ through tests/structure/test_molecules.py passed,
+    apart from the two CCD-sampled cases above. Not run for lack of time: test_pseudoknots.py
+    onward in tests/structure, and tests/test_repr.py, test_util.py and test_version.py.
+
+  Next: the first CI run on main. Watch the duration of the wheel jobs. 1.7.1 took about 100 of
+  120 minutes (run 34039219162), and on cp314/cp315 biotraj compiles from its sdist inside the
+  test step. A timeout means raising timeout-minutes one rung. If the CCD-sampled test still
+  breaks after the deselect, check the node id.
