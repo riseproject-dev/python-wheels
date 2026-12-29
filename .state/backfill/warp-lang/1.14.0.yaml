@@ -1,2 +1,22 @@
 status: backfilling
-worker: 52621434063
+run: null
+notes: |
+  Declaration of 1.14.0, which envpool waits for (.state/port/envpool.yaml,
+  blocked_on warp-lang==1.14.0). Local commit "warp-lang: add version 1.14.0":
+  check_versions.py --declare added the entry (target 3.11:manylinux, py3-none).
+  No earlier version was declared, so patches/warp-lang/1.14.0/ started from
+  1.16.0's: 0001-0003 copied unchanged (apply cleanly to v1.14.0), 0004
+  (WARP_TEST_SUITE_TIMEOUT) refreshed for the changed context of
+  unittest_parallel.py, 0005 (tile-OOB timeout) dropped because
+  test_tile_oob.py does not exist in 1.14.0. 1.18.0's 0006/0007 are not needed
+  (no cpu_fiber.cpp, no run_python_subprocess). No workflow change: same
+  build_lib.py flags, setup.py -P/-M, LLVM 21.1.0 as 1.16.0.
+  Local check on quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU (binfmt POCF), running the workflow's build step: warp.so built
+  (RISC-V, double-float ABI, -Werror), LLVM 21.1.0 configured for RISCV;NVPTX
+  and its 3517-step compile started, then stopped after 34 min. The LLVM
+  compile took 12-13.5 h on native runners for 1.17.0/1.18.0, so warp-clang.so,
+  the wheel, the smoke test and the suite are first exercised by the build run.
+  Next: the orchestrator dispatches the build; if it fails, repair from its log.
+  Patch 0002 (clang.cpp) and the test-suite runtime are the parts not checked
+  locally.
