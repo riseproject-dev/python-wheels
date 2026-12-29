@@ -1,5 +1,4 @@
-status: porting
-version: 0.1.6
+status: needs-maintainer
 notes: |
   Triage 2026-12-29 against live PyPI 0.1.6 (still latest, released 2026-11-06). There is a real gap. The release ships only py3-none platform wheels: manylinux_2_31/2_34 aarch64, manylinux_2_34 x86_64, macOS arm64 and win_amd64. It has no riscv64 wheel, no universal wheel and no sdist. pypi.riseproject.dev/simple/moonshine-voice/ returns 404, and main has no build-moonshine-voice.yml.
   Earlier blocker cleared: onnxruntime 1.27.0 riscv64 wheels (cp311-cp314t, manylinux_2_39) are published on main as onnxruntime-v1.27.0-20261229044207. The GitHub release assets resolve, but the simple index had not listed 1.27.0 yet when this was written. ORT 1.28 and later cannot load upstream's embeddinggemma model_q4.ort ("Unsupported tensor data type <unknown> ... Invalid ORT format model"). That was reproduced on x86_64 1.28.0, 1.31.0 and 1.32.0, and on RISE riscv64 1.29.0 and 1.31.0, so the build must use ORT 1.27.0. Upstream vendors 1.23.2.
@@ -9,3 +8,5 @@ notes: |
   Remaining work: set ORT_VERSION to 1.27.0 (it is 1.31.0 on the branch) and run sudo apt-get install -y libportaudio2 before the tests. In run 51377129256, 26 test errors were only "PortAudio library not found". Then run upstream's pytest suite, including test_modules.py::test_embedding_backend_matches_transcribed_command, which needs network access to download.moonshine.ai for the models.
   Runtime deps: numpy and google-crc32c have RISE riscv64 wheels. requests, tqdm, filelock and platformdirs are pure Python. sounddevice is a universal wheel that uses system PortAudio. The lora/finetune extras (torch, transformers, etc.) are optional and not needed for the build or the core tests.
   Risks: the ORT 1.27.0 C API must satisfy ORT_API_VERSION 23 (backward compatible). Check that the 1.27.0 wheel's library soname works when renamed to libonnxruntime.so.1. The libmoonshine compile time on the runner is unknown.
+
+  The worker session failed or left no valid state file: https://github.com/riseproject-dev/python-wheels/actions/runs/52452606325
