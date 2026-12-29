@@ -514,6 +514,14 @@ Before editing `docs/packages/*.yaml` in bulk or running
 options and the rules for refreshing Python targets without dropping published
 wheels.
 
+## Tests
+
+The tests of `ci_scripts/` and `pipeline/` are in `tests/`, at the root of the
+repository, one `test_<module>.py` per module. No script has a `--self-test`
+option. Run them with `python -m pytest tests` after every change to the code
+they cover. `tests/conftest.py` puts the root and `ci_scripts/` on the import
+path.
+
 ## CRITICAL: no AI or agent attribution
 
 Never mention Claude, Anthropic, any AI model, or any agent or assistant in

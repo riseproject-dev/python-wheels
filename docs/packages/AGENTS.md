@@ -62,8 +62,9 @@ file paths.
   wheels upstream publishes on PyPI (see below). It never contacts the
   registry and never adds versions.
 - `--summary`: a console summary of the whole run.
-- `--self-test`: runs the internal checks. Run it after every change to the
-  script.
+
+The tests of the script are in `tests/test_check_versions.py`. Run
+`python -m pytest tests` after every change to the script.
 
 Versions with a local label (`2.13.0+cpu`) are looked up on PyPI by their
 public version (`2.13.0`).
