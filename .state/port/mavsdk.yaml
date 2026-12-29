@@ -14,3 +14,5 @@ notes: |
   3. If 3.x riscv64 wheels are wanted, retarget 3.17.4 to a py3-none slot, and a separate recipe for MAVSDK-Python with mavsdk_server can be added in a later iteration.
 
   Nothing was built locally in this iteration. The earlier local validation (2026-12-28): the 4.7.0 wheel was built in quay.io/pypa/manylinux_2_39_riscv64 under QEMU (about 99 minutes), and 31 of 31 tests passed on Python 3.11 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21. The PR description already follows the template, and no new description file is left.
+
+  The worker session failed or left no valid state file: https://github.com/riseproject-dev/python-wheels/actions/runs/52463583396
