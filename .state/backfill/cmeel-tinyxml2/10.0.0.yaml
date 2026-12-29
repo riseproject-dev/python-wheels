@@ -1,1 +1,38 @@
 status: backfilling
+run: null
+notes: |
+  Declaration session, 2026-12-29. cmeel-urdfdom 4.0.1 waits for this version
+  (.state/backfill/cmeel-urdfdom/4.0.1.yaml): upstream's 4.0.1 build links
+  libtinyxml2.so.10, and placo 0.10.x pins cmeel-tinyxml2==10.0.0.
+
+  Local commit "cmeel-tinyxml2: add version 10.0.0":
+  - check_versions.py --declare --version 10.0.0 added the entry with
+    3.11:manylinux and 3.11:musllinux (upstream ships 10.0.0 for both; its
+    release.yml at v10.0.0.c0 builds cp313-*). No earlier version has patches,
+    so none were copied. v10.0.0.c0 is the only cmeel tag of 10.0.0.
+  - build-cmeel-tinyxml2.yml built manylinux only. build_wheels now runs over
+    version x [manylinux, musllinux], with cibw-build, artifact-tag and the job
+    name derived from matrix.platform, and the musllinux_1_2_riscv64 image.
+    One py3-none job per platform; 11.0.0 (published) is unaffected.
+
+  Local check under QEMU (qemu-riscv64 binfmt flags POCF), v10.0.0.c0 with its
+  submodule, cp312 pip wheel + auditwheel repair + venv install + the
+  workflow's ctypes.CDLL test of cmeel.prefix/lib/libtinyxml2.so:
+  - quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+    passed in 3m44s, cmeel_tinyxml2-10.0.0-0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl.
+  - quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
+    passed in 2m01s, cmeel_tinyxml2-10.0.0-0-py3-none-musllinux_1_2_riscv64.whl.
+    auditwheel grafts libstdc++ and libgcc_s into cmeel_tinyxml2.libs there
+    (RPATH $ORIGIN/../../cmeel_tinyxml2.libs), about 1.1 MB. Upstream's
+    musllinux wheels are unrepaired. The reusable workflow drops the empty
+    cibw-repair-wheel-command, so the manylinux build of 11.0.0 was repaired too.
+  - porting-agent ubuntu-24.04-riscv (linux/riscv64
+    sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21):
+    the manylinux wheel installs (after pip upgrade; Ubuntu's pip 24.0 rejects
+    the tag) and the ctypes test passes.
+  The last green build of 11.0.0 (run 35573543464) took 5 minutes on the runner.
+
+  Next: the orchestrator dispatches the build of 10.0.0 (two riscv64 jobs). If
+  it fails, repair from that run. The musllinux slot of cmeel-urdfdom 4.0.1
+  also needs a musllinux slot of cmeel-console-bridge; that is a maintainer
+  question in the cmeel-urdfdom file, not part of this version.
