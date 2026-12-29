@@ -296,6 +296,14 @@ jobs:
               # scope to this version alone: its declared targets stop at cp312, so
               # no leg needs 3.1's free-threading support.
               CYTHON_SPEC="cython>=3,<3.1"
+          elif [ "$ARROW_VERSION" = "23.0.1" ]; then
+              # Cython 3.3.0 (Aug 2026, after this release) emits cython_std::move(T&)
+              # for KmsConnectionConfig.wrap's `move(config)` on a const reference, which
+              # g++ rejects ("discards qualifiers") in _parquet_encryption.cpp. Upstream
+              # copies the config first since GH-49565 (24.0.0); release-era Cython was
+              # 3.2.x, so cap below the breaking version (gotcha 23). 3.2.x supports
+              # free-threading and ships a py3-none-any wheel.
+              CYTHON_SPEC="cython>=3.1,<3.3"
           fi
           "$pybin" -m pip install -U "$CYTHON_SPEC" scikit-build-core "setuptools_scm<10" wheel build "setuptools<82"
           mkdir -p /output
