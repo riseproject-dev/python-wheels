@@ -2,11 +2,11 @@
 
 Port: 1651 of 2191 packages (75.4 %, target 80 %).
 
-Backfill: 1324 of 11424 declared versions published (11.6 %).
+Backfill: 1324 of 11428 declared versions published (11.6 %).
 
-Pending: 10082 versions of 1616 packages, which would queue 44531 riscv64 jobs.
+Pending: 10086 versions of 1616 packages, which would queue 44535 riscv64 jobs.
 
-Queued or in progress: 119 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 118 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 18 packages, for a limit of 20.
 - Backfills: 62 versions, with no limit but the riscv64 jobs.
@@ -95,7 +95,7 @@ State files:
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting |  |  |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) | build waits for room |
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mavsdk.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52417671521) |  | [#6630](https://github.com/riseproject-dev/python-wheels/pull/6630) |  |
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | porting |  |  |  | [#6628](https://github.com/riseproject-dev/python-wheels/pull/6628) | build waits for room |
-| [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting | 13 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
+| [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting | 12 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
 | [passagemath-gap:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gap.yaml) | porting |  |  |  | [#6632](https://github.com/riseproject-dev/python-wheels/pull/6632) | build waits for room |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | porting |  |  |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) | build waits for room |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting | 26 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52419677440) |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) |  |
@@ -131,9 +131,5 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [comma-deps-eigen:3.4.0.post123](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-eigen.yaml) |  |  |  |  |  | pushed: comma-deps-eigen: declare v3.4.0.post123 |
-| [comma-deps-raylib:6.0.0.1.post123](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-raylib.yaml) |  |  |  |  |  | pushed: comma-deps-raylib: declare v6.0.0.1.post123 |
-| [comma-deps-zstd:1.5.6.post123](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-zstd.yaml) |  |  |  |  |  | pushed: comma-deps-zstd: declare v1.5.6.post123 |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [rdflib-turbo:0.2.60](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rdflib-turbo.yaml) |  |  |  |  |  | pushed: rdflib-turbo: declare v0.2.60 |
