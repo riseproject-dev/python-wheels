@@ -1,5 +1,6 @@
 status: porting
 version: 0.8.2
+worker: 52634187301
 notes: |
   Re-triaged 2026-12-29. louvain 0.8.2 (2024-03) is the latest PyPI release: sdist
   plus cp37-cp311 and pp37-pp39 wheels (manylinux x86_64/i686/aarch64, musllinux
