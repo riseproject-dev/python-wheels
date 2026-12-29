@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1654 of 2196 packages ported
-- 1333 of 11534 declared versions published
-- 10183 versions of 1633 packages pending, which would queue 45109 riscv64 jobs
+- 1333 of 11536 declared versions published
+- 10185 versions of 1633 packages pending, which would queue 45111 riscv64 jobs
 
 State files:
 
@@ -250,5 +250,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [skylos](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/skylos.yaml) |  |  |  |  |  | pushed: skylos: declare v5.14.0 |
-| [xa11y](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xa11y.yaml) |  |  |  |  |  | pushed: xa11y: declare v0.17.2 |
