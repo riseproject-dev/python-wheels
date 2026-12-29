@@ -480,3 +480,9 @@ versions:
 - version: 0.55.17
   files:
   - python: 3.11:manylinux
+- version: 0.56.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.1
+  files:
+  - python: 3.11:manylinux
