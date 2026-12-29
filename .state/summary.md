@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1654 of 2196 packages ported
-- 1332 of 11523 declared versions published
-- 10173 versions of 1631 packages pending, which would queue 45034 riscv64 jobs
+- 1332 of 11524 declared versions published
+- 10174 versions of 1631 packages pending, which would queue 45048 riscv64 jobs
 
 State files:
 
@@ -221,7 +221,7 @@ State files:
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/evalhyd-python.yaml) | porting | 7 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52506070689) |  | [#6643](https://github.com/riseproject-dev/python-wheels/pull/6643) |  |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52503172419) |  | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) |  |
-| [mcp-server-appwrite:3.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mcp-server-appwrite.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52524348128) |  | [#6646](https://github.com/riseproject-dev/python-wheels/pull/6646) | build dispatched |
+| [mcp-server-appwrite:3.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mcp-server-appwrite.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52524348128) |  | [#6646](https://github.com/riseproject-dev/python-wheels/pull/6646) |  |
 | [moonshine-voice:0.1.6](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/moonshine-voice.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52521873413) |  |  |
 | [sqlbabel:0.171.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52518101771) |  | [#6645](https://github.com/riseproject-dev/python-wheels/pull/6645) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -250,4 +250,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [oxapy](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/oxapy.yaml) |  |  |  |  |  | pushed: oxapy: declare v0.12.0 |
