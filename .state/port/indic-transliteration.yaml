@@ -1,2 +1,50 @@
-status: queued
-worker: 52479449058
+status: triaged
+version: 2.7.6
+notes: |
+  Gap: PyPI 2.7.6 (latest, 2026-12-25) ships one wheel,
+  indic_transliteration-2.7.6-cp310-abi3-manylinux_2_34_x86_64.whl, and no
+  sdist. Since 2.5.0 the package carries a mandatory PyO3 extension
+  indic_transliteration/_core.abi3.so (roman_numerals.py, sanscript and
+  font_converter import it with no fallback). On riscv64, pip falls back to
+  2.3.99, the last py3-none-any release. Not on pypi.riseproject.dev, no PR on
+  package/indic-transliteration, no build workflow on main.
+
+  Source: github.com/indic-transliteration/indic_transliteration_py. Upstream
+  has NO git tags. The 2.7.6 release is commit a131f9f ("2.7.6: sanscript
+  0.3.5 & common_maps/common_tests updates"). master has one later commit
+  (c660833, Python only). Check out a131f9f with submodules: the
+  scheme data (indic_transliteration/sanscript/schemes/data = common_maps)
+  goes into the wheel through tool.maturin include, and tests/data
+  (common_tests) is needed by the tests. License MIT (LICENSE.txt, plus
+  pyproject license text), verified at the release commit.
+
+  Build: maturin (pyproject build-backend, maturin>=1.5,<2.0),
+  manifest-path python/Cargo.toml, module indic_transliteration._core, pyo3
+  0.29 with abi3-py310. Following the floor, the package file declares
+  3.11-abi3:manylinux. The port must build against the CPython 3.11 limited
+  API (for example, override the abi3 feature or pass the interpreter or
+  PYO3 settings so that the tag comes out as cp311-abi3) and assert the tag.
+  Do not rename. Upstream publishes manylinux only (no musllinux), so
+  check_versions gave one row. Upstream recipe: .github/workflows/
+  pythonpackage.yml, PyO3/maturin-action build --release --interpreter
+  3.12 --out dist with manylinux 2_34.
+  Cargo.lock crates are all portable pure Rust (sanscript 0.3.5 MIT,
+  font_converter 0.2.0 MIT, pyo3 0.29.3, serde, toml, ttf-parser,
+  unicode-normalization, hashbrown, libc, portable-atomic). Nothing is
+  arch-gated.
+
+  Runtime deps: regex (riscv64 manylinux and musllinux wheels on PyPI for
+  cp311+), typer and tqdm (pure). Extras: sandhi, selenium, fonttools (pure
+  or available on RISE) and vidyut 0.4.0 (Rust; PyPI has an sdist and no
+  riscv64 wheel, and RISE does not have it).
+
+  Tests upstream runs: install "${WHEEL}[extras]", copy _core.abi3.so into
+  the checkout, run a smoke import (sanscript.transliterate('saMskRtam','hk',
+  'devanagari') == 'संस्कृतम्'; font_converter.kru2uni('Jherh') == 'श्रीमती'),
+  then pytest from the checkout. Risk: the only extra that is not
+  available for riscv64 is vidyut, and no test imports it.
+  tests/sanscript/brahmic_test.py importorskips sandhi.
+  tests/font_converter/tech_hindi_test.py uses the default decoder, which
+  needs no Selenium or browser. So installing only pytest, or the pure
+  extras without vidyut, still runs the whole suite. Upstream's pytest imports
+  the checkout with the copied .so, so the test shadowing gotchas apply.
