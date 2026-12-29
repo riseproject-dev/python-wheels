@@ -1800,7 +1800,7 @@
   },"257": {
     "doc": "cmeel-tinyxml2",
     "title": "cmeel-tinyxml2",
-    "content": "Source code: https://github.com/cmake-wheel/cmeel-tinyxml2.git . Select version: 11.0.0 (latest) pip install cmeel-tinyxml2 --index-url https://pypi.riseproject.dev/simple/ . License: Zlib . Download files: cmeel-tinyxml2-v11.0.0-20260921081643 . ",
+    "content": "Source code: https://github.com/cmake-wheel/cmeel-tinyxml2.git . Select version: 11.0.0 (latest) 10.0.0 pip install cmeel-tinyxml2 --index-url https://pypi.riseproject.dev/simple/ . License: Zlib . Download files: cmeel-tinyxml2-v11.0.0-20260921081643 . pip install cmeel-tinyxml2==10.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: Zlib . Download files: cmeel-tinyxml2-v10.0.0-20261229153620 . ",
     "url": "/project/cmeel-tinyxml2/#cmeel-tinyxml2",
     
     "relUrl": "/project/cmeel-tinyxml2/#cmeel-tinyxml2"
