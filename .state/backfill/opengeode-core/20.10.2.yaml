@@ -1,5 +1,5 @@
 status: backfilling
-run: null
+run: 52604544384
 notes: |
   Run 52569362906 (attempt 1): all five build jobs (cp311-cp315 manylinux) failed after about 3 min in the Libraries step, on /opt/python/cpcp314-cpcp314/bin/python, exit 127 (job 162657258688). Cause: since 8cc301cfc (2026-11-05) the setup matrix gives `python` as the tag (cp314) and `python-version` as the dotted version (3.14). The workflow still prefixed `python` with "cp" and passed it as CMake PYTHON_VERSION. No opengeode-core build had run since that change. This is the first fix for this problem.
   Fix, the local commit "opengeode-core: fix build": Get info writes tag=${{ matrix.python }}-${{ matrix.python }}, and Compile passes PYTHON_VERSION=${{ matrix['python-version'] }}, the "3.14" form that upstream's cpp-deploy-linux-python.yml passes. Nothing else changed. This applies to every declared version.
