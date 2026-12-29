@@ -58,6 +58,9 @@ jobs:
     # setup.py makes gsl a required module (sage/plot/complex_plot.pyx), found
     # through pkg-config; gsl is built from build/pkgs/gsl's pin, and gmp, mpfr,
     # mpc and openblas come from the system, as in build-passagemath-modules.yml.
+    # The extensions use gsl's headers but none of its symbols, so the
+    # --as-needed default of Alpine's linker leaves the musllinux wheels
+    # without libgsl, as upstream's are.
     # passagemath-conf opens its lock file in ~/.sage before creating it.
     # The test command runs upstream's tox.ini commands; the PNG check exits 0
     # without passagemath-tachyon, which has no riscv64 wheel, and the
@@ -78,7 +81,7 @@ jobs:
             for module in ("sage/plot/complex_plot.", "sage/plot/plot3d/base.", "sage/plot/plot3d/implicit_surface.", "sage/plot/plot3d/index_face_set.", "sage/plot/plot3d/parametric_surface.", "sage/plot/plot3d/shapes.", "sage/plot/plot3d/transform."):
                 assert any(n.startswith(module) for n in so_files), (whl, module)
             libs = [n for n in names if n.startswith("passagemath_plot.libs/")]
-            assert any("libgsl" in n for n in libs), (whl, libs)
+            assert "musllinux" in whl or any("libgsl" in n for n in libs), (whl, libs)
             assert any(n.startswith("sage/ext_data/threejs/") for n in names), whl
             licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
             assert licences == {"LICENSE"}, (whl, licences)
@@ -129,7 +132,7 @@ jobs:
     env:
       PASSAGEMATH_PLOT_VERSION: ${{ matrix.version }}
 
-    # auditwheel vendors gsl (GPL), and on musllinux the GCC runtime.
+    # auditwheel vendors gsl (GPL) into the manylinux wheels.
     steps:
       - name: Checkout python-wheels
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
