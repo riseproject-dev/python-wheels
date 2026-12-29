@@ -1,6 +1,6 @@
 status: porting
 version: 10.8.17
-run: 52419677440
+run: 52462224127
 notes: |
   Port of 10.8.17, the latest PyPI release (2026-12-28). main also declares 10.8.12-10.8.16, which a
   tick added after the triage. The workflow builds every pending version from its matrix. The gap still

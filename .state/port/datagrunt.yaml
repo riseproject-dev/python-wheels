@@ -1,4 +1,5 @@
-status: needs-maintainer
+status: triaged
+version: 5.8.2
 notes: |
   Re-triaged 2026-12-29 against live PyPI 5.8.2 (latest), re-confirmed unchanged later that day. Genuine gap:
   upstream ships one cp311-abi3 maturin wheel for manylinux x86_64/aarch64,
@@ -34,5 +35,3 @@ notes: |
   install only what the selected tests need (pytest, hypothesis, plus
   -p no:cov / -o addopts="" to drop coverage gates) and deselect PDF tests if
   pypdfium2 is unavailable, or fall back to scripts/smoke_wheel.py.
-
-  The worker session failed or left no valid state file: https://github.com/riseproject-dev/python-wheels/actions/runs/52452620260

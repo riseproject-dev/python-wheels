@@ -1,4 +1,5 @@
-status: needs-maintainer
+status: triaged
+version: 5.13.1
 notes: |
   Triaged (and re-checked) 2026-12-29 against live PyPI 5.13.1 (Requires-Python >=3.9, no
   mandatory runtime deps, extras aiohttp/jupyter/robyn/starlette/tornado).
@@ -45,5 +46,3 @@ notes: |
   imported lazily in virtual_servers/test_session_close.py. Build it from sdist
   or skip that test. test_postgres.py needs a server, so check how upstream
   gates it.
-
-  The worker session failed or left no valid state file: https://github.com/riseproject-dev/python-wheels/actions/runs/52452615498

@@ -1,4 +1,5 @@
-status: needs-maintainer
+status: triaged
+version: 0.23.7
 notes: |
   Triaged again 2026-12-29. The pyarrow blocker is gone, the gap is real, and nothing known
   prevents a port.
@@ -43,5 +44,3 @@ notes: |
   tests, then runs `pytest -v -s` (python/tests/test_session.py, 50 tests). Several tests are skipif
   on polars; polars-runtime riscv64 wheels are on RISE (polars-runtime-32 2.1.0 cp311-abi3).
   S3/localstack tests have to be deselected or skipped on riscv64.
-
-  The worker session failed or left no valid state file: https://github.com/riseproject-dev/python-wheels/actions/runs/52453420170

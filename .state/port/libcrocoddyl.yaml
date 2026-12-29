@@ -1,6 +1,6 @@
 status: porting
 version: 3.2.1.1
-run: 52455499126
+run: 52462209670
 notes: |
   PR #6602 (package/libcrocoddyl) builds 3.2.1.1 from cmake-wheel/libcrocoddyl v3.2.1.1.c0,
   mirroring upstream release.yml (no patches). PyPI latest is still 3.2.1.1.

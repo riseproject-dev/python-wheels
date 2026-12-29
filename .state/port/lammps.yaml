@@ -1,4 +1,5 @@
-status: needs-maintainer
+status: porting
+version: 2025.7.22.4.0
 run: 52410789235
 notes: |
   Port of lammps 2025.7.22.4.0, the version docs/packages/lammps.yaml declares on main and still the
@@ -39,5 +40,3 @@ notes: |
   Left to CI: the build on a native riscv64 runner, the gpl_sources job and the publish dry run.
   Next action: wait for the orchestrator to dispatch the build on the pull request. If the build
   is red, repair it from its log.
-
-  The worker session failed or left no valid state file: https://github.com/riseproject-dev/python-wheels/actions/runs/52428039760
