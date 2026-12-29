@@ -1,2 +1,48 @@
 status: backfilling
-worker: 52455322091
+run: null
+notes: |
+  Backfill worker 2026-12-29: declared 23.0.1 in the local commit
+  "pyarrow: add version 23.0.1". databricks-sql-kernel is
+  blocked-on-dependency on pyarrow==23.0.1, because its v1.1.0..v1.5.0
+  require pyarrow>=23.0.1,<24. No build run exists yet.
+
+  The commit contains:
+  - The docs/packages/pyarrow.yaml entry written by check_versions.py
+    --declare: cp311, cp312, cp313, cp314 and cp314t, manylinux and
+    musllinux.
+  - patches/pyarrow/23.0.1/0001-orc-do-not-throw-through-std-call_once.patch,
+    copied from 25.0.1. 23.0.1 bundles the same ORC 2.2.1, and the patch
+    applies cleanly. Declare copied nothing, because 16.1.0 has no patches.
+  - A build-pyarrow.yml change for musllinux only, when the bundled Abseil
+    is 20211102.0: -D_LARGEFILE64_SOURCE is added to CFLAGS and
+    CMAKE_CXX_FLAGS. Without it, absl/base/internal/direct_mmap.h:75 fails
+    with "'off64_t' has not been declared" (musl >= 1.2.4). Later versions
+    bundle Abseil 20250127.0 and are not affected.
+
+  Local check under QEMU, with the workflow's own build script, cp312, in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80
+  (musl 1.2.5, GCC 14.2.0, cmake 4.4.5). The porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
+  was not needed, because the job runs this pypa image itself.
+  - The configure step passes.
+  - Before the change, "ninja grpc++ grpc_cpp_plugin orc" failed at step
+    253 of 1288. After it, from a clean tree, it builds all 1288 steps in
+    2 h 22 min: Abseil, c-ares, re2, protobuf 21.3, grpc 1.46.3 and the
+    patched ORC.
+  - "ninja -k 0 all" then reached step 381 of 601 in 80 minutes with no
+    error, and was stopped for time.
+  - Not run locally: manylinux, the pyarrow wheel build and the tests.
+    Each CI job takes 6-7 h; see run 52289359795 for 26.0.1.
+
+  For the manylinux side, 23.0.1 bundles the same Abseil 20211102.0,
+  grpc 1.46.3, protobuf v21.3 and c-ares 1.17.2 as 16.1.0, which builds
+  there. Its Python build uses the setuptools/setup.py backend, like
+  16.1.0, and Cython >= 3.1. The workflow's setuptools<82 and
+  setuptools_scm<10 pins satisfy its pyproject. Its version_file is
+  relative, its conftest uses the collection_path hook, it supports
+  pandas 3 (is_ge_v3), and test_memory does not hard-code jemalloc. So
+  none of the 16.1.0-only caps apply to it.
+
+  Next: the orchestrator dispatches the build. If a job fails, start
+  from that job's log. The C++ dependency layer and the configure step
+  are already proven on musl.
