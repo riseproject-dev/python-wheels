@@ -16472,7 +16472,7 @@
   },"2353": {
     "doc": "ziglang",
     "title": "ziglang",
-    "content": "Source code: https://codeberg.org/ziglang/zig-pypi . Select version: 0.17.0 (latest) pip install ziglang --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: ziglang-v0.17.0-20261027225649 . ",
+    "content": "This package is deprecated. PyPI now publishes newer versions of this package for riscv64, and we will no longer maintain this package. Please use the version from PyPI instead. If you need a specific version between the latest available here and the first available on PyPI, please open an Issue and select Package build request. Source code: https://codeberg.org/ziglang/zig-pypi . Select version: 0.17.0 (latest) pip install ziglang --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: ziglang-v0.17.0-20261027225649 . ",
     "url": "/project/ziglang/#ziglang",
     
     "relUrl": "/project/ziglang/#ziglang"
@@ -22814,7 +22814,7 @@
   },"3259": {
     "doc": "cffi",
     "title": "cffi",
-    "content": "Source code: https://github.com/python-cffi/cffi . Select version: 2.1.1 (latest) 2.1.0 2.0.0 1.17.1 1.17.0 pip install cffi --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v2.1.1-20261212143619 . pip install cffi==2.1.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT-0 . Download files: cffi-v2.1.0-20261212143556 . pip install cffi==2.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v2.0.0-20261212143530 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/cffi/2.0.0 . pip install cffi==1.17.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v1.17.1-20261212143506 . pip install cffi==1.17.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v1.17.0-20261212143442 . We append the files in the libffi LICENSE to the LICENSE file in the wheel . ",
+    "content": "Source code: https://github.com/python-cffi/cffi . Select version: 2.1.1 (latest) 2.1.0 2.0.0 1.17.1 1.17.0 pip install cffi --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v2.1.1-20261229000253 . pip install cffi==2.1.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT-0 . Download files: cffi-v2.1.0-20261229000112 . pip install cffi==2.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v2.0.0-20261229000146 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/cffi/2.0.0 . pip install cffi==1.17.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v1.17.1-20261212143506 . pip install cffi==1.17.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: cffi-v1.17.0-20261229000220 . We append the files in the libffi LICENSE to the LICENSE file in the wheel . ",
     "url": "/project/cffi/#cffi",
     
     "relUrl": "/project/cffi/#cffi"
