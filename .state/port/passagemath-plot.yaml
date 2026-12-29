@@ -1,29 +1,36 @@
-status: porting
+status: needs-maintainer
 version: 10.8.17
 run: null
 notes: |
-  Repair 2026-12-29 of PR #6636, build run 52462609348 (attempt 1, 10.8.17):
-  the five manylinux rows were green; all five musllinux rows built, repaired
-  and passed the wheel tests, then failed the post-build check
-  `assert any("libgsl" in n for n in libs)` with an empty
-  passagemath_plot.libs/. This was a defect in the check, not in the wheel.
-  None of the 7 extensions references a gsl symbol: nm -D on the CI cp312
-  manylinux artifact shows 0 undefined gsl_* symbols, and only complex_plot
-  has NEEDED libgsl/libgslcblas. Alpine's --as-needed linker default drops
-  them, and upstream's x86_64 musllinux wheel likewise has no .libs and NEEDs
-  only libc. The new commit asserts the vendored libgsl on manylinux only.
-  It also fixes the gpl_sources comment and the PR licence line, which wrongly
-  said that musllinux bundles the GCC runtime.
+  Question: set `status: porting` again, keeping `run: null`, so that the
+  orchestrator dispatches the build of the current head of PR #6636. Nothing
+  else is needed.
 
-  Local check: cibuildwheel 4.2.0 on the host under QEMU (binfmt flags POCF)
-  with quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb,
-  using the workflow's own before-all, environment and test command. It built
-  10.8.17 cp312-musllinux in 54 minutes (gsl about 25, wheel 28), and the
-  tests passed (PNG check skips without tachyon). The old post-build check
-  failed with the same AssertionError, and the new one passes on that wheel
-  and on the CI cp312-manylinux artifact. The porting image was not used.
+  Why this status: this port worker run (52477264345) was dispatched from
+  main c10cd61 at about 07:58 on 2026-12-29, for the red build 52462609348.
+  It did not start in time. The tick of 08:07 gave it up and launched worker
+  52478614841, which did the repair: commit 6d1bcfd on package/passagemath-plot,
+  "expect no vendored gsl on musllinux", pushed at 09:11, with `run: null`.
+  This run started after that. Its check found nothing left to do: the head
+  6d1bcfd has green checks (check_commit_messages, check_packages_yaml,
+  check_patches, and the pull_request run 52488558344, which builds nothing),
+  no dispatched build yet, no failed run on the head to rerun, and no review
+  or comment on the pull request. The description matches the template. The
+  last step turns a `porting` session with neither a commit nor a rerun into
+  `needs-maintainer`. Putting this status here keeps that from happening
+  without an explanation.
 
-  PyPI latest is still 10.8.17. Versions 10.8.12-10.8.16, declared on main by
-  the tick, are backfilled after the merge. Their build needs
-  passagemath-modules/categories of the same version, which are pending on
-  main. Next: the orchestrator dispatches the build of the new head commit.
+  Repair of the earlier worker, still current: in build run 52462609348
+  (attempt 1, 10.8.17), the five manylinux rows were green. All five musllinux
+  rows built and passed the wheel tests, then failed the post-build assert
+  that a vendored libgsl is present. The extensions use no gsl symbols, so
+  Alpine's --as-needed linker drops libgsl, as in upstream's musllinux wheels.
+  It was checked locally with cibuildwheel under QEMU on
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb:
+  cp312-musllinux was built and tested in 54 minutes, and the new check passes.
+  This run built nothing locally and did not use the porting image.
+
+  PyPI latest is still 10.8.17. Versions 10.8.12-10.8.16, which a tick
+  declared on main, are backfilled after the merge. Their build needs the
+  passagemath-modules and passagemath-categories releases of the same
+  version, which are pending on main.
