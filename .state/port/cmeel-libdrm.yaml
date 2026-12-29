@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.4.118
 notes: |
   Triaged 2026-12-28. Genuine gap, nothing blocks it.
