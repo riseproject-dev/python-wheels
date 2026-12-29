@@ -1,7 +1,6 @@
 status: porting
 version: '26.27'
 run: 52483267018
-rerun: true
 notes: |
   Build run 52483267018 (workflow_dispatch on head 4e441d6, attempt 1): cp312, cp313 and cp314 built and passed upstream's tests (python -m unittest -v test from the copied test tree, after the earlier "NO TESTS RAN" fix). cp311 failed about 75 seconds into the job, before any build: cibuildwheel's `docker create --pull=always quay.io/pypa/manylinux_2_39_riscv64` stopped with "unexpected EOF" while pulling the image layers. That is a registry or network failure on the runner, not a workflow defect: the same image and workflow worked on the three other rows of the run. Judged a runner flake; no commit; rerun requested (first rerun of this run).
 
