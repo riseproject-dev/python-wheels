@@ -1,0 +1,143 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build` job of
+# https://github.com/indic-transliteration/indic_transliteration_py/blob/master/.github/workflows/pythonpackage.yml
+name: Build indic-transliteration wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/indic-transliteration.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-indic-transliteration.yml'
+      - 'docs/packages/indic-transliteration.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: indic-transliteration
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build indic-transliteration ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: indic-transliteration
+      version: ${{ matrix.version }}
+      repository: indic-transliteration/indic_transliteration_py
+      # Upstream pushes no git tags: each release is the commit whose push uploaded it to PyPI.
+      ref: "${{ fromJSON('{\"2.5.0\": \"145eef5a7c5c823551661ab4ef3c8ef224554c86\", \"2.6.0\": \"d7cc9fb853b6f7e40e50e207b51a1f4763de9532\", \"2.7.0\": \"b1b24b83e645ec09280f682698cd2b2ff3761b46\", \"2.7.1\": \"ed32d41bcef6a66dd1fde71e87cc45eaed1f7f95\", \"2.7.2\": \"fb7b3f9182ed5d660f231a2d839a2f726378ada6\", \"2.7.3\": \"487b076006851c5fbed4965546cea13a1d5a1a51\", \"2.7.4\": \"66de8c134687c1e2dd7f8405cf06e13c7e1759ee\", \"2.7.5\": \"c8c0bf63d4325448e35b2e8bfc03d34680abc71b\", \"2.7.6\": \"a131f9f0e05625e79b30f9ec5b829b3ac9122bdd\"}')[matrix.version] }}"
+      checkout-submodules: 'true'
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      maturin-args: --release --interpreter python${{ matrix.python-version }}
+      maturin-before-script-linux: |
+        set -euo pipefail
+        git config --global --add safe.directory "*"
+        # pyo3's abi3 feature can sit below RISE's CPython floor; compile against the floor's limited API.
+        root=$(git rev-parse --show-toplevel)
+        floor=$(echo '${{ matrix.abi3-floor }}' | tr -d .)
+        sed -i -E "s/\"abi3-py3[0-9]+\"/\"abi3-py${floor}\"/" "$root/python/Cargo.toml"
+        grep -n "\"abi3-py${floor}\"" "$root/python/Cargo.toml"
+
+  test_wheel:
+    name: Test indic-transliteration ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    env:
+      INDIC_TRANSLITERATION_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Checkout indic_transliteration_py ${{ env.INDIC_TRANSLITERATION_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: indic-transliteration/indic_transliteration_py
+          ref: "${{ fromJSON('{\"2.5.0\": \"145eef5a7c5c823551661ab4ef3c8ef224554c86\", \"2.6.0\": \"d7cc9fb853b6f7e40e50e207b51a1f4763de9532\", \"2.7.0\": \"b1b24b83e645ec09280f682698cd2b2ff3761b46\", \"2.7.1\": \"ed32d41bcef6a66dd1fde71e87cc45eaed1f7f95\", \"2.7.2\": \"fb7b3f9182ed5d660f231a2d839a2f726378ada6\", \"2.7.3\": \"487b076006851c5fbed4965546cea13a1d5a1a51\", \"2.7.4\": \"66de8c134687c1e2dd7f8405cf06e13c7e1759ee\", \"2.7.5\": \"c8c0bf63d4325448e35b2e8bfc03d34680abc71b\", \"2.7.6\": \"a131f9f0e05625e79b30f9ec5b829b3ac9122bdd\"}')[matrix.version] }}"
+          submodules: true
+          persist-credentials: false
+
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: indic-transliteration-${{ env.INDIC_TRANSLITERATION_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: ${{ runner.temp }}/dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # vidyut, the one extra with no riscv64 wheel, is imported by no test; the other extras are installed.
+      - name: Install wheel
+        env:
+          DIST: ${{ runner.temp }}/dist
+        run: |
+          set -euxo pipefail
+          wheel=$(ls "$DIST"/indic_transliteration-${INDIC_TRANSLITERATION_VERSION}-${{ matrix.wheel-tag }}-manylinux_*_riscv64.whl)
+          python -m zipfile -l "$wheel" | grep -E 'indic_transliteration/_core\.abi3\.so|LICENSE\.txt'
+          uv pip install --only-binary :all: "$wheel" sandhi selenium tqdm fonttools pytest
+
+      # The checkout's package directory would shadow the installed wheel, so pytest runs against site-packages.
+      - name: Build test (outside checkout)
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -c "from indic_transliteration import sanscript; from indic_transliteration.font_converter import kru2uni; assert sanscript.transliterate('saMskRtam', 'hk', 'devanagari') == 'संस्कृतम्'; assert kru2uni('Jherh') == 'श्रीमती'"
+          python -c "import indic_transliteration._core as m; assert 'site-packages' in m.__file__ and m.__file__.endswith('.abi3.so'), m.__file__"
+
+      - name: Test with pytest
+        run: |
+          rm -rf indic_transliteration
+          python -m pytest
+
+  publish:
+    name: Publish indic-transliteration ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: indic-transliteration
+      version: ${{ matrix.version }}
