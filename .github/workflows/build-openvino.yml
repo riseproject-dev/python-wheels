@@ -230,7 +230,7 @@ jobs:
           if-no-files-found: error
 
       - name: Test wheels
-        timeout-minutes: 60  # upstream's job_python_api_tests.yml caps its own run at 30
+        timeout-minutes: 120  # seven interpreters; cp311 can build numpy from source (~30 min)
         run: |
           podman run -t \
             --log-driver=none \
