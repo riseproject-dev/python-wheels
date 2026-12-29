@@ -1,13 +1,13 @@
 ## Pipeline
 
 **75.5 %** of packages ported\
-**11.58 %** of declared versions published
+**11.57 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1658 of 2196 packages ported
-- 1346 of 11622 declared versions published
-- 10258 versions of 1636 packages pending, which would queue 45286 riscv64 jobs
+- 1346 of 11634 declared versions published
+- 10270 versions of 1637 packages pending, which would queue 45344 riscv64 jobs
 
 State files:
 
@@ -63,7 +63,7 @@ State files:
 | [fbuild:2.5.61](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fbuild/2.5.61.yaml) | backfilling |  |  |  |  | build waits for room |
 | [finufft:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/finufft/2.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [glean-sdk:72.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/glean-sdk/72.1.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52589539825) |  |  |  |
+| [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52589539825) |  |  |  |
 | [gpudb:7.2.3.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gpudb/7.2.3.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [greenify:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/greenify/0.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -186,7 +186,7 @@ State files:
 | [smoldot-light:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/smoldot-light/0.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [solders:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/solders/0.26.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52604533653) |  |  |  |
 | [spacy-alignments:0.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/spacy-alignments/0.9.3.yaml) | backfilling |  |  |  |  | build waits for room |
-| [statsmodels:0.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/statsmodels/0.15.0.yaml) | backfilling | 11 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52583427323) |  |  |  |
+| [statsmodels:0.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/statsmodels/0.15.0.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52583427323) |  |  |  |
 | [stim:1.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stim/1.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [stretchable:1.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stretchable/1.1.8.yaml) | backfilling |  |  |  |  | build waits for room |
 | [suitesparse-graphblas:10.5.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/suitesparse-graphblas/10.5.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -214,7 +214,7 @@ State files:
 | [biobear:0.23.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/biobear.yaml) | porting | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52608981987) |  | [#6652](https://github.com/riseproject-dev/python-wheels/pull/6652) |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  |  |  | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) | build waits for room |
-| [louvain:0.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/louvain.yaml) | porting |  |  |  |  | worker launched |
+| [louvain:0.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/louvain.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52634187301) |  |  |
 | [passagemath-gsl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gsl.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52629367760) |  | [#6655](https://github.com/riseproject-dev/python-wheels/pull/6655) |  |
 | [perspective-python:5.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52583419950) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52617575176) | [#6651](https://github.com/riseproject-dev/python-wheels/pull/6651) |  |
 | [sqlbabel:0.171.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52583413027) |  | [#6645](https://github.com/riseproject-dev/python-wheels/pull/6645) |  |
@@ -239,10 +239,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [aioesphomeapi](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/aioesphomeapi.yaml) |  |  |  |  |  | pushed: aioesphomeapi: declare v46.36.0 |
-| [comma-deps-acados](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-acados.yaml) |  |  |  |  |  | pushed: comma-deps-acados: declare v0.2.2.post124 |
-| [comma-deps-eigen](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-eigen.yaml) |  |  |  |  |  | pushed: comma-deps-eigen: declare v3.4.0.post124 |
-| [comma-deps-raylib](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-raylib.yaml) |  |  |  |  |  | pushed: comma-deps-raylib: declare v6.0.0.1.post124 |
-| [comma-deps-zstd](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/comma-deps-zstd.yaml) |  |  |  |  |  | pushed: comma-deps-zstd: declare v1.5.6.post124 |
-| [navigator-auth](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/navigator-auth.yaml) |  |  |  |  |  | pushed: navigator-auth: declare v1.1.2 |
-| [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-kissat.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52625035459) |  | [#6654](https://github.com/riseproject-dev/python-wheels/pull/6654) | merged |
