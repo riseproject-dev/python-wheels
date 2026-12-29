@@ -6,7 +6,7 @@ Backfill: 1326 of 11437 declared versions published (11.6 %).
 
 Pending: 10093 versions of 1616 packages, which would queue 44565 riscv64 jobs.
 
-Queued or in progress: 74 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 20 packages, for a limit of 20.
 - Backfills: 60 versions, with no limit but the riscv64 jobs.
@@ -90,9 +90,9 @@ State files:
 | [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symengine/0.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [biobear:0.23.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/biobear.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52453420170) |  |  |
-| [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | porting |  |  |  |  | worker launched |
+| [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52453643148) |  |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52452620260) |  |  |
-| [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
+| [envpool:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52374128198) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) | rerun waits for room |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52410789235) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52428039760) | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting |  |  |  | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) | build waits for room |
