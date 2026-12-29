@@ -1,6 +1,6 @@
 status: porting
 version: 0.171.0
-run: null
+run: 52583413027
 notes: |
   2026-12-29 repair worker: PR #6645 (draft, no comments or reviews). Build run 52518101771 (attempt 1, head ec9ac03c) built both wheels green in about 5 h (sqlbabel-0.171.0-cp312-abi3-manylinux_2_39_riscv64.whl and sqlbabel_cli-0.171.0-py3-none-manylinux_2_39_riscv64.whl). "Check wheels" passed. The test job failed 2 min in, at the first line of the smoke test: `uv python find 3.12` -> "No interpreter found for Python 3.12 in virtual environments or managed installations". setup-uv (v10.0.1, activate-environment false) only sets UV_PYTHON, and with UV_PYTHON_PREFERENCE=only-managed nothing is installed. This is a deterministic workflow defect, not a flake.
   Fix: a new commit on package/sqlbabel runs `uv python install ${{ matrix.python-version }}` before `uv python find`. No other change, no patches, package file untouched.
