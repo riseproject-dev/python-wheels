@@ -1,0 +1,99 @@
+From d0bfe8ed76e3848870e4fe84ce4fd283f45d5d32 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 01:31:32 +0000
+Subject: [PATCH] acados: build for riscv64 with the stable-ABI casadi wheel
+
+Select the portable GENERIC BLASFEO target on riscv64, which has no
+hand-written kernels, as upstream does on darwin.
+
+Vendor the casadi 3.8.1 stable-ABI wheel, which the acados-python314 branch
+of the monorepo already does for Python 3.14, in place of the cp312-only
+3.6.7 wheel: casadi publishes no riscv64 wheel for 3.6.7, while the RISE
+registry carries 3.8.1 for riscv64. Install it with pip rather than uv.
+
+Ship the license texts of acados, BLASFEO, HPIPM, qpOASES and casadi under
+acados/install/share/licenses, since the wheel carried none.
+
+Upstream-Status: Inappropriate [riscv64 build wiring and RISE registry wheel, not applicable to the monorepo's x86_64 and aarch64 wheels]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ acados/build.sh | 31 ++++++++++++++++++++-----------
+ 1 file changed, 20 insertions(+), 11 deletions(-)
+
+diff --git a/acados/build.sh b/acados/build.sh
+index c457893..1d1c4a9 100755
+--- a/acados/build.sh
++++ b/acados/build.sh
+@@ -9,7 +9,7 @@ VERSION="8af9b0ad180940ef611884574a0b27a43504311d"
+ INSTALL_DIR="$DIR/acados/install"
+ TEMPLATE_DIR="$DIR/acados/acados_template"
+ CASADI_DIR="$DIR/casadi"
+-CASADI_VERSION="3.6.7"
++CASADI_VERSION="3.8.1"
+ 
+ NJOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2)"
+ 
+@@ -18,6 +18,8 @@ ARCH="$(uname -m)"
+ if [[ "$OSTYPE" == "darwin"* ]]; then
+   # Cortex-A57 kernels produce incorrect results on Apple Silicon; use the portable C fallback.
+   BLAS_TARGET="GENERIC"
++elif [[ "$ARCH" == "riscv64" ]]; then
++  BLAS_TARGET="GENERIC"
+ elif [[ "$ARCH" == "aarch64" ]]; then
+   # Cortex-A57 = TICI baseline; safe for any modern aarch64
+   BLAS_TARGET="ARMV8A_ARM_CORTEX_A57"
+@@ -66,6 +68,13 @@ cd "$DIR"
+ # we don't ship sample json templates
+ rm -f "$INSTALL_DIR"/lib/*.json
+ 
++# license texts of the code linked into or shipped in the wheel
++mkdir -p "$INSTALL_DIR/share/licenses"
++cp acados-src/LICENSE "$INSTALL_DIR/share/licenses/acados-LICENSE"
++cp acados-src/external/blasfeo/LICENSE.txt "$INSTALL_DIR/share/licenses/blasfeo-LICENSE.txt"
++cp acados-src/external/hpipm/LICENSE.txt "$INSTALL_DIR/share/licenses/hpipm-LICENSE.txt"
++cp acados-src/external/qpoases/LICENSE.txt "$INSTALL_DIR/share/licenses/qpOASES-LICENSE.txt"
++
+ # python interface package (acados_template)
+ rm -rf "$TEMPLATE_DIR"
+ cp -r acados-src/interfaces/acados_template/acados_template "$TEMPLATE_DIR"
+@@ -105,19 +114,19 @@ fi
+ 
+ cd "$DIR"
+ 
+-# vendor a slim casadi: install the upstream wheel into a throwaway cp312 venv
+-# (uv resolves the right platform wheel automatically), then move the casadi/
+-# tree out and slim it.
++# vendor a slim casadi: install the stable-ABI wheel into a throwaway target
++# directory, then move the casadi/ tree out and slim it.
+ echo "vendoring casadi $CASADI_VERSION ..."
+-rm -rf "$CASADI_DIR" casadi-venv
+-uv venv --python 3.12 --quiet casadi-venv
+-uv pip install --python casadi-venv/bin/python --no-deps --quiet "casadi==$CASADI_VERSION"
+-mv casadi-venv/lib/python3.12/site-packages/casadi "$CASADI_DIR"
+-rm -rf casadi-venv
++rm -rf "$CASADI_DIR" casadi-wheel
++python3 -m pip install --no-deps --quiet --target casadi-wheel "casadi==$CASADI_VERSION"
++mv casadi-wheel/casadi "$CASADI_DIR"
++mkdir -p "$INSTALL_DIR/share/licenses"
++cp "$CASADI_DIR/include/licenses/casadi/LICENSE/LICENSE.txt" "$INSTALL_DIR/share/licenses/casadi-LICENSE.txt"
++mv "$CASADI_DIR/_casadi.so" "$CASADI_DIR/_casadi.abi3.so"
+ 
+ # drop everything except the bits openpilot actually needs:
+ #   - __init__.py, casadi.py, tools/  (Python wrapper)
+-#   - _casadi.so                       (CPython extension; same name on linux+darwin)
++#   - _casadi.abi3.so                  (stable-ABI extension)
+ #   - libcasadi.{so,dylib}*            (the C++ runtime that _casadi.so links to)
+ # openpilot only uses symbolic SX/MX/Function/jacobian etc., which live in
+ # libcasadi + _casadi. Solver plugins (conic_*, nlpsol_*, integrator_*, ...)
+@@ -126,7 +135,7 @@ rm -rf casadi-venv
+ cd "$CASADI_DIR"
+ shopt -s extglob
+ # libc++.*.dylib only exists on darwin and is needed by _casadi.so via @rpath
+-rm -rf !(__init__.py|casadi.py|_casadi.so|tools|libcasadi.*|libc++.*)
++rm -rf !(__init__.py|casadi.py|_casadi.abi3.so|tools|libcasadi.*|libc++.*)
+ shopt -u extglob
+ 
+ cd "$DIR"
+-- 
+2.43.0
+
