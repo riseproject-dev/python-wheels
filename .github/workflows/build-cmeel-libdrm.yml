@@ -1,0 +1,143 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-libdrm/blob/v2.4.118.c1/.github/workflows/release.yml
+name: Build cmeel-libdrm wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-libdrm.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-libdrm.yml'
+      - 'docs/packages/cmeel-libdrm.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-libdrm
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-libdrm ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: cmeel-libdrm
+      version: ${{ matrix.version }}
+      repository: cmake-wheel/cmeel-libdrm
+      ref: v${{ matrix.version }}.c1
+      artifact-tag: py3-none-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      checkout-submodules: 'true'
+      patches: true
+      pre-build: |-
+        cat > riscv64-smoke-test.c <<'C'
+        #include <stdio.h>
+        #include <stdlib.h>
+        #include <string.h>
+        #include <xf86drm.h>
+        #include <drm_fourcc.h>
+        #include <amdgpu.h>
+        #include <radeon_bo.h>
+        #include <nouveau/nouveau.h>
+        int main(void) {
+          void *entry_points[] = {
+            (void *)amdgpu_device_initialize, (void *)radeon_bo_open, (void *)nouveau_device_new,
+          };
+          for (unsigned i = 0; i < sizeof entry_points / sizeof *entry_points; i++)
+            if (!entry_points[i]) return 1;
+          char *format = drmGetFormatName(DRM_FORMAT_XRGB8888);
+          char *modifier = drmGetFormatModifierName(I915_FORMAT_MOD_X_TILED);
+          printf("drmAvailable=%d format=%s modifier=%s\n", drmAvailable(), format, modifier);
+          if (!format || strcmp(format, "XR24")) return 2;
+          if (!modifier || strcmp(modifier, "X_TILED")) return 3;
+          free(format);
+          free(modifier);
+          return 0;
+        }
+        C
+        cat > riscv64-smoke-test.sh <<'SH'
+        set -eux
+        prefix=$(python -c "import sysconfig; print(sysconfig.get_path('platlib') + '/cmeel.prefix')")
+        libdir=$(dirname "$(ls "$prefix"/lib*/libdrm.so)")
+        inc="$prefix/include"
+        work=$(mktemp -d)
+        cc -I"$inc" -I"$inc/libdrm" "$1/riscv64-smoke-test.c" -L"$libdir" -Wl,-rpath,"$libdir" \
+          -ldrm -ldrm_amdgpu -ldrm_radeon -ldrm_nouveau -o "$work/smoke"
+        "$work/smoke"
+        SH
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG
+      # Upstream builds with plain pip wheel and no repair; auditwheel would graft the image's own libdrm.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+      cibw-test-command: sh {package}/riscv64-smoke-test.sh {package}
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'PY'
+        import re, subprocess, sys, tempfile, zipfile
+        wheel, = sys.argv[1:]
+        with zipfile.ZipFile(wheel) as zf:
+            names = set(zf.namelist())
+            for name in ("cmeel.prefix/share/cmeel-libdrm/COPYING", "cmeel.prefix/share/libdrm/amdgpu.ids",
+                         "cmeel.prefix/include/xf86drm.h"):
+                assert name in names, name
+            assert "Permission is hereby granted" in zf.read("cmeel.prefix/share/cmeel-libdrm/COPYING").decode()
+            libs = {}
+            for lib in ("drm", "drm_amdgpu", "drm_radeon", "drm_nouveau"):
+                found = [n for n in names if re.fullmatch(rf"cmeel\.prefix/lib(64)?/lib{lib}\.so\.\d+\.\d+\.\d+", n)]
+                assert len(found) == 1, (lib, found)
+                libs[lib] = found[0]
+            assert not [n for n in names if "libdrm_intel" in n], names
+            for lib, name in libs.items():
+                with tempfile.NamedTemporaryFile() as f:
+                    f.write(zf.read(name))
+                    f.flush()
+                    out = subprocess.run(["readelf", "-hd", f.name], check=True, capture_output=True, text=True).stdout
+                assert "RISC-V" in out, (name, out)
+                needed = set(re.findall(r"\(NEEDED\)\s+Shared library: \[([^\]]+)\]", out))
+                print(name, sorted(needed))
+                assert needed <= {"libc.so.6", "libm.so.6", "libpthread.so.0", "libdrm.so.2",
+                                  "libc.musl-riscv64.so.1"}, (name, needed)
+        PY
+
+  publish:
+    name: Publish cmeel-libdrm ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-libdrm
+      version: ${{ matrix.version }}

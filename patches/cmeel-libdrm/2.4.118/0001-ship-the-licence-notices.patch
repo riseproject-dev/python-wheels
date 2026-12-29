@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Tue, 29 Dec 2026 06:20:38 +0000
+Subject: [PATCH] Ship the licence notices of libdrm
+
+libdrm is MIT licensed, but neither its release tarball nor this
+wrapper has a licence file, so the wheel ships none, while the MIT
+terms require the notice to travel with the binaries. Every source
+file carries its own copyright line above the MIT text.
+
+At install time, collect the distinct leading MIT notice of every .c
+and .h file of the extracted tarball, and install them as
+share/cmeel-libdrm/COPYING next to the README.
+
+Upstream-Status: To upstream [not yet submitted; this port may only touch riseproject-dev/python-wheels]
+---
+ CMakeLists.txt | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index dc724d7..c0f7260 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -22,3 +22,35 @@ ExternalProject_Add(
+ 
+ # dummy file for install target
+ install(FILES README.md DESTINATION share/cmeel-${NAME}/)
++install(
++  CODE "set(LIBDRM_SOURCE_DIR \"${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}\")")
++install(
++  CODE [[
++  set(copying "${CMAKE_INSTALL_PREFIX}/share/cmeel-libdrm/COPYING")
++  file(WRITE "${copying}" "libdrm is MIT licensed. The distinct notices of its sources follow.\n")
++  file(GLOB_RECURSE sources LIST_DIRECTORIES false "${LIBDRM_SOURCE_DIR}/*.[ch]")
++  list(SORT sources)
++  set(seen "")
++  foreach(source IN LISTS sources)
++    file(READ "${source}" text)
++    string(FIND "${text}" "Permission is hereby granted" grant)
++    if(grant EQUAL -1)
++      continue()
++    endif()
++    string(SUBSTRING "${text}" 0 ${grant} head)
++    string(FIND "${head}" "/*" start REVERSE)
++    string(SUBSTRING "${text}" ${start} -1 tail)
++    string(FIND "${tail}" "*/" end)
++    math(EXPR end "${end} + 2")
++    string(SUBSTRING "${tail}" 0 ${end} notice)
++    string(MD5 digest "${notice}")
++    if(NOT digest IN_LIST seen)
++      list(APPEND seen ${digest})
++      file(APPEND "${copying}" "\n${notice}\n")
++    endif()
++  endforeach()
++  list(LENGTH seen count)
++  if(count EQUAL 0)
++    message(FATAL_ERROR "no licence notice found under ${LIBDRM_SOURCE_DIR}")
++  endif()
++]])
+-- 
+2.56.1
+
