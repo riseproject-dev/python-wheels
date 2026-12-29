@@ -71,6 +71,7 @@ jobs:
       cibw-test-sources: "tests scripts src rust pyproject.toml"
       # test_workflows.py checks upstream's own CI files, and the deselected test runs git on the checkout.
       cibw-test-command: >
+        cd datagrunt &&
         python -c "import datagrunt._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
         python scripts/smoke_wheel.py &&
         python -m pytest -p no:cov -o addopts="" -n auto -q -m "not corpus and not live and not no_cover" tests
