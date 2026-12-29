@@ -1,47 +1,45 @@
-status: queued
+status: triaged
 notes: |
-  Triaged 2026-12-28. The gap is real and nothing but the cp311 pyarrow wheel stops a port.
-
-  Blocker: biobear's only runtime dependency is pyarrow>=15, and its tests import it. The RISE
-  registry has riscv64 pyarrow wheels for cp312, cp313, cp314 and cp314t only. No cp311 wheel
-  exists for any version, and PyPI pyarrow 27.0.0 ships no riscv64 wheel. docs/packages/pyarrow.yaml
-  declares 3.11 targets for 26.0.1, which is backfilling (.state/backfill/pyarrow/26.0.1.yaml).
-  biobear's derived targets are 3.11, 3.12 and 3.13 manylinux, so the 3.11 test job would fail until
-  then. The orchestrator returns the package once pyarrow 26.0.1 is no longer pending. If 26.0.1
-  ships no cp311 wheel after all, a maintainer has to decide whether biobear 3.11 waits or gets a
-  pyarrow source build.
+  Triaged again 2026-12-29. The pyarrow blocker is gone, the gap is real, and nothing known
+  prevents a port.
 
   Gap: biobear 0.23.7 (2025-01-19) is still the latest release on PyPI, with requires-python >=3.9
   and an sdist. It ships cp39-cp313 manylinux_2_17 x86_64 and manylinux_2_28 aarch64 wheels, a
-  cp313t aarch64 wheel, PyPy, macOS and win_amd64, and no riscv64 wheel. pypi.riseproject.dev/simple/biobear
-  returns 404. There is no build-biobear.yml, no package file and no package/biobear PR. It is a
-  genuine compiled pyo3 cdylib of about 23 MB per wheel.
+  cp313t aarch64 wheel, PyPy, macOS and win_amd64, and no riscv64 wheel.
+  pypi.riseproject.dev/simple/biobear returns 404. There is no build-biobear.yml and no
+  package/biobear PR in any state. It is a genuine compiled pyo3 cdylib of about 23 MB per wheel.
   check_versions.py --python-targets gave 3.11:manylinux, 3.12:manylinux and 3.13:manylinux (no
   3.13t), and pending_versions.py --python-matrix printed 3 rows.
 
-  Source and license: https://github.com/wheretrue/biobear. The tag v0.23.7 is commit
-  ba756fe55baadd9eb8137e1bb516b64bd4e36955. The license is MIT (LICENSE, Copyright (c) 2023 Trent
-  Hauck), and pyproject has license = {file = "LICENSE"}. The repo has no commits since the release.
+  Runtime dependency: pyarrow>=15 is the only one, and the tests import it. RISE now has pyarrow
+  26.0.1 riscv64 wheels for cp311-cp315 (manylinux_2_39 and musllinux_1_2), so all three targets
+  resolve with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true.
+  PyPI pyarrow 27.0.0 has no riscv64 wheel, so the resolver must not be allowed to build pyarrow
+  from source; pin or constrain to the RISE version if it tries.
+
+  Source and license: https://github.com/wheretrue/biobear. The tag v0.23.7 (annotated) points at
+  commit ba756fe55baadd9eb8137e1bb516b64bd4e36955, which is still the repo HEAD. LICENSE at the tag
+  is MIT (Copyright (c) 2023 Trent Hauck), and pyproject has license = {file = "LICENSE"}.
 
   Build: maturin, with build-system requires maturin==1.7.8. PyPI maturin 1.7.8 has no riscv64
-  wheel; RISE has maturin 1.7.1, 1.8.1 and 1.9.1 py3-none riscv64. Settings: tool.maturin
-  features ["pyo3/extension-module"] and python-source "python". Cargo has lto=true and
-  codegen-units=1, which makes the link long and memory-heavy. Upstream's .github/workflows/release.yml
-  runs PyO3/maturin-action with `--release --out dist --find-interpreter`, manylinux auto on x86_64
-  and 2_28 on aarch64, with docker-options -e UNSAFE_PYO3_BUILD_FREE_THREADED=1. The git repo has no
-  Cargo.lock, but the PyPI sdist ships one with 476 crates. It is built with maturin sdist from the
-  checkout, so expect lockfile drift (gotcha 10).
+  wheel; RISE has maturin 1.7.1, 1.8.1 and 1.9.1 py3-none riscv64, so either let the pin build
+  from source (it is a Rust build of maturin itself) or build with a RISE maturin outside build
+  isolation. Settings: tool.maturin features ["pyo3/extension-module"] and python-source "python".
+  Cargo has lto=true and codegen-units=1, which makes the link long and memory-heavy. Upstream's
+  .github/workflows/release.yml runs PyO3/maturin-action with `--release --out dist
+  --find-interpreter`, manylinux auto on x86_64 and 2_28 on aarch64, with docker-options
+  -e UNSAFE_PYO3_BUILD_FREE_THREADED=1. The git repo has no Cargo.lock, but the PyPI sdist ships
+  one with 476 crates. It is built with maturin sdist from the checkout, so expect lockfile drift
+  (gotcha 10); building from the sdist's Cargo.lock is the reproducible choice.
 
   Rust dependency audit (sdist Cargo.lock): datafusion 43, arrow 53.3 with the pyarrow feature,
   exon 0.32.4, noodles 0.86, pyo3 0.22 and tokio. Native or arch-sensitive crates: ring 0.17.8
   (riscv64 supported), blake3 1.5.5 (portable fallback), and the cc-built zstd-sys, lzma-sys and
   bzip2-sys. The tree also has aws-config/object_store/reqwest/rustls 0.21 and 0.23, and no
-  aws-lc-sys. No cross `cargo check` was run, because no riscv64 rustup target is installed here.
+  aws-lc-sys. No cross `cargo check` has been run.
 
   Tests: .github/workflows/test.yml installs requirements-dev.txt (maturin, pytest, ruff, awscli,
   awscli-local, polars) and runs bin/test.sh. That starts a localstack docker container for the S3
   tests, then runs `pytest -v -s` (python/tests/test_session.py, 50 tests). Several tests are skipif
-  on polars, and polars-runtime riscv64 wheels are on RISE. S3/localstack tests have to be
-  deselected or skipped on riscv64.
-
-  Unblocked by the orchestrator: pyarrow==26.0.1 now available.
+  on polars; polars-runtime riscv64 wheels are on RISE (polars-runtime-32 2.1.0 cp311-abi3).
+  S3/localstack tests have to be deselected or skipped on riscv64.
