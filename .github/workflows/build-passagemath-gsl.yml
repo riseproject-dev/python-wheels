@@ -1,0 +1,197 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-gsl is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-gsl, tagged passagemath-<version>.
+name: Build passagemath-gsl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-gsl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-gsl.yml'
+      - 'docs/packages/passagemath-gsl.yaml'
+      - 'patches/passagemath-gsl/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/gsl's own pin (checksums.ini); Rocky 10 has no riscv64 gsl.
+  GSL_VERSION: '2.9'
+  GSL_SHA256: 9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-gsl
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-gsl ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fetch pinned GSL source
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o "gsl-${GSL_VERSION}.tar.gz" "https://ftp.gnu.org/gnu/gsl/gsl-${GSL_VERSION}.tar.gz"
+          echo "${GSL_SHA256}  gsl-${GSL_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar "gsl-${GSL_VERSION}.tar.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-gsl-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-gsl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # gsl is built from build/pkgs/gsl's pin on both libcs, as upstream's
+    # sage-local does, so the published GPL sources match every wheel.
+    # passagemath-conf accepts a system gsl only next to a system openblas.
+    # passagemath-conf opens its lock file in ~/.sage before creating it.
+    # mpc: gmpy2, a dependency of passagemath-modules, has no musllinux riscv64 wheel.
+    # No pyzmq wheel exists for musllinux riscv64, so passagemath-repl's
+    # ipykernel builds it against Alpine's zeromq.
+    # Upstream's tox doctests.
+    # Doctest tolerances need sage.rings.real_mpfi (passagemath-flint, no riscv64
+    # wheel), so fft and probability_distribution (marked failed in upstream's
+    # known-test-failures.json) are checked with explicit tolerances instead.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-gsl
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 300
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            for mod in ("calculus/integration", "calculus/interpolation", "calculus/ode", "calculus/riemann",
+                        "calculus/transforms/dwt", "calculus/transforms/fft", "probability/probability_distribution"):
+                assert any(n.startswith(f"sage/{mod}.") and n.endswith(".so") for n in names), (whl, mod)
+            libs = {n.rsplit("/", 1)[1].split("-")[0] for n in names if n.startswith("passagemath_gsl.libs/")} - {""}
+            assert "libgsl" in libs, (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.gsl"}, (whl, licences)
+            print(whl, "ok", sorted(libs))
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache curl gmp-dev mpfr-dev mpc1-dev openblas-dev zeromq-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel openblas-devel
+        fi
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/gsl.tar.gz https://ftp.gnu.org/gnu/gsl/gsl-2.9.tar.gz
+        echo "9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e  /tmp/gsl.tar.gz" | sha256sum -c -
+        tar xzf /tmp/gsl.tar.gz -C /tmp
+        cd /tmp/gsl-2.9
+        ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static
+        make -j"$(nproc)"
+        make install
+        ldconfig || true
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH
+        LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+      cibw-test-extras: test
+      cibw-test-command: |-
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_gsl --probe all \
+        sage/calculus/integration.pyx sage/calculus/interpolation.pyx sage/calculus/ode.pyx \
+        sage/calculus/riemann.pyx sage/calculus/transforms/dwt.pyx sage/calculus/transforms/dft.py \
+        sage/probability/random_variable.py &&
+        python - <<'EOF'
+        import sys
+        "" in sys.path and sys.path.remove("")
+        from sage.calculus.transforms.fft import FastFourierTransform
+        from sage.probability.probability_distribution import GeneralDiscreteDistribution, RealDistribution, SphericalDistribution
+        a = FastFourierTransform(4)
+        for i in range(4):
+            a[i] = i
+        a.forward_transform()
+        got = [a[i] for i in range(4)]
+        assert all(abs(x - p) < 1e-12 and abs(y - q) < 1e-12 for (x, y), (p, q) in zip(got, [(6, 0), (-2, 2), (-2, 0), (-2, -2)])), got
+        a.inverse_transform()
+        got = [a[i] for i in range(4)]
+        assert all(abs(x - i) < 1e-12 and abs(y) < 1e-12 for i, (x, y) in enumerate(got)), got
+        b = FastFourierTransform(5)
+        for i in range(5):
+            b[i] = 1
+        b.forward_transform()
+        assert abs(b[0][0] - 5) < 1e-12 and all(abs(b[i][0]) < 1e-12 and abs(b[i][1]) < 1e-12 for i in range(1, 5)), [b[i] for i in range(5)]
+        T = RealDistribution("gaussian", 1)
+        assert abs(T.distribution_function(0) - 0.3989422804014327) < 1e-15
+        assert abs(T.cum_distribution_function(1) - 0.8413447460685429) < 1e-15
+        assert abs(T.cum_distribution_function_inv(0.8413447460685429) - 1) < 1e-12
+        U = RealDistribution("uniform", [0, 2])
+        assert U.cum_distribution_function_inv(0.5) == 1.0
+        assert all(0 <= U.get_random_element() <= 2 for _ in range(100))
+        v = SphericalDistribution(seed=0).get_random_element()
+        assert len(v) == 3 and abs(sum(x * x for x in v) - 1) < 1e-12, v
+        X = GeneralDiscreteDistribution([0.3, 0.4, 0.3], seed=0)
+        counts = [0, 0, 0]
+        for _ in range(10000):
+            counts[X.get_random_element()] += 1
+        assert all(abs(c / 10000 - p) < 3e-2 for c, p in zip(counts, [0.3, 0.4, 0.3])), counts
+        print("gsl ok")
+        EOF
+
+  publish:
+    name: Publish passagemath-gsl ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-gsl
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-gsl-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: GSL
