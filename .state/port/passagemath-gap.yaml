@@ -1,12 +1,43 @@
 status: porting
+run: null
 notes: |
-  Triage 2026-12-28. Genuine gap: PyPI latest is 10.8.17 (Requires-Python >=3.11,<3.15; sdist plus cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 x86_64/aarch64 and macOS; no riscv64). No build-passagemath-gap.yml on main, no package/passagemath-gap branch or PR, nothing on pypi.riseproject.dev. Compiled: Cython extensions under sage.libs.gap linked against libgap, built from the gap spkg (GAP 4.16.1, sha256 df7d116f03c426dac24bf7c76ea11416b29c5a48eac12f97811d80ec215f7f69, upstream_url github.com/gap-system/gap releases; spkg deps ncurses readline zlib gmp). Portable C, no arch-specific code path known.
+  Port worker 2026-12-29. No package/passagemath-gap branch or pull request
+  existed; this iteration adds build-passagemath-gap.yml and
+  patches/passagemath-gap/<version>/0001-add-the-package-s-own-licence-file.patch
+  for all six declared versions (the tick of 2026-12-28 declared 10.8.12-10.8.16
+  next to the triaged 10.8.17). PyPI latest is still 10.8.17 (10.8.18rc1 is a
+  pre-release); nothing on pypi.riseproject.dev yet.
 
-  Source: https://github.com/passagemath/passagemath, tag passagemath-10.8.17, pkgs/sagemath-gap (pyproject.toml.m4, setup.py calls sage_setup(['sagemath-gap'], spkgs=['gap'])). License GPL-2.0-or-later (sdist pyproject license field; GAP itself GPL-2.0-or-later). Package file targets: 3.11-3.14 and 3.14t, manylinux and musllinux (10 matrix rows).
+  Shape: build-passagemath-cddlib.yml. PyPI sdist, sage_setup() lets
+  passagemath-conf build the gap spkg (GAP 4.16.1) against system gmp, readline,
+  ncurses and zlib (dnf/apk in before-all; only gap is built from source),
+  upstream's repair_wheel.py with passagemath-conf pinned to the build release,
+  LDFLAGS=-Wl,-Ttext-segment=0x200000 on manylinux for the bundled gap
+  executable, PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY. gpl_sources: GAP tarball
+  from build/pkgs/gap/checksums.ini of the tag (sha256-checked) plus gcc, gmp,
+  readline and ncurses src.rpm (collection checked locally: all four found).
+  Tests: libgap (SymmetricGroup, SmallGroup/IdGroup, NrPrimitiveGroups,
+  NrPerfectGroups, FactInt), the pexpect gap interface, and
+  python -m sage.interfaces.gap (the bundled executable). A bare
+  "from sage.libs.gap.libgap import libgap" fails with a circular ImportError;
+  import sage.all__sagemath_gap first, as upstream's doctest environment does.
 
-  Build-system requires at 10.8.17: setuptools>=77, passagemath-conf ~=10.8.17.0 (sdist only; siblings build it from source), passagemath-setup/-environment (universal any), passagemath-categories ~=10.8.17.0 (RISE has 10.8.17), passagemath-modules ~=10.8.17.0 (published on main in docs/packages/passagemath-modules.yaml, tag passagemath-modules-v10.8.17-20261228224328; the RISE simple page still answered 404 during triage, presumably the site had not refreshed yet - confirm before the first build), cython >=3.1,<3.4 (any), gmpy2 ~=2.1.b999 (RISE 2.3.1), cysignals (RISE 1.12.6-1.13.1), memory_allocator <0.2 (RISE has 0.1.4 riscv64), pkgconfig (any).
-  Runtime: cysignals, dot2tex, pexpect, memory_allocator<0.2, passagemath-environment, -categories, -repl, -gap-pkg-{factint,perfgrp,primgrp,smallgrp}-data (all universal any or on RISE). Extras (pari, singular, polymake, graphviz, other gap-pkg-*) are optional and not needed for the base wheel.
+  Local: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU (binfmt flags POCF) running cibuildwheel 4.2.0 against
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
+  10.8.17 cp312-manylinux: built, repaired and tested green in 38 minutes (GAP
+  spkg 11 min). Wheel 46 MB, cp312-cp312-manylinux_2_38/2_39_riscv64, 13 .so,
+  vendors libgap, libgmp, libreadline, libtinfo; gap/gap first LOAD at 0x1ff000;
+  passagemath-conf Requires-Dist stripped; dist-info/licenses/LICENSE present.
+  musllinux and cp311/313/314/314t left to CI.
 
-  Upstream recipe: cibuildwheel from the monorepo (.github/workflows/dist.yml / ci-wheels.yml). [tool.cibuildwheel.linux] repair-wheel-command installs passagemath-conf auditwheel, runs repair_wheel.py (needs sage.config GAP_ROOT_PATHS and SAGE_LOCAL: tars the GAP root and the real gap executable into the wheel, writes sage_wheels/bin/gap, strips the passagemath-conf Requires-Dist), then auditwheel repair. Gotcha 716: this undeclared passagemath-conf repair dependency is real and works (cddlib/graphs precedent).
-
-  Port notes: follow build-passagemath-modules.yml / -categories.yml / -combinat.yml (monorepo sparse checkout and VERSION.txt, gotchas 715 and 722; passagemath-conf pin in build-tool-drift-and-pins.md), set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true for build and test, keep the gpl_sources job (GAP and its bundled packages, gmp, readline, ncurses, zlib). Tests: upstream doctests through passagemath-repl; a smoke test like libgap.eval('SymmetricGroup(4)').Size() == 24 plus a sage.interfaces.gap call exercises both libgap and the bundled gap executable. Risks: GAP build plus its bundled GAP packages' C kernels make long riscv64 jobs; free-threaded cp314t may need the same handling the siblings use. Unblocks passagemath-groups, -coxeter3, -meataxe and others.
+  Expected in the PR build (it builds every pending version): 10.8.12-10.8.16
+  need passagemath-modules ~=10.8.N.0 at build time, which RISE has only for
+  10.8.17 (modules 10.8.12-10.8.16 are pending on main), and
+  passagemath-categories 10.8.12, 10.8.14 and 10.8.15 are pending too. If those
+  rows fail resolving the build requirements, that is the dependency gap, not a
+  workflow defect: set blocked-on-dependency with blocked_on
+  passagemath-modules==10.8.12 .. ==10.8.16 and passagemath-categories==10.8.12,
+  ==10.8.14, ==10.8.15 (the pull request stays open). Repair only failures of
+  the 10.8.17 rows.
