@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1656 of 2196 packages ported
-- 1337 of 11561 declared versions published
-- 10206 versions of 1635 packages pending, which would queue 45152 riscv64 jobs
+- 1337 of 11564 declared versions published
+- 10209 versions of 1636 packages pending, which would queue 45156 riscv64 jobs
 
 State files:
 
@@ -217,7 +217,7 @@ State files:
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/xinterp/0.2.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
-| [ai-parrot:3.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ai-parrot.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52549500609) |  | [#6648](https://github.com/riseproject-dev/python-wheels/pull/6648) |  |
+| [ai-parrot:3.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/ai-parrot.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52549500609) |  | [#6648](https://github.com/riseproject-dev/python-wheels/pull/6648) |  |
 | [biobear:0.23.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/biobear.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52565685684) |  |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  |  |  | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) | build waits for room |
@@ -246,6 +246,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [camb](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/camb.yaml) |  |  |  |  |  | pushed: camb: declare v2.1.0 |
-| [rdflib-turbo](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rdflib-turbo.yaml) |  |  |  |  |  | pushed: rdflib-turbo: declare v0.2.67 |
-| [unref](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/unref.yaml) |  |  |  |  |  | pushed: unref: declare v0.9.4 |
