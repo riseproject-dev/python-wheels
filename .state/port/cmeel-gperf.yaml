@@ -1,6 +1,22 @@
-status: porting
+status: needs-maintainer
 run: null
 notes: |
+  Second port worker of 2026-12-29 (03:22 UTC) found nothing to act on.
+  Draft PR #6634 (head 141172b2c) was opened at 03:20 UTC by the worker
+  before it. Its checks are green (PR run 52440177576 built nothing, as
+  expected), it has no comments or reviews, and no build of
+  build-cmeel-gperf.yml has been dispatched on the branch yet. This worker was
+  launched before that PR was visible. With no red run, no feedback and no
+  defect found on review (workflow inputs match _build-cibuildwheel.yml, the
+  include matrix gives the two cp311 rows manylinux and musllinux that
+  pending_versions.py gives, and the description fits the template at 150
+  words), it has no commit and no rerun to leave.
+
+  Maintainer action: set `status: porting` again and keep `run: null`. The next
+  tick then dispatches the build on the PR branch. Nothing else is needed. If
+  that build is red, a repair worker continues from it.
+
+  Handoff from the previous worker:
   Port of cmeel-gperf 3.1 (build 7, tag v3.1.c7 of cmake-wheel/cmeel-gperf),
   the version on main and still the latest on PyPI on 2026-12-29. PyPI has
   no riscv64 wheel and no sdist, and pypi.riseproject.dev has no cmeel-gperf
