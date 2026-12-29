@@ -1,0 +1,7 @@
+package-name: datagrunt
+source-code: https://github.com/pmgraham/datagrunt
+license: MIT
+versions:
+- version: 5.8.2
+  files:
+  - python: 3.11-abi3:manylinux
