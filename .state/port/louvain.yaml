@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- igraph==0.11.9
+status: queued
 notes: |
   Triaged 2026-12-28. louvain 0.8.2 (2024-03) is the latest PyPI release, sdist
   plus cp37-cp311 and pp37-pp39 wheels, none for riscv64; no RISE index entry, no
@@ -19,3 +17,5 @@ notes: |
   declared in docs/packages/igraph.yaml; main builds igraph, so the backfill flow can
   declare and build it. Re-triage once igraph 0.11.9 riscv64 wheels are published.
   Given the deprecation, a maintainer may instead prefer to park this package.
+
+  Unblocked by the orchestrator: igraph==0.11.9 now available.
