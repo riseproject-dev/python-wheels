@@ -1,6 +1,17 @@
-status: backfilling
+status: needs-maintainer
 run: null
 notes: |
+  Second declaration session, 2026-12-29: nothing to do. By the time it
+  rebased, main already declared 10.0.0 (271be849e "cmeel-tinyxml2: add
+  version 10.0.0", from an earlier session) with run: null, so no build has
+  run yet and there is nothing to repair. This session independently got the
+  same slots from check_versions.py --declare and built both wheels of
+  v10.0.0.c0 under QEMU, with cp312 pip wheel, a venv install and the
+  workflow's ctypes test, without a repair step: passed in 161 s on
+  manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  and in 145 s on musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80.
+  It left no commit.
+
   Declaration session, 2026-12-29. cmeel-urdfdom 4.0.1 waits for this version
   (.state/backfill/cmeel-urdfdom/4.0.1.yaml): upstream's 4.0.1 build links
   libtinyxml2.so.10, and placo 0.10.x pins cmeel-tinyxml2==10.0.0.
@@ -36,3 +47,5 @@ notes: |
   it fails, repair from that run. The musllinux slot of cmeel-urdfdom 4.0.1
   also needs a musllinux slot of cmeel-console-bridge; that is a maintainer
   question in the cmeel-urdfdom file, not part of this version.
+
+  The session left `backfilling` with neither a commit nor `rerun`: https://github.com/riseproject-dev/python-wheels/actions/runs/52436065210
