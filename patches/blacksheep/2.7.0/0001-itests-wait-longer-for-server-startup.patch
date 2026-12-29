@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 09:33:27 +0000
+Subject: [PATCH] itests: wait longer for test server processes to start
+
+Spawned servers are not listening after 2 seconds on riscv64, and the first requests of each module fail with "Connection refused".
+
+Upstream-Status: Inappropriate [fixed startup sleep too short for slow riscv64 CI hardware]
+---
+ itests/utils.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/itests/utils.py b/itests/utils.py
+index ff7c51b..a3513da 100644
+--- a/itests/utils.py
++++ b/itests/utils.py
+@@ -69,8 +69,8 @@ def get_file_bytes(file_path):
+ 
+ def get_sleep_time():
+     # Return the number of seconds to wait for a test server process to start.
+-    # 2 seconds is a wait time that works most times.
+-    return 2
++    # riscv64 runners need longer to spawn and import a server process.
++    return 10
+ 
+ 
+ def get_test_files_url(url: str):
