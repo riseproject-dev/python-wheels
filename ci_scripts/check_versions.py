@@ -547,20 +547,39 @@ def declare_versions(yaml_file: Path, new_versions: List[str], package_info: Dic
 def declare_in_text(content: str, new_versions: List[str], package_info: Dict) -> tuple:
     """
     declare_versions for the text of a package YAML: returns the new text and
-    the versions that were added. The text that was there is kept byte for
-    byte, and nothing is written.
+    the versions that were added. Each entry is inserted where it keeps the
+    versions ordered from the oldest to the newest. The text that was there
+    is kept byte for byte, and nothing is written.
     """
     declared = set(re.findall(r"^- version: ['\"]?([^'\"\n]+)", content, re.M))
     added = [v for v in new_versions if v not in declared]
     if not added:
         return content, []
-    lines = [content.rstrip("\n")]
-    for v in added:
-        lines.append(yaml.safe_dump([{"version": v}], default_flow_style=False).rstrip("\n"))
+    lines = content.rstrip("\n").split("\n")
+    for v in sorted(added, key=version.parse):
+        block = yaml.safe_dump([{"version": v}], default_flow_style=False).rstrip("\n").split("\n")
         pythons = upstream_python_versions(package_info, v)
         if pythons is not None:
-            lines.extend(target_files_lines(pythons))
+            block.extend(target_files_lines(pythons))
+        at = insertion_line(lines, v)
+        lines[at:at] = block
     return "\n".join(lines) + "\n", added
+
+
+def insertion_line(lines: List[str], new: str) -> int:
+    """
+    Where the entry of a new version goes, so that the versions stay ordered
+    from the oldest to the newest: before the first entry of a later version,
+    or after the last line.
+    """
+    for start, _end in version_blocks(lines):
+        declared = re.match(r"- version: ['\"]?([^'\"\n]+)", lines[start])
+        try:
+            if declared and version.parse(declared[1].strip()) > version.parse(new):
+                return start
+        except version.InvalidVersion:
+            continue
+    return len(lines)
 
 
 def carry_over_patches(
@@ -1143,6 +1162,20 @@ def _self_test():
             target_files(["3.11:manylinux", "3.11:musllinux"])
         ] * 2
         assert fill_python_versions(package_file, musl_info) == []
+
+        # A declared version goes where it keeps the versions ordered, and
+        # the text that was there stays byte for byte.
+        ordered_info = {"releases": {
+            v: files(None, "py3-none", musl) for v in ("1.5", "1.10", "2.0rc1", "0.9", "4.0")
+        }}
+        before = package_file.read_text()
+        text, added = declare_in_text(before, ["4.0", "1.10", "0.9", "2.0rc1", "1.5"], ordered_info)
+        assert added == ["4.0", "1.10", "0.9", "2.0rc1", "1.5"]
+        assert [str(v["version"]) for v in yaml.safe_load(text)["versions"]] == [
+            "0.9", "1.0", "1.5", "1.10", "2.0rc1", "2.0", "3.0", "4.0"
+        ]
+        kept = iter(text.splitlines())
+        assert all(line in kept for line in before.splitlines())
 
         # Upstream ships riscv64 wheels: an empty slot of a shipped target
         # goes, a published entry stays, and the musllinux targets that

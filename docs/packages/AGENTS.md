@@ -13,6 +13,11 @@ reference, a push that touches it builds nothing, and no tick checks it
 against PyPI.
 To build it again, declare a version with the targets to build by hand.
 
+The versions of a file are ordered from the oldest to the newest, as PEP 440
+compares them: `1.9` comes before `1.10`. Every script that adds a version
+inserts it at its place (`insertion_line()` in `ci_scripts/check_versions.py`),
+and so does a version that is added by hand.
+
 ## `ci_scripts/check_versions.py`
 
 The script needs the CI requirements, so always run it like this:
@@ -29,9 +34,10 @@ file paths.
   upgrade. One that it ships for riscv64 in part is an upgrade, for the
   targets that are left. A version with no target at or above the CPython
   floor is no upgrade either. Read-only.
-- `--declare`: applies that outcome to the working tree. It appends new
-  `- version:` entries with empty target slots, and copies the previous
-  version's `patches/<pkg>/<ver>/`. With `--base-file` (that package's YAML
+- `--declare`: applies that outcome to the working tree. It inserts new
+  `- version:` entries with empty target slots, each where it keeps the
+  versions ordered, and copies the previous version's
+  `patches/<pkg>/<ver>/`. With `--base-file` (that package's YAML
   on `main`), versions already on `main` do not get patches copied again.
 - The script neither marks a version that PyPI yanked nor deprecates a
   package that upstream now ships: every tick of the orchestrator does, for
