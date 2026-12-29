@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sun, 20 Dec 2026 00:00:00 +0000
+Subject: [PATCH] bridge_python: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a cp310-abi3
+wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
+promise installation on CPython 3.10.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/baml_language/sdks/python/rust/bridge_python/Cargo.toml b/baml_language/sdks/python/rust/bridge_python/Cargo.toml
+index 9acce23..9bc4d6f 100644
+--- a/baml_language/sdks/python/rust/bridge_python/Cargo.toml
++++ b/baml_language/sdks/python/rust/bridge_python/Cargo.toml
+@@ -42,7 +42,7 @@ indexmap = { workspace = true }
+ log = { workspace = true }
+ num-bigint = { workspace = true }
+ prost = { workspace = true }
+-pyo3 = { workspace = true, features = [ "abi3-py310", "indexmap", "multiple-pymethods" ] }
++pyo3 = { workspace = true, features = [ "abi3-py311", "indexmap", "multiple-pymethods" ] }
+ pyo3-async-runtimes = { workspace = true, features = [ "tokio-runtime" ] }
+ pyo3-stub-gen = { workspace = true }
+ serde_json = { workspace = true, features = [ "arbitrary_precision", "preserve_order" ] }
