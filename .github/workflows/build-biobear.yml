@@ -76,6 +76,9 @@ jobs:
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
           CARGO_BUILD_JOBS: 2
         with:
+          # Upstream's pyproject pins maturin==1.7.8, which has no riscv64
+          # release binary for the action to install.
+          maturin-version: v1.16.0
           target: riscv64gc-unknown-linux-gnu
           args: --release --out dist -i python${{ matrix.python-version }}
           manylinux: '2_39'
