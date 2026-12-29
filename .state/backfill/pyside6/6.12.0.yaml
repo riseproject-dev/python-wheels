@@ -1,5 +1,9 @@
-status: needs-maintainer
+status: backfilling
 notes: |
+  Maintainer decision, 2026-12-29: yes. The RISE pyside6 6.12.x meta wheel leaves out the WebEngine and Pdf requirements. Declare 6.12.0 with a patch to create_wheels.py that removes PySide6_WebEngine and PySide6_Pdf from the "PySide6" entry of WHEEL_DEPENDENCIES (Upstream-Status: Inappropriate, riscv64 has no Qt WebEngine or QtPdf), and check that the built wheel's Requires-Dist has neither. Keep the package file's `warning` about the missing modules. The build also needs pyside6-addons 6.12.0 on pypi.riseproject.dev: if it is not published yet when the build is due, set blocked-on-dependency with pyside6-addons==6.12.0.
+
+  Notes of the declaration worker that the decision answers:
+
   Declaration worker, 2026-12-28. docs/packages/pyside6.yaml declares only 6.11.2,
   so this session was asked to declare 6.12.0. sciqlopplots
   (.state/port/sciqlopplots.yaml, blocked-on-dependency) waits for it. Nothing
