@@ -22,25 +22,61 @@ versions:
   - python: 3.14:musllinux
 - version: 0.15.0
   patched: true
-  tag: statsmodels-v0.15.0-20260919103056
+  tag: statsmodels-v0.15.0-20261229235723
   files:
   - python: 3.11:manylinux
+    filename: statsmodels-0.15.0-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9b0e6178943271e26c9f7b18ed0d59436759c042744ee1d0f9f97c34a0e53b4a
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: statsmodels-0.15.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 248d8959f9703771a8d459d4e2f8fa4ab87dd30b6a89cee20fc1935a3d97f0f5
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: statsmodels-0.15.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 656d78deb8c8bfcaae8bec22f03e7798378c689495220a2260cce26bf53d4e83
+    sha256: 7aaae26b1499d4251ab5e6288161add38cb5171c3a92427c069791c817a915e2
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: statsmodels-0.15.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 8ffa9d1b6401ee995b238e484b8e1973e05691fd69ed547d9f1983ff4df7d7b8
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: statsmodels-0.15.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c139b0c72cf8ceac665ac41ea47f025d9cb32d2642f4babbfab86d8d29fae8b5
+    sha256: 970adaaa7dd7c99ce8ce6dc075e01e775db138b9dbbee9b9b68f471480051a66
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: statsmodels-0.15.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: dfdcf6129cbe82ada4ceeb13594ef1d2f7ed314a3b346897dc0d1ce27357c4ec
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: statsmodels-0.15.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 14645ce48575dc709997d608e18ae8be87d01e1f2e3c8fcbe165e9124b074006
+    requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: statsmodels-0.15.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 713cab185f77513bb166bd47c710bfe994d4b5f71d8900b2dabf07e30df12ca1
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: statsmodels-0.15.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 35e651e875981d3a0c6a3bf48976d21f27e343e317a72a5531d0feb26573e4ea
+    requires-python: '>=3.10'
   - python: 3.14t:musllinux
+    filename: statsmodels-0.15.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: a0911bb842c30e0f493fcbe34914e65a53489f22bfb89e460764728b1a4cc735
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: statsmodels-0.15.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 110cccd0e9e36f5d1bbfb4e221f1eb8e25eb734784b8b5132f8a06df870fb31d
+    requires-python: '>=3.10'
   - python: 3.15:musllinux
+    filename: statsmodels-0.15.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 334d58a1ef10d6f3d4fa5eb451ff5546e7e5657f1d763ab47ddf71db01a2464b
+    requires-python: '>=3.10'
   - python: 3.15t:manylinux
+    filename: statsmodels-0.15.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 814436ea70bb8be6a719c54a9fc6edbe659292042255eb30744186d8cf69ff22
+    requires-python: '>=3.10'
   - python: 3.15t:musllinux
+    filename: statsmodels-0.15.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: db71ed7da633a58096045ecfc4c4c66f4f886d5e8ac2746970f15325ae065ddb
+    requires-python: '>=3.10'
