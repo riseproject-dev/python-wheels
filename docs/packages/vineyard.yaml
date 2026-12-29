@@ -1,0 +1,8 @@
+package-name: vineyard
+source-code: https://github.com/v6d-io/v6d
+license: Apache-2.0
+versions:
+- version: 0.24.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
