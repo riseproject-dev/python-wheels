@@ -1,5 +1,6 @@
 status: porting
 version: 10.8.17
+worker: 52614570812
 notes: |
   Triaged 2026-12-28 against PyPI 10.8.17 (latest, git tag passagemath-10.8.17,
   cd2cf90458d6, of github.com/passagemath/passagemath; the distribution is
