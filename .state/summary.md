@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1658 of 2196 packages ported
-- 1345 of 11615 declared versions published
-- 10252 versions of 1636 packages pending, which would queue 45257 riscv64 jobs
+- 1345 of 11618 declared versions published
+- 10255 versions of 1636 packages pending, which would queue 45265 riscv64 jobs
 
 State files:
 
@@ -63,7 +63,7 @@ State files:
 | [fbuild:2.5.61](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fbuild/2.5.61.yaml) | backfilling |  |  |  |  | build waits for room |
 | [finufft:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/finufft/2.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [glean-sdk:72.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/glean-sdk/72.1.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling | 13 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52589539825) |  |  |  |
+| [gmpy2:2.3.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gmpy2/2.3.2.yaml) | backfilling | 12 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52589539825) |  |  |  |
 | [gpudb:7.2.3.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/gpudb/7.2.3.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [greenify:0.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/greenify/0.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [grpcio:1.84.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/grpcio/1.84.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -215,7 +215,7 @@ State files:
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52597506544) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52605264339) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
 | [passagemath-gsl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gsl.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52611921479) |  |  |
-| [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52614570812) |  |  |
+| [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52625035459) |  | [#6654](https://github.com/riseproject-dev/python-wheels/pull/6654) | build dispatched |
 | [perspective-python:5.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52583419950) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52617575176) | [#6651](https://github.com/riseproject-dev/python-wheels/pull/6651) |  |
 | [sqlbabel:0.171.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52583413027) |  | [#6645](https://github.com/riseproject-dev/python-wheels/pull/6645) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -239,6 +239,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [djust](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/djust.yaml) |  |  |  |  |  | pushed: djust: declare v1.3.8 |
-| [loro](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/loro.yaml) |  |  |  |  |  | pushed: loro: declare v1.21.4 |
-| [subvertpy](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/subvertpy.yaml) |  |  |  |  |  | pushed: subvertpy: declare v0.12.3 |
