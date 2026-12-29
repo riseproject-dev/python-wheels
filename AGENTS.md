@@ -266,6 +266,11 @@ A port adds a package that `main` does not build. It has three stages.
   `blocked-on-dependency`, `blocked`, `no-gap`, `parked` or `not-applicable`.
   The orchestrator acts on `queued`, `triaged` and `porting` and skips every
   other status.
+- A port that is `blocked` or `blocked-on-dependency` while its pull request
+  is open has the label of that name on the pull request. Every tick gives
+  the label to the pull requests that lack it, and removes it once the port
+  has another status. Only a port is labelled: a triage has no pull request
+  yet, and a backfill has none.
 - `queued` means that no triage worker has handled the package yet. A package
   with no file was never touched: it is queued too, in the order of the
   dashboard. `triaged` means that its package file is on `main` and that it
