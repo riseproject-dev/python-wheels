@@ -1,73 +1,43 @@
 status: porting
+run: null
 notes: |
-  Triage of 2026-12-28 (replaces the earlier parked and blocked notes).
+  Port of cmeel-gperf 3.1 (build 7, tag v3.1.c7 of cmake-wheel/cmeel-gperf),
+  the version on main and still the latest on PyPI on 2026-12-29. PyPI has
+  no riscv64 wheel and no sdist, and pypi.riseproject.dev has no cmeel-gperf
+  (404). No branch or pull request existed before this iteration.
 
-  Gap: PyPI cmeel-gperf 3.1 (the only release, build number 7) ships
-  py3-none wheels for manylinux_2_28 x86_64 and aarch64, musllinux_1_1_x86_64
-  and macOS, with no riscv64 wheel and no sdist. pypi.riseproject.dev has no
-  cmeel-gperf. main has no build-cmeel-gperf.yml and no pull request. The
-  wheel holds a native binary (cmeel.prefix/bin/gperf, plus
-  cmeel_gperf-3.1.data/scripts/gperf), so this is a real gap. There is no
-  CUDA, x86, ARM or vendored-binary path.
+  Branch package/cmeel-gperf: .github/workflows/build-cmeel-gperf.yml
+  (_build-cibuildwheel.yml, include: setup matrix, cp311 rows for manylinux
+  and musllinux, py3-none wheels, repair disabled as upstream does) and
+  patches/cmeel-gperf/3.1/0001-build-without-texinfo-ship-copying.patch:
+  - DOWNLOAD_EXTRACT_TIMESTAMP ON, so the shipped gperf.info/pdf/html stay
+    newer than gperf.texi and make does not run makeinfo/texi2pdf/texi2html;
+  - drops cmeel-texinfo from build-system requires (no riscv64 wheel, no sdist);
+  - TEST_COMMAND "make" "-j1" "check": cmeel's parallel build runs gperf's
+    check-* targets concurrently, and they all link and run the same ./aout,
+    so check-test failed with "./aout: not found" (seen locally on both
+    images). This is a race in gperf's tests, not a riscv64 issue;
+  - installs gperf's COPYING to share/cmeel-gperf/.
+  The wheel test (cibw-test-command, inside the build image) runs
+  gperf --version, generates a perfect hash for a keyword set, compiles it
+  with -Wall -Werror and checks every lookup. post-build asserts the payload
+  (bin/gperf, data/scripts/gperf, info, man, html, COPYING), RISC-V machine
+  and NEEDED within libc/libm/libstdc++/libgcc_s/musl, the same linkage as
+  upstream's x86_64 wheels.
 
-  Source: wrapper https://github.com/cmake-wheel/cmeel-gperf, tag v3.1.c7
-  (e592c53ea768f1af7e9a77f62083429fdddfd282, matches build-number 7). No
-  submodules. Its CMakeLists.txt does ExternalProject_Add of
-  https://ftpmirror.gnu.org/gnu/gperf/gperf-3.1.tar.gz (SHA1
-  e3c0618c2d2e5586eda9498c867d5e4858a3b0e2, verified), with
-  DOWNLOAD_EXTRACT_TIMESTAMP OFF, BUILD_IN_SOURCE, ./configure, make,
-  make install. pyproject at the tag: build-backend cmeel, requires
-  ["cmeel[build]", "cmeel-texinfo"], tool.cmeel has-sitelib false and
-  run-tests false. Runtime requires_dist is only cmeel, a pure-Python package.
-  License: the wrapper's pyproject.toml at v3.1.c7 says GPL-3.0-only. The gperf
-  sources say "version 3 ... or any later version", and the tarball ships
-  COPYING.
+  Local validation under QEMU (about 6 minutes per build, both images in
+  parallel): pip wheel of the patched v3.1.c7 checkout with cp311 in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  and quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80
+  built cmeel_gperf-3.1-7-py3-none-manylinux_2_39_riscv64.whl and
+  ..._musllinux_1_2_riscv64.whl, gperf's make check passed, and the smoke
+  test passed on both. The post-build assertions passed on both wheels. The
+  manylinux wheel also installed and passed the smoke test in
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (linux/riscv64
+  sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21).
+  The manylinux gperf is ET_EXEC with its first LOAD at 0x10000, the same as
+  upstream; it is not repaired, so patchelf never moves it. The cibuildwheel
+  run itself is left to CI.
 
-  Upstream recipe: .github/workflows/release.yml at the tag runs cibuildwheel
-  with CIBW_BUILD cp313-*, CIBW_SKIP "*-musllinux* *i686", a manylinux_2_28
-  image, CIBW_REPAIR_WHEEL_COMMAND "" and CIBW_ENVIRONMENT
-  CMEEL_LOG_LEVEL=DEBUG. The test job builds a simple503 index of the
-  wheelhouse, runs `pip install cmeel cmeel-texinfo`, then
-  `pip install -i file://wheelhouse cmeel-gperf`. That is install-only, with
-  no smoke test. A `gperf --version` smoke test fits, as in build-cmeel-m4.yml.
-  Use build-cmeel-m4.yml (same wrapper family, _build-cibuildwheel.yml with
-  pre-build sed edits) as the template.
-
-  Main risk, the cmeel-texinfo build requirement: cmeel-texinfo 7.1 has only
-  a macOS arm64 wheel. 7.0.3 had Linux wheels, but neither version has
-  riscv64, and the RISE registry has none. cmeel-texinfo builds on
-  cmeel-gettext and cmeel-help2man, and cmeel-help2man needs cmeel-texinfo,
-  which is a cycle. None of the three has a riscv64 wheel. Waiting for it is
-  open-ended, so this is not recorded as blocked-on-dependency. gperf itself
-  does not need texinfo. The tarball ships doc/gperf.info (mtime 2017-01-02
-  11:36, newer than gperf.texi at 11:35 and gpl-3.0.texi), gperf.1,
-  gperf.html, gperf.pdf, and doc/help2man and doc/texi2html scripts.
-  doc/Makefile's `all: info pdf html man` and `install: all` rebuild docs only
-  when a .texi is newer than its output. Under DOWNLOAD_EXTRACT_TIMESTAMP OFF
-  every file gets the time of extraction, and the tar order puts gperf.info
-  (entry 125) before gperf.texi (133). The .texi then looks newer, and makeinfo
-  (and possibly texi2pdf/texi2html) runs, which is why upstream lists
-  cmeel-texinfo. Suggested fix for the port worker, as a pre-build sed or
-  patch, Upstream-Status: Inappropriate [riscv64 lacks cmeel-texinfo]:
-  (1) set DOWNLOAD_EXTRACT_TIMESTAMP ON in CMakeLists.txt so the shipped docs
-  stay newer than their sources, and (2) drop "cmeel-texinfo" from
-  build-system requires. The fallback is to keep the requirement removed and
-  give makeinfo from the build image (dnf/apt texinfo). Check that the wheel
-  still ships share/info/gperf.info, share/man/man1/gperf.1 and
-  share/doc/gperf.html, as the x86_64 wheel does.
-
-  Licensing: the published x86_64 wheel ships no COPYING or LICENSE (only
-  share/cmeel-gperf/README.md). That is the same gap as cmeel-m4. Add an
-  install(FILES <bin>/gperf-prefix/src/gperf/COPYING DESTINATION
-  share/cmeel-gperf/) rule next to the README.md install, the way
-  build-cmeel-m4.yml does. Note the gperf CMakeLists uses a literal
-  `install(FILES README.md DESTINATION share/cmeel-gperf/)`, not the ${NAME}
-  form of m4, so adapt the sed. Assert the COPYING path in the wheel.
-
-  Targets: check_versions.py --python-targets gave 3.11:manylinux and
-  3.11:musllinux (upstream published musllinux_1_1_x86_64 for build 7, even
-  though its current workflow skips musllinux). The wheel is py3-none, so
-  build once per platform from needs.setup.outputs.versions / the matrix
-  platform, like cmeel-m4. Repair is disabled upstream. Keep it disabled:
-  gperf is a standalone tool that links only to libc and libstdc++, so verify
-  with readelf.
+  Next: the orchestrator dispatches build-cmeel-gperf.yml on the branch. If
+  it is red, repair from that run.
