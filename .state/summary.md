@@ -2,11 +2,11 @@
 
 Port: 1653 of 2196 packages (75.3 %, target 80 %).
 
-Backfill: 1329 of 11510 declared versions published (11.5 %).
+Backfill: 1329 of 11511 declared versions published (11.5 %).
 
-Pending: 10163 versions of 1629 packages, which would queue 45003 riscv64 jobs.
+Pending: 10164 versions of 1629 packages, which would queue 45004 riscv64 jobs.
 
-Queued or in progress: 55 riscv64 jobs, for a limit of 55. No build is dispatched at or above it.
+Queued or in progress: 56 riscv64 jobs, for a limit of 55. No build is dispatched at or above it.
 
 - Ports: 8 packages, for a limit of 8.
 - Backfills: 196 versions, with no limit but the riscv64 jobs.
@@ -227,7 +227,7 @@ State files:
 | [cmeel-texinfo:7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-texinfo.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52498078165) |  | [#6644](https://github.com/riseproject-dev/python-wheels/pull/6644) |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [evalhyd-python:0.1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/evalhyd-python.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52485016048) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52496736473) | [#6643](https://github.com/riseproject-dev/python-wheels/pull/6643) |  |
-| [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52503172419) |  | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) | build dispatched |
+| [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52503172419) |  | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) |  |
 | [sqlbabel:0.171.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52495344104) |  |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52463641295) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -259,4 +259,3 @@ State files:
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
 | [openvino](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
-| [rdflib-turbo](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rdflib-turbo.yaml) |  |  |  |  |  | pushed: rdflib-turbo: declare v0.2.64 |
