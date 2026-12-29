@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.7.6
 notes: |
   Gap: PyPI 2.7.6 (latest, 2026-12-25) ships one wheel,
