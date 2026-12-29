@@ -182,7 +182,8 @@ jobs:
           for crate in crates/*.crate; do tar xzf "$crate" -C crates; done
 
       # protoc-bin-vendored has no riscv64 protoc, so build the release the
-      # perspective-server crate pins and hand it over through PROTOC (see the patch).
+      # perspective-server crate pins, with its well-known .proto includes, and hand
+      # it over through PROTOC (see the patch).
       - name: Build wheel
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
         with:
@@ -201,6 +202,7 @@ jobs:
             -Dprotobuf_BUILD_TESTS=OFF -Dprotobuf_FORCE_FETCH_DEPENDENCIES=ON &&
             cmake --build /tmp/protobuf-build --target protoc --parallel "$(nproc)" &&
             install -m 755 /tmp/protobuf-build/protoc /usr/local/bin/protoc &&
+            (cd /tmp/protobuf/src && find google -name '*.proto' -not -path '*test*' -exec install -Dm644 {} /usr/local/include/{} \;) &&
             protoc --version &&
             mkdir -p "$HOME/.cargo" &&
             printf '[patch.crates-io]\n' > "$HOME/.cargo/config.toml" &&
