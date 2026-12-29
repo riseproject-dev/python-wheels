@@ -1,0 +1,272 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/appwrite/mcp/blob/v3.2.3/.github/workflows/publish.yml
+# and the `tests` job of
+# https://github.com/appwrite/mcp/blob/v3.2.3/.github/workflows/ci.yml
+name: Build mcp-server-appwrite wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/mcp-server-appwrite.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mcp-server-appwrite.yml'
+      - 'docs/packages/mcp-server-appwrite.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: mcp-server-appwrite
+      version: ${{ inputs.version }}
+
+  # `bindings = "bin"`: the wheel is one executable tagged py3-none, so the
+  # package file has a single 3.11 target per platform and every matrix row
+  # is one build.
+  build_wheel:
+    name: Build mcp-server-appwrite ${{ matrix.version }} ${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      PACKAGE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout appwrite/mcp v${{ env.PACKAGE_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: appwrite/mcp
+          ref: v${{ env.PACKAGE_VERSION }}
+          persist-credentials: false
+
+      - name: Set package version
+        run: |
+          # Only the [package] version: dependency tables also start lines with "version =".
+          sed -i.bak "/^\[package\]/,/^\[/ s/^version = .*/version = \"${PACKAGE_VERSION}\"/" Cargo.toml
+          grep -qx "version = \"${PACKAGE_VERSION}\"" Cargo.toml
+
+      # Upstream keeps the licence of the statically linked appwrite-console
+      # crate in licenses/ but ships only its own LICENSE in the wheel.
+      - name: Ship the appwrite-console licence
+        run: cp licenses/appwrite-console/LICENSE LICENSE.appwrite-console
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          maturin-version: v1.16.0
+          rust-toolchain: 1.100.0
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'musllinux' && 'musl' || 'gnu' }}
+          manylinux: ${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || '2_39' }}
+          # maturin-action has no default riscv64 musllinux container.
+          container: quay.io/pypa/${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}_riscv64:latest
+          docker-options: -e PACKAGE_VERSION
+          # Upstream runs `cargo metadata` on the host to refresh Cargo.lock for
+          # the new version; the riscv64 runner has no cargo outside the container.
+          before-script-linux: |
+            git config --global --add safe.directory "*"
+            cargo metadata --format-version 1 > /dev/null
+          args: --release --locked --out dist
+
+      - name: Check the wheel
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          import zipfile
+          from pathlib import Path
+
+          version = os.environ["PACKAGE_VERSION"]
+          tag = {"manylinux": "manylinux_2_39_riscv64", "musllinux": "musllinux_1_2_riscv64"}[os.environ["PLATFORM"]]
+          wheels = sorted(Path("dist").glob("*.whl"))
+          assert [w.name for w in wheels] == [f"mcp_server_appwrite-{version}-py3-none-{tag}.whl"], wheels
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              names = wheel.namelist()
+              print("\n".join(names))
+              binary = wheel.read(f"mcp_server_appwrite-{version}.data/scripts/mcp-server-appwrite")
+              assert binary[:4] == b"\x7fELF" and binary[18:20] == (243).to_bytes(2, "little"), "not a RISC-V ELF"
+              licenses = {n.rsplit("/", 1)[1] for n in names if "/licenses/" in n} - {""}
+              assert licenses == {"LICENSE", "LICENSE.appwrite-console"}, licenses
+              assert not any(n.endswith((".py", ".so")) for n in names), names
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: mcp-server-appwrite-${{ matrix.version }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  test_wheel:
+    name: Test mcp-server-appwrite ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: mcp-server-appwrite-${{ matrix.version }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      # Upstream's `cargo test` runs the server it compiles itself
+      # (`CARGO_BIN_EXE_mcp-server-appwrite`), not the wheel. This drives the
+      # installed executable over stdio the way its tests/e2e suite does, with a
+      # loopback Appwrite fixture instead of wiremock.
+      - name: Test wheel
+        env:
+          IMAGE: quay.io/pypa/${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}_riscv64:latest
+          PYTHON: /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python
+          VERSION: ${{ matrix.version }}
+        run: |
+          docker run --rm -i -v "$PWD/dist:/dist:ro" -e PYTHON -e VERSION "$IMAGE" bash -s <<'EOF'
+          set -euxo pipefail
+          "$PYTHON" -m venv /venv
+          /venv/bin/pip install --no-index --only-binary=:all: --find-links /dist "mcp-server-appwrite==$VERSION"
+          /venv/bin/mcp-server-appwrite --help
+          cat > /tmp/test_stdio.py <<'PY'
+          import http.server
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+          import threading
+
+          BIN = os.path.join(os.path.dirname(sys.executable), "mcp-server-appwrite")
+          VERSION = os.environ["VERSION"]
+          BUCKETS = {"total": 1, "buckets": [{"$id": "fixture-bucket", "name": "Fixture"}]}
+          seen = []
+
+
+          class Appwrite(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  seen.append((self.path, dict(self.headers)))
+                  body = json.dumps(BUCKETS if self.path.startswith("/v1/storage/buckets") else {}).encode()
+                  self.send_response(200)
+                  self.send_header("Content-Type", "application/json")
+                  self.send_header("Content-Length", str(len(body)))
+                  self.end_headers()
+                  self.wfile.write(body)
+
+              def log_message(self, *args):
+                  pass
+
+
+          api = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Appwrite)
+          threading.Thread(target=api.serve_forever, daemon=True).start()
+          endpoint = f"http://127.0.0.1:{api.server_port}/v1"
+
+
+          class Session:
+              def __init__(self, **env):
+                  env = {"PYTHON_DOTENV_DISABLED": "1", "APPWRITE_ENDPOINT": endpoint, **env}
+                  self.proc = subprocess.Popen([BIN], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                  self.id = 0
+                  init = self.request("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "e2e", "version": "1"}})
+                  assert init["serverInfo"]["version"] == VERSION, init["serverInfo"]
+                  self.instructions = init["instructions"]
+                  self.send({"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}})
+
+              def send(self, msg):
+                  self.proc.stdin.write(json.dumps(msg) + "\n")
+                  self.proc.stdin.flush()
+
+              def request(self, method, params):
+                  self.id += 1
+                  self.send({"jsonrpc": "2.0", "id": self.id, "method": method, "params": params})
+                  msg = json.loads(self.proc.stdout.readline())
+                  assert msg["id"] == self.id, msg
+                  assert isinstance(msg.get("result"), dict), msg
+                  return msg["result"]
+
+              def call(self, name, args):
+                  result = self.request("tools/call", {"name": f"appwrite_{name}", "arguments": args})
+                  return result, result["content"][0]["text"]
+
+              def finish(self):
+                  self.proc.stdin.close()
+                  assert self.proc.wait(timeout=5) == 0
+
+
+          def check_surface(session):
+              tools = {t["name"] for t in session.request("tools/list", {})["tools"]}
+              for name in ["appwrite_get_context", "appwrite_search_tools", "appwrite_call_tool", "appwrite_call_write_tool"]:
+                  assert name in tools, tools
+                  assert name in session.instructions[:1024], name
+              for name in set(re.findall(r"\bappwrite_\w+\b", session.instructions)):
+                  assert name in tools, name
+              result, text = session.call("search_tools", {"query": "storage_list_buckets", "service_hints": ["storage"], "limit": 1})
+              assert result.get("isError") is not True and "tool=storage_list_buckets " in text, text
+
+
+          zero = Session()
+          check_surface(zero)
+          catalog = zero.request("resources/read", {"uri": "appwrite://operator/catalog"})
+          entries = json.loads(catalog["contents"][0]["text"])
+          assert any(e["tool_name"] == "sites_create" for e in entries), len(entries)
+          zero.finish()
+
+          keyed = Session(APPWRITE_PROJECT_ID="fixture-project", APPWRITE_API_KEY="fixture")
+          check_surface(keyed)
+          result, text = keyed.call("call_tool", {"tool_name": "storage_list_buckets"})
+          assert result.get("isError") is not True, text
+          assert json.loads(text)["buckets"][0]["$id"] == "fixture-bucket", text
+          assert seen, "no request reached the Appwrite fixture"
+          for path, headers in seen:
+              headers = {k.lower(): v for k, v in headers.items()}
+              assert headers["x-appwrite-project"] == "fixture-project", (path, headers)
+              assert headers["x-appwrite-key"] == "fixture", (path, headers)
+          keyed.finish()
+          print("stdio e2e checks passed")
+          PY
+          /venv/bin/python /tmp/test_stdio.py
+          EOF
+
+  publish:
+    name: Publish mcp-server-appwrite ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: mcp-server-appwrite
+      version: ${{ matrix.version }}
