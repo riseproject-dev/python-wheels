@@ -1,7 +1,15 @@
-status: needs-maintainer
+status: porting
 version: 4.4.0
-run: null
+run: 52463641295
 notes: |
+  2026-12-29. Answer to the question below: this port builds 4.4.0, the `version` of this file,
+  and nothing else. 4.3.2 is not part of it: whether RISE builds 4.3.2 is a question for the
+  backfill flow, after the merge. _setup.yml on main now compares a pull request with the first
+  parent of its merge commit (20681b02712), so the next pull_request run of #6621 selects no
+  version. Run 52451913158 predates that and stays red, but it is no longer the newest run of the
+  workflow on the head. Build 52463641295 was dispatched on head 3e69dad5e with version 4.4.0.
+  Nothing to repair unless that build ends red.
+
   Gap (checked 2026-12-29): PyPI latest is still 4.4.0, with Linux wheels only for x86_64.
   pypi.riseproject.dev/simple/wxpython/ returns 404. PR #6621 (draft) on package/wxpython ports
   4.4.0. Its head is 3e69dad5e (the cp315 GCC 14 fix and the PieCtrl backport, patch 0002). The
