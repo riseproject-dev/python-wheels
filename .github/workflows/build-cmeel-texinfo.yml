@@ -1,0 +1,137 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-texinfo/blob/v7.1.c0/.github/workflows/release.yml
+name: Build cmeel-texinfo wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-texinfo.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-texinfo.yml'
+      - 'docs/packages/cmeel-texinfo.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-texinfo
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-texinfo ${{ matrix.version }} py3-none-${{ fromJSON(needs.setup.outputs.matrix)[0].platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: cmeel-texinfo
+      version: ${{ matrix.version }}
+      repository: cmake-wheel/cmeel-texinfo
+      ref: v${{ matrix.version }}.c0
+      artifact-tag: py3-none-${{ fromJSON(needs.setup.outputs.matrix)[0].platform }}_riscv64
+      timeout-minutes: 120
+      checkout-submodules: 'true'
+      patches: true
+      pre-build: |-
+        cat > riscv64-smoke-test.sh <<'SH'
+        set -eux
+        # The copies of the perl scripts in the environment's bin keep the paths of the build tree, as upstream's wheels do.
+        prefix=$(python -c "import sysconfig; print(sysconfig.get_path('platlib') + '/cmeel.prefix')")
+        test -f "$prefix/share/cmeel-texinfo/COPYING"
+        work=$(mktemp -d)
+        cat > "$work/smoke.texi" <<'TEXI'
+        \input texinfo
+        @setfilename smoke.info
+        @settitle Smoke
+        @dircategory Smoke
+        @direntry
+        * Smoke: (smoke).   riscv64 smoke test.
+        @end direntry
+        @node Top
+        @top Smoke
+        @menu
+        * Chapter::
+        @end menu
+        @node Chapter
+        @chapter Chapter
+        riscv64 @code{texinfo} smoke test.
+        @bye
+        TEXI
+        "$prefix/bin/makeinfo" --version
+        "$prefix/bin/texi2any" --version
+        "$prefix/bin/texindex" --version
+        install-info --version
+        "$prefix/bin/makeinfo" -o "$work/smoke.info" "$work/smoke.texi"
+        grep -q 'smoke test' "$work/smoke.info"
+        "$prefix/bin/texi2any" --html --no-split -o "$work/smoke.html" "$work/smoke.texi"
+        grep -q '<code class="code">texinfo</code>' "$work/smoke.html"
+        install-info --info-dir="$work" "$work/smoke.info"
+        grep -q '^\* Smoke: (smoke)' "$work/dir"
+        SH
+      cibw-build: ${{ fromJSON(needs.setup.outputs.matrix)[0].python }}-${{ fromJSON(needs.setup.outputs.matrix)[0].platform }}_riscv64
+      cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG
+      # Upstream builds with cmeel docker and no repair; auditwheel would graft the image's own libraries.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+      cibw-test-command: sh {package}/riscv64-smoke-test.sh
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'PY'
+        import re, subprocess, sys, tempfile, zipfile
+        wheel, = sys.argv[1:]
+        assert re.search(r"-py3-none-manylinux_\d+_\d+_riscv64\.whl$", wheel), wheel
+        with zipfile.ZipFile(wheel) as zf:
+            names = set(zf.namelist())
+            for name in ("cmeel.prefix/share/cmeel-texinfo/COPYING", "cmeel.prefix/bin/makeinfo",
+                         "cmeel.prefix/bin/texi2any", "cmeel.prefix/bin/install-info",
+                         "cmeel.prefix/bin/texindex", "cmeel.prefix/share/info/texinfo.info"):
+                assert name in names, name
+            assert "GNU GENERAL PUBLIC LICENSE" in zf.read("cmeel.prefix/share/cmeel-texinfo/COPYING").decode()
+            with tempfile.NamedTemporaryFile() as f:
+                f.write(zf.read("cmeel.prefix/bin/install-info"))
+                f.flush()
+                out = subprocess.run(["readelf", "-hd", f.name], check=True, capture_output=True, text=True).stdout
+            assert "RISC-V" in out, out
+            needed = set(re.findall(r"\(NEEDED\)\s+Shared library: \[([^\]]+)\]", out))
+            print("install-info", sorted(needed))
+            assert needed <= {"libc.so.6"}, needed
+        PY
+
+  publish:
+    name: Publish cmeel-texinfo ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-texinfo
+      version: ${{ matrix.version }}
