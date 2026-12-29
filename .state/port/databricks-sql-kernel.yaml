@@ -1,56 +1,65 @@
-status: porting
+status: blocked-on-dependency
+blocked_on:
+- pyarrow==23.0.1
 notes: |
-  Triaged 2026-12-29. Genuine gap, dependency blocker cleared.
+  Port worker 2026-12-29. Genuine gap holds, but 5 of the 6 declared versions
+  cannot be tested on riscv64 today.
 
-  State: live PyPI latest 1.7.0 ships only cp39-abi3 wheels for
-  manylinux_2_28 x86_64/aarch64, macOS and win_amd64 plus an sdist; no
-  riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/databricks-sql-kernel/
-  is 404. main had no package file and no build workflow; no
-  package/databricks-sql-kernel pull request exists. Package file written for
-  1.7.0 with one target, 3.11-abi3:manylinux (check_versions.py
-  --python-targets; upstream ships no musllinux).
+  State: PyPI latest is 1.7.0 (cp39-abi3 manylinux_2_28 x86_64/aarch64,
+  macOS, win; 1.6.0 is yanked). No riscv64 wheel on PyPI,
+  pypi.riseproject.dev/simple/databricks-sql-kernel/ is 404. No
+  package/databricks-sql-kernel branch or pull request exists; no build
+  workflow on main. docs/packages/databricks-sql-kernel.yaml on main now
+  declares 1.7.0 plus 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 (commit 236cd2e9a,
+  the tick's upstream declare), each one target 3.11-abi3:manylinux. A port
+  may not drop versions, and the build of the pull request
+  (dispatch_pr_build, no version input) builds every pending version.
 
-  Source and license: https://github.com/databricks/databricks-sql-kernel, tag
-  v1.7.0 (commit e2b2cd420306ed1c8b3c6f9179929c48ffbe2b05), Apache-2.0
-  (LICENSE at the tag, pyo3/Cargo.toml license = "Apache-2.0"), plus NOTICE.
-  The repo root is the Rust kernel crate itself; the full source is public
-  and in the sdist (no vendored closed-source core). Note: the authenticated
-  GitHub API answers 403 (databricks org IP allow list); anonymous git clone
-  and git ls-remote work.
+  Blocker: pyo3/pyproject.toml of v1.1.0..v1.5.0 requires
+  "pyarrow>=23.0.1,<24; python_version >= '3.10'" (v1.7.0 has
+  >=14.0.1,<27). RISE has riscv64 pyarrow only for 16.1.0 (cp312),
+  25.0.1, 26.0.0 (cp312+) and 26.0.1 (cp311+); docs/packages/pyarrow.yaml
+  declares no 23.x and public PyPI has no riscv64 pyarrow. pyarrow 23.0.1
+  (latest 23.x, has an sdist) is what the cp311 test step of those 5
+  versions resolves; without it pip would source-build Arrow and the
+  tests (pyarrow is imported by every test module and checked by
+  tests/test_dependency_bounds.py) cannot run. The orchestrator can declare
+  and build pyarrow==23.0.1 via the backfill flow. Alternative for the
+  maintainer: park/remove 1.1.0..1.5.0 so only 1.7.0 is ported (then set
+  triaged); that drops versions, which a port worker may not do.
 
-  Build: maturin (>=1.5,<2) PEP 517 backend, pyproject.toml at the repo root
-  with manifest-path = "pyo3/Cargo.toml", features = ["extension-module"],
-  module-name databricks_sql_kernel. pyo3/ is a standalone Cargo workspace
-  (its own Cargo.lock) using the kernel crate via path = ".." with
-  default-features = false, features = ["tls-rustls"]. PyO3 0.29 with
-  features = ["abi3-py39"] hard-coded in pyo3/Cargo.toml: the port needs a
-  patch abi3-py39 -> abi3-py311 so the wheel is a genuine cp311-abi3, and must
-  assert the emitted tag. TLS is rustls with aws-lc-rs / aws-lc-sys 0.47.0
-  (compiled in, needs cmake/C toolchain in the image; riscv64 precedents:
-  build-ngrok.yml, build-pyqwest.yml, build-tapo.yml; see gotchas 541 and the
-  aws-lc notes in rust-maturin-and-pyo3.md). ring is also in the lock. Arrow
-  crates 59 (arrow-pyarrow). No system libraries.
+  Handoff for the next port worker (nothing was committed or built
+  locally this iteration):
+  - Source: https://github.com/databricks/databricks-sql-kernel tag
+    v<version>, Apache-2.0 + NOTICE at the repo root. Same layout in every
+    declared version: pyproject.toml lives in pyo3/ (maturin, module-name
+    databricks_sql_kernel, features = ["extension-module"]), pyo3/ is a
+    standalone Cargo workspace with its own Cargo.lock, reaching the
+    kernel through path = "..". So check out the whole repo and build with
+    cibw-package-dir: pyo3 (_build-cibuildwheel.yml, like
+    build-pysui-fastcrypto.yml); no rust-toolchain file, no .cargo config.
+  - ABI: pyo3/Cargo.toml line 82 is
+    pyo3 = { version = "0.29", features = ["abi3-py39"] } in every version
+    (unconditional, gotcha 181). Needs a per-version patch
+    patches/databricks-sql-kernel/<v>/0001-*.patch abi3-py39 -> abi3-py311
+    (Upstream-Status: Inappropriate [RISE publishes no wheel below CPython
+    3.11], model: patches/pysui-fastcrypto/0.7.7/); assert the wheel is
+    cp311-abi3 and the .so ends with .abi3.so.
+  - Rust: rustup in before-all, CARGO_BUILD_JOBS=2 is a reasonable start
+    (gotcha 228); TLS is rustls with aws-lc-rs/aws-lc-sys 0.47 (needs
+    cmake in the image, see gotcha 541 and build-pyqwest.yml). Arrow 59
+    crates. Check [tool.maturin] profile (none set, so release).
+  - Tests: upstream pyo3-checks.yml runs pytest -v from pyo3/ (pytest.ini:
+    testpaths = tests, pythonpath = tests); live tests auto-skip without
+    DATABRICKS_* secrets. Test requires: pytest>=8.3,<9, packaging>=24,<27;
+    pyarrow/numpy from RISE (PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY in
+    the test env). No Python source dir in pyo3/, so no checkout
+    shadowing of the extension.
+  - License: the upstream wheel ships no LICENSE/NOTICE (dist-info has only
+    METADATA/WHEEL/RECORD). The port must put LICENSE and NOTICE in the
+    wheel (e.g. copy them into pyo3/ in pre-build or patch license-files),
+    and consider the statically linked crates' licenses (upstream keeps an
+    about.toml for cargo-about; see licensing gotcha around line 344).
 
-  Upstream release recipe: no wheel-release workflow is public at the tag
-  (cargo-publish.yml publishes crates; wheels come from an internal process).
-  The closest reference is .github/workflows/pyo3-checks.yml: Python
-  3.9..3.14, uv sync --group dev --no-install-project, uv run --no-sync
-  maturin develop, then uv run --no-sync pytest -v from pyo3/ (pytest.ini
-  testpaths = tests, pythonpath = tests). Live tests are skipped without
-  DATABRICKS_HOST / DATABRICKS_HTTP_PATH / DATABRICKS_TOKEN; the rest are
-  offline (local HTTP server mocks). Port should build the wheel with maturin
-  build in manylinux and run pytest on pyo3/tests against the installed
-  wheel (watch checkout shadowing).
-
-  Dependencies: runtime only pyarrow>=14.0.1,<27 (Python >=3.10). RISE has
-  pyarrow 26.0.1 riscv64 wheels for cp311 (published 2026-12-29, release
-  pyarrow-v26.0.1-20261229040322, manylinux_2_39 and musllinux) and cp312-
-  cp314; public PyPI has no riscv64 pyarrow. Use PIP_EXTRA_INDEX_URL /
-  UV_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with prefer-binary.
-  Test deps: pytest>=8.3,<9, packaging>=24,<27 (pure Python); pyarrow pulls
-  numpy (RISE/PyPI riscv64 wheels exist). Build dep maturin has riscv64
-  wheels.
-
-  Risks: abi3 patch and tag assertion; aws-lc-sys build time under the
-  riscv64 runner; tests/test_dependency_bounds.py inspects Requires-Dist and
-  may need care if the metadata changes.
+  Unblocks when pyarrow 23.0.1 has a cp311 riscv64 wheel on
+  pypi.riseproject.dev (or the maintainer removes 1.1.0..1.5.0).
