@@ -1,4 +1,5 @@
 status: queued
+worker: 52473704955
 notes: |
   Maintainer decision, 2026-12-29: option (a). Port cmeel-texinfo first, with a bootstrap patch (Upstream-Status: Inappropriate [bootstrap]) that drops cmeel-gettext and cmeel-help2man from build-system requires. This is the same way the cmeel-help2man port (PR #6639, patch 0001) dropped cmeel-texinfo from its requires. The triage should therefore end `triaged`, not blocked-on-dependency: do not list cmeel-gettext or cmeel-help2man in blocked_on. The port worker must confirm that texinfo 7.1 builds without them (the release tarball ships pre-generated man pages and info files; use --disable-nls if msgfmt is needed and missing; see the DOWNLOAD_EXTRACT_TIMESTAMP note in .state/port/cmeel-help2man.yaml for a makeinfo/help2man rerun caused by timestamps).
   Fallback if 7.1 cannot be built on Linux: 7.0.3 has no cycle at all. Upstream tags v7.0.3.c0 to v7.0.3.c3 have requires = ["cmeel[build]"] only, and 7.0.3 is the last release upstream built for Linux. Porting it instead needs the maintainer, since the triage declares the latest version: set needs-maintainer with the evidence.
