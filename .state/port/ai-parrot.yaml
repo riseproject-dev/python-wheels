@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- deltalake==0.19.2
+status: queued
 notes: |
   Triaged 2026-12-28 against PyPI latest ai-parrot 3.1.3 (requires-python >=3.11.5,<3.14).
   There is a real gap. PyPI ships cp311/cp312/cp313 wheels for manylinux x86_64, macOS arm64 and win_amd64 only, plus an sdist. The package compiles its own Cython extensions (src/parrot/utils/types.pyx in C++, src/parrot/utils/parsers/toml.pyx in C) with setuptools. Upstream builds with cibuildwheel in .github/workflows/release.yml (CIBW_BUILD "cp3{11,12,13}-*", rustup in CIBW_BEFORE_BUILD_LINUX) and builds the sdist with python -m build --sdist. Tags are bare versions (3.1.3, not v3.1.3). LICENSE at tag 3.1.3 is MIT. Repository: https://github.com/phenobarbital/ai-parrot. Nothing is on pypi.riseproject.dev or on main yet, and no package/ai-parrot PR exists.
@@ -8,3 +6,5 @@ notes: |
   The resolver was run with uv pip compile --python-platform riscv64-unknown-linux --only-binary :all:, PyPI plus the RISE index, over all 59 unconditional requirements of 3.1.3. pip download hits resolution-too-deep on this tree. Two stale blockers are cleared. navigator-auth 0.29.6 is now on RISE (cp311-cp314). watchdog>=6.0.0 (via navigator-api) is pure Python on Linux, has no ext_modules off macOS, and its sdist builds to py3-none-any. riscv64 pip already falls back to that sdist, so it is not a blocker: the check used a locally built watchdog wheel through --find-links. With deltalake overridden to the RISE 1.6.x, cp312 and cp313 resolve completely (227 packages: asyncdb 2.16.3, navigator-api 4.0.0, navconfig 3.0.0, navigator-auth 0.29.6, faiss-cpu 1.15.1, pyarrow 26.0.0, ...).
   Risk for the port: cp311 does not resolve yet. Several RISE dependencies have no cp311 wheel, e.g. python-datamodel. asyncdb 2.16.3 and navigator-api 4.0.0 have pending 3.11 slots on main. Those are backfills of packages main already builds. Check them again at the next triage before declaring 3.11.
   This changes when deltalake 0.19.2 has a riscv64 wheel, or when asyncdb drops the exact pin. Then re-run the resolve above for 3.11-3.13 and write docs/packages/ai-parrot.yaml with check_versions.py --python-targets.
+
+  Unblocked by the orchestrator: deltalake==0.19.2 now available.
