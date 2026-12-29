@@ -1,41 +1,29 @@
 status: porting
 version: 10.8.17
-run: 52462609348
-worker: 52478614841
+run: null
 notes: |
-  Port worker 2026-12-29. No package/passagemath-plot branch or pull request
-  existed; this iteration adds build-passagemath-plot.yml and
-  patches/passagemath-plot/<version>/0001-add-the-package-s-own-licence-file.patch
-  for all six declared versions (the tick of 2026-12-28 declared 10.8.12-10.8.16
-  next to the triaged 10.8.17). PyPI latest is still 10.8.17; nothing on
-  pypi.riseproject.dev/simple/passagemath-plot/ yet.
+  Repair 2026-12-29 of PR #6636, build run 52462609348 (attempt 1, 10.8.17):
+  the five manylinux rows were green; all five musllinux rows built, repaired
+  and passed the wheel tests, then failed the post-build check
+  `assert any("libgsl" in n for n in libs)` with an empty
+  passagemath_plot.libs/. This was a defect in the check, not in the wheel.
+  None of the 7 extensions references a gsl symbol: nm -D on the CI cp312
+  manylinux artifact shows 0 undefined gsl_* symbols, and only complex_plot
+  has NEEDED libgsl/libgslcblas. Alpine's --as-needed linker default drops
+  them, and upstream's x86_64 musllinux wheel likewise has no .libs and NEEDs
+  only libc. The new commit asserts the vendored libgsl on manylinux only.
+  It also fixes the gpl_sources comment and the PR licence line, which wrongly
+  said that musllinux bundles the GCC runtime.
 
-  Shape: build-passagemath-modules.yml. PyPI sdist plus the licence patch,
-  gsl 2.9 built in before-all from build/pkgs/gsl's pin (sha256-checked),
-  system gmp/mpfr/mpc/openblas, PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY.
-  gpl_sources: gcc src.rpm plus the gsl tarball. Tests: upstream tox.ini
-  commands (three imports, tachyon PNG check that exits 0 without
-  passagemath-tachyon, HTML render, IPython display) with ipython as the
-  only test requirement; passagemath-repl is left out (ipykernel stack lacks
-  riscv64 wheels for some targets), so sage-runtests is not run.
+  Local check: cibuildwheel 4.2.0 on the host under QEMU (binfmt flags POCF)
+  with quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb,
+  using the workflow's own before-all, environment and test command. It built
+  10.8.17 cp312-musllinux in 54 minutes (gsl about 25, wheel 28), and the
+  tests passed (PNG check skips without tachyon). The old post-build check
+  failed with the same AssertionError, and the new one passes on that wheel
+  and on the CI cp312-manylinux artifact. The porting image was not used.
 
-  Local: porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  under QEMU (binfmt flags POCF) running cibuildwheel 4.2.0 with
-  quay.io/pypa/manylinux_2_39_riscv64: 10.8.17 cp312-manylinux built, repaired
-  and tested green in 65 minutes (gsl ~30 min, wheel 33 min). Wheel 10.4 MB,
-  cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64, 7 extensions,
-  vendors libgsl and libgslcblas only, dist-info/licenses/LICENSE present.
-  Build deps all resolved to wheels (passagemath-categories/modules 10.8.17
-  from RISE, memory-allocator 0.1.4). musllinux and cp311/313/314/314t left
-  to CI; cp313+ build memory_allocator<0.2 from sdist.
-
-  Expected in the PR build (it builds every pending version): 10.8.12-10.8.16
-  need passagemath-modules ~=10.8.N.0 at build time, which RISE has only for
-  10.8.17 (modules 10.8.12-10.8.16 are pending on main), and
-  passagemath-categories 10.8.12, 10.8.14 and 10.8.15 are pending too. If those
-  rows fail resolving the build requirements, that is the dependency gap, not a
-  workflow defect: set blocked-on-dependency with blocked_on
-  passagemath-modules==10.8.12 .. ==10.8.16 and passagemath-categories==10.8.12,
-  ==10.8.14, ==10.8.15 (the pull request stays open). Repair only failures of
-  the 10.8.17 rows.
+  PyPI latest is still 10.8.17. Versions 10.8.12-10.8.16, declared on main by
+  the tick, are backfilled after the merge. Their build needs
+  passagemath-modules/categories of the same version, which are pending on
+  main. Next: the orchestrator dispatches the build of the new head commit.
