@@ -1,5 +1,6 @@
 status: backfilling
 run: 52469589038
+worker: 52527912165
 notes: |
   Run 52262267479 (attempt 1): every manylinux job passed (cp311-cp314t);
   all six musllinux jobs failed in before-build, e.g. job 161619030420
