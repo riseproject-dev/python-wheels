@@ -1,6 +1,6 @@
 status: porting
 version: 0.1.6
-run: null
+run: 52550228226
 notes: |
   Port of 0.1.6, still the latest on PyPI (2026-11-06). The gap holds: PyPI has no riscv64 wheel and no sdist, pypi.riseproject.dev has no moonshine-voice, and main has no build-moonshine-voice.yml. No pull request is open. #5240 is closed.
   Branch: package/moonshine-voice was restarted from origin/main as one commit: build-moonshine-voice.yml plus patches/moonshine-voice/0.1.6/0001-ort-find-library-riscv64.patch and 0002-ship-bundled-licenses.patch. The fetched branch (head bfe8516d1, two commits by Ludovic Henry, based on main of 2026-12-23) brought its own docs/packages/moonshine-voice.yaml with 3.11-3.15 targets. It conflicts with the file that main now has, and a port may not change targets. Its commits are by another author, so they could not be rebased and signed. Their workflow and patch were carried over into the new commit and fixed. The package file is main's, unchanged.

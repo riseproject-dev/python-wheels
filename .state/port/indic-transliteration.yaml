@@ -1,6 +1,6 @@
 status: porting
 version: 2.7.6
-run: null
+run: 52550253773
 notes: |
   Gap (rechecked 2026-12-29): PyPI 2.7.6 is still the latest, one
   cp310-abi3-manylinux_2_34_x86_64 wheel and no sdist; _core.abi3.so is
