@@ -143,7 +143,9 @@ in progress. The aim is to keep 70 of them on the runners.
 - A tick dispatches in this order: the builds of the pull requests of the
   port flow, the versions of the backfill flow that have a state file, with
   the version of a port it just merged first, then new pending versions.
-- No package gets a place in the port flow once the total is 70 or more.
+- A place in the port flow does not depend on the total: a port worker
+  queues no riscv64 job, and the build of its pull request waits for room
+  like any other build.
 - At most 20 packages are in flight in the port flow. The backfill flow has
   no limit of its own: a tick starts versions until 70 riscv64 jobs are queued
   or in progress.

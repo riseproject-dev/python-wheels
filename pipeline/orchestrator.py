@@ -66,9 +66,9 @@ BACKFILL_WORKFLOW = "backfill-worker.yml"
 # Port packages in flight. The backfill flow has no such limit: it starts
 # versions until MAX_JOBS riscv64 jobs are queued or in progress.
 MAX_PORTS = 20
-# No build is dispatched, no failed job is rerun and no package gets a place
-# in the port flow once that many riscv64 jobs of the repository are queued or
-# in progress. The last build dispatched can take the total over it.
+# No build is dispatched and no failed job is rerun once that many riscv64
+# jobs of the repository are queued or in progress. The last build dispatched
+# can take the total over it. A place in the port flow does not depend on it.
 MAX_JOBS = 70
 # The statuses of a run that has not completed.
 UNFINISHED = ("queued", "in_progress", "requested", "waiting", "pending")
@@ -961,9 +961,11 @@ def tick(push):
         for pkg in sorted(in_flight, key=port_order):
             if pkg not in prs and not busy(pkg):
                 launch(pkg)
-        # A triaged package gets a place, and its first port worker.
+        # A triaged package gets a place, and its first port worker, whatever
+        # the riscv64 jobs: a worker queues none, and the build of its pull
+        # request waits for room like any other.
         for pkg in sorted(ports, key=port_order):
-            if len(in_flight) >= MAX_PORTS or total >= MAX_JOBS:
+            if len(in_flight) >= MAX_PORTS:
                 break
             if (
                 status(pkg) != "triaged"
