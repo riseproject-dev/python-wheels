@@ -563,3 +563,7 @@ versions:
   files:
   - python: 3.12:manylinux
   - python: 3.12:musllinux
+- version: 1.13.266
+  files:
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
