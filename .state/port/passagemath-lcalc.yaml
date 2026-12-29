@@ -1,6 +1,7 @@
 status: porting
 version: 10.8.17
 run: 52462604577
+worker: 52488388255
 notes: |
   Port 2026-12-29: first commit on package/passagemath-lcalc (no branch or PR existed before).
   Ports 10.8.17, the PyPI latest and the version triage declared; a tick has since also
