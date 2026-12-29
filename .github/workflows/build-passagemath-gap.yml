@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-gap is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-gap, tagged passagemath-<version>; the sdist is built
+# the same way as build-passagemath-cddlib.yml.
+name: Build passagemath-gap wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-gap.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-gap.yml'
+      - 'docs/packages/passagemath-gap.yaml'
+      - 'patches/passagemath-gap/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-gap
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-gap ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # sage_setup() builds the gap spkg through passagemath-conf (make gap-ensure);
+    # gmp, readline, ncurses and zlib come from the system, as its spkg-configure allows.
+    # The gap executable that repair_wheel.py bundles links non-PIE at riscv64's 0x10000
+    # on manylinux and would SIGSEGV after auditwheel's patchelf (gotcha 595).
+    # repair_wheel.py's passagemath-conf is pinned to the build's release (gotcha 721).
+    # passagemath-conf opens ~/.sage/sage-<version>-<arch>.lock before it creates ~/.sage.
+    # sage.libs.gap needs the sage.all__sagemath_gap import order of upstream's doctests.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-gap
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 360
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache gmp-dev mpfr-dev mpc1-dev readline-dev ncurses-dev zlib-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel readline-devel ncurses-devel zlib-devel
+        fi
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        LDFLAGS="${{ matrix.platform == 'manylinux' && '-Wl,-Ttext-segment=0x200000' || '' }}"
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-command: >
+        python -c "from sage.all__sagemath_gap import libgap;
+        assert libgap.eval('Size(SymmetricGroup(4))') == 24;
+        G = libgap.SmallGroup(24, 12);
+        assert G.IdGroup().sage() == [24, 12];
+        assert libgap.NrPrimitiveGroups(8) == 7 and libgap.NrPerfectGroups(60) == 1;
+        assert libgap.FactInt(2**64 + 1)[0].sage() == [274177, 67280421310721];
+        print('libgap ok')" &&
+        python -c "import sage.all__sagemath_gap;
+        from sage.interfaces.gap import gap;
+        assert gap('Order(AlternatingGroup(5))') == 60;
+        print('gap ok')" &&
+        python -m sage.interfaces.gap -q --nointeract -c 'Display(Size(SmallGroup(16, 5)));' < /dev/null | grep -x 16
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-gap ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_GAP_VERSION: ${{ matrix.version }}
+
+    # The wheel bundles GAP and its packages (from the gap spkg), and auditwheel vendors
+    # readline (GPL), gmp (LGPL), ncurses' libtinfo and on musllinux the GCC runtime.
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp readline ncurses
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          spkg="https://raw.githubusercontent.com/passagemath/passagemath/passagemath-${PASSAGEMATH_GAP_VERSION}/build/pkgs/gap"
+          curl -fsSL --retry 5 "$spkg/checksums.ini" -o checksums.ini
+          gap_version=$(curl -fsSL --retry 5 "$spkg/package-version.txt")
+          url=$(sed -n 's/^upstream_url=//p' checksums.ini)
+          url=${url//VERSION/${gap_version%%.p*}}
+          sha256=$(sed -n 's/^sha256=//p' checksums.ini)
+          curl -fsSL --retry 5 "$url" -o "gpl-sources/$(basename "$url")"
+          echo "${sha256}  gpl-sources/$(basename "$url")" | sha256sum -c -
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-gap-${{ env.PASSAGEMATH_GAP_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish passagemath-gap ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-gap
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-gap-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: GAP and its bundled packages, gcc, gmp, readline and ncurses
