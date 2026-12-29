@@ -13994,7 +13994,7 @@
   },"1999": {
     "doc": "python-calamine",
     "title": "python-calamine",
-    "content": "Source code: https://github.com/dimastbk/python-calamine . Select version: 0.9.0 (latest) 0.8.3 0.8.2 pip install python-calamine --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-calamine-v0.9.0-20261022005920 . pip install python-calamine==0.8.3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-calamine-v0.8.3-20261012215348 . pip install python-calamine==0.8.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-calamine-v0.8.2-20260904093119 . ",
+    "content": "Source code: https://github.com/dimastbk/python-calamine . Select version: 0.9.0 (latest) 0.8.3 0.8.2 0.2.3 pip install python-calamine --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-calamine-v0.9.0-20261022005920 . pip install python-calamine==0.8.3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-calamine-v0.8.3-20261012215348 . pip install python-calamine==0.8.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-calamine-v0.8.2-20260904093119 . pip install python-calamine==0.2.3 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: python-calamine-v0.2.3-20261229004342 . ",
     "url": "/project/python-calamine/#python-calamine",
     
     "relUrl": "/project/python-calamine/#python-calamine"
