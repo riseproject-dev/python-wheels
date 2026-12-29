@@ -65,3 +65,6 @@ versions:
 - version: 1.5.6.post122
   files:
   - python: 3.12:manylinux
+- version: 1.5.6.post123
+  files:
+  - python: 3.12:manylinux
