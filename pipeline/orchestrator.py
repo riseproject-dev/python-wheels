@@ -66,7 +66,7 @@ PORT_WORKFLOW = "port-worker.yml"
 BACKFILL_WORKFLOW = "backfill-worker.yml"
 # Port packages in flight. The backfill flow has no such limit: it starts
 # versions until MAX_JOBS riscv64 jobs are queued or in progress.
-MAX_PORTS = 20
+MAX_PORTS = 10
 # No build is dispatched and no failed job is rerun once that many riscv64
 # jobs of the repository are queued or in progress. The last build dispatched
 # can take the total over it. A place in the port flow does not depend on it.
