@@ -1,4 +1,5 @@
 status: queued
+worker: 52590685842
 notes: |
   Triaged 2026-12-28 against pycalphad 0.13.0 (latest on PyPI, 2026-12-26). Real gap, one blocker: symengine.
 
