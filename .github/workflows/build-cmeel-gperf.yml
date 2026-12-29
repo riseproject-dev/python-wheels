@@ -1,0 +1,140 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-gperf/blob/v3.1.c7/.github/workflows/release.yml
+name: Build cmeel-gperf wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-gperf.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-gperf.yml'
+      - 'docs/packages/cmeel-gperf.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-gperf
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-gperf ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: cmeel-gperf
+      version: ${{ matrix.version }}
+      repository: cmake-wheel/cmeel-gperf
+      ref: v${{ matrix.version }}.c7
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      checkout-submodules: 'true'
+      patches: true
+      pre-build: |-
+        cat > riscv64-smoke-test.sh <<'SH'
+        set -eux
+        gperf --version
+        work=$(mktemp -d)
+        cat > "$work/keywords.gperf" <<'GPERF'
+        %{
+        #include <string.h>
+        %}
+        %language=ANSI-C
+        %compare-strncmp
+        %%
+        auto
+        break
+        case
+        char
+        const
+        continue
+        default
+        double
+        riscv
+        GPERF
+        gperf --output-file="$work/keywords.c" "$work/keywords.gperf"
+        cat > "$work/main.c" <<'C'
+        #include <stdio.h>
+        #include <string.h>
+        const char *in_word_set(const char *str, size_t len);
+        int main(void) {
+          static const char *const words[] = {"auto", "break", "case", "char", "const", "continue", "default", "double", "riscv"};
+          for (size_t i = 0; i < sizeof words / sizeof *words; i++)
+            if (!in_word_set(words[i], strlen(words[i]))) { printf("missing %s\n", words[i]); return 1; }
+          if (in_word_set("while", 5) || in_word_set("cas", 3)) return 2;
+          puts("gperf lookup ok");
+          return 0;
+        }
+        C
+        cc -O2 -Wall -Werror -o "$work/lookup" "$work/main.c" "$work/keywords.c"
+        "$work/lookup"
+        SH
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG
+      # Upstream does not repair: gperf is a standalone tool linked only to libc, libm, libstdc++ and libgcc_s.
+      cibw-repair-wheel-command: ''
+      # Upstream's test only installs the wheel; also generate a perfect hash and compile a lookup with it.
+      cibw-test-command: sh {package}/riscv64-smoke-test.sh
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'PY'
+        import subprocess, sys, tempfile, zipfile
+        wheel, = sys.argv[1:]
+        with zipfile.ZipFile(wheel) as zf:
+            names = set(zf.namelist())
+            for name in ("cmeel.prefix/bin/gperf", "cmeel_gperf-3.1.data/scripts/gperf",
+                         "cmeel.prefix/share/info/gperf.info", "cmeel.prefix/share/man/man1/gperf.1",
+                         "cmeel.prefix/share/doc/gperf.html", "cmeel.prefix/share/cmeel-gperf/COPYING"):
+                assert name in names, name
+            with tempfile.NamedTemporaryFile() as tool:
+                tool.write(zf.read("cmeel.prefix/bin/gperf"))
+                tool.flush()
+                dynamic = subprocess.run(["readelf", "-hd", tool.name], check=True, capture_output=True, text=True).stdout
+        print(dynamic)
+        assert "RISC-V" in dynamic, dynamic
+        needed = {line.split("[")[1].split("]")[0] for line in dynamic.splitlines() if "(NEEDED)" in line}
+        assert needed <= {"libc.so.6", "libm.so.6", "libstdc++.so.6", "libgcc_s.so.1", "libc.musl-riscv64.so.1"}, needed
+        PY
+
+  publish:
+    name: Publish cmeel-gperf ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-gperf
+      version: ${{ matrix.version }}
