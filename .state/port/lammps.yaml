@@ -1,43 +1,30 @@
 status: porting
 version: 2025.7.22.4.0
-run: 52410789235
-worker: 52462837736
+run: null
 notes: |
-  Port of lammps 2025.7.22.4.0, the version docs/packages/lammps.yaml declares on main and still the
-  latest on PyPI (2026-12-28). No package/lammps branch or pull request existed before this run, and
-  pypi.riseproject.dev has no lammps. The triage holds: PyPI has py2.py3-none wheels for x86_64 and
-  aarch64 with compiled content (liblammps.so, lmp, tools) and none for riscv64.
+  Port of lammps 2025.7.22.4.0, the version that docs/packages/lammps.yaml on main declares, and
+  still the latest on PyPI (2026-12-29). The draft PR #6626 is on package/lammps.
 
-  This run left one commit on package/lammps adding .github/workflows/build-lammps.yml. It uses
-  _build-cibuildwheel.yml on njzjz/lammps-wheel at v<version>, with the setup matrix (one cp311
-  manylinux row, one riscv64 job) and the upstream [tool.cibuildwheel] config. It also adds a
-  gpl_sources job for gcc, because the wheel bundles the image's libgomp and libgfortran. The
-  overrides are:
-  - before-all is `dnf install -y wget zlib-devel libjpeg-turbo-devel`. EL10 has no libpng12, and
-    upstream's aarch64 wheel does not link libpng either: WITH_PNG is OFF in both.
-  - The repair command is the image's `auditwheel repair` with upstream's libmpi/libuc* excludes.
-    Upstream's `uvx --with 'patchelf<0.17'` cannot resolve on riscv64: PyPI has only the 0.16.1.0
-    sdist, which fails to build under uvx (CMakeNotFoundError), and RISE has only 0.17.x.
-  - cibw-environment-linux sets PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
-    PIP_PREFER_BINARY=true, because the mpich build and test requirement has a riscv64 wheel only
-    on RISE (mpich-5.0.3-py3-none-manylinux_2_39_riscv64). It also sets
-    SETUPTOOLS_SCM_PRETEND_VERSION.
-  - test-command is upstream's, which becomes {project}/lammps/tests/... in the shared workflow.
-    timeout-minutes is 720.
+  Build 52410789235 on the head commit e314acb8 was red. The compile, auditwheel repair and gpl_sources
+  succeeded. The upstream test `lmp -h` failed after 1h43m with exit code 245, with no output: the
+  console script raises SystemExit(subprocess.call(...)), so the native lmp died with SIGSEGV.
+  Cause (gotcha 595): lmp is ET_EXEC and riscv64 links it at 0x10000. auditwheel's patchelf grafts
+  libgomp, libgfortran and libjpeg into it and prepends a segment at 0xf000, below
+  vm.mmap_min_addr, so the kernel kills it at exec. QEMU user mode does not enforce that limit, so
+  the test passes there.
 
-  Local validation, under QEMU on a 4-core x86_64 runner: quay.io/pypa/manylinux_2_39_riscv64 ran
-  before-all, then `pip wheel .` with cp311 and the RISE index. That took 81 minutes, 1839 objects.
-  CMake found MPI from the mpich wheel in the build env and enabled OPENMP, VORONOI, LEPTON, JPEG and
-  BUILD_TOOLS. auditwheel produced
-  lammps-2025.7.22.4.0-py2.py3-none-manylinux_2_39_riscv64.whl (82 MB). That wheel bundles libgomp,
-  libgfortran and libjpeg, and contains licenses/LICENSE. Upstream's test (`lmp -h` and
-  tests/test_import.py with the mpi extra) passed in the manylinux image. It passed again in
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
-  (linux/riscv64), where a 256-atom LJ run through the Python API also passed, reporting 67
-  installed packages. In-process `lammps()` needs LD_LIBRARY_PATH to point at the mpich wheel's
-  lib dir. Upstream's x86_64 wheel from PyPI fails the same way without it, so this is upstream
-  behaviour and not a port defect.
+  Repair: commit "lammps: link executables above vm.mmap_min_addr" adds
+  LDFLAGS="-Wl,-Ttext-segment=0x200000" to cibw-environment-linux, as cppcheck, patchelf and
+  embedded-postgres do.
 
-  Left to CI: the build on a native riscv64 runner, the gpl_sources job and the publish dry run.
-  Next action: wait for the orchestrator to dispatch the build on the pull request. If the build
-  is red, repair it from its log.
+  Local validation used cibuildwheel 4.2.0 under QEMU, in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8.
+  It used the workflow's environment for the cp311 row. Each build took about 2 hours.
+  - Without the fix, the repaired wheel's lmp has its first LOAD at 0xf000. The QEMU test passes,
+    as expected.
+  - With the fix, the first LOAD is at 0x1ff000, and `lmp -h` and tests/test_import.py pass.
+  A synthetic non-PIE OpenMP binary showed the same layout (0xe000 against 0x1fe000).
+  The SIGSEGV itself only shows on native hardware, so the native test is left to CI.
+
+  Next action: the orchestrator dispatches the build of the new head commit. If lmp still fails on
+  the runner, get a native backtrace with gdb, as gotcha 115 describes.
