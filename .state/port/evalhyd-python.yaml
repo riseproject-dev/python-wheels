@@ -34,4 +34,3 @@ notes: |
 
   Next: the orchestrator dispatches the build of 0.1.3.0 on the PR branch. If a
   musllinux leg fails, reproduce it with the same pre-build steps under QEMU.
-worker: 52462567511
