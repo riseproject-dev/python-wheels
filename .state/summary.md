@@ -186,7 +186,7 @@ State files:
 | [smoldot-light:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/smoldot-light/0.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [solders:0.26.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/solders/0.26.0.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52604533653) |  |  |  |
 | [spacy-alignments:0.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/spacy-alignments/0.9.3.yaml) | backfilling |  |  |  |  | build waits for room |
-| [statsmodels:0.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/statsmodels/0.15.0.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52583427323) |  |  |  |
+| [statsmodels:0.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/statsmodels/0.15.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52583427323) |  |  |  |
 | [stim:1.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stim/1.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [stretchable:1.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stretchable/1.1.8.yaml) | backfilling |  |  |  |  | build waits for room |
 | [suitesparse-graphblas:10.5.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/suitesparse-graphblas/10.5.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
