@@ -1,6 +1,6 @@
 status: porting
 version: '26.27'
-run: null
+run: 52469574078
 notes: |
   Port of 26.27 committed on package/cysimdjson (one commit: .github/workflows/build-cysimdjson.yml, no patches, package file unchanged). No pull request existed before this run. PyPI latest is still 26.27; no riscv64 wheel on PyPI, RISE simple page 404.
 

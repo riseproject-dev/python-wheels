@@ -1,7 +1,6 @@
 status: porting
 version: 0.2.1
 run: 52370326308
-rerun: true
 notes: |
   Port of xinterp 0.2.1, the one version docs/packages/xinterp.yaml declares on main; PyPI's latest is still 0.2.1 (no riscv64 wheel), pypi.riseproject.dev/simple/xinterp/ is 404. Draft PR #6606 at 0bfc02314 (rebased on main, push trigger dropped), checks green, no review or comment; description unchanged.
 

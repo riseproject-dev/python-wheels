@@ -1,7 +1,6 @@
 status: porting
 version: 3.63.0
 run: 52374534452
-rerun: true
 notes: |
   Repair of PR #6600 (3.63.0, still the latest on PyPI). Build run 52374534452 (attempt 1) on head
   824793822: the riscv64 build job passed (3h25m, runtime self-test and wheel assembly green); the
