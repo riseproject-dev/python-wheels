@@ -1,6 +1,5 @@
 status: backfilling
 run: 52469589038
-rerun: true
 notes: |
   Run 52469589038 (attempt 1) tested the 0004 pin of scipy-openblas32
   0.3.31.22.0 (commit "scipy: fix build" 2a05c0234). The musllinux
