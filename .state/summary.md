@@ -1,13 +1,13 @@
 ## Pipeline
 
 **75.5 %** of packages ported\
-**11.59 %** of declared versions published
+**11.58 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1658 of 2196 packages ported
-- 1345 of 11602 declared versions published
-- 10239 versions of 1635 packages pending, which would queue 45235 riscv64 jobs
+- 1345 of 11611 declared versions published
+- 10248 versions of 1636 packages pending, which would queue 45253 riscv64 jobs
 
 State files:
 
@@ -215,7 +215,7 @@ State files:
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52597506544) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52605264339) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
 | [passagemath-gsl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gsl.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52611921479) |  |  |
-| [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | porting |  |  |  |  | worker launched |
+| [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-kissat.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52614570812) |  |  |
 | [perspective-python:5.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52583419950) |  | [#6651](https://github.com/riseproject-dev/python-wheels/pull/6651) |  |
 | [sqlbabel:0.171.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52583413027) |  | [#6645](https://github.com/riseproject-dev/python-wheels/pull/6645) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -239,4 +239,5 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [nmea2000:2026.12.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/nmea2000.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52599084349) |  | [#6653](https://github.com/riseproject-dev/python-wheels/pull/6653) | merged |
+| [pyqrack](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack.yaml) |  |  |  |  |  | pushed: pyqrack: declare v2.36.1 |
+| [pyqrack-cpu](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack-cpu.yaml) |  |  |  |  |  | pushed: pyqrack-cpu: declare v2.36.1 |
