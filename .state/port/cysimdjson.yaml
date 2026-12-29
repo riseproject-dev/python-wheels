@@ -1,6 +1,7 @@
 status: porting
 version: '26.27'
 run: 52483267018
+worker: 52489454297
 notes: |
   Repair of PR #6641 after build run 52469574078 (head 4583e15, attempt 1): cp312, cp313 and cp314 failed in the test step with "Ran 0 tests / NO TESTS RAN" (exit 5); cp311 was green only because Python 3.11 unittest exits 0 when it finds no test. Cause: _build-cibuildwheel.yml prefixes CIBW_TEST_SOURCES with the package dir, so the tests are copied to test_cwd/cysimdjson/test and `python -m unittest test` run from test_cwd found nothing. Deterministic, not a flake.
 
