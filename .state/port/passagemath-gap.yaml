@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   Triage 2026-12-28. Genuine gap: PyPI latest is 10.8.17 (Requires-Python >=3.11,<3.15; sdist plus cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 x86_64/aarch64 and macOS; no riscv64). No build-passagemath-gap.yml on main, no package/passagemath-gap branch or PR, nothing on pypi.riseproject.dev. Compiled: Cython extensions under sage.libs.gap linked against libgap, built from the gap spkg (GAP 4.16.1, sha256 df7d116f03c426dac24bf7c76ea11416b29c5a48eac12f97811d80ec215f7f69, upstream_url github.com/gap-system/gap releases; spkg deps ncurses readline zlib gmp). Portable C, no arch-specific code path known.
 
