@@ -1,37 +1,48 @@
-status: queued
+status: triaged
 notes: |
-  Re-triaged 2026-12-28 against live PyPI 5.13.1 (Requires-Python >=3.9, no
-  runtime deps; license Apache-2.0 per the earlier triage). Genuine gap: PyPI has
-  cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64, macOS arm64, win_amd64
-  and pyemscripten plus an sdist, and none for riscv64. pypi.riseproject.dev
-  answers 404 for perspective-python. No package/perspective-python branch or
-  PR exists, and main has no workflow or package file.
+  Triaged 2026-12-29 against live PyPI 5.13.1 (Requires-Python >=3.9, no
+  mandatory runtime deps, extras aiohttp/jupyter/robyn/starlette/tornado).
+  Genuine gap: PyPI has cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64,
+  macOS arm64, win_amd64 and pyemscripten plus an sdist, and none for riscv64.
+  pypi.riseproject.dev answers 404. No package/perspective-python branch or PR
+  exists, and main has no workflow. Package file: one target,
+  3.11-abi3:manylinux (one matrix row).
 
-  Still blocked on the test dependency pyarrow for cp311. The target is one
-  cp311-abi3 wheel. Upstream's build.yaml at v5.13.1 tests it only on
-  Python 3.11 (test_python job, `pytest -v --pyargs 'perspective.tests'
-  --timeout=300`), and rust/perspective-python/requirements.txt pins
-  pyarrow==23.0.1, which the test conftest imports. Neither PyPI (pyarrow
-  27.0.0 has no riscv64 wheel) nor pypi.riseproject.dev has a cp311 riscv64
-  pyarrow wheel. The RISE wheels are cp312 and newer only. The 3.11 slots of
-  docs/packages/pyarrow.yaml are unfilled. pyarrow 26.0.1 (3.11
-  manylinux/musllinux included) is backfilling: run 52289359795 was in
-  progress on main at triage time. The blocked_on entry returns this package
-  to the queue once 26.0.1 is no longer pending.
+  Source and license: github.com/perspective-dev/perspective at tag v5.13.1,
+  LICENSE.md is Apache 2.0, and rust/perspective-python/pyproject.toml says
+  license = "Apache-2.0" with license-files LICENSE*. CMake vendors Arrow,
+  protobuf, re2 and Boost, so collect their license files into the wheel the
+  way upstream does.
 
-  Other test deps have cp311/abi3 riscv64 wheels on RISE: numpy, pandas,
-  duckdb, robyn, psutil, tornado, polars-runtime-32. anywidget and polars are
-  universal.
+  The earlier blocker is gone. pyarrow 26.0.1 cp311 manylinux/musllinux riscv64
+  wheels are published (release pyarrow-v26.0.1-20261229040322). At triage
+  time the RISE simple index did not list them yet, so confirm that the
+  resolver picks them.
 
-  Port plan for later: build from an upstream v5.13.1 checkout (maturin,
-  rust/perspective-python, features abi3,generate-proto). perspective-server's
-  build.rs always calls protoc-bin-vendored 3.3.0, which has no riscv64
-  binary, so a patch must take PROTOC from the environment and supply a
-  protoc for riscv64. CMake builds Arrow 18.1.0, protobuf, re2 and Boost from
-  source. The anywidget and jupyterlab assets are platform-independent and
-  need upstream's emscripten/pnpm JS build (the build_js job) before
-  packaging. Re-verify the license and the source repo
-  (github.com/perspective-dev/perspective) at the tag when writing the package
-  file.
+  Build: maturin (>=1.13.3,<2) in rust/perspective-python, features
+  abi3,generate-proto, built from an upstream v5.13.1 checkout. Upstream's
+  recipe is .github/workflows/build.yaml (the python build and test_python
+  jobs). The anywidget and jupyterlab assets are platform-independent and need
+  upstream's emscripten/pnpm JS build (the build_js job) before packaging. The
+  repo pins its Rust toolchain in rust-toolchain.toml.
 
-  Unblocked by the orchestrator: pyarrow==26.0.1 now available.
+  Risks:
+  - rust/perspective-server/build.rs calls protoc_bin_vendored::protoc_bin_path()
+    (protoc-bin-vendored =3.3.0), which has no riscv64 binary and panics with
+    "No prebuilt protoc for this host platform". A patch must take PROTOC from
+    the environment, and the build must supply a riscv64 protoc.
+  - The C++ server builds Arrow 18.1.0, protobuf, re2 and Boost from source
+    under CMake, so expect a long riscv64 build.
+
+  Tests: upstream runs `pytest -v --pyargs 'perspective.tests' --timeout=300`
+  on Python 3.11 with rust/perspective-python/requirements.txt. Some pins have
+  no cp311 riscv64 wheel and must be relaxed to versions RISE has:
+  pyarrow==23.0.1 (use 26.0.1, which conftest imports), numpy==2.2.6 (RISE has
+  2.3.x+), pandas==2.3.0 (RISE has 2.3.2). polars==1.13.1 predates the
+  universal wrapper, so use a current polars, which is universal over
+  polars-runtime-32 (RISE cp311 wheels). duckdb 2.0.0, psutil 6.0.0,
+  robyn 0.88.0 and tornado 6.5.8 have RISE cp311/abi3 wheels. clickhouse-connect
+  (0.11.0 pin, 1.14.0 latest) has no riscv64 wheel on either index and is only
+  imported lazily in virtual_servers/test_session_close.py. Build it from sdist
+  or skip that test. test_postgres.py needs a server, so check how upstream
+  gates it.
