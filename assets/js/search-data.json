@@ -12636,7 +12636,7 @@
   },"1805": {
     "doc": "pyarrow",
     "title": "pyarrow",
-    "content": "Source code: https://github.com/apache/arrow . Select version: 26.0.0 (latest) 25.0.1 16.1.0 pip install pyarrow --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyarrow-v26.0.0-20261012185944 . pip install pyarrow==25.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyarrow-v25.0.1-20260902125649 . pip install pyarrow==16.1.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache License, Version 2.0 . Download files: pyarrow-v16.1.0-20261102135847 . ",
+    "content": "Source code: https://github.com/apache/arrow . Select version: 26.0.1 (latest) 26.0.0 25.0.1 16.1.0 pip install pyarrow --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyarrow-v26.0.1-20261229040322 . pip install pyarrow==26.0.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyarrow-v26.0.0-20261012185944 . pip install pyarrow==25.0.1 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: pyarrow-v25.0.1-20260902125649 . pip install pyarrow==16.1.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache License, Version 2.0 . Download files: pyarrow-v16.1.0-20261102135847 . ",
     "url": "/project/pyarrow/#pyarrow",
     
     "relUrl": "/project/pyarrow/#pyarrow"
