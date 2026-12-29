@@ -65,7 +65,8 @@ jobs:
       - name: Get info
         id: info
         run: |
-          echo "tag=cp${{ matrix.python }}-cp${{ matrix.python }}" | sed 's/\.//g' >> $GITHUB_OUTPUT
+          # matrix.python is the interpreter tag (cp314), matrix.python-version the dotted version (3.14).
+          echo "tag=${{ matrix.python }}-${{ matrix.python }}" >> $GITHUB_OUTPUT
 
       - name: Checkout OpenGeode v${{ env.OPENGEODE_CORE_VERSION }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -104,7 +105,7 @@ jobs:
         run: |
           mkdir -p build
           cd build
-          cmake -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DOPENGEODE_WITH_PYTHON:BOOL=ON -DPYTHON_VERSION:STRING=${{ matrix.python }} -DWHEEL_VERSION:STRING=${OPENGEODE_CORE_VERSION} -DOPENGEODE_WITH_TESTS:BOOL=OFF ..
+          cmake -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DOPENGEODE_WITH_PYTHON:BOOL=ON -DPYTHON_VERSION:STRING=${{ matrix['python-version'] }} -DWHEEL_VERSION:STRING=${OPENGEODE_CORE_VERSION} -DOPENGEODE_WITH_TESTS:BOOL=OFF ..
           cmake --build . -j 2
 
       - name: Compile wheel
