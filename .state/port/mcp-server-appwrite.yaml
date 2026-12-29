@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 3.2.3
 notes: |
   Genuine gap. PyPI 3.2.3 (latest) ships only py3-none wheels for
