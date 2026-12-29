@@ -3,6 +3,7 @@ source-code: https://github.com/cmake-wheel/cmeel-libdrm.git
 license: MIT
 versions:
 - version: 2.4.118
+  patched: true
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
