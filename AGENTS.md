@@ -179,7 +179,7 @@ in progress. The aim is to keep 55 of them on the runners.
 - A place in the port flow does not depend on the total: a port worker
   queues no riscv64 job, and the build of its pull request waits for room
   like any other build.
-- At most 10 packages are in flight in the port flow. The backfill flow has
+- At most 8 packages are in flight in the port flow. The backfill flow has
   no limit of its own: a tick starts versions until 55 riscv64 jobs are queued
   or in progress.
 - Ports come before backfills. A tick gives places to packages before it
