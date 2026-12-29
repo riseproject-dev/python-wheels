@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Mon, 28 Dec 2026 21:38:57 +0000
+Subject: [PATCH] fix encodeU64 on architectures without the optimized path
+
+The portable branch of encodeU64, used wherever OPTIMIZED_LITTLE_ENDIAN
+is not defined (any architecture other than x86_64 and little-endian
+aarch64, such as riscv64), was copied from encodeDouble: it assigns the
+integer to the double member of a union and serializes the bits of
+that double. decodeU64 reads the bytes back as a plain integer, so the
+operand lengths written by CompoundRegion::_encode come back as huge
+values and every CompoundRegion decode fails with "Encoded
+CompoundRegion is truncated.", which breaks encode/decode, pickle and
+YAML round trips of UnionRegion and IntersectionRegion.
+
+Serialize the integer itself. Reproduces on x86_64 by compiling with
+-DNO_OPTIMIZED_PATHS: encodeU64(41) then decodeU64 returns
+4630967054332067840.
+
+Upstream-Status: To upstream [not yet submitted; this port may only touch riseproject-dev/python-wheels]
+---
+ include/lsst/sphgeom/codec.h | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/include/lsst/sphgeom/codec.h b/include/lsst/sphgeom/codec.h
+index dea0c62..3a7091c 100644
+--- a/include/lsst/sphgeom/codec.h
++++ b/include/lsst/sphgeom/codec.h
+@@ -98,8 +98,7 @@ inline void encodeU64(std::uint64_t item, std::vector<std::uint8_t> & buffer) {
+     auto ptr = reinterpret_cast<std::uint8_t const *>(&item);
+     buffer.insert(buffer.end(), ptr, ptr + 8);
+ #else
+-    union { std::uint64_t u; double d; };
+-    d = item;
++    std::uint64_t u = item;
+     buffer.push_back(static_cast<std::uint8_t>(u));
+     buffer.push_back(static_cast<std::uint8_t>(u >> 8));
+     buffer.push_back(static_cast<std::uint8_t>(u >> 16));
+-- 
+2.56.1
+

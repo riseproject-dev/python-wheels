@@ -1,0 +1,140 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the `pypi_wheel_build` and `build_and_test` jobs of
+# https://github.com/lsst/sphgeom/blob/w.2026.51/.github/workflows/build.yaml
+name: Build lsst-sphgeom wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/lsst-sphgeom.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-lsst-sphgeom.yml'
+      - 'docs/packages/lsst-sphgeom.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: lsst-sphgeom
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build lsst-sphgeom ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      LSST_SPHGEOM_VERSION: ${{ matrix.version }}
+
+    steps:
+      # Version 30.YYYY.WW00 is built from the weekly tag w.YYYY.WW.
+      - name: Compute git tag
+        id: tag
+        run: |
+          IFS=. read -r _ year week <<< "$LSST_SPHGEOM_VERSION"
+          case "$week" in
+            *00) printf 'ref=w.%s.%02d\n' "$year" "$((10#${week%00}))" ;;
+            *) echo "$LSST_SPHGEOM_VERSION is not a weekly release" >&2; exit 1 ;;
+          esac >> "$GITHUB_OUTPUT"
+
+      - name: Checkout lsst/sphgeom ${{ steps.tag.outputs.ref }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: lsst/sphgeom
+          ref: ${{ steps.tag.outputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # lsst-versions takes the newest weekly tag of a commit, and later weeklies can tag the same commit.
+      - name: Drop later weekly tags of the commit
+        env:
+          TAG: ${{ steps.tag.outputs.ref }}
+        run: git tag --points-at HEAD | grep '^w\.' | grep -vxF "$TAG" | xargs -r git tag -d
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/lsst-sphgeom
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/lsst-sphgeom/${{ env.LSST_SPHGEOM_VERSION }}/*.patch
+
+      - name: Build and test wheels
+        uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
+        with:
+          output-dir: wheelhouse/
+        env:
+          CIBW_ARCHS: riscv64
+          CIBW_BUILD: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          CIBW_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+          CIBW_TEST_ENVIRONMENT: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+          CIBW_TEST_EXTRAS: yaml,test
+          CIBW_TEST_REQUIRES: ${{ endsWith(matrix.python, 't') && 'pytest-run-parallel' || '' }}
+          CIBW_TEST_SOURCES: tests pyproject.toml
+          CIBW_TEST_COMMAND: pytest -r a -v${{ endsWith(matrix.python, 't') && ' && pytest -r a --parallel-threads=4' || '' }}
+
+      - name: Check wheel
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          shopt -s nullglob
+          wheels=(wheelhouse/lsst_sphgeom-"$LSST_SPHGEOM_VERSION"-*-"$WHEEL_TAG"-"$PLATFORM"_*_riscv64.whl)
+          test "${#wheels[@]}" -eq 1 || { ls wheelhouse; exit 1; }
+          unzip -l "${wheels[0]}" | grep -E 'lsst/sphgeom/_sphgeom\.cpython-.*-riscv64-linux-gnu\.so$'
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: lsst-sphgeom-${{ env.LSST_SPHGEOM_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: ./wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish lsst-sphgeom ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: lsst-sphgeom
+      version: ${{ matrix.version }}
