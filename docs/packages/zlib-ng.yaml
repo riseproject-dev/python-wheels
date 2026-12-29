@@ -75,3 +75,19 @@ versions:
     filename: zlib_ng-1.0.0-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 075b85ef2155850864559d3657ff388069b56c1cca53c41ed76b1bc59267ec2b
     requires-python: '>=3.9'
+- version: 1.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
