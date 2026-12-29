@@ -112,8 +112,8 @@ ACTIVE = ("queued", "triaged", "porting")
 # A package holds its other versions back while one of them has such a status.
 HOLDING = ("backfilling", "needs-maintainer", "blocked-on-dependency")
 # The port statuses that the pull request of the port shows as a label of the
-# same name. The repository has both labels.
-STATUS_LABELS = ("blocked", "blocked-on-dependency")
+# same name. The repository has these labels.
+STATUS_LABELS = ("blocked", "blocked-on-dependency", "needs-maintainer")
 # The order of the rows of the report, by status: what waits for the
 # maintainer, then what runs, then what waits for something else. The statuses
 # that the orchestrator skips follow, and a row with no state file comes last.
@@ -527,10 +527,11 @@ def merge(pr):
 def label(pr, status, push):
     """Give the pull request of a port the label of its status, and no other status label.
 
-    A port that is `blocked` or `blocked-on-dependency` has the label of that
-    name, and loses it once it has another status. Any other label is left
-    alone. Returns what was done, for the report, or None when nothing was.
-    A change that GitHub refuses is made again by the next tick.
+    A port that is `blocked`, `blocked-on-dependency` or `needs-maintainer` has
+    the label of that name, and loses it once it has another status. Any
+    other label is left alone. Returns what was done, for the report, or None
+    when nothing was. A change that GitHub refuses is made again by the next
+    tick.
     """
     had = {item["name"] for item in pr["labels"]} & set(STATUS_LABELS)
     wanted = {status} & set(STATUS_LABELS)
@@ -1427,8 +1428,8 @@ def tick(push):
             held.add(key[0])
             if not build_active(key[0]) and start(key):
                 total += jobs(*key)
-        # A port that is blocked says so on its pull request, with the label
-        # of its status. Only a port has such a status next to a pull
+        # A port that is blocked, or that waits for the maintainer, says so on
+        # its pull request, with the label of its status. Only a port has such a status next to a pull
         # request: a triage has no pull request yet, and a backfill has none.
         for pkg, pr in prs.items():
             if done := label(pr, status(pkg), push):
