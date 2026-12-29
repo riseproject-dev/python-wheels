@@ -134,6 +134,11 @@ on GitHub, and never tells the package of a run from its name.
   run that waits for its turn in its concurrency group, which GitHub lists as
   `pending`, is not given up.
 - The final step of a worker run never writes `worker`.
+- The final step of a worker run records nothing, and pushes nothing of its
+  session, when another worker has the package: when the state file of
+  `main` names another run as `worker`, or names none and is no longer the
+  file of the commit the run was dispatched on. A run that was given up and
+  starts later all the same therefore changes nothing.
 - A worker that no state file names, such as one dispatched by hand, is not
   seen: a tick can launch a worker for its package, or write the state file
   that the worker is about to write. To have it seen, write its run id as

@@ -539,7 +539,37 @@ def settled_version(pkg, dry_run):
     return (entry or {}).get("version")
 
 
+def superseded(pkg, version):
+    """Why this worker run is no longer the worker of pkg, or of its version, or None while it is.
+
+    A tick names the run of the worker it launches as `worker` in the state
+    file. It gives up a run that GitHub does not start, and launches another
+    one, yet the first run can still start later: it then finds the work of
+    the other one done, and what it would record replaces what main has. So
+    a run that the state file of main does not name records nothing when the
+    file names another run, or when it is no longer the file of the commit
+    that this run was launched on: something else acted in between.
+    """
+    git("fetch", "--quiet", "origin", "main")
+    file, port = str(state.path(pkg, version)), version is None
+    now = state.parse(content("origin/main", file), port) or {}
+    worker = now.pop("worker", None)
+    if str(worker) == os.environ["GITHUB_RUN_ID"]:
+        return None
+    if worker is not None:
+        return f"main names the worker run {worker} in {file}"
+    then = state.parse(content(os.environ["GITHUB_SHA"], file), port) or {}
+    then.pop("worker", None)
+    if now != then:
+        return f"{file} changed on main since this run was launched, and does not name it"
+    return None
+
+
 def record(pkg, version, run_url, failed, dry_run, triage=False, description=None):
+    if not dry_run and (reason := superseded(pkg, version)):
+        # Nothing of the session is pushed, and main keeps its state file.
+        print(f"This run records nothing: {reason}.")
+        return
     entry = None if failed else state.read(pkg, version)
     port = version is None and not triage
     # Whether this pushed a fix commit, pushed the package branch, and opened
