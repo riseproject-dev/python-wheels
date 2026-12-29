@@ -1,1 +1,40 @@
-status: backfilling
+status: blocked-on-dependency
+notes: |
+  Declaration session for cmeel-urdfdom 4.0.1, which placo 0.9.26 to 0.10.2 build-require
+  (.state/port/placo.yaml). Checked 2026-12-29. Nothing declared, nothing committed.
+
+  `check_versions.py --declare --version 4.0.1 cmeel-urdfdom` accepts the version and gives it
+  two targets, 3.11:manylinux and 3.11:musllinux (upstream ships 4.0.1 for manylinux_2_28 and
+  musllinux_1_2). Two dependencies have no riscv64 wheel for those targets:
+
+  1. musllinux: cmeel-console-bridge and cmeel-tinyxml2 are build and runtime requirements
+     (pyproject.toml at v4.0.1.c1). Neither PyPI nor pypi.riseproject.dev has a musllinux
+     riscv64 wheel of either, at any version, and docs/packages/cmeel-console-bridge.yaml and
+     cmeel-tinyxml2.yaml declare manylinux slots only. A blocked_on entry cannot name a
+     missing target slot, so blocked_on is left out.
+  2. tinyxml2 ABI: upstream's last 4.0.1 build (cmeel_urdfdom-4.0.1-1, tag v4.0.1.c1) links
+     libtinyxml2.so.10 (readelf -d of liburdfdom_model.so.4.0 in the manylinux_2_28_x86_64
+     wheel), and placo 0.10.x pins cmeel-tinyxml2==10.0.0. RISE only has cmeel-tinyxml2
+     11.0.0 (libtinyxml2.so.11), and the dependency is unpinned, so a build today would link
+     .so.11 and fail to load next to placo's tinyxml2 10. cmeel-tinyxml2==10.0.0 is not
+     declared on main; placo's blocked_on already names it, so it gets a place in the
+     backfill flow anyway.
+
+  Also for the worker that declares it: build ref v4.0.1.c1, not the workflow's hard-coded
+  .c0. c1 adds cmeel.patch (the $ORIGIN INSTALL_RPATH of the libraries and urdf_parser) and
+  build-number 1, and is what upstream shipped last. verify_wheels hard-codes
+  liburdfdom_*.so.6.0.0; 4.0.1 installs liburdfdom_*.so.4.0. build_wheels builds manylinux
+  only (cibw-build cp312-manylinux_riscv64); a musllinux slot needs a matrix over
+  needs.setup.outputs.matrix and cibw-musllinux-riscv64-image, as build-cmeel-hwloc.yml does.
+
+  Question for the maintainer: how should the musllinux slot be met?
+  a) Declare musllinux slots for cmeel-console-bridge 1.0.2.3 and cmeel-tinyxml2 10.0.0
+     (and build them), then set this file to backfilling. Keeps every upstream target; costs
+     two extra musllinux ports of their workflows.
+  b) Let the musllinux build of cmeel-urdfdom resolve both dependencies from their sdists
+     during the build and the test. No other package changes, but every musllinux install
+     would compile them from source.
+  c) Park this version (status: parked) and remove the old pins from placo's file instead, as
+     .state/port/placo.yaml already suggests. Nothing gets built for 4.0.1.
+  Once the musllinux question is settled and cmeel-tinyxml2 10.0.0 is published, set
+  status: backfilling and a worker declares the version.
