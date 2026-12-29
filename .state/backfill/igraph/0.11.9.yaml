@@ -1,28 +1,26 @@
 status: backfilling
 run: 52550573451
-worker: 52582961883
+rerun: true
 notes: |
-  Declared 2026-12-28 for louvain (blocked_on igraph==0.11.9; louvain requires
-  igraph >=0.10.0,<0.12), with the 3.11-abi3 manylinux and musllinux slots and
-  patches/igraph/0.11.9/0001-Build-against-the-CPython-3.11-limited-API.patch.
-  Earlier fix (a3bbf1fef "igraph: fix build", `cd {package}` before
-  build_c_core) worked: run 52493049213 built both wheels; musllinux job
-  162396016556 passed with its tests in 51 min.
-  Run 52493049213 (attempt 1): manylinux job 162396016574 was cancelled at its
-  90-minute limit while testing cp312. pip built numpy 2.6.0 and pandas 3.1.2
-  from sdists for the `test` extra, because cibw-environment-linux
-  ("PYTEST_TIMEOUT=60") replaces the PIP_EXTRA_INDEX_URL of CIBW_ENVIRONMENT
-  (gotchas 107, 331). This is a defect, not a timeout to raise.
-  Fix (local commit "igraph: fix build"): cibw-environment-linux now also sets
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple. Timeout kept at 90.
-  Local check under QEMU in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
-  without the index, numpy has no riscv64 wheel for cp312. With it, the cp311
-  abi3 wheel built and the cp312 test command installed `.[test]` from wheels
-  only, and pytest passed 516 tests (2 skipped, test_labels deselected).
-  36 min in total.
-  Next: the orchestrator dispatches a new build of 0.11.9. If manylinux still
-  times out with wheels only (cp312-cp314 tests), raise timeout-minutes to 120.
+  Run 52550573451 (attempt 1), after 7a7140755 "igraph: fix build" (RISE index
+  repeated in cibw-environment-linux): the manylinux job 162591690033 passed
+  in 54 min, cp312-cp314 tests included, so that fix worked. The musllinux
+  job 162591689968 built the cp311-abi3 wheel, and its tests passed on cp311
+  (471 passed). Then on cp312, with the same wheel,
+  tests/test_atlas.py::GraphAtlasTests::testEigenvectorCentrality failed for
+  atlas graph #215 with "src/linalg/arpack.c:1102: ARPACK error. -- No shifts
+  could be applied during a cycle of the Implicitly restarted Arnoldi
+  iteration". That is upstream's known non-deterministic convergence failure
+  of the vendored ARPACK (gotcha 286; igraph/python-igraph#379, #728,
+  igraph/igraph#1469). The same test passed on cp311 with the identical .so,
+  and it passed on all four interpreters in run 52493049213 (musllinux job
+  162396016556). So it is a flake, not a build defect. Rerun requested.
+  Earlier fixes: a3bbf1fef (`cd {package}` before build_c_core, tested by
+  52493049213, worked) and 7a7140755 (index for the test extra, tested by
+  52550573451, worked).
+  Next: if the rerun fails on a musllinux ARPACK test again, add
+  `--deselect tests/test_atlas.py::GraphAtlasTests::testEigenvectorCentrality`
+  to the musllinux-only deselects of cibw-test-command, next to testHubScore.
   Side note for the maintainer: 1.0.0 is also pending (its 3.11-abi3 slots are
   empty), but patches/igraph/1.0.0 does not move the abi3 floor to cp311, so a
   1.0.0 build would fail the cp311-abi3 assertion of verify_wheels.
