@@ -1,5 +1,6 @@
 status: backfilling
 run: 52569362906
+worker: 52583346771
 notes: |
   Declaration of 20.10.2, which opengeode-inspector (6.24.3 requires opengeode-core==20.*,>=20.10.2) is blocked-on-dependency on. The local commit "opengeode-core: add version 20.10.2" declares it with check_versions.py --declare --version 20.10.2 (3.11 to 3.15 manylinux) and copies the 19.4.0 patches. Both patches are still needed and apply as they are, with hunk offsets.
   The same commit adapts build-opengeode-core.yml to 20.x and keeps the 18.x/19.x paths unchanged:
