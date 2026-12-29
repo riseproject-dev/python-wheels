@@ -23,7 +23,9 @@ build of the version of the port on the branch, and merges once that build is
 green. That version is the `version` of the state file of the port. A backfill
 builds one pending version of a package that main builds: the tick dispatches
 its build workflow, and a worker session runs only when that build fails. The
-version of a port that was just merged is backfilled at once. A version that a
+version of a port that was just merged is backfilled at once, and so is the
+newest version of a package that main builds and that has no published version
+yet. A version that a
 blocked package waits for, and that main does not declare, is backfilled too:
 a worker session declares it first.
 
@@ -227,6 +229,18 @@ def buildable(entry):
     return "tag" not in entry or any(
         pending_versions.apply_floor(target) is not None for target in missing
     )
+
+
+def released(pkg):
+    """Whether RISE published a version of pkg: a docs/packages file of it has a version with a `tag`."""
+    for name in members(pkg):
+        try:
+            data = yaml.safe_load(Path(f"docs/packages/{name}.yaml").read_text())
+            if any("tag" in entry for entry in data.get("versions") or []):
+                return True
+        except (OSError, yaml.YAMLError, AttributeError, TypeError):
+            continue
+    return False
 
 
 def tracked_versions():
@@ -978,6 +992,20 @@ def tick(push):
 
         # 4. Backfill state files, first match wins
         unread = {build_package(name) for name in unreadable}
+        # A package that main builds and that has no published version is
+        # not available yet, whatever was ported: the dashboard counts it as
+        # missing. Its newest version that a build can finish gets a state
+        # file, and so its build comes before the new pending versions of the
+        # packages that are available. A package that has a state file, a
+        # worker or a pull request is left alone.
+        started = {pkg for pkg, _ in backfills} | {build_package(pkg) for pkg in prs}
+        for pkg, versions in pending.items():
+            if pkg in started or pkg in workers or pkg in unread or released(pkg):
+                continue
+            first = next((version for version, queued in versions.items() if queued), None)
+            if first is not None:
+                actions[pkg, first] = "first version of the package"
+                save((pkg, first), {"status": "backfilling", "run": None})
         wanted.update(
             wanted_versions(
                 [

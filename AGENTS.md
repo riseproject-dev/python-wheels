@@ -337,6 +337,13 @@ A backfill builds and publishes one pending version of a package that is on
   one, by that tick or by the first one that has room. So does the tick that
   merges a pull request of the bot for a package that `main` already builds,
   for the newest version that the pull request added.
+- A package that `main` builds and that has no published version is not
+  available yet: no version of its `docs/packages/` file has a `tag`, and
+  the dashboard counts it as missing. Every tick writes the state file of its
+  newest version that a build can finish, with `run: null`, when the package
+  has no backfill state file, no running worker and no open pull request of
+  the bot. That version is dispatched with the versions that have a state
+  file, before the new pending versions of the packages that are available.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
   dispatches nothing. When it judges the failed run a runner flake, it
