@@ -1,4 +1,5 @@
 status: queued
+worker: 52628565423
 notes: |
   Triaged 2026-12-28. louvain 0.8.2 (2024-03) is the latest PyPI release, sdist
   plus cp37-cp311 and pp37-pp39 wheels, none for riscv64; no RISE index entry, no
