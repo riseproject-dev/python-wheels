@@ -1,43 +1,39 @@
 status: porting
 version: 5.8.2
-run: 52576952761
-worker: 52585911643
+run: null
 notes: |
   Port of 5.8.2 (triage version; PyPI latest is also 5.8.2 on 2026-12-29).
   The package file on main declares many older pending versions too; they
   are backfilled on main after the merge.
 
-  Workflow: build-datagrunt.yml via _build-cibuildwheel.yml from tag 5.8.2
-  (no "v"), rustup in before-all, maturin from pyproject's range (upstream's
-  v1.14.1 pin dropped). One cp311-abi3 manylinux row. Runtime/test deps
-  resolve to riscv64 wheels on cp311 (check_riscv64_deps.py): duckdb 2.0.1,
-  pyarrow 26.0.1, polars 2.1.0 + polars-runtime-32 2.1.0, fastexcel 0.21.0,
-  pillow 13.0.0, pydantic-core 2.50.5 from RISE; pypdfium2 5.16.1 riscv64
-  and pure wheels from PyPI. PIP_ONLY_BINARY for those six keeps pip from
-  picking polars 2.2.0 / pyarrow 27 sdists. Tests: smoke_wheel.py, then
-  upstream's pytest selections without coverage for the Rust and the
-  DATAGRUNT_DISABLE_RUST=1 backends, plus the no_cover runs. Ignored:
-  tests/test_workflows.py (upstream CI files, needs PyYAML) and
-  test_security_sweep::test_document_immutability_and_zero_pdf_package_diff
-  (runs git status on the checkout). src/ and rust/ are staged as test
-  sources for the source-hygiene tests (verified passing locally).
+  Workflow: build-datagrunt.yml via _build-cibuildwheel.yml from tag 5.8.2,
+  rustup in before-all, maturin from pyproject's range. One cp311-abi3
+  manylinux row. Runtime/test deps resolve to riscv64 wheels (duckdb,
+  pyarrow, polars-runtime-32, fastexcel, pillow, pydantic-core from RISE;
+  pypdfium2 and pure wheels from PyPI), as the build run's resolver log
+  confirms.
 
-  Local (porting image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
-  QEMU, python 3.12, pip wheel instead of cibuildwheel): wheel build 10 min,
-  datagrunt-5.8.2-cp311-abi3, _native.abi3.so, smoke OK. Full suite ~33 min
-  per backend: 16174 passed, 101 skipped, 17 failed, the same set for both
-  backends. After staging src/rust and the two ignores, 13 remain, all
-  expected to be QEMU artefacts but unverified on hardware:
-  - wall-clock: test_cad_and_tiled_speed (3 tests, e.g. 0.52s vs 0.35s),
-    test_providers_http_sockets deadline tests (up to 7), test_schema
-    ...rejected_quickly, test_providers_gemini ...refused_quickly;
-  - test_render_worker ...address_space_backstop: soft RLIMIT_AS reads -1,
-    qemu-user does not apply RLIMIT_AS;
-  - test_pdfium_segments ...cannot_read_is_zero[1e38]: pdfium returns
-    9.99e37 instead of 0, inside the PyPI pypdfium2 riscv64 binary; may be
-    a genuine arch difference of pdfium rather than QEMU.
-  Not run locally: cibuildwheel itself, the no_cover runs.
+  Run 52576952761 (head d3238056c, attempt 1): the wheel built, then the
+  test command failed after 13 min with "can't open file
+  test_cwd/scripts/smoke_wheel.py". _build-cibuildwheel.yml prefixes each
+  test source with the package dir and cibuildwheel keeps the relative path,
+  so the sources land in test_cwd/datagrunt/. Fix committed: the test
+  command starts with "cd datagrunt" (rootdir then has pyproject.toml).
 
-  Next: read the CI build of the PR. If only the tests above fail on the
-  riscv64 runner, deselect them with a one-line reason each (timing on slow
-  hardware; pdfium third-party behaviour) rather than dropping the suite.
+  Local repro (porting image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  QEMU, python 3.12, pip wheel; sources staged under test_cwd/datagrunt
+  exactly as cibuildwheel does, command taken from the workflow YAML):
+  wheel 11 min; abi3 .so check and smoke_wheel.py pass; first pytest run
+  (Rust backend) 41 min: 16179 passed, 96 skipped, 16 failed, the
+  QEMU/timing set already known: test_cad_and_tiled_speed (4), deadline
+  tests in test_providers_http_sockets (7), test_schema ...quickly (2),
+  test_providers_gemini ...refused_quickly, test_render_worker
+  address_space_backstop (qemu-user ignores RLIMIT_AS), test_pdfium_segments
+  cannot_read_is_zero[1e38] (pdfium value inside the PyPI pypdfium2 binary).
+  The chain stopped there; the Python backend and no_cover runs were left
+  to CI.
+
+  Next: read the CI build of the new head. If only the tests above fail on
+  real riscv64 hardware, deselect them with a one-line reason each (timing
+  on slow hardware; pdfium third-party behaviour) rather than dropping the
+  suite.
