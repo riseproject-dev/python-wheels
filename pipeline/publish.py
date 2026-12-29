@@ -444,7 +444,7 @@ def publish(
     yaml_path.write_text(new_content)
     git_run("add", str(yaml_path))
 
-    git_run("commit", "-s", "-m", f"docs: update {slug}\n\nAdd version {version}")
+    git_run("commit", "-s", "-m", f"{slug}: publish {version}")
 
     # main gets another commit than this one: GitHub creates it again, and
     # signs it. A push that loses a race is rebased and made again.
