@@ -152,7 +152,7 @@ jobs:
             python_exe="/opt/python/${python_impl}-${python_tag}/bin/python"
 
             if [ "$1" = build ]; then
-              "${python_exe}" -m pip install -r /openvino/src/bindings/python/wheel/requirements-dev.txt
+              "${python_exe}" -m pip install --prefer-binary -r /openvino/src/bindings/python/wheel/requirements-dev.txt
 
               gil_option=()
               if [ "${python_tag}" != "${python_impl}" ]; then
@@ -172,7 +172,7 @@ jobs:
               /usr/bin/cmake --install "/build/python_${python_tag}" --prefix /install --component python_wheels
             else
               wheel=(/install/wheels/openvino-*-"${python_impl}"-"${python_tag}"-*.whl)
-              "${python_exe}" -m pip install "${wheel[0]}" pytest pillow
+              "${python_exe}" -m pip install --prefer-binary "${wheel[0]}" pytest pillow
 
               # Run from /tmp so the checkout's src/bindings/python tree cannot shadow the wheel.
               cd /tmp
