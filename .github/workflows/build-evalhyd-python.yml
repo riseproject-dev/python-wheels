@@ -58,9 +58,14 @@ jobs:
       timeout-minutes: 120
       pre-build: |-
         grep -qx "__version__ = '${{ matrix.version }}'" evalhyd/version.py
-        # The gitlab.irstea.fr URL of evalhyd-cpp in .gitmodules no longer resolves; upstream moved it to forge.inrae.fr
-        git -c url.https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-cpp.git.insteadOf=https://gitlab.irstea.fr/HYCAR-Hydro/evalhyd/evalhyd-cpp.git \
-          submodule update --init --recursive --depth 1
+        # The gitlab.irstea.fr URL of evalhyd-cpp in .gitmodules no longer resolves; upstream moved it to forge.inrae.fr,
+        # which intermittently redirects git requests to its Pages login
+        for attempt in 1 2 3 4 5; do
+          git -c url.https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-cpp.git.insteadOf=https://gitlab.irstea.fr/HYCAR-Hydro/evalhyd/evalhyd-cpp.git \
+            submodule update --init --recursive --depth 1 && break
+          test "$attempt" -lt 5
+          sleep $((attempt * 30))
+        done
         cp deps/evalhyd-cpp/LICENCE.rst LICENCE.evalhyd-cpp.rst
         cp deps/xtl/LICENSE LICENSE.xtl
         cp deps/xtensor/LICENSE LICENSE.xtensor
@@ -79,7 +84,7 @@ jobs:
         assert len(so) == 1 and so[0].startswith('evalhyd/_evalhyd.'), so;
         lic = sorted(p.name for p in m.files('evalhyd-python') if '.dist-info/licenses/' in str(p));
         assert lic == ['LICENCE.evalhyd-cpp.rst', 'LICENCE.rst', 'LICENSE.pybind11', 'LICENSE.xtensor', 'LICENSE.xtensor-python', 'LICENSE.xtl'], lic"
-        && cd tests && python run_all_tests.py
+        && cd evalhyd-python/tests && python run_all_tests.py
 
   gpl_sources:
     name: Collect GPL sources for evalhyd-python ${{ matrix.version }}
