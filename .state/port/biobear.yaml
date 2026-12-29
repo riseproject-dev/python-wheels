@@ -1,6 +1,6 @@
 status: porting
 version: 0.23.7
-run: null
+run: 52597513127
 notes: |
   Port iteration 2026-12-29: added .github/workflows/build-biobear.yml on package/biobear (no
   patches, package file unchanged). 0.23.7 is still the latest PyPI release; RISE has no biobear.
