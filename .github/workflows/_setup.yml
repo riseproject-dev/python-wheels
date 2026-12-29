@@ -44,6 +44,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          # The run of a pull request checks out its merge commit. The step
+          # below reads the parents of that commit.
+          fetch-depth: 2
           sparse-checkout: |
             ci_scripts
             docs/packages
@@ -59,7 +62,7 @@ jobs:
           PACKAGE: ${{ inputs.package }}
           VERSION_GLOB: ${{ inputs.version }}
           ALLOW_NO_MATCH: ${{ inputs.allow-no-match }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           args=()
           if [ -n "$VERSION_GLOB" ]; then
@@ -68,11 +71,30 @@ jobs:
               args+=(--allow-no-match)
             fi
           elif [[ "${{ github.event_name }}" == pull_request ]]; then
-            # A PR builds only versions that differ from its exact base commit.
-            # Versions already pending on the base stay pending without being rebuilt.
-            git fetch --quiet --depth=1 origin "$BASE_SHA"
-            git show "FETCH_HEAD:docs/packages/$PACKAGE.yaml" > "$RUNNER_TEMP/base.yaml" 2>/dev/null \
-              || : > "$RUNNER_TEMP/base.yaml"
+            # A PR builds only the versions that it changes itself. Versions
+            # already pending on the base stay pending without being rebuilt.
+            #
+            # The base is the first parent of the merge commit that GitHub
+            # makes for the run: the commit of the base branch that the PR
+            # was merged with. It is not github.event.pull_request.base.sha,
+            # which stays where the base branch was when the PR was opened:
+            # every version declared on the base branch since then would
+            # look like one that the PR adds.
+            read -r merge_sha base_sha merged_sha more \
+              <<< "$(git rev-list --parents --max-count=1 HEAD)"
+            if [ -z "$merged_sha" ] || [ -n "$more" ] || [ "$merged_sha" != "$PR_HEAD_SHA" ]; then
+              echo "::error::HEAD $merge_sha is not the merge commit of the pull request" \
+                "head $PR_HEAD_SHA with its base branch: there is no base to compare" \
+                "docs/packages/$PACKAGE.yaml with."
+              exit 1
+            fi
+            # Only a file that the base does not have is an empty base. A file
+            # that cannot be read fails the step, or every version would be new.
+            if [ -n "$(git ls-tree "$base_sha" -- "docs/packages/$PACKAGE.yaml")" ]; then
+              git show "$base_sha:docs/packages/$PACKAGE.yaml" > "$RUNNER_TEMP/base.yaml"
+            else
+              : > "$RUNNER_TEMP/base.yaml"
+            fi
             args+=(--base-file "$RUNNER_TEMP/base.yaml")
           fi
           versions=$(uv run --quiet ci_scripts/pending_versions.py "${args[@]}" "$PACKAGE")
