@@ -10270,7 +10270,7 @@
   },"1467": {
     "doc": "passagemath-homfly",
     "title": "passagemath-homfly",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-homfly . Select version: 10.8.13 (latest) pip install passagemath-homfly --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-homfly-v10.8.13-20261111143416 . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-homfly . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-homfly --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-homfly-v10.8.17-20261229190548 . pip install passagemath-homfly==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-homfly-v10.8.13-20261111143416 . ",
     "url": "/project/passagemath-homfly/#passagemath-homfly",
     
     "relUrl": "/project/passagemath-homfly/#passagemath-homfly"
