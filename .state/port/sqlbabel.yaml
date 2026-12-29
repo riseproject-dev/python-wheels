@@ -1,6 +1,6 @@
 status: porting
 version: 0.171.0
-run: null
+run: 52518101771
 notes: |
   2026-12-29 port worker: committed .github/workflows/build-sqlbabel.yml on package/sqlbabel (one commit, no patches, package file unchanged). Builds 0.171.0, the state file's version and still PyPI's latest; the other versions that docs/packages/sqlbabel.yaml declares (0.164.0 among them, gone from PyPI) are for the backfill on main.
   Workflow, mirroring upstream's build-distributions.yml `wheels` job: build_wheel builds the cp312-abi3 sqlbabel wheel from python/ (maturin 1.16.0, --release --compression-level 9 --locked) per setup-matrix row; build_cli_wheel builds the sqlbabel-cli py3-none bin wheel from crates/sqlbabel at the same tag as a test input only (artifact sqlbabel-cli-<ver>-<wheel-tag>-<platform>-cli, which the publish pattern sqlbabel-<ver>-*_riscv64 does not pick up); test_wheel checks the .abi3.so and both license files in the wheel, installs both wheels with --no-index --find-links like upstream, checks the sqlbabel executable is a RISC-V ELF, then runs upstream's whole smoke test, including sqlbabel[runtime] with duckdb==2.0.1 and numpy from RISE (both have cp312 riscv64 wheels there). Only sqlbabel is published.
