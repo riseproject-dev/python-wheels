@@ -38,6 +38,7 @@ dispatch made with GITHUB_TOKEN raises no events, so CI and publishing would
 not start.
 """
 
+import datetime
 import functools
 import json
 import logging
@@ -80,6 +81,9 @@ MAX_TRIAGES = 50
 # Reruns of the failed jobs of one run that a worker can ask for with
 # `rerun: true`. A run that was rerun that many times is no longer rerun.
 MAX_RERUNS = 3
+# How long a worker run that was launched can wait before it starts. One that
+# waits longer goes to the maintainer: GitHub did not start it.
+WORKER_START = datetime.timedelta(minutes=15)
 COVERAGE_TARGET = 80
 DASHBOARD_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/gh-pages/dashboard/results.json"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
@@ -325,14 +329,22 @@ def left_pending(pkg, port, version=None):
     return newest_first(pending - known)[:1]
 
 
-def active_workers():
+def active_workers(launched):
     """The worker runs that have not completed, by package.
 
-    The run name is `<pkg>` for a triage and for a port worker, and `<pkg>
-    <version>` for a backfill worker. Each run gets a `workflow` key and a
-    `version` key, which is None for a triage and for a port.
+    `launched` maps the id of a worker run that a state file has in `worker`
+    to its (package, version): that is the worker of that package for as long
+    as the run has not completed. GitHub is asked for a run it does not list.
+
+    Any other run, such as one dispatched by hand, is known by its name:
+    `<pkg>` for a triage and for a port worker, and `<pkg> <version>` for a
+    backfill worker. A run has the name of its workflow until it starts: it
+    is then the worker of no package that can be told.
+
+    Each run gets a `workflow` key and a `version` key, which is None for a
+    triage and for a port.
     """
-    workers = {}
+    workers, listed = {}, set()
     for workflow in (TRIAGE_WORKFLOW, PORT_WORKFLOW, BACKFILL_WORKFLOW):
         # One tick can launch more workers than a page of runs holds, so the
         # runs are asked for by status.
@@ -341,8 +353,29 @@ def active_workers():
                 f"repos/{REPO}/actions/workflows/{workflow}/runs?status={status}&per_page=100",
                 "workflow_runs",
             ):
-                pkg, _, version = run["display_title"].partition(" ")
+                listed.add(run["id"])
+                if run["id"] in launched:
+                    pkg, version = launched[run["id"]]
+                elif run["display_title"] == run["name"]:
+                    log.info("Worker run %s has no name yet: skipped", run["id"])
+                    continue
+                else:
+                    pkg, _, version = run["display_title"].partition(" ")
                 workers[pkg] = {**run, "workflow": workflow, "version": version or None}
+    for run_id in set(launched) - listed:
+        try:
+            run = github.get(f"repos/{REPO}/actions/runs/{run_id}")
+        except github.Error as error:
+            # A run that GitHub no longer has is over. Any other failure says
+            # nothing: the package keeps its worker until a later tick can
+            # read the run.
+            if " 404 " in f" {error} ":
+                continue
+            run = {"id": run_id, "status": "queued", "path": "", "html_url": ""}
+        if run["status"] != "completed":
+            pkg, version = launched[run_id]
+            workflow = Path(run["path"].partition("@")[0]).name
+            workers[pkg] = {**run, "workflow": workflow, "version": version}
     return workers
 
 
@@ -554,17 +587,22 @@ def wanted_versions(entries, declared):
 
 
 def launch_worker(pkg, version=None, triage=False):
-    """Dispatch a worker: the triage or the port of pkg, or the repair of one of its versions."""
+    """Dispatch a worker: the triage or the port of pkg, or the repair of one of its versions.
+
+    Returns the id of its run, or None when the response of GitHub has none.
+    """
     workflow = TRIAGE_WORKFLOW if triage else PORT_WORKFLOW
     inputs = {"package": pkg}
     if version:
         workflow = BACKFILL_WORKFLOW
         inputs["version"] = version
-    github.post(
+    response = github.post(
         f"repos/{REPO}/actions/workflows/{workflow}/dispatches",
         ref="main",
         inputs=inputs,
     )
+    run = response.get("workflow_run_id") if isinstance(response, dict) else None
+    return run if type(run) is int else None
 
 
 def dispatch_build(pkg, version):
@@ -642,10 +680,58 @@ def tick(push):
     With push, the report is also left in `.state/summary.md` on main.
     """
     # 1. Observe
-    workers = active_workers()
     prs = bot_prs()
     ports = state.read_ports()
     backfills = state.read_backfills()
+    # A state file names the worker run that was launched for it. Its package
+    # has that worker until the run has completed, and the file loses the
+    # field then.
+    launched = {
+        entry["worker"]: (pkg, None) for pkg, entry in ports.items() if "worker" in entry
+    } | {
+        entry["worker"]: key for key, entry in backfills.items() if "worker" in entry
+    }
+    workers = active_workers(launched)
+    now = datetime.datetime.now(datetime.UTC)
+    for run_id, (pkg, version) in launched.items():
+        run = workers.get(pkg, {})
+        entries, key = (backfills, (pkg, version)) if version else (ports, pkg)
+        entry = {
+            field: value for field, value in entries[key].items() if field != "worker"
+        }
+        if run.get("id") != run_id:
+            # The run has completed: the file no longer names it.
+            pass
+        elif (
+            run["status"] != "in_progress"
+            and "created_at" in run
+            and now - datetime.datetime.fromisoformat(run["created_at"]) > WORKER_START
+        ):
+            # GitHub did not start the run: nothing says that it ever will.
+            # The package is handed over, and that run is no longer its
+            # worker. The run is cancelled, so that it does not start later
+            # on a package that has moved on. A cancel that GitHub refuses
+            # changes nothing here.
+            del workers[pkg]
+            if push:
+                try:
+                    github.post(f"repos/{REPO}/actions/runs/{run_id}/cancel")
+                except github.Error as error:
+                    log.warning("Worker run %s was not cancelled: %s", run_id, error)
+            minutes = int(WORKER_START.total_seconds() // 60)
+            reason = (
+                f"The worker run that was launched at {run['created_at']} had not "
+                f"started after {minutes} minutes: {run['html_url']}"
+            )
+            notes = f"{entry.get('notes', '').rstrip()}\n\n{reason}\n"
+            entry = {
+                field: value for field, value in entry.items() if field != "rerun"
+            } | {"status": "needs-maintainer", "notes": notes.lstrip()}
+        else:
+            continue
+        entries[key] = entry
+        if push:
+            state.write(pkg, entry, version)
     dashboard = json.loads(fetch(DASHBOARD_URL))["data"]
     declared, pending, unreadable = tracked_versions()
 
@@ -1092,8 +1178,22 @@ def tick(push):
         # commit.
         if push:
             state.push("state: orchestrator tick")
-            for launched in launches:
-                launch_worker(*launched)
+            for pkg, version, triage in launches:
+                run = launch_worker(pkg, version, triage)
+                if run is None:
+                    continue
+                # The state file names the run: the package has that worker
+                # until it has completed, whatever GitHub lists. A package
+                # with no state file waits for its triage, and is `queued`.
+                if version:
+                    backfills[pkg, version] = backfills[pkg, version] | {"worker": run}
+                    state.write(pkg, backfills[pkg, version], version)
+                else:
+                    waits = {"status": "queued" if triage else "porting"}
+                    ports[pkg] = ports.get(pkg, waits) | {"worker": run}
+                    state.write(pkg, ports[pkg])
+            # Before the final step of any of these workers writes its file.
+            state.push("state: orchestrator tick")
 
         # 7. Upstream. A version that upstream released is declared, one
         # that PyPI yanked is marked, what RISE has not built and upstream now

@@ -111,6 +111,30 @@ or upstream now ships is recorded, by an orchestrator workflow and three worker 
   `main` is backfill work. An older version is declared by a maintainer, or
   because a blocked package waits for it: see "Versions to declare".
 
+### Worker runs
+
+A tick must know which packages have a worker, so that it launches no second
+one. GitHub does not say it for a run that waits: a worker run has the name
+of its workflow, and not the one of its package, until it starts.
+
+- A tick that launches a worker writes the id of its run, which GitHub
+  returns for the dispatch, as `worker` in the state file of the package, or
+  of the version for a backfill worker. A package with no state file gets
+  one for its triage worker, with the status `queued`. The tick pushes these
+  files right after the launches.
+- The package has that worker for as long as the run has not completed,
+  whether or not GitHub lists it. The tick that finds the run completed, or
+  no longer on GitHub, removes `worker` from the file.
+- A run that has not started 15 minutes after its launch was not started by
+  GitHub. The package, or the version, becomes `needs-maintainer`, with the
+  run in `notes`, and loses `worker`. The tick asks GitHub to cancel the run
+  and goes on whatever the answer.
+- The final step of a worker run never writes `worker`.
+- A worker run that no state file names, such as one dispatched by hand, is
+  known by its name once it has started. Before that it is the worker of no
+  package: it counts for nothing, and a tick can launch a worker for its
+  package.
+
 ### Limits
 
 New work is limited by the riscv64 jobs of this repository that are queued or
@@ -204,7 +228,8 @@ A port adds a package that `main` does not build. It has three stages.
 - `.state/port/<pkg>.yaml` holds `status`, `version` (the one version that
   the port builds), `run` (the build dispatched on the
   head commit of the pull request, `null` until a tick dispatches it; the
-  final step of a worker run writes `null` when it pushed commits), `rerun`
+  final step of a worker run writes `null` when it pushed commits), `worker`
+  (the run of the worker that was launched: see "Worker runs"), `rerun`
   (`true` when the worker
   judged the red runs of the pull request a runner flake), `blocked_on` (only
   with `blocked-on-dependency`) and `notes`.
@@ -316,7 +341,8 @@ A backfill builds and publishes one pending version of a package that is on
   already rerun three times makes the version `needs-maintainer`.
 - `.state/backfill/<pkg>/<version>.yaml` holds `status`, `run` (the last build
   run dispatched for the version, `null` while its build is not dispatched
-  yet), `rerun` (`true` when the worker judged that
+  yet), `worker` (the run of the worker that was launched: see "Worker
+  runs"), `rerun` (`true` when the worker judged that
   run a runner flake), `blocked_on` (only with `blocked-on-dependency`) and
   `notes`.
 - `status` is `backfilling`, `needs-maintainer`, `blocked-on-dependency`,

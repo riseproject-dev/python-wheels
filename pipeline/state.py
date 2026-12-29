@@ -8,6 +8,7 @@ package, `.state/port/<pkg>.yaml`:
     status: porting
     version: 4.4.0     # the version that the port builds, from the triage on
     run: 52163354861   # the build dispatched on the branch, null before a dispatch
+    worker: 52462553613  # the worker run that was launched, while it has not completed
     rerun: true        # only when the worker judged the red runs a runner flake
     blocked_on:        # only with blocked-on-dependency
       - shiboken6==6.12.1
@@ -31,10 +32,21 @@ when that file does not declare its version. Only a package that was never
 triaged has none. A version that YAML would read as a number is quoted:
 `version: '1.17'`.
 
+`worker` is the id of the run of the worker that the orchestrator launched
+for the package, as GitHub returned it for the dispatch. A file of a version
+has one too. The package has a worker while that run has not completed,
+whatever GitHub lists: a run that waits has no name yet. The orchestrator
+writes it right after the launch and removes it once the run has completed,
+and the final step of a worker run never writes it. A run that has not
+started 15 minutes after its launch is cancelled, when GitHub lets it be,
+and makes the package, or the version, `needs-maintainer`. A package with no state file gets one for its triage
+worker, with the status `queued`.
+
 A backfill has one file per version, `.state/backfill/<pkg>/<version>.yaml`:
 
     status: backfilling
     run: 52131435437   # last build run dispatched for this version, null before a dispatch
+    worker: 52455322091  # the worker run that was launched, while it has not completed
     rerun: true        # only when the worker judged that run a runner flake
     blocked_on:        # only with blocked-on-dependency
       - scipy-openblas32==0.3.34.237.2
@@ -96,7 +108,7 @@ BACKFILL_STATUSES = (
     "parked",
 )
 # The order in which a file lists its fields.
-FIELDS = ("status", "version", "run", "rerun", "blocked_on", "notes")
+FIELDS = ("status", "version", "run", "worker", "rerun", "blocked_on", "notes")
 
 
 def normalize(name):
@@ -120,8 +132,8 @@ def parse(text, port):
         return None
     if not isinstance(entry, dict):
         return None
-    # An empty `notes:`, `blocked_on:` or `version:` is the same as none.
-    for field in ("notes", "blocked_on", "version"):
+    # An empty `notes:`, `blocked_on:`, `version:` or `worker:` is the same as none.
+    for field in ("notes", "blocked_on", "version", "worker"):
         if entry.get(field) is None:
             entry.pop(field, None)
     # `version: 1.10` is the number 1.1, and no version.
@@ -138,6 +150,8 @@ def parse(text, port):
         return None
     # bool is an int, and `run: true` is not a run.
     if entry.get("run") is not None and type(entry["run"]) is not int:
+        return None
+    if "worker" in entry and type(entry["worker"]) is not int:
         return None
     statuses = PORT_STATUSES if port else BACKFILL_STATUSES
     return entry if entry.get("status") in statuses else None

@@ -681,6 +681,9 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
             )
             entry = needs_maintainer(entry, reason, run_url)
 
+    # The run of this worker is over once this step ends: only the
+    # orchestrator names a worker run in a state file.
+    entry = {field: value for field, value in entry.items() if field != "worker"}
     if dry_run:
         print(
             f"State file that a run on main would commit to {state.path(pkg, version)}:"
