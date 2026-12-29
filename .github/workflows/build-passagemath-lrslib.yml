@@ -1,0 +1,154 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-lrslib is split out of the passagemath/passagemath monorepo (a
+# SageMath fork) at pkgs/sagemath-lrslib, tagged passagemath-<version>.
+name: Build passagemath-lrslib wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-lrslib.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-lrslib.yml'
+      - 'docs/packages/passagemath-lrslib.yaml'
+      - 'patches/passagemath-lrslib/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/lrslib's own pin (checksums.ini), which passagemath-conf builds
+  # and repair_wheel.py bundles into sage_wheels/bin.
+  LRSLIB_VERSION: '071b+autotools-2021-07-13'
+  LRSLIB_SHA256: a202f3fb24a2e8561786dff679c7603c04c66d24728ad8aaba0b40dbdf9fb6a8
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-lrslib
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-lrslib ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fetch pinned lrslib source
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-all-errors -o "lrslib-${LRSLIB_VERSION}.tar.gz" "https://github.com/mkoeppe/lrslib/releases/download/lrslib-${LRSLIB_VERSION}/lrslib-${LRSLIB_VERSION}.tar.gz"
+          echo "${LRSLIB_SHA256}  lrslib-${LRSLIB_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar "lrslib-${LRSLIB_VERSION}.tar.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-lrslib-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-lrslib ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # The lrs programs bundled into sage_wheels/bin link non-PIE at riscv64's
+    # 0x10000 on manylinux; auditwheel's patchelf then maps a segment below
+    # mmap_min_addr and they SIGSEGV at exec. Upstream's repair-wheel-command
+    # installs passagemath-conf unpinned; pin it to the release the build used.
+    # passagemath-conf >= 10.8.17 opens ~/.sage/sage-<version>-<arch>.lock
+    # before it creates ~/.sage. The importable module pulls in
+    # passagemath-polyhedra (and upstream's doctests need -flint/-repl), none
+    # built for riscv64, so exercise the bundled lrs programs instead.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-lrslib
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 240
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/lrslib.") and n.endswith(".so") for n in names), whl
+            for exe in ("lrs", "lrsnash", "redund"):
+                assert f"sage_wheels/bin/{exe}" in names, (whl, exe)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev; fi;
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        LDFLAGS="${{ matrix.platform == 'manylinux' && '-Wl,-Ttext-segment=0x200000' || '' }}"
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-command: >
+        bin=$(python -c "import sysconfig; print(sysconfig.get_path('platlib'))")/sage_wheels/bin &&
+        cd "$(mktemp -d)" &&
+        printf 'cube\nH-representation\nbegin\n6 4 integer\n1 1 0 0\n1 -1 0 0\n1 0 1 0\n1 0 -1 0\n1 0 0 1\n1 0 0 -1\nend\n' > cube.ine &&
+        "$bin/lrs" cube.ine | tee cube.out &&
+        grep -Eq 'vertices=8 rays=0' cube.out &&
+        printf 'square\nH-representation\nbegin\n5 3 integer\n1 1 0\n1 -1 0\n1 0 1\n1 0 -1\n2 1 0\nend\n' > square.ine &&
+        PATH="$bin:$PATH" redund square.ine | tee square.out &&
+        grep -Eq '^4 +3 +rational' square.out &&
+        printf '2 2\n\n1 -1\n-1 1\n\n-1 1\n1 -1\n' > pennies.nash &&
+        PATH="$bin:$PATH" lrsnash pennies.nash | tee pennies.out &&
+        grep -q 'Number of equilibria found: 1' pennies.out
+
+  publish:
+    name: Publish passagemath-lrslib ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-lrslib
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-lrslib-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: lrslib
