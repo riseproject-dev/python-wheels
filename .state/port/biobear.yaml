@@ -1,38 +1,31 @@
 status: porting
 version: 0.23.7
-run: 52597513127
-worker: 52604382184
+run: null
 notes: |
-  Port iteration 2026-12-29: added .github/workflows/build-biobear.yml on package/biobear (no
-  patches, package file unchanged). 0.23.7 is still the latest PyPI release; RISE has no biobear.
+  Repair 2026-12-29 of PR #6652. Build run 52597513127 (head 2cbd3f224, attempt 1) failed on all
+  three legs (cp311, cp312, cp313) about 4 minutes in. maturin-action's "Install maturin" step
+  failed with `gzip: stdin: not in gzip format` (gotcha 344). Upstream's pyproject pins
+  maturin==1.7.8, which has no riscv64 release asset. maturin-action v1.51 fetches
+  maturin-riscv64gc-unknown-linux-musl.tar.gz, which exists only from 1.12.0 on.
+  Fix commit "biobear: install a maturin release that ships riscv64" sets
+  `maturin-version: v1.16.0`, the version the other workflows here pin. The PR description now
+  lists it under Differs from upstream.
 
-  Workflow: per setup-matrix row (cp311, cp312, cp313 manylinux), PyO3/maturin-action on the
-  riscv64 runner, manylinux 2_39, `--release --out dist -i python<ver>`, with 16 GB swap and
-  CARGO_PROFILE_RELEASE_LTO=thin, CODEGEN_UNITS=16, CARGO_BUILD_JOBS=2 (upstream has fat LTO with
-  codegen-units=1). The build resolves crates fresh from the git checkout, as upstream's release
-  does. The tag has no Cargo.lock, so the resolve drifts from the PyPI sdist lock (aws-sdk 1.1xx,
-  tokio 1.55, ring 0.17.14, and aws-lc-sys 0.48 is new). It cross-compiles cleanly for riscv64.
-  Tests: wheel plus pytest, 'polars<2', awscli and moto[server] with --only-binary :all: and the RISE
-  index. A moto_server on :4566 stands in for localstack, which has no riscv64 image. The buckets
-  are created as in bin/test.sh, then `pytest -v -s python/tests` runs. The workflow also checks
-  the wheel tag, the .so and dist-info/licenses/LICENSE.
+  Local reproduction under QEMU (binfmt flags POCF) in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  the image the action uses, took about 15 s. Installing 1.7.8 fails with the same gzip
+  error. 1.16.0 installs and runs (`maturin 1.16.0`). It only warns about the 1.7.8 pin.
+  On the host, `maturin@1.16.0 pep517 write-dist-info` gave valid metadata with
+  dist-info/licenses/LICENSE. The native compile was not rerun in this iteration. The
+  previous worker's 120-minute QEMU build reached about 326 of 490 crates with no error.
 
-  Local validation:
-  - A cross-build of the cp311 wheel in ghcr.io/rust-cross/manylinux_2_31-cross:riscv64 (fresh
-    lock, the same thin-LTO settings) took about 10 minutes.
-  - Testing that wheel in the porting container
-    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
-    (linux/riscv64 manifest; binfmt flags POCF) with the workflow's test steps gave
-    49 passed, 1 skipped (upstream's @pytest.mark.skip). Both S3 tests passed against moto.
-  - With polars 2.1.0, test_gff_attr_struct and test_gtf_attr_struct fail (Map vs
-    List(Struct)). Upstream's own x86 PyPI wheel fails the same way, so the cause is polars
-    drift; polars 1.44.2 with polars-runtime-32 1.44.2 from RISE passes.
-  - A native maturin build under QEMU in the porting container with the workflow's arguments ran
-    for the 120-minute budget and reached about 326 of about 490 crates (datafusion 43 compiled,
-    exon-common started) with no error, then was stopped. The full native build and the
-    cp312/cp313 legs are left to CI.
-  - Crate licences on the riscv64 graph are all permissive (MIT, Apache-2.0, BSD, ISC,
-    Unicode, Zlib, MPL-2.0), with no GPL; the wheel ships upstream's MIT LICENSE.
+  Earlier validation still holds: a cross-built cp311 wheel passed 49 tests (1 skipped) in the
+  porting container
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
+  with moto in place of localstack and polars<2. The polars 2 failures of the GFF/GTF
+  attribute tests also happen on upstream's x86 wheel. Crate licences are permissive; the
+  wheel ships the MIT LICENSE. 0.23.7 is still the latest PyPI release; RISE has no biobear.
 
-  Next: the orchestrator dispatches the build on the PR. When a leg fails, the likely suspects
-  are rustc OOM or time during the final link: raise the swap, or lower CARGO_BUILD_JOBS.
+  Next: the orchestrator dispatches the build of the new head commit. If a leg fails in the
+  compile, suspect rustc OOM or time at the final link: raise the swap or lower
+  CARGO_BUILD_JOBS.
