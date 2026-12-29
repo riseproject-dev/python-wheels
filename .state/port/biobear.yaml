@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.23.7
 notes: |
   Triaged again 2026-12-29. The pyarrow blocker is gone, the gap is real, and nothing known
