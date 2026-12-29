@@ -60,6 +60,8 @@ jobs:
         cp cysimdjson/simdjson/LICENSE LICENSE.simdjson
         cp cysimdjson/pysimdjson/LICENSE LICENSE.pysimdjson
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # The test sources land in cysimdjson/test under the test directory, so upstream's
+      # `python -m unittest test` runs from cysimdjson/ (from the root it finds no test)
       cibw-test-sources: test
       cibw-test-command: |-
         python -c "
@@ -69,6 +71,7 @@ jobs:
         licenses = {p.name for p in importlib.metadata.files('cysimdjson') if '.dist-info/licenses/' in str(p)}
         assert licenses == {'LICENSE', 'LICENSE.simdjson', 'LICENSE.pysimdjson'}, licenses
         " &&
+        cd cysimdjson &&
         python -m unittest -v test
       timeout-minutes: 60
 
