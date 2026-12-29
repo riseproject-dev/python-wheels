@@ -1,0 +1,189 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-ntl is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-ntl, tagged passagemath-<version>.
+name: Build passagemath-ntl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-ntl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-ntl.yml'
+      - 'docs/packages/passagemath-ntl.yaml'
+      - 'patches/passagemath-ntl/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-ntl
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-ntl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # passagemath-conf builds the ntl, gf2x, mpfi and m4ri spkgs it pins, as
+    # upstream's wheels do; gmp and mpfr come from the image. m4ri is only
+    # needed for its headers. passagemath-conf opens its lock file in ~/.sage
+    # before creating it. The test runs upstream's doctests on the modules its
+    # known-test-failures.json records as passing. No pyzmq wheel exists for
+    # musllinux riscv64, so the test extra builds it against Alpine's zeromq.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-ntl
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 360
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            so_files = [n for n in names if n.endswith(".so") and n.startswith("sage/")]
+            assert len(so_files) > 35, (whl, len(so_files))
+            for module in ("sage/libs/ntl/ntl_ZZX.", "sage/libs/ntl/ntl_GF2X.", "sage/rings/polynomial/polynomial_gf2x.", "sage/rings/bernmm.", "sage/schemes/hyperelliptic_curves/hypellfrob."):
+                assert any(n.startswith(module) for n in so_files), (whl, module)
+            libs = {n.rsplit("/", 1)[1].split("-")[0] for n in names if n.startswith("passagemath_ntl.libs/")} - {""}
+            assert {"libntl", "libgf2x", "libmpfi", "libmpfr", "libgmp"} <= libs, (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.ntl", "LICENSE.gf2x", "LICENSE.mpfi", "LICENSE.mpfr", "LICENSE.gmp"}, (whl, licences)
+            print(whl, "ok", len(so_files), "extensions", sorted(libs))
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache gmp-dev mpfr-dev mpc1-dev libpng-dev zlib-dev pkgconf zeromq-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel libpng-devel zlib-devel pkgconf-pkg-config
+        fi
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-extras: test
+      cibw-test-command: >
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_modules --probe all
+        sage/libs/ntl/error.pyx sage/libs/ntl/ntl_GF2.pyx sage/libs/ntl/ntl_GF2X_linkage.pxi
+        sage/libs/ntl/ntl_ZZ.pyx sage/libs/ntl/ntl_ZZX.pyx sage/libs/ntl/ntl_ZZ_p.pyx
+        sage/libs/ntl/ntl_ZZ_pContext.pyx sage/libs/ntl/ntl_ZZ_pE.pyx sage/libs/ntl/ntl_ZZ_pEContext.pyx
+        sage/libs/ntl/ntl_ZZ_pEX.pyx sage/libs/ntl/ntl_ZZ_pEX_linkage.pxi sage/libs/ntl/ntl_ZZ_pX.pyx
+        sage/libs/ntl/ntl_lzz_p.pyx sage/libs/ntl/ntl_lzz_pContext.pyx sage/libs/ntl/ntl_lzz_pX.pyx
+        sage/libs/ntl/ntl_mat_GF2.pyx sage/rings/bernmm.pyx sage/rings/finite_rings/residue_field_ntl_gf2e.pyx
+        sage/rings/padics/padic_ZZ_pX_CA_element.pyx sage/rings/padics/padic_ZZ_pX_FM_element.pyx
+        sage/rings/padics/padic_ZZ_pX_element.pyx sage/rings/padics/pow_computer_ext.pyx
+        sage/rings/polynomial/polynomial_modn_dense_ntl.pyx sage/rings/polynomial/polynomial_zz_pex.pyx
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-ntl ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_NTL_VERSION: ${{ matrix.version }}
+
+    # auditwheel vendors NTL and MPFI (LGPL), gf2x (GPL), gmp and mpfr
+    # (LGPL), and on musllinux the GCC runtime. passagemath-conf carries
+    # the pins and patches of the spkgs it builds.
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp mpfr
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources conf
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          python3 - <<'EOF'
+          import hashlib, json, os, re, urllib.request
+          version = os.environ["PASSAGEMATH_NTL_VERSION"]
+          with urllib.request.urlopen("https://pypi.org/pypi/passagemath-conf/json") as response:
+              releases = json.load(response)["releases"]
+          pattern = re.compile(re.escape(version) + r"(?:\.post(\d+)|\.(\d+))?")
+          matches = [(tuple(int(g or 0) for g in m.groups()), r) for r in releases if (m := pattern.fullmatch(r)) and releases[r]]
+          release = max(matches)[1]
+          sdist = next(f for f in releases[release] if f["packagetype"] == "sdist")
+          path, _ = urllib.request.urlretrieve(sdist["url"], "gpl-sources/" + sdist["filename"])
+          with open(path, "rb") as stream:
+              assert hashlib.sha256(stream.read()).hexdigest() == sdist["digests"]["sha256"], path
+          print("passagemath-conf", release, sdist["filename"])
+          EOF
+          tar xzf gpl-sources/passagemath_conf-*.tar.gz -C conf --strip-components=1
+          for spkg in ntl gf2x mpfi m4ri; do
+            pkgs="conf/sage_root/build/pkgs/$spkg"
+            version=$(head -n1 "$pkgs/package-version.txt")
+            tarball=$(sed -n 's/^tarball=//p' "$pkgs/checksums.ini" | sed "s/VERSION/$version/")
+            sha256=$(sed -n 's/^sha256=//p' "$pkgs/checksums.ini")
+            curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/$tarball" "https://github.com/passagemath/passagemath/releases/download/passagemath-${PASSAGEMATH_NTL_VERSION}/$tarball"
+            echo "$sha256  gpl-sources/$tarball" | sha256sum -c -
+          done
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-ntl-${{ env.PASSAGEMATH_NTL_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish passagemath-ntl ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-ntl
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-ntl-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gmp, mpfr, NTL, gf2x, MPFI and M4RI
