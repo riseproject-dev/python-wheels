@@ -1,0 +1,158 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux` job of
+# https://github.com/wheretrue/biobear/blob/v0.23.7/.github/workflows/release.yml
+# and the test job of
+# https://github.com/wheretrue/biobear/blob/v0.23.7/.github/workflows/test.yml
+name: Build biobear wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/biobear.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-biobear.yml'
+      - 'docs/packages/biobear.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: biobear
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build biobear ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      BIOBEAR_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout biobear v${{ env.BIOBEAR_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: wheretrue/biobear
+          ref: v${{ env.BIOBEAR_VERSION }}
+          persist-credentials: false
+
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@fc79b3f67fa8a838184ce84a674ca12238d2c761  # master
+        with:
+          swap-size-gb: 16
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        # Upstream's fat LTO with one codegen unit over the datafusion graph does
+        # not fit the 4-core riscv64 runners; thin LTO as in build-datafusion.yml.
+        env:
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+          CARGO_BUILD_JOBS: 2
+        with:
+          target: riscv64gc-unknown-linux-gnu
+          args: --release --out dist -i python${{ matrix.python-version }}
+          manylinux: '2_39'
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # localstack, which upstream's bin/test.sh starts for the S3 tests, has no
+      # riscv64 image; moto's server answers the same S3 API on the same port.
+      # polars 2 reads Arrow maps as Map, which the GFF/GTF attribute tests predate.
+      - name: Install wheel and test dependencies
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+        run: |
+          uv pip install --only-binary :all: dist/biobear-*.whl pytest 'polars<2' awscli 'moto[server]'
+
+      - name: Run tests
+        env:
+          AWS_DEFAULT_REGION: us-west-2
+          AWS_ACCESS_KEY_ID: test
+          AWS_SECRET_ACCESS_KEY: test
+          AWS_ENDPOINT_URL: http://localhost:4566
+          AWS_ENDPOINT: http://localhost:4566
+          AWS_ALLOW_HTTP: true
+        run: |
+          moto_server -H 127.0.0.1 -p 4566 > "$RUNNER_TEMP/moto.log" 2>&1 &
+          moto_pid=$!
+          trap 'kill "$moto_pid"' EXIT
+          for _ in $(seq 60); do
+            curl -sf http://localhost:4566/moto-api/ > /dev/null && break
+            sleep 2
+          done
+          aws --endpoint-url=http://localhost:4566 s3 mb s3://test-bucket
+          aws --endpoint-url=http://localhost:4566 s3api put-object --bucket test-bucket --key test.fasta --body ./python/tests/data/test.fasta
+          aws --endpoint-url=http://localhost:4566 s3api put-bucket-acl --bucket test-bucket --acl public-read
+          aws --endpoint-url=http://localhost:4566 s3 mb s3://parquet-bucket
+          aws --endpoint-url=http://localhost:4566 s3api put-bucket-acl --bucket parquet-bucket --acl public-read
+          python -m pytest -v -s python/tests
+
+      - name: Check wheel contents
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import sys, zipfile
+          name = sys.argv[1].rsplit("/", 1)[-1]
+          tag = "${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-"
+          assert tag in name and name.endswith("_riscv64.whl"), name
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert any(n.startswith("biobear/biobear.") and n.endswith(".so") for n in names), names
+          assert any(n.endswith(".dist-info/licenses/LICENSE") for n in names), names
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: biobear-${{ env.BIOBEAR_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish biobear ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: biobear
+      version: ${{ matrix.version }}
