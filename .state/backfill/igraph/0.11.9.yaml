@@ -1,27 +1,27 @@
 status: backfilling
-run: 52493049213
-worker: 52538491322
+run: null
 notes: |
   Declared 2026-12-28 for louvain (blocked_on igraph==0.11.9; louvain requires
   igraph >=0.10.0,<0.12), with the 3.11-abi3 manylinux and musllinux slots and
   patches/igraph/0.11.9/0001-Build-against-the-CPython-3.11-limited-API.patch.
-  Run 52376194658 (attempt 1): both build jobs (manylinux 162004855169,
-  musllinux 162004855235) failed in before-build after about 5 min with
-  "python: can't open file '/project/setup.py'". _build-cibuildwheel.yml
-  checks the source out in {project}/igraph, and before-build runs in
-  {project}; build-igraph.yml was never built since its move to that
-  reusable workflow. First fix for this problem: local commit
-  "igraph: fix build" adds `cd {package}` before `python setup.py build_c_core`.
+  Earlier fix (a3bbf1fef "igraph: fix build", `cd {package}` before
+  build_c_core) worked: run 52493049213 built both wheels; musllinux job
+  162396016556 passed with its tests in 51 min.
+  Run 52493049213 (attempt 1): manylinux job 162396016574 was cancelled at its
+  90-minute limit while testing cp312. pip built numpy 2.6.0 and pandas 3.1.2
+  from sdists for the `test` extra, because cibw-environment-linux
+  ("PYTEST_TIMEOUT=60") replaces the PIP_EXTRA_INDEX_URL of CIBW_ENVIRONMENT
+  (gotchas 107, 331). This is a defect, not a timeout to raise.
+  Fix (local commit "igraph: fix build"): cibw-environment-linux now also sets
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple. Timeout kept at 90.
   Local check under QEMU in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
-  source in /project/igraph: the old before-build reproduces the error; the new
-  one builds the C core, and pip wheel + auditwheel repair on cp311 give
-  igraph-0.11.9-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-  in 24 min, which passes the verify_wheels check. musllinux and the tests were
-  not run locally this time (an earlier local check passed 472 tests on cp311
-  and cp314 with test-musl deps).
-  Next: the orchestrator dispatches a new build of 0.11.9; a red run gets a
-  repair worker.
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  without the index, numpy has no riscv64 wheel for cp312. With it, the cp311
+  abi3 wheel built and the cp312 test command installed `.[test]` from wheels
+  only, and pytest passed 516 tests (2 skipped, test_labels deselected).
+  36 min in total.
+  Next: the orchestrator dispatches a new build of 0.11.9. If manylinux still
+  times out with wheels only (cp312-cp314 tests), raise timeout-minutes to 120.
   Side note for the maintainer: 1.0.0 is also pending (its 3.11-abi3 slots are
   empty), but patches/igraph/1.0.0 does not move the abi3 floor to cp311, so a
   1.0.0 build would fail the cp311-abi3 assertion of verify_wheels.
