@@ -1,28 +1,21 @@
 status: backfilling
-run: 52324591680
-worker: 52505908571
+run: null
 notes: |
-  Version to declare: openvino-genai is blocked-on-dependency on
-  openvino==2026.5.1 (and on openvino-tokenizers==2026.5.1.0, which needs this
-  version first). Left one local commit "openvino: add version 2026.5.1":
-  - entry from check_versions.py --declare: 3.11, 3.12, 3.13, 3.14, 3.14t, 3.15,
-    3.15t manylinux (upstream ships cp311-cp315 and cp314t/cp315t);
-  - build-openvino.yml now derives PYTHON_TAGS per version from the setup
-    matrix (jq over needs.setup.outputs.matrix, as build-sapien.yml), since the
-    hard-coded cp311-cp314t would have left the cp315/cp315t slots unbuilt;
-    2026.4.0/2026.4.1 still get the same five tags;
-  - patches: 0001/0002 copied from 2026.4.1 apply as is; 0003 (setup.py TBB
-    cmake-dir rename for the custom oneTBB, from 2026.3.1, needed by
-    tokenizers/genai find_package(OpenVINO)) refreshed for 2026.5.1.
-  Checked under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  (porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  pulled, workflow container used directly): patches apply, container script
-  passes bash -n, all seven interpreters have Python.h and resolve
-  requirements-dev.txt, requirements.txt, pytest and pillow to riscv64 wheels
-  (RISE numpy 2.5.5 / pillow 13.0.0 for cp315/cp315t), oneTBB v2022.3.0 builds,
-  the OpenVINO configure with the workflow's options succeeds (~40 min), and the
-  patched cpu_isa_traits.cpp compiles. Full build not run: the last green build
-  (run 51856504804, 2026.3.1, five tags) took about 14 h on the riscv64 runners.
-  Next: the push raises the build on main. If build_wheels hits its 1440-minute
-  limit with seven tags, raise it one rung. If only cp315t fails, look at the
-  free-threaded path (-DENABLE_GIL_PYTHON_API=OFF), as for cp314t.
+  Run 52324591680 (attempt 1), job 161827855974: the build step succeeded
+  (16:13 to 09:54, about 17 h 41 min, all seven wheels cp311 to cp315t built and
+  uploaded). The "Test wheels" step then stopped at its own 60-minute
+  timeout-minutes, as it started cp314t. cp311, cp312, cp313 and cp314 each
+  passed 7181 tests (80 skipped). On cp311, pip built numpy 2.4.6 from source
+  (about 30 min). Each later interpreter took about 7 min.
+  This is a timeout, not a code failure. The local commit "openvino: fix build"
+  raises that step's limit one rung, from 60 to 120. The job limit stays at
+  1440 (this job used about 18 h 46 min). Only check: the workflow YAML parses.
+  Earlier: the declaration commit "openvino: add version 2026.5.1" made
+  PYTHON_TAGS come from the setup matrix and added the cp315/cp315t slots.
+  b682afecc fixed the missing cp311 tag for 2026.3.1.
+  openvino-genai is blocked-on-dependency on this version, by way of
+  openvino-tokenizers==2026.5.1.0.
+  Next: if Test wheels times out at 120 again, raise it to 180. If cp314t,
+  cp315 or cp315t fails its tests, look at the free-threaded path
+  (-DENABLE_GIL_PYTHON_API=OFF) and the cp315 dependencies (RISE numpy 2.5.5,
+  pillow 13.0.0). If build_wheels reaches 1440 minutes, raise it to 2880.
