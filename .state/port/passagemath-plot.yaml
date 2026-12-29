@@ -1,7 +1,6 @@
 status: porting
 version: 10.8.17
 run: 52462609348
-worker: 52477264345
 notes: |
   Port worker 2026-12-29. No package/passagemath-plot branch or pull request
   existed; this iteration adds build-passagemath-plot.yml and
