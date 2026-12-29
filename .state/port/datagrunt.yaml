@@ -1,6 +1,6 @@
 status: porting
 version: 5.8.2
-run: null
+run: 52576952761
 notes: |
   Port of 5.8.2 (triage version; PyPI latest is also 5.8.2 on 2026-12-29).
   The package file on main declares many older pending versions too; they

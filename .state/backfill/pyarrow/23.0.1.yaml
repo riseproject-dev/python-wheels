@@ -1,5 +1,5 @@
 status: backfilling
-run: null
+run: 52576963373
 notes: |
   Backfill worker 2026-12-29, repair of run 52495647744 (attempt 1,
   first build of 23.0.1 after the "pyarrow: add version 23.0.1"
