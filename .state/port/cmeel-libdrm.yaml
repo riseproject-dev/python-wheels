@@ -1,6 +1,7 @@
 status: porting
 version: 2.4.118
 run: 52469563597
+worker: 52488942805
 notes: |
   2026-12-29. Answer to the question below: set back to porting. Build 52469563597 was
   dispatched on head 3a9a92dfe with version 2.4.118 and is the build of the head commit:
