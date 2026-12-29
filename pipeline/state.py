@@ -34,8 +34,10 @@ triaged has none. A version that YAML would read as a number is quoted:
 
 `worker` is the id of the run of the worker that the orchestrator launched
 for the package, as GitHub returned it for the dispatch. A file of a version
-has one too. The package has a worker while that run has not completed,
-whatever GitHub lists: a run that waits has no name yet. The orchestrator
+has one too. The package has a worker while that run has not completed, and
+nothing else says that it has one: no tick looks for a worker run that no
+state file names. A launch for which GitHub returns no run id makes the
+package, or the version, `needs-maintainer`. The orchestrator
 writes it right after the launch and removes it once the run has completed,
 and the final step of a worker run never writes it. A run that has not
 started 15 minutes after its launch is cancelled, when GitHub lets it be,

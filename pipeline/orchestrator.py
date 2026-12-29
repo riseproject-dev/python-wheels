@@ -65,13 +65,6 @@ BOT = "riseproject-dev[bot]"
 TRIAGE_WORKFLOW = "triage-worker.yml"
 PORT_WORKFLOW = "port-worker.yml"
 BACKFILL_WORKFLOW = "backfill-worker.yml"
-# The `name` of each worker workflow: a run of it has that name, and not the
-# one of its package, until GitHub starts it.
-WORKER_NAMES = {
-    TRIAGE_WORKFLOW: "Triage worker",
-    PORT_WORKFLOW: "Port worker",
-    BACKFILL_WORKFLOW: "Backfill worker",
-}
 # Port packages in flight. The backfill flow has no such limit: it starts
 # versions until MAX_JOBS riscv64 jobs are queued or in progress.
 MAX_PORTS = 10
@@ -341,35 +334,16 @@ def active_workers(launched):
 
     `launched` maps the id of a worker run that a state file has in `worker`
     to its (package, version): that is the worker of that package for as long
-    as the run has not completed. GitHub is asked for a run it does not list.
-
-    Any other run, such as one dispatched by hand, is known by its name:
-    `<pkg>` for a triage and for a port worker, and `<pkg> <version>` for a
-    backfill worker. A run has the name of its workflow until it starts: it
-    is then the worker of no package that can be told.
+    as the run has not completed. Nothing else tells that a package has a
+    worker: GitHub is asked for each of these runs by its id, and never for
+    the list of the worker runs. A worker that no state file names, such as
+    one dispatched by hand, is not seen.
 
     Each run gets a `workflow` key and a `version` key, which is None for a
     triage and for a port.
     """
-    workers, listed = {}, set()
-    for workflow in (TRIAGE_WORKFLOW, PORT_WORKFLOW, BACKFILL_WORKFLOW):
-        # One tick can launch more workers than a page of runs holds, so the
-        # runs are asked for by status.
-        for status in UNFINISHED:
-            for run in github.get_all(
-                f"repos/{REPO}/actions/workflows/{workflow}/runs?status={status}&per_page=100",
-                "workflow_runs",
-            ):
-                listed.add(run["id"])
-                if run["id"] in launched:
-                    pkg, version = launched[run["id"]]
-                elif run["display_title"] == WORKER_NAMES[workflow]:
-                    log.info("Worker run %s has no name yet: skipped", run["id"])
-                    continue
-                else:
-                    pkg, _, version = run["display_title"].partition(" ")
-                workers[pkg] = {**run, "workflow": workflow, "version": version or None}
-    for run_id in set(launched) - listed:
+    workers = {}
+    for run_id, (pkg, version) in launched.items():
         try:
             run = github.get(f"repos/{REPO}/actions/runs/{run_id}")
         except github.Error as error:
@@ -380,7 +354,6 @@ def active_workers(launched):
                 continue
             run = {"id": run_id, "status": "queued", "path": "", "html_url": ""}
         if run["status"] != "completed":
-            pkg, version = launched[run_id]
             workflow = Path(run["path"].partition("@")[0]).name
             workers[pkg] = {**run, "workflow": workflow, "version": version}
     return workers
@@ -1187,18 +1160,34 @@ def tick(push):
             state.push("state: orchestrator tick")
             for pkg, version, triage in launches:
                 run = launch_worker(pkg, version, triage)
-                if run is None:
-                    continue
                 # The state file names the run: the package has that worker
-                # until it has completed, whatever GitHub lists. A package
-                # with no state file waits for its triage, and is `queued`.
+                # until it has completed. A package with no state file waits
+                # for its triage, and is `queued`.
                 if version:
-                    backfills[pkg, version] = backfills[pkg, version] | {"worker": run}
-                    state.write(pkg, backfills[pkg, version], version)
+                    entry = backfills[pkg, version]
                 else:
-                    waits = {"status": "queued" if triage else "porting"}
-                    ports[pkg] = ports.get(pkg, waits) | {"worker": run}
-                    state.write(pkg, ports[pkg])
+                    entry = ports.get(pkg, {"status": "queued" if triage else "porting"})
+                if run is None:
+                    # Nothing names the worker that was launched, and no tick
+                    # looks for it: the package is handed over.
+                    reason = (
+                        "A worker was launched and GitHub returned no run id for "
+                        "it, so nothing tells whether it runs.\n"
+                    )
+                    notes = f"{entry.get('notes', '').rstrip()}\n\n{reason}"
+                    entry = {
+                        field: value for field, value in entry.items() if field != "rerun"
+                    } | {"status": "needs-maintainer", "notes": notes.lstrip()}
+                    actions[(pkg, version) if version else pkg] = (
+                        "worker launched with no run id"
+                    )
+                else:
+                    entry = entry | {"worker": run}
+                if version:
+                    backfills[pkg, version] = entry
+                else:
+                    ports[pkg] = entry
+                state.write(pkg, entry, version)
             # Before the final step of any of these workers writes its file.
             state.push("state: orchestrator tick")
 

@@ -83,7 +83,7 @@ or upstream now ships is recorded, by an orchestrator workflow and three worker 
     with git, and that commit is not signed.
 - `.state/` is the only stored state. A package is named by its normalized PyPI
   name, and a version exactly as `docs/packages/<pkg>.yaml` writes it. Pull
-  requests, checks, build runs, running workers, pending versions and the
+  requests, checks, build runs, pending versions and the
   backlog are read live. `.state/summary.md` is no state: nothing reads it
   back, and only a tick writes it.
 - A tick and the final step of a worker run call the GitHub API from Python
@@ -114,26 +114,28 @@ or upstream now ships is recorded, by an orchestrator workflow and three worker 
 ### Worker runs
 
 A tick must know which packages have a worker, so that it launches no second
-one. GitHub does not say it for a run that waits: a worker run has the name
-of its workflow, and not the one of its package, until it starts.
+one. It knows it from the state files alone: it never lists the worker runs
+on GitHub, and never tells the package of a run from its name.
 
 - A tick that launches a worker writes the id of its run, which GitHub
   returns for the dispatch, as `worker` in the state file of the package, or
   of the version for a backfill worker. A package with no state file gets
   one for its triage worker, with the status `queued`. The tick pushes these
   files right after the launches.
-- The package has that worker for as long as the run has not completed,
-  whether or not GitHub lists it. The tick that finds the run completed, or
-  no longer on GitHub, removes `worker` from the file.
+- When GitHub returns no run id for a launch, the package, or the version,
+  becomes `needs-maintainer`: nothing names its worker.
+- The package has that worker for as long as the run has not completed. A
+  tick asks GitHub for each of these runs by its id. The tick that finds the
+  run completed, or no longer on GitHub, removes `worker` from the file.
 - A run that has not started 15 minutes after its launch was not started by
   GitHub. The package, or the version, becomes `needs-maintainer`, with the
   run in `notes`, and loses `worker`. The tick asks GitHub to cancel the run
   and goes on whatever the answer.
 - The final step of a worker run never writes `worker`.
-- A worker run that no state file names, such as one dispatched by hand, is
-  known by its name once it has started. Before that it is the worker of no
-  package: it counts for nothing, and a tick can launch a worker for its
-  package.
+- A worker that no state file names, such as one dispatched by hand, is not
+  seen: a tick can launch a worker for its package, or write the state file
+  that the worker is about to write. To have it seen, write its run id as
+  `worker` in the state file.
 
 ### Limits
 
