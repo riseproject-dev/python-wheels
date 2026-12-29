@@ -114,15 +114,18 @@ jobs:
       # the same pinned tarballs as its manylinux leg links them into libheif instead
       # of leaving them as plugins that no wheel repair picks up.
       cibw-before-all-linux: bash {project}/riscv64-before-all.sh
-      # Thin LTO, as upstream uses on its ARM64 legs to bound the link's memory.
+      # manylinux takes thin LTO, as upstream's ARM64 legs do; musllinux keeps upstream's fat LTO,
+      # because the musl-hosted rustc segfaulted on the final cdylib under thin LTO.
       cibw-environment-linux: >-
         PATH="$PATH:$HOME/.cargo/bin"
         ORT_STRATEGY=system ORT_LIB_LOCATION=/opt/msort/lib ORT_SKIP_DOWNLOAD=1 ORT_PREFER_DYNAMIC_LINK=1
         LD_LIBRARY_PATH=/opt/msort/lib:/usr/local/lib PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
-        CARGO_PROFILE_RELEASE_LTO=thin
-        ${{ matrix.platform == 'musllinux' && 'RUSTFLAGS="-C target-feature=-crt-static"' || '' }}
+        ${{ matrix.platform == 'musllinux' && 'RUSTFLAGS="-C target-feature=-crt-static"' || 'CARGO_PROFILE_RELEASE_LTO=thin' }}
       cibw-test-requires: pytest typing_extensions
-      cibw-test-sources: scripts/ci packages/python/tests
+      cibw-test-sources: >-
+        scripts/ci packages/python/tests
+        fixtures/images/test_hello_world.png
+        fixtures/repros/label-scan-over-image-budget/label-scan-two-pages.pdf
       cibw-test-command: >-
         python xberg/scripts/ci/smoke_test_python_wheel.py xberg/scripts/ci/fixtures/musl-python-smoke.pdf "XBERG MUSL SMOKE 490"
         && pytest -v xberg/packages/python/tests
