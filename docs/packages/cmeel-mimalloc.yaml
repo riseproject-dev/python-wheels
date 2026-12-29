@@ -3,5 +3,10 @@ source-code: https://github.com/cmake-wheel/cmeel-mimalloc.git
 license: MIT
 versions:
 - version: 3.4.3
+  tag: cmeel-mimalloc-v3.4.3-20261229094106
   files:
   - python: 3.11:manylinux
+    filename: cmeel_mimalloc-3.4.3-0-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a2b11640739fa8d8a143f3a119d48a6506b4ce2370d42664a74fe7cf70d5478d
+    platform: manylinux
+    requires-python: '>= 3.10'
