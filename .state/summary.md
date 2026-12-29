@@ -6,7 +6,7 @@ Backfill: 1326 of 11438 declared versions published (11.6 %).
 
 Pending: 10094 versions of 1616 packages, which would queue 44566 riscv64 jobs.
 
-Queued or in progress: 76 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 78 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 26 packages, for a limit of 20.
 - Backfills: 62 versions, with no limit but the riscv64 jobs.
@@ -90,7 +90,7 @@ State files:
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | porting |  |  |  | [#6634](https://github.com/riseproject-dev/python-wheels/pull/6634) | build waits for room |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | porting |  |  |  | [#6639](https://github.com/riseproject-dev/python-wheels/pull/6639) | build waits for room |
-| [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52462842761) |  |  |
+| [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | porting |  |  |  | [#6642](https://github.com/riseproject-dev/python-wheels/pull/6642) | build waits for room |
 | [cmeel-mimalloc:3.4.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | porting |  |  |  | [#6640](https://github.com/riseproject-dev/python-wheels/pull/6640) | build waits for room |
 | [cysimdjson:26.27](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cysimdjson.yaml) | porting |  |  |  | [#6641](https://github.com/riseproject-dev/python-wheels/pull/6641) | build waits for room |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
@@ -104,11 +104,11 @@ State files:
 | [passagemath-gap:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gap.yaml) | porting | 10 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462217059) |  | [#6632](https://github.com/riseproject-dev/python-wheels/pull/6632) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52462224127) |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) |  |
-| [passagemath-m4ri-m4rie:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-m4ri-m4rie.yaml) | porting | 8 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462231937) |  | [#6631](https://github.com/riseproject-dev/python-wheels/pull/6631) |  |
+| [passagemath-m4ri-m4rie:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-m4ri-m4rie.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462231937) |  | [#6631](https://github.com/riseproject-dev/python-wheels/pull/6631) |  |
 | [passagemath-meataxe:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-meataxe.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52462613972) |  | [#6637](https://github.com/riseproject-dev/python-wheels/pull/6637) |  |
-| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | porting |  |  |  | [#6638](https://github.com/riseproject-dev/python-wheels/pull/6638) | build waits for room |
+| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52465289977) |  | [#6638](https://github.com/riseproject-dev/python-wheels/pull/6638) | build dispatched |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52462609348) |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
-| [passagemath-sirocco:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sirocco.yaml) | porting | 11 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52462619401) |  | [#6635](https://github.com/riseproject-dev/python-wheels/pull/6635) |  |
+| [passagemath-sirocco:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sirocco.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52462619401) |  | [#6635](https://github.com/riseproject-dev/python-wheels/pull/6635) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52463641295) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting |  |  |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) | build waits for room |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) |  | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) | rerun waits for room |
