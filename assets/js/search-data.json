@@ -23836,7 +23836,7 @@
   },"3405": {
     "doc": "symengine",
     "title": "symengine",
-    "content": "Source code: https://github.com/symengine/symengine.py . Select version: 0.14.1 (latest) pip install symengine --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: symengine-v0.14.1-20260913135522 . Sources of bundled GPL libraries (gcc, gmp, mpfr, mpc) . ",
+    "content": "Source code: https://github.com/symengine/symengine.py . Select version: 0.16.0 (latest) 0.14.1 pip install symengine --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: symengine-v0.16.0-20261229185204 . Sources of bundled GPL libraries (gcc, gmp, mpfr, mpc) . pip install symengine==0.14.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: symengine-v0.14.1-20260913135522 . Sources of bundled GPL libraries (gcc, gmp, mpfr, mpc) . ",
     "url": "/project/symengine/#symengine",
     
     "relUrl": "/project/symengine/#symengine"
