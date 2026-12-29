@@ -18964,7 +18964,7 @@
   },"2709": {
     "doc": "osmium",
     "title": "osmium",
-    "content": "Source code: https://github.com/osmcode/pyosmium . Select version: 4.3.2 (latest) 4.3.1 pip install osmium --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: osmium-v4.3.2-20261021151741 . pip install osmium==4.3.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: osmium-v4.3.1-20260926105332 . ",
+    "content": "Source code: https://github.com/osmcode/pyosmium . Select version: 4.3.2 (latest) 4.3.1 4.0.2 pip install osmium --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: osmium-v4.3.2-20261021151741 . pip install osmium==4.3.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: osmium-v4.3.1-20260926105332 . pip install osmium==4.0.2 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: osmium-v4.0.2-20261229121347 . ",
     "url": "/project/osmium/#osmium",
     
     "relUrl": "/project/osmium/#osmium"
