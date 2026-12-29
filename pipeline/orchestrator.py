@@ -65,6 +65,13 @@ BOT = "riseproject-dev[bot]"
 TRIAGE_WORKFLOW = "triage-worker.yml"
 PORT_WORKFLOW = "port-worker.yml"
 BACKFILL_WORKFLOW = "backfill-worker.yml"
+# The `name` of each worker workflow: a run of it has that name, and not the
+# one of its package, until GitHub starts it.
+WORKER_NAMES = {
+    TRIAGE_WORKFLOW: "Triage worker",
+    PORT_WORKFLOW: "Port worker",
+    BACKFILL_WORKFLOW: "Backfill worker",
+}
 # Port packages in flight. The backfill flow has no such limit: it starts
 # versions until MAX_JOBS riscv64 jobs are queued or in progress.
 MAX_PORTS = 10
@@ -356,7 +363,7 @@ def active_workers(launched):
                 listed.add(run["id"])
                 if run["id"] in launched:
                     pkg, version = launched[run["id"]]
-                elif run["display_title"] == run["name"]:
+                elif run["display_title"] == WORKER_NAMES[workflow]:
                     log.info("Worker run %s has no name yet: skipped", run["id"])
                     continue
                 else:
