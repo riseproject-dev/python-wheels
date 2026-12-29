@@ -1,7 +1,6 @@
-status: porting
+status: needs-maintainer
 version: '3.1'
 run: 52468295509
-worker: 52470872721
 notes: |
   Second port worker of 2026-12-29 (03:22 UTC) found nothing to act on.
   Draft PR #6634 (head 141172b2c) was opened at 03:20 UTC by the worker
@@ -59,3 +58,5 @@ notes: |
 
   Next: the orchestrator dispatches build-cmeel-gperf.yml on the branch. If
   it is red, repair from that run.
+
+  The worker run that was launched at 2026-12-29T07:13:18Z had not started after 15 minutes: https://github.com/riseproject-dev/python-wheels/actions/runs/52470872721
