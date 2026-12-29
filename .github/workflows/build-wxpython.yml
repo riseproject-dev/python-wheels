@@ -158,9 +158,19 @@ jobs:
       # The build downloads an x86_64-only doxygen binary unless DOXYGEN names one.
       - name: Install Ubuntu dependencies
         env:
-          WX_EXTRA_PACKAGES: doxygen
+          WX_EXTRA_PACKAGES: doxygen g++-14
         run: |
           ./buildtools/install_depends.sh
+
+      # CPython 3.15 builds extensions with -mno-omit-leaf-frame-pointer, which GCC 13 rejects on riscv64.
+      - name: Select a compiler that accepts the interpreter's flags
+        run: |
+          cflags=$(python -c "import sysconfig; print(sysconfig.get_config_var('CFLAGS'))")
+          if ! gcc $cflags -Werror -c -x c /dev/null -o /dev/null; then
+            gcc-14 $cflags -Werror -c -x c /dev/null -o /dev/null
+            echo "CC=gcc-14" >> "$GITHUB_ENV"
+            echo "CXX=g++-14" >> "$GITHUB_ENV"
+          fi
 
       - name: Build the wxPython wheel
         env:
@@ -169,6 +179,7 @@ jobs:
         run: |
           mkdir dist/wxpython-src
           tar xzf dist/wxpython-${{ env.WXPYTHON_VERSION }}.tar.gz -C dist/wxpython-src --strip-components=1
+          git apply --directory=dist/wxpython-src python-wheels/patches/wxpython/${{ env.WXPYTHON_VERSION }}/*.patch
 
           cd dist
           uv pip install build

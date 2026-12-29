@@ -3,6 +3,7 @@ source-code: https://github.com/wxWidgets/Phoenix
 license: LGPL-2.0-or-later WITH WxWindows-exception-3.1
 versions:
 - version: 4.4.0
+  patched: true
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
