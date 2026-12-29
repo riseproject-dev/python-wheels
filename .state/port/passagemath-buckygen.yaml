@@ -1,34 +1,45 @@
-status: porting
+status: blocked-on-dependency
 run: 52410795116
+blocked_on:
+- passagemath-categories==10.8.12
+- passagemath-categories==10.8.14
+- passagemath-categories==10.8.15
+- passagemath-objects==10.8.12
+- passagemath-objects==10.8.14
+- passagemath-objects==10.8.15
 notes: |
-  Port committed on package/passagemath-buckygen: build-passagemath-buckygen.yml
-  (modelled on build-passagemath-palp.yml) plus a licence patch (LICENSE with
-  GPL-2.0 for the package, LICENSE.buckygen with buckygen.c's notice and GPL-3.0)
-  for every declared version, 10.8.12 to 10.8.17. The tick declared 10.8.12-10.8.16
-  on main after triage (commit 3f04844af, upstream releases since 2026-09-15); the
-  package file is unchanged by the branch. PyPI latest is still 10.8.17.
+  Draft PR #6627 (package/passagemath-buckygen, head 82e89ab36) holds the port:
+  build-passagemath-buckygen.yml (shape of build-passagemath-palp.yml) plus a
+  licence patch (LICENSE GPL-2.0, LICENSE.buckygen with buckygen.c's notice and
+  GPL-3.0) for every declared version, 10.8.12 to 10.8.17. The package file on
+  main is unchanged by the branch. PyPI latest is still 10.8.17. No review or
+  comment on the PR.
 
-  Local run (porting image
+  Build 52410795116 (dispatched on the head commit): every row of 10.8.13,
+  10.8.16 and 10.8.17 is green (18 jobs, 12-35 minutes each, tests included),
+  and so are the six gpl_sources jobs. Every row of 10.8.12, 10.8.14 and
+  10.8.15 hit the 60-minute job timeout inside "Installing packages in isolated
+  environment": the build-system requires passagemath-categories ~=10.8.N.0
+  and passagemath-objects ~=10.8.N.0 have no riscv64 wheel on PyPI or RISE for
+  those three versions, so pip source-builds both in every row. The one
+  "failure" (10.8.12 cp314t-manylinux) was a runner flake: "Cannot connect to
+  the Docker daemon" before the build started.
+
+  Not a workflow defect. Raising timeout-minutes (tdlib/planarity use 240)
+  would source-build categories and objects in each of 18 rows instead of
+  once in their own backfills, so the port waits for them. main declares
+  categories and objects 10.8.12, 10.8.14 and 10.8.15 as pending (no backfill
+  state yet); the blocked_on entries put them ahead in the backfill order.
+
+  Earlier local run (porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
-  cibuildwheel 4.2.0 with the workflow's own inputs, quay.io/pypa/manylinux_2_39_riscv64
-  under QEMU): cp312-abi3 manylinux 10.8.17 built and tested in about 21 minutes,
-  passagemath_buckygen-10.8.17-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl.
-  Build deps came from RISE wheels (categories 10.8.17, cysignals 1.12.6). The post-build
-  check (tag, sage/libs/buckygen .so, sage_wheels/bin/buckygen, licence files) passed and
-  the test passed: `import sage.libs.buckygen` plus buckygen fullerene counts
-  C20..C80 (all and IPR) and planar_code output for C60. The bundled binary is ET_EXEC
-  at 0x10000 but needs only libc, so auditwheel leaves it alone and it runs (no
-  -Ttext-segment LDFLAGS needed, as for palp). `import passagemath_buckygen` needs
-  passagemath-graphs, so the test does not import it. The gpl_sources steps
-  (passagemath-conf sdist plus buckygen-1.1.zip from the Sage mirror, sha256 from
-  checksums.ini) were run locally for 10.8.12 and 10.8.17.
+  QEMU): 10.8.17 cp312-abi3 manylinux built and tested in about 21 minutes.
+  Nothing was run locally in this iteration: the failures are a missing
+  dependency and a Docker flake, nothing to reproduce.
 
-  Left to CI: the other five targets (cp311, cp314t, musllinux) and the older
-  versions. RISE has categories/objects riscv64 wheels only for 10.8.13, 10.8.16
-  and 10.8.17; building 10.8.12, 10.8.14 and 10.8.15 needs them from source in build
-  isolation, which may be slow or fail. If so, block those versions on
-  passagemath-categories/-objects of the same version rather than drop them.
-
-  Next: the orchestrator dispatches the build on the PR branch. Once
+  Next: once those six versions are published, the package returns to
+  porting with PR #6627 open. The next worker should request a rebuild
+  (rerun: true on run 52410795116, attempt 1, or a fresh dispatch) and expect
+  every row green with the 60-minute timeout. Unchanged follow-up: once
   passagemath-graphs 10.8.17 is on RISE, upstream's doctest of
   sage/graphs/graph_generators.py can replace the smoke test.
