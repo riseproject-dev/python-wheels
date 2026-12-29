@@ -8,7 +8,7 @@ Pending: 10108 versions of 1618 packages, which would queue 44694 riscv64 jobs.
 
 Queued or in progress: 76 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
-- Ports: 22 packages, for a limit of 10.
+- Ports: 23 packages, for a limit of 10.
 - Backfills: 65 versions, with no limit but the riscv64 jobs.
 
 State files:
@@ -18,14 +18,12 @@ State files:
 - 127 blocked
 - 109 blocked-on-dependency
 - 65 backfilling
-- 22 porting
+- 23 porting
 - 20 triaged
 - 18 not-applicable
-- 1 needs-maintainer
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468295509) |  | [#6634](https://github.com/riseproject-dev/python-wheels/pull/6634) |  |
 | [aim:3.29.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/aim/3.29.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [biotite:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/biotite/2.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-autoconf:2.72.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-autoconf/2.72.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -92,6 +90,7 @@ State files:
 | [symengine:0.16.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symengine/0.16.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [torchft:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/torchft/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
+| [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gperf.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468295509) |  | [#6634](https://github.com/riseproject-dev/python-wheels/pull/6634) | worker launched |
 | [cmeel-help2man:1.49.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-help2man.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52468300737) |  | [#6639](https://github.com/riseproject-dev/python-wheels/pull/6639) |  |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-libdrm.yaml) | porting | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52469563597) |  | [#6642](https://github.com/riseproject-dev/python-wheels/pull/6642) |  |
 | [cmeel-mimalloc:3.4.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mimalloc.yaml) | porting | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52469568837) |  | [#6640](https://github.com/riseproject-dev/python-wheels/pull/6640) |  |
