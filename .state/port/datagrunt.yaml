@@ -1,22 +1,36 @@
-status: queued
+status: triaged
 notes: |
-  Triaged 2026-12-28 against live PyPI 5.8.2 (MIT, Requires-Python >=3.11,
-  source https://github.com/pmgraham/datagrunt). Genuine gap: upstream ships one
-  cp311-abi3 maturin wheel (rust/datagrunt-python) for manylinux x86_64/aarch64,
+  Re-triaged 2026-12-29 against live PyPI 5.8.2 (latest). Genuine gap:
+  upstream ships one cp311-abi3 maturin wheel for manylinux x86_64/aarch64,
   macOS arm64 and win_amd64 plus an sdist; no riscv64 wheel on PyPI or
-  pypi.riseproject.dev (404), no docs/packages entry and no build workflow on
-  main. Expected target: one 3.11-abi3 manylinux row, tested on cp311.
+  pypi.riseproject.dev (404). No build workflow, package file or
+  package/datagrunt pull request on main before this triage.
 
-  Runtime dependencies: duckdb>=1.5.3 (RISE 2.0.1 cp311), polars>=1.41.2 via
-  polars-runtime-32 (RISE 2.1.0 cp311-abi3), fastexcel>=0.20.2 (RISE 0.21.0
-  cp310-abi3) and xlsxwriter (universal) resolve on riscv64 cp311.
+  Source and license: https://github.com/pmgraham/datagrunt, tag 5.8.2 (no
+  "v" prefix). LICENSE is MIT; pyproject declares license = "MIT" with
+  license-files LICENSE and THIRD_PARTY_NOTICES.txt. Requires-Python >=3.11.
 
-  Blocker: pyarrow>=24.0.0 has no cp311 riscv64 wheel on PyPI (27.0.0 latest,
-  no riscv64) or on pypi.riseproject.dev, which only has 25.0.1/26.0.0 for
-  cp312-cp314. docs/packages/pyarrow.yaml declares 3.11 manylinux slots for
-  25.0.1, 26.0.0 and the pending 26.0.1; .state/backfill/pyarrow/26.0.1.yaml is
-  backfilling (run 52289359795). Unblocks when pyarrow 26.0.1 is published
-  (or any cp311 manylinux riscv64 pyarrow >=24 appears on the RISE index);
-  triage again then and write the package file.
+  Build: maturin (>=1.14.1,<2.0) backend in pyproject.toml, [tool.maturin]
+  python-source = "src", module-name = "datagrunt._native",
+  manifest-path = "rust/datagrunt-python/Cargo.toml". pyo3 0.30 with
+  abi3-py311, so the wheel is cp311-abi3 natively. Rust deps are pure Rust
+  (csv, regex, libc on unix); no C libraries, no SIMD/arch-specific code
+  seen. Upstream recipe: .github/workflows/build.yml uses
+  PyO3/maturin-action with args "--release --out dist", maturin pinned to
+  v1.14.1 (1.14.0 breaks with pyo3 0.30), then smoke tests with
+  scripts/smoke_wheel.py after pip install dist/*.whl (run from $RUNNER_TEMP).
+  Target: one row, 3.11-abi3:manylinux, tested on cp311.
 
-  Unblocked by the orchestrator: pyarrow==26.0.1 now available.
+  Runtime deps on riscv64 (pypi.riseproject.dev): pyarrow 26.0.1 cp311
+  manylinux (the former blocker, now published), duckdb 2.0.1 cp311,
+  polars (universal facade) -> polars-runtime-32 2.1.0 cp311-abi3,
+  fastexcel 0.21.0 cp310-abi3, xlsxwriter universal.
+
+  Tests: ci.yml runs pytest -m "not corpus and not live and not no_cover"
+  tests/ with extras [dev,pdf,rationalize,mcp,agent], with a Rust backend run
+  and a DATAGRUNT_DISABLE_RUST=1 fallback run. Risk: the dev/pdf extras pull
+  pypdfium2, pillow, reportlab, hypothesis, pytest-xdist, mypy, ruff;
+  pypdfium2 and ruff may lack riscv64 wheels, so the port worker should
+  install only what the selected tests need (pytest, hypothesis, plus
+  -p no:cov / -o addopts="" to drop coverage gates) and deselect PDF tests if
+  pypdfium2 is unavailable, or fall back to scripts/smoke_wheel.py.
