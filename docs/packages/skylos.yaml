@@ -79,3 +79,6 @@ versions:
     sha256: 10856bcdd9c6172772e2a92d6826fb37328db8a1b26ff1ac3fc478b71800d249
     platform: manylinux
     requires-python: '>=3.11'
+- version: 5.14.0
+  files:
+  - python: 3.11:manylinux
