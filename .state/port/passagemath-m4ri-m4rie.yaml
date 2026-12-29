@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 notes: |
   TRIAGE 2026-12-28 against PyPI latest 10.8.17 (sdist passagemath_m4ri_m4rie-10.8.17.tar.gz). Source: monorepo passagemath/passagemath, tag passagemath-10.8.17, directory pkgs/sagemath-m4ri-m4rie.
   Gap: genuine. PyPI 10.8.17 ships an sdist plus macOS, Windows and manylinux/musllinux x86_64/aarch64 wheels for cp311-cp314 and cp314t, with no riscv64 wheel. Nothing is on pypi.riseproject.dev. There is no PR or branch package/passagemath-m4ri-m4rie and no build workflow on main. The package file declares 10.8.17 with ten targets, 3.11-3.14t on manylinux and musllinux.
