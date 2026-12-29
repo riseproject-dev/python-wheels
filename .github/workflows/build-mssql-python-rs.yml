@@ -47,7 +47,7 @@ jobs:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     name: Build mssql-python-rs ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 360
+    timeout-minutes: 720
     env:
       MSSQL_PYTHON_RS_VERSION: ${{ matrix.version }}
       # Upstream cuts releases without git tags: each version maps to the main
