@@ -3,12 +3,28 @@ source-code: https://github.com/microsoft/onnxruntime
 license: MIT
 versions:
 - version: 1.27.0
+  tag: onnxruntime-v1.27.0-20261229044207
   files:
   - python: 3.11:manylinux
+    filename: onnxruntime-1.27.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 4442fafee57d8f592c72b1f34c96fa8625e61981490bee3d64a4d612b927bd44
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: onnxruntime-1.27.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 000aa5aa758e96e210a4047e376e7042655224d4756c7367b510ec478c256eac
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: onnxruntime-1.27.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 571ff1879794cef5f9eeee981f62597e52e2c4c99dae61aae9a74c7ffaddd319
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: onnxruntime-1.27.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: ef6b2184e49d0dfaf8f9909cca30cb71614db866e66dadc8427bf1e8ca57ff9a
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: onnxruntime-1.27.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 4ff07eb8d8a5aeff4b5f5da23abe3e1f72a545be46e74a1ebcf87da282859525
+    requires-python: '>=3.11'
 - version: 1.29.0
   tag: onnxruntime-v1.29.0-20260902125649
   files:
