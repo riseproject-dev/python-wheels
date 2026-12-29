@@ -1,0 +1,19 @@
+Upstream-Status: To upstream [not yet submitted]
+
+setup.py lists only the project's own LICENSE, which turns off setuptools' default
+licence glob, while libmoonshine.so compiles in the vendored libraries of
+core/third-party and the wheel bundles ONNX Runtime. Also take LICENSE.* from the
+package directory, where the build stages the licence of each bundled component.
+diff --git a/language-bindings/python/setup.py b/language-bindings/python/setup.py
+index d834c52..c1d9219 100644
+--- a/language-bindings/python/setup.py
++++ b/language-bindings/python/setup.py
+@@ -52,7 +52,7 @@ setup(
+     long_description_content_type="text/markdown",
+     author="Moonshine AI",
+     license="MIT",
+-    license_files=("LICENSE",),
++    license_files=("LICENSE", "LICENSE.*"),
+     python_requires=">=3.8",
+     packages=find_packages(where="src"),
+     package_dir={"": "src"},
