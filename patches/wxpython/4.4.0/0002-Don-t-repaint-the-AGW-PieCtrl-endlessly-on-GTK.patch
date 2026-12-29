@@ -1,0 +1,112 @@
+From: Scott Talbert <swt@techie.net>
+Date: Sun, 27 Dec 2026 12:18:12 -0500
+Subject: [PATCH] Don't repaint the AGW PieCtrl endlessly on GTK
+
+PieCtrl recreated and refreshed its legend each time it was painted. With
+GTK, refreshing a child window also paints its parent, so a visible PieCtrl
+was repainted for every frame, forever. If painting took longer than a frame,
+idle processing never ran either, so windows were never destroyed and the
+program hung. This made the PieCtrl test time out on Debian's loong64
+builders.
+
+Only refresh the legend if something that it shows has changed. Also clear
+the background of a transparent legend first, as part of it was left
+uninitialized if the legend didn't fit in the PieCtrl.
+
+Upstream-Status: Backport [https://github.com/wxWidgets/Phoenix/commit/7bb03cf3e753cbde6a19acdef390e8ff1c4a2576]
+---
+ unittests/test_lib_agw_piectrl.py | 35 +++++++++++++++++++++++++++++++
+ wx/lib/agw/piectrl.py             | 21 ++++++++++++++-----
+ 2 files changed, 51 insertions(+), 5 deletions(-)
+
+diff --git a/unittests/test_lib_agw_piectrl.py b/unittests/test_lib_agw_piectrl.py
+index 7ce2fe9..2374ada 100644
+--- a/unittests/test_lib_agw_piectrl.py
++++ b/unittests/test_lib_agw_piectrl.py
+@@ -51,6 +51,41 @@ class lib_agw_piectrl_Tests(wtc.WidgetTestCase):
+         self.assertEqual(mypie.GetRotationAngle(), 0)
+ 
+ 
++    def test_lib_agw_piectrlLegendRefresh(self):
++        # With GTK refreshing the legend also paints its parent, so painting
++        # the parent must not refresh the legend if it hasn't changed.
++        dc = wx.MemoryDC(wx.Bitmap(200, 200))
++        # In the smaller size the legend doesn't fit in the PieCtrl
++        for size in ((200, 200), (60, 60)):
++            for transparent in (False, True):
++                with self.subTest(size=size, transparent=transparent):
++                    pie = PC.PieCtrl(self.frame, size=size)
++                    legend = pie.GetLegend()
++                    legend.SetTransparent(transparent)
++                    for label, value in (('Label 1', 300), ('Label 2', 200)):
++                        part = PC.PiePart(value, wx.Colour(200, 50, 50), label)
++                        pie._series.append(part)
++
++                    with mock.patch.object(legend, 'Refresh') as refresh:
++                        pie.Draw(dc)
++                        self.assertEqual(refresh.call_count, 1)
++                        pie.Draw(dc)
++                        self.assertEqual(refresh.call_count, 1)
++
++                        pie._series[0].SetLabel('Another label')
++                        pie.Draw(dc)
++                        self.assertEqual(refresh.call_count, 2)
++                        pie._series[0].SetColour(wx.Colour(50, 50, 200))
++                        pie.Draw(dc)
++                        self.assertEqual(refresh.call_count, 3)
++
++                        # The background is only visible if it's transparent
++                        pie.SetBackColour(wx.Colour(150, 200, 255))
++                        pie.Draw(dc)
++                        self.assertEqual(refresh.call_count,
++                                         4 if transparent else 3)
++
++
+ #---------------------------------------------------------------------------
+ 
+ if __name__ == '__main__':
+diff --git a/wx/lib/agw/piectrl.py b/wx/lib/agw/piectrl.py
+index 21eff58..bea5a22 100644
+--- a/wx/lib/agw/piectrl.py
++++ b/wx/lib/agw/piectrl.py
+@@ -195,6 +195,7 @@ class PieCtrlLegend(wx.Window):
+         self._labelfont = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
+         self._backcolour = wx.YELLOW
+         self._backgroundDC = wx.MemoryDC()
++        self._lastcontent = None
+         self._parent = parent
+ 
+         self.Bind(wx.EVT_ERASE_BACKGROUND, lambda x: None)
+@@ -224,17 +225,27 @@ class PieCtrlLegend(wx.Window):
+         self._background = wx.Bitmap(max(1, w), max(1, h))
+         self._backgroundDC.SelectObject(self._background)
+ 
++        self._backgroundDC.SetBackground(wx.Brush(self._backcolour))
++        self._backgroundDC.Clear()
++
+         if self.IsTransparent():
+ 
+             self._backgroundDC.Blit(0, 0, w, h, parentdc, self.GetPosition().x,
+                                     self.GetPosition().y)
+ 
+-        else:
+-
+-            self._backgroundDC.SetBackground(wx.Brush(self._backcolour))
+-            self._backgroundDC.Clear()
++        # This is called each time the parent is painted, and with GTK
++        # refreshing the legend paints the parent again, so refreshing it
++        # unconditionally would never stop.
++        content = [(part.GetLabel(), part.GetColour().Get())
++                   for part in self._parent._series]
++        if self.IsTransparent():
++            self._backgroundDC.SelectObject(wx.NullBitmap)
++            content.append(bytes(self._background.ConvertToImage().GetData()))
++            self._backgroundDC.SelectObject(self._background)
+ 
+-        self.Refresh()
++        if content != self._lastcontent:
++            self._lastcontent = content
++            self.Refresh()
+ 
+ 
+     def SetHorizontalBorder(self, value):
