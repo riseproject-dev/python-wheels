@@ -85,3 +85,15 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
   - python: 3.15:manylinux
+- version: 1.32.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.33.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 1.33.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
