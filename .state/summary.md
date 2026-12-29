@@ -2,9 +2,9 @@
 
 Port: 1651 of 2191 packages (75.4 %, target 80 %).
 
-Backfill: 1324 of 11408 declared versions published (11.6 %).
+Backfill: 1324 of 11412 declared versions published (11.6 %).
 
-Pending: 10066 versions of 1614 packages, which would queue 44487 riscv64 jobs.
+Pending: 10070 versions of 1614 packages, which would queue 44502 riscv64 jobs.
 
 Queued or in progress: 92 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -131,9 +131,5 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [mars-agents:0.56.3](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/mars-agents.yaml) |  |  |  |  |  | pushed: mars-agents: declare v0.56.3 |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
-| [primp:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/primp.yaml) |  |  |  |  |  | pushed: primp: declare v2.1.0 |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [tensor-grep:2.1.35](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tensor-grep.yaml) |  |  |  |  |  | pushed: tensor-grep: declare v2.1.35 |
-| [teptris:0.3.40.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/teptris.yaml) |  |  |  |  |  | pushed: teptris: declare v0.3.40.1 |
