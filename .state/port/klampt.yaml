@@ -1,5 +1,6 @@
 status: porting
 version: 0.10.1.post1
+worker: 52462571802
 notes: |
   Gap: Klampt 0.10.1.post1 (latest on PyPI, uploaded 2025-04-21) ships only
   wheels, no sdist: cp36-cp313 manylinux_2_17 x86_64/aarch64 and macOS universal2.
