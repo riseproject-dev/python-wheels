@@ -97,7 +97,7 @@ jobs:
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-environment-linux: CMEEL_LOG_LEVEL=DEBUG
       # Upstream does not repair: gperf is a standalone tool linked only to libc, libm, libstdc++ and libgcc_s.
-      cibw-repair-wheel-command: ''
+      cibw-repair-wheel-command: cp {wheel} {dest_dir}
       # Upstream's test only installs the wheel; also generate a perfect hash and compile a lookup with it.
       cibw-test-command: sh {package}/riscv64-smoke-test.sh
       post-build: |-
