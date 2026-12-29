@@ -57,8 +57,8 @@ jobs:
       patches: true
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
-      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
-      cibw-repair-wheel-command: ''
+      # Upstream's empty repair command: cmeel sets $ORIGIN RPATHs into the shared prefix itself.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
       cibw-test-requires: "matplotlib"
       cibw-test-command: "python -m unittest discover {project}/python/tests/ \"*_test.py\""
       post-build: |-
