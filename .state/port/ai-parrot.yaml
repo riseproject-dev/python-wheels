@@ -1,4 +1,5 @@
 status: queued
+worker: 52528676620
 notes: |
   Triaged 2026-12-28 against PyPI latest ai-parrot 3.1.3 (requires-python >=3.11.5,<3.14).
   There is a real gap. PyPI ships cp311/cp312/cp313 wheels for manylinux x86_64, macOS arm64 and win_amd64 only, plus an sdist. The package compiles its own Cython extensions (src/parrot/utils/types.pyx in C++, src/parrot/utils/parsers/toml.pyx in C) with setuptools. Upstream builds with cibuildwheel in .github/workflows/release.yml (CIBW_BUILD "cp3{11,12,13}-*", rustup in CIBW_BEFORE_BUILD_LINUX) and builds the sdist with python -m build --sdist. Tags are bare versions (3.1.3, not v3.1.3). LICENSE at tag 3.1.3 is MIT. Repository: https://github.com/phenobarbital/ai-parrot. Nothing is on pypi.riseproject.dev or on main yet, and no package/ai-parrot PR exists.
