@@ -3,9 +3,19 @@ source-code: https://github.com/igraph/python-igraph
 license: GNU General Public License (GPL)
 versions:
 - version: 0.11.9
+  tag: igraph-v0.11.9-20261229223254
   files:
   - python: 3.11-abi3:manylinux
+    filename: igraph-0.11.9-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 44aa982d4ccb0889512205fff8614a654bf53be4c7f507391b13273906fa299b
+    requires-python: '>=3.9'
   - python: 3.11-abi3:musllinux
+    filename: igraph-0.11.9-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: c987210515a5218151588cf1ff4b34e57c603e238bf6a1a42d59ad16a77df695
+    requires-python: '>=3.9'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
 - version: 1.0.0
   patched: true
   tag: igraph-v1.0.0-20260906195829
