@@ -1,49 +1,57 @@
 status: porting
 version: 5.13.1
-worker: 52554413521
+run: null
 notes: |
-  Triaged (and re-checked) 2026-12-29 against live PyPI 5.13.1 (Requires-Python >=3.9, no
-  mandatory runtime deps, extras aiohttp/jupyter/robyn/starlette/tornado).
-  Genuine gap: PyPI has cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64,
-  macOS arm64, win_amd64 and pyemscripten plus an sdist, and none for riscv64.
-  pypi.riseproject.dev answers 404. No package/perspective-python branch or PR
-  exists, and main has no workflow. Package file: one target,
-  3.11-abi3:manylinux (one matrix row).
+  Port of 5.13.1 committed on package/perspective-python (first iteration,
+  2026-12-29). PyPI's latest is still 5.13.1; the package file also declares
+  5.5.0-5.13.0, which are built on main once the port is merged (each needs its
+  own patches/perspective-python/<version>/ copy of the patch).
 
-  Source and license: github.com/perspective-dev/perspective at tag v5.13.1,
-  LICENSE.md is Apache 2.0, and rust/perspective-python/pyproject.toml says
-  license = "Apache-2.0" with license-files LICENSE*. CMake vendors Arrow,
-  protobuf, re2 and Boost, so collect their license files into the wheel the
-  way upstream does.
+  Workflow shape, after upstream's build.yaml at v5.13.1:
+  - sdist (ubuntu-latest): upstream's lint_and_docs metadata build, build_js
+    WebAssembly build and build_python_sdist steps (pnpm 12, node 22, the
+    rust-toolchain.toml nightly, emsdk from pnpm install), then
+    `cargo package` of perspective-client/server/migrate from the patched
+    checkout. Uploads the sdist and the .crate files. Also copies the licences
+    of the statically linked C++ deps (Arrow + NOTICE, protobuf, utf8_range,
+    abseil, re2, Boost, RapidJSON, exprtk, date, hopscotch-map, ordered-map)
+    out of rust/perspective-server/build/release as LICENSE_<dep>.txt, which the
+    sdist's LICENSE_* include and maturin's LICENSE* glob put in dist-info.
+    Upstream's own wheels ship none of these.
+  - build_wheels (riscv64, cibuildwheel, manylinux_2_39): upstream's
+    test_python_sdist recipe. before-all installs rustup, builds protoc at the
+    DEFAULT_PROTOBUF_VERSION of the packaged perspective-server crate (36.2,
+    the same as protoc-bin-vendored 3.3.0), and writes [patch.crates-io] for
+    the three packaged crates. MATURIN_PEP517_ARGS=--features=abi3 because the
+    sdist's pyproject leaves abi3 off. Tests: upstream's
+    `pytest -v --pyargs perspective.tests --timeout=300` with upstream's pins,
+    except numpy 2.2.2, pandas 2.3.3, pyarrow 26.0.1 and polars 2.1.0 (the
+    nearest releases with cp311 riscv64 wheels). Plus an assertion on the
+    abi3 .so, the labextension and the licence files.
+  - Patch 0001: perspective-server build.rs takes protoc from PROTOC and falls
+    back to protoc_bin_path() (Upstream-Status: To upstream).
 
-  The earlier blocker is gone. pyarrow 26.0.1 cp311-cp313 manylinux_2_39 and
-  musllinux_1_2 riscv64 wheels are listed on pypi.riseproject.dev/simple/pyarrow/
-  (re-checked 2026-12-29).
+  Dependency audit (pip download for cp311 manylinux riscv64, PyPI + RISE):
+  every test dependency resolves to a wheel except watchdog (robyn's
+  dependency), which is pure Python and builds from its sdist. clickhouse
+  is not imported by the tests; test_postgres skips without psycopg.
 
-  Build: maturin (>=1.13.3,<2) in rust/perspective-python, features
-  abi3,generate-proto, built from an upstream v5.13.1 checkout. Upstream's
-  recipe is .github/workflows/build.yaml (the python build and test_python
-  jobs). The anywidget and jupyterlab assets are platform-independent and need
-  upstream's emscripten/pnpm JS build (the build_js job) before packaging. The
-  repo pins its Rust toolchain in rust-toolchain.toml.
+  Local validation:
+  - sdist job steps in node:22-bookworm on x86_64 (2 CPUs): passed end to end
+    in 31 min. The sdist has the same file list as the PyPI sdist (only the
+    content-hashed labextension chunk names differ), the licence step puts the
+    12 LICENSE_*.txt files in it, and cargo package produced the 3 crates.
+  - riscv64: porting image
+    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+    under QEMU (binfmt flags POCF), with our sdist and crates, pip wheel with
+    PROTOC set. In the 120-minute budget: protoc 36.2 built from source (58
+    min), the Rust deps compiled, and the perspective-server CMake configure
+    completed with Protobuf_EXECUTABLE=/work/protoc-install/bin/protoc and
+    protobuf v36.2 selected. Stopped after 99 Arrow objects compiled with no
+    error. Left to CI: the rest of the C++ build, the link, auditwheel and the
+    tests.
 
-  Risks:
-  - rust/perspective-server/build.rs calls protoc_bin_vendored::protoc_bin_path()
-    (protoc-bin-vendored =3.3.0), which has no riscv64 binary and panics with
-    "No prebuilt protoc for this host platform". A patch must take PROTOC from
-    the environment, and the build must supply a riscv64 protoc.
-  - The C++ server builds Arrow 18.1.0, protobuf, re2 and Boost from source
-    under CMake, so expect a long riscv64 build.
-
-  Tests: upstream runs `pytest -v --pyargs 'perspective.tests' --timeout=300`
-  on Python 3.11 with rust/perspective-python/requirements.txt. Some pins have
-  no cp311 riscv64 wheel and must be relaxed to versions RISE has:
-  pyarrow==23.0.1 (use 26.0.1, which conftest imports), numpy==2.2.6 (RISE has
-  2.3.x+), pandas==2.3.0 (RISE has 2.3.2). polars==1.13.1 predates the
-  universal wrapper, so use a current polars, which is universal over
-  polars-runtime-32 (RISE cp311 wheels). duckdb 2.0.0, psutil 6.0.0,
-  robyn 0.88.0 and tornado 6.5.8 have RISE cp311/abi3 wheels. clickhouse-connect
-  (0.11.0 pin, 1.14.0 latest) has no riscv64 wheel on either index and is only
-  imported lazily in virtual_servers/test_session_close.py. Build it from sdist
-  or skip that test. test_postgres.py needs a server, so check how upstream
-  gates it.
+  Next: the orchestrator dispatches the build of 5.13.1 on the branch. Expect
+  the riscv64 job to take hours (Arrow, protobuf and abseil from source;
+  timeout is 720 min). If the sdist job fails, compare it with upstream's
+  install-deps action (cmake 3.29.6 pin, playwright install).
