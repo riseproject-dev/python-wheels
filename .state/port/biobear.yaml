@@ -1,6 +1,6 @@
 status: porting
 version: 0.23.7
-run: null
+run: 52608981987
 notes: |
   Repair 2026-12-29 of PR #6652. Build run 52597513127 (head 2cbd3f224, attempt 1) failed on all
   three legs (cp311, cp312, cp313) about 4 minutes in. maturin-action's "Install maturin" step
