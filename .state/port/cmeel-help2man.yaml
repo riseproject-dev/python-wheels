@@ -1,51 +1,30 @@
 status: porting
+run: null
 notes: |
-  Triage 2026-12-28. Gap: cmeel-help2man 1.49.3 (latest and only release on PyPI) ships
-  only py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,musllinux_1_1_x86_64,macosx}
-  wheels (build number 1) and no sdist, so `pip install cmeel-help2man` fails on riscv64.
-  Neither PyPI nor pypi.riseproject.dev has a riscv64 wheel. main has no workflow and no
-  package/cmeel-help2man PR.
+  Port 2026-12-29 of cmeel-help2man 1.49.3. That is the only version in the package file
+  and the latest on PyPI. The triage holds: PyPI ships no riscv64 wheel and no sdist, and
+  RISE has no riscv64 wheel. Commit on package/cmeel-help2man: build-cmeel-help2man.yml
+  (cibuildwheel via _build-cibuildwheel.yml, upstream tag v1.49.3.c1, setup-matrix rows
+  cp311 manylinux and cp311 musllinux, musllinux_1_2 image, repair `cp {wheel} {dest_dir}`
+  because the wheel has no ELF file) plus two patches:
+  - 0001: drops cmeel-texinfo from build-system.requires, which breaks the
+    texinfo/help2man build cycle. It also sets DOWNLOAD_EXTRACT_TIMESTAMP ON. With OFF,
+    the extracted help2man.texi is newer than help2man.info, and make runs makeinfo,
+    which is missing (`build-aux/missing makeinfo`, Error 127). Reproduced locally.
+  - 0002: installs GNU help2man's COPYING to cmeel.prefix/share/cmeel-help2man/.
+  No gpl_sources job: nothing is compiled or linked from the image's toolchain. The build
+  env holds only cmeel==0.62.0, and the image provides cmake.
 
-  Payload: nothing is compiled. The x86_64 wheel holds cmeel.prefix/bin/help2man (Perl
-  script, `#!/usr/bin/perl -w`), share/info/help2man.info, share/man/man1/help2man.1,
-  share/cmeel-help2man/README.md and the cmeel_run wrapper in .data/scripts/help2man.
-  `Generator: cmeel 0.46.0`, `Root-Is-Purelib: false`, has-sitelib = false. Plain configure
-  leaves NLS off (extra_make_all is empty), so bindtextdomain.so is not built. The wheel
-  content is arch-independent. The riscv64 wheel exists only because cmeel tags the
-  platform. It is one wheel per platform: the matrix has 2 rows, 3.11:manylinux and
-  3.11:musllinux, the same file for every interpreter (like cmeel-m4).
+  Local run on 2026-12-29 under QEMU, about 15 min in total: cibuildwheel 4.2.0 in the
+  porting container ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  (nested Docker on quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  and quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80).
+  It built cmeel_help2man-1.49.3-1-py3-none-manylinux_2_39_riscv64.whl and
+  -musllinux_1_2_riscv64.whl, about 3 min each, and the workflow's test command passed on
+  both: help2man --version, generating help2man's own man page, and the COPYING and info
+  files are present. bin/help2man and man1/help2man.1 are byte-identical to upstream's
+  x86_64 wheel. help2man.info is GNU's tarball copy (makeinfo 6.8 header; upstream's was
+  regenerated with makeinfo 7.0.3, same content).
 
-  Source: https://github.com/cmake-wheel/cmeel-help2man, release tag v1.49.3.c1 (2023-08-03,
-  build-number 1). CMakeLists.txt runs ExternalProject_Add on
-  https://ftpmirror.gnu.org/gnu/help2man/help2man-1.49.3.tar.xz (SHA1
-  3ed88430c97af3c5b57949f6f030b913044af507, verified), then ./configure --prefix, make,
-  make install. Upstream recipe: .github/workflows/release.yml, cibuildwheel with
-  CIBW_BUILD cp313-*, CIBW_SKIP "*-musllinux* *i686", manylinux_2_28 images,
-  CIBW_REPAIR_WHEEL_COMMAND "", DEPS=cmeel-texinfo. Its test is only
-  `pip install cmeel cmeel-texinfo` followed by an install of the wheel from a local
-  simple503 index (run-tests = false). A useful smoke test is `help2man --version`, which
-  needs perl on the test host.
-
-  Build-dependency cycle (the reason for the earlier park), and how to break it:
-  [build-system] requires = ["cmeel-texinfo", "cmeel[build]"]. cmeel-texinfo (7.1) has no
-  riscv64 wheel and itself lists cmeel-help2man as a build dependency. A blocked_on entry
-  could never clear, so the cycle has to be broken here. help2man does not need texinfo:
-  the release tarball ships help2man.info (mtime 2022-12-13) newer than help2man.texi
-  (2021-08-22), so make never runs the `help2man.info: help2man.texi` rule, and configure
-  falls back to `build-aux/missing makeinfo` when it finds none. The port should drop
-  cmeel-texinfo from the build requirements (a pyproject patch with Upstream-Status
-  Inappropriate or Submitted, see patching-and-licensing.md) or build without isolation
-  with only cmeel[build] installed. Then check that share/info/help2man.info in the
-  riscv64 wheel is byte-identical to the one in the x86_64 wheel. The build needs perl in
-  the manylinux image (gotchas about perl in manylinux-image-and-toolchain.md).
-
-  Dependencies: runtime is cmeel (0.62.0, py3-none-any). The cmeel[build] extras are cmake
-  (riscv64 wheels on PyPI 4.5.2 and on RISE), git-archive-all, packaging and wheel (all
-  pure). The `build` extra in requires_dist names cmeel-texinfo, but nothing installs it at
-  runtime.
-
-  License: the wrapper declares GPL-3.0-only in pyproject.toml at v1.49.3.c1, and the
-  package file uses that. The payload help2man.PL says GPL version 3 "or (at your option)
-  any later version". The published wheel ships no LICENSE/COPYING. As with cmeel-m4
-  (see build-cmeel-m4.yml), the port must get the license into the wheel and add the
-  gpl_sources job for the GNU tarball.
+  Next: the orchestrator dispatches the build on the PR branch. If it is red, repair from
+  its log.
