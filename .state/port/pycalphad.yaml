@@ -1,15 +1,22 @@
-status: queued
-worker: 52590685842
+status: triaged
+version: 0.13.0
 notes: |
-  Triaged 2026-12-28 against pycalphad 0.13.0 (latest on PyPI, 2026-12-26). Real gap, one blocker: symengine.
+  Triaged 2026-12-29 against pycalphad 0.13.0 (latest on PyPI). Re-triage after the symengine blocker cleared.
 
-  Gap: PyPI 0.13.0 ships Linux wheels for x86_64 only (cp311-cp315 + cp314t/cp315t, manylinux2014/2_28) plus macOS/Windows and an sdist. Upstream .github/workflows/deploy.yaml at tag 0.13.0 runs cibuildwheel with CIBW_BUILD cp3*-*, CIBW_SKIP *-musllinux_*, CIBW_ARCHS_LINUX auto64. pypi.riseproject.dev/simple/pycalphad/ is 404, no package/pycalphad PR exists, main has no build-pycalphad.yml or docs/packages/pycalphad.yaml.
+  Gap: PyPI 0.13.0 ships Linux wheels for x86_64 only (cp311-cp315, cp314t, cp315t; manylinux2014/2_28), plus macOS, Windows and an sdist. pypi.riseproject.dev/simple/pycalphad/ is 404, no package/pycalphad PR exists, main has no build-pycalphad.yml.
 
-  Build: setuptools + Cython (pyproject build-system: Cython, numpy>=2, scipy, setuptools, setuptools_scm[toml]>=6.0, wheel); setup.py cythonizes eight pycalphad.core extensions (hyperplane, phase_rec, composition_set, tolerances, linalg, compset_refinement, global_minimization, equilibrium_system) with numpy includes only, no native library. requires-python >=3.11. License MIT (LICENSE.txt in the sdist, pyproject license = MIT). Source https://github.com/pycalphad/pycalphad, tag 0.13.0. Upstream test: test.yaml runs pytest -v --import-mode=append --cov --pyargs pycalphad.
+  Source and license: https://github.com/pycalphad/pycalphad, tag 0.13.0. LICENSE.txt is MIT (Otis, Liu, Bocklund, Caltech, Materials Genome Foundation, Walz); pyproject license = MIT. requires-python >=3.11.
 
-  Dependency audit: numpy, scipy, matplotlib (with contourpy, kiwisolver, pillow) and Cython have riscv64 wheels on the RISE registry for cp311-cp315 (+ free-threaded for most; kiwisolver has no cp315/cp315t yet). pint, runtype, tinydb, xarray, pyparsing, typing_extensions, pytest, pytest-cov, setuptools_scm are pure Python.
+  Build: setuptools + Cython. build-system requires Cython, numpy>=2, scipy, setuptools, setuptools_scm[toml]>=6.0, wheel. setup.py cythonizes eight pycalphad.core extensions (hyperplane, phase_rec, composition_set, tolerances, linalg, compset_refinement, global_minimization, equilibrium_system) with numpy includes only; no native library. The version comes from setuptools_scm, so build from the PyPI sdist (or a full-history checkout of the tag).
+  Upstream release recipe: .github/workflows/deploy.yaml, pypa/cibuildwheel@v4.4.0 with CIBW_BUILD cp3*-*, CIBW_SKIP *-musllinux_*, CIBW_ARCHS_LINUX auto64. Mirror it narrowed to riscv64 manylinux.
+  Upstream test: .github/workflows/test.yaml runs `pytest -v --import-mode=append --cov --cov-config=pyproject.toml --pyargs pycalphad` (Python 3.11-3.15) after `uv sync --dev`.
 
-  Blocker: Requires-Dist symengine>=0.9.2,!=0.14.* (upstream excludes 0.14 because it corrupts pickled Model expressions, gh-601 / symengine/symengine#2144). No symengine release has a riscv64 wheel on PyPI; the RISE registry has only symengine 0.14.1 (cp312/cp313/cp314t, build-symengine.yml with C++ SymEngine pinned to 0.14.0), which the pin excludes. The symengine.py sdist does not vendor the C++ library, so pip cannot source-build it on install. Forcing 0.14.1 with --no-deps would ship a wheel upstream declares broken.
-  Unblock: symengine 0.16.0 (latest on PyPI; upstream ships cp311-abi3 + free-threaded) declared and built on main (docs/packages/symengine.yaml, the C++ SymEngine version in build-symengine.yml bumped to the one symengine_version.txt of 0.16.0 names). 0.15.0 would also satisfy the pin. Then triage again: write docs/packages/pycalphad.yaml for the latest pycalphad and port mirroring deploy.yaml.
+  Dependency audit (runtime: matplotlib>=3.3, numpy, pint, pyparsing>=3, pytest, pytest-cov, runtype, scipy, setuptools_scm, symengine>=0.9.2,!=0.14.*, tinydb>=3.8, typing_extensions, xarray>=0.11.2):
+  - RISE registry has riscv64 wheels for numpy, scipy, matplotlib, contourpy, pillow cp311-cp315 + cp314t/cp315t, and Cython cp311-abi3 + cp311-cp315.
+  - symengine 0.16.0 is published by RISE (release symengine-v0.16.0-20261229185204: cp311-abi3 and cp314t manylinux_2_39_riscv64), which satisfies the !=0.14.* pin for cp311-cp315 and cp314t. The simple index did not list 0.16.0 yet at triage time (website refresh pending); the release assets exist.
+  - pint, runtype, tinydb, xarray, pyparsing, typing_extensions, pytest, pytest-cov, setuptools_scm are pure Python.
 
-  Unblocked by the orchestrator: symengine==0.16.0 now available.
+  Risks for the port worker:
+  - cp315t: no symengine wheel for cp315t (abi3 does not cover free-threaded; symengine.py's sdist does not vendor C++ SymEngine, so it cannot source-build on install). The test step for 3.15t cannot install the runtime deps as is; it needs a symengine 3.15t target declared and built first, or the test for that row adapted with evidence.
+  - kiwisolver (via matplotlib) has RISE wheels only for cp311-cp314t, not cp315/cp315t; the kiwisolver sdist builds with a C++ compiler at test time, or wait for its 3.15 targets.
+  - Upstream excludes symengine 0.14.* because it corrupts pickled Model expressions (gh-601, symengine/symengine#2144); never force 0.14.1 with --no-deps.
