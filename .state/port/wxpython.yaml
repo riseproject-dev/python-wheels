@@ -1,46 +1,42 @@
-status: porting
+status: needs-maintainer
 run: null
 notes: |
-  Gap (checked 2026-12-28): PyPI latest is 4.4.0, with Linux wheels only for x86_64. No riscv64
-  wheel on PyPI or pypi.riseproject.dev. PR #6621 (draft) on package/wxpython ports 4.4.0.
-  main now also declares 4.3.2 (tick commit fdc2dbe69). The branch was deliberately left on its
-  old base, whose package file has only 4.4.0, because the PR build builds every pending version
-  of the branch's file and 4.3.2 has no patches/wxpython/4.3.2/ yet. 4.3.2 becomes backfill work
-  after the merge (its patches must be copied from 4.4.0 and checked).
+  Gap (checked 2026-12-29): PyPI latest is still 4.4.0, with Linux wheels only for x86_64.
+  pypi.riseproject.dev/simple/wxpython/ returns 404. PR #6621 (draft) on package/wxpython ports
+  4.4.0. Its head is 3e69dad5e (the cp315 GCC 14 fix and the PieCtrl backport, patch 0002). The
+  build of that head has not been dispatched yet, so those fixes are not proven on riscv64.
 
-  Build 52394299753 (head 15d33db7e, attempt 1): sdist OK. cp311-cp314 built, repaired, licensed
-  and smoke-tested on riscv64 (about 4h per row). Each row had the same test result: 2028 passed,
-  1 failed. The failure was test_lib_agw_piectrlMethods, which hit the 60 s pytest-timeout on all
-  3 attempts. cp315 failed after 76 min in waf configure ("Checking for header Python.h: Broken
-  python installation").
+  Why I stopped: the PR's own pull_request run 52451913158 is red, and it will be red on every
+  push. The run builds 4.3.2, which the tick declared on main in fdc2dbe69 after the PR was opened.
+  The PR's base.sha is still 4e259658a, the tip of main when the PR was opened, and its yaml has
+  only 4.4.0. The merge ref has 4.3.2, so _setup.yml counts 4.3.2 as "added by the PR". Its
+  sdist job failed at "python build_wxpy.py setrev": No such file.
 
-  Fixes in this iteration (one new commit):
-  - cp315: CPython 3.15.3 (uv, riscv64) sysconfig CFLAGS contain -mno-omit-leaf-frame-pointer,
-    which Ubuntu GCC 13.3 rejects on riscv64. The workflow now installs g++-14 and sets
-    CC=gcc-14/CXX=g++-14 only when gcc rejects the interpreter's CFLAGS (cp311-cp314 keep GCC 13).
-  - piectrl: an endless repaint loop on GTK (each paint refreshes the legend, which repaints the
-    parent). On slow hosts it starves idle processing, so tearDown never finishes. Upstream fixed
-    it after 4.4.0 in 7bb03cf3 (PR wxWidgets/Phoenix#3069). That fix is backported as patch 0002,
-    with its new test. The sdist is made with git archive and is unpatched, so the workflow now
-    also applies patches/wxpython/<ver>/*.patch to the extracted sdist (dist/wxpython-src).
-  - docs/packages/wxpython.yaml: `patched: true` on 4.4.0.
+  4.3.2 is a different build from 4.4.0. It uses build.py instead of build_wxpy.py, the old
+  build_wxwidgets.py wxWidgets build instead of wxcmake.py, and it has neither
+  repair_manylinux_wheel.py nor manylinux_required_system_libs.txt. Upstream published no Linux
+  wheel of 4.3.2 to PyPI (only an ubuntu-tagged linux_x86_64 wheel on its GitHub release). There
+  is no patches/wxpython/4.3.2/, and patch 0001 targets the 4.4.0 repair script. Rebasing the
+  branch does not help: the branch yaml would then have 4.3.2, and the dispatched branch build
+  (which has no version input) would build it as well.
 
-  Local validation (image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
-  binfmt qemu-riscv64 flags POCF, about 25 min in total):
-  - waf 2.1.8 configure (check_python_headers pyext) with uv CPython 3.15.3 riscv64: reproduced
-    "g++: error: unrecognized command-line option '-mno-omit-leaf-frame-pointer'" with GCC 13,
-    and it passes with CC=gcc-14 CXX=g++-14 in a venv. The compiler-selection snippet picks gcc-14
-    for 3.15 and keeps gcc for 3.12.
-  - piectrl: with Ubuntu's riscv64 python3-wxgtk4.0 (4.2.1) plus 4.4.0's piectrl.py and unittests,
-    test_lib_agw_piectrlMethods hangs: thousands of Draw calls at 20x20, with tearDown stuck in
-    MainLoop. With patch 0002 applied, all 4 piectrl tests pass in 4.6 s under QEMU. On x86_64 the
-    unpatched test passes, but it still repaints every frame.
-  - Both patches apply to the 4.4.0 checkout and, with --directory, to the extracted PyPI sdist.
-  - No full riscv64 wheel build was run locally: one row takes about 4h natively on the runners.
-  - check_patch.py, check_port_pr_scope.sh --branch and check_no_ai_attribution.sh pass.
+  Question: should RISE build wxpython 4.3.2?
+  - No (simplest): park it. Write .state/backfill/wxpython/4.3.2.yaml with status: parked, remove
+    the 4.3.2 entry from docs/packages/wxpython.yaml on main, then set this file back to
+    porting with run: null. The PR run then builds nothing, and the tick dispatches the 4.4.0
+    branch build.
+  - Yes: set porting. The next worker backports the 4.4.0 manylinux repair tooling to
+    patches/wxpython/4.3.2/ (Upstream-Status: Backport), makes the workflow use build.py for
+    4.3.2, and adapts the licence step. The pull_request run would then build 4.3.2 on 5 riscv64
+    rows of about 4h each, outside the orchestrator's dispatch limit.
+  Also worth fixing in the pipeline: _setup.yml compares against github.event.pull_request.base.sha,
+  which GitHub does not move when main advances. Any port PR opened before a tick declares a
+  version builds that version in its pull_request run.
 
-  Other test crashes (segfaults in test_defs, test_dcscreen and test_filedlgcustomize) passed on
-  upstream's configured reruns and did not fail any row.
-  Next worker: check the new PR build. If cp315 fails later in its compile, look at GCC 14 vs
-  wxWidgets. If another test times out the same way, look for a GTK repaint loop first, before
-  you suspect slowness.
+  This iteration: no commit, no local build (nothing to reproduce: the failure is a missing script
+  in the 4.3.2 checkout, read from the CI log). Earlier local validation is recorded in the
+  commit messages of 15d33db7e and 3e69dad5e. The image digest used then was
+  sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba.
+  Previous build 52394299753 (head 15d33db7e): cp311-cp314 built on riscv64 in about 4h each,
+  and 2028 tests passed. test_lib_agw_piectrlMethods timed out (fixed by patch 0002), and cp315
+  failed in waf configure (fixed by the gcc-14 selection).
