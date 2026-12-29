@@ -159,6 +159,7 @@ jobs:
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
           ORC_CMAKE_ARGS=()
+          ARROW_CXX_FLAGS="-include cstdint"
 
           # ninja and OpenSSL headers aren't in the base image (Alpine's ninja is samurai)
           if [ -f /etc/alpine-release ]; then
@@ -166,6 +167,11 @@ jobs:
               # musl's <sys/syscall.h> predates hwprobe, which bundled mimalloc needs
               export CFLAGS="-D__NR_riscv_hwprobe=258"
               ORC_CMAKE_ARGS=(-DFETCHCONTENT_SOURCE_DIR_ORC=/orc)
+              # bundled Abseil 20211102.0 (23.0.1) uses off64_t, which musl >= 1.2.4 hides
+              if grep -q '^ARROW_ABSL_BUILD_VERSION=20211102' "$ARROW_SRC/cpp/thirdparty/versions.txt"; then
+                  export CFLAGS="$CFLAGS -D_LARGEFILE64_SOURCE"
+                  ARROW_CXX_FLAGS="$ARROW_CXX_FLAGS -D_LARGEFILE64_SOURCE"
+              fi
           else
               dnf install -y --setopt=install_weak_deps=False ninja-build openssl-devel
           fi
@@ -223,7 +229,7 @@ jobs:
               -DARROW_RPATH_ORIGIN=ON \
               -DARROW_USE_CCACHE=ON \
               -DCMAKE_BUILD_TYPE=release \
-              -DCMAKE_CXX_FLAGS="-include cstdint" \
+              -DCMAKE_CXX_FLAGS="$ARROW_CXX_FLAGS" \
               -DCMAKE_INSTALL_PREFIX="$DIST" \
               -DCMAKE_INSTALL_LIBDIR=lib \
               -DCMAKE_UNITY_BUILD=OFF \
