@@ -18,10 +18,10 @@ State files:
 - 192 backfilling
 - 127 blocked
 - 110 blocked-on-dependency
-- 21 triaged
+- 22 triaged
 - 18 not-applicable
 - 17 porting
-- 2 queued
+- 1 queued
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -236,6 +236,7 @@ State files:
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | blocked-on-dependency |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
+| [indic-transliteration:2.7.6](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/indic-transliteration.yaml) | triaged |  |  |  |  | pushed: indic-transliteration: declare 8 versions |
 | [biobear:0.23.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/biobear.yaml) | triaged |  |  |  |  |  |
 | [cmeel-texinfo:7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-texinfo.yaml) | triaged |  |  |  |  |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | triaged |  |  |  |  |  |
@@ -257,7 +258,6 @@ State files:
 | [sqlbabel:0.171.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel.yaml) | triaged |  |  |  |  |  |
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [indic-transliteration](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/indic-transliteration.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52479449058) |  |  |
 | [logic2-automation](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/logic2-automation.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52479454183) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
