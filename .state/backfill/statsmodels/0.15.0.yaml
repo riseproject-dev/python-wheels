@@ -1,12 +1,31 @@
 status: backfilling
-run: 52476275170
-worker: 52495832073
+run: null
 notes: |
   Wanted for riskfolio-lib 7.4.0, which is blocked-on-dependency on
   statsmodels==0.15.0: riskfolio-lib requires statsmodels>=0.14.5, which has
   riscv64 wheels for cp312 and cp313 manylinux only.
   Pending: 3.11 and 3.14 to 3.15t manylinux, and every musllinux slot.
-  riskfolio-lib needs the 3.11 and 3.14 manylinux ones. numpy 2.5 and scipy 1.18
-  have no cp311 wheel upstream: for cp311 the newest ones on pypi.riseproject.dev
-  are numpy 2.4.3 and scipy 1.15.2 (scipy 1.17.1 has its 3.11 slot pending).
   0.14.6 has the same slots pending, as an ordinary pending version.
+
+  Run 52476275170 (attempt 1): all 14 build jobs failed after ~4 min, at the
+  build-requirements install: "No matching distribution found for
+  scipy<2,>=1.13" (numpy<3,>=2.0.0 on musllinux). Cause: since
+  d4225b571 (migration to _build-cibuildwheel.yml) the package's env is in
+  cibw-environment-linux, and CIBW_ENVIRONMENT_LINUX replaces the reusable
+  workflow's CIBW_ENVIRONMENT, which carries PIP_EXTRA_INDEX_URL. With
+  PIP_ONLY_BINARY=numpy,scipy,pandas pip then finds no riscv64 wheel.
+  First fix for this problem: local commit "statsmodels: fix build" adds
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux. 0.14.6 uses the same workflow and gets the fix too.
+
+  Local check in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (same digest as CI), qemu-riscv64 binfmt flags POCF, v0.15.0 + patches:
+  old env reproduces the CI error; new env builds the cp311 wheel with
+  python -m build in 1709 s; it installs with numpy 2.4.3, scipy 1.15.2,
+  pandas 3.1.2 (the newest cp311 wheels on pypi.riseproject.dev) and imports.
+  The cibuildwheel test suite was not run locally.
+  The RISE index has numpy/scipy/pandas riscv64 wheels for every pending
+  slot (cp311 manylinux+musllinux, cp314/314t/315/315t both platforms).
+
+  Next: the orchestrator dispatches a new build. If it fails again, read the
+  test step first (cp311 runs the suite against scipy 1.15.2).
