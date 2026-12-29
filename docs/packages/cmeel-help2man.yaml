@@ -3,6 +3,15 @@ source-code: https://github.com/cmake-wheel/cmeel-help2man.git
 license: GPL-3.0-only
 versions:
 - version: 1.49.3
+  tag: cmeel-help2man-v1.49.3-20261229100418
   files:
   - python: 3.11:manylinux
+    filename: cmeel_help2man-1.49.3-1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 2276db7545b79dc6724d10cf4d923dff9172740cd737c6cf9444b58200bee8fc
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.11:musllinux
+    filename: cmeel_help2man-1.49.3-1-py3-none-musllinux_1_2_riscv64.whl
+    sha256: 874a0c292136b985f7abb0e6581910c5d7f484a647e8ad1e17cae7692824d843
+    platform: musllinux
+    requires-python: '>= 3.8'
