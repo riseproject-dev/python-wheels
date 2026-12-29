@@ -1,7 +1,9 @@
-status: needs-maintainer
+status: porting
 version: 4.7.0
-run: 52417671521
+run: 52464405446
 notes: |
+  2026-12-29. Answer to question 1 below: done. Build 52464405446 was dispatched on head 57b9df2a3 with version 4.7.0, the `version` of this port, so it builds 4.7.0 alone. Run 52417671521 stays red but is no longer the newest build of the head commit. Nothing to repair unless the new build ends red. Question 2 (3.17.4) is still open: it is not part of this port, and matters for the backfill flow after the merge.
+
   PR #6630 (draft, head 57b9df2a3, one commit adding .github/workflows/build-mavsdk.yml, no patches, no feedback). The checks are green. Build run 52417671521 on the head commit failed, but only because of a version the port does not build.
 
   That run was dispatched on 2026-12-29 00:32 by the orchestrator before 311bd995f, with an empty `version` input, so setup built every pending version of docs/packages/mavsdk.yaml: 4.7.0 and the 4.0.0 to 4.6.0 jobs all succeeded (wheel check and upstream py/test included), and only "Build mavsdk 3.17.4 cp311-manylinux_riscv64" failed, after 4 minutes, with `CMake Error: The source directory "/io/cpp" does not exist`. Nothing in the workflow is wrong for 4.7.0, so this run commits nothing. A rerun would fail the same way again, and the orchestrator merges only when a dispatched build on the head commit is green.
