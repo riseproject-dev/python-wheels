@@ -1,38 +1,42 @@
 status: porting
 version: 5.8.2
-worker: 52554419324
+run: null
 notes: |
-  Re-triaged 2026-12-29 against live PyPI 5.8.2 (latest), re-confirmed unchanged later that day. Genuine gap:
-  upstream ships one cp311-abi3 maturin wheel for manylinux x86_64/aarch64,
-  macOS arm64 and win_amd64 plus an sdist; no riscv64 wheel on PyPI or
-  pypi.riseproject.dev (404). No build workflow, package file or
-  package/datagrunt pull request on main before this triage.
+  Port of 5.8.2 (triage version; PyPI latest is also 5.8.2 on 2026-12-29).
+  The package file on main declares many older pending versions too; they
+  are backfilled on main after the merge.
 
-  Source and license: https://github.com/pmgraham/datagrunt, tag 5.8.2 (no
-  "v" prefix). LICENSE is MIT; pyproject declares license = "MIT" with
-  license-files LICENSE and THIRD_PARTY_NOTICES.txt. Requires-Python >=3.11.
+  Workflow: build-datagrunt.yml via _build-cibuildwheel.yml from tag 5.8.2
+  (no "v"), rustup in before-all, maturin from pyproject's range (upstream's
+  v1.14.1 pin dropped). One cp311-abi3 manylinux row. Runtime/test deps
+  resolve to riscv64 wheels on cp311 (check_riscv64_deps.py): duckdb 2.0.1,
+  pyarrow 26.0.1, polars 2.1.0 + polars-runtime-32 2.1.0, fastexcel 0.21.0,
+  pillow 13.0.0, pydantic-core 2.50.5 from RISE; pypdfium2 5.16.1 riscv64
+  and pure wheels from PyPI. PIP_ONLY_BINARY for those six keeps pip from
+  picking polars 2.2.0 / pyarrow 27 sdists. Tests: smoke_wheel.py, then
+  upstream's pytest selections without coverage for the Rust and the
+  DATAGRUNT_DISABLE_RUST=1 backends, plus the no_cover runs. Ignored:
+  tests/test_workflows.py (upstream CI files, needs PyYAML) and
+  test_security_sweep::test_document_immutability_and_zero_pdf_package_diff
+  (runs git status on the checkout). src/ and rust/ are staged as test
+  sources for the source-hygiene tests (verified passing locally).
 
-  Build: maturin (>=1.14.1,<2.0) backend in pyproject.toml, [tool.maturin]
-  python-source = "src", module-name = "datagrunt._native",
-  manifest-path = "rust/datagrunt-python/Cargo.toml". pyo3 0.30 with
-  abi3-py311, so the wheel is cp311-abi3 natively. Rust deps are pure Rust
-  (csv, regex, libc on unix); no C libraries, no SIMD/arch-specific code
-  seen. Upstream recipe: .github/workflows/build.yml uses
-  PyO3/maturin-action with args "--release --out dist", maturin pinned to
-  v1.14.1 (1.14.0 breaks with pyo3 0.30), then smoke tests with
-  scripts/smoke_wheel.py after pip install dist/*.whl (run from $RUNNER_TEMP).
-  Target: one row, 3.11-abi3:manylinux, tested on cp311.
+  Local (porting image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  QEMU, python 3.12, pip wheel instead of cibuildwheel): wheel build 10 min,
+  datagrunt-5.8.2-cp311-abi3, _native.abi3.so, smoke OK. Full suite ~33 min
+  per backend: 16174 passed, 101 skipped, 17 failed, the same set for both
+  backends. After staging src/rust and the two ignores, 13 remain, all
+  expected to be QEMU artefacts but unverified on hardware:
+  - wall-clock: test_cad_and_tiled_speed (3 tests, e.g. 0.52s vs 0.35s),
+    test_providers_http_sockets deadline tests (up to 7), test_schema
+    ...rejected_quickly, test_providers_gemini ...refused_quickly;
+  - test_render_worker ...address_space_backstop: soft RLIMIT_AS reads -1,
+    qemu-user does not apply RLIMIT_AS;
+  - test_pdfium_segments ...cannot_read_is_zero[1e38]: pdfium returns
+    9.99e37 instead of 0, inside the PyPI pypdfium2 riscv64 binary; may be
+    a genuine arch difference of pdfium rather than QEMU.
+  Not run locally: cibuildwheel itself, the no_cover runs.
 
-  Runtime deps on riscv64 (pypi.riseproject.dev): pyarrow 26.0.1 cp311
-  manylinux (the former blocker, now published), duckdb 2.0.1 cp311,
-  polars (universal facade) -> polars-runtime-32 2.1.0 cp311-abi3,
-  fastexcel 0.21.0 cp310-abi3, xlsxwriter universal.
-
-  Tests: ci.yml runs pytest -m "not corpus and not live and not no_cover"
-  tests/ with extras [dev,pdf,rationalize,mcp,agent], with a Rust backend run
-  and a DATAGRUNT_DISABLE_RUST=1 fallback run. Risk: the dev/pdf extras pull
-  pypdfium2, pillow, reportlab, hypothesis, pytest-xdist, mypy, ruff;
-  pypdfium2 and ruff may lack riscv64 wheels, so the port worker should
-  install only what the selected tests need (pytest, hypothesis, plus
-  -p no:cov / -o addopts="" to drop coverage gates) and deselect PDF tests if
-  pypdfium2 is unavailable, or fall back to scripts/smoke_wheel.py.
+  Next: read the CI build of the PR. If only the tests above fail on the
+  riscv64 runner, deselect them with a one-line reason each (timing on slow
+  hardware; pdfium third-party behaviour) rather than dropping the suite.
