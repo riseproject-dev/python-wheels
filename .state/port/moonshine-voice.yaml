@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.1.6
 notes: |
   Triage 2026-12-29 against live PyPI 0.1.6 (still latest, released 2026-11-06). There is a real gap. The release ships only py3-none platform wheels: manylinux_2_31/2_34 aarch64, manylinux_2_34 x86_64, macOS arm64 and win_amd64. It has no riscv64 wheel, no universal wheel and no sdist. pypi.riseproject.dev/simple/moonshine-voice/ returns 404, and main has no build-moonshine-voice.yml.
