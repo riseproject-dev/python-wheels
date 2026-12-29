@@ -1,2 +1,42 @@
-status: queued
-worker: 52479438329
+status: triaged
+version: 3.2.3
+notes: |
+  Genuine gap. PyPI 3.2.3 (latest) ships only py3-none wheels for
+  manylinux_2_28 x86_64/aarch64 and macOS, no sdist and no riscv64; the
+  RISE index has nothing (404). Earlier 3.0.x-3.2.1 also had musllinux and
+  win_amd64; 2.9.5 and older were pure-Python py3-none-any with an sdist.
+  No PR on package/mcp-server-appwrite; main has no workflow.
+
+  Build system: maturin 1.16.0 `bindings = "bin"` (pyproject.toml), Rust
+  crate mcp-server-appwrite (Cargo.toml, edition 2024). The wheel is a single
+  stripped ~80 MB executable in .data/scripts plus a cargo-cyclonedx SBOM;
+  no Python code and no runtime Python dependencies. Tag is
+  py3-none-<platform>, so one build per platform serves every interpreter
+  (the 3.11:manylinux row is the only slot; build once, not per Python).
+
+  Upstream recipe: .github/workflows/publish.yml at tag v3.2.3
+  (d96b6ca4224cac020d344c263532207a7bc02d7a). It sed-replaces the [package]
+  version in Cargo.toml with the tag version, exports PACKAGE_VERSION (the
+  binary reads it at compile time; pass it into the container with
+  docker-options -e PACKAGE_VERSION), then PyO3/maturin-action with
+  maturin v1.16.0, rust-toolchain 1.100.0, manylinux 2_28,
+  args `--release --locked --out dist`. Source comes from the git tag
+  (no sdist exists). manylinux_2_28 has no riscv64 image; use the
+  manylinux riscv64 image/glibc the repo's other maturin bin ports use.
+
+  Tests: ci.yml runs `cargo test --release --locked` with redis-server
+  installed (apt). A smoke test of the installed wheel
+  (`mcp-server-appwrite --help` / `--version`) is the minimum.
+
+  Dependency audit (Cargo.lock at v3.2.3, 261 crates in SBOM): all from
+  crates.io and permissively licensed (MIT/Apache-2.0/BSD/ISC/Unicode/Zlib/
+  BSL-1.0/CDLA-Permissive-2.0); appwrite-console-unofficial 0.2.0 is on
+  crates.io (BSD-3-Clause). Native crates: ring 0.17.14 and aws-lc-sys
+  0.48.0 (via jsonwebtoken aws_lc_rs), both support riscv64gc linux; aws-lc-sys
+  may need cmake/clang in the build container. No CUDA, x86/ARM-only or
+  prebuilt-binary paths found.
+
+  License: MIT (LICENSE at v3.2.3, GitHub reports MIT). Upstream is active
+  (tags up to v3.2.8 exist; only 3.2.3 is on PyPI as latest).
+  Risks: Rust 1.100.0 pin must have a riscv64gc-unknown-linux-gnu toolchain;
+  the ~260-crate release build of an ~80 MB binary will be slow on riscv64.
