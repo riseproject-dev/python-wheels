@@ -87,7 +87,13 @@ MAX_RERUNS = 3
 # waits longer is given up, and a tick launches another worker in its place:
 # GitHub did not start it.
 WORKER_START = datetime.timedelta(minutes=5)
-COVERAGE_TARGET = 80
+# The statuses of the state files, as the report groups them.
+STATUS_GROUPS = {
+    "Needs you": ("needs-maintainer",),
+    "Moving": ("backfilling", "porting", "triaged", "queued"),
+    "Waiting": ("blocked", "blocked-on-dependency"),
+    "Closed": ("parked", "no-gap", "not-applicable"),
+}
 DASHBOARD_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/gh-pages/dashboard/results.json"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
 # Packages that one workflow builds together. They count as one package, named
@@ -1411,7 +1417,6 @@ def tick(push):
             merged=merged,
             in_flight=in_flight,
             live=live,
-            total=total,
         )
         if push:
             state.SUMMARY.write_text(text)
@@ -1430,9 +1435,21 @@ def unblocked(entry):
 
 
 def counts(entries):
-    """The number of entries of each status, from the most to the least common."""
-    by_status = Counter(entry["status"] for entry in entries).most_common()
-    return [f"{count} {status}" for status, count in by_status] or ["none"]
+    """The number of entries of each status, one line per group that has any.
+
+    In a group, the statuses go from the most to the least common.
+    """
+    by_status = Counter(entry["status"] for entry in entries)
+    lines = []
+    for group, statuses in STATUS_GROUPS.items():
+        found = [
+            f"{count} {status}"
+            for status, count in by_status.most_common()
+            if status in statuses
+        ]
+        if found:
+            lines.append(f"- **{group}:** {', '.join(found)}")
+    return lines or ["- none"]
 
 
 def package_link(pkg, version=None, state_file=None):
@@ -1474,7 +1491,6 @@ def report(
     merged,
     in_flight,
     live,
-    total,
 ):
     covered = sum(
         1
@@ -1496,20 +1512,21 @@ def report(
     lines = [
         "## Pipeline",
         "",
-        f"Port: {covered} of {len(dashboard)} packages ({percent:.1f} %, target {COVERAGE_TARGET} %).",
+        # The backslash is a line break: both figures stay in one paragraph.
+        f"**{percent:.1f} %** of packages ported\\",
+        f"**{done:.2f} %** of declared versions published",
         "",
-        f"Backfill: {versions - unpublished} of {versions} declared versions published ({done:.1f} %).",
+        "<details><summary>Details</summary>",
         "",
-        f"Pending: {sum(map(len, pending.values()))} versions of {len(pending)} packages, which would queue {pending_jobs} riscv64 jobs.",
-        "",
-        f"Queued or in progress: {total} riscv64 jobs, for a limit of {MAX_JOBS}. No build is dispatched at or above it.",
-        "",
-        f"- Ports: {len(in_flight)} packages, for a limit of {MAX_PORTS}.",
-        f"- Backfills: {len(backfilling)} versions, with no limit but the riscv64 jobs.",
+        f"- {covered} of {len(dashboard)} packages ported",
+        f"- {versions - unpublished} of {versions} declared versions published",
+        f"- {sum(map(len, pending.values()))} versions of {len(pending)} packages pending, which would queue {pending_jobs} riscv64 jobs",
         "",
         "State files:",
         "",
-        *(f"- {count}" for count in counts([*ports.values(), *backfills.values()])),
+        *counts([*ports.values(), *backfills.values()]),
+        "",
+        "</details>",
         "",
         "| Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |",
         "| --- | --- | --- | --- | --- | --- | --- |",
