@@ -6,7 +6,7 @@ Backfill: 1324 of 11414 declared versions published (11.6 %).
 
 Pending: 10072 versions of 1615 packages, which would queue 44507 riscv64 jobs.
 
-Queued or in progress: 75 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 73 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 14 packages, for a limit of 20.
 - Backfills: 61 versions, with no limit but the riscv64 jobs.
@@ -91,10 +91,10 @@ State files:
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) | rerun waits for room |
 | [lammps:2025.7.22.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/lammps.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52410789235) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52428039760) | [#6626](https://github.com/riseproject-dev/python-wheels/pull/6626) |  |
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/libcrocoddyl.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52388099893) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52418103061) | [#6602](https://github.com/riseproject-dev/python-wheels/pull/6602) |  |
-| [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mavsdk.yaml) | porting | 11 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52417671521) |  | [#6630](https://github.com/riseproject-dev/python-wheels/pull/6630) |  |
+| [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mavsdk.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52417671521) |  | [#6630](https://github.com/riseproject-dev/python-wheels/pull/6630) |  |
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-benzene.yaml) | porting |  |  |  | [#6628](https://github.com/riseproject-dev/python-wheels/pull/6628) | build waits for room |
-| [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting | 18 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
-| [passagemath-gap:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gap.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52419549699) |  |  |
+| [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting | 17 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
+| [passagemath-gap:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gap.yaml) | porting |  |  |  | [#6632](https://github.com/riseproject-dev/python-wheels/pull/6632) | build waits for room |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52419554725) |  |  |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting | 31 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52419677440) |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) |  |
 | [passagemath-m4ri-m4rie:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-m4ri-m4rie.yaml) | porting |  |  |  | [#6631](https://github.com/riseproject-dev/python-wheels/pull/6631) | build waits for room |
