@@ -6,7 +6,7 @@ Backfill: 1324 of 11395 declared versions published (11.6 %).
 
 Pending: 10053 versions of 1612 packages, which would queue 44372 riscv64 jobs.
 
-Queued or in progress: 104 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 128 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 18 packages, for a limit of 20.
 - Backfills: 58 versions, with no limit but the riscv64 jobs.
@@ -98,7 +98,7 @@ State files:
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52419554725) |  |  |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting | 36 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52419677440) |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) |  |
 | [passagemath-m4ri-m4rie:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-m4ri-m4rie.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52417634108) |  |  |
-| [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52396037020) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52413818961) | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
+| [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | porting |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/wxpython.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52394299753) |  | [#6621](https://github.com/riseproject-dev/python-wheels/pull/6621) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52391961485) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
 | [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xinterp.yaml) | porting |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52370326308) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52415615203) | [#6606](https://github.com/riseproject-dev/python-wheels/pull/6606) |  |
