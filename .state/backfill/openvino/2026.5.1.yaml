@@ -1,5 +1,6 @@
 status: backfilling
 run: 52324591680
+worker: 52505908571
 notes: |
   Version to declare: openvino-genai is blocked-on-dependency on
   openvino==2026.5.1 (and on openvino-tokenizers==2026.5.1.0, which needs this
