@@ -1,63 +1,38 @@
 status: porting
 version: '3.1'
-run: 52468295509
-worker: 52474364391
+run: null
 notes: |
-  Second port worker of 2026-12-29 (03:22 UTC) found nothing to act on.
-  Draft PR #6634 (head 141172b2c) was opened at 03:20 UTC by the worker
-  before it. Its checks are green (PR run 52440177576 built nothing, as
-  expected), it has no comments or reviews, and no build of
-  build-cmeel-gperf.yml has been dispatched on the branch yet. This worker was
-  launched before that PR was visible. With no red run, no feedback and no
-  defect found on review (workflow inputs match _build-cibuildwheel.yml, the
-  include matrix gives the two cp311 rows manylinux and musllinux that
-  pending_versions.py gives, and the description fits the template at 150
-  words), it has no commit and no rerun to leave.
+  Repair of draft PR #6634 on 2026-12-29. Port of cmeel-gperf 3.1 (build 7,
+  tag v3.1.c7 of cmake-wheel/cmeel-gperf), still the latest on PyPI. The PR
+  has no comments or reviews.
 
-  Maintainer action: set `status: porting` again and keep `run: null`. The next
-  tick then dispatches the build on the PR branch. Nothing else is needed. If
-  that build is red, a repair worker continues from it.
+  Build run 52468295509 (workflow_dispatch on 141172b2c, attempt 1):
+  manylinux green; musllinux red in post-build after about 6 minutes.
+  `cibw-repair-wheel-command: ''` does not disable repair: an empty value
+  leaves cibuildwheel's default `auditwheel repair`, which on musllinux
+  grafted libstdc++-fa63a748.so.6.0.33 and libgcc_s-c033875a.so.1, and the
+  NEEDED assertion failed. Upstream's musllinux_1_1_x86_64 wheel is not
+  repaired (bin/gperf NEEDED libstdc++.so.6, libgcc_s.so.1, libc.musl), and
+  neither is its manylinux one.
 
-  Handoff from the previous worker:
-  Port of cmeel-gperf 3.1 (build 7, tag v3.1.c7 of cmake-wheel/cmeel-gperf),
-  the version on main and still the latest on PyPI on 2026-12-29. PyPI has
-  no riscv64 wheel and no sdist, and pypi.riseproject.dev has no cmeel-gperf
-  (404). No branch or pull request existed before this iteration.
+  Fix (commit "cmeel-gperf: ship the musllinux wheel unrepaired"):
+  `cibw-repair-wheel-command: cp {wheel} {dest_dir}`, as build-cmeel-assimp
+  does. The branch was rebased on main (only commit was the bot's own).
 
-  Branch package/cmeel-gperf: .github/workflows/build-cmeel-gperf.yml
-  (_build-cibuildwheel.yml, include: setup matrix, cp311 rows for manylinux
-  and musllinux, py3-none wheels, repair disabled as upstream does) and
-  patches/cmeel-gperf/3.1/0001-build-without-texinfo-ship-copying.patch:
-  - DOWNLOAD_EXTRACT_TIMESTAMP ON, so the shipped gperf.info/pdf/html stay
-    newer than gperf.texi and make does not run makeinfo/texi2pdf/texi2html;
-  - drops cmeel-texinfo from build-system requires (no riscv64 wheel, no sdist);
-  - TEST_COMMAND "make" "-j1" "check": cmeel's parallel build runs gperf's
-    check-* targets concurrently, and they all link and run the same ./aout,
-    so check-test failed with "./aout: not found" (seen locally on both
-    images). This is a race in gperf's tests, not a riscv64 issue;
-  - installs gperf's COPYING to share/cmeel-gperf/.
-  The wheel test (cibw-test-command, inside the build image) runs
-  gperf --version, generates a perfect hash for a keyword set, compiles it
-  with -Wall -Werror and checks every lookup. post-build asserts the payload
-  (bin/gperf, data/scripts/gperf, info, man, html, COPYING), RISC-V machine
-  and NEEDED within libc/libm/libstdc++/libgcc_s/musl, the same linkage as
-  upstream's x86_64 wheels.
+  Local validation under QEMU in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80
+  (about 4 minutes): pip wheel of the patched v3.1.c7 checkout with cp311,
+  then the workflow's post-build check. The auditwheel-repaired wheel fails
+  with the same AssertionError as CI; the unrepaired copy passes, and the
+  workflow's smoke test (gperf --version, generate and compile a lookup,
+  check every key) passes on it in a cp311 venv. The full cibuildwheel run
+  is left to CI. Earlier workers validated the manylinux wheel unrepaired
+  in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8.
 
-  Local validation under QEMU (about 6 minutes per build, both images in
-  parallel): pip wheel of the patched v3.1.c7 checkout with cp311 in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  and quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80
-  built cmeel_gperf-3.1-7-py3-none-manylinux_2_39_riscv64.whl and
-  ..._musllinux_1_2_riscv64.whl, gperf's make check passed, and the smoke
-  test passed on both. The post-build assertions passed on both wheels. The
-  manylinux wheel also installed and passed the smoke test in
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (linux/riscv64
-  sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21).
-  The manylinux gperf is ET_EXEC with its first LOAD at 0x10000, the same as
-  upstream; it is not repaired, so patchelf never moves it. The cibuildwheel
-  run itself is left to CI.
+  Patch 0001-build-without-texinfo-ship-copying.patch is unchanged: keeps
+  tarball timestamps so docs are not rebuilt (no cmeel-texinfo riscv64
+  wheel), drops cmeel-texinfo from build requires, runs make check with
+  -j1 (gperf's check-* targets race on ./aout), installs COPYING.
 
-  Next: the orchestrator dispatches build-cmeel-gperf.yml on the branch. If
-  it is red, repair from that run.
-
-  The worker run that was launched at 2026-12-29T07:13:18Z had not started after 15 minutes: https://github.com/riseproject-dev/python-wheels/actions/runs/52470872721
+  Next: the orchestrator dispatches the build of the new head commit. If it
+  is red, repair from that run.
