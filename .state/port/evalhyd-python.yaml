@@ -1,69 +1,37 @@
 status: porting
 version: 0.1.3.0
-worker: 52462567511
+run: null
 notes: |
-  Genuine riscv64 gap. PyPI 0.1.3.0 (latest; its wheels were built 2026-03-09) has compiled
-  cp38-cp314/cp314t wheels for manylinux_2_24/2_28 and musllinux_1_2 on x86_64 and
-  aarch64, plus macOS and Windows, and no riscv64 wheel. Each wheel holds one
-  pybind11 extension, evalhyd/_evalhyd.*.so, and no bundled shared library.
-  Nothing on pypi.riseproject.dev (404), no build-evalhyd-python.yml on main, and
-  no package/evalhyd-python pull request.
+  Port of 0.1.3.0 (still the latest on PyPI, no riscv64 wheel there or on
+  pypi.riseproject.dev). Triage holds: one pybind11 extension, header-only vendored
+  deps, runtime/test dep numpy has RISE riscv64 wheels for every target.
 
-  Source: the old gitlab.irstea.fr host is dead. The project moved to
-  https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-python (public GitLab, project id
-  21537; read-only mirror on GitHub at ThibHlln/evalhyd-python, which has no tags).
-  Tag v0.1.3.0 = fa92372fc8ccdbb78fc13cc0d5d512109ac0ccce.
+  Local branch package/evalhyd-python, one commit adding build-evalhyd-python.yml:
+  - Source: GitHub mirror ThibHlln/evalhyd-python at fa92372f (= upstream tag
+    v0.1.3.0 on forge.inrae.fr; the mirror has no tags), version checked against
+    evalhyd/version.py in pre-build.
+  - Submodules fetched with url.insteadOf mapping the dead gitlab.irstea.fr
+    evalhyd-cpp URL to forge.inrae.fr (no patch).
+  - Licence texts of evalhyd-cpp, xtl, xtensor, xtensor-python and pybind11 (v3.1.0,
+    the version the build resolves) are staged at the root and land in
+    dist-info/licenses via setuptools' default glob; the test asserts the list.
+  - gpl_sources job (gcc): upstream's own musllinux wheels vendor libstdc++ and
+    libgcc_s, ours will too.
+  - CPPFLAGS=-ffp-contract=off: with GCC's default FMA contraction, CRPS_FROM_BS
+    gives 227.200214 vs upstream's reference 226.571367 (test_probabilist
+    test_thresholds_metrics). Reproduced on x86_64 (-O3 with FMA fails identically,
+    -ffp-contract=off passes); upstream's x86_64 wheel passes. CPPFLAGS is used
+    because setuptools 84 replaces, not extends, CFLAGS/CXXFLAGS (that dropped -O3).
+  - Tests: upstream's GitLab CI suite, (cd tests && python run_all_tests.py), with
+    the tests extra (numpy) from RISE via PIP_PREFER_BINARY.
 
-  Build system at the tag: setuptools + pybind11.setup_helpers.Pybind11Extension
-  (setup.py; pyproject requires setuptools, wheel, scikit-build, cmake, pybind11>=2.8,
-  ninja, numpy>1.16). One C++20 source file, evalhyd/src/evalhyd.cpp, header-only
-  dependencies from git submodules under deps/ (vendored unless the
-  EVALHYD_PYTHON_VENDOR_<DEP>=FALSE env vars are set):
-    deps/xtl            github.com/xtensor-stack/xtl            f3ca44e9 (BSD-3-Clause)
-    deps/xtensor        github.com/xtensor-stack/xtensor        f115228a (BSD-3-Clause)
-    deps/xtensor-python github.com/xtensor-stack/xtensor-python 7065f733 (BSD-3-Clause)
-    deps/evalhyd-cpp    evalhyd-cpp bfea257e (GPL-3, same authors)
-  CMakeLists.txt at the tag is not used by setup.py.
+  Local validation (porting image digest
+  sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba, plus
+  cibuildwheel 4.2.0 under QEMU with the workflow's env and manylinux_2_39 image):
+  cp312-manylinux_riscv64 built in ~17 min, 29 tests passed in 74 s, wheel holds
+  evalhyd/_evalhyd.*.so and the 6 licence files. The cp312-musllinux build was still compiling when
+  the 120-minute local budget ran out (stopped at 08:17 UTC): musllinux is left to CI.
 
-  RISKS for the port worker:
-  - The PyPI sdist cannot be built: it has no deps/ directory (upstream built it
-    with a checkout that had no submodules). Build from a recursive git clone of
-    tag v0.1.3.0.
-  - At the tag, .gitmodules points deps/evalhyd-cpp at
-    https://gitlab.irstea.fr/HYCAR-Hydro/evalhyd/evalhyd-cpp.git, which no longer
-    resolves. Upstream fixed the URL on dev (commit 8a35eb20) to
-    https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-cpp.git (project id 21538). The
-    pinned commit bfea257ebb62446430cfe10bb1eab61d37ba90e1 exists there. A
-    `git config url.<new>.insteadOf <old>` or `git submodule set-url` before
-    `submodule update` avoids a patch.
-  - The wheels' Generator is setuptools 82.0.0, so they were built with the
-    setup.py of the tag. Upstream's dev branch later moved to scikit-build-core and
-    pixi; that change is not part of 0.1.3.0.
-
-  Upstream wheel recipe: .github/workflows/build+deploy.yml on the dev branch of
-  forge.inrae.fr (run on the GitHub mirror, push to a "deploy" branch). It is
-  actions/checkout with submodules: recursive, then `pip install cibuildwheel==3.4.0`
-  and `python -m cibuildwheel --output-dir dist` with default options (no
-  [tool.cibuildwheel] config, no test-command, CIBW_SKIP only for windows-11-arm).
-  Mirror that, narrowed to riscv64.
-
-  Tests: upstream .gitlab-ci.yml runs `(cd tests && python run_all_tests.py)`
-  (unittest discovery of test_determinist.py and test_probabilist.py against CSVs in
-  tests/data and tests/expected). The only runtime and test dependency is
-  numpy>=1.16. Run the tests from a copy of tests/ outside the checkout so they import
-  the installed wheel.
-
-  Dependency audit: runtime numpy has riscv64 wheels on pypi.riseproject.dev for
-  cp311-cp314t, manylinux and musllinux (2.4.x covers cp311). Build deps setuptools,
-  wheel, pybind11 and scikit-build are pure Python. cmake and ninja have riscv64
-  wheels on PyPI (setup.py does not use them, but the build isolation installs them).
-
-  License: GPL-3.0-only. LICENCE.rst at the tag is the GPLv3 text. The headers of
-  evalhyd-cpp say "Distributed under the terms of the GPL-3 Licence", and nothing at
-  the tag grants "or later". The dev branch now declares GPL-3.0-or-later in
-  pyproject, which is not part of this release. The vendored xtensor-stack headers are
-  BSD-3-Clause. The wheel ships only LICENCE.rst, so check whether their licence
-  texts need to be added.
-
-  Targets come from check_versions.py: 3.11-3.14 and 3.14t, manylinux and musllinux
-  (10 rows).
+  Next: the orchestrator dispatches the build of 0.1.3.0 on the PR branch. If a
+  musllinux leg fails, reproduce it with the same pre-build steps under QEMU.
+worker: 52462567511
