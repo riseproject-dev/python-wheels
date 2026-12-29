@@ -6,7 +6,7 @@ Backfill: 1324 of 11428 declared versions published (11.6 %).
 
 Pending: 10086 versions of 1616 packages, which would queue 44535 riscv64 jobs.
 
-Queued or in progress: 108 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
+Queued or in progress: 107 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
 - Ports: 18 packages, for a limit of 20.
 - Backfills: 61 versions, with no limit but the riscv64 jobs.
@@ -97,7 +97,7 @@ State files:
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | porting | 8 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
 | [passagemath-gap:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-gap.yaml) | porting |  |  |  | [#6632](https://github.com/riseproject-dev/python-wheels/pull/6632) | build waits for room |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | porting |  |  |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) | build waits for room |
-| [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting | 25 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52419677440) |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) |  |
+| [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lrslib.yaml) | porting | 24 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52419677440) |  | [#6629](https://github.com/riseproject-dev/python-wheels/pull/6629) |  |
 | [passagemath-m4ri-m4rie:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-m4ri-m4rie.yaml) | porting | 60 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52436293078) |  | [#6631](https://github.com/riseproject-dev/python-wheels/pull/6631) |  |
 | [passagemath-meataxe:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-meataxe.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52436045953) |  |  |
 | [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-ntl.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52436031999) |  |  |
