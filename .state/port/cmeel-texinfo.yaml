@@ -1,22 +1,50 @@
-status: queued
-worker: 52473704955
+status: triaged
+version: '7.1'
 notes: |
-  Maintainer decision, 2026-12-29: option (a). Port cmeel-texinfo first, with a bootstrap patch (Upstream-Status: Inappropriate [bootstrap]) that drops cmeel-gettext and cmeel-help2man from build-system requires. This is the same way the cmeel-help2man port (PR #6639, patch 0001) dropped cmeel-texinfo from its requires. The triage should therefore end `triaged`, not blocked-on-dependency: do not list cmeel-gettext or cmeel-help2man in blocked_on. The port worker must confirm that texinfo 7.1 builds without them (the release tarball ships pre-generated man pages and info files; use --disable-nls if msgfmt is needed and missing; see the DOWNLOAD_EXTRACT_TIMESTAMP note in .state/port/cmeel-help2man.yaml for a makeinfo/help2man rerun caused by timestamps).
-  Fallback if 7.1 cannot be built on Linux: 7.0.3 has no cycle at all. Upstream tags v7.0.3.c0 to v7.0.3.c3 have requires = ["cmeel[build]"] only, and 7.0.3 is the last release upstream built for Linux. Porting it instead needs the maintainer, since the triage declares the latest version: set needs-maintainer with the evidence.
+  Triage 2026-12-29, after the maintainer decision of 2026-12-29: option (a). Port
+  cmeel-texinfo 7.1 first, with a bootstrap patch (Upstream-Status: Inappropriate
+  [bootstrap]) that drops cmeel-gettext and cmeel-help2man from build-system requires. This
+  is how the cmeel-help2man port (PR #6639, patch 0001) dropped cmeel-texinfo from its own
+  requires. Do not block on cmeel-gettext or cmeel-help2man.
 
-  Triage notes that the decision answers:
+  State: the latest PyPI release is 7.1. Its only file is a macosx_12_0_arm64 wheel, with
+  no sdist. 7.0.3 has py3-none manylinux_2_28 x86_64/aarch64 and musllinux_1_1 x86_64
+  wheels. There is no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/cmeel-texinfo/ is
+  404, main has no build-cmeel-texinfo.yml, and there is no package/cmeel-texinfo pull
+  request. The package file declares 7.1 with 3.11..3.15:manylinux (5 matrix rows, the
+  output of check_versions.py --python-targets).
 
-  Triage 2026-12-28. A genuine riscv64 gap exists, but upstream's build dependencies form cycles that no blocked_on list can clear, so a maintainer must decide how to break them.
+  Source: https://github.com/cmake-wheel/cmeel-texinfo, tag v7.1.c0, not archived. The
+  build backend is cmeel. CMakeLists.txt is an ExternalProject that downloads
+  https://ftp.gnu.org/gnu/texinfo/texinfo-7.1.tar.xz (SHA1
+  1bb0fcde3d6bdaaabd620926d4648ac18956c03e) and runs ./configure --prefix, make and make
+  install with BUILD_IN_SOURCE ON and DOWNLOAD_EXTRACT_TIMESTAMP OFF. The wheel is
+  py3-none-<platform> and holds native GNU texinfo (makeinfo/texi2any, install-info, and
+  so on). Upstream's recipe is .github/workflows/release.yml: `pipx install cmeel` then
+  `cmeel docker -Ui quay.io/pypa/<manylinux_2_28|musllinux_1_1>_<arch>`. Model the workflow
+  on the cmeel-help2man and cmeel-m4 ports already on main or in their PRs.
+  Tests: pyproject sets run-tests = false and upstream runs none. A smoke test such as
+  `makeinfo --version` and `install-info --version` from the installed wheel is reasonable.
 
-  State: latest PyPI release is 7.1 (upstream tag v7.1.c0, https://github.com/cmake-wheel/cmeel-texinfo, not archived, last push 2026-11-16). 7.1 has only a macosx_12_0_arm64 wheel on PyPI and no sdist. 7.0.3 has py3-none manylinux_2_28 x86_64/aarch64 and musllinux_1_1 x86_64 wheels. No riscv64 wheel on PyPI, pypi.riseproject.dev/simple/cmeel-texinfo/ returns 404, main has no build-cmeel-texinfo.yml and no package file, and there is no package/cmeel-texinfo pull request. The license is LGPL-3.0-only, from pyproject.toml at v7.1.c0. The wheel is py3-none-<platform>: native GNU texinfo 7.1 built by CMake ExternalProject (./configure && make && make install, from ftp.gnu.org/gnu/texinfo/texinfo-7.1.tar.xz, SHA1 1bb0fcde...). Upstream's recipe is .github/workflows/release.yml, which runs `cmeel docker -Ui quay.io/pypa/manylinux_2_28_<arch>`. Upstream runs no tests (run-tests = false). A probe of check_versions.py --python-targets for 7.1 gives 3.11..3.15:manylinux (5 matrix rows), so targets are not the problem.
+  Dependencies: requires_dist is cmeel, which is pure Python. Build-system requires at
+  v7.1.c0 are cmeel-gettext, cmeel-help2man and cmeel[build]. Neither cmeel-gettext nor
+  cmeel-help2man has a riscv64 wheel, and both require cmeel-texinfo at build time (a
+  cycle), so the bootstrap patch drops both, as decided above.
 
-  Blocker: [build-system] requires = ["cmeel-gettext", "cmeel-help2man", "cmeel[build]"] at v7.1.c0. Neither has a riscv64 wheel on PyPI or RISE. Each one in turn requires cmeel-texinfo at build time:
-    - cmeel-help2man v1.49.3.c1: requires = ["cmeel-texinfo", "cmeel[build]"]
-    - cmeel-gettext v0.22.4.c1: requires = ["cmeel-automake", "cmeel-texinfo", "cmeel[build]"] (cmeel-automake in turn waits on cmeel-autoconf)
-  texinfo <-> help2man and texinfo <-> gettext are real cycles. Upstream got out of them with x86_64/aarch64 wheels that already existed. For riscv64 nothing exists yet, so blocked_on entries pointing at each other would never clear.
-
-  Question for the maintainer: how should the first cmeel-texinfo riscv64 wheel be bootstrapped?
-    (a) Port cmeel-texinfo first, with a patch (Upstream-Status: Inappropriate [bootstrap]) that drops cmeel-gettext and cmeel-help2man from build-system requires and uses the msgfmt/help2man of the manylinux image, or none at all. The texinfo-7.1 release tarball ships pre-generated man pages and info files, and NLS is optional (--disable-nls if needed). This is unverified and the port worker must confirm it. Consequence: texinfo is ported now and help2man/gettext can follow; the bootstrap wheel differs from upstream's dependency set. To choose this, set status: queued (or triaged once a package file is on main) with this decision in notes.
-    (b) Bootstrap cmeel-help2man (and cmeel-gettext, after automake/autoconf) without cmeel-texinfo instead, then port texinfo unpatched. Consequence: the same kind of patch, moved to the other packages, and texinfo waits on the longer gettext -> automake -> autoconf chain.
-    (c) Leave it: set parked. Consequence: the whole cmeel GNU-autotools family (texinfo, help2man, gettext) stays unported.
-  Risk to note: 7.1 has no Linux wheel upstream (the 7.1 Linux release jobs may have failed), so the 7.1 Linux build is unproven on any architecture. An option is to port 7.0.3 instead, which was built for Linux.
+  Risks for the port worker:
+  - Confirm that texinfo 7.1 builds without help2man and gettext. The release tarball ships
+    pre-generated man pages and info files. If msgfmt is needed and missing, use
+    --disable-nls. texinfo's configure needs perl, and some modules may be needed from the
+    image (see the manylinux perl gotchas).
+  - DOWNLOAD_EXTRACT_TIMESTAMP OFF gives the extracted sources fresh mtimes, which can
+    trigger regeneration of man/info files (help2man or makeinfo reruns). cmeel-help2man
+    patch 0001 set it to ON for that reason (see .state/port/cmeel-help2man.yaml).
+  - 7.1 has no Linux wheel upstream, so the Linux build of 7.1 is unproven on every
+    architecture. If 7.1 cannot be built on Linux, the fallback is 7.0.3, whose tags
+    v7.0.3.c0..c3 require only cmeel[build]. Switching to it needs the maintainer: set
+    needs-maintainer with the evidence.
+  - License: pyproject at v7.1.c0 declares LGPL-3.0-only, and the repo has no LICENSE
+    file. The payload is GNU texinfo, whose COPYING is GPL-3.0-or-later. Install texinfo's
+    COPYING into the wheel (as cmeel-help2man patch 0002 did). The binaries are compiled
+    with the image toolchain, so check whether a gpl_sources job is needed
+    (patching-and-licensing.md).
