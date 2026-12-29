@@ -208,8 +208,11 @@ IGNORED_PACKAGES = {
     "mlx-metal",
 }
 
-# Keep responses for one hour
-SESSION = requests_cache.CachedSession("requests-cache", expire_after=dt.timedelta(days=30))
+# A response is kept for 30 days and never used as it is: every request is
+# sent with the ETag of the response that is kept, and pypi.org replies
+# `304 Not Modified` until the package changes.
+SESSION_SETTINGS = {"expire_after": dt.timedelta(days=30), "always_revalidate": True}
+SESSION = requests_cache.CachedSession("requests-cache", **SESSION_SETTINGS)
 
 
 def get_json_url(package_name):
