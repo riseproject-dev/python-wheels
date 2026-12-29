@@ -1,6 +1,6 @@
 status: porting
 version: 10.8.17
-run: null
+run: 52462619401
 notes: |
   PORT 2026-12-29. Triage holds: PyPI latest is 10.8.17 (no riscv64 wheel; 10.8.18 only has rcs), pypi.riseproject.dev/simple/passagemath-sirocco/ is 404, and before this run there was no package/passagemath-sirocco branch or PR. The package file on main declares 10.8.17 plus 10.8.12-10.8.16, which the tick added after triage ("declare 5 versions", 4d1b4d656). The port leaves it as it is and ships the same licence patch under patches/passagemath-sirocco/<v>/ for all six versions. git apply --check passes on every one of those sdists, and all six pin libsirocco 2.1.1 with the same sha256.
   Branch package/passagemath-sirocco has one commit, which adds build-passagemath-sirocco.yml and the patches. It follows build-passagemath-libecm.yml: pypi-sdist, passagemath-conf builds libsirocco from build/pkgs during the wheel build, and before-all installs gmp/mpfr/mpc (gmpy2 has no musllinux riscv64 wheel) plus zeromq on Alpine for pyzmq. The test is upstream's tox sage-runtests restricted to sage/libs/sirocco.pyx, with passagemath-repl as the test requirement. The other tox paths need passagemath-schemes, which has no riscv64 wheel. The gpl_sources job follows build-passagemath-modules.yml: source RPMs for gcc, gmp and mpfr, plus the libsirocco 2.1.1 tarball.
