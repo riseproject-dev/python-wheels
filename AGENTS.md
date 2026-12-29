@@ -127,10 +127,12 @@ on GitHub, and never tells the package of a run from its name.
 - The package has that worker for as long as the run has not completed. A
   tick asks GitHub for each of these runs by its id. The tick that finds the
   run completed, or no longer on GitHub, removes `worker` from the file.
-- A run that has not started 15 minutes after its launch was not started by
-  GitHub. The package, or the version, becomes `needs-maintainer`, with the
-  run in `notes`, and loses `worker`. The tick asks GitHub to cancel the run
-  and goes on whatever the answer.
+- A run that has not started 5 minutes after its launch was not started by
+  GitHub. The package, or the version, loses `worker` and keeps its status:
+  the tick launches another worker for it, as for any package that has none.
+  The tick asks GitHub to cancel the run and goes on whatever the answer. A
+  run that waits for its turn in its concurrency group, which GitHub lists as
+  `pending`, is not given up.
 - The final step of a worker run never writes `worker`.
 - A worker that no state file names, such as one dispatched by hand, is not
   seen: a tick can launch a worker for its package, or write the state file

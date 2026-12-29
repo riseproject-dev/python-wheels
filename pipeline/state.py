@@ -40,8 +40,8 @@ state file names. A launch for which GitHub returns no run id makes the
 package, or the version, `needs-maintainer`. The orchestrator
 writes it right after the launch and removes it once the run has completed,
 and the final step of a worker run never writes it. A run that has not
-started 15 minutes after its launch is cancelled, when GitHub lets it be,
-and makes the package, or the version, `needs-maintainer`. A package with no state file gets one for its triage
+started 5 minutes after its launch is cancelled, when GitHub lets it be,
+and is no longer the worker: a tick launches another one. A package with no state file gets one for its triage
 worker, with the status `queued`.
 
 A backfill has one file per version, `.state/backfill/<pkg>/<version>.yaml`:

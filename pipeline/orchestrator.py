@@ -82,8 +82,9 @@ MAX_TRIAGES = 50
 # `rerun: true`. A run that was rerun that many times is no longer rerun.
 MAX_RERUNS = 3
 # How long a worker run that was launched can wait before it starts. One that
-# waits longer goes to the maintainer: GitHub did not start it.
-WORKER_START = datetime.timedelta(minutes=15)
+# waits longer is given up, and a tick launches another worker in its place:
+# GitHub did not start it.
+WORKER_START = datetime.timedelta(minutes=5)
 COVERAGE_TARGET = 80
 DASHBOARD_URL = f"https://raw.githubusercontent.com/{REPO}/refs/heads/gh-pages/dashboard/results.json"
 RISE_INDEX = "https://pypi.riseproject.dev/simple"
@@ -683,30 +684,31 @@ def tick(push):
             # The run has completed: the file no longer names it.
             pass
         elif (
-            run["status"] != "in_progress"
+            run["status"] not in ("in_progress", "pending")
             and "created_at" in run
             and now - datetime.datetime.fromisoformat(run["created_at"]) > WORKER_START
         ):
             # GitHub did not start the run: nothing says that it ever will.
-            # The package is handed over, and that run is no longer its
-            # worker. The run is cancelled, so that it does not start later
-            # on a package that has moved on. A cancel that GitHub refuses
-            # changes nothing here.
+            # That run is no longer the worker of the package, which keeps
+            # its status, so this tick launches another worker for it. A run
+            # that is `pending` waits for its turn in its concurrency group:
+            # it is left alone, or a second one would wait behind it. The
+            # run is cancelled, so that it does not start later next to the
+            # new one. A cancel that GitHub refuses changes nothing here.
             del workers[pkg]
             if push:
                 try:
                     github.post(f"repos/{REPO}/actions/runs/{run_id}/cancel")
                 except github.Error as error:
                     log.warning("Worker run %s was not cancelled: %s", run_id, error)
-            minutes = int(WORKER_START.total_seconds() // 60)
-            reason = (
-                f"The worker run that was launched at {run['created_at']} had not "
-                f"started after {minutes} minutes: {run['html_url']}"
+            log.warning(
+                "The worker run of %s that was launched at %s had not started "
+                "after %d minutes: %s",
+                " ".join(filter(None, (pkg, version))),
+                run["created_at"],
+                WORKER_START.total_seconds() // 60,
+                run["html_url"],
             )
-            notes = f"{entry.get('notes', '').rstrip()}\n\n{reason}\n"
-            entry = {
-                field: value for field, value in entry.items() if field != "rerun"
-            } | {"status": "needs-maintainer", "notes": notes.lstrip()}
         else:
             continue
         entries[key] = entry
