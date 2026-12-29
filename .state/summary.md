@@ -2,9 +2,9 @@
 
 Port: 1651 of 2191 packages (75.4 %, target 80 %).
 
-Backfill: 1324 of 11394 declared versions published (11.6 %).
+Backfill: 1324 of 11395 declared versions published (11.6 %).
 
-Pending: 10052 versions of 1612 packages, which would queue 44371 riscv64 jobs.
+Pending: 10053 versions of 1612 packages, which would queue 44372 riscv64 jobs.
 
 Queued or in progress: 104 riscv64 jobs, for a limit of 70. No build is dispatched at or above it.
 
@@ -133,4 +133,3 @@ State files:
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/openvino.yaml) |  |  |  |  |  | waits for the build to end: openvino: declare v2026.5.0 |
 | [pyarrow:26.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyarrow.yaml) |  |  |  |  |  | waits for the build to end: pyarrow: declare v27.0.0 |
-| [rdflib-turbo:0.2.58](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rdflib-turbo.yaml) |  |  |  |  |  | pushed: rdflib-turbo: declare v0.2.58 |
