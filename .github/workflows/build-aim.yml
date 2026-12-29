@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux-dist` job of
+# https://github.com/aimhubio/aim/blob/v3.29.1/.github/workflows/python-package.yml,
+# the docker/build-wheels.sh it runs, and the `unit-tests` job of
+# https://github.com/aimhubio/aim/blob/v3.29.1/.github/workflows/pull-request.yml.
+name: Build aim wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/aim.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-aim.yml'
+      - 'docs/packages/aim.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: aim
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build aim ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "aim"
+      version: "${{ matrix.version }}"
+      repository: "aimhubio/aim"
+      ref: "v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # aimrocks, a build-system requirement, has riscv64 wheels only on the RISE index.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      # librocksdb.so comes from the aimrocks runtime dependency, as upstream's build-wheels.sh excludes it.
+      cibw-repair-wheel-command: "auditwheel repair --exclude librocksdb.so -w {dest_dir} {wheel}"
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-requires: "torch fastapi>=0.87.0 httpx pandas pytest parameterized==0.8.1"
+      cibw-test-sources: "tests"
+      # tensorboard tests need tensorflow (no riscv64 wheel); the rest fail on x86_64 with upstream's own
+      # wheel too, since aimhubio/aim#3317 removed Run.finalize() that tests/utils.py still calls.
+      cibw-test-command: >-
+        cd aim && pytest tests
+        --ignore=tests/ext/test_tensorboard_tracker.py
+        --ignore=tests/ext/test_tensorboard_run.py
+        --ignore=tests/api/test_dashboards_api.py
+        --ignore=tests/api/test_run_api.py
+        --ignore=tests/api/test_run_images_api.py
+        --ignore=tests/api/test_structured_data_api.py
+        --ignore=tests/sdk/test_run_apis.py
+        --ignore=tests/sdk/test_run_finalization_time.py
+        --ignore=tests/storage/test_query.py
+        --ignore=tests/storage/test_query_with_epoch_none.py
+        --ignore=tests/storage/test_structured_db.py
+        -k "not TestProjectApi and not test_project_images_and_metric_info_api
+        and not test_custom_tracking_interval and not test_default_tracking_interval
+        and not test_numpy_scalar_types_track and not test_incompatible_type_after_tracking_restart"
+
+  verify_wheels:
+    name: Check aim ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      AIM_VERSION: ${{ matrix.version }}
+      WHEEL_TAG: ${{ matrix.wheel-tag }}
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: aim-${{ env.AIM_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel tag, extensions and licence
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          tag, platform = os.environ["WHEEL_TAG"], os.environ["PLATFORM"]
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          whl = wheels[0]
+          name = os.path.basename(whl)
+          assert name.startswith(f"aim-{os.environ['AIM_VERSION']}-{tag}-{tag}-{platform}_"), name
+          assert name.endswith("_riscv64.whl"), name
+          names = zipfile.ZipFile(whl).namelist()
+          sos = [n for n in names if n.startswith("aim/storage/") and n.endswith("-riscv64-linux-gnu.so")]
+          assert len(sos) == 17, sos
+          assert not any("librocksdb" in n for n in names), whl
+          assert any(n.endswith(".dist-info/licenses/LICENSE") or n.endswith(".dist-info/LICENSE") for n in names), whl
+          print(name, "ok")
+          EOF
+
+  publish:
+    name: Publish aim ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: aim
+      version: ${{ matrix.version }}
