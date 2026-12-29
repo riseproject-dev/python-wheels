@@ -1,4 +1,5 @@
 status: blocked-on-dependency
+version: 0.1.1.3
 blocked_on:
 - cysignals==1.12.5
 - cysignals==1.13.1

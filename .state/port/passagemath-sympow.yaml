@@ -1,4 +1,5 @@
 status: triaged
+version: 10.8.17
 notes: |
   Triaged 2026-12-28 against passagemath-10.8.17, the latest on PyPI (tag passagemath-10.8.17 -> cd2cf904). Not on main, no PR or branch package/passagemath-sympow, 404 on pypi.riseproject.dev. The parking reason is gone: RISE has passagemath-objects and passagemath-categories 10.8.17 for cp311-cp314t, manylinux and musllinux.
   Gap: PyPI ships cp311-cp311, cp312-abi3 and cp314-cp314t wheels for manylinux/musllinux x86_64+aarch64 only (plus macOS) and an sdist. The wheel holds sage/libs/sympow.abi3.so (a stub Cython module, py_limited_api=True) and sage_wheels/bin/sympow, the compiled SYMPOW C program (links only libc), plus sage_wheels/libexec/sympow/new_data and sage_wheels/share/sympow/{standard*.gp,datafiles/*}. A real native gap. Targets from check_versions.py: 3.11, 3.12-abi3, 3.14t x manylinux/musllinux (6 rows).

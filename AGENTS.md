@@ -169,7 +169,8 @@ A port adds a package that `main` does not build. It has three stages.
    nothing, has `package-name`, `source-code` and `license`, has at least one
    target that can be built, and `main` has no workflow for the package. A
    file that fails a check is not pushed and the package becomes
-   `needs-maintainer`.
+   `needs-maintainer`. The step writes the version that the file declares as
+   `version` in the state file: it is the version that the port builds.
 2. **Port.** When the package gets a place, the orchestrator sets `porting` and
    launches a port worker. The session adds
    `.github/workflows/build-<pkg>.yml` and its patches in commits on a local
@@ -179,14 +180,17 @@ A port adds a package that `main` does not build. It has three stages.
    draft pull request: see "What the final step pushes" below.
 3. **Build and merge.** The run that the pull request raises builds nothing:
    `main` already declares the version. Once the checks are green, a tick
-   dispatches `build-<pkg>.yml` on the branch of the pull request, when the
+   dispatches `build-<pkg>.yml` on the branch of the pull request, with the
+   `version` of the state file and no other, when the
    riscv64 jobs leave room for it: see "Limits". It marks ready and
    squash-merges the pull request only when the checks are green and a
    dispatched build succeeded on its head commit. A new head commit gets a
    new build. A merge builds nothing either, so the tick that merges writes
    `.state/backfill/<pkg>/<version>.yaml` with `run: null`, and that version
-   is the first one a tick dispatches on `main`: see "Backfill flow". The
-   version is read from `main` as the merge left it.
+   is the first one a tick dispatches on `main`: see "Backfill flow". It is
+   the `version` of the port and never another one: the version that the
+   port was made on. Nothing is written when `main`, as the merge left it,
+   does not have that version pending.
 
 - The tick launches a port worker for every pull request with red checks, a
   red build or new feedback. The session of a repair works like the first
@@ -197,12 +201,33 @@ A port adds a package that `main` does not build. It has three stages.
   package when every `blocked_on` entry is available: it becomes `porting`
   with an open pull request, `triaged` with its package file on `main`, and
   `queued` otherwise.
-- `.state/port/<pkg>.yaml` holds `status`, `run` (the build dispatched on the
+- `.state/port/<pkg>.yaml` holds `status`, `version` (the one version that
+  the port builds), `run` (the build dispatched on the
   head commit of the pull request, `null` until a tick dispatches it; the
   final step of a worker run writes `null` when it pushed commits), `rerun`
   (`true` when the worker
   judged the red runs of the pull request a runner flake), `blocked_on` (only
   with `blocked-on-dependency`) and `notes`.
+- `version` settles what the pull request builds, whatever versions `main`
+  declares for the package afterwards. The final step of the triage writes
+  it, and a port session never changes it: the final step of its run keeps
+  the one of `main`. A package that was never triaged has none.
+  - To port another version, edit `version` by hand. `main` has to declare it
+    in `docs/packages/<pkg>.yaml`, and so has the branch of the pull request,
+    which builds from its own copy of that file. Quote a version that YAML
+    would read as a number: `version: '1.17'`.
+  - A port must have a `version`, and nothing stands in for one that is
+    missing. A port becomes `needs-maintainer`, with the reason in `notes`,
+    when its state file has no `version`, when `main` does not have its
+    package file, or when that file does not declare its `version`.
+  - A tick checks it before it launches a worker, dispatches a build or
+    merges, for every port that is `triaged` or `porting`, and for one that
+    is `queued` with a pull request open. An open pull request with no state
+    file gets one, with `needs-maintainer`. A port is left alone while a
+    worker runs for it: the orchestrator writes no file then.
+  - The merge needs a green build that was dispatched on the head commit. It
+    does not check which version that build was dispatched with: after a
+    change of `version`, a build that was green before still counts.
 - `status` is `queued`, `triaged`, `porting`, `needs-maintainer`,
   `blocked-on-dependency`, `blocked`, `no-gap`, `parked` or `not-applicable`.
   The orchestrator acts on `queued`, `triaged` and `porting` and skips every
@@ -212,17 +237,14 @@ A port adds a package that `main` does not build. It has three stages.
   dashboard. `triaged` means that its package file is on `main` and that it
   waits for a place. The orchestrator sets `porting` when it launches the
   first port worker for the package, and commits it before the worker starts.
-  A package that is `triaged` or `porting` with neither a package file on
-  `main` nor a pull request is triaged again.
+  A package that is `triaged` or `porting` with no package file on `main`
+  becomes `needs-maintainer`, with or without a pull request.
 - A port is in flight while it has a running port worker, an open pull request
   of the bot and the status `queued`, `triaged` or `porting`, or the status
   `porting` and its package file on `main`.
 - A pull request of the bot that brings its own package file, because `main`
-  does not have it, is handled as before the triage stage existed: its own run
-  builds the version, and it is merged when its checks are green. The merge
-  publishes nothing: the tick that merges writes the state file of the newest
-  version of that package file with `run: null`, as for any other port, and
-  the backfill flow builds and publishes it. It holds a place.
+  does not have it, is not built and not merged: its port becomes
+  `needs-maintainer`, like any port with no package file on `main`.
 - The orchestrator deletes the state file once `build-<pkg>.yml` is on `main`.
 - A package file reaches `main` only with the status `triaged`. A triage that
   ends with any other status pushes no package file, even when the session
@@ -252,6 +274,8 @@ What the final step pushes for a port:
   adds no `continue-on-error` to it. The package file is neither added nor
   removed, keeps every version and every target with no new one, and changes
   no `tag`, `filename` or `sha256`.
+- It keeps the `version` that the state file has on `main`, whatever the
+  session wrote in it.
 - The push never drops a commit that the session did not see. A branch that
   no longer continues the one on GitHub, because the session rebased it, is
   pushed only when it was rebased from the commit the session fetched, and

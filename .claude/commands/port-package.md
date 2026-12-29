@@ -11,7 +11,8 @@ start no other session and delegate nothing.
 
 A triage worker already decided that the package needs a port, and left
 `docs/packages/<package>.yaml` on `main` with the one version to build
-(`.claude/commands/triage-package.md`). You write the build workflow for it.
+(`.claude/commands/triage-package.md`). That version is the `version` of the
+state file. You write the build workflow for it.
 
 You push nothing, you open and edit no pull request, and you rerun nothing.
 You leave your commits on a local `package/<package>` branch, the description
@@ -23,10 +24,10 @@ You never wait for CI, never dispatch a build, never mark a pull request
 ready, never merge and never check the runner load. The orchestrator
 (`pipeline/orchestrator.py`) reads GitHub on its next tick. The run that the
 pull request raises builds nothing, because `main` already declares the
-version: the orchestrator dispatches the build on the branch of the pull
-request. It launches a new worker when that build or a check is red or a
-maintainer left feedback. It merges when the checks and that build are green,
-and then builds and publishes the version on `main`.
+version: the orchestrator dispatches the build of that one version on the
+branch of the pull request. It launches a new worker when that build or a
+check is red or a maintainer left feedback. It merges when the checks and that
+build are green, and then builds and publishes the version on `main`.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim
@@ -63,6 +64,7 @@ the index.
 
 ```yaml
 status: porting
+version: 4.4.0     # the version to port, which you never change
 run: 52163354861   # the build dispatched on the branch, null before a dispatch
 rerun: true        # only when you judged the red runs a runner flake
 blocked_on:        # only with blocked-on-dependency
@@ -104,6 +106,11 @@ notes: |
   commits, which asks the orchestrator for the build of the new head commit.
   The orchestrator dispatches it when the riscv64 jobs leave room, which can
   be later.
+- Leave `version` as it is. It is the version that the port builds: the
+  orchestrator dispatches the build of the pull request with it, and
+  backfills it once the pull request is merged. The last step of the triage
+  wrote it, and only the maintainer changes it. Whatever you write, the last
+  step keeps the one that `main` has.
 - `rerun: true` asks the orchestrator to rerun the failed jobs of the red runs
   of the pull request, once. A run is rerun three times at most. See
   "Repair". Remove a `rerun` that an earlier worker left.
@@ -152,11 +159,14 @@ Settle the current state first, then do exactly one phase.
      conflicts with a hard repository rule. Do not reply on GitHub.
 
 2. **Check the triage**, when no pull request is open.
-   - `docs/packages/<package>.yaml` must be on `main` with one version. When it
-     is not, set `needs-maintainer` and say what you found.
-   - Port the version that file declares, even when PyPI has a newer release
-     by now: say so in `notes`. A newer version is declared by hand, once the
-     package is on `main`.
+   - `docs/packages/<package>.yaml` must be on `main` and declare the
+     `version` of the state file. When it does not, set `needs-maintainer` and
+     say what you found. Do the same when the state file has no `version`:
+     a port must have one, and you do not choose it.
+   - Port that version, even when PyPI has a newer release by now or the
+     package file declares other versions: say so in `notes`. The orchestrator
+     declares the versions that upstream released since the triage, and they
+     are built on `main` once the package is ported.
    - The triage in `notes` is a snapshot. When what you find contradicts it (no
      genuine riscv64 wheel gap, a dependency without a riscv64 wheel, a
      constraint that prevents a valid port), finish with the status the

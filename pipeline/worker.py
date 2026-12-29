@@ -11,7 +11,9 @@ A triage session pushes nothing. When it finds that the package needs a port,
 it leaves `docs/packages/<pkg>.yaml` in the checkout and the status `triaged`.
 This step checks that file in code and puts it alone in a commit on main,
 before the state file. A file that fails a check is not pushed, and the
-package becomes `needs-maintainer` with the reason.
+package becomes `needs-maintainer` with the reason. The one version that the
+file declares is the version of the port: this step writes it as `version` in
+the state file.
 
 A port session pushes nothing either. It leaves its commits on a local
 `package/<pkg>` branch, the description of the pull request in a file, and the
@@ -22,7 +24,9 @@ and the orchestrator dispatches the build of the new commits. Commits that fail
 a check are not pushed, and the package
 becomes `needs-maintainer` with the reason. So does a package that the
 session left `porting` with neither a new commit nor a rerun to ask for: the
-orchestrator would launch a worker for it on every tick.
+orchestrator would launch a worker for it on every tick. A port session does
+not choose the version that the port builds: whatever it left, this step
+keeps the `version` that the state file has on main.
 
 A backfill session leaves its fix as one commit on top of the checkout. This
 step checks that commit in code, pushes it to main, and writes `run: null` in
@@ -517,11 +521,22 @@ def needs_maintainer(entry, reason, run_url):
 
     It keeps `run`: the maintainer who sets `backfilling` again decides whether
     that run gets another worker or, with `run: null`, the version a new build.
+    It keeps the `version` of a port too.
     """
     entry = entry or {}
     notes = f"{entry.get('notes', '').rstrip()}\n\n{reason}: {run_url}\n"
-    kept = {"run": entry["run"]} if "run" in entry else {}
+    kept = {field: entry[field] for field in ("version", "run") if field in entry}
     return {"status": "needs-maintainer", **kept, "notes": notes.lstrip()}
+
+
+def settled_version(pkg, dry_run):
+    """The version of the port of pkg, as its state file has it on main, or None.
+
+    In a dry run it is the one of the commit that the worker run started on.
+    """
+    base = os.environ["GITHUB_SHA"] if dry_run else "origin/main"
+    entry = state.parse(content(base, str(state.path(pkg))), port=True)
+    return (entry or {}).get("version")
 
 
 def record(pkg, version, run_url, failed, dry_run, triage=False, description=None):
@@ -611,6 +626,16 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
             if not state.push_main(PUSH_ATTEMPTS):
                 git("reset", "--quiet", "--hard", "origin/main")
                 refusal = "The package file was not pushed, the push to main failed"
+
+    if port_file is not None and refusal is None:
+        # The port builds the one version that its package file declares.
+        entry = entry | {"version": declared_version}
+    elif port and entry is not None:
+        # A port session does not choose the version: the one of main stays.
+        kept = settled_version(pkg, dry_run)
+        entry = {field: value for field, value in entry.items() if field != "version"}
+        if kept:
+            entry["version"] = kept
 
     if entry is None:
         entry = needs_maintainer(

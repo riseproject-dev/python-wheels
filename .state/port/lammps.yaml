@@ -1,4 +1,5 @@
 status: porting
+version: 2025.7.22.4.0
 run: 52410789235
 notes: |
   Port of lammps 2025.7.22.4.0, the version docs/packages/lammps.yaml declares on main and still the

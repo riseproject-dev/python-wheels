@@ -1,4 +1,5 @@
 status: needs-maintainer
+version: 4.4.0
 run: null
 notes: |
   Gap (checked 2026-12-29): PyPI latest is still 4.4.0, with Linux wheels only for x86_64.

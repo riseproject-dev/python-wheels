@@ -1,4 +1,5 @@
 status: blocked
+version: 0.28.0
 notes: |
   DECISION (maintainer, 2026-12-28): option D. The port is blocked until the musllinux_riscv64 fault is found. Keep the `3.11-abi3:musllinux` slot, do not cross-compile, do not restore mimalloc. PR 6580 stays open and unmerged; nothing is published.
   To continue once the fault is found or the runners or the musllinux image change: record it here and set status to porting.

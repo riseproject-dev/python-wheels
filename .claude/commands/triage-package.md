@@ -39,6 +39,7 @@ for what applies to the package's build system and dependencies.
 
 ```yaml
 status: triaged
+version: 4.4.0     # written by the last step: the version of your package file
 blocked_on:        # only with blocked-on-dependency
   - shiboken6==6.12.1
 notes: |
@@ -46,6 +47,9 @@ notes: |
   or the question for the maintainer.
 ```
 
+- Do not write `version`. With `triaged`, the last step of the run writes it:
+  it is the one version that your `docs/packages/<package>.yaml` declares. It
+  is the version that the port builds, whatever versions are declared later.
 - Read it first when it exists. `notes` is the handoff from earlier workers and
   from the maintainer. It is a research snapshot, not proof of current state.
 - Edit it in the checkout before you finish, and leave it uncommitted. If you

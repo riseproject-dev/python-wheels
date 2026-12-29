@@ -1,4 +1,5 @@
 status: triaged
+version: 3.4.3
 notes: |
   Triaged 2026-12-28 against cmeel-mimalloc 3.4.3 (latest on PyPI, released 2026-07-28). Replaces the earlier park, which rested only on bustapi's Rust mimalloc feature being disabled on riscv64; that is a statement about one Rust crate's build, not about mimalloc's C sources.
 

@@ -1,4 +1,5 @@
 status: blocked-on-dependency
+version: 1.7.0
 blocked_on:
 - pyarrow==23.0.1
 notes: |

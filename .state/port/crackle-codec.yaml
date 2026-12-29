@@ -1,4 +1,5 @@
 status: blocked
+version: 0.55.3
 notes: |
   DECISION (maintainer, 2026-12-28): option B. The port is blocked until the
   runners or the musllinux image change. Keep the musllinux targets, do not

@@ -19,12 +19,13 @@ worker decides whether the package needs a port and, when it does, leaves
 `docs/packages/<pkg>.yaml`, which goes to main alone. A port worker then
 develops the build workflow on `package/<pkg>`. The pull request builds nothing
 by itself, because main already declares the version: the tick dispatches the
-build on the branch, and merges once that build is green. A backfill builds one
-pending version of a package that main builds: the tick dispatches its build
-workflow, and a worker session runs only when that build fails. The version of
-a port that was just merged is backfilled at once. A version that a blocked
-package waits for, and that main does not declare, is backfilled too: a worker
-session declares it first.
+build of the version of the port on the branch, and merges once that build is
+green. That version is the `version` of the state file of the port. A backfill
+builds one pending version of a package that main builds: the tick dispatches
+its build workflow, and a worker session runs only when that build fails. The
+version of a port that was just merged is backfilled at once. A version that a
+blocked package waits for, and that main does not declare, is backfilled too:
+a worker session declares it first.
 
 Every build is dispatched by a tick, and only while fewer than MAX_JOBS riscv64
 jobs of the repository are queued or in progress, as GitHub lists them. A build
@@ -299,25 +300,29 @@ def pending_on_main(pkg, version):
     return version in pending_now(pkg)
 
 
-def left_pending(pkg, port):
+def left_pending(pkg, port, version=None):
     """The version that a pull request merged just now left pending on main, in a list.
 
     A merge builds nothing, so that version waits for a build. For a port it
-    is the newest version of the package file, which the checkout has when a
-    triage left it, and which only main has when the pull request brought it.
-    For a package that main already built it is the newest version that the
-    pull request added: one that the checkout declares was pending before,
-    and has its turn like any other pending version.
+    is `version`, the version that the port was made on and that the build of
+    its pull request built, and never another one: nothing is left when main
+    does not have it pending. For a package that main already built it is
+    the newest version that the pull request added: one that the checkout
+    declares was pending before, and has its turn like any other pending
+    version.
     """
     pkg = build_package(pkg)
+    pending = pending_now(pkg)
+    if port:
+        return [version] if version in pending else []
     known = set()
-    for name in members(pkg) if not port else ():
+    for name in members(pkg):
         try:
             data = yaml.safe_load(Path(f"docs/packages/{name}.yaml").read_text())
         except (OSError, yaml.YAMLError):
             continue
         known.update(str(entry.get("version")) for entry in data.get("versions") or [])
-    return newest_first(pending_now(pkg) - known)[:1]
+    return newest_first(pending - known)[:1]
 
 
 def active_workers():
@@ -577,8 +582,8 @@ def dispatch_build(pkg, version):
     return run if type(run) is int else None
 
 
-def dispatch_pr_build(pkg):
-    """Dispatch the build of the version that pkg declares on the branch of its pull request.
+def dispatch_pr_build(pkg, version):
+    """Dispatch the build of one exact version of pkg on the branch of its pull request.
 
     GitHub knows the workflow from the run that the pull request raised. A run
     on an older commit of the branch is of no use: this one cancels it.
@@ -587,7 +592,7 @@ def dispatch_pr_build(pkg):
     response = github.post(
         f"repos/{REPO}/actions/workflows/build-{pkg}.yml/dispatches",
         ref=f"package/{pkg}",
-        inputs={"cancel-in-progress": "true"},
+        inputs={"version": version, "cancel-in-progress": "true"},
     )
     run = response.get("workflow_run_id") if isinstance(response, dict) else None
     return run if type(run) is int else None
@@ -596,9 +601,10 @@ def dispatch_pr_build(pkg):
 def pr_build(pkg, runs):
     """The newest build run of pkg among the runs of the head commit of its pull request, or None.
 
-    It is a build that a tick dispatched on the branch. The run that the pull
-    request raised builds only when the pull request brings its own package
-    file.
+    For a port it is a build that a tick dispatched on the branch, with the
+    version of the port: the run that its pull request raised builds nothing.
+    For a package that main already builds it is the run that the pull
+    request raised.
     """
     event = "workflow_dispatch" if port_file(pkg) else "pull_request"
     builds = [
@@ -654,7 +660,7 @@ def tick(push):
     port_builds = []  # port packages that want a dispatch of the build of their branch
     port_reruns = {}  # port package -> the red runs whose failed jobs it wants rerun
     launches = []  # (package, version or None, whether it is a triage) of the workers to launch
-    merged = set()  # port packages whose pull request this tick merged
+    merged = {}  # port package whose pull request this tick merged -> the version of the port
     published = []  # versions that the merges of this tick left pending, which want their build
     in_flight = set()  # port packages in flight
     wanted = {}  # (package, version) that main has to declare -> what waits for it
@@ -682,6 +688,46 @@ def tick(push):
         actions[key] = action
         if push:
             state.delete(*key)
+
+    def unsettled(pkg):
+        """Why the port of pkg cannot go on, or None when it can.
+
+        A port builds one exact version: the `version` of its state file,
+        which the package file of main has to declare. Nothing stands in for
+        a version that is missing.
+        """
+        version = ports.get(pkg, {}).get("version")
+        file = f"docs/packages/{pkg}.yaml"
+        if not port_file(pkg):
+            return (
+                f"{file} is not on main. A port needs the package file that a "
+                "triage leaves there, and the `version` of it that it builds."
+            )
+        if version is None:
+            return (
+                "The state file has no `version`. Set it to the version to "
+                f"port, which {file} has to declare on main."
+            )
+        if version not in version_jobs(pkg):
+            return (
+                f"{file} does not declare {version}, the `version` of the port, "
+                "on main. Declare it there, or set `version` to a version that "
+                "it declares."
+            )
+        return None
+
+    def to_maintainer(pkg, reason):
+        """Hand the port of pkg to the maintainer, with the reason in its notes."""
+        entry = {
+            field: value
+            for field, value in ports.get(pkg, {}).items()
+            if field != "rerun"
+        }
+        notes = f"{entry.get('notes', '').rstrip()}\n\n{reason}\n"
+        ports[pkg] = entry | {"status": "needs-maintainer", "notes": notes.lstrip()}
+        actions[pkg] = "handed to the maintainer"
+        if push:
+            state.write(pkg, ports[pkg])
 
     def launch(pkg, version=None, triage=False):
         """Plan a worker. A port it handles is `porting` from now on, with no rerun asked."""
@@ -727,15 +773,16 @@ def tick(push):
         backfills[key] = entry
         return True
 
-    def publish(pkg, port):
+    def publish(pkg, port, version=None):
         """Backfill the version that a pull request merged just now left pending.
 
         A merge builds nothing: no build workflow runs on a push. The state
         file of the version says that its build is not dispatched yet, and
-        step 8 dispatches it before any other version.
+        step 8 dispatches it before any other version. `version` is the
+        version of a port.
         """
-        for version in left_pending(pkg, port):
-            key = build_package(pkg), version
+        for left in left_pending(pkg, port, version):
+            key = build_package(pkg), left
             if key not in backfills:
                 published.append(key)
                 save(key, {"status": "backfilling", "run": None})
@@ -783,6 +830,22 @@ def tick(push):
             save(key, entry | {"status": "needs-maintainer", "notes": notes.lstrip()})
 
     try:
+        # A port has its package file on main and a `version`, which that
+        # file declares. One that has not goes to the maintainer before it
+        # gets a worker, a build or a merge: it is every port that is
+        # `triaged` or `porting`, an open pull request with no state file
+        # included, and one that is `queued` with a pull request open. A
+        # package that only waits for its triage has neither yet.
+        for pkg in sorted(set(ports) | set(prs)):
+            if (
+                status(pkg) in ACTIVE
+                and (status(pkg) != "queued" or pkg in prs)
+                and is_port(pkg)
+                and build_package(pkg) not in workers
+                and (reason := unsettled(pkg))
+            ):
+                to_maintainer(pkg, reason)
+
         # 2. Pull requests, first match wins
         for pkg, pr in prs.items():
             port = is_port(pkg)
@@ -816,18 +879,20 @@ def tick(push):
             elif checks != "green":
                 continue
             # Main declares the version, so the checks built nothing: step 8
-            # dispatches the build on the branch, and its run joins the checks.
-            elif port and port_file(pkg) and not built(pkg, head):
+            # dispatches the build of the version of the port on the branch,
+            # and its run joins the checks.
+            elif port and not built(pkg, head):
                 port_builds.append(pkg)
             elif not push:
                 actions[pkg] = "would merge"
             elif merge(pr):
                 actions[pkg] = "merged"
+                version = ports.get(pkg, {}).get("version") if port else None
                 if ports.pop(pkg, None):
                     state.delete(pkg)
                 if port:
-                    merged.add(pkg)
-                publish(pkg, port)
+                    merged[pkg] = version
+                publish(pkg, port, version)
             else:
                 actions[pkg] = "merge rejected"
 
@@ -872,7 +937,9 @@ def tick(push):
                     resumed = "porting"
                 else:
                     resumed = "triaged" if port_file(pkg) else "queued"
-                ports[pkg] = {"status": resumed, "notes": unblocked(entry)}
+                # The port goes on with the version that was settled for it.
+                kept = {"version": entry["version"]} if "version" in entry else {}
+                ports[pkg] = {"status": resumed, **kept, "notes": unblocked(entry)}
                 if push:
                     state.write(pkg, ports[pkg])
         for key, entry in backfills.items():
@@ -942,11 +1009,15 @@ def tick(push):
             for pkg in ports
             if status(pkg) == "porting" and port_file(pkg) and is_port(pkg)
         }
-        in_flight -= merged
+        in_flight -= set(merged)
         # Only the jobs that are queued or in progress count. A build that
         # this pipeline dispatched counts as the matrix of its version until
         # GitHub has created its riscv64 jobs.
-        matrix = {run["id"]: jobs(pkg) for pkg, run in builds.items() if run}
+        matrix = {
+            run["id"]: jobs(pkg, ports.get(pkg, {}).get("version"))
+            for pkg, run in builds.items()
+            if run
+        }
         matrix |= {
             entry["run"]: jobs(*key)
             for key, entry in backfills.items()
@@ -977,9 +1048,7 @@ def tick(push):
             launch(pkg)
             in_flight.add(pkg)
         # Every package that no worker handled yet is triaged, as many as the
-        # triage workers that have not completed leave room for. So is one
-        # that is `triaged` or `porting` with neither a package file on main
-        # nor a pull request.
+        # triage workers that have not completed leave room for.
         uncovered = [
             state.normalize(package["name"])
             for package in dashboard
@@ -987,11 +1056,9 @@ def tick(push):
             and not package["rise_registry"]
             and package["css_class"] != "pure-py"
         ]
-        candidates = {
-            pkg
-            for pkg in ports
-            if status(pkg) == "queued" or (status(pkg) in ACTIVE and not port_file(pkg))
-        } | {pkg for pkg in uncovered if pkg not in ports}
+        candidates = {pkg for pkg in ports if status(pkg) == "queued"} | {
+            pkg for pkg in uncovered if pkg not in ports
+        }
         triages = sum(run["workflow"] == TRIAGE_WORKFLOW for run in workers.values())
         for pkg in sorted(candidates, key=port_order):
             if triages >= MAX_TRIAGES:
@@ -1109,19 +1176,25 @@ def tick(push):
         # that have a state file, then new versions.
         for pkg in sorted(port_builds, key=port_order):
             run = None
+            # A build is dispatched with one exact version: the one of the
+            # port. A port that has none is not built.
+            if reason := unsettled(pkg):
+                to_maintainer(pkg, reason)
+                continue
+            version = ports[pkg]["version"]
             if total >= MAX_JOBS:
                 actions[pkg] = "build waits for room"
             elif not push:
                 actions[pkg] = "would dispatch the build"
-                total += jobs(pkg)
+                total += jobs(pkg, version)
             else:
                 try:
-                    run = dispatch_pr_build(pkg)
+                    run = dispatch_pr_build(pkg, version)
                 except github.Error:
                     actions[pkg] = "build dispatch failed"
                 else:
                     actions[pkg] = "build dispatched"
-                    total += jobs(pkg)
+                    total += jobs(pkg, version)
             if run is not None:
                 builds[pkg] = {
                     "id": run,
@@ -1209,6 +1282,7 @@ def tick(push):
             runs=runs,
             actions=actions,
             finished=finished,
+            merged=merged,
             in_flight=in_flight,
             live=live,
             total=total,
@@ -1271,6 +1345,7 @@ def report(
     runs,
     actions,
     finished,
+    merged,
     in_flight,
     live,
     total,
@@ -1342,8 +1417,9 @@ def report(
     port_workers = {pkg for pkg, run in workers.items() if run["version"] is None}
     acted = {key for key in actions if isinstance(key, str)}
     for pkg in porting | waiting | in_flight | set(prs) | port_workers | acted:
-        # The version of a port is the one its package file declares on main.
-        version = next(iter(newest_first(version_jobs(pkg))), "")
+        # The version of a port is the one of its state file, which a
+        # merge deleted.
+        version = merged.get(pkg) or ports.get(pkg, {}).get("version") or ""
         build = ""
         if run := builds.get(pkg):
             build = f"[{run.get('conclusion') or run['status']}]({run['html_url']})"

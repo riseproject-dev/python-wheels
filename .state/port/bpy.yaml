@@ -1,4 +1,5 @@
 status: needs-maintainer
+version: 5.3.1
 run: 52282363979
 notes: |
   2026-12-28. PR #6599 is open (draft), head 478393ead "bpy: remove the push trigger" (a maintainer commit). Its pull_request run 52383026809 is the only red check: it was cancelled 3 minutes in, after setup selected 11 versions (4.5.14-4.5.18, 5.2.2-5.2.6, 5.3.0), each a build_deps job of about 21 h on riscv64. No bpy workflow defect is involved.

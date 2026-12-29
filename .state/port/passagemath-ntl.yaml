@@ -1,4 +1,5 @@
 status: needs-maintainer
+version: 10.8.17
 run: null
 notes: |
   Question: set `status: porting` (keep `run: null`) so the next tick dispatches the build of PR #6638 on its head commit. Nothing else is needed. If the status stays needs-maintainer, the orchestrator skips the package and the PR waits.

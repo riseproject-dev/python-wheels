@@ -6,6 +6,7 @@ A state file holds only what GitHub cannot report. A port has one file per
 package, `.state/port/<pkg>.yaml`:
 
     status: porting
+    version: 4.4.0     # the version that the port builds, from the triage on
     run: 52163354861   # the build dispatched on the branch, null before a dispatch
     rerun: true        # only when the worker judged the red runs a runner flake
     blocked_on:        # only with blocked-on-dependency
@@ -18,6 +19,17 @@ A port that waits for its triage is `queued`. A triage worker that finds a
 port is needed leaves `docs/packages/<pkg>.yaml` and sets `triaged`. The
 orchestrator sets `porting` when the package gets a place in the port flow and
 its port worker is launched.
+
+`version` is the one version that the port builds: the build of its pull
+request is dispatched with it, and it is the version that is backfilled once
+the pull request is merged, and no other. The final step of the triage writes
+it, from the package file it pushes, and only the maintainer changes it
+afterwards, to a version that the package file declares on main. A port must
+have one: a port that is `triaged` or `porting` becomes `needs-maintainer`
+when its file has no `version`, when main does not have its package file, or
+when that file does not declare its version. Only a package that was never
+triaged has none. A version that YAML would read as a number is quoted:
+`version: '1.17'`.
 
 A backfill has one file per version, `.state/backfill/<pkg>/<version>.yaml`:
 
@@ -84,7 +96,7 @@ BACKFILL_STATUSES = (
     "parked",
 )
 # The order in which a file lists its fields.
-FIELDS = ("status", "run", "rerun", "blocked_on", "notes")
+FIELDS = ("status", "version", "run", "rerun", "blocked_on", "notes")
 
 
 def normalize(name):
@@ -97,18 +109,26 @@ def path(pkg, version=None):
     return BACKFILL_DIR / pkg / f"{version}.yaml"
 
 
-def read(pkg, version=None):
-    """The state of pkg, or of one of its versions, or None without a valid state file."""
+def parse(text, port):
+    """The state that the text of a state file holds, or None when it is not valid.
+
+    `port` tells whether it is the file of a port or the one of a version.
+    """
     try:
-        entry = yaml.safe_load(path(pkg, version).read_text())
-    except (OSError, yaml.YAMLError):
+        entry = yaml.safe_load(text)
+    except yaml.YAMLError:
         return None
     if not isinstance(entry, dict):
         return None
-    # An empty `notes:` or `blocked_on:` is the same as none.
-    for field in ("notes", "blocked_on"):
+    # An empty `notes:`, `blocked_on:` or `version:` is the same as none.
+    for field in ("notes", "blocked_on", "version"):
         if entry.get(field) is None:
             entry.pop(field, None)
+    # `version: 1.10` is the number 1.1, and no version.
+    if "version" in entry and not (
+        isinstance(entry["version"], str) and entry["version"]
+    ):
+        return None
     if not isinstance(entry.get("notes", ""), str) or not (
         isinstance(entry.get("blocked_on", []), list)
         and all(isinstance(item, str) for item in entry.get("blocked_on", []))
@@ -119,8 +139,17 @@ def read(pkg, version=None):
     # bool is an int, and `run: true` is not a run.
     if entry.get("run") is not None and type(entry["run"]) is not int:
         return None
-    statuses = PORT_STATUSES if version is None else BACKFILL_STATUSES
+    statuses = PORT_STATUSES if port else BACKFILL_STATUSES
     return entry if entry.get("status") in statuses else None
+
+
+def read(pkg, version=None):
+    """The state of pkg, or of one of its versions, or None without a valid state file."""
+    try:
+        text = path(pkg, version).read_text()
+    except OSError:
+        return None
+    return parse(text, port=version is None)
 
 
 def read_ports():

@@ -1,4 +1,5 @@
 status: porting
+version: 10.8.17
 run: 52455503316
 notes: |
   Port worker 2026-12-29. No package/passagemath-gap branch or pull request

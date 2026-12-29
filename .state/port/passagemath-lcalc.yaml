@@ -1,4 +1,5 @@
 status: porting
+version: 10.8.17
 run: null
 notes: |
   Port 2026-12-29: first commit on package/passagemath-lcalc (no branch or PR existed before).

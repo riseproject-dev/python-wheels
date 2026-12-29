@@ -1,4 +1,5 @@
 status: triaged
+version: '26.27'
 notes: |
   Triaged 2026-12-28. PyPI latest is 26.27 (2026-06-30). It ships an sdist and manylinux2014_x86_64 wheels only (cp39-cp314). There is no aarch64, macOS or Windows wheel, and no riscv64 wheel on PyPI or pypi.riseproject.dev (simple page 404). main has no build-cysimdjson.yml and no package/cysimdjson PR exists. The gap is real: one compiled C++ extension, cysimdjson.cysimdjson.
 

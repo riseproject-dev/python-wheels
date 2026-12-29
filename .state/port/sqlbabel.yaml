@@ -1,4 +1,5 @@
 status: needs-maintainer
+version: 0.164.0
 notes: |
   Port worker 2026-12-28: no port started. The declared version no longer exists on PyPI, so there is nothing valid to build.
   Evidence: https://pypi.org/pypi/sqlbabel/0.164.0/json answers 404. The 0.164.0 release is gone for both sqlbabel and sqlbabel-cli; it was live at triage on 2026-12-27. PyPI now keeps only 0.100.0, 0.119.0, 0.121.0, 0.132.1, 0.139.0, 0.145.0, 0.161.0, 0.165.0 and 0.169.0 (latest). GitHub still has tag v0.164.0 (4946e1ce). Upstream tags a release every 3-5 hours (v0.165.0 to v0.170.0 on 2026-12-27/28). It deletes old PyPI releases to stay under the PyPI project size limit: scripts/check_pypi_project_room.sh in the upstream tree says "Delete old releases on PyPI". The manylinux wheels are about 50-60 MiB per project per release.
