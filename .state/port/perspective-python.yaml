@@ -1,6 +1,6 @@
 status: triaged
 notes: |
-  Triaged 2026-12-29 against live PyPI 5.13.1 (Requires-Python >=3.9, no
+  Triaged (and re-checked) 2026-12-29 against live PyPI 5.13.1 (Requires-Python >=3.9, no
   mandatory runtime deps, extras aiohttp/jupyter/robyn/starlette/tornado).
   Genuine gap: PyPI has cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64,
   macOS arm64, win_amd64 and pyemscripten plus an sdist, and none for riscv64.
@@ -14,10 +14,9 @@ notes: |
   protobuf, re2 and Boost, so collect their license files into the wheel the
   way upstream does.
 
-  The earlier blocker is gone. pyarrow 26.0.1 cp311 manylinux/musllinux riscv64
-  wheels are published (release pyarrow-v26.0.1-20261229040322). At triage
-  time the RISE simple index did not list them yet, so confirm that the
-  resolver picks them.
+  The earlier blocker is gone. pyarrow 26.0.1 cp311-cp313 manylinux_2_39 and
+  musllinux_1_2 riscv64 wheels are listed on pypi.riseproject.dev/simple/pyarrow/
+  (re-checked 2026-12-29).
 
   Build: maturin (>=1.13.3,<2) in rust/perspective-python, features
   abi3,generate-proto, built from an upstream v5.13.1 checkout. Upstream's
