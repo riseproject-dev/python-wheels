@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1653 of 2196 packages ported
-- 1329 of 11513 declared versions published
-- 10166 versions of 1630 packages pending, which would queue 45016 riscv64 jobs
+- 1329 of 11514 declared versions published
+- 10167 versions of 1630 packages pending, which would queue 45026 riscv64 jobs
 
 State files:
 
