@@ -694,7 +694,7 @@
   },"99": {
     "doc": "passagemath-libbraiding",
     "title": "passagemath-libbraiding",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-libbraiding . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-libbraiding --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.17-20261228174839 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . pip install passagemath-libbraiding==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.13-20261116150153 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-libbraiding . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-libbraiding --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.17-20261229183325 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . pip install passagemath-libbraiding==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.13-20261116150153 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . ",
     "url": "/project/passagemath-libbraiding/#passagemath-libbraiding",
     
     "relUrl": "/project/passagemath-libbraiding/#passagemath-libbraiding"
