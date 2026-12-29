@@ -1,14 +1,13 @@
 status: porting
 version: '26.27'
-run: 52469574078
-worker: 52479178744
+run: null
 notes: |
-  Port of 26.27 committed on package/cysimdjson (one commit: .github/workflows/build-cysimdjson.yml, no patches, package file unchanged). No pull request existed before this run. PyPI latest is still 26.27; no riscv64 wheel on PyPI, RISE simple page 404.
+  Repair of PR #6641 after build run 52469574078 (head 4583e15, attempt 1): cp312, cp313 and cp314 failed in the test step with "Ran 0 tests / NO TESTS RAN" (exit 5); cp311 was green only because Python 3.11 unittest exits 0 when it finds no test. Cause: _build-cibuildwheel.yml prefixes CIBW_TEST_SOURCES with the package dir, so the tests are copied to test_cwd/cysimdjson/test and `python -m unittest test` run from test_cwd found nothing. Deterministic, not a flake.
 
-  Source: the 26.27 tag (7db6630) still has setup.py version="24.12". Upstream main commit 1928d5dc269fda45fba99916234b3f1a8ada8317 ("Implement changes from PyPI publish cycle") has setup.py identical to PyPI's 26.27 sdist, so the workflow pins that ref and pre-build greps setup.py for version="<matrix.version>". A later version needs its own ref: the grep fails loudly until the ref is updated.
+  Fix (commit "cysimdjson: run upstream's tests from the copied test tree"): the test command does `cd cysimdjson` before upstream's `python -m unittest -v test`; the tests locate their JSON fixtures through __file__, and that directory holds only test/, so the installed wheel is what is imported.
 
-  Workflow: _build-cibuildwheel.yml over the setup matrix (cp311-cp314 manylinux), default manylinux_2_39_riscv64 image. Pre-build copies cysimdjson/simdjson/LICENSE and cysimdjson/pysimdjson/LICENSE to the root as LICENSE.simdjson / LICENSE.pysimdjson (setuptools default glob). Test: CIBW_TEST_SOURCES=test, asserts the extension is a .so and dist-info/licenses is exactly {LICENSE, LICENSE.simdjson, LICENSE.pysimdjson}, then upstream's `python -m unittest -v test`.
+  Local validation: porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba under QEMU (binfmt flags POCF), cibuildwheel 4.2.0 through the host Docker socket, same layout as CI (package dir cysimdjson, CIBW_TEST_SOURCES=cysimdjson/test, manylinux_2_39_riscv64), CIBW_BUILD=cp312-manylinux_riscv64, ~8 minutes: the old command reproduced NO TESTS RAN (rc 5), the new one ran 20 tests, OK, licence assertion passed. cp311, cp313 and cp314 left to CI.
 
-  Local validation: porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba under QEMU (binfmt flags POCF), cibuildwheel 4.2.0 with the host Docker socket, CIBW_BUILD=cp312-manylinux_riscv64: built cysimdjson-26.27-cp312-cp312-manylinux_2_39_riscv64.whl in ~6 minutes (GCC of the manylinux_2_39 image compiled simdjson 3.8.0 without the GCC 15 -Wtemplate-body error the triage feared), licence assertion passed, 20 tests ran, all OK. pending_versions.py --check passes. cp311, cp313 and cp314 are left to CI.
+  Source: upstream commit 1928d5dc269fda45fba99916234b3f1a8ada8317 (setup.py matches PyPI's 26.27 sdist; the 26.27 tag still says 24.12). PyPI latest is still 26.27, with no riscv64 wheel; RISE simple page 404.
 
-  Next: the orchestrator dispatches the build of 26.27 on the pull request branch; repair from that run if it is red.
+  Next: the orchestrator dispatches the build of 26.27 on the new head commit; repair from that run if it is red.
