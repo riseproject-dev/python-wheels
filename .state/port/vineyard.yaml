@@ -1,44 +1,41 @@
-status: queued
+status: triaged
 notes: |
-  Rechecked 2026-12-28. The vineyard port has a real gap. Only one runtime
-  dependency is still missing: pyarrow for cp311 riscv64.
+  Rechecked 2026-12-29. Every runtime dependency now has a riscv64 wheel, so
+  the port can go ahead. The targets are cp311 and cp312 manylinux.
 
   Gap: PyPI vineyard 0.24.2 (latest) ships only manylinux2014 x86_64/aarch64
   wheels for cp36-cp312, with no sdist. pypi.riseproject.dev/simple/vineyard/
-  returns 404. main has no build-vineyard.yml and no docs/packages/vineyard.yaml,
-  and no pull request exists on package/vineyard. The targets the port would get
-  are cp311 and cp312 manylinux.
+  returns 404. main has no build-vineyard.yml, and no pull request exists on
+  package/vineyard. The port has to build from the git tag v0.24.2 of
+  https://github.com/v6d-io/v6d (not archived). License: Apache-2.0 (LICENSE
+  at the tag).
 
-  Runtime deps of the 0.24.2 wheel (unconditional Requires-Dist):
+  Runtime deps of the 0.24.2 wheel (unconditional Requires-Dist), all on RISE
+  for cp311 and cp312:
   - vineyard-bdist==0.24.2: built here (build-vineyard-bdist.yml). The
     py3-none-manylinux_2_39_riscv64 wheel is on RISE.
-  - etcd-distro: built here (build-etcd-distro.yml). The 3.5.1 riscv64 wheel is
+  - etcd-distro: built here, the 3.5.1 riscv64 wheel is on RISE.
+  - pyarrow: 26.0.1 cp311 and cp312 manylinux/musllinux wheels are on RISE.
+  - numpy (2.4.3), pandas (3.1.2), pyyaml (6.0.4), psutil (7.2.2 cp311-abi3):
     on RISE.
-  - numpy: cp311 (2.4.3) and cp312 manylinux riscv64 wheels are on RISE.
-  - pandas: cp311 and cp312 wheels are on RISE.
-  - psutil: the cp311-abi3 wheel is on RISE.
-  - pyyaml: cp311 and cp312 wheels are on RISE.
   - argcomplete, click, makefun, sortedcontainers, treelib, setuptools: pure
     Python. lazy-import is sdist-only and pure Python.
-  - pyarrow: cp312 wheels are on RISE (16.1.0, 25.0.1, 26.0.0). No cp311 riscv64
-    wheel exists for any version on RISE or PyPI, so a cp311 vineyard wheel can
-    be neither installed nor tested. The cp311 targets of pyarrow are still
-    pending on main. pyarrow 26.0.1 is being backfilled
-    (.state/backfill/pyarrow/26.0.1.yaml, run 52289359795 in progress). Its
-    cp311 manylinux and musllinux builds passed in run 52144208845. Only the
-    musllinux cp312/cp315/cp315t test steps failed there.
-  Becomes available once pyarrow 26.0.1 is no longer pending. Then triage again
-  and write docs/packages/vineyard.yaml.
+  The build and test resolvers need PIP_EXTRA_INDEX_URL=
+  https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
 
-  Handoff for the later port (from the earlier triage, checked against upstream
-  v6d-io/v6d at v0.24.2): the license is Apache-2.0. Upstream's wheel recipe
-  (docker/pypa/Dockerfile.manylinux1-wheel) builds only the
-  vineyard_client_python and vineyard_llm_python targets, with
-  BUILD_VINEYARD_SERVER/IO/GRAPH=OFF. It needs a minimal static Apache Arrow C++
-  (docker/pypa/Dockerfile.manylinux1: CSV/filesystem/IPC, no Parquet/S3/gRPC),
-  glog and gflags built from source, and the vendored pybind11, mimalloc and
-  libcuckoo submodules. The sources have no x86 intrinsics.
-  USE_LIBUNWIND is soft-optional. Boost, etcd-cpp-apiv3 and the redis libraries
-  are needed only by the server build, which vineyard-bdist covers.
+  Upstream's wheel recipe (docker/pypa/Dockerfile.manylinux1-wheel) builds
+  only the vineyard_client_python and vineyard_llm_python targets, with
+  BUILD_VINEYARD_SERVER/IO/GRAPH=OFF. It needs a minimal static Apache Arrow
+  C++ (docker/pypa/Dockerfile.manylinux1: CSV/filesystem/IPC, no
+  Parquet/S3/gRPC), glog and gflags built from source, and the vendored
+  pybind11, mimalloc and libcuckoo submodules (checkout with submodules). The
+  sources have no x86 intrinsics. USE_LIBUNWIND is soft-optional. Boost,
+  etcd-cpp-apiv3 and the redis libraries are needed only by the server build,
+  which vineyard-bdist covers.
 
-  Unblocked by the orchestrator: pyarrow==26.0.1 now available.
+  Risks: building Arrow C++ from source makes the job long; the Arrow C++
+  version should match what upstream's Dockerfile pins, not the pyarrow
+  runtime version. Upstream classifiers stop at 3.12; the cp312 wheel exists
+  upstream, so both targets are real. A smoke test can import vineyard and
+  start a local vineyardd from vineyard-bdist (upstream's python tests need a
+  running server and etcd).
