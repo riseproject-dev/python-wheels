@@ -1,5 +1,6 @@
 status: backfilling
 run: 52495647744
+worker: 52571799539
 notes: |
   Backfill worker 2026-12-29: declared 23.0.1 in the local commit
   "pyarrow: add version 23.0.1". databricks-sql-kernel is
