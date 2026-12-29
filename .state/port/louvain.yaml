@@ -1,22 +1,37 @@
-status: queued
-worker: 52628565423
+status: triaged
+version: 0.8.2
 notes: |
-  Triaged 2026-12-28. louvain 0.8.2 (2024-03) is the latest PyPI release, sdist
-  plus cp37-cp311 and pp37-pp39 wheels, none for riscv64; no RISE index entry, no
-  build-louvain.yml on main, no package/louvain PR. Genuine gap: a C++ extension
-  that vendors and statically links the igraph C core (vendor/source/igraph,
-  IGRAPH_VERSION 0.10.10). Upstream (github.com/vtraag/louvain-igraph, GPL-3.0-or-later)
-  marks it superseded by leidenalg and unmaintained. The only target at or above the
-  CPython floor would be 3.11:manylinux (upstream ships no cp312+ wheels).
+  Re-triaged 2026-12-29. louvain 0.8.2 (2024-03) is the latest PyPI release: sdist
+  plus cp37-cp311 and pp37-pp39 wheels (manylinux x86_64/i686/aarch64, musllinux
+  x86_64/i686), none for riscv64. Not on pypi.riseproject.dev, no build-louvain.yml
+  on main, no package/louvain PR. Genuine gap: a C++ extension that builds and
+  statically links the vendored igraph C core (vendor/source/igraph, 0.10.10).
+  Source github.com/vtraag/louvain-igraph, tag 0.8.2 (4d4bad33); not archived, but
+  upstream marks it superseded by leidenalg. License GPL-3.0-or-later (LICENSE is
+  GPLv3, README "or any later version", classifier GPLv3+).
 
-  Blocker: setup.py install_requires is `igraph >=0.10.0,<0.12`, and the extension
-  receives python-igraph's igraph_t through graph.__graph_as_capsule()
-  (src/louvain/functions.py), so the installed python-igraph must be a 0.10/0.11
-  release whose C core is ABI-compatible with the vendored 0.10.10 core. The RISE
-  registry only has igraph 1.0.0 (docs/packages/igraph.yaml), which violates the pin.
-  igraph 0.11.9 (latest 0.11.x, cp39-abi3 upstream, would be 3.11-abi3 here) is not
-  declared in docs/packages/igraph.yaml; main builds igraph, so the backfill flow can
-  declare and build it. Re-triage once igraph 0.11.9 riscv64 wheels are published.
-  Given the deprecation, a maintainer may instead prefer to park this package.
+  Targets: 3.11:manylinux and 3.11:musllinux only (upstream ships no cp312+ wheels;
+  check_versions.py derived these). python_requires >=3.7.
 
-  Unblocked by the orchestrator: igraph==0.11.9 now available.
+  Former blocker cleared: install_requires is `igraph >=0.10.0,<0.12`, and the
+  extension takes python-igraph's igraph_t via graph.__graph_as_capsule()
+  (src/louvain/functions.py), so the installed python-igraph must be 0.10/0.11
+  with a 0.10-series C core. igraph 0.11.9 is now published on RISE as
+  cp311-abi3 manylinux and musllinux (docs/packages/igraph.yaml). Build and test
+  resolvers need PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true, and must resolve igraph 0.11.9, not 1.0.0 (the pin
+  excludes 1.x anyway).
+
+  Upstream recipe (.github/workflows/build.yml at 0.8.2): cibuildwheel 2.10.2,
+  CIBW_BEFORE_BUILD "yum install -y flex bison zlib-devel && pip install cmake
+  wheel && python setup.py build_c_core" (musllinux: "apk add flex bison zlib-dev"),
+  checkout with submodules and fetch-depth 0 (setuptools_scm versioning; the sdist
+  already contains vendor/source/igraph). Test: CIBW_TEST_REQUIRES=ddt,
+  CIBW_TEST_COMMAND "cd {project} && python -m unittest -v". CIBW_TEST_EXTRAS
+  test-musl names an extra that setup.py does not define (no-op).
+
+  Risks: the build compiles the whole igraph C core (moderate cost per row); its
+  vendored 0.10.10 core and its f2c/ARPACK arith configuration may need a riscv64
+  check (upstream passes an arith header only for macOS arm64). Old setuptools_scm
+  plus setup.py-driven build may need pinned build tools on current cibuildwheel.
+  The static C core is GPL: collect GPL sources for the publish.
