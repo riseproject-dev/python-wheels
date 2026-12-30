@@ -34,3 +34,46 @@ versions:
     sha256: 77854883ffd8589d58e2271db40f7cdda2bf1729cd29812eefaeac310bf1ca77
     requires-python: '>=3.8'
   - python: 3.14t:musllinux
+- version: 0.1.7
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+- version: 0.2.0
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 0.2.1
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 0.2.2
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 0.2.3
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
