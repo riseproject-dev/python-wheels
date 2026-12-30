@@ -24,10 +24,26 @@ versions:
     filename: gpl-sources.tar
     description: gcc
 - version: 1.1.0
+  tag: pytomlpp-v1.1.0-20261230035006
   files:
   - python: 3.11:manylinux
+    filename: pytomlpp-1.1.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: b144eadddf51077edc205d1c089ea977331f9c7e17103e6e0f3693efea5997e2
   - python: 3.11:musllinux
+    filename: pytomlpp-1.1.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: e95ad8a88dddec6569a41b3bb30ed43688cc4d0898248c40510631c85e2a8ed9
   - python: 3.12:manylinux
+    filename: pytomlpp-1.1.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 2c7573f909c58a778ccd9ab920b2cabb3fc1c7513e2edafa231aaa3ff8852ef2
   - python: 3.12:musllinux
+    filename: pytomlpp-1.1.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: a8c1bdc83e485e49de66724d444aa6806c544fcc48f4000f046a6b597cab30e1
   - python: 3.13:manylinux
+    filename: pytomlpp-1.1.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: e251b67308f18067e4f558af56fcd5d72a2a48e5be4ed39cb5e9f4606296b2f3
   - python: 3.13:musllinux
+    filename: pytomlpp-1.1.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: b7aae237333a6f489f5809d7c9f57e7956ef92de5a0d1ebb193c54f5bc4ed02f
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
