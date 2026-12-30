@@ -56,6 +56,8 @@ jobs:
       checkout-submodules: recursive
 
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's own test-command, restated so its {project} paths point into the checkout subdirectory.
+      cibw-test-command: "pytest {project}/tests/unit_tests.py {project}/tests/test_features.py"
       # numpy, a test requirement, has riscv64 wheels only on the RISE index.
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
 
