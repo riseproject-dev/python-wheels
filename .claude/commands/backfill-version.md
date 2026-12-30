@@ -117,7 +117,8 @@ notes: |
   - A release is not enough. The entry is available only when every
     interpreter and platform that the build of your version runs on has a
     wheel that it installs: the rows of the setup matrix of your version on
-    `main`. A dependency with manylinux wheels only blocks a build that has a
+    `main`, or the ones its declaration would give when you are to declare
+    it. A dependency with manylinux wheels only blocks a build that has a
     musllinux job, and one with no `cp314t` wheel blocks a free-threaded job.
     An ABI3 wheel serves its own CPython release and the later ones, and no
     free-threaded interpreter.
@@ -135,9 +136,11 @@ notes: |
   - When `main` declares that version, has published it, and it lacks one of
     your targets, list it too and say in `notes` which target its package
     file needs: the orchestrator adds no target, a maintainer does.
-  - Leave `blocked_on` out only when the missing piece is not a PyPI
-    distribution, such as a release binary of another project. Explain it in
-    `notes`; the maintainer then unblocks it by hand.
+  - `blocked-on-dependency` always has at least one entry: with none, the
+    run records `needs-maintainer`. When the missing piece is not a PyPI
+    distribution, such as a release binary of another project, the status is
+    `blocked`: say in `notes` what has to exist before a maintainer queues it
+    again.
 - While the package has a version in `needs-maintainer` or
   `blocked-on-dependency`, the orchestrator starts no other version of it.
   `blocked` holds only this version.

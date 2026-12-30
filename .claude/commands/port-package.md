@@ -143,9 +143,11 @@ notes: |
   - When `main` declares that version, has published it, and it lacks one of
     your targets, list it too and say in `notes` which target its package
     file needs: the orchestrator adds no target, a maintainer does.
-  - Leave `blocked_on` out only when the missing piece is not a PyPI
-    distribution, such as a release binary of another project. Explain it in
-    `notes`; the maintainer then unblocks it by hand.
+  - `blocked-on-dependency` always has at least one entry: with none, the
+    run records `needs-maintainer`. When the missing piece is not a PyPI
+    distribution, such as a release binary of another project, the status is
+    `blocked`: say in `notes` what has to exist before a maintainer queues it
+    again.
 - Keep `notes` factual and current: the evidence for the status, the dependency
   and blocker checks, what was validated locally, the pull request and run you
   acted on, and the exact next action. Every status other than `porting` needs

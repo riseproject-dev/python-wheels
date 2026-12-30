@@ -153,3 +153,36 @@ def test_interpreters(tmp_path, monkeypatch):
         assert orchestrator.version_jobs("pkg") == {"1.0": 3}
     finally:
         orchestrator.matrix.cache_clear()
+
+
+def test_interpreters_of_a_version_to_declare(tmp_path, monkeypatch):
+    """A version that main does not declare has the rows of its declaration."""
+    (tmp_path / "docs" / "packages").mkdir(parents=True)
+    (tmp_path / "docs" / "packages" / "pkg.yaml").write_text("versions: []\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(orchestrator.pending_versions, "DOCS_DIR", tmp_path)
+    monkeypatch.setattr(
+        orchestrator.upstream, "pypi", lambda name: {"releases": {"2.0": []}}
+    )
+    declared = (
+        "versions:\n- version: '2.0'\n  files:\n"
+        "  - python: 3.11:manylinux\n  - python: 3.11:musllinux\n"
+    )
+    monkeypatch.setattr(
+        orchestrator.upstream.check_versions,
+        "declare_in_text",
+        lambda text, versions, info: (declared, versions),
+    )
+    orchestrator.matrix.cache_clear()
+    orchestrator.declarable.cache_clear()
+    try:
+        assert orchestrator.interpreters("pkg", "2.0") == {
+            ("cp311", "manylinux"),
+            ("cp311", "musllinux"),
+        }
+        # PyPI does not know the version, or main has no file for the package.
+        assert orchestrator.interpreters("pkg", "3.0") == frozenset()
+        assert orchestrator.interpreters("other", "2.0") == frozenset()
+    finally:
+        orchestrator.matrix.cache_clear()
+        orchestrator.declarable.cache_clear()

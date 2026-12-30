@@ -675,6 +675,11 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         )
     elif refusal:
         entry = needs_maintainer(entry, refusal, run_url)
+    elif entry["status"] == "blocked-on-dependency" and not entry.get("blocked_on"):
+        # No tick would ever clear it, and nothing would say that it waits
+        # for the maintainer.
+        reason = "The session left `blocked-on-dependency` with no `blocked_on` entry"
+        entry = needs_maintainer(entry, reason, run_url)
     elif triage and entry["status"] in ("queued", "porting"):
         reason = "The triage session left no decision"
         entry = needs_maintainer(entry, reason, run_url)

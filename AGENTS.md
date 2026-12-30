@@ -459,9 +459,15 @@ available. An entry is a PyPI name, with an optional `==version`.
   that has one is available. A `py3-none-manylinux` or `py3-none-musllinux`
   wheel is built for one architecture: the dependency must have a riscv64
   one for each platform of the build.
-- When `main` does not declare the version that waits, no interpreter is
-  known: one riscv64 or `py3-none-any` wheel is enough, and so is a version
-  that `main` declares and that is not pending.
+- A version to declare has the interpreters that its declaration would give
+  it: the targets that upstream does not ship for riscv64.
+- When `main` has no package file for what waits, as for a package that was
+  never triaged, no interpreter is known: one riscv64 or `py3-none-any` wheel
+  is enough, and so is a version that `main` declares and that is not pending.
+- `blocked-on-dependency` always has a `blocked_on` list. A missing piece that
+  is not a PyPI distribution, such as a release binary of another project,
+  makes the status `blocked`. The final step of a worker run turns a
+  `blocked-on-dependency` file with no entry into `needs-maintainer`.
 - A dependency that is published and lacks an interpreter is never added by
   a tick: a maintainer adds the target to its package file. A version that
   `main` does not declare is declared: see "Versions to declare".

@@ -214,17 +214,46 @@ def version_jobs(name):
     return {version: len(rows) for version, rows in matrix(name).items()}
 
 
+@functools.cache
+def declarable(name, version):
+    """The rows of the setup matrix that a version would have once docs/packages/<name>.yaml declares it.
+
+    They are the rows of the targets that a declaration gives it: the ones
+    that upstream does not ship for riscv64. Nothing when main has no such
+    file, when PyPI does not know the version or when it cannot be declared.
+    """
+    file = Path(f"docs/packages/{name}.yaml")
+    if not version or not file.exists():
+        return []
+    info = upstream.pypi(name)
+    if info is None or version not in info.get("releases", {}):
+        return []
+    # Anything can raise on a file or an answer whose structure is not expected.
+    try:
+        text, _ = upstream.check_versions.declare_in_text(file.read_text(), [version], info)
+        entries = [
+            entry
+            for entry in yaml.safe_load(text)["versions"]
+            if str(entry["version"]) == version
+        ]
+        rows, _ = pending_versions.python_matrix(name, entries, {version})
+    except (SystemExit, Exception):  # noqa: BLE001
+        return []
+    return rows
+
+
 def interpreters(pkg, version):
     """The (interpreter, platform) pairs that a build of a version of pkg runs on.
 
     It is one pair per row of the setup matrix, such as `("cp314t",
     "musllinux")`. An ABI3 target counts as the interpreter that builds it.
-    Nothing when main does not declare the version.
+    For a version that main does not declare yet, they are the rows that its
+    declaration would give. Nothing when neither is known.
     """
     return frozenset(
         (row["python"], row["platform"])
         for name in members(pkg)
-        for row in matrix(name).get(version, [])
+        for row in matrix(name).get(version) or declarable(name, version)
     )
 
 
@@ -624,8 +653,8 @@ def available(entry, declared, needs=()):
     `needs` holds the (interpreter, platform) pairs that the build of what
     waits runs on. Every one of them must have a wheel that it installs: a
     version that has manylinux wheels only is not available to a build that
-    has a musllinux job. With no `needs`, because main does not declare the
-    version that waits, one riscv64 wheel is enough, and so is a version that
+    has a musllinux job. With no `needs`, because main has no package file
+    for what waits, one riscv64 wheel is enough, and so is a version that
     main declares and that is not pending.
     """
     name, version = requirement(entry)
