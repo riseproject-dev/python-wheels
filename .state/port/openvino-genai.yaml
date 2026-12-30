@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- openvino-tokenizers==2026.5.1.0
-- openvino==2026.5.1
+status: queued
 notes: |
   Re-triaged 2026-12-28. Genuine gap: latest openvino-genai 2026.5.1.0 ships
   cp311-cp315 and cp314t/cp315t wheels for manylinux x86_64/aarch64 only, with no
@@ -31,3 +28,5 @@ notes: |
   one cpXY-cpXY wheel per interpreter, including free-threaded 3.14t/3.15t.
   Install openvino and openvino-tokenizers from pypi.riseproject.dev when
   building and testing.
+
+  Unblocked by the orchestrator: openvino-tokenizers==2026.5.1.0, openvino==2026.5.1 now available.
