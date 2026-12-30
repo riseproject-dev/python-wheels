@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 18:33:36 +0000
+Subject: [PATCH] let element_ntl_gf2e build from the sdist
+
+Upstream-Status: To upstream [not yet submitted; pkgs/sagemath-pari/pyproject.toml.m4 on main still omits passagemath-ntl]
+
+sage/rings/finite_rings/element_ntl_gf2e.pyx includes
+sage/libs/ntl/decl.pxi, which only the passagemath-ntl wheel ships, and
+passagemath-ntl is not in [build-system] requires. A build from the
+monorepo finds the file under SAGE_ROOT/src, but a build from the sdist
+has only the source tree on its Cython include path, and cythonize fails
+with "'sage/libs/ntl/decl.pxi' not found". Declare passagemath-ntl as a
+build requirement and spell out the cimports of decl.pxi, which Cython
+resolves from the .pxd files that passagemath-ntl installs.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ pyproject.toml                               |  1 +
+ sage/rings/finite_rings/element_ntl_gf2e.pyx | 18 +++++++++++++++++-
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -8,6 +8,7 @@ requires = [
+     'passagemath-categories ~= 10.8.13.0',
+     'passagemath-modules ~= 10.8.13.0',
+     'passagemath-flint ~= 10.8.13.0',
++    'passagemath-ntl ~= 10.8.13.0',
+     'mpmath >=1.1.0, <1.4',
+     'cython >=3.1.0,<3.4.0',
+     'cysignals !=1.12.4; sys_platform == "win32"', 'cysignals >= 1.12.6; python_version >= "3.14"', 'cysignals >=1.11.2, != 1.12.0',
+diff --git a/sage/rings/finite_rings/element_ntl_gf2e.pyx b/sage/rings/finite_rings/element_ntl_gf2e.pyx
+--- a/sage/rings/finite_rings/element_ntl_gf2e.pyx
++++ b/sage/rings/finite_rings/element_ntl_gf2e.pyx
+@@ -31,7 +31,23 @@ from cysignals.memory cimport check_malloc, sig_free
+ from cysignals.signals cimport sig_on
+ from sage.ext.cplusplus cimport ccrepr, ccreadstr
+ 
+-include "sage/libs/ntl/decl.pxi"
++from sage.libs.ntl.types cimport *
++from sage.libs.ntl.ZZ cimport *
++from sage.libs.ntl.ZZ_pX cimport *
++from sage.libs.ntl.ZZ_p cimport *
++from sage.libs.ntl.ZZX cimport *
++from sage.libs.ntl.ZZ_pE cimport *
++from sage.libs.ntl.ZZ_pEX cimport *
++from sage.libs.ntl.GF2 cimport *
++from sage.libs.ntl.GF2X cimport *
++from sage.libs.ntl.GF2E cimport *
++from sage.libs.ntl.GF2EX cimport *
++from sage.libs.ntl.vec_GF2 cimport *
++from sage.libs.ntl.vec_GF2E cimport *
++from sage.libs.ntl.mat_ZZ cimport *
++from sage.libs.ntl.mat_GF2 cimport *
++from sage.libs.ntl.mat_GF2E cimport *
++from sage.libs.ntl.convert cimport mpz_to_ZZ, ZZ_to_mpz
+ from cypari2.paridecl cimport *
+ 
+ from sage.structure.richcmp cimport (richcmp,
+-- 
+2.56.1
+
