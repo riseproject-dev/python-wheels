@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- cmeel-omniorb
+status: queued
 notes: |
   Triaged 2026-12-28. Genuine gap: cmeel-omniorbpy 4.3.1 (latest on PyPI; the
   GitHub repo also has a tag v4.3.4.c0 that is not released to PyPI) ships cp38-cp312
@@ -22,3 +20,5 @@ notes: |
   number 0, run-tests = false). License: LGPL-2.0-or-later, from pyproject.toml at
   the tag. Upstream uses the cmeel release.yml workflow. Python 3.11/3.12 targets
   would be derived from upstream's cp311/cp312 wheels.
+
+  Unblocked by the orchestrator: cmeel-omniorb now available.
