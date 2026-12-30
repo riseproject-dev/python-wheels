@@ -1,5 +1,6 @@
 status: porting
 version: 10.8.17
+worker: 52799461957
 notes: |
   Triage 2026-12-30. Genuine gap. PyPI latest is 10.8.17 (requires-python >=3.11,<3.15): an sdist
   plus cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 x86_64/aarch64 and macOS,
