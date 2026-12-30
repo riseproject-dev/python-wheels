@@ -3,5 +3,13 @@ source-code: https://github.com/cmake-wheel/cmeel-openblas.git
 license: BSD-3-Clause
 versions:
 - version: 0.3.31
+  tag: cmeel-openblas-v0.3.31-20261230010330
   files:
   - python: 3.11:manylinux
+    filename: cmeel_openblas-0.3.31-0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5102933d13ff538691bc44323bf20476ec6fb9572ddf817795f523c0c3b07813
+    platform: manylinux
+    requires-python: '>= 3.10'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
