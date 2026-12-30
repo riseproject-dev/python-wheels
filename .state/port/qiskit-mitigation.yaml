@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- pauli-prop
+status: queued
 notes: |
   Genuine gap: qiskit-mitigation 0.3.0 (latest on PyPI, 2026-12-14) is the
   first release with a native extension: a Rust/PyO3 cdylib
@@ -36,3 +34,5 @@ notes: |
   qiskit-mitigation==0.1.1, so the resolver must fall back to an older
   runtime release; qiskit-ibm-runtime also pulls pydantic-core and
   ibm-platform-services.
+
+  Unblocked by the orchestrator: pauli-prop now available.
