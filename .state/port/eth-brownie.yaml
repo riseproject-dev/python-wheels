@@ -1,6 +1,6 @@
 status: porting
 version: 1.22.2
-run: null
+run: 52730161367
 notes: |
   Maintainer decision, 2026-12-30: eth-brownie is built without a test step, as upstream's
   release.yaml builds it. Commit 86b3fd49e85 on package/eth-brownie (PR #6665) removes

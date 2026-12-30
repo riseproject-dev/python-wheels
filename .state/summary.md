@@ -1,13 +1,13 @@
 ## Pipeline
 
 **75.7 %** of packages ported\
-**11.76 %** of declared versions published
+**11.74 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1663 of 2196 packages ported
-- 1391 of 11825 declared versions published
-- 10416 versions of 1634 packages pending, which would queue 45676 riscv64 jobs
+- 1391 of 11853 declared versions published
+- 10444 versions of 1641 packages pending, which would queue 45841 riscv64 jobs
 
 State files:
 
@@ -64,7 +64,7 @@ State files:
 | [icsneopy:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/icsneopy/1.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igwn-ligolw:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igwn-ligolw/2.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [igwn-segments:2.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/igwn-segments/2.1.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [indexed-bzip2:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/indexed-bzip2/2.1.0.yaml) | backfilling | 16 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52726287682) |  |  |  |
+| [indexed-bzip2:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/indexed-bzip2/2.1.0.yaml) | backfilling | 15 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52726287682) |  |  |  |
 | [infini-gram:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/infini-gram/2.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [joulescope:1.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/joulescope/1.7.4.yaml) | backfilling |  |  |  |  | build waits for room |
 | [keeper-pam-webrtc-rs:2.2.14](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/keeper-pam-webrtc-rs/2.2.14.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -179,14 +179,14 @@ State files:
 | [typecode-libmagic:5.39.210531](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/typecode-libmagic/5.39.210531.yaml) | backfilling |  |  |  |  | build waits for room |
 | [vesin-torch:0.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/vesin-torch/0.7.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [vina:1.2.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/vina/1.2.7.yaml) | backfilling |  |  |  |  | build waits for room |
-| [warp-lang:1.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/warp-lang/1.14.0.yaml) | backfilling |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52628655062) |  |  | worker launched |
+| [warp-lang:1.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/warp-lang/1.14.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52628655062) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52729730015) |  |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/wxpython/4.4.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52714487158) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52721455900) |  |  |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [databricks-sql-kernel:1.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/databricks-sql-kernel.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52724396045) |  | [#6668](https://github.com/riseproject-dev/python-wheels/pull/6668) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52698616858) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52708918938) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
-| [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | porting |  |  |  | [#6665](https://github.com/riseproject-dev/python-wheels/pull/6665) | build waits for room |
+| [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52730161367) |  | [#6665](https://github.com/riseproject-dev/python-wheels/pull/6665) | build dispatched |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [opengeode-io:8.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opengeode-io.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52702792981) |  | [#6663](https://github.com/riseproject-dev/python-wheels/pull/6663) | rerun waits for room |
 | [openvino-genai:2026.5.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openvino-genai.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52729373964) |  |  |
@@ -210,13 +210,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [pydantic-core](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pydantic-core.yaml) |  |  |  |  |  | pushed: pydantic-core: declare 5 versions |
-| [pyzmq](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyzmq.yaml) |  |  |  |  |  | pushed: pyzmq: declare v27.3.0 |
-| [rpds-py](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rpds-py.yaml) |  |  |  |  |  | pushed: rpds-py: declare v2026.9.1, v2026.12.2 |
-| [scipy-openblas32](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scipy-openblas32.yaml) |  |  |  |  |  | pushed: scipy-openblas32: declare v0.3.34.237.1, v0.3.34.481.7, v0.3.34.481.8 |
-| [scipy-openblas64](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/scipy-openblas64.yaml) |  |  |  |  |  | pushed: scipy-openblas64: declare v0.3.34.237.1, v0.3.34.481.7, v0.3.34.481.8 |
-| [sqlalchemy](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlalchemy.yaml) |  |  |  |  |  | pushed: sqlalchemy: declare 5 versions |
-| [tokenizers](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tokenizers.yaml) |  |  |  |  |  | pushed: tokenizers: declare v0.23.3, v1.0.0, v1.0.1 |
-| [unicode-segmentation-rs](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/unicode-segmentation-rs.yaml) |  |  |  |  |  | pushed: unicode-segmentation-rs: declare v1.0.0, v1.0.1 |
-| [watchfiles](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/watchfiles.yaml) |  |  |  |  |  | pushed: watchfiles: declare v1.3.0 |
-| [xxhash](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/xxhash.yaml) |  |  |  |  |  | pushed: xxhash: declare v3.4.2, v3.5.1, v3.6.1 |
