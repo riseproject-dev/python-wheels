@@ -1,10 +1,15 @@
-status: porting
+status: blocked-on-dependency
 version: 2.4.4
 run: 52724390416
-worker: 52747590768
+blocked_on:
+- cmeel-assimp==5.4.3.1
+- cmeel-octomap==1.10.0
+- cmeel-qhull==8.0.2.1
+- cmeel-zlib==1.3.2
 notes: |
-  Port in flight: .github/workflows/build-hpp-fcl.yml committed on package/hpp-fcl (one commit), no patches, no change to docs/packages/hpp-fcl.yaml. PyPI latest is still 2.4.4 (frozen; upstream moved to coal). No pull request existed before this run.
-  Workflow: cmake-wheel/hpp-fcl tag v2.4.4.c3 with submodules, cibuildwheel per setup-matrix row (cp311/cp312 x manylinux/musllinux), upstream's x86_64 env (CMEEL_JOBS=1, CMEEL_TEST_JOBS=1, CMEEL_RUN_TESTS=ON) plus PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true, repair "cp {wheel} {dest_dir}" (upstream skips repair). verify_wheels checks the wheel tag, cmeel.prefix/lib/libhpp-fcl.so, the hppfcl extension and LICENSE, and on manylinux rows installs the wheel with uv and runs a collide/distance smoke test.
-  Local run (2026-12-30, 07:37-09:40 UTC, budget spent): quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 under QEMU, cp312, pip wheel with the workflow env but CMEEL_JOBS=4. Every build dependency resolved to a RISE wheel (eigenpy 3.5.1, cmeel-boost 1.83.0, cmeel-assimp 5.4.3.1, cmeel-octomap 1.10.0, cmeel-qhull 8.0.2.1, numpy 1.26.4). The library and all tests compiled and 33/33 CTest tests passed (C++ and py-*). cmeel's following "cmake --build -t install" then died in gmake with "Cannot allocate memory" while re-checking a test target, with the host at 14 GB free: taken for a qemu-user artifact, left to CI. No wheel was produced locally, so the wheel-content assertions and the smoke test are unverified.
-  Risk on musllinux rows: RISE has only manylinux riscv64 wheels of cmeel-assimp, cmeel-octomap and cmeel-qhull (their workflows build cp312-manylinux only), so those rows build the three from their self-contained PyPI sdists, and musl users would have to as well. If a maintainer prefers, add musllinux targets to those three packages first.
-  Next: the orchestrator dispatches the PR build. If red, read the failing row's log; a CTest timeout or the install step are the first suspects.
+  PR #6669 (draft, head 6896475e4, one commit: .github/workflows/build-hpp-fcl.yml, no patches, package file untouched). No review feedback. PyPI latest is still 2.4.4 (upstream moved to coal).
+  Build run 52724390416 (attempt 1) on the head commit: cp311-manylinux and cp312-manylinux green (about 2h17 each, wheels built with CMEEL_RUN_TESTS=ON in-build CTest passing, verify step passed). Both musllinux rows red within 13-23 min, while installing build dependencies, not in hpp-fcl itself.
+  Cause: hpp-fcl 2.4.4 requires cmeel-assimp>=5.3.1,<6, cmeel-octomap>=1.9.8.2,<2 and cmeel-qhull>=8.0.2.1,<8.0.3, and cmeel-assimp requires cmeel-zlib. RISE publishes these four only as py3-none-manylinux_2_39_riscv64 (cmeel-assimp 5.4.3.1/6.0.5, cmeel-octomap 1.10.0, cmeel-qhull 8.0.2.1, cmeel-zlib 1.3.2). PyPI has no riscv64 wheel for any of them. So on musllinux pip builds them from sdist, and those builds fail under musl: cp311 in cmeel-octomap's own CTest (test_color_tree "3431!=1034"), cp312 in cmeel-zlib ("No rule to make target 'test'" when cmeel runs its tests). eigenpy 3.5.1 and cmeel-boost 1.83.0 already have cp311/cp312 musllinux riscv64 wheels on RISE.
+  Needs a maintainer: docs/packages/cmeel-assimp.yaml (5.4.3.1), cmeel-octomap.yaml (1.10.0), cmeel-qhull.yaml (8.0.2.1) and cmeel-zlib.yaml (1.3.2) declare manylinux targets only. Each needs a musllinux target slot, with its build-<pkg>.yml building it, and a published musllinux_1_2_riscv64 wheel. Build cmeel-zlib first, because cmeel-assimp depends on it. The orchestrator adds no target.
+  Once those wheels are published, return to porting. The orchestrator should then rerun or redispatch the PR build. The branch needs no change: the workflow already uses PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true, so the musllinux rows will pick up the new wheels.
+  No local run this iteration: the failure is a missing dependency, not a defect in the workflow.
