@@ -1,2 +1,47 @@
-status: queued
-worker: 52734357649
+status: triaged
+version: 2.0.0
+notes: |
+  Gap: chonkie 2.0.0 (released 2026-12-30) is a Rust rewrite. Its wheels are
+  cp310-abi3 for manylinux x86_64 (2014), manylinux_2_28 aarch64, macOS and
+  Windows, with no riscv64 and no musllinux. Releases up to 1.7.0 were
+  py3-none-any. The wheel holds one extension, chonkie/chonkie.abi3.so, built
+  by maturin 1.17.1. It needs only libc, libm, libgcc_s, libpthread, librt and
+  libdl. There is no RISE wheel and no earlier pull request.
+
+  Source and license: https://github.com/feyninc/chonkie at tag v2.0.0 (not
+  archived), MIT according to LICENSE and the workspace Cargo.toml.
+
+  Build: maturin (>=1.8,<2). The wheel comes from crates/chonkie-python, a PyO3
+  0.29 cdylib with features ["extension-module"] and default "hub". In the
+  sdist the root pyproject.toml sets manifest-path
+  crates/chonkie-python/Cargo.toml. In the repository, release.yml calls
+  PyO3/maturin-action with `--release --out dist` and
+  working-directory crates/chonkie-python, which has its own pyproject.toml.
+  The aarch64 job uses manylinux 2_28. The workspace uses Rust edition 2024,
+  so it needs a recent stable rustc. Release profile: lto, codegen-units=1,
+  strip.
+
+  ABI3 floor: crates/chonkie-python/Cargo.toml declares pyo3 feature
+  abi3-py310. Patch it to abi3-py311 so that the build really targets the
+  3.11 limited API (a single 3.11-abi3:manylinux target), and assert the
+  cp311-abi3 tag. Do not rename the wheel. requires-python stays >=3.10
+  upstream, so the patch can raise it to >=3.11 too.
+
+  Crate audit (Cargo.lock at 2.0.0): no closed or prebuilt payloads.
+  - ring 0.17.14 through rustls/ureq/hf-hub (feature hub) supports riscv64.
+  - tokie 0.2.1, pretokie 0.2.1, sirocco 0.4.3 and adler32furious 0.1.2 have
+    x86_64 (AVX2/AVX-512/BMI2) and aarch64 (NEON) kernels behind cfg, and a
+    scalar fallback for every other architecture. There is no compile_error.
+  - sirocco's build.rs only probes the rustc version, for prefetch.
+  - zmij's build.rs is a rustc probe as well.
+  This is a source audit only. No cargo check was run for riscv64.
+
+  Runtime Python dependencies: none (no Requires-Dist). Build: maturin. Test:
+  pytest. Upstream CI (ci.yml, job python) runs `maturin develop --release`
+  then `pytest -v` in crates/chonkie-python, with tests/test_chonkie.py. The
+  tests do not appear to download tokenizers. The Rust tests that use real
+  Hugging Face tokenizers are a separate cargo job, with --include-ignored.
+
+  Risks: LTO with codegen-units=1 makes the riscv64 build slow, but the crate
+  tree is small (about 150 crates). There is no musllinux target because
+  upstream ships none.
