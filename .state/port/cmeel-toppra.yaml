@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.6.8
 notes: |
   Checked 2026-12-28. The gap is real: PyPI's latest is still 0.6.8 (build number 1), with no

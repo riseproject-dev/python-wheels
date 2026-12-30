@@ -1,31 +1,4 @@
-status: porting
-version: 0.2.1
-run: 52831173595
+status: queued
 notes: |
-  Triage holds: pauli-prop 0.2.1 (still the latest on PyPI) ships only
-  cp310-abi3 x86_64/aarch64/macOS/Windows wheels; nothing for riscv64 on
-  PyPI or pypi.riseproject.dev. No branch or pull request existed before
-  this iteration.
-
-  Commit on package/pauli-prop adds .github/workflows/build-pauli-prop.yml
-  (setup matrix -> _build-cibuildwheel.yml, upstream tag 0.2.1, rustup in
-  before-all, RUSTUP_TOOLCHAIN=stable as upstream, PIP_EXTRA_INDEX_URL plus
-  PIP_PREFER_BINARY for the test resolver, upstream test-command
-  `pytest {project}/test` with an abi3 .so and LICENSE.txt assertion, and a
-  post-build check of the cp311-abi3 manylinux riscv64 wheel name) and
-  patches/pauli-prop/0.2.1/0001-build-against-the-CPython-3.11-limited-API.patch
-  (pyo3 abi3-py310 -> abi3-py311, Inappropriate). docs/packages/pauli-prop.yaml
-  is unchanged.
-
-  Local validation in the porting image under QEMU
-  (ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26):
-  patched tag built with pip wheel on CPython 3.11 (uv) in 8m22s, giving
-  pauli_prop-0.2.1-cp311-abi3-linux_riscv64.whl with _accelerate.abi3.so
-  and dist-info/licenses/LICENSE.txt. Installed with [test] from the RISE
-  index: every dependency was a wheel (qiskit 2.6.1, qiskit-aer 0.18.4,
-  numpy 2.4.3, scipy 1.17.1, rustworkx 0.18.1, psutil, coverage). Upstream
-  tests: 7 passed in 8.4s. Left to CI: the cibuildwheel run in the
-  manylinux_2_39 image, auditwheel repair and the publish dry run.
-
-  Next: the orchestrator dispatches the build on the pull request branch;
-  a red run gets a repair worker.
+  Queued by the orchestrator. A blocked package waits for it:
+  - pauli-prop, for qiskit-mitigation
