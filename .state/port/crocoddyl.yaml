@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- libcrocoddyl==3.2.1.1
-- pin==4.1.0
+status: queued
 notes: |
   Re-triaged 2026-12-28. A real gap: crocoddyl 3.2.1.1 (PyPI latest, requires_python >=3.10)
   ships cp310-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels and an sdist, with no riscv64
@@ -27,3 +24,5 @@ notes: |
   What changes this status: libcrocoddyl 3.2.1.1 publishes to RISE, and pin 4.1.0 cp311 publishes
   too. Then triage again. The package file would declare 3.11-3.14 manylinux, derived from
   upstream's cp310-cp314 with the 3.11 floor applied.
+
+  Unblocked by the orchestrator: libcrocoddyl==3.2.1.1, pin==4.1.0 now available.
