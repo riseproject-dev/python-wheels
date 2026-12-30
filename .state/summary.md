@@ -12,9 +12,9 @@
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 176 backfilling, 10 triaged, 8 porting, 1 queued
+- **Moving:** 176 backfilling, 10 triaged, 8 porting
 - **Waiting:** 133 blocked, 94 blocked-on-dependency
-- **Closed:** 348 parked, 238 no-gap, 18 not-applicable
+- **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
 </details>
 
@@ -163,7 +163,7 @@ State files:
 | [qiskit-aer:0.18.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/qiskit-aer/0.18.4.yaml) | backfilling |  |  |  |  | build waits for room |
 | [quantile-forest:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/quantile-forest/1.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [qutip:5.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/qutip/5.4.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [redislite:6.2.912183](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/redislite/6.2.912183.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52735640622) |  |  |  |
+| [redislite:6.2.912183](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/redislite/6.2.912183.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52735640622) |  |  |  |
 | [ripser:0.7.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ripser/0.7.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [rnet:2.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/rnet/2.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [roaringbitmap:0.7.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/roaringbitmap/0.7.4.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -221,7 +221,6 @@ State files:
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [tqdist](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tqdist.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52738500652) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
