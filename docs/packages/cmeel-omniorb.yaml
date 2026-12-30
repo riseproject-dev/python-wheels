@@ -3,8 +3,21 @@ source-code: https://github.com/cmake-wheel/cmeel-omniorb.git
 license: LGPL-2.1-or-later AND GPL-2.0-or-later
 versions:
 - version: 4.3.4
+  tag: cmeel-omniorb-v4.3.4-20261230072713
   files:
   - python: 3.11:manylinux
+    filename: cmeel_omniorb-4.3.4-1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: a5454db431ddceeb1e97db69c497d3548356b612add06699a42109d6a3f44aec
+    requires-python: '>= 3.10'
   - python: 3.12:manylinux
+    filename: cmeel_omniorb-4.3.4-1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 7ab7d5ecfd321e2c38ff8bbdfa3e37fda2a0434d4ac5f5e4bdbac5b0fd1e8f90
+    requires-python: '>= 3.10'
   - python: 3.13:manylinux
+    filename: cmeel_omniorb-4.3.4-1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: df8b95f5e4e386a2ece3c36a6dc74cb3d575f62d1e84cbf3fa1d5e16b026c442
+    requires-python: '>= 3.10'
   - python: 3.14:manylinux
+    filename: cmeel_omniorb-4.3.4-1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: ff0a83f0410f6b0bfc154051747ef462e8a0200831700fc675ebcc3915c57f01
+    requires-python: '>= 3.10'
