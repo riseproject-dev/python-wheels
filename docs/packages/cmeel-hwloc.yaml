@@ -4,6 +4,15 @@ license: Apache-2.0 AND BSD-3-Clause
 versions:
 - version: 2.11.2
   patched: true
+  tag: cmeel-hwloc-v2.11.2-20261230000445
   files:
   - python: 3.11:manylinux
+    filename: cmeel_hwloc-2.11.2-0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 162ff42d1a42f59cf18be502289071de44f56acf219035d72d0c5da9aabb87a4
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.11:musllinux
+    filename: cmeel_hwloc-2.11.2-0-py3-none-musllinux_1_2_riscv64.whl
+    sha256: 6eda421b16316bc4699d8c7a236922387903afc3f031176af4faab7055d733e2
+    platform: musllinux
+    requires-python: '>= 3.8'
