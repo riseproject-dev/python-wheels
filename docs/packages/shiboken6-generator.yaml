@@ -6,6 +6,7 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 6.12.0
+  patched: true
   files:
   - python: 3.11-abi3:manylinux
 - version: 6.12.1
