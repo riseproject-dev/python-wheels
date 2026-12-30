@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- opengeode-core==20.10.2
+status: queued
 notes: |
   Checked 2026-12-28. The gap is real, but a runtime dependency is missing.
 
@@ -9,3 +7,5 @@ notes: |
   Blocker: 8.9.0 requires opengeode-core==20.*,>=20.9.0 and numpy==2.*,>=2.5.5. RISE has numpy 2.5.5 for riscv64 (cp312-cp315, manylinux and musllinux; no cp311). For opengeode-core it has only 18.5.1. docs/packages/opengeode-core.yaml declares versions up to 19.4.0, and the latest opengeode-core on PyPI is 20.10.2, so opengeode-core==20.10.2 is listed as a version to declare and build on main. The sibling opengeode-inspector is held up by the same core 20.x gap.
 
   Risk to weigh in the next triage, from the earlier notes, still relevant: opengeode-io builds against the OpenGeode C++ SDK (headers and CMake config, find_package(OpenGeode REQUIRED CONFIG)). Upstream gets that SDK from an x86_64-only GitHub release asset, OpenGeode-<ver>-rhel-private.tar.gz, using Geode-solutions/actions cpp-deploy-linux-python.yml. The opengeode-core riscv64 wheel ships only opengeode/lib64/*.so and share/proj, with no headers and no *Config.cmake, and build-opengeode-core.yml uploads nothing else. So even after core 20.10.2 is published, a port would have to (a) rebuild the OpenGeode superbuild from source at the same config inside build-opengeode-io.yml and auditwheel --exclude the core libraries, or (b) get a riscv64 SDK artifact through a separately reviewed change to build-opengeode-core.yml. Option (a) is a multi-hour build that breaks easily on ABI mismatches. Beyond that, OpenGeode-IO's own superbuild only adds assimp and pugixml.
+
+  Unblocked by the orchestrator: opengeode-core==20.10.2 now available.

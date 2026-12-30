@@ -1,8 +1,0 @@
-status: backfilling
-run: 52604544384
-notes: |
-  Run 52569362906 (attempt 1): all five build jobs (cp311-cp315 manylinux) failed after about 3 min in the Libraries step, on /opt/python/cpcp314-cpcp314/bin/python, exit 127 (job 162657258688). Cause: since 8cc301cfc (2026-11-05) the setup matrix gives `python` as the tag (cp314) and `python-version` as the dotted version (3.14). The workflow still prefixed `python` with "cp" and passed it as CMake PYTHON_VERSION. No opengeode-core build had run since that change. This is the first fix for this problem.
-  Fix, the local commit "opengeode-core: fix build": Get info writes tag=${{ matrix.python }}-${{ matrix.python }}, and Compile passes PYTHON_VERSION=${{ matrix['python-version'] }}, the "3.14" form that upstream's cpp-deploy-linux-python.yml passes. Nothing else changed. This applies to every declared version.
-  Local check, quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 (the job image) under QEMU, cp314, v20.10.2 with its patches applied: the old steps reproduce the exit 127. The new Get info, Libraries and pip-compile steps pass (numpy==2.*,>=2.5.5), and so does the top-level cmake configure of Compile (about 1 min). A pybind11 v3.1.0 find_package probe fails with cp314 and finds python3.14 with 3.14. The full build (about 3 h on CI, more than 5 h under QEMU per the earlier declaration check) was not run.
-  Still not checked on riscv64, from the declaration: the OpenGeode link, Compile wheel (pybind11-stubgen/mypy stub gates) and Test wheel. If the next run fails, look there first.
-  Context: opengeode-inspector 6.24.3 is blocked-on-dependency on this version (needs opengeode-core==20.*,>=20.10.2). Its declaration commit is 8c2844d54.
