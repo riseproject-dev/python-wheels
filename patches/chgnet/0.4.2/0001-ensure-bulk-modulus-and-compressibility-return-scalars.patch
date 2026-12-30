@@ -1,0 +1,37 @@
+Upstream-Status: Backport [https://github.com/CederGroupHub/chgnet/commit/abeb13638fa170ed612af429cee32543519ecd64]
+
+EquationOfState.get_bulk_modulus() and get_compressibility() return pymatgen FloatWithUnit
+values. MolecularDynamics passes the bulk modulus into ASE's NPT pfactor, and current
+pymatgen cannot multiply a FloatWithUnit with an array, so the Nose-Hoover NPT run fails
+with "only 0-dimensional arrays can be converted to Python scalars" on every architecture.
+Upstream returns plain floats after v0.4.2.
+
+diff --git a/chgnet/model/dynamics.py b/chgnet/model/dynamics.py
+index 99b21f4..c00cce7 100644
+--- a/chgnet/model/dynamics.py
++++ b/chgnet/model/dynamics.py
+@@ -889,9 +889,9 @@ class EquationOfState:
+                 "Equation of state needs to be fitted first through self.fit()"
+             )
+         if unit == "eV/A^3":
+-            return self.bm.b0
++            return float(self.bm.b0)
+         if unit == "GPa":
+-            return self.bm.b0_GPa
++            return float(self.bm.b0_GPa)
+         raise ValueError("unit has to be eV/A^3 or GPa")
+ 
+     def get_compressibility(self, unit: str = "A^3/eV") -> float:
+@@ -910,9 +910,9 @@ class EquationOfState:
+                 "Equation of state needs to be fitted first through self.fit()"
+             )
+         if unit == "A^3/eV":
+-            return 1 / self.bm.b0
++            return float(1 / self.bm.b0)
+         if unit == "GPa^-1":
+-            return 1 / self.bm.b0_GPa
++            return float(1 / self.bm.b0_GPa)
+         if unit in {"Pa^-1", "m^2/N"}:
+-            return 1 / (self.bm.b0_GPa * 1e9)
++            return float(1 / (self.bm.b0_GPa * 1e9))
+         raise NotImplementedError("unit has to be one of A^3/eV, GPa^-1 Pa^-1 or m^2/N")
