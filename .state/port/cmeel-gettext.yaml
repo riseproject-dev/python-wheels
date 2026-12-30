@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- cmeel-automake
+status: queued
 notes: |
   Triaged 2026-12-28 against cmeel-gettext 0.22.4, the latest on PyPI (build tags -0 and -1, upstream tags v0.22.4.c0 and v0.22.4.c1 of https://github.com/cmake-wheel/cmeel-gettext). main has no build-cmeel-gettext.yml and no docs/packages/cmeel-gettext.yaml, no pull request exists on package/cmeel-gettext, and pypi.riseproject.dev/simple/cmeel-gettext/ has no wheel.
 
@@ -13,3 +11,5 @@ notes: |
   Upstream recipe for the port worker: .github/workflows/release.yml, cibuildwheel cp313 only on manylinux_2_28 with CIBW_REPAIR_WHEEL_COMMAND "" and CMEEL_LOG_LEVEL=DEBUG; the test only pip-installs the wheel from a local simple503 index after `pip install cmeel cmeel-automake`. Mirror build-cmeel-m4.yml (same wrapper family). cmeel-m4 1.4.20 is on RISE; cmeel-automake/cmeel-autoconf must come from RISE via PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY=true. The build downloads gettext-0.22.4.tar.xz from ftpmirror.gnu.org (mirror outage = flake).
 
   Condition to change: a riscv64 wheel of cmeel-automake on PyPI or RISE; then triage again and write the package file.
+
+  Unblocked by the orchestrator: cmeel-automake now available.
