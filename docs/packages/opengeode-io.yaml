@@ -1,0 +1,11 @@
+package-name: opengeode-io
+source-code: https://github.com/Geode-solutions/OpenGeode-IO
+license: MIT
+versions:
+- version: 8.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
