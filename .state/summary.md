@@ -12,15 +12,14 @@
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 175 backfilling, 10 triaged, 8 porting, 4 queued
-- **Waiting:** 133 blocked, 92 blocked-on-dependency
+- **Moving:** 175 backfilling, 10 triaged, 8 porting, 3 queued
+- **Waiting:** 133 blocked, 93 blocked-on-dependency
 - **Closed:** 348 parked, 237 no-gap, 18 not-applicable
 
 </details>
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [pymatching:2.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pymatching.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -96,7 +95,7 @@ State files:
 | [nle:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/nle/1.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [nmea2000:2026.12.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/nmea2000/2026.12.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [nmslib:2.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/nmslib/2.1.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [numpy:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/numpy/2.6.0.yaml) | backfilling | 12 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52739345336) |  |  |  |
+| [numpy:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/numpy/2.6.0.yaml) | backfilling | 11 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52739345336) |  |  |  |
 | [obstore:0.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/obstore/0.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxoptimizer:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxoptimizer/0.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxruntime:1.32.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.32.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -221,7 +220,6 @@ State files:
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [passagemath-iml](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-iml.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52738482366) |  |  |
 | [pauli-prop](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pauli-prop.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52738488477) |  |  |
 | [polars](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/polars.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52738494985) |  |  |
 | [tqdist](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tqdist.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52738500652) |  |  |
