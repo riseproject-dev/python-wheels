@@ -1,13 +1,11 @@
 status: porting
 version: 0.6.5
-worker: 52739654821
+run: null
 notes: |
-  Gap: PyPI 0.6.5 (latest, 2026-11-06) ships cp310-cp315 wheels for manylinux and musllinux on x86_64 and aarch64, macOS x86_64/arm64, and an sdist. There is no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/pybloomfiltermmap3/ returns 404. No package/pybloomfiltermmap3 PR exists. The earlier no-gap note was for 0.6.3, which had no Linux wheels at all. It no longer applies.
+  Gap: PyPI 0.6.5 (still the latest on 2026-12-30) ships cp310-cp315 manylinux/musllinux wheels for x86_64 and aarch64 only; no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/pybloomfiltermmap3/ is 404. Source github.com/prashnts/pybloomfiltermmap3 tag v0.6.5 (64278eb), MIT, no vendored third-party code, no runtime deps. Build deps setuptools and cython are pure (cython 3.3.2 py3-none-any).
 
-  Source: https://github.com/prashnts/pybloomfiltermmap3, tag v0.6.5 (commit 64278eb). License MIT: the LICENSE file is MIT text, and pyproject has license = "MIT" and license-files = ["LICEN[CS]E*"].
+  Workflow: .github/workflows/build-pybloomfiltermmap3.yml on local package/pybloomfiltermmap3, one commit. It uses _build-cibuildwheel.yml with the upstream checkout at v<version>, the setup matrix (10 rows: cp311-cp315, manylinux and musllinux), upstream's test (`python -m tests`), and a post-build check of the wheel name, the riscv64 .so and dist-info/licenses/LICENSE. The test command runs `cd pybloomfiltermmap3` first because the shared workflow stages test-sources under the package directory. Without it the result is "No module named tests", which was reproduced locally.
 
-  Build: setuptools plus Cython (build-system requires ["setuptools", "cython"], no pins). setup.py builds one Extension "pybloomfilter" from src/mmapbitarray.c, bloomfilter.c, md5.c, primetester.c, MurmurHash3.c and pybloomfilter.pyx. The C is portable, with no SIMD or arch-specific code. "x86" appears only in MurmurHash3 function names. There are no runtime dependencies (requires_dist empty) and no external system libraries. requires-python >=3.10.
+  Local validation: porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26 under QEMU (binfmt flags POCF), running cibuildwheel 4.2.0 with the host Docker socket. cp312-manylinux_riscv64 built pybloomfiltermmap3-0.6.5-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl, and 37 tests passed (about 6 min). cp314-musllinux_riscv64 built a musllinux_1_2_riscv64 wheel, and 37 tests passed (about 5.5 min). The post-build check passed on the cp312 wheel. CI has to cover the other 8 rows, including cp315.
 
-  Upstream recipe: .github/workflows/release.yml runs pypa/cibuildwheel v4.3.5 (pinned f9b966cf) on ubuntu-latest, ubuntu-24.04-arm and macos-latest. Config is in pyproject [tool.cibuildwheel]: skip = "cp3??t-*" (no free-threaded), test-sources = ["tests"], test-command = "python -m tests". Mirror this with cibuildwheel and CIBW_ARCHS_LINUX=riscv64, building both manylinux and musllinux. The plain CI (python-app.yml) runs `pip install .` and then `python -m tests`.
-
-  Targets come from check_versions.py: 3.11-3.15, manylinux and musllinux each (10 rows). Risks: cp315 needs a cibuildwheel and manylinux/musllinux riscv64 image that provides CPython 3.15. Use upstream's cibuildwheel pin if it covers riscv64 cp315. The package works through mmap, so the tests create files in a temp dir, which should be fine on the runners.
+  Next: the orchestrator dispatches the build of 0.6.5 on the PR branch. A next worker repairs only if that build or a check is red, or a maintainer leaves feedback.
