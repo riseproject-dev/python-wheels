@@ -12,7 +12,7 @@
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 165 backfilling, 9 porting, 4 triaged, 1 queued
+- **Moving:** 165 backfilling, 9 porting, 5 triaged
 - **Waiting:** 133 blocked, 87 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
@@ -114,7 +114,7 @@ State files:
 | [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-groups:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-groups/10.8.17.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52838949760) |  |  |  |
+| [passagemath-groups:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-groups/10.8.17.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52838949760) |  |  |  |
 | [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-kissat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-libbraiding:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-lrslib/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -203,10 +203,10 @@ State files:
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
 | [openbricks:4.36.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openbricks.yaml) | triaged |  |  |  |  |  |
+| [qiskit-mitigation:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/qiskit-mitigation.yaml) | triaged |  |  |  |  |  |
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [qiskit-mitigation](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/qiskit-mitigation.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52859566652) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
