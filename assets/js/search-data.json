@@ -6518,7 +6518,7 @@
   },"931": {
     "doc": "openvino-tokenizers",
     "title": "openvino-tokenizers",
-    "content": "Source code: https://github.com/openvinotoolkit/openvino_tokenizers . Select version: 2026.3.1.0 (latest) pip install openvino-tokenizers --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: openvino-tokenizers-v2026.3.1.0-20261224222701 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/openvino-tokenizers/2026.3.1.0 . ",
+    "content": "Source code: https://github.com/openvinotoolkit/openvino_tokenizers . Select version: 2026.5.1.0 (latest) 2026.3.1.0 pip install openvino-tokenizers --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: openvino-tokenizers-v2026.5.1.0-20261230080649 . pip install openvino-tokenizers==2026.3.1.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: openvino-tokenizers-v2026.3.1.0-20261224222701 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/openvino-tokenizers/2026.3.1.0 . ",
     "url": "/project/openvino-tokenizers/#openvino-tokenizers",
     
     "relUrl": "/project/openvino-tokenizers/#openvino-tokenizers"
