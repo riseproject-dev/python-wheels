@@ -71,8 +71,8 @@ jobs:
       - name: Apply patches
         run: git apply -v python-wheels/patches/pvapy/${{ env.PVAPY_VERSION }}/0001-*.patch
 
-      # The pip build scripts download EPICS base and the pvaPy tag themselves and reuse
-      # a tarball already in place; stage both so they carry the riscv64 patches.
+      # The pip build scripts download EPICS base, Boost and the pvaPy tag themselves and
+      # reuse a tree or tarball already in place; stage them so they carry the patches.
       - name: Stage patched EPICS base and pvaPy sources
         run: |
           set -euo pipefail
@@ -95,6 +95,13 @@ jobs:
             -czf "${stage}/pvaPy-${PVAPY_VERSION}.tar.gz" .
           mkdir -p tools/pip/pvapy-pip/build
           mv "${stage}/pvaPy-${PVAPY_VERSION}.tar.gz" tools/pip/pvapy-pip/build/
+          boost="boost_${BOOST_VERSION//./_}"
+          mkdir -p tools/pip/pvapy-boost-pip/build
+          curl -fsSL -o "tools/pip/pvapy-boost-pip/build/${boost}.tar.gz" \
+            "https://sourceforge.net/projects/boost/files/boost/${BOOST_VERSION}/${boost}.tar.gz"
+          tar -C tools/pip/pvapy-boost-pip/build -xzf "tools/pip/pvapy-boost-pip/build/${boost}.tar.gz"
+          patch -d "tools/pip/pvapy-boost-pip/build/${boost}" -p1 \
+            < python-wheels/patches/pvapy/${{ env.PVAPY_VERSION }}/0003-*.patch
 
       - name: Build and test wheel
         env:
