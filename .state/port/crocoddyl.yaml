@@ -1,29 +1,46 @@
-status: queued
-worker: 52803065820
+status: triaged
+version: 3.2.1.1
 notes: |
-  Re-triaged 2026-12-28. A real gap: crocoddyl 3.2.1.1 (PyPI latest, requires_python >=3.10)
-  ships cp310-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels and an sdist, with no riscv64
-  wheel. Not on pypi.riseproject.dev, no build-crocoddyl.yml on main, no package/crocoddyl branch
-  or PR. The wheels are cmeel builds from cmake-wheel/crocoddyl, a packaging fork of
-  loco-3d/crocoddyl. PyPI says BSD-3-Clause; check it at the release tag when the package is triaged.
+  Triaged 2026-12-30. Real gap: crocoddyl 3.2.1.1 (PyPI latest, requires_python >=3.10) ships
+  cp310-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels plus an sdist, no riscv64 wheel.
+  Not on pypi.riseproject.dev, no build-crocoddyl.yml on main, no package/crocoddyl branch or PR.
+  Package file declares 3.11-3.14 manylinux (check_versions.py --python-targets; upstream
+  skips musllinux).
 
-  Runtime requires_dist: cmeel, cmeel-boost~=1.90.0, example-robot-data-loaders,
-  libcrocoddyl==3.2.1.1.
-  - cmeel-boost 1.90.0: on RISE for cp311-cp314 (riscv64). Available.
-  - libcrocoddyl 3.2.1.1: MISSING. It is declared in docs/packages/libcrocoddyl.yaml (pending),
-    its port is in flight (status porting, draft PR #6602 on package/libcrocoddyl,
-    build run 52289206575). crocoddyl links against this C++ core wheel, so it cannot be built
-    or tested without it.
-  - example-robot-data-loaders 6.0.0: pure py3XX-none-any wheels on PyPI. Needs
-    example-robot-data==6.0.0 (py3-none-any; needs cmeel and jrl-cmakemodules, also
-    py3-none-any) and pin. pin 4.1.0 is on RISE for cp312-cp314 only. Its 3.11:manylinux target
-    is still pending (backfill .state/backfill/pin/4.1.0.yaml, backfilling), so the cp311
-    crocoddyl target cannot install its runtime deps until that publishes.
-  Build-extra deps (example-robot-data-loaders[build], ipykernel, matplotlib, nbconvert, nbformat,
-  scipy) are optional tooling. Audit them at port time.
+  Source: cmake-wheel/crocoddyl (cmeel packaging fork of loco-3d/crocoddyl), tag
+  v3.2.1.1.c0 (only .cN tag for this version, gotcha 505). pyproject.toml at the tag:
+  build-backend "cmeel", license = "BSD-3-Clause", LICENSE is BSD 3-Clause (LAAS-CNRS /
+  University of Edinburgh). [tool.cmeel] configure-args -DBUILD_PYTHON_INTERFACE=ON
+  -DBUILD_STANDALONE_PYTHON_INTERFACE=ON; upstream-version 3.2.1. The standalone python
+  interface links against the libcrocoddyl wheel's C++ core (same shape as pin over libpinocchio:
+  mirror build-pin.yml / build-libcrocoddyl.yml).
+  JRL cmake modules: CMakeLists looks for ./cmake, then find_package(jrl-cmakemodules), then
+  FetchContent from GitHub; the jrl-cmakemodules py3-none-any wheel comes in via
+  example-robot-data.
 
-  What changes this status: libcrocoddyl 3.2.1.1 publishes to RISE, and pin 4.1.0 cp311 publishes
-  too. Then triage again. The package file would declare 3.11-3.14 manylinux, derived from
-  upstream's cp310-cp314 with the 3.11 floor applied.
+  Upstream recipe: .github/workflows/release.yml at the tag. cibuildwheel, CIBW_BUILD
+  cp3XX-*, CIBW_SKIP "*-musllinux* *i686", manylinux_2_28 images, CIBW_REPAIR_WHEEL_COMMAND ""
+  (no auditwheel, cmeel prefix RUNPATH), CIBW_ENVIRONMENT CMEEL_LOG_LEVEL=DEBUG CMEEL_JOBS=1
+  CMEEL_RUN_TESTS=false CMEEL_CMAKE_ARGS=-DBUILD_WITH_MULTITHREADS=ON (OpenMP on Linux).
+  DEPS env: example-robot-data-loaders[build] libcrocoddyl[build] ipykernel matplotlib nbconvert
+  nbformat scipy. Its test job only does pip install cmeel $DEPS, then pip install crocoddyl
+  from the local wheelhouse (an install test); add at least `import crocoddyl` and a small
+  solver smoke test.
 
-  Unblocked by the orchestrator: libcrocoddyl==3.2.1.1, pin==4.1.0 now available.
+  Runtime deps (requires_dist): cmeel (py3-none-any), cmeel-boost~=1.90.0 (RISE cp311-cp314
+  manylinux), libcrocoddyl==3.2.1.1 (RISE py3-none-manylinux_2_39_riscv64, published),
+  example-robot-data-loaders 6.0.0 (py3XX-none-any) -> example-robot-data==6.0.0
+  (py3-none-any) -> jrl-cmakemodules (py3-none-any), and pin 4.1.0 (RISE cp311-cp314
+  manylinux; published, cp311 included). pin's closure (libpinocchio 4.1.0, coal/libcoal
+  3.0.3, eigenpy 3.13.0, cmeel-urdfdom 6.0.0, cmeel-console-bridge, cmeel-octomap,
+  cmeel-assimp) is all on RISE for riscv64.
+  Build deps: cmeel[build] needs cmake (riscv64 on PyPI and RISE). scipy, matplotlib, numpy,
+  contourpy, pillow, pyzmq, psutil and tornado have riscv64 cp311-cp314 manylinux wheels on RISE
+  or PyPI, some at older versions for cp311 (scipy 1.17.1, matplotlib 3.9.2, numpy 2.4.3).
+  debugpy has py2.py3-none-any. Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  with PIP_PREFER_BINARY=true in the build and test environments.
+
+  Risks: crocoddyl is a big header-heavy C++ template build (Eigen/pinocchio/boost.python),
+  so expect long riscv64 compile times and high memory use. Keep CMEEL_JOBS low as upstream
+  does. Building without build isolation, or pinning to the RISE wheels, may be needed so the
+  libcrocoddyl/pin/cmeel-boost versions found at build time are the ones installed at run time.
