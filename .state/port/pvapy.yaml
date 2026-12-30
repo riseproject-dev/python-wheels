@@ -1,32 +1,41 @@
-status: porting
+status: needs-maintainer
 version: 5.6.0
 run: null
-worker: 52762555070
 notes: |
-  PR #6670 (draft), port of 5.6.0, still PyPI's latest on 2026-12-30;
-  no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/pvapy/ is 404.
-  The package file on main declares 5.6.0 with 3.11, 3.12, 3.13, 3.14
-  and 3.14t manylinux, and the branch does not change it.
+  PR #6670 (draft), head 6d4f04e48, port of 5.6.0 (still PyPI's latest on
+  2026-12-30; pypi.riseproject.dev/simple/pvapy/ is 404). No review or
+  comment on the PR. No build has been dispatched on the head yet, because
+  the PR's check_patches is red.
 
-  Build 52728124058 (workflow_dispatch on 67f689fd8): cp311, cp312,
-  cp313 and cp314 green (cp312: upstream's test/run_tests.sh, 114
-  passed). cp314t failed: Boost.Python 1.87.0 reads PyObject::ob_refcnt,
-  which free-threaded CPython lacks. Commit 0f444d913 added patch 0003,
-  a backport of boostorg/python cbdf1ce2, 3e7be69e and a40bb656
-  (Py_REFCNT, in Boost 1.89.0) applied to the boost_1_87_0 tree; it was
+  The red check_patches (run 52762258394, and 52762256981) comes from main,
+  not from pvapy. The check diffs the PR's base.sha 4778cd5ae against the
+  merge commit, and that base is older than 58d61398c "warp-lang: fix build"
+  (main, 10:28), which added
+  patches/warp-lang/1.14.0/0005-clang-support-LLVM-19-22-APIs-and-fix-diagnostics-li.patch
+  with "Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147..., in v1.16.0]".
+  ci_scripts/check_patch.py rejects that: it wants exactly one bracketed
+  URL. It fails for current main too: check_patch.py 4778cd5ae origin/main
+  reports the same error. All three pvapy patches pass
+  (check_patch.py 06e92eb9a origin/package/pvapy reports no error).
+  A port branch may only touch pvapy files, so this worker cannot fix it,
+  and a rerun replays the same merge commit and fails again.
+
+  Question for the maintainer: fix the warp-lang 0005 header on main, for
+  example "Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147a6d19c3a01159a145d50c56ec1f34101]",
+  with "in v1.16.0" moved into the patch body. This also turns check_patches
+  red for every other PR whose base is older than 58d61398c. Then set this
+  file back to porting. The PR needs a new pull_request event so that the
+  check runs on a merge commit with the fixed patch: a push to
+  package/pvapy, or close and reopen the PR. If nothing is pushed, the
+  next worker should rebase package/pvapy on main. Every commit on it is
+  by the configured identity. If the header stays as it is, the PR cannot
+  merge.
+
+  Earlier state, still valid: build 52728124058 (on 67f689fd8) had cp311,
+  cp312, cp313 and cp314 green (cp312 run_tests.sh, 114 passed). cp314t
+  failed on Boost.Python 1.87 ob_refcnt. Patch 0003 (backport of
+  boostorg/python cbdf1ce2, 3e7be69e and a40bb656) fixes it, and was
   validated locally for cp314t under QEMU
   (quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
-  1 h 30 min): wheel built, auditwheel repaired, run_tests.sh 114 passed.
-
-  This iteration: the check_patches check of 0f444d913 was red because
-  0003's Upstream-Status: Backport listed three URLs and a comment, and
-  ci_scripts/check_patch.py requires exactly one bracketed URL. The new
-  commit names cbdf1ce2 alone in the header and lists the three commits
-  in the patch body; check_patch.py origin/main HEAD now passes for all
-  three pvapy patches. Only the patch header changed (applied with
-  patch -p1), so the earlier local cp314t validation still holds; no
-  local build was run. PR description's 0003 link updated to cbdf1ce2.
-
-  Next: the orchestrator dispatches build-pvapy.yml on the new head. On
-  a red build, read build.log (uploaded on failure) for the failing
-  stage.
+  1 h 30 min): wheel built, run_tests.sh 114 passed. This iteration ran no
+  local build: there was no pvapy failure to reproduce.
