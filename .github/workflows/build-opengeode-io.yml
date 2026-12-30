@@ -1,0 +1,315 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `linux-python` job of
+# https://github.com/Geode-solutions/actions/blob/master/.github/workflows/cpp-deploy-linux-python.yml
+# (called by OpenGeode-IO's deploy.yml), the `Generate package` step of
+# https://github.com/Geode-solutions/actions/blob/master/.github/workflows/cpp-deploy-linux.yml
+# (the OpenGeode C++ package it builds against) and the Python tests of
+# https://github.com/Geode-solutions/actions/blob/master/.github/workflows/cpp-test-linux-python.yml
+name: Build opengeode-io wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/opengeode-io.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-opengeode-io.yml'
+      - 'docs/packages/opengeode-io.yaml'
+      - 'patches/opengeode-io/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: opengeode-io
+      version: ${{ inputs.version }}
+
+  # Upstream downloads this OpenGeode C++ package from an x86_64-only release asset; it does not depend on the interpreter.
+  opengeode_sdk:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build the OpenGeode C++ package for opengeode-io ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    env:
+      OPENGEODE_IO_VERSION: ${{ matrix.version }}
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+
+    steps:
+      # The newest opengeode-core with riscv64 wheels that the upstream wheel of this version accepts: its libraries are the ones loaded at runtime.
+      - name: Select the OpenGeode version
+        id: core
+        run: |
+          set -euo pipefail
+          python=/opt/python/cp312-cp312/bin/python
+          spec=$($python - <<'EOF'
+          import json, os, re, urllib.request
+          url = "https://pypi.org/pypi/opengeode-io/%s/json" % os.environ["OPENGEODE_IO_VERSION"]
+          with urllib.request.urlopen(url) as response:
+              requires = json.load(response)["info"]["requires_dist"] or []
+          for requirement in requires:
+              match = re.match(r"(?i)opengeode[-_.]core\s*([^;]*)", requirement)
+              if match:
+                  print(match.group(1).strip().strip("()"))
+                  break
+          else:
+              raise SystemExit("opengeode-io %s requires no opengeode-core" % os.environ["OPENGEODE_IO_VERSION"])
+          EOF
+          )
+          echo "Upstream requirement: opengeode-core$spec"
+          $python -m pip download --no-deps --only-binary :all: --index-url https://pypi.riseproject.dev/simple \
+            -d "$RUNNER_TEMP/core" "opengeode-core$spec"
+          version=$(basename "$RUNNER_TEMP"/core/opengeode_core-*.whl | cut -d- -f2)
+          echo "OpenGeode $version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout OpenGeode v${{ steps.core.outputs.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Geode-solutions/OpenGeode
+          ref: v${{ steps.core.outputs.version }}
+          persist-credentials: false
+
+      - name: Generate package
+        run: |
+          set -euo pipefail
+          export PATH=/opt/python/cp312-cp312/bin:$PATH
+          python -m pip install ninja
+          git config --global --add safe.directory "*"
+          mkdir -p build
+          cd build
+          cmake -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS:BOOL=ON -DOPENGEODE_WITH_TESTS:BOOL=OFF -DINCLUDE_PYBIND11:BOOL=ON -DCPACK_PACKAGE_VERSION:STRING=${{ steps.core.outputs.version }} -DCPACK_SYSTEM_NAME:STRING=rhel ..
+          cmake --build . -j 2
+          cd opengeode
+          cpack -D CPACK_COMPONENTS_ALL="public;private" .
+          mkdir -p "$RUNNER_TEMP/sdk"
+          mv ./*.tar.gz "$RUNNER_TEMP/sdk/"
+          echo "${{ steps.core.outputs.version }}" > "$RUNNER_TEMP/sdk/opengeode-version.txt"
+          ls -l "$RUNNER_TEMP/sdk"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: opengeode-sdk-for-opengeode-io-${{ env.OPENGEODE_IO_VERSION }}
+          path: ${{ runner.temp }}/sdk/
+          if-no-files-found: error
+          retention-days: 3
+
+  build_wheels:
+    needs: [setup, opengeode_sdk]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build opengeode-io ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      OPENGEODE_IO_VERSION: ${{ matrix.version }}
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+      # opengeode-core and numpy have their riscv64 wheels only on the RISE index.
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      PIP_PREFER_BINARY: 'true'
+
+    steps:
+      - name: Get info
+        id: info
+        run: |
+          echo "tag=${{ matrix.python }}-${{ matrix.python }}" >> $GITHUB_OUTPUT
+
+      - name: Checkout OpenGeode-IO v${{ env.OPENGEODE_IO_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Geode-solutions/OpenGeode-IO
+          ref: v${{ env.OPENGEODE_IO_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch OpenGeode-IO source
+        run: |
+          shopt -s nullglob
+          for p in python-wheels/patches/opengeode-io/${{ env.OPENGEODE_IO_VERSION }}/*.patch; do
+            git apply "$p"
+          done
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: opengeode-sdk-for-opengeode-io-${{ env.OPENGEODE_IO_VERSION }}
+          path: ${{ runner.temp }}/sdk-archive
+
+      - name: Install dependencies
+        id: repos
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sdk"
+          tar -xzf "$RUNNER_TEMP"/sdk-archive/*.tar.gz -C "$RUNNER_TEMP/sdk"
+          path=$(find "$RUNNER_TEMP/sdk" -mindepth 1 -maxdepth 1 -type d)
+          echo "path=$path" >> $GITHUB_OUTPUT
+          echo "core=$(cat "$RUNNER_TEMP"/sdk-archive/opengeode-version.txt)" >> $GITHUB_OUTPUT
+
+      - name: Libraries
+        run: |
+          echo "PATH=/opt/python/${{ steps.info.outputs.tag }}/bin:$PATH" >> $GITHUB_ENV
+          /opt/python/${{ steps.info.outputs.tag }}/bin/python -m pip install ninja
+          git config --global --add safe.directory "*"
+
+      - name: "pip-compile"
+        run: |
+          file=bindings/python/requirements.in
+          if [ ! -f "$file" ]; then
+            exit 0
+          fi
+          pip install pip-tools typing_extensions
+          constraints=$(mktemp)
+          echo "OpenGeode-core==${{ steps.repos.outputs.core }}" > $constraints
+          pip-compile -v --upgrade --no-emit-index-url -c $constraints $file
+          sed -i -E 's/==(.+)\.(.+)\.(.+)/==\1\.*,>=\1\.\2\.\3/' bindings/python/requirements.txt
+          cat bindings/python/requirements.txt
+
+      - name: Compile
+        run: |
+          export LD_LIBRARY_PATH=${{ steps.repos.outputs.path }}/lib64
+          mkdir -p build
+          cd build
+          cmake -G "Ninja" -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH:PATH="${{ steps.repos.outputs.path }}" -DOPENGEODE_IO_WITH_PYTHON:BOOL=ON -DPYTHON_VERSION:STRING=${{ matrix['python-version'] }} -DWHEEL_VERSION:STRING=${OPENGEODE_IO_VERSION} -DOPENGEODE_IO_WITH_TESTS:BOOL=OFF ..
+          cmake --build . -j 2
+
+      - name: Wheels from Pypi in venv
+        run: build/opengeode-io/wheel/venv/bin/pip install -r bindings/python/requirements.txt
+
+      - name: Compile wheel
+        run: |
+          export LD_LIBRARY_PATH=${{ steps.repos.outputs.path }}/lib64
+          cd build/opengeode-io
+          cmake --build . --target wheel --config Release
+
+      # Upstream's wheel ships no licence text, neither OpenGeode-IO's own nor that of assimp and pugixml, which it links statically.
+      - name: Add licences to the wheel
+        run: |
+          set -euo pipefail
+          pip install wheel
+          whl=$(ls build/opengeode-io/wheel/dist/*.whl)
+          python -m wheel unpack -d unpacked "$whl"
+          lic=$(ls -d unpacked/*/*.dist-info)/licenses
+          mkdir -p "$lic"
+          cp LICENSE COPYLEFT "$lic/"
+          for src in build/third_party/*/src; do
+            dep=$(basename "$(dirname "$src")")
+            find "$src" -maxdepth 4 -type f \
+              \( -iname 'LICEN[CS]E*' -o -iname 'COPYING*' -o -iname 'COPYRIGHT*' \) \
+              -not -path '*/.git/*' -not -path '*/doc/*' -not -path '*/docs/*' \
+              -not -path '*/test/*' -not -path '*/tests/*' -not -path '*/fuzz/*' |
+            while read -r f; do
+              rel=${f#"$src"/}
+              cp "$f" "$lic/$dep-${rel//\//_}"
+            done
+          done
+          ls "$lic"
+          mkdir -p repacked
+          python -m wheel pack -d repacked unpacked/*
+
+      # The OpenGeode, abseil, async++, GDAL and PROJ libraries are those of the opengeode-core wheel, loaded by `import opengeode`.
+      - name: Repair wheel
+        run: |
+          set -euo pipefail
+          pip download --no-deps --only-binary :all: -d core "opengeode-core==${{ steps.repos.outputs.core }}"
+          excludes=()
+          for lib in $(python -m zipfile -l core/*.whl | awk '{print $1}' | grep -E '^opengeode/lib64/[^/]+\.so' | xargs -n1 basename); do
+            excludes+=(--exclude "$lib")
+          done
+          auditwheel repair "${excludes[@]}" -w wheelhouse repacked/*.whl
+          auditwheel show wheelhouse/*.whl
+
+      - name: Test wheel
+        run: |
+          set -euo pipefail
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install wheelhouse/*.whl
+          /tmp/venv/bin/pip list
+          src=$GITHUB_WORKSPACE
+          build=$GITHUB_WORKSPACE/build/opengeode-io
+          cd /tmp
+          /tmp/venv/bin/python -c "import opengeode, opengeode_io; assert 'obj' in opengeode.input_extensions(opengeode.PolygonalSurface3D)"
+          /tmp/venv/bin/python -c "import importlib.metadata as md; files = [str(p) for p in md.files('opengeode-io')]; assert any(p.endswith('licenses/LICENSE') for p in files), files"
+          package=$(/tmp/venv/bin/python -c "import opengeode_io, os; print(os.path.dirname(opengeode_io.__file__))")
+          test_env=$(dirname "$(find "${{ steps.repos.outputs.path }}" -name geode_test_env.py | head -n1)")
+          # As upstream's ctest: geode_test_env, the flat modules of the build tree and the extension modules of the wheel
+          pythonpath=$test_env:$build/python_modules:$package
+          mkdir -p /tmp/pytests
+          cd /tmp/pytests
+          failed=0
+          for t in "$src"/bindings/python/tests/test-py-*.py "$src"/bindings/python/tests/*/test-py-*.py; do
+            name=$(basename "$t")
+            # The arguments of upstream's ctest registration in bindings/python/tests/CMakeLists.txt
+            case $name in
+              test-py-package-docs.py) set -- "$src/bindings/python/opengeode_io_doc.txt" "$build/wheel/opengeode_io" ;;
+              *) set -- ;;
+            esac
+            echo "::group::$name"
+            status=0
+            PYTHONPATH="$pythonpath" /tmp/venv/bin/python "$t" "$@" || status=$?
+            echo "::endgroup::"
+            if [ $status -ne 0 ]; then
+              echo "::error::$name failed"
+              failed=1
+            fi
+          done
+          exit $failed
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: opengeode-io-${{ env.OPENGEODE_IO_VERSION }}-${{ steps.info.outputs.tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish opengeode-io ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: opengeode-io
+      version: ${{ matrix.version }}
