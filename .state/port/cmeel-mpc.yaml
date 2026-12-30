@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- cmeel-mpfr
+status: queued
 notes: |
   Triaged 2026-12-28. Genuine gap: cmeel-mpc 1.3.1 (latest on PyPI, build 2,
   tag v1.3.1.c2 of https://github.com/cmake-wheel/cmeel-mpc) ships only
@@ -33,3 +31,5 @@ notes: |
   Changes this status: a riscv64 cmeel-mpfr wheel on RISE. Then triage again
   and decide whether cmeel-texinfo has to be available or can be dropped from
   build-system.requires.
+
+  Unblocked by the orchestrator: cmeel-mpfr now available.

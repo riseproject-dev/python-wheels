@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 5.6.0
 notes: |
   Triage 2026-12-28. Gap is real: PyPI latest 5.6.0 (no sdist) ships
