@@ -12,9 +12,9 @@
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 176 backfilling, 10 triaged, 8 porting, 2 queued
+- **Moving:** 176 backfilling, 10 triaged, 8 porting, 1 queued
 - **Waiting:** 133 blocked, 94 blocked-on-dependency
-- **Closed:** 348 parked, 237 no-gap, 18 not-applicable
+- **Closed:** 348 parked, 238 no-gap, 18 not-applicable
 
 </details>
 
@@ -205,7 +205,7 @@ State files:
 | [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | porting | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52730161367) |  | [#6665](https://github.com/riseproject-dev/python-wheels/pull/6665) |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | porting | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [openvino-genai:2026.5.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openvino-genai.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52734353031) |  |  |
-| [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | porting | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52728124058) |  | [#6670](https://github.com/riseproject-dev/python-wheels/pull/6670) |  |
+| [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52728124058) |  | [#6670](https://github.com/riseproject-dev/python-wheels/pull/6670) |  |
 | [pybloomfiltermmap3:0.6.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pybloomfiltermmap3.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52739654821) |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | blocked-on-dependency |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
@@ -221,7 +221,6 @@ State files:
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [polars](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/polars.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52738494985) |  |  |
 | [tqdist](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/tqdist.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52738500652) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
