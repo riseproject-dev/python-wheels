@@ -1,3 +1,22 @@
 status: backfilling
-run: 52709215245
-worker: 52712512848
+run: null
+notes: |
+  Run 52709215245 (attempt 1): the build jobs of cp311, cp312 and cp313
+  (163127331515, 163127331661, 163127331604) failed in cibuildwheel's
+  build isolation: "No matching distribution found for numpy". The
+  workflow's cibw-environment-linux ("PIP_ONLY_BINARY=numpy") replaces the
+  CIBW_ENVIRONMENT of _build-cibuildwheel.yml, so PIP_EXTRA_INDEX_URL was
+  lost, and PyPI has no riscv64 numpy wheel. pypi.riseproject.dev has
+  numpy riscv64 manylinux wheels for cp311 (2.4.3) and cp312/cp313 (2.5.5).
+  Fix (local commit "pyjpegls: fix build", first attempt on this problem):
+  cibw-environment-linux is now
+  "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy".
+  Local check, porting container
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU, cibuildwheel 4.2.0 through the Docker socket with
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  cp311-manylinux_riscv64: the old environment reproduced the error; the
+  new one built the wheel, 79 passed and 6 xfailed in jpeg_ls.tests, and
+  the verify_wheels content check passed (9 minutes).
+  Next: the orchestrator dispatches a new build on main. If it fails,
+  read its log; cp312/cp313 were not built locally.
