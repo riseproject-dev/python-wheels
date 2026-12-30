@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [cmeel-spral:2025.9.18](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-spral.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -191,14 +190,14 @@ State files:
 | [vesin-torch:0.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/vesin-torch/0.7.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [vina:1.2.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/vina/1.2.7.yaml) | backfilling |  |  |  |  | build waits for room |
 | [warp-lang:1.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/warp-lang/1.14.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52628655062) |  |  |  |
-| [whenever:0.11.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/whenever/0.11.1.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52676593967) |  |  |  |
+| [whenever:0.11.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/whenever/0.11.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52676593967) |  |  |  |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/wxpython/4.4.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [cmeel-gettext:0.22.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gettext.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52693188648) |  |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  |  |  | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) | build waits for room |
-| [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52684691511) |  | [#6665](https://github.com/riseproject-dev/python-wheels/pull/6665) |  |
+| [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | porting | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52684691511) |  | [#6665](https://github.com/riseproject-dev/python-wheels/pull/6665) |  |
 | [opengeode-io:8.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opengeode-io.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52672735992) |  | [#6663](https://github.com/riseproject-dev/python-wheels/pull/6663) |  |
 | [passagemath-flint:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-flint.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52693183772) |  |  |
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52691321292) |  | [#6659](https://github.com/riseproject-dev/python-wheels/pull/6659) |  |
