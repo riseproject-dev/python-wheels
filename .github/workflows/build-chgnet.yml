@@ -23,6 +23,7 @@ on:
     paths:
       - '.github/workflows/build-chgnet.yml'
       - 'docs/packages/chgnet.yaml'
+      - 'patches/chgnet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -53,7 +54,8 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "CederGroupHub/chgnet"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      patches: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 180
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-environment-linux: >
