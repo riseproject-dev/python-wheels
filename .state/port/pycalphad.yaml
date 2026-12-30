@@ -1,6 +1,6 @@
 status: porting
 version: 0.13.0
-run: null
+run: 52786142434
 notes: |
   Port of pycalphad 0.13.0 (still the latest on PyPI, 2026-12-30). No pull request or package/pycalphad branch existed before this iteration; docs/packages/pycalphad.yaml on main declares 0.13.0 (and the older 0.12.0/0.12.1, built after the merge).
 
