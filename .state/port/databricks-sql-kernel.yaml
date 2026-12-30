@@ -1,5 +1,6 @@
 status: porting
 version: 1.7.0
+worker: 52704731561
 notes: |
   Port worker 2026-12-29. Genuine gap holds, but 5 of the 6 declared versions
   cannot be tested on riscv64 today.
