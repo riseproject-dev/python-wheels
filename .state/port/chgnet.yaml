@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.4.2
 notes: |
   Triaged 2026-12-30 against live PyPI chgnet 0.4.2 (latest; Requires-Python >=3.10). main has no build-chgnet.yml, there is no package/chgnet pull request in any state, and pypi.riseproject.dev/simple/chgnet/ returns 404.
