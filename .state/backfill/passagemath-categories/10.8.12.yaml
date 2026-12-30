@@ -1,3 +1,30 @@
-status: backfilling
-run: 52812671649
-worker: 52815532637
+status: blocked-on-dependency
+run: null
+blocked_on:
+- passagemath-objects==10.8.12
+notes: |
+  Run 52812671649 (attempt 1): all 10 build jobs failed after about 35 s at
+  "Apply patches": "patch pattern matched no files:
+  patches/passagemath-categories/10.8.12/*.patch". 10.8.12 was declared after
+  10.8.13 (9fdf390c4) and never got a patch directory. Fix commit
+  "passagemath-categories: fix build" copies the 10.8.13 licence patch
+  (0001-add-the-package-s-own-licence-file.patch) unchanged to
+  patches/passagemath-categories/10.8.12/. The 10.8.12 sdist has the same gap:
+  no LICENSE file, license = "GPL-2.0-or-later".
+  Local check: porting image linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU (binfmt flags POCF). I ran the workflow's own "Apply patches"
+  script on the 10.8.12 sdist. Before the fix it failed with the same error.
+  After the fix it exited 0 in under 1 s and left LICENSE at the root.
+  I did not run the cibuildwheel build: the next blocker is below.
+  Blocked: the 10.8.12 sdist has a build requirement of
+  passagemath-objects ~= 10.8.12.0, which only 10.8.12 satisfies. That
+  version has no riscv64 wheel on PyPI or on pypi.riseproject.dev. It is
+  declared in docs/packages/passagemath-objects.yaml and still pending. Its
+  backfill build, run 52810855149, was in progress when this worker ran.
+  Every target needs it: cp311, cp312, cp313, cp314 and cp314t, manylinux
+  and musllinux. Without it, pip would build passagemath-objects from its
+  sdist inside every job's build isolation.
+  Next: once passagemath-objects 10.8.12 is published, the version returns
+  to backfilling with run: null and its build is dispatched. The other build
+  requirements are the same as for 10.8.13, which built green.
