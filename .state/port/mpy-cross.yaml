@@ -1,5 +1,6 @@
 status: porting
 version: 1.29.0.post2
+worker: 52748201074
 notes: |
   Genuine riscv64 gap. mpy-cross 1.29.0.post2 (latest on PyPI, no sdist)
   ships only py2.py3-none-<platform> wheels: manylinux1 x86_64/i686,
