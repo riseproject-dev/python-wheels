@@ -77,7 +77,10 @@ jobs:
       cibw-environment-linux: "SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}"
       # hypothesis ships no cp314t riscv64 wheel and its sdist needs a Rust
       # toolchain riscv64 lacks; pin its last pure-Python release there.
-      cibw-test-requires: "aiohttp anyio httptools ${{ matrix.python == 'cp314t' && 'hypothesis<6.156' || 'hypothesis' }} opentelemetry-sdk pytest pytest-timeout uvicorn"
+      # anyio 4.17 shares one worker thread pool across loops, which
+      # test_anyio_worker_threads_stop_with_the_run_until_complete_task
+      # predates; upstream's uv.lock tests with anyio 4.15/4.16.
+      cibw-test-requires: "aiohttp anyio<4.17 httptools ${{ matrix.python == 'cp314t' && 'hypothesis<6.156' || 'hypothesis' }} opentelemetry-sdk pytest pytest-timeout uvicorn"
 
   verify_wheels:
     name: Test zuvloop ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
