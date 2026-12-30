@@ -1,35 +1,41 @@
 status: porting
 version: 5.13.1
-run: 52640296511
-worker: 52669266879
+run: null
 notes: |
-  Repair of PR #6651 (2026-12-29). No maintainer feedback on the PR.
+  Repair of PR #6651 (2026-12-30). No maintainer feedback on the PR.
 
-  Build run 52583419950 (attempt 1, head 00c2ec508): sdist job green (23
-  min). The cp311-abi3-manylinux_riscv64 job failed after 2h36m in the
-  perspective-server CMake build: protoc failed on perspective.proto with
-  `Import "google/protobuf/struct.proto" was not found`. protoc looks for
-  the well-known protos in <bin>/../include; protoc-bin-vendored ships them,
-  but before-all installed only the source-built protoc binary.
+  Build run 52640296511 (attempt 1, head 55393f640): sdist green; the
+  cp311-abi3-manylinux_riscv64 job built the wheel (the protoc fix worked)
+  and failed after 2h47m in its tests: 1332 passed, 197 skipped, 1 failed,
+  virtual_servers/test_polars.py::TestPolarsCombinedOperations::test_column_values_view
+  (the grand-total "null" row of group_by=["Region"], columns=[] is missing).
 
-  Fix (commit "install the protobuf well-known protos with protoc"):
-  before-all also installs every non-test google/**/*.proto of the protobuf
-  v36.2 checkout into /usr/local/include, next to /usr/local/bin/protoc.
+  Cause: the test pinned polars 2.1.0 instead of upstream's 1.13.1
+  (rust/perspective-python/requirements.txt). In polars 2.x,
+  df.select([]).with_columns(pl.lit(None)) has 0 rows instead of 1, so
+  build_rollup in perspective/virtual_servers/polars.py loses the total row.
+  Not riscv64-specific: upstream's own x86_64 5.13.1 wheel fails the same
+  test with polars 2.1.0 and passes it with 1.13.1 and 1.44.2. The full
+  perspective.tests suite on x86_64 with the workflow's other pins and polars
+  1.44.2 has no failure outside test_table_datetime, whose local-time tests
+  depend on the host's timezone and passed on the riscv64 runner.
+
+  Fix (commit "test with polars 1.44.2"): CIBW_TEST_REQUIRES pins polars
+  1.44.2, the newest 1.x with a riscv64 polars-runtime-32 wheel on RISE
+  (1.39.3-1.44.2 exist; polars 1.13.1 has no riscv64 wheel).
 
   Local reproduction: porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  under QEMU (binfmt flags POCF), run as root as in cibuildwheel's
-  container, with the crates of run 52583419950. The workflow's commands built
-  protoc 36.2 in 61 min. The exact command that CMake runs
-  (`protoc --cpp_out ... --proto_path <perspective-client crate>
-  perspective.proto`) failed with the CI error. After the fix step it
-  generated perspective.pb.cc/.pb.h. Left to CI: the rest of the C++ build,
-  the link, auditwheel and the tests.
+  under QEMU (binfmt flags POCF), about 3 minutes. Upstream's build_rollup run
+  on riscv64 with the RISE wheels: polars 2.1.0 gives
+  ['Central','East','South','West'], polars 1.44.2 gives
+  [None,'Central','East','South','West']. The wheel was not rebuilt locally
+  (the C++ build takes hours under QEMU). Left to CI: the full riscv64 build
+  and test run with polars 1.44.2.
 
-  Earlier history: the first iteration validated the sdist job end to end and
-  the riscv64 build up to the Arrow compile; see the PR description for the
-  workflow shape. The package file also declares 5.5.0-5.13.0, which get built
-  on main after the merge (each needs its own patches/perspective-python/<version>/ copy of the patch).
+  The package file also declares 5.5.0-5.13.0, which get built on main after
+  the merge (each needs its own patches/perspective-python/<version>/ copy of
+  the patch).
 
   Next: the orchestrator dispatches the build of 5.13.1 on the new head commit.
-  Expect several hours for the riscv64 job.
+  Expect about three hours for the riscv64 job.
