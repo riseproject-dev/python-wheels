@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: '1.17'
 notes: |
   Genuine riscv64 gap (re-triaged 2026-12-28; the earlier "never published a Linux wheel" parking is stale).
