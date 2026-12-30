@@ -1,6 +1,6 @@
 status: porting
 version: 1.0.2
-run: null
+run: 52769248121
 notes: |
   Genuine riscv64 gap: PyPI 1.0.2 ships cp39-cp315 manylinux and musllinux wheels for x86_64 and aarch64 only; pypi.riseproject.dev/simple/pycatch22/ is 404. PyPI latest is still 1.0.2. docs/packages/pycatch22.yaml on main also declares 0.6.0, 1.0.0 and 1.0.1 as pending; the port builds 1.0.2 only, the others are backfilled on main after the merge.
 
