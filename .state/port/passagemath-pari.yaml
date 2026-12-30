@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 10.8.17
 notes: |
   Triage 2026-12-30. Genuine gap. PyPI latest is 10.8.17 (requires-python >=3.11,<3.15): an sdist
