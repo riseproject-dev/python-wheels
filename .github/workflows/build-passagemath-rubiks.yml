@@ -1,0 +1,203 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-rubiks is split out of the passagemath/passagemath monorepo at
+# pkgs/sagemath-rubiks, tagged passagemath-<version>. Upstream builds it with
+# cibuildwheel from the package directory: setup.py's
+# sage_setup(spkgs=['rubiks']) runs passagemath-conf's `make rubiks-ensure`,
+# and the repair-wheel-command of its pyproject.toml copies the six rubiks
+# programs into sage_wheels/bin.
+name: Build passagemath-rubiks wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-rubiks.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-rubiks.yml'
+      - 'docs/packages/passagemath-rubiks.yaml'
+      - 'patches/passagemath-rubiks/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/rubiks's own pin (package-version.txt, checksums.ini) in
+  # passagemath-conf, which downloads and builds it during the wheel build.
+  RUBIKS_VERSION: '20070912'
+  RUBIKS_SHA256: aae4c88c0f1cf84718c1a6e31e027a2886e9eaea65051385339fd98be8693e07
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-rubiks
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-rubiks ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    env:
+      PASSAGEMATH_RUBIKS_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Fetch pinned rubiks source
+        run: |
+          set -euo pipefail
+          curl -fsSLo "rubiks-${RUBIKS_VERSION}-unix.tar.bz2" "https://github.com/sagemath/sage-package/releases/download/tars/rubiks-${RUBIKS_VERSION}-unix.tar.bz2"
+          echo "${RUBIKS_SHA256}  rubiks-${RUBIKS_VERSION}-unix.tar.bz2" | sha256sum -c -
+
+      # passagemath-conf carries build/pkgs/rubiks (the spkg-install.in and
+      # the patches applied to the rubiks sources before they are built).
+      - name: Fetch passagemath-conf sdist
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import hashlib, json, os, urllib.request
+          version = os.environ["PASSAGEMATH_RUBIKS_VERSION"]
+          with urllib.request.urlopen(f"https://pypi.org/pypi/passagemath-conf/{version}/json") as r:
+              sdist, = [u for u in json.load(r)["urls"] if u["packagetype"] == "sdist"]
+          data = urllib.request.urlopen(sdist["url"]).read()
+          assert hashlib.sha256(data).hexdigest() == sdist["digests"]["sha256"], sdist["filename"]
+          open(sdist["filename"], "wb").write(data)
+          print(sdist["filename"], "ok")
+          EOF
+
+      - run: tar cf gpl-sources.tar rubiks-*-unix.tar.bz2 passagemath_conf-*.tar.gz
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-rubiks-${{ env.PASSAGEMATH_RUBIKS_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-rubiks ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before it
+    # creates that directory, so the build fails in a fresh container.
+    # Upstream's own repair-wheel-command pip installs passagemath-conf
+    # unpinned; pin it to the release the build step used, as
+    # build-passagemath-palp.yml does.
+    # The test extra (passagemath-groups) is not built for riscv64 at this
+    # version, so the test imports sage.libs.rubik and replays the doctests
+    # of sage.interfaces.rubik against the bundled solvers, with the cube
+    # strings that sage.groups.perm_gps.cubegroup gives for those moves.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-rubiks
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - ${{ matrix.wheel-tag }} $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        assert len(wheels) == 1, wheels
+        for whl in wheels:
+            assert f"-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/rubik") and n.endswith(".so") for n in names), whl
+            for exe in ("cu2", "cubex", "dikcube", "mcube", "optimal", "size222"):
+                assert f"sage_wheels/bin/{exe}" in names, (whl, exe)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.rubiks-dietz", "LICENSE.rubiks-dik", "LICENSE.rubiks-reid"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -eu
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev curl; fi
+        mkdir -p "$HOME/.sage"
+        cat > /tmp/test_rubiks.py <<'EOF'
+        import os, subprocess, sysconfig
+        import sage.libs.rubik
+        bin = os.path.join(sysconfig.get_path("platlib"), "sage_wheels", "bin")
+        def run(exe, *args, stdin=""):
+            return subprocess.run([os.path.join(bin, exe), *args], input=stdin, check=True,
+                                  capture_output=True, text=True, timeout=600).stdout
+        def solution(out):
+            assert "200 cube solved ok." in out and "201 terminating successfully." in out, out
+            return out.split("210 sending solution:\n", 1)[1].split("211 completed solution.", 1)[0]
+        cubex = {
+            "111111333336222222444336336155444444222155155665665665": "UR, RD, \n",
+            "116116444226221221555333333144644644355355355222661661": "FC, RU, RU, \n",
+        }
+        for cube, moves in cubex.items():
+            assert solution(run("cubex", cube)) == moves, (cube, moves)
+        dik = {
+            "111111333336444155222222336444155222336444155665665665": "B3 R3",
+            "116116444226555144355221333644355221333644355222661661": "U1 R2",
+        }
+        for cube, moves in dik.items():
+            solutions = [l for l in run("dikcube", "-p", stdin=cube + "\n").splitlines() if l.startswith("Solution")]
+            assert solutions and solutions[-1].split(":", 1)[1].strip() == moves, (cube, solutions)
+        out = run("cu2", "YYBOOROGWGRYYGBORBWWWRGB", stdin="\n" * 8)
+        assert solution(out).strip(), out
+        assert "220 ending diagram:\n      Y Y\n      Y Y\n O O  G G  R R  B B\n O O  G G  R R  B B\n      W W\n      W W\n" in out, out
+        out = run("mcube", "YRRYWYRWGBYBBGWOOOWROOYYBBOBOGOGWYBGRBGBRGOGRORYYYGGYBWWRRWRBOOORBWBROWWGGROWWGWWYYRYWYGOGRBGYBB", stdin="\n" * 64)
+        assert solution(out).strip(), out
+        solved = 4 * "          B B B B\n" + 4 * " O O O O  Y Y Y Y  R R R R  W W W W\n" + 4 * "          G G G G\n"
+        assert "220 ending diagram:\n" + solved + "221 diagram end." in out, out
+        counts = [int(l.split()[0]) for l in run("size222").splitlines() if " turns" in l]
+        assert counts == [1, 9, 54, 321, 1847, 9992, 50136, 227536, 870072, 1887748, 623800, 2644], counts
+        assert sum(counts) == 3674160, counts
+        print(sage.libs.rubik.__file__, "ok")
+        EOF
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-command: python /tmp/test_rubiks.py
+
+  publish:
+    name: Publish passagemath-rubiks ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-rubiks
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-rubiks-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: rubiks
