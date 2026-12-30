@@ -218,10 +218,10 @@ jobs:
             PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
             PIP_PREFER_BINARY=true
           # Upstream's requirements.txt, narrowed to what perspective.tests imports;
-          # numpy, pandas and pyarrow move to the nearest release with a riscv64 wheel.
+          # numpy, pandas, polars and pyarrow move to the nearest release with a riscv64 wheel.
           CIBW_TEST_REQUIRES: >-
             anywidget==0.11.0 duckdb==2.0.0 Faker==26.0.0 numpy==2.2.2 pandas==2.3.3
-            polars==2.1.0 psutil==6.0.0 pyarrow==26.0.1 pytest==8.2.2 pytest-asyncio==0.25.3
+            polars==1.44.2 psutil==6.0.0 pyarrow==26.0.1 pytest==8.2.2 pytest-asyncio==0.25.3
             pytest-timeout==2.3.1 python-dateutil==2.9.0.post0 robyn==0.88.0
             starlette==1.6.0 tornado==6.5.8 websocket-client==1.8.0
           CIBW_TEST_COMMAND: >-
