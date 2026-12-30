@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1660 of 2196 packages ported
-- 1373 of 11698 declared versions published
-- 10307 versions of 1633 packages pending, which would queue 45422 riscv64 jobs
+- 1373 of 11699 declared versions published
+- 10308 versions of 1633 packages pending, which would queue 45423 riscv64 jobs
 
 State files:
 
@@ -164,7 +164,7 @@ State files:
 | [robust-laplacian:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/robust-laplacian/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [rs1090:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/rs1090/0.9.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [scikit-surprise:1.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scikit-surprise/1.1.5.yaml) | backfilling |  |  |  |  | build waits for room |
-| [scs:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scs/3.3.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52673147718) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52677280105) |  |  |
+| [scs:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scs/3.3.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [sentencex:1.0.42](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/sentencex/1.0.42.yaml) | backfilling |  |  |  |  | build waits for room |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shiboken6-generator/6.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [singlestoredb:1.18.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/singlestoredb/1.18.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -195,7 +195,7 @@ State files:
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
-| [cmeel-mpfr:4.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpfr.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52674972673) |  |  |
+| [cmeel-mpfr:4.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-mpfr.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52674972673) | [#6664](https://github.com/riseproject-dev/python-wheels/pull/6664) |  |
 | [cmeel-spral:2025.9.18](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-spral.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52669502783) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52674967838) | [#6661](https://github.com/riseproject-dev/python-wheels/pull/6661) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52674588102) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52678908705) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
 | [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52669743669) |  |  |
@@ -221,4 +221,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [bashkit](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/bashkit.yaml) |  |  |  |  |  | pushed: bashkit: declare v0.26.0 |
