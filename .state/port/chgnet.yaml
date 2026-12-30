@@ -1,6 +1,6 @@
 status: porting
 version: 0.4.2
-run: null
+run: 52838110848
 notes: |
   Port of chgnet 0.4.2 (the triaged version; PyPI latest is still 0.4.2). Draft PR #6681 on package/chgnet.
 
