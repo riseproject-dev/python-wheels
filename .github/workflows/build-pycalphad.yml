@@ -1,0 +1,101 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's wheel builder and test workflow:
+#   https://github.com/pycalphad/pycalphad/blob/0.13.0/.github/workflows/deploy.yaml
+#   https://github.com/pycalphad/pycalphad/blob/0.13.0/.github/workflows/test.yaml
+name: Build pycalphad wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pycalphad.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pycalphad.yml'
+      - 'docs/packages/pycalphad.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pycalphad
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pycalphad ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: pycalphad
+      version: ${{ matrix.version }}
+      repository: pycalphad/pycalphad
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYCALPHAD=${{ matrix.version }}
+      # The riscv64 symengine wheel is built without its optional LLVM backend; these tests require it.
+      cibw-test-command: >-
+        pytest -v --import-mode=append -c {project}/pyproject.toml
+        --ignore-glob='/*/pycalphad/tests/test_codegen.py'
+        -k 'not test_a_source_without_a_model_gives_the_equilibrium_of_the_factory and not test_equilibria_do_not_depend_on_history_or_threads'
+        --pyargs pycalphad
+      # Upstream tests no free-threaded build, and symengine ships no cp315t wheel anywhere.
+      cibw-test-skip: ${{ endsWith(matrix.python, 't') && '*' || '' }}
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'PY'
+        import re, sys, zipfile
+        (path,) = sys.argv[1:]
+        name = path.rsplit("/", 1)[1]
+        assert name.startswith("pycalphad-${{ matrix.version }}-"), name
+        assert "-${{ matrix.wheel-tag }}-${{ matrix.platform }}_" in name, name
+        expected = {e.replace(".", "/") for e in re.findall(r"Extension\('(pycalphad\.core\.\w+)'", open("setup.py").read())}
+        names = zipfile.ZipFile(path).namelist()
+        exts = {n.split(".", 1)[0] for n in names if n.endswith(".so")}
+        assert expected and exts == expected, (exts, expected)
+        assert any(re.search(r"\.dist-info/(licenses/)?LICENSE\.txt$", n) for n in names), names
+        PY
+
+  publish:
+    name: Publish pycalphad ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pycalphad
+      version: ${{ matrix.version }}
