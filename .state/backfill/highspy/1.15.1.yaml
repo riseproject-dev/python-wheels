@@ -1,9 +1,26 @@
 status: backfilling
-run: 52669823455
-worker: 52674322188
+run: null
 notes: |
   Wanted for cvxpy 1.9.3, which is blocked-on-dependency on highspy==1.15.1:
   cvxpy requires highspy>=1.14.0, which has riscv64 wheels for cp312, cp313 and
   cp314 manylinux only.
   Pending: 3.11:manylinux and every musllinux slot. cvxpy needs the 3.11
   manylinux one.
+
+  Run 52669823455 (attempt 1): all 8 build jobs failed in about 4 minutes
+  with "No matching distribution found for numpy" while installing the
+  build requirements. The cause is the migration to _build-cibuildwheel.yml
+  (d4225b571, 2026-11-20). It put the environment in cibw-environment-linux,
+  which cibuildwheel uses instead of the CIBW_ENVIRONMENT that holds
+  PIP_EXTRA_INDEX_URL, so the RISE index was dropped. The same migration
+  left the test command at {project}/highspy/tests, which now resolves to
+  /project/highspy/tests, a path that does not exist.
+  Fix commit "highspy: fix build" (first attempt on this problem): adds
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux and points pytest at {project}/highspy/highspy/tests.
+  Local check: cibuildwheel 4.2.0 on the host under QEMU, cp311-manylinux,
+  image quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8.
+  The wheel built in about 20 minutes, the licence check passed, 76 tests
+  passed and the verify_wheels .so check passed. musllinux was not built
+  locally; it uses the same environment.
+  Next: if the run on main fails, read the musllinux jobs first.
