@@ -1,18 +1,18 @@
 ## Pipeline
 
 **75.5 %** of packages ported\
-**11.72 %** of declared versions published
+**11.73 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1659 of 2196 packages ported
-- 1371 of 11698 declared versions published
-- 10309 versions of 1635 packages pending, which would queue 45428 riscv64 jobs
+- 1372 of 11698 declared versions published
+- 10308 versions of 1634 packages pending, which would queue 45424 riscv64 jobs
 
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 173 backfilling, 11 triaged, 8 porting
+- **Moving:** 172 backfilling, 11 triaged, 8 porting
 - **Waiting:** 128 blocked, 100 blocked-on-dependency
 - **Closed:** 348 parked, 237 no-gap, 18 not-applicable
 
@@ -20,6 +20,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
+| [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pygmo.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -84,7 +85,7 @@ State files:
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mavsdk/4.7.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mecab-ko:1.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mecab-ko/1.0.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mini-racer:0.14.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mini-racer/0.14.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [mirage-solana:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mirage-solana/0.1.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52675024973) |  |  |  |
+| [mirage-solana:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mirage-solana/0.1.0.yaml) | backfilling | 0 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52675024973) |  |  |  |
 | [mitsuba:3.10.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mitsuba/3.10.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mjml-python:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mjml-python/1.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mocpy:0.21.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mocpy/0.21.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -141,7 +142,6 @@ State files:
 | [pycifrw:5.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pycifrw/5.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyclothoids:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyclothoids/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pydivsufsort:0.0.23](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pydivsufsort/0.0.23.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pygmo:2.20.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pygmo/2.20.0.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52664544029) |  |  |  |
 | [pyjpegls:1.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyjpegls/1.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pykvfinder:0.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pykvfinder/0.9.7.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pymgclient:1.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pymgclient/1.6.1.yaml) | backfilling |  |  |  |  | build waits for room |
