@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 7.0.0
 notes: |
   Gap: kerykeion 7.0.0 (latest on PyPI, released 2026-12-30) is the first
