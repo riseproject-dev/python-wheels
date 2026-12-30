@@ -1,13 +1,13 @@
 ## Pipeline
 
 **76.1 %** of packages ported\
-**11.84 %** of declared versions published
+**11.83 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1673 of 2198 packages ported
-- 1427 of 12056 declared versions published
-- 10611 versions of 1645 packages pending, which would queue 46356 riscv64 jobs
+- 1427 of 12059 declared versions published
+- 10614 versions of 1646 packages pending, which would queue 46359 riscv64 jobs
 
 State files:
 
@@ -198,7 +198,7 @@ State files:
 | [kerykeion:7.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/kerykeion.yaml) | porting |  |  |  | [#6688](https://github.com/riseproject-dev/python-wheels/pull/6688) | build waits for room |
 | [passagemath-iml:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-iml.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52815158820) |  | [#6683](https://github.com/riseproject-dev/python-wheels/pull/6683) |  |
 | [passagemath-pari:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-pari.yaml) | porting | 10 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52825134737) |  | [#6684](https://github.com/riseproject-dev/python-wheels/pull/6684) |  |
-| [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/python-lzo.yaml) | porting |  |  |  |  | worker launched |
+| [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/python-lzo.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52849052442) |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | blocked-on-dependency |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
@@ -211,5 +211,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [pyside6-qtads:5.1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyside6-qtads.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52844306793) |  | [#6687](https://github.com/riseproject-dev/python-wheels/pull/6687) | merged |
-| [tree-sitter-language-pack](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tree-sitter-language-pack.yaml) |  |  |  |  |  | pushed: tree-sitter-language-pack: declare v2.4.0 |
