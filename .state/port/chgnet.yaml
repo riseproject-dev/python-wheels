@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- pymatgen-core==2026.10.16
+status: queued
 notes: |
   Triaged 2026-12-28 against live PyPI chgnet 0.4.2 (latest; Requires-Python >=3.10). No build-chgnet.yml, no docs/packages/chgnet.yaml, no package/chgnet pull request in any state, and pypi.riseproject.dev/simple/chgnet/ returns 404.
 
@@ -14,3 +12,5 @@ notes: |
 
   Handoff once unblocked: port with cibuildwheel, mirroring release.yml (build from the v0.4.2 checkout). Upstream tests in test.yml with `uv pip install -e .[test,logging]` then `pytest` (env CHGNET_DEVICE=cpu, WANDB_MODE=offline, WANDB_HOST=localhost). For the riscv64 wheel test, run tests/ against the installed wheel on manylinux with PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true. Pretrained weights ship inside the package (chgnet/pretrained). No CUDA is needed (CPU torch; nvidia-ml-py3 is pure Python).
   Unblocks when pymatgen-core 2026.10.16 (or a later release that supports 3.11) has its cp311 manylinux riscv64 wheel on pypi.riseproject.dev. Then triage again and write docs/packages/chgnet.yaml (license BSD-3-Clause-LBNL).
+
+  Unblocked by the orchestrator: pymatgen-core==2026.10.16 now available.
