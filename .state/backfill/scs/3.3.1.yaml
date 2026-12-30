@@ -1,25 +1,21 @@
 status: backfilling
 run: 52698639202
-worker: 52706384902
+rerun: true
 notes: |
   Wanted for cvxpy 1.9.3, which is blocked-on-dependency on scs==3.3.1: cvxpy
   requires scs>=3.2.4.post1, which has riscv64 wheels for cp312, cp313 and cp314
   manylinux only. cvxpy needs the 3.11 and 3.14t manylinux ones.
 
-  Run 52673147718 (attempt 1) failed in every build job, two causes:
-  - manylinux (e.g. job 163009141742, cp311): no riscv64 numpy>=2.0.0 for the
-    build isolation. cibw-environment-linux (PIP_ONLY_BINARY=numpy,scipy)
-    replaced the builder's CIBW_ENVIRONMENT, dropping PIP_EXTRA_INDEX_URL.
-  - musllinux (e.g. job 163009141542, cp313): before-all ran dnf on Alpine
-    (exit 127). cp315t-musllinux died earlier with "docker is too old or is
-    not working properly", a runner fault.
-  Fix commit "scs: fix build" (first fix for this problem): RISE index added
-  to cibw-environment-linux; musllinux runs upstream's apk add openblas-dev
-  and fetches OpenBLAS' LICENSE for the installed release (Alpine ships no
-  licence texts).
-  Local check: cibuildwheel 4.2.0 inside porting image linux/riscv64
-  sha256:123e08c2a5da4af570df65bdd00984446707ad14655440df680d9c7a77f6ee6b,
-  cp311-manylinux and cp311-musllinux: both built and passed upstream's tests
-  (393 passed, 68 skipped) in about 10 minutes each, and pass the workflow's
-  licence check. RISE has numpy and scipy wheels for every declared target.
-  Next: the orchestrator dispatches 3.3.1 again; a red run gets a new worker.
+  Fix 60dfde61a "scs: fix build" (RISE index in cibw-environment-linux,
+  apk/OpenBLAS licence for musllinux) fixed run 52673147718's failures.
+  Run 52698639202 (attempt 1), which tested it: 15 of 16 build jobs green,
+  including every manylinux and the other musllinux targets. The one failure,
+  cp315t-musllinux (job 163092519704, runner riscv-runner-ci-6l6kxt61r), stopped
+  10 minutes into "Build wheels" with "The self-hosted runner lost
+  communication with the server"; GitHub kept no log of it. Judged a runner
+  flake: rerun: true.
+  Note: in run 52673147718 the same target also died of a runner fault
+  ("docker is too old or is not working properly"). If the rerun fails on
+  cp315t-musllinux again, treat it as deterministic (e.g. the runner starved
+  of memory) and reproduce it locally in the porting image.
+  Next: the orchestrator reruns the failed job of 52698639202.
