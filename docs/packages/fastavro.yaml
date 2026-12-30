@@ -2,6 +2,25 @@ package-name: fastavro
 source-code: https://github.com/fastavro/fastavro
 license: MIT
 versions:
+- version: 1.9.7
+  tag: fastavro-v1.9.7-20261229004743
+  files:
+  - python: 3.11:manylinux
+    filename: fastavro-1.9.7-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c57defcc69c0c02027c243fb35480fd1b3840f03f6bc7ab2b175d15b74aa7f22
+    requires-python: '>=3.8'
+  - python: 3.11:musllinux
+    filename: fastavro-1.9.7-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 6872593397e8343c7c9bd0dcf52898bccb85daabd9dbaed7886cdf35ea27c6f2
+    requires-python: '>=3.8'
+  - python: 3.12:manylinux
+    filename: fastavro-1.9.7-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d89f522c1adf54baf263332a508ba94630dc52b679bb763423763bc965e02641
+    requires-python: '>=3.8'
+  - python: 3.12:musllinux
+    filename: fastavro-1.9.7-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: cb5449d2532d7893f36c6b5e414a1d6e60a83989a455374d1fab8748a8508171
+    requires-python: '>=3.8'
 - version: 1.12.2
   tag: fastavro-v1.12.2-20260902125649
   files:

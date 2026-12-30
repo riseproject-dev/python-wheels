@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-bcrypt.yml'
       - 'docs/packages/bcrypt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bcrypt.yml'
-      - 'docs/packages/bcrypt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

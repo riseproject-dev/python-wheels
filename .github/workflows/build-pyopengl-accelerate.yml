@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyopengl-accelerate.yml'
       - 'docs/packages/pyopengl-accelerate.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyopengl-accelerate.yml'
-      - 'docs/packages/pyopengl-accelerate.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

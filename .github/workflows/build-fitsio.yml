@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fitsio.yml'
       - 'docs/packages/fitsio.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fitsio.yml'
-      - 'docs/packages/fitsio.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pylibjpeg-openjpeg.yml'
       - 'docs/packages/pylibjpeg-openjpeg.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylibjpeg-openjpeg.yml'
-      - 'docs/packages/pylibjpeg-openjpeg.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

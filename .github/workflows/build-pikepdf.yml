@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pikepdf.yml'
       - 'docs/packages/pikepdf.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pikepdf.yml'
-      - 'docs/packages/pikepdf.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

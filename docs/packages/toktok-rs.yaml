@@ -2,6 +2,10 @@ package-name: toktok-rs
 source-code: https://github.com/vectorize-io/toktok
 license: MIT
 versions:
+- version: 0.2.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
 - version: 0.3.0
   tag: toktok-rs-v0.3.0-20261103032919
   files:
@@ -13,3 +17,11 @@ versions:
     filename: toktok_rs-0.3.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 9499fa47ffd34152e2edf3107c58abff8baff497403720f3e1dd36dfb54d72d3
     requires-python: '>=3.11'
+- version: 0.4.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+- version: 0.5.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux

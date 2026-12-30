@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-safetensors.yml'
       - 'docs/packages/safetensors.yaml'
       - 'patches/safetensors/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-safetensors.yml'
-      - 'docs/packages/safetensors.yaml'
-      - 'patches/safetensors/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

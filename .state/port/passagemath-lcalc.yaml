@@ -1,32 +1,35 @@
 status: blocked-on-dependency
+version: 10.8.17
+run: 52462604577
 blocked_on:
-- passagemath-modules
-- passagemath-categories==10.8.17
+- passagemath-schemes==10.8.17
 notes: |
-  TRIAGE 2026-12-27. Live PyPI latest is 10.8.17: sdist plus cp311-cp314 and cp314t wheels for
-  macOS, manylinux_2_28 and musllinux x86_64/aarch64. No riscv64 wheel on PyPI, nothing on
-  pypi.riseproject.dev (simple page is 404), no package/passagemath-lcalc PR or branch, no
-  build-passagemath-lcalc.yml on main. The gap is genuine. License GPL-2.0-or-later
-  (pyproject.toml of the sdist); source is https://github.com/passagemath/passagemath,
-  pkgs/sagemath-lcalc (the sdist bundles the Cython sources under sage/libs and
-  sage/lfunctions plus repair_wheel.py).
-  Blocker: the wheel needs, at build and at run time, passagemath-conf, -environment,
-  -objects, -categories and -modules, all pinned ~=10.8.17.0, plus memory_allocator<0.2 and
-  cysignals. State of those on the RISE registry:
-  - passagemath-objects 10.8.17: published (manylinux and musllinux, riscv64).
-  - passagemath-categories: only 10.8.16 is published (docs/packages declares 10.8.16);
-    10.8.17 is missing, so ~=10.8.17.0 does not resolve.
-  - passagemath-modules: not on the registry. It is itself blocked-on-dependency on
-    categories 10.8.17 (see its state file); it is a big port (vectors, matrices, gsl, gmp).
-  - passagemath-conf: sdist only on PyPI (pure Python), so no riscv64 gap; passagemath-environment
-    is a universal wheel.
-  - memory_allocator and cysignals are in docs/packages (cysignals has no cp311 riscv wheel,
-    check that when porting).
-  Unblock: passagemath-categories 10.8.17 and passagemath-modules published for riscv64. Then
-  re-triage at the then-latest passagemath version and write the package file via
-  check_versions.py --python-targets. Port notes for later: build is setuptools with Cython
-  >=3.1; the native lcalc C++ library is built from the sdist's bundled sources (verify at
-  the release tag whether it comes from system libs or a vendored/pre-built libs wheel),
-  upstream test command is the sage doctests of the package (python -m sage.... via
-  sage -t), unverified. Mirror the sibling passagemath ports (libbraiding, objects) for the
-  workflow shape, and expect the same musllinux drop where gmpy2 is needed.
+  Repair 2026-12-29 of draft PR #6633 (head 55e45c927, package/passagemath-lcalc, one commit,
+  no review or comment). Build run 52462604577 (workflow_dispatch, attempt 1): every one of
+  the 10 rows (cp311-cp314, cp314t, manylinux and musllinux) built the wheel, went through
+  repair_wheel.py and auditwheel, installed it and imported sage.libs.lcalc, then failed in
+  the same way in the upstream tox doctests after 50-90 min. So the before-all (gf2x, NTL),
+  passagemath-conf's PARI/lcalc builds and the extension link work on riscv64. The
+  post-build wheel assertions (libs and licence sets) never ran, because they come after the
+  tests.
+  Failure: sage/lfunctions/lcalc.py fails 50 doctests and sage/libs/lcalc/lcalc_Lfunction.pyx
+  fails 105 (NameError on CC, DirichletGroup, EllipticCurve, sage; a circular-import
+  AttributeError on sage.rings.integer_ring.ZZ). sage/all__sagemath_lcalc.py imports its
+  whole namespace from `sage.all__sagemath_schemes` inside try/except ImportError, and no
+  example in these files has a `# needs` tag, so none of them can run without
+  passagemath-schemes. The workflow comment of the first worker (needs lines skipped) was
+  wrong. Upstream's tox installs the test extra (passagemath-repl and
+  passagemath-schemes ~=10.8.17.0), runs the same command plus sage/modular/dirichlet.py and
+  the two elliptic-curve files, and has no known-test-failures.json for this package.
+  Dropping or changing the doctests would weaken upstream's tests, so the port waits.
+  Blocker: passagemath-schemes has no riscv64 wheel (PyPI 10.8.17 has none, and
+  pypi.riseproject.dev/simple/passagemath-schemes/ returns 404). Its own port is
+  blocked-on-dependency (.state/port/passagemath-schemes.yaml). It waits for
+  passagemath-flint, -polyhedra and -singular, and modules is available now.
+  PyPI latest is still 10.8.17. No local run in this iteration: the CI logs are decisive and
+  no workflow change can fix it before schemes exists.
+  Next, once passagemath-schemes 10.8.17 has riscv64 wheels: on the existing branch, add
+  `passagemath-schemes~=${{ matrix.version }}.0` to cibw-test-requires, add upstream's other
+  three doctest paths, and fix the comment about the test extra. Then check the post-build
+  library and licence assertions in the next build. If no row of schemes is published for
+  musllinux or cp314t, keep those targets and stay blocked for those rows.

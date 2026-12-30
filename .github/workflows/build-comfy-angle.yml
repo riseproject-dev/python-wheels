@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-comfy-angle.yml'
       - 'docs/packages/comfy-angle.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-comfy-angle.yml'
-      - 'docs/packages/comfy-angle.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

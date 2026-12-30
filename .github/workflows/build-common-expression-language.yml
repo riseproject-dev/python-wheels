@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-common-expression-language.yml'
       - 'docs/packages/common-expression-language.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-common-expression-language.yml'
-      - 'docs/packages/common-expression-language.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -2,6 +2,30 @@ package-name: cshogi
 source-code: https://github.com/TadaoYamaoka/cshogi
 license: GPL-3.0
 versions:
+- version: 1.0.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.0.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.0.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.0.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 1.0.9
   patched: true
   license: Unknown
@@ -21,6 +45,64 @@ versions:
     sha256: ed648ac0ebd9f89b50ad30615c6f53e4ccb5d02b973643600956c46051fcc655
     requires-python: '>=3.6'
 - version: 1.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.1.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.2.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.3.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.3.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.3.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.3.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.3.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.3.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.3.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.13:manylinux
+- version: 1.3.7
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux

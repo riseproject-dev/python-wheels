@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-vaex-core.yml'
       - 'docs/packages/vaex-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vaex-core.yml'
-      - 'docs/packages/vaex-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

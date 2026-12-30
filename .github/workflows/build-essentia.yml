@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-essentia.yml'
       - 'docs/packages/essentia.yaml'
       - 'patches/essentia/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-essentia.yml'
-      - 'docs/packages/essentia.yaml'
-      - 'patches/essentia/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

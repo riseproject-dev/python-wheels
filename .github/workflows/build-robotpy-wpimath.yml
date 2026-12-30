@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-robotpy-wpimath.yml'
       - 'docs/packages/robotpy-wpimath.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-robotpy-wpimath.yml'
-      - 'docs/packages/robotpy-wpimath.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

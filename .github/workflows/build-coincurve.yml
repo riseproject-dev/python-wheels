@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-coincurve.yml'
       - 'docs/packages/coincurve.yaml'
       - 'patches/coincurve/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-coincurve.yml'
-      - 'docs/packages/coincurve.yaml'
-      - 'patches/coincurve/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -45,8 +39,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: coincurve
-      # The CMake build sets Py_LIMITED_API, which free-threaded CPython rejects.
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

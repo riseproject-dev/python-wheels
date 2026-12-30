@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-simplepyble.yml'
       - 'docs/packages/simplepyble.yaml'
       - 'patches/simplepyble/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-simplepyble.yml'
-      - 'docs/packages/simplepyble.yaml'
-      - 'patches/simplepyble/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

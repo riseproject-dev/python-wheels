@@ -2,6 +2,22 @@ package-name: sql-impressao
 source-code: https://github.com/adamchainz/sql-impressao
 license: MIT
 versions:
+- version: 1.13.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
 - version: 1.14.0
   tag: sql-impressao-v1.14.0-20261226041548
   files:

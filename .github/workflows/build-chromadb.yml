@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-chromadb.yml'
       - 'docs/packages/chromadb.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chromadb.yml'
-      - 'docs/packages/chromadb.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -25,3 +25,6 @@ versions:
     filename: daal-2026.1.0-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: 9da4c29a5e2ff84f05f0e8eb5b3fe0e21d49fe3edc1be2b5ea69325d1e057849
     platform: manylinux
+- version: 2026.2.0
+  files:
+  - python: 3.11:manylinux

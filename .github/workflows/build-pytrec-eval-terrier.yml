@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pytrec-eval-terrier.yml'
       - 'docs/packages/pytrec-eval-terrier.yaml'
       - 'patches/pytrec-eval-terrier/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytrec-eval-terrier.yml'
-      - 'docs/packages/pytrec-eval-terrier.yaml'
-      - 'patches/pytrec-eval-terrier/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

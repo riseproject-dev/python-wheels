@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-wandb.yml'
       - 'docs/packages/wandb.yaml'
       - 'patches/wandb/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wandb.yml'
-      - 'docs/packages/wandb.yaml'
-      - 'patches/wandb/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

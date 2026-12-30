@@ -17,3 +17,28 @@ versions:
     filename: biotite-1.7.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 5f7b100eefa68142325e7b2f939fd8c61680a06b828f1bf16851dda14d0a6d9f
     requires-python: '>=3.12'
+- version: 1.8.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 2.0.0
+  tag: biotite-v2.0.0-20261229123216
+  files:
+  - python: 3.12:manylinux
+    filename: biotite-2.0.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 87182be5bebddee274c39d714b835fb14a0073ce8014d611224feb4399ef4324
+    requires-python: '>=3.12'
+  - python: 3.13:manylinux
+    filename: biotite-2.0.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e754d8d9f5602a63a143e453d8304a40350bd2a579ea7fdfc032fd03a3340612
+    requires-python: '>=3.12'
+  - python: 3.14:manylinux
+    filename: biotite-2.0.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ab2c05af7f16edafe8f33dd503fbf07a7f8fe50cfa2023609a9e1d5ff8255184
+    requires-python: '>=3.12'
+  - python: 3.15:manylinux
+    filename: biotite-2.0.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 21e84808cc340aa2cda014989068c359a71b7a6f5911c56daff3005ad6ebf206
+    requires-python: '>=3.12'

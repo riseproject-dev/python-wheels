@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-stretchable.yml'
       - 'docs/packages/stretchable.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-stretchable.yml'
-      - 'docs/packages/stretchable.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

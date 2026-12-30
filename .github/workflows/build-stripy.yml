@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-stripy.yml'
       - 'docs/packages/stripy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-stripy.yml'
-      - 'docs/packages/stripy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

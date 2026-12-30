@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-indexed-zstd.yml'
       - 'docs/packages/indexed-zstd.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-indexed-zstd.yml'
-      - 'docs/packages/indexed-zstd.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -61,8 +56,10 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       checkout-submodules: recursive
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream's own CIBW_BEFORE_ALL_LINUX is `dnf install -y
+      # libzstd-devel || apk add zstd-dev`: dnf on manylinux, apk on musllinux.
       cibw-before-all-linux: >-
-        dnf install -y libzstd-devel cmake &&
+        (dnf install -y libzstd-devel cmake || apk add zstd-dev cmake) &&
         cmake -S {package}/indexed_zstd/libzstd-seek -B {package}/indexed_zstd/libzstd-seek/build -DBUILD_TESTS=ON &&
         cmake --build {package}/indexed_zstd/libzstd-seek/build --target gen_seekable
       cibw-environment-linux: "PIP_ONLY_BINARY=cython"
@@ -70,9 +67,12 @@ jobs:
       # test-sources are staged from the host checkout (gotcha 104), so the
       # gen_seekable that before_all built inside the container's /project is
       # never copied into test_cwd; point tests/conftest.py at it explicitly.
+      # The reusable workflow checks the project out under indexed-zstd/ and
+      # prefixes test-sources with it, so they land in test_cwd/indexed-zstd/.
       cibw-test-sources: tests pyproject.toml
       cibw-test-command: >-
         python3 -c "import indexed_zstd" &&
+        cd indexed-zstd &&
         GEN_SEEKABLE={package}/indexed_zstd/libzstd-seek/build/tests/gen_seekable
         python3 -m pytest tests -v -m "not heavy and not reference"
       timeout-minutes: 60

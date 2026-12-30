@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-chemfiles.yml'
       - 'docs/packages/chemfiles.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chemfiles.yml'
-      - 'docs/packages/chemfiles.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

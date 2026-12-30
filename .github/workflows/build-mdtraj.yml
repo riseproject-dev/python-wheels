@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mdtraj.yml'
       - 'docs/packages/mdtraj.yaml'
       - 'patches/mdtraj/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mdtraj.yml'
-      - 'docs/packages/mdtraj.yaml'
-      - 'patches/mdtraj/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

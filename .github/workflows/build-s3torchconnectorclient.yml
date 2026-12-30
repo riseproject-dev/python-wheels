@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-s3torchconnectorclient.yml'
       - 'docs/packages/s3torchconnectorclient.yaml'
       - 'patches/s3torchconnectorclient/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-s3torchconnectorclient.yml'
-      - 'docs/packages/s3torchconnectorclient.yaml'
-      - 'patches/s3torchconnectorclient/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

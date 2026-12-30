@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyvista-validation.yml'
       - 'docs/packages/pyvista-validation.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyvista-validation.yml'
-      - 'docs/packages/pyvista-validation.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

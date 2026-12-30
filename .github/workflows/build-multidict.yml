@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-multidict.yml'
       - 'docs/packages/multidict.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-multidict.yml'
-      - 'docs/packages/multidict.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

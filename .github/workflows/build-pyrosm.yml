@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyrosm.yml'
       - 'docs/packages/pyrosm.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyrosm.yml'
-      - 'docs/packages/pyrosm.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

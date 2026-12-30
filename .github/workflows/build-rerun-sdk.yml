@@ -38,12 +38,6 @@ on:
       - '.github/workflows/build-rerun-sdk.yml'
       - 'docs/packages/rerun-sdk.yaml'
       - 'patches/rerun-sdk/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rerun-sdk.yml'
-      - 'docs/packages/rerun-sdk.yaml'
-      - 'patches/rerun-sdk/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

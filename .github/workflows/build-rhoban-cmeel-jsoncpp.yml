@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-rhoban-cmeel-jsoncpp.yml'
       - 'docs/packages/rhoban-cmeel-jsoncpp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rhoban-cmeel-jsoncpp.yml'
-      - 'docs/packages/rhoban-cmeel-jsoncpp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -97,3 +97,23 @@ versions:
     filename: pyvex-10.0.5-cp312-abi3-musllinux_1_2_riscv64.whl
     sha256: 3af7f9a2839f91a1f455160acb237a5ad3562e68f923f393801fd2f8e74ef6a2
     requires-python: '>=3.12'
+- version: 10.0.6
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.7
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.8
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.9
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 10.0.10
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux

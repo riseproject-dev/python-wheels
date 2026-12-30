@@ -26,3 +26,15 @@ versions:
     filename: scipp-26.8.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: f85076d7ab3d9262a1bda4fe7d51083678770e34c4be0315728a9544fbf1c9ae
     requires-python: '>=3.11'
+- version: 26.9.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+- version: 26.11.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux

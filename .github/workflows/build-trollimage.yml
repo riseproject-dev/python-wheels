@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-trollimage.yml'
       - 'docs/packages/trollimage.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-trollimage.yml'
-      - 'docs/packages/trollimage.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

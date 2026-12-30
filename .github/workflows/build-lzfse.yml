@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-lzfse.yml'
       - 'docs/packages/lzfse.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lzfse.yml'
-      - 'docs/packages/lzfse.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

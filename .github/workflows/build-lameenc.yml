@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-lameenc.yml'
       - 'docs/packages/lameenc.yaml'
       - 'patches/lameenc/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lameenc.yml'
-      - 'docs/packages/lameenc.yaml'
-      - 'patches/lameenc/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

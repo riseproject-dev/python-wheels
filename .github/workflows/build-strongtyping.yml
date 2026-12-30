@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-strongtyping.yml'
       - 'docs/packages/strongtyping.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-strongtyping.yml'
-      - 'docs/packages/strongtyping.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

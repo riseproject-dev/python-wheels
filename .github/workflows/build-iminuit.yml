@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-iminuit.yml'
       - 'docs/packages/iminuit.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-iminuit.yml'
-      - 'docs/packages/iminuit.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

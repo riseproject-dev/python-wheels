@@ -2,6 +2,9 @@ package-name: cbcbox
 source-code: https://github.com/h-g-s/cbcbox
 license: EPL-2.0
 versions:
+- version: '2.936'
+  files:
+  - python: 3.11:manylinux
 - version: '2.937'
   tag: cbcbox-v2.937-20261213221316
   files:
@@ -33,3 +36,9 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc (libgfortran, linked into the bundled OpenBLAS)
+- version: '2.938'
+  files:
+  - python: 3.11:manylinux
+- version: '2.939'
+  files:
+  - python: 3.11:manylinux

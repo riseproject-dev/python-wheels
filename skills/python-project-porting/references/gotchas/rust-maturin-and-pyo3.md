@@ -256,7 +256,7 @@ To pull up one entry: `grep -n '^N\. ' references/gotchas/rust-maturin-and-pyo3.
     - **Keep upstream's wheel-renaming step if it has one.** py-spy's release job runs
       `wheel.replace('py3', 'py2.py3')` over `dist/*.whl` on every platform including
       Linux, which is why PyPI shows `py2.py3-none-manylinux…`; matching it is gotcha 18's
-      filename-convention rule, and it is free — `update_doc.py` reads METADATA from inside
+      filename-convention rule, and it is free — `python -m pipeline publish` reads METADATA from inside
       the wheel, so the tag never reaches the docs.
     - **`maturin build` needs no `--compatibility` argument in the manylinux image**: it
       runs its own auditwheel and tags from the glibc it finds, so the 2_39 image yields

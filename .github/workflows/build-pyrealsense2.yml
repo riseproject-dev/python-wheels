@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-pyrealsense2.yml'
       - 'docs/packages/pyrealsense2.yaml'
       - 'patches/pyrealsense2/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyrealsense2.yml'
-      - 'docs/packages/pyrealsense2.yaml'
-      - 'patches/pyrealsense2/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

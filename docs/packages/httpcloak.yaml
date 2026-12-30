@@ -2,6 +2,9 @@ package-name: httpcloak
 source-code: https://github.com/sardanioss/httpcloak
 license: MIT
 versions:
+- version: 1.7.3
+  files:
+  - python: 3.11:manylinux
 - version: 1.7.4
   tag: httpcloak-v1.7.4-20261215161332
   files:

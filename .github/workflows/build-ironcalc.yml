@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-ironcalc.yml'
       - 'docs/packages/ironcalc.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ironcalc.yml'
-      - 'docs/packages/ironcalc.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

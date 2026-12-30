@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pykdtree.yml'
       - 'docs/packages/pykdtree.yaml'
       - 'patches/pykdtree/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pykdtree.yml'
-      - 'docs/packages/pykdtree.yaml'
-      - 'patches/pykdtree/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

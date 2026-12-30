@@ -173,27 +173,15 @@ versions:
     filename: grpcio-1.78.0-cp314-cp314-musllinux_1_2_riscv64.whl
     sha256: b225c49a3149768433c1d674bdbf6b9f7cdfca73d3227c79983c98b68ca740cd
     requires-python: '>=3.9'
-- version: 1.81.1
-  patched: true
-  license: Apache-2.0
-  tag: grpcio-v1.81.1-20260904012411
+- version: 1.78.2
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
-    filename: grpcio-1.81.1-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: ae18b2955950333f5108cb0ac1c2fe0a567d352098902433e44929c0a1a6c8fb
-    requires-python: '>=3.10'
   - python: 3.12:musllinux
   - python: 3.13:manylinux
-    filename: grpcio-1.81.1-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: f1e3a02e06291672ae63bac64d91a1aa9a896dc1983317c78fc965e9ba78b896
-    requires-python: '>=3.10'
   - python: 3.13:musllinux
   - python: 3.14:manylinux
-    filename: grpcio-1.81.1-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 68cfb4a840970b1ee2d9a895b571297ce20dcd9261ee2f15c70330857978ab46
-    requires-python: '>=3.10'
   - python: 3.14:musllinux
 - version: 1.80.0
   patched: true
@@ -217,6 +205,16 @@ versions:
     sha256: 67f7ce6aa174b3d1a33357c2a08594d06c201b17d9f120302a4752514756c259
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+- version: 1.80.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
 - version: 1.81.0
   patched: true
   license: Apache-2.0
@@ -238,6 +236,70 @@ versions:
     filename: grpcio-1.81.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 9820aa5a1db9cc8beaae0e267617d566b45134c6280ffe4fc3c396a98547b09e
     requires-python: '>=3.10'
+  - python: 3.14:musllinux
+- version: 1.81.1
+  patched: true
+  license: Apache-2.0
+  tag: grpcio-v1.81.1-20260904012411
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+    filename: grpcio-1.81.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: ae18b2955950333f5108cb0ac1c2fe0a567d352098902433e44929c0a1a6c8fb
+    requires-python: '>=3.10'
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+    filename: grpcio-1.81.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: f1e3a02e06291672ae63bac64d91a1aa9a896dc1983317c78fc965e9ba78b896
+    requires-python: '>=3.10'
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+    filename: grpcio-1.81.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 68cfb4a840970b1ee2d9a895b571297ce20dcd9261ee2f15c70330857978ab46
+    requires-python: '>=3.10'
+  - python: 3.14:musllinux
+- version: 1.81.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 1.82.2
+  patched: true
+  license: Apache-2.0
+  tag: grpcio-v1.82.2-20260904102336
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+    filename: grpcio-1.82.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 7772516ac2fc9bca77bb2b9c6e562820fafbeb941d97401fbdc1f161fa1188cb
+    requires-python: '>=3.10'
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+    filename: grpcio-1.82.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 4fe8e92702968eb117d95b671093f38c6ab8bc4046a6dfad3549a5239c8a4f70
+    requires-python: '>=3.10'
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+    filename: grpcio-1.82.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 6e9b270cbea9ea593d9ed2674e802eb9bd18126685ec6ca5aff80a4d007ed6d0
+    requires-python: '>=3.10'
+  - python: 3.14:musllinux
+- version: 1.82.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
   - python: 3.14:musllinux
 - version: 1.83.0
   patched: true
@@ -283,27 +345,15 @@ versions:
     sha256: f0e622ba86615dc6b186b997610037226a56efb4f568ee2ce8c0c028e9e09e9c
     requires-python: '>=3.10'
   - python: 3.14:musllinux
-- version: 1.82.2
-  patched: true
-  license: Apache-2.0
-  tag: grpcio-v1.82.2-20260904102336
+- version: 1.83.2
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
-    filename: grpcio-1.82.2-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 7772516ac2fc9bca77bb2b9c6e562820fafbeb941d97401fbdc1f161fa1188cb
-    requires-python: '>=3.10'
   - python: 3.12:musllinux
   - python: 3.13:manylinux
-    filename: grpcio-1.82.2-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 4fe8e92702968eb117d95b671093f38c6ab8bc4046a6dfad3549a5239c8a4f70
-    requires-python: '>=3.10'
   - python: 3.13:musllinux
   - python: 3.14:manylinux
-    filename: grpcio-1.82.2-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 6e9b270cbea9ea593d9ed2674e802eb9bd18126685ec6ca5aff80a4d007ed6d0
-    requires-python: '>=3.10'
   - python: 3.14:musllinux
 - version: 1.84.0
   patched: true
@@ -353,6 +403,61 @@ versions:
   - python: 3.14:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux
+- version: 1.84.2
+  tag: grpcio-v1.84.2-20261230094002
+  files:
+  - python: 3.11:manylinux
+    filename: grpcio-1.84.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: df25ad33e922ad8537572274cf77704754fc9859f0f09dbdb457b83734847602
+    requires-python: '>=3.10'
+  - python: 3.11:musllinux
+    filename: grpcio-1.84.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 4df86ea094c16f80fa6085529ad5c12c9493735c2f5a0610c6afe25dd0bfb71b
+    requires-python: '>=3.10'
+  - python: 3.12:manylinux
+    filename: grpcio-1.84.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: d80bc740ef16798f444adc7c26d695e554dd623031f0b2b0878625f57d342d94
+    requires-python: '>=3.10'
+  - python: 3.12:musllinux
+    filename: grpcio-1.84.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 67c32b32e1d30d58449411d895d55b7ab5a9ea62cb5e1b37c2ec8e03f70cf22a
+    requires-python: '>=3.10'
+  - python: 3.13:manylinux
+    filename: grpcio-1.84.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: ea48bba0941f2bfefb957b45a4057b9d249f76306581e9f68b67bdf10db94716
+    requires-python: '>=3.10'
+  - python: 3.13:musllinux
+    filename: grpcio-1.84.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 863ab2cc0a56d4420bc4a521abb86a504869f3530fdfc9d377dc1f492bea18a2
+    requires-python: '>=3.10'
+  - python: 3.14:manylinux
+    filename: grpcio-1.84.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 531180696e30433237c9404185bad1c66d7a099a2f48be35aa60c7a774e8e9b5
+    requires-python: '>=3.10'
+  - python: 3.14:musllinux
+    filename: grpcio-1.84.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 81239265016365105c8765205d32acaf202b9f1dea31804dd3e4e3f39d36ea01
+    requires-python: '>=3.10'
+  - python: 3.15:manylinux
+    filename: grpcio-1.84.2-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 94eab79fe3ddc3db4b5099b584935d6813632c32ebfea2e99b6fad8184391d3b
+    requires-python: '>=3.10'
+  - python: 3.15:musllinux
+    filename: grpcio-1.84.2-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 2d193826aa97663c568147e638ebf02388079a18c6ff18a34c3bbbad5dca6dfe
+    requires-python: '>=3.10'
+- version: 1.84.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
 - version: 1.85.0
   patched: true
   license: Apache-2.0
@@ -398,68 +503,6 @@ versions:
     filename: grpcio-1.85.0-cp315-cp315-musllinux_1_2_riscv64.whl
     sha256: 13f12851c1a3bf7a61382cd45513c40898313b6d8e088866bf6f1197301104e1
     requires-python: '>=3.10'
-- version: 1.78.2
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-- version: 1.80.1
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-- version: 1.81.2
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-- version: 1.82.3
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-- version: 1.83.2
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-- version: 1.84.2
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux
 - version: 1.85.1
   tag: grpcio-v1.85.1-20261219230253
   files:
@@ -589,6 +632,18 @@ versions:
     filename: grpcio-1.85.4-cp315-cp315-musllinux_1_2_riscv64.whl
     sha256: 107cde52f762a2f06e3ba23bf500e1e06321cb3cead8b91539748a1bf9299a29
     requires-python: '>=3.10'
+- version: 1.85.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
 - version: 1.86.0
   tag: grpcio-v1.86.0-20261218005352
   files:
@@ -632,3 +687,15 @@ versions:
     filename: grpcio-1.86.0-cp315-cp315-musllinux_1_2_riscv64.whl
     sha256: 5ff00ffc7596c31b996c24556db6a94b7a555f1d1274c58f781a32e14b051bb1
     requires-python: '>=3.10'
+- version: 1.86.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux

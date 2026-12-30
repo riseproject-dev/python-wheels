@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-smlibpy.yml'
       - 'docs/packages/smlibpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-smlibpy.yml'
-      - 'docs/packages/smlibpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

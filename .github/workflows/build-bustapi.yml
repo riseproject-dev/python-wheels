@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-bustapi.yml'
       - 'docs/packages/bustapi.yaml'
       - 'patches/bustapi/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bustapi.yml'
-      - 'docs/packages/bustapi.yaml'
-      - 'patches/bustapi/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

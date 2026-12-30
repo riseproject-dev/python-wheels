@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyffish.yml'
       - 'docs/packages/pyffish.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyffish.yml'
-      - 'docs/packages/pyffish.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -2,6 +2,9 @@ package-name: warp-lang
 source-code: https://github.com/NVIDIA/warp
 license: Apache-2.0
 versions:
+- version: 1.14.0
+  files:
+  - python: 3.11:manylinux
 - version: 1.16.0
   patched: true
   comment: 'Built in upstream''s own CPU-only configuration (``build_lib.py --no-cuda``),
@@ -72,3 +75,12 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
   - python: 3.15:manylinux
+- version: 1.19.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.20.0
+  files:
+  - python: 3.11:manylinux
+- version: 1.20.1
+  files:
+  - python: 3.11:manylinux

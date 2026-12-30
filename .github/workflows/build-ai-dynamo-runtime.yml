@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-ai-dynamo-runtime.yml'
       - 'docs/packages/ai-dynamo-runtime.yaml'
       - 'patches/ai-dynamo-runtime/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ai-dynamo-runtime.yml'
-      - 'docs/packages/ai-dynamo-runtime.yaml'
-      - 'patches/ai-dynamo-runtime/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

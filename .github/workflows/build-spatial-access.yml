@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-spatial-access.yml'
       - 'docs/packages/spatial-access.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spatial-access.yml'
-      - 'docs/packages/spatial-access.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

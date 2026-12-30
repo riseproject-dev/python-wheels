@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pedalboard.yml'
       - 'docs/packages/pedalboard.yaml'
       - 'patches/pedalboard/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pedalboard.yml'
-      - 'docs/packages/pedalboard.yaml'
-      - 'patches/pedalboard/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

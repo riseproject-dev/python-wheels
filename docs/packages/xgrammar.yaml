@@ -105,3 +105,10 @@ versions:
     filename: xgrammar-0.2.8-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: d274c101815e9f2863f502206a1222dddb2240acc4d8eea0559bc1407c6cbe0b
     requires-python: <4,>=3.8
+- version: 0.2.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux

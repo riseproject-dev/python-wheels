@@ -1,0 +1,30 @@
+From 25e309884066f39c3f59bc24e2402a72ca765753 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 30 Dec 2026 10:27:50 +0000
+Subject: [PATCH] accel: give _PyUnicode_AsUTF8 internal linkage
+
+Upstream-Status: Backport [https://github.com/singlestore-labs/singlestoredb-python/commit/16f506b5adcfe915a6c119bf7869d965cff8a25e]
+
+Released in v1.19.0. The helper is file-local; its external linkage put a
+private CPython-looking name in .dynsym, which abi3audit rejects.
+
+---
+ accel.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/accel.c b/accel.c
+index 0752762..dd53bd6 100644
+--- a/accel.c
++++ b/accel.c
+@@ -371,7 +371,7 @@ static PyObject *create_numpy_array(PyObject *py_memview, char *data_format, int
+ 
+ // Returns a newly allocated UTF-8 copy of `unicode`; the caller owns it
+ // and must free() it.
+-char *_PyUnicode_AsUTF8(PyObject *unicode) {
++static char *_PyUnicode_AsUTF8(PyObject *unicode) {
+     PyObject *bytes = PyUnicode_AsEncodedString(unicode, "utf-8", "strict");
+     if (!bytes) return NULL;
+ 
+-- 
+2.56.1
+

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-threaded.yml'
       - 'docs/packages/threaded.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-threaded.yml'
-      - 'docs/packages/threaded.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

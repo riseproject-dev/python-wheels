@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fastnanoid.yml'
       - 'docs/packages/fastnanoid.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastnanoid.yml'
-      - 'docs/packages/fastnanoid.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

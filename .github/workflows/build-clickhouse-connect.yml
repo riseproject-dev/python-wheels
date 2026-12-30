@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-clickhouse-connect.yml'
       - 'docs/packages/clickhouse-connect.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-clickhouse-connect.yml'
-      - 'docs/packages/clickhouse-connect.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

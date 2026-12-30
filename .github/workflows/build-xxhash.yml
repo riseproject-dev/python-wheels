@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-xxhash.yml'
       - 'docs/packages/xxhash.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xxhash.yml'
-      - 'docs/packages/xxhash.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

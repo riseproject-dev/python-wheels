@@ -1,0 +1,28 @@
+package-name: kaldilm
+source-code: https://github.com/csukuangfj/kaldilm
+license: Apache-2.0
+versions:
+- version: 1.15.5
+  patched: true
+  tag: kaldilm-v1.15.5-20261230132020
+  files:
+  - python: 3.11:manylinux
+    filename: kaldilm-1.15.5-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 06fb393e825c35abb4e23ec8d177c731c6a911242fb7c65cea5a16e9e8d79728
+    requires-python: '>=3.8'
+  - python: 3.12:manylinux
+    filename: kaldilm-1.15.5-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 26695239b4413c617180975885040414cb102dc5ffc9d6d3a7104fb14f26c365
+    requires-python: '>=3.8'
+  - python: 3.13:manylinux
+    filename: kaldilm-1.15.5-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 8832994af5aae519b10de0df4f77d17b02d863264bb79b4ecb69df90534e10ef
+    requires-python: '>=3.8'
+  - python: 3.14:manylinux
+    filename: kaldilm-1.15.5-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 851710f820d61f0e5867acf571f0593fde6da9ff0eb4e12cb0c66447850fa3c8
+    requires-python: '>=3.8'
+  - python: 3.15:manylinux
+    filename: kaldilm-1.15.5-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 871099a3e8470a242646f431eec03fb5fc8ad0560e617cb10c44a8636aba2874
+    requires-python: '>=3.8'

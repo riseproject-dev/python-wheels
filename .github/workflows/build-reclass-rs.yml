@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-reclass-rs.yml'
       - 'docs/packages/reclass-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-reclass-rs.yml'
-      - 'docs/packages/reclass-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

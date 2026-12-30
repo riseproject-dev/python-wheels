@@ -1,0 +1,195 @@
+package-name: opengeode-io
+source-code: https://github.com/Geode-solutions/OpenGeode-IO
+license: MIT
+versions:
+- version: 7.8.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.8.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.10.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.11.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.11.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.11.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.11.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.12.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.12.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.13.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 7.13.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.1.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.2.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.2.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.3.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.4.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.4.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.4.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 8.4.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 8.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 8.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 8.7.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 8.7.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 8.8.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 8.9.0
+  tag: opengeode-io-v8.9.0-20261230164254
+  files:
+  - python: 3.11:manylinux
+    filename: opengeode_io-8.9.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: cb5e0894c48742b340c19e4715a10c48b5d08fd2319d0908c523377139166c9a
+    requires-python: <3.16,>=3.11
+  - python: 3.12:manylinux
+    filename: opengeode_io-8.9.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: de8b857359b4f8f1af5083c64c1bbdfecd6228e85e6eab3a29bd2480bc07ff71
+    requires-python: <3.16,>=3.11
+  - python: 3.13:manylinux
+    filename: opengeode_io-8.9.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 8ff12fea768aed997d53d9b16034f105c06fe584f9dd9615ab0d7712cab27f8e
+    requires-python: <3.16,>=3.11
+  - python: 3.14:manylinux
+    filename: opengeode_io-8.9.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 187a90d53e877725218d55e40c488b3209d9fdda710599c2908e417c702617c3
+    requires-python: <3.16,>=3.11
+  - python: 3.15:manylinux
+    filename: opengeode_io-8.9.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: b0b8c52922e9395ed78d7157f79b3ed1c604be9f823798ef4810fce3a5e01961
+    requires-python: <3.16,>=3.11

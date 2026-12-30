@@ -226,5 +226,11 @@ jobs:
               echo "::error file=$path::docs/packages/$package.yaml does not exist; add it with the versions to build"
               ret=1
             fi
+            # Every build on main is dispatched, within the limit on riscv64
+            # jobs. A push run would build every pending version outside it.
+            if grep -qE '^  push:' "$path"; then
+              echo "::error file=$path::remove the push trigger: a build workflow runs on workflow_dispatch and pull_request only"
+              ret=1
+            fi
           done
           exit $ret

@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 16 Dec 2026 00:00:00 +0000
+Subject: [PATCH] eigen: ship Eigen's licence texts in the wheel
+
+eigen/build.sh copies Eigen/ and unsupported/ out of the Eigen checkout but
+none of its COPYING.* files, so the wheel redistributes MPL-2.0 code together
+with the LGPL-2.1, BSD, Apache-2.0 and MINPACK licensed parts (see
+COPYING.README) without any of their licence texts, and declares no licence
+metadata at all.
+
+Copy the COPYING.* files next to the headers they cover and declare the
+licence expression Eigen's COPYING.README describes.
+
+Upstream-Status: To upstream [not submitted from this automated port run; the change applies to the x86_64 and aarch64 wheels as well]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/eigen/build.sh b/eigen/build.sh
+index 86b63eb..728cdb2 100755
+--- a/eigen/build.sh
++++ b/eigen/build.sh
+@@ -20,6 +20,7 @@ rm -rf "$INSTALL_DIR"
+ mkdir -p "$INSTALL_DIR/eigen3"
+ cp -r eigen-src/Eigen "$INSTALL_DIR/eigen3/"
+ cp -r eigen-src/unsupported "$INSTALL_DIR/eigen3/"
++cp eigen-src/COPYING.* "$INSTALL_DIR/"
+ 
+ echo "Installed eigen to $INSTALL_DIR"
+ du -sh "$INSTALL_DIR"
+diff --git a/eigen/pyproject.toml b/eigen/pyproject.toml
+index 5dffcd9..0fb1605 100644
+--- a/eigen/pyproject.toml
++++ b/eigen/pyproject.toml
+@@ -7,6 +7,8 @@ name = "comma-deps-eigen"
+ version = "3.4.0"
+ description = "Eigen C++ linear algebra headers"
+ requires-python = ">=3.12"
++license = "MPL-2.0 AND LGPL-2.1-or-later AND BSD-3-Clause AND Apache-2.0"
++license-files = ["eigen/install/COPYING.*"]
+ 
+ [tool.setuptools.packages.find]
+ include = ["eigen*"]

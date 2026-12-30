@@ -37,11 +37,6 @@ on:
     paths:
       - '.github/workflows/build-adbc-driver-flightsql.yml'
       - 'docs/packages/adbc-driver-flightsql.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-adbc-driver-flightsql.yml'
-      - 'docs/packages/adbc-driver-flightsql.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

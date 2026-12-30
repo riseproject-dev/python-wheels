@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-promql-parser.yml'
       - 'docs/packages/promql-parser.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-promql-parser.yml'
-      - 'docs/packages/promql-parser.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

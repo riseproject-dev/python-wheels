@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-tbb.yml'
       - 'docs/packages/tbb.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tbb.yml'
-      - 'docs/packages/tbb.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

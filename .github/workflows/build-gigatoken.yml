@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-gigatoken.yml'
       - 'docs/packages/gigatoken.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gigatoken.yml'
-      - 'docs/packages/gigatoken.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

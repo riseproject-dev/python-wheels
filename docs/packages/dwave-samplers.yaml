@@ -17,3 +17,9 @@ versions:
     filename: dwave_samplers-1.8.0-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: e4c02f03b8becfea3e42148ea857b616389c2f6a89e3d9d1471a722d9e1173ba
     requires-python: '>=3.10'
+- version: 1.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux

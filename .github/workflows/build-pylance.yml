@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pylance.yml'
       - 'docs/packages/pylance.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylance.yml'
-      - 'docs/packages/pylance.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -4,6 +4,13 @@ license: BSD-3-Clause
 versions:
 - version: 6.2.912183
   patched: true
+  tag: redislite-v6.2.912183-20261230115944
   files:
   - python: 3.11:manylinux
+    filename: redislite-6.2.912183-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 72d5a0cafa1a9673a90a5a7cc0c9b83d24eaac20743ebdaf63aa3ef59ff1d076
+    requires-python: '>=3.8.0'
   - python: 3.12:manylinux
+    filename: redislite-6.2.912183-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e6c6b5d98db7bfec678a2964b379b2a378a1d788ff79b280c31feb7a646a5e80
+    requires-python: '>=3.8.0'

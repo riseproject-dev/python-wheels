@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-webrtcvad-wheels.yml'
       - 'docs/packages/webrtcvad-wheels.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-webrtcvad-wheels.yml'
-      - 'docs/packages/webrtcvad-wheels.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -28,11 +28,6 @@ on:
     paths:
       - '.github/workflows/build-eccodeslib.yml'
       - 'docs/packages/eccodeslib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-eccodeslib.yml'
-      - 'docs/packages/eccodeslib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

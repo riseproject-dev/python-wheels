@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-xraylib.yml'
       - 'docs/packages/xraylib.yaml'
       - 'patches/xraylib/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xraylib.yml'
-      - 'docs/packages/xraylib.yaml'
-      - 'patches/xraylib/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-redislite.yml'
       - 'docs/packages/redislite.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-redislite.yml'
-      - 'docs/packages/redislite.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -98,7 +93,7 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-test-requires: "pytest"
       cibw-test-sources: "tests pytest.ini"
-      cibw-test-command: "pytest tests"
+      cibw-test-command: "pytest redislite/tests"
 
   verify_wheels:
     name: Test redislite ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-readcon-db.yml'
       - 'docs/packages/readcon-db.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-readcon-db.yml'
-      - 'docs/packages/readcon-db.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

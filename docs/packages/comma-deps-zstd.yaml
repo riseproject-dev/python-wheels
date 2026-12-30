@@ -2,6 +2,33 @@ package-name: comma-deps-zstd
 source-code: https://github.com/commaai/dependencies
 license: BSD-3-Clause OR GPL-2.0-only
 versions:
+- version: 1.5.6.post104
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post105
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post106
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post107
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post108
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post109
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post111
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post112
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post115
+  files:
+  - python: 3.12:manylinux
 - version: 1.5.6.post116
   patched: true
   tag: comma-deps-zstd-v1.5.6.post116-20261216070439
@@ -26,3 +53,21 @@ versions:
     sha256: 9869ac42093e4c85273f28d3138eb6796eaf4e222b4bbfabc23df1c2c0fbe667
     platform: manylinux
     requires-python: '>=3.12'
+- version: 1.5.6.post119
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post120
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post121
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post122
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post123
+  files:
+  - python: 3.12:manylinux
+- version: 1.5.6.post124
+  files:
+  - python: 3.12:manylinux

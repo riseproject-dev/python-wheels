@@ -41,3 +41,15 @@ versions:
     filename: gpy-1.15.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: fb7035c223787513457c2a612c52d5245d74422c9240963e29b446d378625b45
     requires-python: '>=3.9,<4'
+- version: 1.16.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.16.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

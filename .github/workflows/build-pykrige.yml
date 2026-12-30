@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pykrige.yml'
       - 'docs/packages/pykrige.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pykrige.yml'
-      - 'docs/packages/pykrige.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

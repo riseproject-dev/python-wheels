@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-async-tiff.yml'
       - 'docs/packages/async-tiff.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-async-tiff.yml'
-      - 'docs/packages/async-tiff.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

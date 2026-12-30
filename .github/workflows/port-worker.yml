@@ -48,8 +48,7 @@ jobs:
         # that changes the pipeline and is being tried out.
         with:
           # The session step does not remove the GITHUB_TOKEN that checkout
-          # persists, and the last step would push with it instead of the App
-          # token.
+          # persists.
           persist-credentials: false
 
       # A session that resumes package/<pkg> rebases it on main. fetch-depth: 0
@@ -96,7 +95,7 @@ jobs:
           bot_id: ${{ steps.identity.outputs.id }}
           # With allowed_bots the action denies every command no rule allows,
           # unless auto mode is asked for.
-          claude_args: --permission-mode auto --model claude-sonnet-5-6
+          claude_args: --permission-mode auto --model claude-opus-5-5
           show_full_output: true
           prompt: /port-package ${{ inputs.package }}
 
@@ -114,9 +113,11 @@ jobs:
       # push the branch, open the draft pull request or correct the open one,
       # then commit the state file alone to main. Record needs-maintainer
       # when a check fails, or when the session failed or left no valid state
-      # file. git takes GH_TOKEN through the credential helper the session
-      # step configured. A run dispatched on another branch is a trial: it
-      # pushes nothing and prints what a run on main would have pushed.
+      # file. Nothing is pushed with git: GitHub creates the commits again
+      # through its API, with GH_TOKEN, and signs them
+      # (pipeline/signed_push.py). A run dispatched on another branch is a
+      # trial: it pushes nothing and prints what a run on main would have
+      # pushed.
       - name: Push the package branch and the state file
         if: always()
         env:
@@ -138,5 +139,5 @@ jobs:
             cp "$state" "$record/$state"
           fi
           cd "$record"
-          uv run --with pyyaml --with packaging python -m pipeline record "$PACKAGE" \
+          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline record "$PACKAGE" \
             --description "$RUNNER_TEMP/pull-request.md" --run-url "$RUN_URL" $FAILED $DRY_RUN

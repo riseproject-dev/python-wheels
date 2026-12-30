@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-chonkie-core.yml'
       - 'docs/packages/chonkie-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chonkie-core.yml'
-      - 'docs/packages/chonkie-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

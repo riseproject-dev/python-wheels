@@ -37,3 +37,15 @@ versions:
     filename: ada_url-4.0.0-cp314-cp314-musllinux_1_2_riscv64.whl
     sha256: ef7f86d9ae7c3c38e27085a3eb074c8ec1f7a677ad98a8e4b775749c1443423f
     requires-python: '>=3.10'
+- version: 4.1.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux

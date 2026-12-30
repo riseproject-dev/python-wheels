@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-gdstk.yml'
       - 'docs/packages/gdstk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gdstk.yml'
-      - 'docs/packages/gdstk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

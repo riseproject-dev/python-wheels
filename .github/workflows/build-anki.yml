@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-anki.yml'
       - 'docs/packages/anki.yaml'
       - 'patches/anki/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-anki.yml'
-      - 'docs/packages/anki.yaml'
-      - 'patches/anki/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-igwn-ligolw.yml'
       - 'docs/packages/igwn-ligolw.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-igwn-ligolw.yml'
-      - 'docs/packages/igwn-ligolw.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

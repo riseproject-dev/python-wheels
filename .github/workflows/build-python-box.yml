@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-python-box.yml'
       - 'docs/packages/python-box.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-box.yml'
-      - 'docs/packages/python-box.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

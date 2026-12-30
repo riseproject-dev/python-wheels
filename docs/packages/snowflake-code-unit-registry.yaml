@@ -2,6 +2,48 @@ package-name: snowflake-code-unit-registry
 source-code: https://pypi.org/project/snowflake-code-unit-registry/
 license: Apache-2.0
 versions:
+- version: 0.8.80
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.8.83
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.5
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.7
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.9
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.10
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.12
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.15
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.19
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.25
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.28
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.31
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 0.9.34
   tag: snowflake-code-unit-registry-v0.9.34-20261215174240
   files:
@@ -9,3 +51,15 @@ versions:
     filename: snowflake_code_unit_registry-0.9.34-cp311-abi3-manylinux_2_39_riscv64.whl
     sha256: 004fac2dfbe5124fc7b792d6ddbfe20ddef12618cf24d946fe6da26b35984ff0
     requires-python: '>=3.9'
+- version: 0.9.37
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.39
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.41
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.9.43
+  files:
+  - python: 3.11-abi3:manylinux

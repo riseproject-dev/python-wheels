@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-mediapipe.yml'
       - 'docs/packages/mediapipe.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mediapipe.yml'
-      - 'docs/packages/mediapipe.yaml'
 
 run-name: build-mediapipe ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

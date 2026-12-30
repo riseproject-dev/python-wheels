@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-passagemath-bliss.yml'
       - 'docs/packages/passagemath-bliss.yaml'
       - 'patches/passagemath-bliss/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-bliss.yml'
-      - 'docs/packages/passagemath-bliss.yaml'
-      - 'patches/passagemath-bliss/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

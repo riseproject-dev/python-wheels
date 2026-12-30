@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-rawpy.yml'
       - 'docs/packages/rawpy.yaml'
       - 'patches/rawpy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rawpy.yml'
-      - 'docs/packages/rawpy.yaml'
-      - 'patches/rawpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

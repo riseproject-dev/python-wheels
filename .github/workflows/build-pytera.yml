@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-pytera.yml'
       - 'docs/packages/pytera.yaml'
       - 'patches/pytera/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytera.yml'
-      - 'docs/packages/pytera.yaml'
-      - 'patches/pytera/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

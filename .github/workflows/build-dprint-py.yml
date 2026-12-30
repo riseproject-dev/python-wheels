@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-dprint-py.yml'
       - 'docs/packages/dprint-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dprint-py.yml'
-      - 'docs/packages/dprint-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

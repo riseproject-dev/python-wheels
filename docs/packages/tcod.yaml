@@ -6,3 +6,19 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.14t:manylinux
+- version: 21.2.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+- version: 21.2.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+- version: 21.2.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+- version: 21.2.5
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux

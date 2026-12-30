@@ -1,34 +1,50 @@
-status: porting
+status: needs-maintainer
+version: 3.63.0
+run: 52374534452
 notes: |
-  Re-triaged: still no branch, no pull request and no workflow on main; 3.63.0 is still the latest on PyPI, license Apache-2.0 verified in the v3.63.0 LICENSE. Package file written (one target, 3.11:manylinux, one matrix row). An earlier port was written and
-  committed locally, and was lost with its runner before it was pushed. The package is triaged
-  again, then ported from the design below.
+  Question: how should PR #6600 (3.63.0, still the latest on PyPI) handle two upstream recovery
+  tests that only fail because of a fixed 3 s wall-clock cap that the riscv64 runner cannot meet?
 
-  Triage (hol-guard 3.63.0, Apache-2.0, https://github.com/hashgraph-online/hol-guard): a genuine
-  gap. PyPI has py3-none-any plus py3-none platform wheels (manylinux_2_17_x86_64, macosx arm64,
-  win_amd64) that bundle a static Rust hol-guard-runtime. The any wheel has no runtime
-  (native-wheels.json only points at the platform wheels), so riscv64 users get a broken install.
-  Upstream builds the runtime with rust 1.89.0 for x86_64-unknown-linux-musl and
-  aarch64-unknown-linux-musl and packs it with scripts/build_native_hol_guard_wheel.py
-  (release-native-wheel.yml). The wheel builder accepts any platform tag.
+  Evidence. Build run 52374534452 on head 824793822. The riscv64 build passed (3h25m). The test job
+  failed identically on attempt 1 and on its rerun (attempt 2), so the failure is deterministic.
+  The failing tests in ci/native_runtime/test_native_runtime_recovery.py are
+  test_resident_runtime_restarts_after_contained_shutdown (the second request after
+  close_native_residents() gets None under its 3.0 s deadline) and
+  test_native_clients_share_one_generation_across_processes (the native_hook_client_support.py:117
+  `assert close_native_residents(root)` fails). The library caps each resident stop at 3.0 s
+  (native_resident_client.py:360, `min(3.0, ...)`), only 1 s above the runtime's own 2 s
+  MANAGED_STOP_TIMEOUT. Every runtime process start also hashes its own 115 MB executable with
+  sha256 (resident_state.rs runtime_digest). Upstream's scripts/native_resident_stop_bound.py
+  says that a bound this close "kills healthy stops on slow runners" and uses 10 s in its own
+  harness.
+  - x86_64, upstream's PyPI wheel, same tests run natively: 5 passed in 8.4 s. Each
+    resident-stop took 0.24-0.44 s, and one took 2.11 s.
+  - The riscv64 runner is 15x slower on the binary/rule-contract group (27.3 s vs 1.8 s) and 5.6x
+    slower on the recovery file (46.7 s vs 8.4 s). At those factors the stop overshoots 3 s.
+  - The only riscv64-specific code is the seccomp patch (archive inspection), which these tests
+    do not reach.
+  - Local runs could not reach the failing assertion. The riscv64 artifact under QEMU (porting
+    image sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba, about 40 min of
+    probing) fails earlier, at native_guard_store_unavailable, because the store call's own
+    deadline expires under emulation. An x86_64 container with --cpus 0.25/0.5 fails a third
+    way (native_resident_lease_busy among 8 concurrent clients). Neither models the runner, so
+    no fix can be validated before CI.
 
-  Design that was written and lost (a single py3-none build job, one 3.11:manylinux target, publish via
-  _publish-wheel.yml): checkout v<version> of upstream; rustup 1.89.0 + target
-  riscv64gc-unknown-linux-musl + musl-tools; cargo build --locked --release -p hol-guard-runtime
-  -p guard-command (flags from scripts/verify_agent_network_release.py --cargo-feature); runtime
-  self-test and static check; the runtime compile step of release-native-wheel.yml to produce
-  source-compiled.json; uv build of the base wheel with HOL_GUARD_BUILD_SOURCE_COMPILER and the
-  [project.scripts] rewrite from upstream; build_native_hol_guard_wheel.py with
-  --platform-tag manylinux_2_39_riscv64 --target riscv64gc-unknown-linux-musl; test = install
-  the wheel, hol-guard --help, runtime self-test and capabilities. docs/packages/hol-guard.yaml
-  = package-name, source-code, license Apache-2.0, version 3.63.0, targets filled by
-  check_versions.py --python-targets (3.11:manylinux only).
+  Options:
+  1. Patch the library cap from 3.0 s to upstream's own 10 s RESIDENT_STOP_TIMEOUT_SECONDS
+     (Upstream-Status: To upstream), and patch the test's 3.0 s restart deadline to match. The
+     test comment says it proves functional recovery, not latency. Waits return early, so fast
+     hosts pay nothing. On riscv64 hardware, the shipped 3 s cap would otherwise make
+     close_native_residents() fail routinely. This changes shipped shutdown timing of a
+     security tool, it is unvalidated, and each try costs a 3.5 h riscv64 build. 10 s may still
+     be short at 15x.
+  2. Deselect the two tests as host-speed bounds, as test_auto_rejects_version_mismatched_runtime
+     already is, and say so in the PR. This builds green, but the wheel ships with a stop cap
+     that riscv64 hardware misses.
+  3. Park the package until upstream makes the bound configurable or scales it.
 
-  Local build, porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba:
-  the cargo build under QEMU ran 120 minutes and reached crate 325 of roughly 350 (landlock
-  compiled) with no error, then was stopped as the budget was spent. The runtime link, the
-  self-test, the wheel assembly and the tests were not run. The QEMU build needs more than
-  120 minutes: leave it to CI (timeout 240 minutes in the draft).
-  Open points to verify in CI: the compile step imports upstream src modules and may need extra
-  Python dependencies; the license material the wheel carries for statically linked crates;
-  whether the tests need more than the smoke checks above.
+  Either way, the next worker should also split the three pytest invocations of "Run native
+  runtime tests" into separate steps with `if: ${{ !cancelled() }}`, as upstream's
+  nightly-native.yml does. The managed-resident/hook-client group has never run, because the step
+  stops at the first failing pytest. That group can hide further timing failures.
+  To answer: set `porting` and name the option in these notes.

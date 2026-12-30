@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-torchvision.yml'
       - 'docs/packages/torchvision.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-torchvision.yml'
-      - 'docs/packages/torchvision.yaml'
 
 run-name: build-torchvision ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

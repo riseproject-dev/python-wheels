@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-moviepilot-rust.yml'
       - 'docs/packages/moviepilot-rust.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-moviepilot-rust.yml'
-      - 'docs/packages/moviepilot-rust.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

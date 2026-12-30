@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mjml-python.yml'
       - 'docs/packages/mjml-python.yaml'
       - 'patches/mjml-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mjml-python.yml'
-      - 'docs/packages/mjml-python.yaml'
-      - 'patches/mjml-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -48,23 +42,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build mjml-python ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build mjml-python ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          # Cargo.toml hardcodes pyo3's abi3-py38 feature unconditionally;
-          # the riscv64 manylinux image's oldest interpreter is cp39 (no
-          # cp38), so patches/ bumps it to abi3-py39 -- gotcha 96. Built on
-          # cp39 and re-tested on the newer ones via find_compatible_wheel.
-          - tag: cp39-abi3
-            build: >-
-              cp39-manylinux_riscv64 cp310-manylinux_riscv64
-              cp311-manylinux_riscv64 cp312-manylinux_riscv64
-              cp313-manylinux_riscv64 cp314-manylinux_riscv64
-          - tag: cp314t
-            build: cp314t-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -72,18 +54,27 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "mgd020/mjml-python"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
 
       patches: true
 
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
-      cibw-build: "${{ matrix.build }}"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # patches/ moves pyo3's abi3 floor to 3.11; the tag must say so before anything is published.
+      post-build: |-
+        python3 - "$GITHUB_WORKSPACE"/wheelhouse/*.whl <<'EOF2'
+        import os, sys
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-${{ matrix.wheel-tag }}-" in os.path.basename(wheels[0]), wheels[0]
+        EOF2
       # mjml-python ships no [tool.cibuildwheel], so the Rust toolchain
       # its maturin backend needs is installed in-container here.
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-sources: "tests"
-      cibw-test-command: "python -c \"import mjml.mjml as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m unittest -v"
+      # The staged tests land in mjml-python/tests, which unittest's default discovery skips.
+      cibw-test-command: "python -c \"import mjml.mjml as m; assert m.__file__.endswith('.so'), m.__file__\" && python -m unittest discover -v -s mjml-python/tests -t mjml-python"
 
   publish:
     name: Publish mjml-python ${{ matrix.version }}

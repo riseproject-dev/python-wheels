@@ -29,3 +29,21 @@ versions:
     filename: cwcwidth-0.1.12-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: d3afe27e9d990ef080d03f60b76943c068e576beb461e54b253f8c44620a8669
     requires-python: '>=3.11'
+- version: 0.1.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyheck.yml'
       - 'docs/packages/pyheck.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyheck.yml'
-      - 'docs/packages/pyheck.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-wordcloud.yml'
       - 'docs/packages/wordcloud.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wordcloud.yml'
-      - 'docs/packages/wordcloud.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

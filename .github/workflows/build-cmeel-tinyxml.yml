@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-tinyxml.yml'
       - 'docs/packages/cmeel-tinyxml.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-tinyxml.yml'
-      - 'docs/packages/cmeel-tinyxml.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

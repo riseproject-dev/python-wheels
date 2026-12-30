@@ -19,3 +19,9 @@ versions:
     filename: torchrl-0.14.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 9b0c1b78b3a9b0b3c885cbd0692901d39cfd4e5420fb73f6b024d892bb1c1bb7
     requires-python: '>=3.10'
+- version: 0.15.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-etcd-distro.yml'
       - 'docs/packages/etcd-distro.yaml'
       - 'patches/etcd-distro/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-etcd-distro.yml'
-      - 'docs/packages/etcd-distro.yaml'
-      - 'patches/etcd-distro/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

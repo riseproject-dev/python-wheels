@@ -1,0 +1,36 @@
+From: python-wheels maintainers
+Subject: [PATCH] tests: advance the mtime of the rewritten include
+
+The Rust engine caches parsed includes keyed on the file's mtime. Linux
+stamps mtime from a coarse clock, so child.html rewritten within one tick of
+the first write keeps its mtime and the cached v1 body is rendered again. Set
+a later mtime explicitly, as the crate's own mtime cache test does.
+
+Upstream-Status: To upstream [this port cannot open upstream pull requests]
+
+---
+diff --git a/python/tests/test_template_hash_redis_cache.py b/python/tests/test_template_hash_redis_cache.py
+index 4e448de..3fa0a06 100644
+--- a/python/tests/test_template_hash_redis_cache.py
++++ b/python/tests/test_template_hash_redis_cache.py
+@@ -30,6 +30,8 @@ Test discipline (Action #1196):
+   PR body.
+ """
+ 
++import os
++
+ import pytest
+ 
+ from djust._rust import RustLiveView, compute_template_hash
+@@ -395,7 +397,11 @@ def test_multi_template_caveat_sub_template_edit_does_not_flip_primary_hash(tmp_
+     # Scenario 2: rewrite child.html with structurally-different content.
+     # The PRIMARY template (parent.html) source bytes are UNCHANGED.
+     child_v2_src = '<p>v2</p><span class="extra">added</span>'
++    v1_mtime_ns = (templates_dir / "child.html").stat().st_mtime_ns
+     (templates_dir / "child.html").write_text(child_v2_src)
++    # The include cache is keyed on mtime, which the kernel may only advance
++    # once per tick: move it forward so the rewrite is always visible.
++    os.utime(templates_dir / "child.html", ns=(v1_mtime_ns + 10**9,) * 2)
+ 
+     template = backend.from_string(primary_src)
+     rendered_v2 = template.render({})

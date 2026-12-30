@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyramids-core.yml'
       - 'docs/packages/pyramids-core.yaml'
       - 'patches/pyramids-core/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyramids-core.yml'
-      - 'docs/packages/pyramids-core.yaml'
-      - 'patches/pyramids-core/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

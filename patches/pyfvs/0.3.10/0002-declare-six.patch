@@ -1,0 +1,19 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] pyproject: declare the six dependency
+
+pyfvs.keywords imports six, which pyfvs does not declare. It used to come
+in through python-dateutil, a dependency of pandas, but python-dateutil
+4.0 dropped it, so importing pyfvs.fvs fails with ModuleNotFoundError.
+
+Upstream-Status: To upstream [the published wheels have the same missing dependency; not yet reported]
+---
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -49,6 +49,7 @@ dependencies = [
+   "pandas",
+   "numpy",
+   "typing-extensions", # required by confuse
++  "six",
+   ]
+ 
+ [project.urls]

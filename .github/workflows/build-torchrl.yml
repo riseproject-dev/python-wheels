@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-torchrl.yml'
       - 'docs/packages/torchrl.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-torchrl.yml'
-      - 'docs/packages/torchrl.yaml'
 
 run-name: build-torchrl ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-cppyy-cling.yml'
       - 'docs/packages/cppyy-cling.yaml'
       - 'patches/cppyy-cling/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cppyy-cling.yml'
-      - 'docs/packages/cppyy-cling.yaml'
-      - 'patches/cppyy-cling/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-nanoarrow.yml'
       - 'docs/packages/nanoarrow.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nanoarrow.yml'
-      - 'docs/packages/nanoarrow.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

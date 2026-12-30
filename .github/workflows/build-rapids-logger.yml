@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-rapids-logger.yml'
       - 'docs/packages/rapids-logger.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rapids-logger.yml'
-      - 'docs/packages/rapids-logger.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

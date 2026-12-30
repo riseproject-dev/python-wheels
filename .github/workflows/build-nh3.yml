@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-nh3.yml'
       - 'docs/packages/nh3.yaml'
       - 'patches/nh3/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nh3.yml'
-      - 'docs/packages/nh3.yaml'
-      - 'patches/nh3/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

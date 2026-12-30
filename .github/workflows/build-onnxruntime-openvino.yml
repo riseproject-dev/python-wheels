@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-onnxruntime-openvino.yml'
       - 'docs/packages/onnxruntime-openvino.yaml'
       - 'patches/onnxruntime-openvino/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onnxruntime-openvino.yml'
-      - 'docs/packages/onnxruntime-openvino.yaml'
-      - 'patches/onnxruntime-openvino/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

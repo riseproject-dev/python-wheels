@@ -2,6 +2,22 @@ package-name: onnxruntime-genai-core
 source-code: https://github.com/microsoft/onnxruntime-genai
 license: MIT
 versions:
-- version: 0.20.0
+- version: 0.17.0
   files:
   - python: 3.11:manylinux
+- version: 0.17.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.18.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.19.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.0
+  tag: onnxruntime-genai-core-v0.20.0-20261230015128
+  files:
+  - python: 3.11:manylinux
+    filename: onnxruntime_genai_core-0.20.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 6926624ad9e6ba1ede6f14c76d3f0acf2aabef389f5b390b83dd0f48b0650289
+    platform: manylinux

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyclipper.yml'
       - 'docs/packages/pyclipper.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyclipper.yml'
-      - 'docs/packages/pyclipper.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

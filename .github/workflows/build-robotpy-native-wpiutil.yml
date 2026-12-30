@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-robotpy-native-wpiutil.yml'
       - 'docs/packages/robotpy-native-wpiutil.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-robotpy-native-wpiutil.yml'
-      - 'docs/packages/robotpy-native-wpiutil.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

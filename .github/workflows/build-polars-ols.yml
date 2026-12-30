@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-polars-ols.yml'
       - 'docs/packages/polars-ols.yaml'
       - 'patches/polars-ols/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polars-ols.yml'
-      - 'docs/packages/polars-ols.yaml'
-      - 'patches/polars-ols/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

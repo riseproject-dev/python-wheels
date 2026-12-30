@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-pysqlite3-binary.yml'
       - 'docs/packages/pysqlite3-binary.yaml'
       - 'patches/pysqlite3-binary/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysqlite3-binary.yml'
-      - 'docs/packages/pysqlite3-binary.yaml'
-      - 'patches/pysqlite3-binary/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

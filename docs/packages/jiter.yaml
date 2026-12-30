@@ -296,3 +296,39 @@ versions:
     filename: jiter-0.13.0-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 1bb7f6de4c952059b6e6373f9ca5ea30b7b76a929309ad94d3f9cd107e830888
     requires-python: '>=3.9'
+- version: 0.18.0
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 0.19.0
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 0.20.1
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 0.21.0
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux

@@ -22,9 +22,8 @@ CI or check the runner load. The orchestrator (`pipeline/orchestrator.py`)
 queues every build and every rerun. You leave a fix, or the declaration, as
 one local commit and your conclusion in the state file. The last step of the
 run checks the commit in code, pushes it to `main` and commits the state file.
-After a fix, the orchestrator dispatches the version again, and launches a new
-worker if that run fails too. After a declaration, the push itself raises the
-build of the version, and a worker repairs it if it fails.
+After a fix or a declaration, the orchestrator dispatches the build of the
+version, and launches a new worker if that run fails.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim
@@ -44,6 +43,12 @@ the index.
 - Docker and the QEMU riscv64 binfmt handler are available.
 - Put downloads, build trees, wheels and logs under `$RUNNER_TEMP`, never in
   the checkout.
+- The session is over as soon as you answer without calling a tool. Nothing
+  wakes it up again: a command or a monitor that you left in the background
+  is killed with the runner, and its result is lost. Before you conclude,
+  wait for every build and test you started, with a command that blocks until
+  it exits, as many times as it takes, and read its result. Never answer that
+  you will continue when something finishes.
 - The runner is discarded when the run ends. What is not in the fix commit or
   in the state file is lost.
 
@@ -105,16 +110,37 @@ notes: |
   orchestrator returns the version to `backfilling` once every entry is
   available. An entry `name==version` whose version is declared in
   `docs/packages/<name>.yaml` is available once that version is no longer
-  pending, and it puts that version ahead in the backfill order. Any other
-  entry is available with a riscv64 wheel on PyPI or on
-  pypi.riseproject.dev: a bare name is checked against the latest PyPI release
-  and any RISE release. List only entries that are not available today.
-  - When `main` builds `<name>` and `docs/packages/<name>.yaml` does not
-    declare the version you need, list it all the same. The orchestrator then
-    gives that version a place in the backfill flow, and a worker declares it.
-  - Leave `blocked_on` out when the missing piece cannot be written that way,
-    such as a target slot the dependency does not declare. Explain it in
-    `notes`; the maintainer then unblocks the version by hand.
+  pending, and it puts that version ahead in the backfill order. An entry
+  that `main` does not declare is checked against the riscv64 wheels on PyPI
+  and on pypi.riseproject.dev: of the latest PyPI release and any RISE
+  release for a bare name, of that version for `name==version`.
+  - A release is not enough. The entry is available only when every
+    interpreter and platform that the build of your version runs on has a
+    wheel that it installs: the rows of the setup matrix of your version on
+    `main`, or the ones its declaration would give when you are to declare
+    it. A dependency with manylinux wheels only blocks a build that has a
+    musllinux job, and one with no `cp314t` wheel blocks a free-threaded job.
+    An ABI3 wheel serves its own CPython release and the later ones, and no
+    free-threaded interpreter.
+  - A `py3-none-any` wheel serves every interpreter: such a dependency needs
+    no port, so do not list it. A `py3-none-manylinux` or `py3-none-musllinux`
+    wheel is built for one architecture, and must be ported: list it while it
+    has no riscv64 wheel for one of your platforms.
+  - So list a dependency that lacks a wheel for one of your targets, even
+    when it has wheels for the others. List only entries that are not
+    available today.
+  - When `main` builds `<name>` and its package file does not declare the
+    version you need, list it all the same: the orchestrator has a backfill
+    worker declare it, with the targets that upstream does not ship, and
+    builds it.
+  - When `main` declares that version, has published it, and it lacks one of
+    your targets, list it too and say in `notes` which target its package
+    file needs: the orchestrator adds no target, a maintainer does.
+  - `blocked-on-dependency` always has at least one entry: with none, the
+    run records `needs-maintainer`. When the missing piece is not a PyPI
+    distribution, such as a release binary of another project, the status is
+    `blocked`: say in `notes` what has to exist before a maintainer queues it
+    again.
 - While the package has a version in `needs-maintainer` or
   `blocked-on-dependency`, the orchestrator starts no other version of it.
   `blocked` holds only this version.
@@ -192,8 +218,8 @@ only once its package file declares it.
    - For `polars-runtime`, run it for each of the three packages.
    - When the command refuses the version, declare nothing and set `blocked`
      with what it printed. It refuses a version that PyPI does not have, that
-     is yanked, that upstream ships for riscv64 or as pure Python, or that has
-     no target at or above the floor.
+     is yanked, that upstream ships for riscv64 for every target or as pure
+     Python, or that has no target at or above the floor.
 2. **Check what the version needs.** Read its build and runtime requirements.
    When one of them has no riscv64 wheel for a declared target, declare
    nothing and set `blocked-on-dependency` with `blocked_on`.
@@ -233,6 +259,9 @@ declare: say so in `notes` and follow "One iteration".
 - The last step of the run pushes the commit only when all of this holds:
   - it is one signed-off commit with that subject and it passes
     `ci_scripts/check_no_ai_attribution.sh`;
+  - its author and its committer are the identity that is set. GitHub creates
+    the commit again on `main` and signs it as that account, so `main` gets
+    another commit id than the local one;
   - it touches only the package's own files;
   - it removes no version, no target and no published file from the package
     YAML;
@@ -246,10 +275,8 @@ declare: say so in `notes` and follow "One iteration".
 - A commit that fails a check is not pushed and the version becomes
   `needs-maintainer`. If the fix cannot meet these rules, do not commit it:
   set `needs-maintainer` and describe the change in `notes`.
-- The push of a fix queues no riscv64 job. The run that the orchestrator
-  dispatches on `main` afterwards is the first CI test of the fix.
-- The push of a declaration raises the build of the version on `main`. That
-  run is its first CI test, and the last step records it as `run`.
+- The push of a fix or of a declaration queues no riscv64 job. The run that
+  the orchestrator dispatches on `main` afterwards is its first CI test.
 
 ## CPython target policy
 

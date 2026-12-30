@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pcapy-ng.yml'
       - 'docs/packages/pcapy-ng.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pcapy-ng.yml'
-      - 'docs/packages/pcapy-ng.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

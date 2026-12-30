@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-eppo-server-sdk.yml'
       - 'docs/packages/eppo-server-sdk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-eppo-server-sdk.yml'
-      - 'docs/packages/eppo-server-sdk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

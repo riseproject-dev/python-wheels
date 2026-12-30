@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-strsimpy.yml'
       - 'docs/packages/strsimpy.yaml'
       - 'patches/strsimpy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-strsimpy.yml'
-      - 'docs/packages/strsimpy.yaml'
-      - 'patches/strsimpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

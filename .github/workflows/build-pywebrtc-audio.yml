@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pywebrtc-audio.yml'
       - 'docs/packages/pywebrtc-audio.yaml'
       - 'patches/pywebrtc-audio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pywebrtc-audio.yml'
-      - 'docs/packages/pywebrtc-audio.yaml'
-      - 'patches/pywebrtc-audio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

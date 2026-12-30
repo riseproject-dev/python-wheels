@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-eflips-schedule-rust.yml'
       - 'docs/packages/eflips-schedule-rust.yaml'
       - 'patches/eflips-schedule-rust/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-eflips-schedule-rust.yml'
-      - 'docs/packages/eflips-schedule-rust.yaml'
-      - 'patches/eflips-schedule-rust/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

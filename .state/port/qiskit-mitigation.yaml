@@ -1,0 +1,38 @@
+status: blocked-on-dependency
+blocked_on:
+- pauli-prop
+notes: |
+  Genuine gap: qiskit-mitigation 0.3.0 (latest on PyPI, 2026-12-14) is the
+  first release with a native extension: a Rust/PyO3 cdylib
+  (qiskit_mitigation.slc._accelerate, pyo3 0.29 abi3-py311) built with
+  maturin. It ships cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64,
+  macOS and Windows, plus an sdist; no riscv64 wheel on PyPI, nothing on
+  pypi.riseproject.dev. 0.1.x/0.2.0 were py3-none-any. Python >=3.11.
+  Source https://github.com/Qiskit/qiskit-mitigation (tag 0.3.0),
+  Apache-2.0 (LICENSE.txt, Cargo.toml).
+
+  Blocker: the mandatory runtime dependency pauli-prop (latest 0.2.1) is
+  itself a Rust/maturin cp310-abi3 extension with no riscv64 wheel on PyPI or
+  RISE, and no state file or package file in this repo. Its sdist needs a Rust
+  toolchain, so a riscv64 user's pip install of a qiskit-mitigation wheel
+  would still fail without one. pauli-prop needs its own port first (it would
+  be declared as 3.11-abi3 under the floor). Once a riscv64 pauli-prop wheel
+  exists, triage qiskit-mitigation again.
+
+  The rest of the runtime closure is available for riscv64: qiskit (RISE
+  2.6.1 cp310-abi3, satisfies >=2.3,!=2.6.0), qiskit-aer>=0.17.1 via
+  pauli-prop (RISE 0.18.0 cp312-cp314; 0.18.4 pending here), numpy, scipy,
+  matplotlib (+contourpy, kiwisolver, pillow), rustworkx, meteorjson, psutil,
+  pybase64 (PyPI riscv64) on RISE/PyPI; samplomatic, plotly, narwhals,
+  pylatexenc are pure Python.
+
+  Handoff for the port: upstream builds with cibuildwheel 4.3.5
+  (.github/workflows/wheels-build.yml, called from release.yml) and the
+  [tool.cibuildwheel] config in pyproject.toml: manylinux_2_28 images,
+  musllinux skipped, Rust installed by rustup in before-all, repair with
+  auditwheel plus `abi3audit --strict`, tests with the `test` extra and
+  `python -m pytest -p no:doctest test` from test-sources. Risk: the test
+  extra needs qiskit-ibm-runtime>=0.51.0, whose 0.53.0 pins
+  qiskit-mitigation==0.1.1, so the resolver must fall back to an older
+  runtime release; qiskit-ibm-runtime also pulls pydantic-core and
+  ibm-platform-services.

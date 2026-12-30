@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fasttext-numpy2.yml'
       - 'docs/packages/fasttext-numpy2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fasttext-numpy2.yml'
-      - 'docs/packages/fasttext-numpy2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

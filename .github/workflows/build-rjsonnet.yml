@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-rjsonnet.yml'
       - 'docs/packages/rjsonnet.yaml'
       - 'patches/rjsonnet/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rjsonnet.yml'
-      - 'docs/packages/rjsonnet.yaml'
-      - 'patches/rjsonnet/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

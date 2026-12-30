@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pg0-embedded.yml'
       - 'docs/packages/pg0-embedded.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pg0-embedded.yml'
-      - 'docs/packages/pg0-embedded.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

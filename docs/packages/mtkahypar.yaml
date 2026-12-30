@@ -2,6 +2,24 @@ package-name: mtkahypar
 source-code: https://github.com/kahypar/mt-kahypar
 license: MIT
 versions:
+- version: '1.7'
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
+- version: 1.7.post1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
 - version: 1.7.1
   tag: mtkahypar-v1.7.1-20261215225341
   files:

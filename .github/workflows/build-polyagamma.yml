@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-polyagamma.yml'
       - 'docs/packages/polyagamma.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polyagamma.yml'
-      - 'docs/packages/polyagamma.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

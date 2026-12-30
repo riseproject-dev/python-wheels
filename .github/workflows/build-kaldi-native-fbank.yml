@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-kaldi-native-fbank.yml'
       - 'docs/packages/kaldi-native-fbank.yaml'
       - 'patches/kaldi-native-fbank/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kaldi-native-fbank.yml'
-      - 'docs/packages/kaldi-native-fbank.yaml'
-      - 'patches/kaldi-native-fbank/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ggshield.yml'
       - 'docs/packages/ggshield.yaml'
       - 'patches/ggshield/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ggshield.yml'
-      - 'docs/packages/ggshield.yaml'
-      - 'patches/ggshield/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

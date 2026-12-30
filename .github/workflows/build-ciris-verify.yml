@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-ciris-verify.yml'
       - 'docs/packages/ciris-verify.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ciris-verify.yml'
-      - 'docs/packages/ciris-verify.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

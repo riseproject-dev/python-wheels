@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-scipy.yml'
       - 'docs/packages/scipy.yaml'
       - 'patches/scipy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scipy.yml'
-      - 'docs/packages/scipy.yaml'
-      - 'patches/scipy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

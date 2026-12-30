@@ -2,25 +2,33 @@ package-name: cmeel-boost
 source-code: https://github.com/cmake-wheel/cmeel-boost.git
 license: BSL-1.0
 versions:
-- version: 1.90.0
-  tag: cmeel-boost-v1.90.0-20261221134914
+- version: 1.83.0
+  tag: cmeel-boost-v1.83.0-20261227204357
   files:
   - python: 3.11:manylinux
-    filename: cmeel_boost-1.90.0-0-cp311-cp311-manylinux_2_39_riscv64.whl
-    sha256: cda321f545b8a29cf214b6705de87b72a01b7f64cbc581c6bd979fa68da0c9b5
-    requires-python: '>= 3.10'
+    filename: cmeel_boost-1.83.0-0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 2cc462539336a0e9caceb2f0711b7076f5e0a2fcb891a1f2e40e96285577d5f8
+    requires-python: '>= 3.8'
+  - python: 3.11:musllinux
+    filename: cmeel_boost-1.83.0-0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ebb5ccaf8fa5c4bc2dc2753d3ba54e05b9e7fe6d5a451e7b17700a64961ec7f0
+    requires-python: '>= 3.8'
   - python: 3.12:manylinux
-    filename: cmeel_boost-1.90.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 979e8024ac7c423a0f231c2c576a5ffdb7d41fb114d98d402d4d3d1621732ebd
-    requires-python: '>= 3.10'
+    filename: cmeel_boost-1.83.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: b602ddbdf5ca48b830e6a944c483c9691a14e8095f7f0878b0f623dfbac3dfa3
+    requires-python: '>= 3.8'
+  - python: 3.12:musllinux
+    filename: cmeel_boost-1.83.0-0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 5c5e16f2961a84b53ea72ef0d325e5838129aa861db59e2554166cf61f1e18ff
+    requires-python: '>= 3.8'
   - python: 3.13:manylinux
-    filename: cmeel_boost-1.90.0-0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 292514b7ded3337c8e76b91617c9ed237922fb90394d7dd9584001c1c7df3b3b
-    requires-python: '>= 3.10'
+    filename: cmeel_boost-1.83.0-0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 0389ac4d9d3a78ff1aaee6e1c7e9514d9e83a5189473850030ae5f3b3b1b8e67
+    requires-python: '>= 3.8'
   - python: 3.14:manylinux
-    filename: cmeel_boost-1.90.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: abf4dd99442b1b88c209d53e4af8e1e26a1d400b7957a4bf39f4d7dd4bd6d5ee
-    requires-python: '>= 3.10'
+    filename: cmeel_boost-1.83.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 59eeaff8a6cf704f48449d79096521b2f6cc8708c31a1e8196b909d5e24f0b06
+    requires-python: '>= 3.8'
 - version: 1.87.0.1
   tag: cmeel-boost-v1.87.0.1-20261227204450
   files:
@@ -52,30 +60,41 @@ versions:
     filename: cmeel_boost-1.87.0.1-0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: ace2a1fcf255ab89d41cf8f232d51f52caec76bc3ae7f3b1a2a079794a75e7fa
     requires-python: '>= 3.8'
-- version: 1.83.0
-  tag: cmeel-boost-v1.83.0-20261227204357
+- version: 1.89.0
+  tag: cmeel-boost-v1.89.0-20261230201851
   files:
   - python: 3.11:manylinux
-    filename: cmeel_boost-1.83.0-0-cp311-cp311-manylinux_2_39_riscv64.whl
-    sha256: 2cc462539336a0e9caceb2f0711b7076f5e0a2fcb891a1f2e40e96285577d5f8
-    requires-python: '>= 3.8'
-  - python: 3.11:musllinux
-    filename: cmeel_boost-1.83.0-0-cp311-cp311-musllinux_1_2_riscv64.whl
-    sha256: ebb5ccaf8fa5c4bc2dc2753d3ba54e05b9e7fe6d5a451e7b17700a64961ec7f0
-    requires-python: '>= 3.8'
+    filename: cmeel_boost-1.89.0-0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: dc16c8bd5d2a6ae1b4231645cfd84703963126128641fa903e87ebfff040d665
+    requires-python: '>= 3.9'
   - python: 3.12:manylinux
-    filename: cmeel_boost-1.83.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: b602ddbdf5ca48b830e6a944c483c9691a14e8095f7f0878b0f623dfbac3dfa3
-    requires-python: '>= 3.8'
-  - python: 3.12:musllinux
-    filename: cmeel_boost-1.83.0-0-cp312-cp312-musllinux_1_2_riscv64.whl
-    sha256: 5c5e16f2961a84b53ea72ef0d325e5838129aa861db59e2554166cf61f1e18ff
-    requires-python: '>= 3.8'
+    filename: cmeel_boost-1.89.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: e990246de3522c220e479f17c8c3ba949b33bec655cab977131df35eb46d918b
+    requires-python: '>= 3.9'
   - python: 3.13:manylinux
-    filename: cmeel_boost-1.83.0-0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 0389ac4d9d3a78ff1aaee6e1c7e9514d9e83a5189473850030ae5f3b3b1b8e67
-    requires-python: '>= 3.8'
+    filename: cmeel_boost-1.89.0-0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 7879ab02f3804cfdb3dbfaf5a0554e715e084156fe34dd1ea5b951769dcaa55e
+    requires-python: '>= 3.9'
   - python: 3.14:manylinux
-    filename: cmeel_boost-1.83.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 59eeaff8a6cf704f48449d79096521b2f6cc8708c31a1e8196b909d5e24f0b06
-    requires-python: '>= 3.8'
+    filename: cmeel_boost-1.89.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 124b55541843833a867a4483b19d63a6c9f07e5c20418e798f746ff8f606682e
+    requires-python: '>= 3.9'
+- version: 1.90.0
+  tag: cmeel-boost-v1.90.0-20261221134914
+  files:
+  - python: 3.11:manylinux
+    filename: cmeel_boost-1.90.0-0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: cda321f545b8a29cf214b6705de87b72a01b7f64cbc581c6bd979fa68da0c9b5
+    requires-python: '>= 3.10'
+  - python: 3.12:manylinux
+    filename: cmeel_boost-1.90.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 979e8024ac7c423a0f231c2c576a5ffdb7d41fb114d98d402d4d3d1621732ebd
+    requires-python: '>= 3.10'
+  - python: 3.13:manylinux
+    filename: cmeel_boost-1.90.0-0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 292514b7ded3337c8e76b91617c9ed237922fb90394d7dd9584001c1c7df3b3b
+    requires-python: '>= 3.10'
+  - python: 3.14:manylinux
+    filename: cmeel_boost-1.90.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: abf4dd99442b1b88c209d53e4af8e1e26a1d400b7957a4bf39f4d7dd4bd6d5ee
+    requires-python: '>= 3.10'

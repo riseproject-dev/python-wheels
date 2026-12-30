@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-fmt.yml'
       - 'docs/packages/cmeel-fmt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-fmt.yml'
-      - 'docs/packages/cmeel-fmt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

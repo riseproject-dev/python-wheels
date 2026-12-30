@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-imagequant.yml'
       - 'docs/packages/imagequant.yaml'
       - 'patches/imagequant/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-imagequant.yml'
-      - 'docs/packages/imagequant.yaml'
-      - 'patches/imagequant/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-libecm is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-libecm, tagged passagemath-<version>; the sdist is built
+# the same way as build-passagemath-objects.yml.
+name: Build passagemath-libecm wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-libecm.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-libecm.yml'
+      - 'docs/packages/passagemath-libecm.yaml'
+      - 'patches/passagemath-libecm/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/ecm's own pin (checksums.ini), which passagemath-conf builds from source.
+  ECM_VERSION: 7.0.7
+  ECM_SHA256: 0e8642ab03e8b0fcd9da63249ba0e870c4918fee8df87caf63eff9038176ab6e
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-libecm
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-libecm ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    env:
+      PASSAGEMATH_LIBECM_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Fetch pinned GMP-ECM source
+        run: |
+          set -euo pipefail
+          curl -fsSLo "ecm-${ECM_VERSION}.tar.gz" "https://gitlab.inria.fr/-/project/24244/uploads/0cfe6c56d11fc01c98a193fabdbd015c/ecm-${ECM_VERSION}.tar.gz"
+          echo "${ECM_SHA256}  ecm-${ECM_VERSION}.tar.gz" | sha256sum -c -
+
+      - run: tar cf gpl-sources.tar "ecm-${ECM_VERSION}.tar.gz"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-libecm-${{ env.PASSAGEMATH_LIBECM_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-libecm ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # The ecm program bundled into sage_wheels/bin links non-PIE at riscv64's 0x10000; auditwheel's
+    # patchelf then maps a segment below mmap_min_addr and it SIGSEGVs at exec (gotcha 595).
+    # Alpine's GCC links PIE by default, so musllinux is unaffected.
+    # Upstream's own repair-wheel-command pip installs passagemath-conf unpinned; pin it
+    # to the release the build step used so repair_wheel.py tars the ecm program from the
+    # sage tree ecm-ensure populated (gotcha 719).
+    # Neither Rocky 10 nor Alpine 3.22 ships gmp-ecm or primesieve for riscv64, so
+    # passagemath-conf builds both, and primesieve needs cmake and ninja.
+    # passagemath-conf >= 10.8.17 opens ~/.sage/sage-<version>-<arch>.lock before it creates ~/.sage.
+    # Upstream's tox doctests, without sage/rings/integer.pyx, which belongs to passagemath-objects
+    # and is marked failed in upstream's known-test-failures.json. No pyzmq wheel exists for
+    # musllinux riscv64, so the test extra builds it against Alpine's zeromq.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-libecm
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/libecm.") and n.endswith(".so") for n in names), whl
+            assert "sage_wheels/bin/ecm" in names, whl
+            libs = [n for n in names if n.startswith("passagemath_libecm.libs/")]
+            assert any("libecm" in n for n in libs), (whl, libs)
+            assert any("primesieve" in n for n in libs), (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.ecm", "LICENSE.gmp", "LICENSE.primesieve"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel cmake ninja-build;
+        else apk add gmp-dev mpfr-dev mpc1-dev cmake samurai zeromq-dev; fi;
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        LDFLAGS="${{ matrix.platform == 'manylinux' && '-Wl,-Ttext-segment=0x200000' || '' }}"
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-extras: test
+      cibw-test-command: >
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_libecm --probe all --optional=sage
+        sage/interfaces/ecm.py sage/libs/libecm.pyx &&
+        echo '2^128+1' | sage_wheels/bin/ecm -sigma 0:227140902 1000 | tee /dev/stderr | grep -q 'Found prime factor of 22 digits: 5704689200685129054721'
+
+  publish:
+    name: Publish passagemath-libecm ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-libecm
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-libecm-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: GMP-ECM

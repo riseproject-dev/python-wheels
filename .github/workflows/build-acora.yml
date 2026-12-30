@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-acora.yml'
       - 'docs/packages/acora.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-acora.yml'
-      - 'docs/packages/acora.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

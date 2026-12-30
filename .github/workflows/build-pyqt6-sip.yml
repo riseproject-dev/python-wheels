@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pyqt6-sip.yml'
       - 'docs/packages/pyqt6-sip.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyqt6-sip.yml'
-      - 'docs/packages/pyqt6-sip.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

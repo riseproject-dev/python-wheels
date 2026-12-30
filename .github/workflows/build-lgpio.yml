@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-lgpio.yml'
       - 'docs/packages/lgpio.yaml'
       - 'patches/lgpio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lgpio.yml'
-      - 'docs/packages/lgpio.yaml'
-      - 'patches/lgpio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

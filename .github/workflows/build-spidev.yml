@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-spidev.yml'
       - 'docs/packages/spidev.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spidev.yml'
-      - 'docs/packages/spidev.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

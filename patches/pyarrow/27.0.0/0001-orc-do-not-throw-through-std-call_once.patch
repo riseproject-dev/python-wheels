@@ -1,0 +1,46 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] orc: do not throw through std::call_once when loading a timezone
+
+On musl riscv64 an exception cannot unwind out of pthread_once, so a
+TimezoneError thrown by the std::call_once callable in LazyTimezone::getImpl
+calls std::terminate instead of reaching the caller. Guard the lazy load with
+a mutex and an atomic flag.
+
+Applies to the Apache ORC 2.2.1 sources bundled by Arrow.
+
+Upstream-Status: To upstream [apache/orc: not submitted yet]
+---
+--- a/c++/src/Timezone.cc
++++ b/c++/src/Timezone.cc
+@@ -26,6 +26,7 @@
+ #include <time.h>
+ #include <atomic>
+ #include <map>
++#include <mutex>
+ #include <sstream>
+ 
+ namespace orc {
+@@ -711,13 +712,18 @@
+    private:
+     std::string filename_;
+     mutable std::unique_ptr<TimezoneImpl> impl_;
+-    mutable std::once_flag initialized_;
++    mutable std::atomic<bool> initialized_{false};
++    mutable std::mutex mutex_;
+ 
+     TimezoneImpl* getImpl() const {
+-      std::call_once(initialized_, [&]() {
+-        auto buffer = loadTZDB(filename_);
+-        impl_ = std::make_unique<TimezoneImpl>(filename_, std::move(buffer));
+-      });
++      if (!initialized_.load(std::memory_order_acquire)) {
++        std::lock_guard<std::mutex> lock(mutex_);
++        if (!impl_) {
++          auto buffer = loadTZDB(filename_);
++          impl_ = std::make_unique<TimezoneImpl>(filename_, std::move(buffer));
++          initialized_.store(true, std::memory_order_release);
++        }
++      }
+       return impl_.get();
+     }
+ 

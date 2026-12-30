@@ -11,7 +11,8 @@ start no other session and delegate nothing.
 
 A triage worker already decided that the package needs a port, and left
 `docs/packages/<package>.yaml` on `main` with the one version to build
-(`.claude/commands/triage-package.md`). You write the build workflow for it.
+(`.claude/commands/triage-package.md`). That version is the `version` of the
+state file. You write the build workflow for it.
 
 You push nothing, you open and edit no pull request, and you rerun nothing.
 You leave your commits on a local `package/<package>` branch, the description
@@ -23,10 +24,10 @@ You never wait for CI, never dispatch a build, never mark a pull request
 ready, never merge and never check the runner load. The orchestrator
 (`pipeline/orchestrator.py`) reads GitHub on its next tick. The run that the
 pull request raises builds nothing, because `main` already declares the
-version: the orchestrator dispatches the build on the branch of the pull
-request. It launches a new worker when that build or a check is red or a
-maintainer left feedback. It merges when the checks and that build are green,
-and then builds and publishes the version on `main`.
+version: the orchestrator dispatches the build of that one version on the
+branch of the pull request. It launches a new worker when that build or a
+check is red or a maintainer left feedback. It merges when the checks and that
+build are green, and then builds and publishes the version on `main`.
 
 Read `AGENTS.md` and `skills/python-project-porting/SKILL.md` in full before
 changing code. Then skim
@@ -47,6 +48,12 @@ the index.
 - Docker and the QEMU riscv64 binfmt handler are available.
 - Put downloads, build trees, wheels and logs under `$RUNNER_TEMP`, never in
   the checkout.
+- The session is over as soon as you answer without calling a tool. Nothing
+  wakes it up again: a command or a monitor that you left in the background
+  is killed with the runner, and its result is lost. Before you conclude,
+  wait for every build and test you started, with a command that blocks until
+  it exits, as many times as it takes, and read its result. Never answer that
+  you will continue when something finishes.
 - The runner is discarded when the run ends. What is not in a commit on the
   local `package/<package>`, in the description file or in the state file is
   lost.
@@ -57,6 +64,7 @@ the index.
 
 ```yaml
 status: porting
+version: 4.4.0     # the version to port, which you never change
 run: 52163354861   # the build dispatched on the branch, null before a dispatch
 rerun: true        # only when you judged the red runs a runner flake
 blocked_on:        # only with blocked-on-dependency
@@ -98,6 +106,11 @@ notes: |
   commits, which asks the orchestrator for the build of the new head commit.
   The orchestrator dispatches it when the riscv64 jobs leave room, which can
   be later.
+- Leave `version` as it is. It is the version that the port builds: the
+  orchestrator dispatches the build of the pull request with it, and
+  backfills it once the pull request is merged. The last step of the triage
+  wrote it, and only the maintainer changes it. Whatever you write, the last
+  step keeps the one that `main` has.
 - `rerun: true` asks the orchestrator to rerun the failed jobs of the red runs
   of the pull request, once. A run is rerun three times at most. See
   "Repair". Remove a `rerun` that an earlier worker left.
@@ -105,15 +118,36 @@ notes: |
   orchestrator returns the package to the port flow once every entry is
   available. An entry `name==version` whose version is declared in
   `docs/packages/<name>.yaml` is available once that version is no longer
-  pending, and it puts that version ahead in the backfill order. Any other
-  entry is available with a riscv64 wheel on PyPI or on pypi.riseproject.dev:
-  a bare name is checked against the latest PyPI release and any RISE release,
-  `name==version` against that version. List only entries that are not
-  available today. When `main` builds `<name>` and its package file does not
-  declare the version you need, list it all the same: the orchestrator has a
-  backfill worker declare it, and builds it. Leave `blocked_on` out when the
-  missing piece cannot be written that way; the maintainer then unblocks the
-  package by hand.
+  pending, and it puts that version ahead in the backfill order. An entry
+  that `main` does not declare is checked against the riscv64 wheels on PyPI
+  and on pypi.riseproject.dev: of the latest PyPI release and any RISE
+  release for a bare name, of that version for `name==version`.
+  - A release is not enough. The entry is available only when every
+    interpreter and platform that the build of your version runs on has a
+    wheel that it installs: the rows of the setup matrix of your version on
+    `main`. A dependency with manylinux wheels only blocks a build that has a
+    musllinux job, and one with no `cp314t` wheel blocks a free-threaded job.
+    An ABI3 wheel serves its own CPython release and the later ones, and no
+    free-threaded interpreter.
+  - A `py3-none-any` wheel serves every interpreter: such a dependency needs
+    no port, so do not list it. A `py3-none-manylinux` or `py3-none-musllinux`
+    wheel is built for one architecture, and must be ported: list it while it
+    has no riscv64 wheel for one of your platforms.
+  - So list a dependency that lacks a wheel for one of your targets, even
+    when it has wheels for the others. List only entries that are not
+    available today.
+  - When `main` builds `<name>` and its package file does not declare the
+    version you need, list it all the same: the orchestrator has a backfill
+    worker declare it, with the targets that upstream does not ship, and
+    builds it.
+  - When `main` declares that version, has published it, and it lacks one of
+    your targets, list it too and say in `notes` which target its package
+    file needs: the orchestrator adds no target, a maintainer does.
+  - `blocked-on-dependency` always has at least one entry: with none, the
+    run records `needs-maintainer`. When the missing piece is not a PyPI
+    distribution, such as a release binary of another project, the status is
+    `blocked`: say in `notes` what has to exist before a maintainer queues it
+    again.
 - Keep `notes` factual and current: the evidence for the status, the dependency
   and blocker checks, what was validated locally, the pull request and run you
   acted on, and the exact next action. Every status other than `porting` needs
@@ -138,17 +172,22 @@ Settle the current state first, then do exactly one phase.
      Create it from the current `origin/main` only when it does not exist.
    - Rebase an existing branch on `main` only when its base is stale. The last
      step pushes a rebased branch only when it was rebased from the commit you
-     fetched.
+     fetched. A rebase makes every commit of the branch a new one: never
+     rebase a branch that has a commit of another author, which the last step
+     cannot sign in the name of that author.
    - Read the conversation comments, submitted reviews and inline comments of
      the pull request. Every unresolved maintainer request is required unless it
      conflicts with a hard repository rule. Do not reply on GitHub.
 
 2. **Check the triage**, when no pull request is open.
-   - `docs/packages/<package>.yaml` must be on `main` with one version. When it
-     is not, set `needs-maintainer` and say what you found.
-   - Port the version that file declares, even when PyPI has a newer release
-     by now: say so in `notes`. A newer version is declared by hand, once the
-     package is on `main`.
+   - `docs/packages/<package>.yaml` must be on `main` and declare the
+     `version` of the state file. When it does not, set `needs-maintainer` and
+     say what you found. Do the same when the state file has no `version`:
+     a port must have one, and you do not choose it.
+   - Port that version, even when PyPI has a newer release by now or the
+     package file declares other versions: say so in `notes`. The orchestrator
+     declares the versions that upstream released since the triage, and they
+     are built on `main` once the package is ported.
    - The triage in `notes` is a snapshot. When what you find contradicts it (no
      genuine riscv64 wheel gap, a dependency without a riscv64 wheel, a
      constraint that prevents a valid port), finish with the status the
@@ -277,6 +316,9 @@ under QEMU. Its source is
   - the status is `porting`;
   - every new commit is signed off, is not a merge and passes
     `ci_scripts/check_no_ai_attribution.sh`;
+  - the author and the committer of every new commit are the identity that is
+    set. GitHub creates the commits again and signs them as that account, so
+    the branch gets other commit ids than the local ones;
   - every new commit touches only `.github/workflows/build-<package>.yml`,
     `patches/<package>/` and `docs/packages/<package>.yaml`;
   - the branch has the workflow, and a repair adds no `continue-on-error` to
@@ -306,8 +348,9 @@ under QEMU. Its source is
 - On every iteration that finds an open pull request, compare its
   description with the rule above. Write the corrected one to the file, or
   leave no file to keep the description as it is.
-- Keep the three triggers on the workflow, as every workflow on `main` has
-  them. The run that the pull request raises builds nothing, because `main`
+- Keep the two triggers on the workflow, `workflow_dispatch` and
+  `pull_request`, as every workflow on `main` has them, and add no `push`
+  trigger: every build on `main` is dispatched. The run that the pull request raises builds nothing, because `main`
   already declares the version, but it is what makes GitHub know the new
   workflow. The orchestrator then dispatches the build on the branch. Never
   dispatch it yourself.

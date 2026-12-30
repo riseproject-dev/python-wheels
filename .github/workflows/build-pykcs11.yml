@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pykcs11.yml'
       - 'docs/packages/pykcs11.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pykcs11.yml'
-      - 'docs/packages/pykcs11.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

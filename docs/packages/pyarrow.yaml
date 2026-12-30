@@ -11,6 +11,49 @@ versions:
     filename: pyarrow-16.1.0-cp312-cp312-manylinux_2_39_riscv64.whl
     sha256: 37f4a7b56c55fe434c6ad070247f3d630169e48cf67baaaf49d1ce9cb41d5c74
     requires-python: '>=3.8'
+- version: 23.0.1
+  tag: pyarrow-v23.0.1-20261230071334
+  files:
+  - python: 3.11:manylinux
+    filename: pyarrow-23.0.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 217f492f0bac8ab6d0ae1be1c0a859ba52c4f2778d37b38eeaf122a24812563b
+    requires-python: '>=3.10'
+  - python: 3.11:musllinux
+    filename: pyarrow-23.0.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 7d10ebf7c3f3c75ae840aa4599ddde6c48be1ef6bdeb38b65bab78a518a06af5
+    requires-python: '>=3.10'
+  - python: 3.12:manylinux
+    filename: pyarrow-23.0.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 810248de57b217d6882cf97f631844aa14de7919eb310a8f1629074524700a38
+    requires-python: '>=3.10'
+  - python: 3.12:musllinux
+    filename: pyarrow-23.0.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: b46eb5d21209e3cb4041626cff8fb0db15f961d000f1a18598d10622df29d581
+    requires-python: '>=3.10'
+  - python: 3.13:manylinux
+    filename: pyarrow-23.0.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 8a83201023a5a0f4212481bc5c059b5f059c8d63d800a8009f7da15ca63a94e5
+    requires-python: '>=3.10'
+  - python: 3.13:musllinux
+    filename: pyarrow-23.0.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 2e43df3ebf3ceb87b3d8af3261b4c985bf9dcc46a7ace68167212f594dc7ef48
+    requires-python: '>=3.10'
+  - python: 3.14:manylinux
+    filename: pyarrow-23.0.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 72d033b2aa9eacec166ab694b92484e331df320e4a625101244e49bc3a9e8fe9
+    requires-python: '>=3.10'
+  - python: 3.14:musllinux
+    filename: pyarrow-23.0.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: ec1d981a4bdf30e15ce11b7e87a5e43bbdaf04b7ec8a1759c3fa8367f3684a21
+    requires-python: '>=3.10'
+  - python: 3.14t:manylinux
+    filename: pyarrow-23.0.1-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 6c343377df40ce3c79153f9d864391016e209fc9d809ef3dab97a4d62aac2e69
+    requires-python: '>=3.10'
+  - python: 3.14t:musllinux
+    filename: pyarrow-23.0.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 8d4b58aaf1ac2d946cf9f027eb0bd0a2a9511d474e95979d9f732046f73634d1
+    requires-python: '>=3.10'
 - version: 25.0.1
   tag: pyarrow-v25.0.1-20260902125649
   files:
@@ -66,6 +109,65 @@ versions:
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux
 - version: 26.0.1
+  tag: pyarrow-v26.0.1-20261229040322
+  files:
+  - python: 3.11:manylinux
+    filename: pyarrow-26.0.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: adadc814a45f19055fd0cb4bdaa405b9b50b5668a9a2d1606ed9569190838468
+    requires-python: '>=3.11'
+  - python: 3.11:musllinux
+    filename: pyarrow-26.0.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ce0f307bed0acac9ec3af5c4c5fb3df280d03b9e7a75d17587de9130a7241645
+    requires-python: '>=3.11'
+  - python: 3.12:manylinux
+    filename: pyarrow-26.0.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 9147409246a3896d4e1787f6382a6db9c4d3d0ff5641ceeed134bd64b0838898
+    requires-python: '>=3.11'
+  - python: 3.12:musllinux
+    filename: pyarrow-26.0.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 0dfd76df7bb50deed89a4ef79e17333c2efba783fb7363fe23090c8d192d1981
+    requires-python: '>=3.11'
+  - python: 3.13:manylinux
+    filename: pyarrow-26.0.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 9ebe3548f1392e4272e1e0ab2e56fd6778bc3b977d8dc0eb959f1500edf8fa26
+    requires-python: '>=3.11'
+  - python: 3.13:musllinux
+    filename: pyarrow-26.0.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 244893ac8093462f9062dafc18ad215f7d60024b470864f7bb4f11cb2e8099eb
+    requires-python: '>=3.11'
+  - python: 3.14:manylinux
+    filename: pyarrow-26.0.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 908099021f6a8811f56c67111a8ccf1b274ffa3714de571ab85f44077175627f
+    requires-python: '>=3.11'
+  - python: 3.14:musllinux
+    filename: pyarrow-26.0.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: e371057d72f892aa20038b36dc60c6813b18431175cd100993c22c1b3f6b469e
+    requires-python: '>=3.11'
+  - python: 3.14t:manylinux
+    filename: pyarrow-26.0.1-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: f458b2377160fe83b406cf57f3e6f14313a680e900aff38fb3259d6c32e957d5
+    requires-python: '>=3.11'
+  - python: 3.14t:musllinux
+    filename: pyarrow-26.0.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 1358fd88d806c0501f3265f0736d230c17b3c990c7c321164fa25885b771a6fd
+    requires-python: '>=3.11'
+  - python: 3.15:manylinux
+    filename: pyarrow-26.0.1-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 742f5e21b639abae8ad9ccc02ca317ed7dc17c2b10aec244a4eec0898e3dc756
+    requires-python: '>=3.11'
+  - python: 3.15:musllinux
+    filename: pyarrow-26.0.1-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 54336658247ddd4ebae6d5b2be1d44deb76ab83f0842cf5d6978ceb4c5773060
+    requires-python: '>=3.11'
+  - python: 3.15t:manylinux
+    filename: pyarrow-26.0.1-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: a56143054e1549dc789c4b7c914ffb5dfc78ba16cce91c555df5f7c31dff8223
+    requires-python: '>=3.11'
+  - python: 3.15t:musllinux
+    filename: pyarrow-26.0.1-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: dd40614217a3ad125420baaf0af7473741e1cba3a1a4fa7035728e1a6db42203
+    requires-python: '>=3.11'
+- version: 27.0.0
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux

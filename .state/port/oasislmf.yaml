@@ -1,2 +1,23 @@
 status: blocked-on-dependency
-notes: 'Blocked-on-dependency: numba, same wall as the numba, llvmlite, fteikpy, shap, econml, lmcache, riskfolio-lib and causalml entries elsewhere in this file (gotchas 40/42/187, feasibility-and-triage.md). Insurance/actuarial native-library candidate considered under this round''s insurance/game-engine/brewing sweep - oasislmf is the Oasis Loss Modelling Framework''s Python "model development kit", the command-line toolkit used to run catastrophe-model loss calculations (ground-up/insured/reinsurance losses) end-to-end against the Oasis platform/ktools C++ engine. Verified real upstream (BSD-3-Clause, LICENSE present). PyPI 2.5.8 ships manylinux_2_28 x86_64/aarch64 wheels (cp310-cp314) plus macOS/Windows; no riscv64 - looks like a genuine gap at first glance. However, its real PyPI `requires_dist` hard-pins `numba>=0.57.0` as an unconditional (non-extra) dependency - confirmed via the package''s own PyPI JSON metadata - and numba/llvmlite are `status: parked` in this very file (no riscv64 wheel on PyPI or pypi.riseproject.dev, blocked on llvmlite''s conda-distributed LLVM). `pip install oasislmf` cannot resolve its own dependency tree on riscv64 today regardless of whether oasislmf''s own Cython/setuptools extension is portable. Revisit once numba/llvmlite land. No worktree/branch/PR created.'
+blocked_on:
+- numba
+notes: |
+  Triaged again 2026-12-28. Genuine gap: oasislmf 2.5.10 (latest on PyPI, requires_python >=3.10, BSD-3-Clause,
+  https://github.com/OasisLMF/oasislmf) ships compiled wheels for cp310-cp314 manylinux_2_28 x86_64/aarch64,
+  macOS arm64 and win_amd64, plus an sdist. There is no riscv64 wheel. The RISE registry has no oasislmf
+  (simple/oasislmf/ returns 404). main has no build-oasislmf.yml and no docs/packages/oasislmf.yaml, and no
+  package/oasislmf pull request exists.
+
+  Blocker: requires_dist has an unconditional `numba>=0.57.0` (not behind an extra). numba 0.68.1 has no riscv64
+  wheel on PyPI or pypi.riseproject.dev (404). .state/port/numba.yaml is blocked-on-dependency on llvmlite==0.50.0,
+  and llvmlite is parked behind conda-distributed LLVM (gotchas 40/42/187). Without numba, oasislmf can be neither
+  installed nor tested on riscv64.
+
+  Every other runtime dependency was available on 2026-12-28. These have riscv64 wheels on PyPI or RISE:
+  fastparquet, msgpack, numexpr, numpy, pandas, psutil, pyarrow, scipy, cramjam, chardet, xxhash, rpds-py and pyyaml.
+  These are pure Python: ods-tools 5.0.11, oasis-data-manager 0.2.6, anytree, argparsetree, tblib, tqdm, requests,
+  requests-toolbelt, tabulate, pytz, websocket-client and jsonschema. Cython>=3.0 is a runtime requirement too.
+
+  What would change the status: a riscv64 numba wheel on PyPI or RISE, which needs llvmlite first. When that
+  happens, triage again and check the build recipe at the release tag: setuptools with Cython extensions, plus the
+  upstream wheel workflow in .github/workflows. Also check the spatial extras, which are optional.

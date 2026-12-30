@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-igraph.yml'
       - 'docs/packages/igraph.yaml'
       - 'patches/igraph/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-igraph.yml'
-      - 'docs/packages/igraph.yaml'
-      - 'patches/igraph/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -86,9 +80,14 @@ jobs:
       # that floor and let cibuildwheel reuse+retest the same wheel on
       # cp312-cp314 (gotcha 96). No free-threaded wheel exists upstream either
       # (their own CIBW_SKIP: cp314t-*, since Py_LIMITED_API can't target it).
-      cibw-environment-linux: "PYTEST_TIMEOUT=60"
+      # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's CIBW_ENVIRONMENT
+      # rather than merging into it (gotchas 107, 331), so the RISE index has to be
+      # repeated here, or the `test` extra builds numpy/pandas/scipy from sdists.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PYTEST_TIMEOUT=60"
       cibw-build: "cp311-${{ matrix.libc }}_riscv64 cp312-${{ matrix.libc }}_riscv64 cp313-${{ matrix.libc }}_riscv64 cp314-${{ matrix.libc }}_riscv64"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
+      # Before-build runs in {project}; _build-cibuildwheel.yml checks the source
+      # out in {project}/igraph, which cibuildwheel gets as {package} (gotcha 5).
       cibw-before-build-linux: |-
         if command -v apk > /dev/null; then
         apk add flex bison libxml2-dev zlib-dev cairo-dev
@@ -96,6 +95,7 @@ jobs:
         yum install -y flex bison libxml2-devel zlib-devel cairo-devel
         fi
         pip install -U cmake pip setuptools wheel
+        cd {package}
         python setup.py build_c_core
       # numpy/scipy/pandas/matplotlib/Pillow (upstream's `test` extra) have no
       # riscv64 wheel below cp312 on our registry; `test-musl` needs none of

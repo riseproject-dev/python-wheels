@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-oneagent-sdk.yml'
       - 'docs/packages/oneagent-sdk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-oneagent-sdk.yml'
-      - 'docs/packages/oneagent-sdk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

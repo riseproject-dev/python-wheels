@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-pyscipopt.yml'
       - 'docs/packages/pyscipopt.yaml'
       - 'patches/pyscipopt/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyscipopt.yml'
-      - 'docs/packages/pyscipopt.yaml'
-      - 'patches/pyscipopt/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

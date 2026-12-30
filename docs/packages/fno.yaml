@@ -25,3 +25,30 @@ versions:
     filename: fno-0.3.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 346c399587055ee874a10648b94563f07b14d5ae33501a1367980840ada1d9cf
     requires-python: '>=3.11'
+- version: 0.4.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.4.8
+  files:
+  - python: 3.11:manylinux

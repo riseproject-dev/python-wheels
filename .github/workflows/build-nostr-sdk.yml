@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-nostr-sdk.yml'
       - 'docs/packages/nostr-sdk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nostr-sdk.yml'
-      - 'docs/packages/nostr-sdk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyopencl.yml'
       - 'docs/packages/pyopencl.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyopencl.yml'
-      - 'docs/packages/pyopencl.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

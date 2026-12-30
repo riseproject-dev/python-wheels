@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-mnn.yml'
       - 'docs/packages/mnn.yaml'
       - 'patches/mnn/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mnn.yml'
-      - 'docs/packages/mnn.yaml'
-      - 'patches/mnn/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

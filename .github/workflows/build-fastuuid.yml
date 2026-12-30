@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-fastuuid.yml'
       - 'docs/packages/fastuuid.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastuuid.yml'
-      - 'docs/packages/fastuuid.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

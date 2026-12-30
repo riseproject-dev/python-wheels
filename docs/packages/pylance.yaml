@@ -36,3 +36,9 @@ versions:
 - version: 14.0.2
   files:
   - python: 3.11-abi3:manylinux
+- version: 14.0.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 15.0.0
+  files:
+  - python: 3.11-abi3:manylinux

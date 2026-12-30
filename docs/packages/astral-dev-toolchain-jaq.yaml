@@ -2,6 +2,12 @@ package-name: astral-dev-toolchain-jaq
 source-code: https://github.com/01mf02/jaq
 license: MIT
 versions:
+- version: 3.1.1
+  files:
+  - python: 3.11:manylinux
+- version: 3.1.2
+  files:
+  - python: 3.11:manylinux
 - version: 3.2.0
   tag: astral-dev-toolchain-jaq-v3.2.0-20261218105211
   files:

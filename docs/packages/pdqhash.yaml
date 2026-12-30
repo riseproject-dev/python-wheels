@@ -2,6 +2,12 @@ package-name: pdqhash
 source-code: https://github.com/faustomorales/pdqhash-python
 license: MIT
 versions:
+- version: 0.2.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 0.2.10
   tag: pdqhash-v0.2.10-20261216154144
   files:
@@ -21,3 +27,9 @@ versions:
     filename: pdqhash-0.2.10-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 788a210193bc1506aa4bdfa87b8af7cd9d473737cc2891104cdd3b79cb3623ec
     requires-python: '>=3.9'
+- version: 0.2.11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

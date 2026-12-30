@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-fireworks-ai.yml'
       - 'docs/packages/fireworks-ai.yaml'
       - 'patches/fireworks-ai/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fireworks-ai.yml'
-      - 'docs/packages/fireworks-ai.yaml'
-      - 'patches/fireworks-ai/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

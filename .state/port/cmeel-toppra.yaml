@@ -1,29 +1,26 @@
-status: triaged
+status: porting
+version: 0.6.8
+run: 52851540596
 notes: |
-  Triaged 2026-12-27. Latest PyPI release 0.6.8 (build number 1), no riscv64 wheel on PyPI or
-  pypi.riseproject.dev; no build-cmeel-toppra.yml on main (build-toppra.yml is the different
-  `toppra` package); no package/cmeel-toppra PRs. Genuine gap: upstream publishes compiled
-  cp310-cp314 manylinux_2_28 x86_64/aarch64 wheels only.
-  Build: cmeel-wrapped cmake build (build-backend "cmeel", pyproject at the sdist root,
-  source = "toppra/cpp" from the upstream hungpham2511/toppra submodule, plus cmeel.patch in
-  the sdist). configure-args: BUILD_WITH_GLPK=ON, BUILD_WITH_PINOCCHIO=ON,
-  BUILD_WITH_PINOCCHIO_PYTHON=ON, BUILD_WITH_qpOASES=ON. Build requires: cmeel-boost[build]~=1.90.0,
-  cmeel-glpk[build], cmeel-qpoases[build], cmeel[build], pin[build], pybind11. Recipe lives at
-  https://github.com/cmake-wheel/cmeel-toppra (tags v0.6.8.c0, v0.6.8.c1; the c1 tag matches
-  build-number 1 / 0.6.8-1). Follow the other cmeel-* workflows in this repo (e.g.
-  build-pin.yml, build-cmeel-qpoases.yml) for shape. Upstream's CI there is
-  cmake-wheel's generic one; check the repo's .github for the test command, and otherwise
-  import-test `toppra` (and its pinocchio/glpk/qpoases solvers).
-  Dependency audit (runtime and build, all riscv64 on pypi.riseproject.dev, manylinux_2_39):
-  cmeel (pure py3-none-any on PyPI, fine); cmeel-boost 1.90.0 cp311-cp314; cmeel-glpk 5.0
-  py3-none; cmeel-qpoases 3.2.2 py3-none; pin 4.1.0 cp312, cp313, cp314 only. pin has NO cp311
-  riscv64 wheel (build-pin.yml on main has a pending cp311 target), so cp311 of this package
-  cannot build/test until pin cp311 is backfilled; cp312-cp314 are unblocked. The earlier
-  blocked-on-dependency analysis (pin -> coal -> eigenpy) is obsolete: pin is now published.
-  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
-  Targets declared by check_versions: 3.11-3.14 manylinux (4 rows).
-  Licensing: wrapper and toppra are MIT. The wheel links libglpk (GPL-3.0-only, via
-  cmeel-glpk) and qpOASES (LGPL-2.1-or-later): port worker must handle the gpl_sources /
-  licensing steps (patching-and-licensing.md) for the bundled/linked GPL and LGPL libraries
-  if they end up inside the wheel (they are separate cmeel wheels, so check what auditwheel
-  or cmeel actually vendors). Python >=3.10 upstream, so the 3.11 floor is met.
+  2026-12-30: first port commit left on package/cmeel-toppra (no PR existed before). PyPI's
+  latest is still 0.6.8 (build 1, tag v0.6.8.c1); no riscv64 wheel on PyPI or the registry.
+
+  Dependencies: pin 4.1.0, coal 3.0.3, eigenpy 3.13.0 and cmeel-boost 1.90.0 now have
+  manylinux_2_39 riscv64 wheels for cp311-cp314 on the registry; cmeel-glpk, cmeel-qpoases,
+  libpinocchio, libcoal are py3-none riscv64 there. Build and test resolvers used wheels only.
+
+  Workflow: upstream release.yml recipe (cibuildwheel, CMEEL_RUN_TESTS=false,
+  -DBUILD_WITH_OPENMP_SUPPORT=ON, repair = copy). Upstream's configure-args lack "-D", so CMake
+  ignores them: pinocchio, GLPK and qpOASES are OFF, exactly as in upstream's x86_64 wheel. The
+  wheel holds only libtoppra.so (NEEDED: libstdc++, libm, libgcc_s, libc), headers and CMake
+  config; no Python module, no GPL code. Patch 0001 adds toppra/LICENSE (Hung Pham, MIT) to
+  license-files, as upstream ships only the wrapper's notice. Test: upstream's toppra C++
+  gtest suite (50 tests) built with apt gtest against the installed wheel's CMake package.
+
+  Local (QEMU, manylinux_2_39_riscv64 sha256:01111b3d0ee6..., porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26):
+  cp312 wheel built in 6 min (CMEEL_JOBS=4), cp311 with the patch in 6 min; the verify steps
+  passed for both in the porting image (50/50 tests). cp313 and cp314 left to CI.
+
+  Next: the orchestrator dispatches the build on the PR branch. On a red run, read the failed
+  job; a dependency resolver failure means a missing registry wheel.

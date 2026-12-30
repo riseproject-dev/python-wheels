@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pygeohash.yml'
       - 'docs/packages/pygeohash.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pygeohash.yml'
-      - 'docs/packages/pygeohash.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-blastdns.yml'
       - 'docs/packages/blastdns.yaml'
       - 'patches/blastdns/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-blastdns.yml'
-      - 'docs/packages/blastdns.yaml'
-      - 'patches/blastdns/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

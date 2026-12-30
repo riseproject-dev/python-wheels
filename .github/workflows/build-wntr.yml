@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-wntr.yml'
       - 'docs/packages/wntr.yaml'
       - 'patches/wntr/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wntr.yml'
-      - 'docs/packages/wntr.yaml'
-      - 'patches/wntr/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

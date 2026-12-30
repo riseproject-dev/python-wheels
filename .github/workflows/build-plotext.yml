@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-plotext.yml'
       - 'docs/packages/plotext.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-plotext.yml'
-      - 'docs/packages/plotext.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

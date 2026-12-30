@@ -19,11 +19,6 @@ on:
     paths:
       - '.github/workflows/build-renkin.yml'
       - 'docs/packages/renkin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-renkin.yml'
-      - 'docs/packages/renkin.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-jsonpath-rust-bindings.yml'
       - 'docs/packages/jsonpath-rust-bindings.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jsonpath-rust-bindings.yml'
-      - 'docs/packages/jsonpath-rust-bindings.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

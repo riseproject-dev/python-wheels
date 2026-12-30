@@ -26,3 +26,7 @@ versions:
     sha256: f44e0e7ad90f9b4890f6ed34098047816a51f162a29ee96454151887651182fa
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
+- version: 0.7.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

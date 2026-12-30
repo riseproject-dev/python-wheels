@@ -2,6 +2,13 @@ package-name: ironcalc
 source-code: https://github.com/ironcalc/ironcalc
 license: MIT OR Apache-2.0
 versions:
+- version: 0.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
 - version: 0.9.1
   tag: ironcalc-v0.9.1-20261103034735
   files:
@@ -22,5 +29,14 @@ versions:
     filename: ironcalc-0.9.1-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: d0cb46ad4cfb5392ef5b48a9b0cd7d44a24707cfacbb541a55a365edd49f0c24
     requires-python: '>=3.10'
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
+- version: 0.10.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
   - python: 3.15:manylinux
   - python: 3.15t:manylinux

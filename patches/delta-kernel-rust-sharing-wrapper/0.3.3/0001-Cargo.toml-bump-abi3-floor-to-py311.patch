@@ -1,0 +1,24 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] Cargo.toml: bump abi3 floor to py311
+
+Upstream-Status: Inappropriate [RISE publishes no wheel below CPython 3.11]
+
+RISE's distribution floor is CPython 3.11, so the riscv64 wheel must not
+claim cp310-abi3. Compile against the 3.11 limited API (pyo3 abi3-py311)
+so the wheel is genuinely cp311-abi3 rather than renamed; every other
+platform's wheel is unaffected.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/python/delta-kernel-rust-sharing-wrapper/Cargo.toml b/python/delta-kernel-rust-sharing-wrapper/Cargo.toml
+index 518f80c..e8d80b2 100644
+--- a/python/delta-kernel-rust-sharing-wrapper/Cargo.toml
++++ b/python/delta-kernel-rust-sharing-wrapper/Cargo.toml
+@@ -17,5 +17,5 @@ url = "2"
+ 
+ [dependencies.pyo3]
+ version = "0.26.0"
+-# "abi3-py310" tells pyo3 (and maturin) to build using the stable ABI with minimum Python version 3.10
+-features = ["abi3-py310"]
++# "abi3-py311" tells pyo3 (and maturin) to build using the stable ABI with minimum Python version 3.11
++features = ["abi3-py311"]

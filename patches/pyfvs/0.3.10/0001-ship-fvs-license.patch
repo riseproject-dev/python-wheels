@@ -1,0 +1,23 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] pyproject: ship the FVS public-domain notice in the wheel
+
+Every wheel compiles the FVS Fortran sources of the fvs submodule, whose
+fvs/license.txt declares them a US federal work in the public domain, but
+the wheel carries only the MIT LICENSE of the wrapper. meson-python copies
+licence files only from license-files, which needs the SPDX string form of
+license.
+
+Upstream-Status: To upstream [the published wheels omit the FVS notice; not yet reported]
+---
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -20,7 +20,8 @@ description = "Python wrappers and utilities for using the Forest Vegetation Sim
+ authors = [
+   {name="Tod Haren", email="2239672+tharen@users.noreply.github.com"},
+   ]
+-license = {file="LICENSE"}
++license = "MIT AND LicenseRef-Public-Domain"
++license-files = ["LICENSE", "fvs/license.txt"]
+ readme = {file="README.md", content-type="text/markdown"}
+ keywords = ["Forest Modeling", "FVS"]
+ requires-python = ">=3.10"

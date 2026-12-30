@@ -1,0 +1,128 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Based on the Linux jobs of
+# https://github.com/vtraag/louvain-igraph/blob/0.8.2/.github/workflows/build.yml
+name: Build louvain wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/louvain.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-louvain.yml'
+      - 'docs/packages/louvain.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: louvain
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build louvain ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: louvain
+      version: ${{ matrix.version }}
+      repository: vtraag/louvain-igraph
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      checkout-submodules: "true"
+      checkout-fetch-depth: 0
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's CIBW_ENVIRONMENT, so
+      # the RISE index is repeated here for the igraph 0.11 wheel the tests need.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      # The statically linked igraph C core is only licensed in the submodule; stage
+      # its notice where setuptools' default licence glob picks it up.
+      cibw-before-build-linux: |-
+        if command -v apk > /dev/null; then
+        apk add flex bison zlib-dev
+        elif command -v yum > /dev/null; then
+        yum install -y flex bison zlib-devel
+        fi
+        pip install cmake wheel setuptools setuptools_scm
+        cd {package}
+        python setup.py build_c_core
+        cp vendor/source/igraph/COPYING LICENSE.igraph
+      # louvain/__init__.py imports pkg_resources, which setuptools 81 removed.
+      cibw-test-requires: "ddt setuptools<81"
+      cibw-test-command: "cd {project} && python -m unittest -v"
+      post-build: |-
+        python3 - ../wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        tag = "-${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_"
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        for whl in wheels:
+            assert f"louvain-${{ matrix.version }}{tag}" in whl and whl.endswith("riscv64.whl"), whl
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("louvain/_c_louvain.") and n.endswith(".so") for n in names), names
+            licenses = {n.rsplit("/", 1)[1] for n in names if ".dist-info/" in n and n.rsplit("/", 1)[1].startswith("LICENSE")}
+            assert licenses == {"LICENSE", "LICENSE.igraph"}, (whl, licenses)
+            print(whl, "ok")
+        EOF
+
+  gpl_sources:
+    name: Collect GPL sources for louvain ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: louvain
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's libgomp (manylinux) and libstdc++ and
+      # libgcc_s (musllinux).
+      packages: gcc
+
+  publish:
+    name: Publish louvain ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: louvain
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: louvain-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

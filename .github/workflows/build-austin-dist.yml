@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-austin-dist.yml'
       - 'docs/packages/austin-dist.yaml'
       - 'patches/austin-dist/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-austin-dist.yml'
-      - 'docs/packages/austin-dist.yaml'
-      - 'patches/austin-dist/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

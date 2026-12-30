@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-office-oxide.yml'
       - 'docs/packages/office-oxide.yaml'
       - 'patches/office-oxide/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-office-oxide.yml'
-      - 'docs/packages/office-oxide.yaml'
-      - 'patches/office-oxide/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

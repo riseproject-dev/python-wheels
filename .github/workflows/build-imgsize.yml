@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-imgsize.yml'
       - 'docs/packages/imgsize.yaml'
       - 'patches/imgsize/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-imgsize.yml'
-      - 'docs/packages/imgsize.yaml'
-      - 'patches/imgsize/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

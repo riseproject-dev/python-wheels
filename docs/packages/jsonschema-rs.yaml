@@ -230,3 +230,114 @@ versions:
   - python: 3.14t:musllinux
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux
+- version: 0.60.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.60.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.61.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.61.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.61.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.62.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.63.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.63.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.63.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.64.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.64.1
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.65.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:musllinux
+- version: 0.66.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:musllinux
+- version: 0.66.1
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:musllinux
+- version: 0.67.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:musllinux
+- version: 0.68.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:musllinux

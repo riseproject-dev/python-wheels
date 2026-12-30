@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-semantic-text-splitter.yml'
       - 'docs/packages/semantic-text-splitter.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-semantic-text-splitter.yml'
-      - 'docs/packages/semantic-text-splitter.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-opencv-contrib-python.yml'
       - 'docs/packages/opencv-contrib-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opencv-contrib-python.yml'
-      - 'docs/packages/opencv-contrib-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

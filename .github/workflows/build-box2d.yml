@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-box2d.yml'
       - 'docs/packages/box2d.yaml'
       - 'patches/box2d/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-box2d.yml'
-      - 'docs/packages/box2d.yaml'
-      - 'patches/box2d/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

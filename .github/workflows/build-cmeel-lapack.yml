@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-cmeel-lapack.yml'
       - 'docs/packages/cmeel-lapack.yaml'
       - 'patches/cmeel-lapack/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-lapack.yml'
-      - 'docs/packages/cmeel-lapack.yaml'
-      - 'patches/cmeel-lapack/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

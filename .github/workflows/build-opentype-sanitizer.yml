@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-opentype-sanitizer.yml'
       - 'docs/packages/opentype-sanitizer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opentype-sanitizer.yml'
-      - 'docs/packages/opentype-sanitizer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

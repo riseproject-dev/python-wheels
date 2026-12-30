@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-fno.yml'
       - 'docs/packages/fno.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fno.yml'
-      - 'docs/packages/fno.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

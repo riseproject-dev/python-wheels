@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-clp-ffi-py.yml'
       - 'docs/packages/clp-ffi-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-clp-ffi-py.yml'
-      - 'docs/packages/clp-ffi-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-igwn-segments.yml'
       - 'docs/packages/igwn-segments.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-igwn-segments.yml'
-      - 'docs/packages/igwn-segments.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

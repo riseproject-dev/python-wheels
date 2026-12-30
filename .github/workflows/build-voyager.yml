@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-voyager.yml'
       - 'docs/packages/voyager.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-voyager.yml'
-      - 'docs/packages/voyager.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

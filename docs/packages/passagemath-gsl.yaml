@@ -1,0 +1,110 @@
+package-name: passagemath-gsl
+source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-gsl
+license: GPL-2.0-or-later
+versions:
+- version: 10.8.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.15
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.17
+  tag: passagemath-gsl-v10.8.17-20261230013136
+  files:
+  - python: 3.11:manylinux
+    filename: passagemath_gsl-10.8.17-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d35ffc87e0f58ba39b3adcd3d3dee48cf9dd95e16e298bc4a8321fcb5c8c9683
+    requires-python: <3.15,>=3.11
+  - python: 3.11:musllinux
+    filename: passagemath_gsl-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 977b12f00b5fee6c564e91a70d90cebc59b8e58632eff93117d6c027d039902d
+    requires-python: <3.15,>=3.11
+  - python: 3.12:manylinux
+    filename: passagemath_gsl-10.8.17-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c6d5dfe394af3780ad74a2328279f6a795b63550fee7419f76395f48408f111b
+    requires-python: <3.15,>=3.11
+  - python: 3.12:musllinux
+    filename: passagemath_gsl-10.8.17-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 4202ff0d16fd887b15c1234a4683a21dbb0e3b20442465d67aecfd07b5607746
+    requires-python: <3.15,>=3.11
+  - python: 3.13:manylinux
+    filename: passagemath_gsl-10.8.17-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 75a0ed473ae5eefbfa7fa0a2ed2e0bd9261b28e0fe864a31535e9df5d4c96db3
+    requires-python: <3.15,>=3.11
+  - python: 3.13:musllinux
+    filename: passagemath_gsl-10.8.17-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 312099f396bfe48d28264d51753ee777c40bb6d816f18985b70fcd25fda7a180
+    requires-python: <3.15,>=3.11
+  - python: 3.14:manylinux
+    filename: passagemath_gsl-10.8.17-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0c47ef677d0edc24ba93f50d3375c592cd74cb1bca995379d8f787f431be5823
+    requires-python: <3.15,>=3.11
+  - python: 3.14:musllinux
+    filename: passagemath_gsl-10.8.17-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 796b6b25e4e3bff0cacf491b9e45f650e01c751d5ebf8f6519e2eefc04a3a885
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:manylinux
+    filename: passagemath_gsl-10.8.17-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5c1b70943b8474bc1dccb42be83879114d8be5cf20959f90e74057b40e59e907
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:musllinux
+    filename: passagemath_gsl-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 3e3eeb8e6bc81e29769ab51e27700297d7e525eca7f1cec393980ed7616dcedc
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: GSL

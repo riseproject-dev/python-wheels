@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-convertbng.yml'
       - 'docs/packages/convertbng.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-convertbng.yml'
-      - 'docs/packages/convertbng.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

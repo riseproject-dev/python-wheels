@@ -1,0 +1,110 @@
+package-name: passagemath-libecm
+source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-libecm
+license: GPL-2.0-or-later
+versions:
+- version: 10.8.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.15
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.17
+  tag: passagemath-libecm-v10.8.17-20261229194030
+  files:
+  - python: 3.11:manylinux
+    filename: passagemath_libecm-10.8.17-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: f12b7812e38d43d69b40fd2ce5b3b5116e482e019cadfcb28d77379d13c27671
+    requires-python: <3.15,>=3.11
+  - python: 3.11:musllinux
+    filename: passagemath_libecm-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 25e7df4b7d2a7224c4fe41f1dcced7a788c182103c0872715ba9e2909148bec3
+    requires-python: <3.15,>=3.11
+  - python: 3.12:manylinux
+    filename: passagemath_libecm-10.8.17-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 7e7ff0c8be554d93e162406c193cbdef69b1db46f534d955fbe519eab997ba65
+    requires-python: <3.15,>=3.11
+  - python: 3.12:musllinux
+    filename: passagemath_libecm-10.8.17-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: bfc5845fc7992cd8b03a730bc76368a9fad23c823b6f8f54ddb8f46d5770c4f0
+    requires-python: <3.15,>=3.11
+  - python: 3.13:manylinux
+    filename: passagemath_libecm-10.8.17-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: acf45f7013fcc00663bdb28fee728f00c7c5ceaa7f45fdda07bf5e6bede3950d
+    requires-python: <3.15,>=3.11
+  - python: 3.13:musllinux
+    filename: passagemath_libecm-10.8.17-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: b5e6d2efad9ffea464d55f840a423dfbd60628e1aeeb9de055360d67c3e47a5e
+    requires-python: <3.15,>=3.11
+  - python: 3.14:manylinux
+    filename: passagemath_libecm-10.8.17-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 39bed789a18f4c96d57cf0c945a48a4f945457974fdbf728df99b3b925344e74
+    requires-python: <3.15,>=3.11
+  - python: 3.14:musllinux
+    filename: passagemath_libecm-10.8.17-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 3c4039b4bd333799b5901218dea002da360e3ca55ca6edf57e730cab603d43e8
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:manylinux
+    filename: passagemath_libecm-10.8.17-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 4e98f04be190bc88f6916c759f83eea115ccbeaeb1b584710cf5fc336cb5d098
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:musllinux
+    filename: passagemath_libecm-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 2a652e3e3b86c39ed95a4b4e4f544c3940ddff2c3273d75cacf27ad4153c7dde
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: GMP-ECM

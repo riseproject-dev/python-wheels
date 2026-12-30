@@ -1,2 +1,6 @@
-status: blocked-on-dependency
-notes: 'Triaged 2026-12-13 against live PyPI (0.3.0; cp310-cp314t wheels for manylinux x86_64/aarch64 only, no riscv64 on PyPI or pypi.riseproject.dev, no PR or workflow). Genuine gap, but mandatory runtime dependencies have no riscv64 wheels anywhere: nccl4py 0.7.0, cuda-core 1.3.1 (x86_64/aarch64/win only), and the proprietary NVIDIA NCCL binaries nvidia-nccl-cu12/cu13 2.32.7 (x86_64/aarch64 only). Package is CUDA/NCCL-only (nccl_ep, nccl_m2n GPU communication libraries) so there is no usable riscv64 payload. Unblock when NVIDIA publishes riscv64 NCCL/CUDA runtime support and nccl4py and cuda-core riscv64 wheels exist; reconsider then.'
+status: blocked
+notes: |
+  Set to blocked 2026-12-28 (was blocked-on-dependency): The package requires CUDA. The package holds only the CUDA/NCCL GPU communication libraries nccl_ep and nccl_m2n, and requires nccl4py, cuda-core and the proprietary NVIDIA NCCL binaries nvidia-nccl-cu12/cu13 at run time.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Triaged 2026-12-13 against live PyPI (0.3.0; cp310-cp314t wheels for manylinux x86_64/aarch64 only, no riscv64 on PyPI or pypi.riseproject.dev, no PR or workflow). Genuine gap, but mandatory runtime dependencies have no riscv64 wheels anywhere: nccl4py 0.7.0, cuda-core 1.3.1 (x86_64/aarch64/win only), and the proprietary NVIDIA NCCL binaries nvidia-nccl-cu12/cu13 2.32.7 (x86_64/aarch64 only). Package is CUDA/NCCL-only (nccl_ep, nccl_m2n GPU communication libraries) so there is no usable riscv64 payload. Unblock when NVIDIA publishes riscv64 NCCL/CUDA runtime support and nccl4py and cuda-core riscv64 wheels exist; reconsider then.

@@ -1,0 +1,130 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/pybamm-team/PyBaMM/blob/pybamm-v26.12.1.0/.github/workflows/publish_pypi.yml
+name: Build pybamm wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pybamm.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pybamm.yml'
+      - 'docs/packages/pybamm.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pybamm
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pybamm ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "pybamm"
+      version: "${{ matrix.version }}"
+      repository: "pybamm-team/PyBaMM"
+      ref: "pybamm-v${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      cibw-package-dir: "packages/pybamm"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
+      # pybammsolvers, casadi, numpy and scipy have riscv64 wheels only on the RISE index.
+      cibw-environment-linux: >
+        PATH=$HOME/.cargo/bin:$PATH
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: "pytest>=9.0 pytest-xdist pytest-mock hypothesis pytest-benchmark>=5.3.0 mypy>=1.14 matplotlib>=3.6.0"
+      cibw-test-sources: "packages/pybamm/tests packages/pybamm/conftest.py packages/pybamm/pyproject.toml"
+      # Upstream's wheel test, then its unit tests of the compiled pybamm.rust extension.
+      cibw-test-command: >
+        cd pybamm/packages/pybamm &&
+        python -c "import pybamm; from pybamm.rust import ExprGraph; print(pybamm.__version__, ExprGraph.__module__)" &&
+        python -c "import pybamm, pybamm.rust._core as m; assert pybamm.__version__ == '${{ matrix.version }}', pybamm.__version__; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python -m pytest tests/unit/test_rust_extension_loading.py tests/unit/test_rust_boundary_validation.py tests/unit/test_rust_function_api.py tests/unit/test_rust_inspection.py tests/unit/test_rust_stubs.py
+
+  verify_wheels:
+    name: Check pybamm ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: pybamm-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check the wheel tag, the extension and the licence
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PLATFORM: ${{ matrix.platform }}
+          VERSION: ${{ matrix.version }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          whl = os.path.basename(wheels[0])
+          prefix = f"pybamm-{os.environ['VERSION']}-{os.environ['WHEEL_TAG']}-{os.environ['PLATFORM']}_"
+          assert whl.startswith(prefix) and whl.endswith("_riscv64.whl"), whl
+          names = zipfile.ZipFile(wheels[0]).namelist()
+          assert [n for n in names if n.startswith("pybamm/rust/_core.") and n.endswith(".abi3.so")], whl
+          licences = {n.split(".dist-info/licenses/", 1)[1]
+                      for n in names if ".dist-info/licenses/" in n and not n.endswith("/")}
+          assert licences == {"LICENSE.txt"}, licences
+          print(whl, "ok")
+          EOF
+
+  publish:
+    name: Publish pybamm ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pybamm
+      version: ${{ matrix.version }}

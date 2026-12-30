@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-uamqp.yml'
       - 'docs/packages/uamqp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-uamqp.yml'
-      - 'docs/packages/uamqp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

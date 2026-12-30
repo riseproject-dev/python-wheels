@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyavd-utils.yml'
       - 'docs/packages/pyavd-utils.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyavd-utils.yml'
-      - 'docs/packages/pyavd-utils.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

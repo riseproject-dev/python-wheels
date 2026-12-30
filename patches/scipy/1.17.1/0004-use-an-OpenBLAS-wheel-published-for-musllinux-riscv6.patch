@@ -1,0 +1,21 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] use an OpenBLAS wheel published for musllinux riscv64
+
+scipy-openblas32 0.3.30.0.8, pinned in requirements/openblas.txt, has a
+manylinux riscv64 wheel but no musllinux one, on PyPI or on
+pypi.riseproject.dev, so before-build fails for every musllinux target.
+0.3.31.22.0, the pin of scipy 1.18.0, is published for both manylinux
+and musllinux riscv64.
+
+Upstream-Status: Inappropriate [riscv64 specific build configuration]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ requirements/openblas.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/requirements/openblas.txt b/requirements/openblas.txt
+--- a/requirements/openblas.txt
++++ b/requirements/openblas.txt
+@@ -1 +1 @@
+-scipy-openblas32==0.3.30.0.8
++scipy-openblas32==0.3.31.22.0

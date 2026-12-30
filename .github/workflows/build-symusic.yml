@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-symusic.yml'
       - 'docs/packages/symusic.yaml'
       - 'patches/symusic/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-symusic.yml'
-      - 'docs/packages/symusic.yaml'
-      - 'patches/symusic/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

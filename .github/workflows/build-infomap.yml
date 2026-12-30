@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-infomap.yml'
       - 'docs/packages/infomap.yaml'
       - 'patches/infomap/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-infomap.yml'
-      - 'docs/packages/infomap.yaml'
-      - 'patches/infomap/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

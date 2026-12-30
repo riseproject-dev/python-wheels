@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-contourrs.yml'
       - 'docs/packages/contourrs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-contourrs.yml'
-      - 'docs/packages/contourrs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fastnumbers.yml'
       - 'docs/packages/fastnumbers.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastnumbers.yml'
-      - 'docs/packages/fastnumbers.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

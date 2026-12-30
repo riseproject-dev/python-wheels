@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-skia-python.yml'
       - 'docs/packages/skia-python.yaml'
       - 'patches/skia-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-skia-python.yml'
-      - 'docs/packages/skia-python.yaml'
-      - 'patches/skia-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

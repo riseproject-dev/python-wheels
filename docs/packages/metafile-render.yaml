@@ -2,6 +2,12 @@ package-name: metafile-render
 source-code: https://github.com/myhloli/metafile-render
 license: MIT
 versions:
+- version: 0.4.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.4.1
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 0.4.2
   tag: metafile-render-v0.4.2-20261216125850
   files:

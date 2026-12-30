@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-nmslib.yml'
       - 'docs/packages/nmslib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nmslib.yml'
-      - 'docs/packages/nmslib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

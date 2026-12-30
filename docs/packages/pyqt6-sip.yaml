@@ -41,3 +41,17 @@ versions:
     sha256: d7818952935c9cbab36a0a609ceb19661379f30112977a852f49ec3248c4873e
     requires-python: '>=3.10'
   - python: 3.15:manylinux
+- version: 13.13.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 13.13.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyfftw.yml'
       - 'docs/packages/pyfftw.yaml'
       - 'patches/pyfftw/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyfftw.yml'
-      - 'docs/packages/pyfftw.yaml'
-      - 'patches/pyfftw/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

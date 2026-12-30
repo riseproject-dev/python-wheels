@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-oss-harmony.yml'
       - 'docs/packages/oss-harmony.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-oss-harmony.yml'
-      - 'docs/packages/oss-harmony.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -46,28 +41,18 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build oss-harmony ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build oss-harmony ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # pyo3's abi3-py38 feature is declared unconditionally on the
-        # python-binding feature's own pyo3 dependency line (Cargo.toml), so
-        # one abi3 wheel serves every GIL-ful interpreter (gotcha 181); pyo3
-        # disables abi3 under Py_GIL_DISABLED, giving the free-threaded build
-        # its own wheel. musllinux is dropped: pydantic-core, a runtime dep,
-        # has no musllinux riscv64 wheel on PyPI or our registry (gotcha 221).
-        include:
-          - tag: cp38-abi3
-            # The riscv64 manylinux image ships no cp38 (cp39 is its floor),
-            # so build on cp39 instead and re-test on the rest via
-            # find_compatible_wheel.
-            build: >-
-              cp39-manylinux_riscv64 cp310-manylinux_riscv64
-              cp311-manylinux_riscv64 cp312-manylinux_riscv64
-              cp313-manylinux_riscv64 cp314-manylinux_riscv64
-          - tag: cp314t
-            build: cp314t-manylinux_riscv64
+        # The setup matrix gives one cp311 leg per declared target: pyo3's
+        # abi3 feature is declared on the python-binding feature's own pyo3
+        # dependency line (Cargo.toml), so one abi3 wheel serves every
+        # interpreter (gotcha 181). The patch moves it from abi3-py38 to
+        # abi3-py311, the CPython floor. rustup ships a riscv64 musl host
+        # toolchain (gotcha 636), and pydantic-core, a runtime dep, has
+        # cp311 musllinux riscv64 wheels on our registry.
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -75,22 +60,30 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "oss-harmony/harmony"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 120
-      cibw-build: "${{ matrix.build }}"
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # oss-harmony ships no [tool.cibuildwheel], so the Rust toolchain
       # its maturin backend needs is installed in-container here.
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       # pydantic (a runtime dep) pulls in pydantic-core, which we also
       # publish for riscv64; the extra index lets pip find it when PyPI's
-      # own riscv64 pydantic-core wheel is missing for an interpreter.
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # own riscv64 pydantic-core wheel is missing, as for cp311 musllinux.
+      # CIBW_ENVIRONMENT_LINUX replaces CIBW_ENVIRONMENT, so the extra index
+      # of the reusable workflow is repeated here.
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple"
       cibw-test-requires: "pytest"
+      # The checkout is in the oss-harmony/ subdirectory of the workspace,
+      # so cibuildwheel stages the test sources under oss-harmony/ in its
+      # test directory: run from there, as upstream runs pytest from its
+      # checkout root.
       cibw-test-sources: "tests test-data pyproject.toml"
       cibw-test-command: >
+        cd oss-harmony &&
         python -c "import openai_harmony.openai_harmony as m, importlib.metadata as md;
-        assert m.__file__.endswith('.so'), m.__file__;
+        assert m.__file__.endswith('.abi3.so'), m.__file__;
         assert any(str(p).endswith('licenses/LICENSE') for p in md.files('oss-harmony'))" &&
         python -m pytest -v tests
 

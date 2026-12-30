@@ -25,3 +25,17 @@ versions:
     filename: epicscorelibs-7.0.10.99.0.1-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 151088c91c71af1fe87052cc8848645121c5b515f8307570b1f00dc1af9a580a
     requires-python: '>=2.7'
+- version: 7.0.10.99.0.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+- version: 7.0.11.99.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux

@@ -2,6 +2,13 @@ package-name: vmprof
 source-code: https://github.com/vmprof/vmprof-python
 license: MIT
 versions:
+- version: 0.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
 - version: 0.6.0
   tag: vmprof-v0.6.0-20261225044706
   files:

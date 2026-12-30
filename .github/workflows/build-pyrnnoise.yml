@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyrnnoise.yml'
       - 'docs/packages/pyrnnoise.yaml'
       - 'patches/pyrnnoise/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyrnnoise.yml'
-      - 'docs/packages/pyrnnoise.yaml'
-      - 'patches/pyrnnoise/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

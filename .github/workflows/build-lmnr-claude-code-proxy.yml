@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-lmnr-claude-code-proxy.yml'
       - 'docs/packages/lmnr-claude-code-proxy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lmnr-claude-code-proxy.yml'
-      - 'docs/packages/lmnr-claude-code-proxy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

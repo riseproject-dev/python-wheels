@@ -21,7 +21,7 @@ it adds.  An empty or missing base file means every version is new.
 With --python-matrix, print instead a matrix `include:` list of
 {"version", "python", "python-version", "platform"} entries, where each version gets the interpreters of its
 `files[].python-version` targets (the ones upstream builds, recorded by
-check_versions.py) that riscv64 can build, minus --python-exclude. An entry
+check_versions.py) that riscv64 can build. An entry
 like `3.8-abi3:manylinux` records the wheel's ABI floor and Linux platform;
 its matrix leg uses the oldest available, non-free-threaded build interpreter
 at or above that floor.
@@ -146,6 +146,18 @@ def load_versions(package):
     return versions
 
 
+def version_blocks(lines):
+    """Yield the [start, end) line ranges of each `versions:` list item."""
+    start = None
+    for i, line in enumerate(lines):
+        if line.startswith("- "):
+            if start is not None:
+                yield start, i
+            start = i
+    if start is not None:
+        yield start, len(lines)
+
+
 def is_pending(entry):
     return "tag" not in entry or any("filename" not in item for item in entry.get("files") or [])
 
@@ -173,22 +185,17 @@ def version_key(value):
     return tuple(map(int, base.split(".")))
 
 
-def adjust(tags, exclude=()):
-    """Drop the tags matching an exclude glob."""
-    return [t for t in tags if not any(fnmatch.fnmatchcase(t, g) for g in exclude)]
-
-
-def canonicalize_targets(values, exclude):
+def canonicalize_targets(values):
     """Collapse ABI3 floors selecting the same build interpreter per platform."""
     regular = [value for value in values if "-abi3:" not in value]
     abi3 = {}
     for value in (value for value in values if "-abi3:" in value):
         target, platform = value.rsplit(":", 1)
         floor = target.removesuffix("-abi3")
-        candidates = adjust([
+        candidates = [
             tag for tag in RISCV64_PYTHONS
             if not tag.endswith("t") and version_key(python_version(tag)) >= version_key(floor)
-        ], exclude)
+        ]
         if not candidates:
             regular.append(value)
             continue
@@ -200,7 +207,7 @@ def canonicalize_targets(values, exclude):
     ]
 
 
-def python_matrix(package, entries, selected, exclude=()):
+def python_matrix(package, entries, selected):
     """
     Return the matrix entries of the selected versions, and a warning for each
     version whose interpreters cannot produce a riscv64 build.
@@ -220,7 +227,7 @@ def python_matrix(package, entries, selected, exclude=()):
         targets = [(value.rsplit(":", 1)[0], value.rsplit(":", 1)[1]) for value in values]
         for target, platform in (item for item in targets if not item[0].endswith("-abi3")):
             tag = cp_tag(target)
-            if tag not in adjust(RISCV64_PYTHONS, exclude):
+            if tag not in RISCV64_PYTHONS:
                 continue
             matrix.append({
                 "version": version,
@@ -234,14 +241,14 @@ def python_matrix(package, entries, selected, exclude=()):
         abi3 = {}
         for value, platform in (item for item in targets if item[0].endswith("-abi3")):
             floor = value.removesuffix("-abi3")
-            candidates = adjust([
+            candidates = [
                 tag for tag in RISCV64_PYTHONS
                 if not tag.endswith("t") and version_key(python_version(tag)) >= version_key(floor)
-            ], exclude)
+            ]
             if not candidates:
                 warnings.append(
                     f"{package} {version} has no usable riscv64 build interpreter "
-                    f"at or above its {value} floor after exclusions"
+                    f"at or above its {value} floor"
                 )
                 continue
             tag = candidates[0]
@@ -265,57 +272,9 @@ def python_matrix(package, entries, selected, exclude=()):
         if not any(item["version"] == version for item in matrix):
             warnings.append(
                 f"{package} {version} is not in the matrix: none of {values} can be "
-                "built for riscv64, or all are excluded"
+                "built for riscv64"
             )
     return matrix, warnings
-
-
-def _self_test():
-    entries = [
-        {"version": "1.0", "files": [
-            {"python": "3.8-abi3:manylinux"},
-            {"python": "3.14t:musllinux"},
-        ]},
-        {"version": "2.0", "files": [{"python": "3.13:manylinux"}]},
-        {"version": "3.0", "files": [
-            {"python": "3.8-abi3:manylinux"},
-            {"python": "3.12-abi3:manylinux"},
-            {"python": "3.14-abi3:manylinux"},
-        ]},
-    ]
-    # The repository floor clamps old ABI3 promises to cp311-abi3. Excluding
-    # cp311 makes cp312 the first usable build interpreter without changing
-    # that compatibility floor.
-    assert python_matrix("pkg", entries, ["1.0"], ["cp311", "cp314t"]) == ([
-        {
-            "version": "1.0", "python": "cp312", "python-version": "3.12",
-            "wheel-tag": "cp311-abi3", "abi3-floor": "3.11",
-            "target": "3.11-abi3:manylinux", "platform": "manylinux",
-        },
-    ], [])
-    assert python_matrix("pkg", entries, ["2.0"]) == ([
-        {
-            "version": "2.0", "python": "cp313", "python-version": "3.13",
-            "wheel-tag": "cp313", "target": "3.13:manylinux", "platform": "manylinux",
-        }
-    ], [])
-    matrix, warnings = python_matrix("pkg", entries, ["2.0"], ["cp31?"])
-    assert matrix == [] and len(warnings) == 1, warnings
-    # Old ABI3 floors clamp to 3.11. A genuine 3.12 ABI floor remains 3.12,
-    # and 3.14 still selects a distinct build interpreter.
-    assert python_matrix("pkg", entries, ["3.0"], ["cp311"]) == ([
-        {
-            "version": "3.0", "python": "cp312", "python-version": "3.12",
-            "wheel-tag": "cp312-abi3", "abi3-floor": "3.12",
-            "target": "3.12-abi3:manylinux", "platform": "manylinux",
-        },
-        {
-            "version": "3.0", "python": "cp314", "python-version": "3.14",
-            "wheel-tag": "cp314-abi3", "abi3-floor": "3.14",
-            "target": "3.14-abi3:manylinux", "platform": "manylinux",
-        },
-    ], [])
-    print("[+] self-test passed")
 
 
 def main():
@@ -345,15 +304,6 @@ def main():
         action="store_true",
         help="print {version, python, python-version, platform} matrix entries instead of versions",
     )
-    parser.add_argument(
-        "--python-exclude",
-        default="",
-        help="space-separated interpreter tag globs (e.g. 'cp39 cp315*') to drop",
-    )
-    parser.add_argument("--self-test", action="store_true", help=argparse.SUPPRESS)
-    if "--self-test" in sys.argv:
-        _self_test()
-        return
     args = parser.parse_args()
 
     versions = load_versions(args.package)
@@ -371,9 +321,7 @@ def main():
             + ", ".join(str(v["version"]) for v in versions)
         )
     if args.python_matrix:
-        selected, warnings = python_matrix(
-            args.package, versions, selected, args.python_exclude.split()
-        )
+        selected, warnings = python_matrix(args.package, versions, selected)
         for warning in warnings:
             print(warning, file=sys.stderr)
     json.dump(selected, sys.stdout, separators=(",", ":"))

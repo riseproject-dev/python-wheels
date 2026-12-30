@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyo.yml'
       - 'docs/packages/pyo.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyo.yml'
-      - 'docs/packages/pyo.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pact-python-ffi.yml'
       - 'docs/packages/pact-python-ffi.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pact-python-ffi.yml'
-      - 'docs/packages/pact-python-ffi.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

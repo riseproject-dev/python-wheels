@@ -2,6 +2,12 @@ package-name: comfy-agent-node
 source-code: https://www.comfy.org
 license: MIT
 versions:
+- version: 22.23.2
+  files:
+  - python: 3.11:manylinux
+- version: 22.23.2.post1
+  files:
+  - python: 3.11:manylinux
 - version: 22.23.2.post2
   tag: comfy-agent-node-v22.23.2.post2-20261216070349
   files:

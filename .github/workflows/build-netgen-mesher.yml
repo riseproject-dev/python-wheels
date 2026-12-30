@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-netgen-mesher.yml'
       - 'docs/packages/netgen-mesher.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-netgen-mesher.yml'
-      - 'docs/packages/netgen-mesher.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

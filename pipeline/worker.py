@@ -11,7 +11,9 @@ A triage session pushes nothing. When it finds that the package needs a port,
 it leaves `docs/packages/<pkg>.yaml` in the checkout and the status `triaged`.
 This step checks that file in code and puts it alone in a commit on main,
 before the state file. A file that fails a check is not pushed, and the
-package becomes `needs-maintainer` with the reason.
+package becomes `needs-maintainer` with the reason. The one version that the
+file declares is the version of the port: this step writes it as `version` in
+the state file.
 
 A port session pushes nothing either. It leaves its commits on a local
 `package/<pkg>` branch, the description of the pull request in a file, and the
@@ -22,7 +24,9 @@ and the orchestrator dispatches the build of the new commits. Commits that fail
 a check are not pushed, and the package
 becomes `needs-maintainer` with the reason. So does a package that the
 session left `porting` with neither a new commit nor a rerun to ask for: the
-orchestrator would launch a worker for it on every tick.
+orchestrator would launch a worker for it on every tick. A port session does
+not choose the version that the port builds: whatever it left, this step
+keeps the `version` that the state file has on main.
 
 A backfill session leaves its fix as one commit on top of the checkout. This
 step checks that commit in code, pushes it to main, and writes `run: null` in
@@ -32,11 +36,16 @@ commit that fails a check is not pushed, and the version becomes
 
 When main does not declare the version of a backfill session, the one commit
 declares it instead: it adds that version, and no other, to the package file,
-with the patches it needs. The push of that commit raises the build of the
-version on main, and this step records that run as `run`.
+with the patches it needs. The push of that commit builds nothing: this step
+writes `run: null` for it too, and the orchestrator dispatches the build of the
+version.
 
 The session holds a token that cannot write, and a token of the App lives one
 hour, which a session can outlast. This step gets a token of its own.
+
+Nothing is pushed with git. GitHub creates every commit again through its API
+and signs it (signed_push.py): main and the package branch get
+other commits than the local ones, with the same message and the same content.
 
 A trial run, dispatched on another branch than main, pushes nothing: with
 `dry_run` this step prints what a run on main would have pushed.
@@ -50,7 +59,7 @@ from pathlib import Path
 
 import yaml
 
-from . import orchestrator, state
+from . import github, orchestrator, signed_push, state
 from .orchestrator import pending_versions
 
 # Many workers can end together and push to main at the same time.
@@ -270,8 +279,7 @@ def check_fix(pkg, version):
     When no docs/packages file of pkg declares the version before the commit,
     the commit has to declare it: its subject is `<pkg>: add version
     <version>`, and that version is the only one it adds. Otherwise its
-    subject is `<pkg>: fix build` and it adds no version. Returns whether the
-    commit declares the version.
+    subject is `<pkg>: fix build` and it adds no version.
     """
     changed = check_commit(pkg, "HEAD")
     workflow, files, _ = own_files(pkg)
@@ -294,7 +302,6 @@ def check_fix(pkg, version):
         "HEAD~", workflow
     ).count("continue-on-error"):
         raise Refused("it adds continue-on-error to the workflow")
-    return declares
 
 
 def check_branch(pkg, local, remote):
@@ -344,15 +351,14 @@ def check_branch(pkg, local, remote):
 def fix_commit(pkg, version, dry_run):
     """Check the commit the session left on top of the checkout, and rebase it on main.
 
-    Returns whether the session left a commit, and whether that commit
-    declares the version. Raises Refused when what the session left must not
-    be pushed. In a dry run the base is the commit the worker run started on,
-    and nothing is rebased.
+    Returns whether the session left a commit. Raises Refused when what the
+    session left must not be pushed. In a dry run the base is the commit the
+    worker run started on, and nothing is rebased.
     """
     base = os.environ["GITHUB_SHA"] if dry_run else "origin/main"
     commits = git("rev-list", f"{base}..HEAD").split()
     if not commits:
-        return False, False
+        return False
     if len(commits) > 1:
         raise Refused(f"the session left {len(commits)} commits instead of one")
     if not dry_run:
@@ -362,29 +368,8 @@ def fix_commit(pkg, version, dry_run):
         if rebased.returncode:
             subprocess.run(["git", "rebase", "--abort"], check=False)
             raise Refused("it does not rebase on main")
-    return True, check_fix(pkg, version)
-
-
-def raised_build(pkg, commit, attempts=12, wait=10):
-    """The build run of pkg that the push of commit to main raised, or None.
-
-    GitHub creates the run a moment after the push, so this asks again until
-    it is there.
-    """
-    path = (
-        f"repos/{orchestrator.REPO}/actions/workflows/build-{pkg}.yml/runs"
-        f"?event=push&head_sha={commit}&per_page=1"
-    )
-    for attempt in range(attempts):
-        if attempt:
-            time.sleep(wait)
-        try:
-            runs = orchestrator.gh(path)["workflow_runs"]
-        except (subprocess.CalledProcessError, KeyError, TypeError):
-            continue
-        if runs:
-            return runs[0]["id"]
-    return None
+    check_fix(pkg, version)
+    return True
 
 
 def push_branch(pkg, dry_run):
@@ -394,6 +379,11 @@ def push_branch(pkg, dry_run):
     it has no such branch, and whether this pushed. Raises Refused when what
     the session left must not be pushed. In a dry run nothing is pushed, and
     the result is what a run on main would return.
+
+    The branch gets other commits than the local ones: GitHub creates each of
+    them again, with the same message and the same content, and signs it
+    (signed_push.py). A commit that the configured identity did
+    not make cannot be created again as it is, and is refused.
     """
     branch = f"package/{pkg}"
     ref = f"refs/heads/{branch}"
@@ -417,28 +407,36 @@ def push_branch(pkg, dry_run):
     if continues.returncode and seen != remote:
         raise Refused(f"it drops commits of {branch} that the session did not fetch")
     check_branch(pkg, local, remote)
+    # What GitHub has: every other commit of the branch is new.
+    known = ["origin/main", *([remote] if remote else [])]
     if dry_run:
         print(f"Commits that a run on main would push to {branch}:")
-        known = ["origin/main", *([remote] if remote else [])]
         print(git("log", "--stat", local, "--not", *known))
         return local, True
-    # The branch must still be where this step found it: nothing, for a new one.
-    lease = f"--force-with-lease={ref}:{remote or ''}"
+    # The commits are not sent: GitHub creates them again, and signs them. The
+    # branch must still be where this step found it: nothing, for a new one.
     for attempt in range(3):
         if attempt:
             time.sleep(10)
-        pushed = subprocess.run(
-            ["git", "push", "--quiet", lease, "origin", f"{local}:{ref}"], check=False
-        )
-        if pushed.returncode == 0:
-            return local, True
+        try:
+            tip = signed_push.push(local, ref, remote, known, orchestrator.REPO)
+        except signed_push.Rejected:
+            raise Refused(f"{branch} moved on GitHub while it was pushed") from None
+        except signed_push.Error as error:
+            raise Refused(f"its commits cannot be signed, {error}") from None
+        # The reason is in the log of the step.
+        except github.Error:
+            continue
+        # pull_request() looks at the commits of the branch.
+        subprocess.run(["git", "fetch", "--quiet", "origin", ref], check=False)
+        return tip, True
     raise Refused("the push failed")
 
 
 def open_pull_request(pkg):
     """The open pull request of package/<pkg> against main, or None."""
     owner = orchestrator.REPO.partition("/")[0]
-    found = orchestrator.gh(
+    found = github.get(
         f"repos/{orchestrator.REPO}/pulls?state=open&base=main&head={owner}:package/{pkg}"
     )
     return found[0] if found else None
@@ -467,20 +465,13 @@ def pull_request(pkg, tip, description, dry_run):
                 print(f"Draft pull request that a run on main would open, `{title}`:")
                 print(body)
                 return True
-            orchestrator.gh(
-                "--method",
-                "POST",
+            github.post(
                 f"repos/{orchestrator.REPO}/pulls",
-                "-f",
-                f"title={title}",
-                "-f",
-                f"head=package/{pkg}",
-                "-f",
-                "base=main",
-                "-f",
-                f"body={body}",
-                "-F",
-                "draft=true",
+                title=title,
+                head=f"package/{pkg}",
+                base="main",
+                body=body,
+                draft=True,
             )
             return True
         changes = {}
@@ -497,15 +488,9 @@ def pull_request(pkg, tip, description, dry_run):
             )
             print(body)
             return False
-        fields = [arg for item in changes.items() for arg in ("-f", "=".join(item))]
-        orchestrator.gh(
-            "--method",
-            "PATCH",
-            f"repos/{orchestrator.REPO}/pulls/{pr['number']}",
-            *fields,
-        )
-    # The error would quote the whole description.
-    except subprocess.CalledProcessError:
+        github.patch(f"repos/{orchestrator.REPO}/pulls/{pr['number']}", **changes)
+    # The reason is in the log of the step.
+    except github.Error:
         raise Refused("GitHub refused the request") from None
     return False
 
@@ -523,7 +508,7 @@ def can_rerun(pkg):
         if pr is None:
             return False
         runs = orchestrator.checks_of(orchestrator.head_runs(pr["head"]["sha"]))
-    except subprocess.CalledProcessError:
+    except github.Error:
         return False
     return any(
         run["run_attempt"] <= orchestrator.MAX_RERUNS
@@ -536,22 +521,60 @@ def needs_maintainer(entry, reason, run_url):
 
     It keeps `run`: the maintainer who sets `backfilling` again decides whether
     that run gets another worker or, with `run: null`, the version a new build.
+    It keeps the `version` of a port too.
     """
     entry = entry or {}
     notes = f"{entry.get('notes', '').rstrip()}\n\n{reason}: {run_url}\n"
-    kept = {"run": entry["run"]} if "run" in entry else {}
+    kept = {field: entry[field] for field in ("version", "run") if field in entry}
     return {"status": "needs-maintainer", **kept, "notes": notes.lstrip()}
 
 
+def settled_version(pkg, dry_run):
+    """The version of the port of pkg, as its state file has it on main, or None.
+
+    In a dry run it is the one of the commit that the worker run started on.
+    """
+    base = os.environ["GITHUB_SHA"] if dry_run else "origin/main"
+    entry = state.parse(content(base, str(state.path(pkg))), port=True)
+    return (entry or {}).get("version")
+
+
+def superseded(pkg, version):
+    """Why this worker run is no longer the worker of pkg, or of its version, or None while it is.
+
+    A tick names the run of the worker it launches as `worker` in the state
+    file. It gives up a run that GitHub does not start, and launches another
+    one, yet the first run can still start later: it then finds the work of
+    the other one done, and what it would record replaces what main has. So
+    a run that the state file of main does not name records nothing when the
+    file names another run, or when it is no longer the file of the commit
+    that this run was launched on: something else acted in between.
+    """
+    git("fetch", "--quiet", "origin", "main")
+    file, port = str(state.path(pkg, version)), version is None
+    now = state.parse(content("origin/main", file), port) or {}
+    worker = now.pop("worker", None)
+    if str(worker) == os.environ["GITHUB_RUN_ID"]:
+        return None
+    if worker is not None:
+        return f"main names the worker run {worker} in {file}"
+    then = state.parse(content(os.environ["GITHUB_SHA"], file), port) or {}
+    then.pop("worker", None)
+    if now != then:
+        return f"{file} changed on main since this run was launched, and does not name it"
+    return None
+
+
 def record(pkg, version, run_url, failed, dry_run, triage=False, description=None):
+    if not dry_run and (reason := superseded(pkg, version)):
+        # Nothing of the session is pushed, and main keeps its state file.
+        print(f"This run records nothing: {reason}.")
+        return
     entry = None if failed else state.read(pkg, version)
     port = version is None and not triage
     # Whether this pushed a fix commit, pushed the package branch, and opened
     # a pull request, and why it pushed nothing when a check refused.
     fixed, pushed, opened, refusal = False, False, False, None
-    # Whether the fix commit declares the version, and the build run that its
-    # push raised.
-    declares, build = False, None
     # The package file of a triaged package, and the version it declares.
     port_file, declared_version = None, None
 
@@ -574,7 +597,7 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         if not dry_run:
             git("fetch", "--quiet", "origin", "main")
         try:
-            fixed, declares = fix_commit(pkg, version, dry_run)
+            fixed = fix_commit(pkg, version, dry_run)
         except Refused as error:
             refusal = f"The commit was not pushed, {error}"
         # Whatever a check trips on, the commit is not pushed and the version
@@ -584,16 +607,11 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         if fixed and dry_run:
             print("Commit that a run on main would push:")
             print(git("show", "--stat", "HEAD"))
-        elif (
-            fixed
-            and subprocess.run(["ci_scripts/safe_push_main.sh"], check=False).returncode
-        ):
-            subprocess.run(["git", "rebase", "--abort"], check=False)
+        elif fixed and state.push_main() is None:
+            # main gets another commit than the one of the session: GitHub
+            # creates it again, and signs it.
             fixed = False
             refusal = "The commit was not pushed, the push to main failed"
-        elif fixed and declares:
-            # The push of a version that main did not declare builds it.
-            build = raised_build(pkg, git("rev-parse", "HEAD").strip())
 
     if port and entry is not None and entry["status"] in ("queued", "triaged"):
         # A port worker handled the package: it no longer waits for one.
@@ -639,6 +657,16 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
                 git("reset", "--quiet", "--hard", "origin/main")
                 refusal = "The package file was not pushed, the push to main failed"
 
+    if port_file is not None and refusal is None:
+        # The port builds the one version that its package file declares.
+        entry = entry | {"version": declared_version}
+    elif port and entry is not None:
+        # A port session does not choose the version: the one of main stays.
+        kept = settled_version(pkg, dry_run)
+        entry = {field: value for field, value in entry.items() if field != "version"}
+        if kept:
+            entry["version"] = kept
+
     if entry is None:
         entry = needs_maintainer(
             state.read(pkg, version),
@@ -647,14 +675,19 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
         )
     elif refusal:
         entry = needs_maintainer(entry, refusal, run_url)
+    elif entry["status"] == "blocked-on-dependency" and not entry.get("blocked_on"):
+        # No tick would ever clear it, and nothing would say that it waits
+        # for the maintainer.
+        reason = "The session left `blocked-on-dependency` with no `blocked_on` entry"
+        entry = needs_maintainer(entry, reason, run_url)
     elif triage and entry["status"] in ("queued", "porting"):
         reason = "The triage session left no decision"
         entry = needs_maintainer(entry, reason, run_url)
     elif fixed:
-        # `run: null`: the orchestrator dispatches the version again. The run
-        # that the push of a declaration raised is the build of the version.
+        # `run: null`: the orchestrator dispatches the version, again after a
+        # fix and for the first time after a declaration.
         entry = {key: value for key, value in entry.items() if key != "rerun"}
-        entry["run"] = build
+        entry["run"] = None
     elif port and entry["status"] != "porting":
         # Whatever the session asked for, nothing is rerun for such a status.
         entry = {key: value for key, value in entry.items() if key != "rerun"}
@@ -683,6 +716,9 @@ def record(pkg, version, run_url, failed, dry_run, triage=False, description=Non
             )
             entry = needs_maintainer(entry, reason, run_url)
 
+    # The run of this worker is over once this step ends: only the
+    # orchestrator names a worker run in a state file.
+    entry = {field: value for field, value in entry.items() if field != "worker"}
     if dry_run:
         print(
             f"State file that a run on main would commit to {state.path(pkg, version)}:"

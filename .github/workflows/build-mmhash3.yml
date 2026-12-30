@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-mmhash3.yml'
       - 'docs/packages/mmhash3.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mmhash3.yml'
-      - 'docs/packages/mmhash3.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-datefinder.yml'
       - 'docs/packages/datefinder.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-datefinder.yml'
-      - 'docs/packages/datefinder.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

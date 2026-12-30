@@ -25,14 +25,6 @@ on:
       - 'docs/packages/polars-runtime-64.yaml'
       - 'docs/packages/polars-runtime-compat.yaml'
       - '.github/workflows/test-polars-runtime.yml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polars-runtime.yml'
-      - 'docs/packages/polars-runtime-32.yaml'
-      - 'docs/packages/polars-runtime-64.yaml'
-      - 'docs/packages/polars-runtime-compat.yaml'
-      - '.github/workflows/test-polars-runtime.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

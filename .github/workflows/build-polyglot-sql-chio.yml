@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-polyglot-sql-chio.yml'
       - 'docs/packages/polyglot-sql-chio.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polyglot-sql-chio.yml'
-      - 'docs/packages/polyglot-sql-chio.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

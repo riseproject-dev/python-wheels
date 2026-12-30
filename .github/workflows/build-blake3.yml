@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-blake3.yml'
       - 'docs/packages/blake3.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-blake3.yml'
-      - 'docs/packages/blake3.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

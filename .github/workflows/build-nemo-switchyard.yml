@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-nemo-switchyard.yml'
       - 'docs/packages/nemo-switchyard.yaml'
       - 'patches/nemo-switchyard/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nemo-switchyard.yml'
-      - 'docs/packages/nemo-switchyard.yaml'
-      - 'patches/nemo-switchyard/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-polyleven.yml'
       - 'docs/packages/polyleven.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polyleven.yml'
-      - 'docs/packages/polyleven.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

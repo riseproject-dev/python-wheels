@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-gensim.yml'
       - 'docs/packages/gensim.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gensim.yml'
-      - 'docs/packages/gensim.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

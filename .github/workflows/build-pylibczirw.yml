@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pylibczirw.yml'
       - 'docs/packages/pylibczirw.yaml'
       - 'patches/pylibczirw/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylibczirw.yml'
-      - 'docs/packages/pylibczirw.yaml'
-      - 'patches/pylibczirw/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

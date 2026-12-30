@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-awslambdaric.yml'
       - 'docs/packages/awslambdaric.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-awslambdaric.yml'
-      - 'docs/packages/awslambdaric.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

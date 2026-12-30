@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-multi-agent-ale-py.yml'
       - 'docs/packages/multi-agent-ale-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-multi-agent-ale-py.yml'
-      - 'docs/packages/multi-agent-ale-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

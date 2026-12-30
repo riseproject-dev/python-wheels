@@ -4,6 +4,7 @@ license: BSD-3-Clause
 versions:
 - version: 18.1.0
   tag: av-v18.1.0-20260920231953
+  yanked: true
   files:
   - python: 3.11-abi3:manylinux
     filename: av-18.1.0-cp311-abi3-manylinux_2_39_riscv64.whl

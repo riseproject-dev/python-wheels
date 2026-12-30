@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pyerfa.yml'
       - 'docs/packages/pyerfa.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyerfa.yml'
-      - 'docs/packages/pyerfa.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Sat, 26 Dec 2026 00:00:00 +0000
+Subject: [PATCH] hotcoco-pyo3: build the abi3 wheel against the Python 3.11
+ limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the abi3 floor is raised from 3.10]
+
+pyo3's abi3-py310 feature compiles against the Python 3.10 limited API and
+tags the wheel cp310-abi3. RISE's distribution floor is CPython 3.11, so the
+extension is compiled against the 3.11 limited API and tagged cp311-abi3.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/crates/hotcoco-pyo3/Cargo.toml b/crates/hotcoco-pyo3/Cargo.toml
+index a554002..09b9095 100644
+--- a/crates/hotcoco-pyo3/Cargo.toml
++++ b/crates/hotcoco-pyo3/Cargo.toml
+@@ -16,7 +16,7 @@ crate-type = ["cdylib"]
+ 
+ [dependencies]
+ hotcoco-core.workspace = true
+-pyo3 = { version = "0.29", features = ["extension-module", "abi3-py310"] }
++pyo3 = { version = "0.29", features = ["extension-module", "abi3-py311"] }
+ numpy = "0.29"
+ serde = "1"
+ serde_json = "1"

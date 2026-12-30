@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-iteration-utilities.yml'
       - 'docs/packages/iteration-utilities.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-iteration-utilities.yml'
-      - 'docs/packages/iteration-utilities.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-hier-config.yml'
       - 'docs/packages/hier-config.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hier-config.yml'
-      - 'docs/packages/hier-config.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

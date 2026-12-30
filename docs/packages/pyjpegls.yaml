@@ -3,7 +3,17 @@ source-code: https://github.com/pydicom/pyjpegls
 license: MIT
 versions:
 - version: 1.5.1
+  tag: pyjpegls-v1.5.1-20261230094554
   files:
   - python: 3.11:manylinux
+    filename: pyjpegls-1.5.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 958ab967ee260cd4a89722ecc5f9313a11dd382aadff4cbf4f30207a1909c2f9
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
+    filename: pyjpegls-1.5.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 68553e8bba949911b9dfced0cbf96348650641f29f667500c885d05e882ca71a
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
+    filename: pyjpegls-1.5.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e4fe2076d561ac613b1f7a11db165795e12c9c3020e77eda4ac9bd27e72bf66e
+    requires-python: '>=3.9'

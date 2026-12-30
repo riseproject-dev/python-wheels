@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-cua.yml'
       - 'docs/packages/cua.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cua.yml'
-      - 'docs/packages/cua.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

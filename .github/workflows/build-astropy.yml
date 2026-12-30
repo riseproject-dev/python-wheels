@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-astropy.yml'
       - 'docs/packages/astropy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-astropy.yml'
-      - 'docs/packages/astropy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -69,8 +64,10 @@ jobs:
       cibw-build: "cp311-manylinux_riscv64 cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64"
       # numpy is a build and a runtime requirement, and only our registry has
       # it for riscv64; only-binary keeps a newer PyPI release from winning the
-      # resolution and then compiling from sdist.
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ASTROPY=${{ matrix.version }}"
+      # resolution and then compiling from sdist. CIBW_ENVIRONMENT_LINUX
+      # replaces the CIBW_ENVIRONMENT of _build-cibuildwheel.yml, so the
+      # registry index has to be repeated here.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ASTROPY=${{ matrix.version }}"
       cibw-test-extras: "test"
       cibw-test-command: "pytest -Wdefault --astropy-header -m \"not hypothesis\" -k \"not test_data_out_of_range and not test_set_locale and not TestQuantityTyping\" --strict-markers --pyargs astropy"
 

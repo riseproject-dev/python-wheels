@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-gtsam.yml'
       - 'docs/packages/gtsam.yaml'
       - 'patches/gtsam/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gtsam.yml'
-      - 'docs/packages/gtsam.yaml'
-      - 'patches/gtsam/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

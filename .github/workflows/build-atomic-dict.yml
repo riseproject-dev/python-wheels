@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-atomic-dict.yml'
       - 'docs/packages/atomic-dict.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-atomic-dict.yml'
-      - 'docs/packages/atomic-dict.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

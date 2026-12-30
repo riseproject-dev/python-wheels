@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-jina.yml'
       - 'docs/packages/jina.yaml'
       - 'patches/jina/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-jina.yml'
-      - 'docs/packages/jina.yaml'
-      - 'patches/jina/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

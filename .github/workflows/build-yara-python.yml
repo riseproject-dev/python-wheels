@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-yara-python.yml'
       - 'docs/packages/yara-python.yaml'
       - 'patches/yara-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-yara-python.yml'
-      - 'docs/packages/yara-python.yaml'
-      - 'patches/yara-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

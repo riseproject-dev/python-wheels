@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-quantile-forest.yml'
       - 'docs/packages/quantile-forest.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-quantile-forest.yml'
-      - 'docs/packages/quantile-forest.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

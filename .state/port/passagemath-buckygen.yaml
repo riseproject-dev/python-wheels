@@ -1,2 +1,53 @@
-status: parked
-notes: 'RE-TRIAGED 2026-11-09 against tag passagemath-10.8.13 (latest non-rc per git ls-remote; 10.8.14 is at rc2 only). passagemath-objects is NOT on pypi.riseproject.dev yet: PR #3274 merged, but its post-merge Publish job failed with HTTP 403 and no main run has rebuilt it since (see passagemath-objects/-categories notes; a maintainer must re-dispatch build-passagemath-objects.yml on main with version=10.8.13 - this session''s dispatch was also refused by its permission policy). At 10.8.13 [build-system] requires sagemath_categories AND sagemath_objects (plus setuptools, pkgconfig, sage_conf, sage_setup, sagemath_environment, cython, cysignals); blocked on passagemath-categories, which is itself only waiting on the objects publish. Port notes for later: small leaf, setup.py sage_setup(spkgs=[''buckygen''], py_limited_api=True) -> cp312-abi3 + cp314t; host-requires buckygen + gmp/mpc/mpfr; ships repair_wheel.py and a [tool.cibuildwheel.linux] repair-wheel-command that runs it before auditwheel (keep). buckygen''s checksums.ini has no upstream_url (tarball buckygen-VERSION.zip comes only from Sage mirrors) - fetch it from a Sage mirror with the pinned sha256. License clean: buckygen GPL-3.0 (caagt.ugent.be), package GPL-2.0-or-later, same missing-LICENSE gap as objects.'
+status: blocked-on-dependency
+version: 10.8.17
+run: 52410795116
+blocked_on:
+- passagemath-categories==10.8.12
+- passagemath-categories==10.8.14
+- passagemath-categories==10.8.15
+- passagemath-objects==10.8.12
+- passagemath-objects==10.8.14
+- passagemath-objects==10.8.15
+notes: |
+  Draft PR #6627 (package/passagemath-buckygen, head 82e89ab36) holds the port:
+  build-passagemath-buckygen.yml (shape of build-passagemath-palp.yml) plus a
+  licence patch (LICENSE GPL-2.0, LICENSE.buckygen with buckygen.c's notice and
+  GPL-3.0) for every declared version, 10.8.12 to 10.8.17. The package file on
+  main is unchanged by the branch. PyPI latest is still 10.8.17. No review or
+  comment on the PR.
+
+  Build 52410795116 (dispatched on the head commit): every row of 10.8.13,
+  10.8.16 and 10.8.17 is green (18 jobs, 12-35 minutes each, tests included),
+  and so are the six gpl_sources jobs. Every row of 10.8.12, 10.8.14 and
+  10.8.15 hit the 60-minute job timeout inside "Installing packages in isolated
+  environment": the build-system requires passagemath-categories ~=10.8.N.0
+  and passagemath-objects ~=10.8.N.0 have no riscv64 wheel on PyPI or RISE for
+  those three versions, so pip source-builds both in every row. The one
+  "failure" (10.8.12 cp314t-manylinux) was a runner flake: "Cannot connect to
+  the Docker daemon" before the build started.
+
+  Not a workflow defect. Raising timeout-minutes (tdlib/planarity use 240)
+  would source-build categories and objects in each of 18 rows instead of
+  once in their own backfills, so the port waits for them. main declares
+  categories and objects 10.8.12, 10.8.14 and 10.8.15 as pending (no backfill
+  state yet); the blocked_on entries put them ahead in the backfill order.
+
+  Earlier local run (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  QEMU): 10.8.17 cp312-abi3 manylinux built and tested in about 21 minutes.
+  Nothing was run locally in this iteration: the failures are a missing
+  dependency and a Docker flake, nothing to reproduce.
+
+  Next: once those six versions are published, the package returns to
+  porting with PR #6627 open.
+
+  Rechecked 2026-12-29 05:00 UTC (a second worker, launched by a tick that
+  read the porting state before the previous worker's commit landed): RISE
+  still has only 10.8.13, 10.8.16 and 10.8.17 of passagemath-categories and
+  passagemath-objects, no backfill state exists for the missing versions,
+  PR #6627 is unchanged at 82e89ab36 with no comment or review, PyPI latest
+  is 10.8.17. Nothing to change; nothing was run locally. The next worker should request a rebuild
+  (rerun: true on run 52410795116, attempt 1, or a fresh dispatch) and expect
+  every row green with the 60-minute timeout. Unchanged follow-up: once
+  passagemath-graphs 10.8.17 is on RISE, upstream's doctest of
+  sage/graphs/graph_generators.py can replace the smoke test.

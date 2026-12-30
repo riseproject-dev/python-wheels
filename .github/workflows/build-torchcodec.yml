@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-torchcodec.yml'
       - 'docs/packages/torchcodec.yaml'
       - 'patches/torchcodec/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-torchcodec.yml'
-      - 'docs/packages/torchcodec.yaml'
-      - 'patches/torchcodec/**'
 
 run-name: build-torchcodec ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

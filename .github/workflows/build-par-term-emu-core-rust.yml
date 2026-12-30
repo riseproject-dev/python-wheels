@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-par-term-emu-core-rust.yml'
       - 'docs/packages/par-term-emu-core-rust.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-par-term-emu-core-rust.yml'
-      - 'docs/packages/par-term-emu-core-rust.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -1,0 +1,10 @@
+package-name: hpp-fcl
+source-code: https://github.com/cmake-wheel/hpp-fcl.git
+license: BSD-3-Clause
+versions:
+- version: 2.4.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux

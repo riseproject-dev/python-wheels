@@ -1,3 +1,4 @@
+deprecated:
 package-name: bitarray
 source-code: https://github.com/ilanschnell/bitarray
 license: PSF-2.0

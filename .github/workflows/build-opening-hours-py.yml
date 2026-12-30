@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-opening-hours-py.yml'
       - 'docs/packages/opening-hours-py.yaml'
       - 'patches/opening-hours-py/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opening-hours-py.yml'
-      - 'docs/packages/opening-hours-py.yaml'
-      - 'patches/opening-hours-py/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

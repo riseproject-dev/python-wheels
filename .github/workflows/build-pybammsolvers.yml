@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-pybammsolvers.yml'
       - 'docs/packages/pybammsolvers.yaml'
       - 'patches/pybammsolvers/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pybammsolvers.yml'
-      - 'docs/packages/pybammsolvers.yaml'
-      - 'patches/pybammsolvers/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

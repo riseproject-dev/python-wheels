@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-ligo-skymap.yml'
       - 'docs/packages/ligo-skymap.yaml'
       - 'patches/ligo-skymap/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ligo-skymap.yml'
-      - 'docs/packages/ligo-skymap.yaml'
-      - 'patches/ligo-skymap/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

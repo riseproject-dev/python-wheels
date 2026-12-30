@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-libigl.yml'
       - 'docs/packages/libigl.yaml'
       - 'patches/libigl/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-libigl.yml'
-      - 'docs/packages/libigl.yaml'
-      - 'patches/libigl/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ruptures.yml'
       - 'docs/packages/ruptures.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ruptures.yml'
-      - 'docs/packages/ruptures.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

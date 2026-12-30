@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-pyre-check.yml'
       - 'docs/packages/pyre-check.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyre-check.yml'
-      - 'docs/packages/pyre-check.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

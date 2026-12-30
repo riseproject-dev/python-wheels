@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-kernels.yml'
       - 'docs/packages/kernels.yaml'
       - 'patches/kernels/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kernels.yml'
-      - 'docs/packages/kernels.yaml'
-      - 'patches/kernels/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

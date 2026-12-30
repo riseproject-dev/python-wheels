@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-longbridge.yml'
       - 'docs/packages/longbridge.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-longbridge.yml'
-      - 'docs/packages/longbridge.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

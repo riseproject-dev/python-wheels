@@ -2,6 +2,9 @@ package-name: release-tag
 source-code: https://github.com/jmelahman/tag
 license: MIT
 versions:
+- version: 0.6.0
+  files:
+  - python: 3.11:manylinux
 - version: 0.6.1
   tag: release-tag-v0.6.1-20261222221853
   files:

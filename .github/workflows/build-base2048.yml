@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-base2048.yml'
       - 'docs/packages/base2048.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-base2048.yml'
-      - 'docs/packages/base2048.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

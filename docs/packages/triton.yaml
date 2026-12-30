@@ -13,6 +13,18 @@ comment: 'Upstream triton-lang/triton is GPU-only with no riscv64 target (gotcha
   TRITON_RISCV_LLC_FEATURES="+m,+a,+f,+d,+c" (the wheel keeps upstream''s
   vector-enabled default; only this repo''s CI opts out per run).'
 versions:
+- version: 3.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
+- version: 3.9.0+git5d79c0bf.riscvd16267f
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
 - version: 3.9.0+gitbbe38e57
   tag: triton-v3.9.0+gitbbe38e57-20261124082151
   files:
@@ -21,11 +33,5 @@ versions:
     filename: triton-3.9.0+gitbbe38e57-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: 4fcb7592da107ee1187d52d7ac0c2ead8db2e077b07072e61f20c862d47085bc
     requires-python: '>=3.11,<3.16'
-  - python: 3.14t:manylinux
-  - python: 3.15t:manylinux
-- version: 3.9.0+git5d79c0bf.riscvd16267f
-  files:
-  - python: 3.11:manylinux
-  - python: 3.12-abi3:manylinux
   - python: 3.14t:manylinux
   - python: 3.15t:manylinux

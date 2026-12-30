@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-munkres.yml'
       - 'docs/packages/munkres.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-munkres.yml'
-      - 'docs/packages/munkres.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

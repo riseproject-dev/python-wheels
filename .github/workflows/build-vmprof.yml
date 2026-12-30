@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-vmprof.yml'
       - 'docs/packages/vmprof.yaml'
       - 'patches/vmprof/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vmprof.yml'
-      - 'docs/packages/vmprof.yaml'
-      - 'patches/vmprof/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -44,8 +38,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: vmprof
-      # Upstream excludes free-threaded CPython, which vmprof does not support.
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

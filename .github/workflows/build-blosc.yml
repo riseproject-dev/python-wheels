@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-blosc.yml'
       - 'docs/packages/blosc.yaml'
       - 'patches/blosc/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-blosc.yml'
-      - 'docs/packages/blosc.yaml'
-      - 'patches/blosc/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

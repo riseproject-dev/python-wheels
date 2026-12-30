@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-confluent-kafka.yml'
       - 'docs/packages/confluent-kafka.yaml'
       - 'patches/confluent-kafka/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-confluent-kafka.yml'
-      - 'docs/packages/confluent-kafka.yaml'
-      - 'patches/confluent-kafka/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

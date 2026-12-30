@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pysam.yml'
       - 'docs/packages/pysam.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysam.yml'
-      - 'docs/packages/pysam.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

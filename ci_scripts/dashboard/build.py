@@ -159,9 +159,7 @@ def main():
     payload = get_package_list()
     registry = collect_registry_packages(packages_dir)
 
-    utils.SESSION = requests_cache.CachedSession(
-        "requests-cache", expire_after=utils.SESSION.settings.expire_after
-    )
+    utils.SESSION = requests_cache.CachedSession("requests-cache", **utils.SESSION_SETTINGS)
 
     Path("top-pypi-packages.json").write_bytes(payload)
 

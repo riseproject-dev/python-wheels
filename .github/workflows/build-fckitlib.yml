@@ -32,11 +32,6 @@ on:
     paths:
       - '.github/workflows/build-fckitlib.yml'
       - 'docs/packages/fckitlib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fckitlib.yml'
-      - 'docs/packages/fckitlib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

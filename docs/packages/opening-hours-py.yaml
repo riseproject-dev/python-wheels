@@ -2,6 +2,12 @@ package-name: opening-hours-py
 source-code: https://github.com/remi-dupre/opening-hours-rs
 license: MIT OR Apache-2.0
 versions:
+- version: 2.1.5
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 2.1.6
   tag: opening-hours-py-v2.1.6-20261217062739
   files:

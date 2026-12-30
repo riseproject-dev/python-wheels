@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-mujoco-core.yml'
       - 'docs/packages/mujoco-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mujoco-core.yml'
-      - 'docs/packages/mujoco-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -48,8 +43,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: mujoco-core
-      # numpy, a mandatory runtime dependency, has no riscv64 wheel for CPython 3.15 yet.
-      python-exclude: 'cp315*'
       version: ${{ inputs.version }}
 
   build_core:
@@ -135,7 +128,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build mujoco-core ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 360
+    timeout-minutes: 720
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:

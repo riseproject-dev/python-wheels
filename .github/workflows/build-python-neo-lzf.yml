@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-python-neo-lzf.yml'
       - 'docs/packages/python-neo-lzf.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-neo-lzf.yml'
-      - 'docs/packages/python-neo-lzf.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

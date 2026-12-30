@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-bittensor-core.yml'
       - 'docs/packages/bittensor-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bittensor-core.yml'
-      - 'docs/packages/bittensor-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

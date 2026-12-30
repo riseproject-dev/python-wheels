@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-tensorstore.yml'
       - 'docs/packages/tensorstore.yaml'
       - 'patches/tensorstore/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tensorstore.yml'
-      - 'docs/packages/tensorstore.yaml'
-      - 'patches/tensorstore/**'
 
 run-name: build-tensorstore ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

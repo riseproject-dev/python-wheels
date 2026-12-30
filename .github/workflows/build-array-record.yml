@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-array-record.yml'
       - 'docs/packages/array-record.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-array-record.yml'
-      - 'docs/packages/array-record.yaml'
 
 run-name: build-array-record ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

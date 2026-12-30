@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-yappi.yml'
       - 'docs/packages/yappi.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-yappi.yml'
-      - 'docs/packages/yappi.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

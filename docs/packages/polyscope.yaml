@@ -39,3 +39,19 @@ versions:
     filename: polyscope-2.6.1-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: e3a3799a0786da1e35f336eb0b1d141ee83376e78b2ecc5f92f9d32f3f63720e
     requires-python: '>=3.9'
+- version: 2.7.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pylzss.yml'
       - 'docs/packages/pylzss.yaml'
       - 'patches/pylzss/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylzss.yml'
-      - 'docs/packages/pylzss.yaml'
-      - 'patches/pylzss/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

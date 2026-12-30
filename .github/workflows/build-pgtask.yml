@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pgtask.yml'
       - 'docs/packages/pgtask.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pgtask.yml'
-      - 'docs/packages/pgtask.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

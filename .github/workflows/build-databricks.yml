@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-databricks.yml'
       - 'docs/packages/databricks.yaml'
       - 'patches/databricks/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-databricks.yml'
-      - 'docs/packages/databricks.yaml'
-      - 'patches/databricks/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

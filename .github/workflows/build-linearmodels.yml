@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-linearmodels.yml'
       - 'docs/packages/linearmodels.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-linearmodels.yml'
-      - 'docs/packages/linearmodels.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

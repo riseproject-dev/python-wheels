@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-immutables.yml'
       - 'docs/packages/immutables.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-immutables.yml'
-      - 'docs/packages/immutables.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

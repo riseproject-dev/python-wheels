@@ -1,2 +1,6 @@
-status: parked
-notes: 'Parked after read-only triage; no branch, workflow or PR created. Same CUDA-only wall as the already-parked faiss-gpu-cu12 entry: PyPI METADATA shows unconditional (non-extra) install_requires on nvidia-cuda-runtime-cu12, nvidia-cublas-cu12 and nvidia-curand-cu12 (all x86_64-only proprietary binaries), and the only published file is manylinux_2_27/2_28_x86_64 cp310-abi3 - no aarch64 build either, confirming this is a deliberate x86_64/CUDA-only GPU build. This repo''s runners are CPU-only riscv64 with no GPU besides. Re-triage never, absent NVIDIA shipping CUDA for riscv64.'
+status: blocked
+notes: |
+  Set to blocked 2026-12-28 (was parked): The package requires CUDA. CUDA GPU build of faiss with unconditional requirements on nvidia-cuda-runtime-cu12, nvidia-cublas-cu12 and nvidia-curand-cu12.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Parked after read-only triage; no branch, workflow or PR created. Same CUDA-only wall as the already-parked faiss-gpu-cu12 entry: PyPI METADATA shows unconditional (non-extra) install_requires on nvidia-cuda-runtime-cu12, nvidia-cublas-cu12 and nvidia-curand-cu12 (all x86_64-only proprietary binaries), and the only published file is manylinux_2_27/2_28_x86_64 cp310-abi3 - no aarch64 build either, confirming this is a deliberate x86_64/CUDA-only GPU build. This repo's runners are CPU-only riscv64 with no GPU besides. Re-triage never, absent NVIDIA shipping CUDA for riscv64.

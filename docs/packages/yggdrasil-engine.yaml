@@ -22,3 +22,15 @@ versions:
     filename: yggdrasil_engine-2.0.0-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: e22e88c90f8211f24881d8fb0fe1399ad493c9bcad4c888788eaa4656dba102f
     requires-python: '>=3.8,<4.0'
+- version: 2.0.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 3.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 3.0.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

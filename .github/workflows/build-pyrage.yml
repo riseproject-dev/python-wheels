@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-pyrage.yml'
       - 'docs/packages/pyrage.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyrage.yml'
-      - 'docs/packages/pyrage.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

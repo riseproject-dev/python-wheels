@@ -1,0 +1,47 @@
+package-name: pybloomfiltermmap3
+source-code: https://github.com/prashnts/pybloomfiltermmap3
+license: MIT
+versions:
+- version: 0.6.5
+  tag: pybloomfiltermmap3-v0.6.5-20261230125633
+  files:
+  - python: 3.11:manylinux
+    filename: pybloomfiltermmap3-0.6.5-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e3fb294b5578612c971426315f19d5ac26a779ceed18306efb09b0b30825d5ee
+    requires-python: '>=3.10'
+  - python: 3.11:musllinux
+    filename: pybloomfiltermmap3-0.6.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: f7caf00a0e23a9d8903b10e0b3ac98a7158775a3563e8411270fde7a4b6a08d1
+    requires-python: '>=3.10'
+  - python: 3.12:manylinux
+    filename: pybloomfiltermmap3-0.6.5-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3e3c906808ccd887452bb95e27519168c4be03fd0a162a6a9014bcd7e2cd40ae
+    requires-python: '>=3.10'
+  - python: 3.12:musllinux
+    filename: pybloomfiltermmap3-0.6.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: d1f02c82e0fa54bdf8da02937a6a436f4d053c4f717fa5071a462d7b940de6ea
+    requires-python: '>=3.10'
+  - python: 3.13:manylinux
+    filename: pybloomfiltermmap3-0.6.5-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5f19bed2c447d8d14ca19e80bc33b8f542a8cba183fe6ba7c2fa0e545482f501
+    requires-python: '>=3.10'
+  - python: 3.13:musllinux
+    filename: pybloomfiltermmap3-0.6.5-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 06db65caea87c7bdaa406c7b5e34d260ee2bfa781b43a6bb20c23558a763f73d
+    requires-python: '>=3.10'
+  - python: 3.14:manylinux
+    filename: pybloomfiltermmap3-0.6.5-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 68238030376f29bbefe7715a39beb3ebf184ec884f7deb349611e47fca456467
+    requires-python: '>=3.10'
+  - python: 3.14:musllinux
+    filename: pybloomfiltermmap3-0.6.5-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 1a85480c83c95ae054796aa01713774167cd4bd3c81eb05eb7898037d62ab10c
+    requires-python: '>=3.10'
+  - python: 3.15:manylinux
+    filename: pybloomfiltermmap3-0.6.5-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: f8ced31b199ff3863cd7c0f18ce79be58315f992cafcddc556240bf13ee890d9
+    requires-python: '>=3.10'
+  - python: 3.15:musllinux
+    filename: pybloomfiltermmap3-0.6.5-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: d90502ef0bd9669cc06bfa8afd74a2ec1f826295561da65cbf7f6db603ee23ae
+    requires-python: '>=3.10'

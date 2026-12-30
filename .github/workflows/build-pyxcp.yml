@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyxcp.yml'
       - 'docs/packages/pyxcp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyxcp.yml'
-      - 'docs/packages/pyxcp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

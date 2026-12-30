@@ -2,6 +2,11 @@ package-name: numcodecs
 source-code: https://github.com/zarr-developers/numcodecs
 license: MIT
 versions:
+- version: 0.15.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
 - version: 0.16.5
   tag: numcodecs-v0.16.5-20260902125649
   patched: true
@@ -19,6 +24,12 @@ versions:
     filename: numcodecs-0.16.5-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: d333930a34921a6fb2ed47670e36d5e7980f6600ad8ac7ba4fcc32aabea8f3c4
     requires-python: '>=3.11'
+- version: 0.16.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 0.17.0
   patched: true
   tag: numcodecs-v0.17.0-20260919140927
@@ -42,3 +53,11 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
   - python: 3.14t:manylinux
+- version: 0.18.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux

@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-whenever.yml'
       - 'docs/packages/whenever.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-whenever.yml'
-      - 'docs/packages/whenever.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -68,8 +63,12 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest hypothesis typing-extensions time_machine tzdata pydantic pytest-order"
+      # The checkout is in the whenever/ subdirectory of the workspace, so
+      # cibuildwheel stages the tests as whenever/tests in its test
+      # directory: run from there.
       cibw-test-sources: "tests"
       cibw-test-command: >
+        cd whenever &&
         python -c "import whenever; assert whenever._EXTENSION_LOADED, whenever._EXTENSION_LOADED" &&
         python -m pytest -q tests
 

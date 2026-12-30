@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pymp3.yml'
       - 'docs/packages/pymp3.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymp3.yml'
-      - 'docs/packages/pymp3.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

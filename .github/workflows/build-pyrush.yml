@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyrush.yml'
       - 'docs/packages/pyrush.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyrush.yml'
-      - 'docs/packages/pyrush.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

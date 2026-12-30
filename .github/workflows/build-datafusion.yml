@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-datafusion.yml'
       - 'docs/packages/datafusion.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-datafusion.yml'
-      - 'docs/packages/datafusion.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

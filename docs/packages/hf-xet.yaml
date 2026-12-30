@@ -149,18 +149,24 @@ versions:
     requires-python: '>=3.8'
   - python: 3.14t:musllinux
 - version: 1.8.0
-  tag: hf-xet-v1.8.0-20261218024028
+  tag: hf-xet-v1.8.0-20261228101441
   files:
   - python: 3.11-abi3:manylinux
     filename: hf_xet-1.8.0-cp311-abi3-manylinux_2_39_riscv64.whl
-    sha256: 9cd6611943bad3c51c51b55f2b75344d37940fdde636613deb7987ca7aa558cd
+    sha256: af139f8fcc63cd07fc46c6c2eb64759bc8e302f3b9a7150ef65b52a281555a79
     requires-python: '>=3.8'
   - python: 3.11-abi3:musllinux
+    filename: hf_xet-1.8.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: a151fb45853c1c7e1294580886e203730fe38c8abae71c28ba687cdbd4c3c80c
+    requires-python: '>=3.8'
   - python: 3.14t:manylinux
     filename: hf_xet-1.8.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: 1e444ab038506327730959e5252beb3066957259fc41c782fb4eb214d4c54d05
+    sha256: 4b1f0755988dd4dea8f47410dd7a1b20833cca49c258f997fd6685f87ce71979
     requires-python: '>=3.8'
   - python: 3.14t:musllinux
+    filename: hf_xet-1.8.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 55a0445e3da654f850346874078221a46f3c0ed25d192809954114549241dcff
+    requires-python: '>=3.8'
 - version: 1.8.2
   tag: hf-xet-v1.8.2-20261227233459
   files:

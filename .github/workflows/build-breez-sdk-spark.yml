@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-breez-sdk-spark.yml'
       - 'docs/packages/breez-sdk-spark.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-breez-sdk-spark.yml'
-      - 'docs/packages/breez-sdk-spark.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-nodejs-wheel-binaries.yml'
       - 'docs/packages/nodejs-wheel-binaries.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nodejs-wheel-binaries.yml'
-      - 'docs/packages/nodejs-wheel-binaries.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

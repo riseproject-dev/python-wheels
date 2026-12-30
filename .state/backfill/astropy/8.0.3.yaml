@@ -1,0 +1,22 @@
+status: backfilling
+run: 52845457871
+notes: |
+  Run 52806951478 (attempt 1), job 163458726276 (Build astropy 8.0.3
+  cp311-abi3-manylinux_riscv64) failed after 4 minutes in the cibuildwheel
+  step: pip found no numpy>=2,<3 for riscv64 ("from versions: none").
+  Cause: since the move to _build-cibuildwheel.yml (d4225b571),
+  cibw-environment-linux sets CIBW_ENVIRONMENT_LINUX, which replaces the
+  reusable workflow's CIBW_ENVIRONMENT, so PIP_EXTRA_INDEX_URL for
+  pypi.riseproject.dev was lost. 8.0.2 was published before that move.
+  Fix (the local "astropy: fix build" commit, the first for this problem):
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple added to
+  cibw-environment-linux in build-astropy.yml.
+  Local check under QEMU, cibuildwheel 4.2.0, quay.io/pypa/manylinux_2_39_riscv64
+  @sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  cp311 only: the old env reproduces the numpy error; the fixed env builds
+  astropy-8.0.3-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+  in 13 min, the wheel contents check passes, and pytest on astropy.units,
+  wcs, time and coordinates test_frames gives 5334 passed, 0 failed (16 min
+  including install). The full upstream test command was not run locally.
+  Next: the orchestrator dispatches the build of 8.0.3 on main. If it fails,
+  read the Test step of the build job, which this check covered only in part.

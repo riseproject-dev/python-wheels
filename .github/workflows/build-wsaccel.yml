@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-wsaccel.yml'
       - 'docs/packages/wsaccel.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wsaccel.yml'
-      - 'docs/packages/wsaccel.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

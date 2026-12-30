@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-torchtext.yml'
       - 'docs/packages/torchtext.yaml'
       - 'patches/torchtext/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-torchtext.yml'
-      - 'docs/packages/torchtext.yaml'
-      - 'patches/torchtext/**'
 
 run-name: build-torchtext ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

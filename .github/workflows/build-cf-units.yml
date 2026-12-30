@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-cf-units.yml'
       - 'docs/packages/cf-units.yaml'
       - 'patches/cf-units/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cf-units.yml'
-      - 'docs/packages/cf-units.yaml'
-      - 'patches/cf-units/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

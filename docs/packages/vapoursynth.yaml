@@ -2,6 +2,12 @@ package-name: vapoursynth
 source-code: https://github.com/vapoursynth/vapoursynth
 license: LGPL-2.1-or-later
 versions:
+- version: '80'
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
 - version: '81'
   patched: true
   tag: vapoursynth-v81-20261027120646
@@ -14,5 +20,17 @@ versions:
     filename: vapoursynth-81-cp312-abi3-musllinux_1_2_riscv64.whl
     sha256: a711bd5d11380d38b90a05f52afc38f1cc109c74c4702dc32259bbf5cdc70182
     requires-python: '>=3.12'
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: '82'
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: '83'
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
   - python: 3.15t:manylinux
   - python: 3.15t:musllinux

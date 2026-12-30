@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-sea-g2p.yml'
       - 'docs/packages/sea-g2p.yaml'
       - 'patches/sea-g2p/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sea-g2p.yml'
-      - 'docs/packages/sea-g2p.yaml'
-      - 'patches/sea-g2p/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

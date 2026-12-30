@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-chialisp.yml'
       - 'docs/packages/chialisp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chialisp.yml'
-      - 'docs/packages/chialisp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

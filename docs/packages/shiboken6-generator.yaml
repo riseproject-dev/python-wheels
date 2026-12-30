@@ -2,6 +2,21 @@ package-name: shiboken6-generator
 source-code: https://code.qt.io/cgit/pyside/pyside-setup.git/
 license: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 versions:
+- version: 6.11.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 6.12.0
+  patched: true
+  tag: shiboken6-generator-v6.12.0-20261230174951
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: shiboken6_generator-6.12.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: c3a53ee4c74e8c66af6a9d659d32415d59f249cfadd21e84c9e4dfa32e4d34f8
+    requires-python: '>=3.10, <3.16'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc and the copyleft libraries bundled in the wheel
 - version: 6.12.1
+  patched: true
   files:
   - python: 3.11-abi3:manylinux

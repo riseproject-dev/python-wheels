@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-astral-dev-toolchain-cargo-shear.yml'
       - 'docs/packages/astral-dev-toolchain-cargo-shear.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-astral-dev-toolchain-cargo-shear.yml'
-      - 'docs/packages/astral-dev-toolchain-cargo-shear.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

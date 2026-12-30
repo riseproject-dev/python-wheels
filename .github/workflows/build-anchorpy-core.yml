@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-anchorpy-core.yml'
       - 'docs/packages/anchorpy-core.yaml'
       - 'patches/anchorpy-core/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-anchorpy-core.yml'
-      - 'docs/packages/anchorpy-core.yaml'
-      - 'patches/anchorpy-core/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

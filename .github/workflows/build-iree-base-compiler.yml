@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-iree-base-compiler.yml'
       - 'docs/packages/iree-base-compiler.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-iree-base-compiler.yml'
-      - 'docs/packages/iree-base-compiler.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

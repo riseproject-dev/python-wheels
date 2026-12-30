@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-lingua-language-detector.yml'
       - 'docs/packages/lingua-language-detector.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lingua-language-detector.yml'
-      - 'docs/packages/lingua-language-detector.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -5,6 +5,12 @@ comment: Vendored header-only Eigen (MPL-2.0) has no LICENSE of its own in the s
   we stage its upstream COPYING.MPL2 at the repo root before building so scikit-build-core's
   default license-file glob bundles it alongside LICENSE.
 versions:
+- version: 1.4.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 1.4.2
   tag: spatialgeometry-v1.4.2-20261026235912
   files:

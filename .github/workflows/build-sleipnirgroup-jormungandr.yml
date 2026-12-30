@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-sleipnirgroup-jormungandr.yml'
       - 'docs/packages/sleipnirgroup-jormungandr.yaml'
       - 'patches/sleipnirgroup-jormungandr/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sleipnirgroup-jormungandr.yml'
-      - 'docs/packages/sleipnirgroup-jormungandr.yaml'
-      - 'patches/sleipnirgroup-jormungandr/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

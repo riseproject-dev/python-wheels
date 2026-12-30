@@ -18,3 +18,12 @@ versions:
     filename: cbitstruct-1.2.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 39cd909f459b6b9090d0d08d4de2f3bbadb08caced52ba265cbc2c3b08a14a79
     requires-python: '>=3.8'
+- version: 1.2.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux

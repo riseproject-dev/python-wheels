@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-fast-sugiyama.yml'
       - 'docs/packages/fast-sugiyama.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fast-sugiyama.yml'
-      - 'docs/packages/fast-sugiyama.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -2,6 +2,345 @@ package-name: mars-agents
 source-code: https://github.com/haowjy/mars-agents
 license: MIT
 versions:
+- version: 0.13.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.14.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.14.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.14.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.14.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.14.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.15.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.16.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.17.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.18.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.18.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.18.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.18.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.18.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.19.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.20.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.21.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.22.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.23.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.23.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.23.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.23.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.23.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.24.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.24.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.24.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.25.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.26.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.26.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.26.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.27.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.27.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.27.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.27.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.27.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.28.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.29.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.29.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.30.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.31.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.31.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.32.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.32.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.33.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.34.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.34.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.34.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.34.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.34.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.34.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.35.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.35.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.36.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.36.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.36.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.37.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.37.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.37.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.37.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.37.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.38.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.38.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.39.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.39.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.39.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.39.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.39.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.40.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.41.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.41.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.41.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.41.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.42.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.42.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.43.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.43.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.43.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.44.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.45.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.45.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.45.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.45.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.45.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.46.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.46.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.47.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.47.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.47.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.47.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.47.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.47.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.48.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.49.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.49.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.49.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.3
+  files:
+  - python: 3.11:manylinux
 - version: 0.50.4
   tag: mars-agents-v0.50.4-20261221101409
   files:
@@ -30,3 +369,171 @@ versions:
     sha256: fb3d69ab6de87602a04236c5c2b72ba3a3704598b6502a66ccc71c58362c5755
     platform: manylinux
     requires-python: '>=3.10'
+- version: 0.50.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.8
+  files:
+  - python: 3.11:manylinux
+- version: 0.50.9
+  files:
+  - python: 3.11:manylinux
+- version: 0.51.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.51.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.52.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.52.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.52.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.52.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.53.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.54.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.8
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.9
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.10
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.11
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.12
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.14
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.15
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.16
+  files:
+  - python: 3.11:manylinux
+- version: 0.55.17
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.3
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.4
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.5
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.6
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.7
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.8
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.9
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.10
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.11
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.12
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.13
+  files:
+  - python: 3.11:manylinux
+- version: 0.56.14
+  files:
+  - python: 3.11:manylinux
+- version: 0.57.0
+  files:
+  - python: 3.11:manylinux
+- version: 0.57.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.57.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.57.3
+  files:
+  - python: 3.11:manylinux

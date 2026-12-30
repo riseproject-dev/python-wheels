@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-tensorfs.yml'
       - 'docs/packages/tensorfs.yaml'
       - 'patches/tensorfs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tensorfs.yml'
-      - 'docs/packages/tensorfs.yaml'
-      - 'patches/tensorfs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

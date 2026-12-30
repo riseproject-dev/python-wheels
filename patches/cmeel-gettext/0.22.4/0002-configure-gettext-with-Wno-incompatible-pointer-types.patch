@@ -1,0 +1,28 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] configure gettext with -Wno-incompatible-pointer-types
+
+GCC 14 turns incompatible pointer types into an error, and gettext 0.22.4
+fails to build libtextstyle with it:
+
+  iconv-ostream.c:311:3: error: initialization of 'void (*)(struct
+  any_ostream_representation *, ostream_flush_scope_t)' from incompatible
+  pointer type 'void (*)(struct any_ostream_representation *)'
+
+Upstream passes the same CFLAGS to configure after 0.22.4.
+
+Upstream-Status: Backport [https://github.com/cmake-wheel/cmeel-gettext/commit/6f64f658525185066c640dc72a8de431dc603132]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4a66b0b..18031c3 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -11,7 +11,8 @@ ExternalProject_Add(
+   URL_HASH "SHA1=2ebfb3b5d911a8f41a22919cec5d79553645fa11"
+   DOWNLOAD_EXTRACT_TIMESTAMP ON
+   BUILD_IN_SOURCE ON
+-  CONFIGURE_COMMAND "./configure" "--prefix=${CMAKE_INSTALL_PREFIX}"
++  CONFIGURE_COMMAND "env" "CFLAGS=-Wno-incompatible-pointer-types"
++                    "./configure" "--prefix=${CMAKE_INSTALL_PREFIX}"
+                     ${CMEEL_CONFIGURE_OPTIONS}
+   COMMAND sed -i.bak "/SUBDIRS/s/doc //" Makefile
+   BUILD_COMMAND "make" "VERBOSE=1"

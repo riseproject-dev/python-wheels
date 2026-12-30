@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-docling-parse.yml'
       - 'docs/packages/docling-parse.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-docling-parse.yml'
-      - 'docs/packages/docling-parse.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

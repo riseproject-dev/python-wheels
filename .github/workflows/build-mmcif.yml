@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mmcif.yml'
       - 'docs/packages/mmcif.yaml'
       - 'patches/mmcif/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mmcif.yml'
-      - 'docs/packages/mmcif.yaml'
-      - 'patches/mmcif/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

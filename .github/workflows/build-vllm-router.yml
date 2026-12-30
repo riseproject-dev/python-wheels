@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-vllm-router.yml'
       - 'docs/packages/vllm-router.yaml'
       - 'patches/vllm-router/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vllm-router.yml'
-      - 'docs/packages/vllm-router.yaml'
-      - 'patches/vllm-router/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

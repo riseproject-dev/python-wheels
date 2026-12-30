@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pgembed.yml'
       - 'docs/packages/pgembed.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pgembed.yml'
-      - 'docs/packages/pgembed.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-typeid-python.yml'
       - 'docs/packages/typeid-python.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-typeid-python.yml'
-      - 'docs/packages/typeid-python.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-opensim.yml'
       - 'docs/packages/opensim.yaml'
       - 'patches/opensim/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opensim.yml'
-      - 'docs/packages/opensim.yaml'
-      - 'patches/opensim/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

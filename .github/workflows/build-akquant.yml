@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-akquant.yml'
       - 'docs/packages/akquant.yaml'
       - 'patches/akquant/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-akquant.yml'
-      - 'docs/packages/akquant.yaml'
-      - 'patches/akquant/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-pycolmap.yml'
       - 'docs/packages/pycolmap.yaml'
       - 'patches/pycolmap/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pycolmap.yml'
-      - 'docs/packages/pycolmap.yaml'
-      - 'patches/pycolmap/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

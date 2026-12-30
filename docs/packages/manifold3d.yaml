@@ -62,3 +62,21 @@ versions:
     filename: manifold3d-3.5.4-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: bd4dfafa393503a1a53ec981123c8282ce2b8fbadf8c179c82b06dbadd076bd6
     requires-python: '>=3.9'
+- version: 3.5.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
+- version: 4.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux

@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-ai-edge-model-explorer-adapter.yml'
       - 'docs/packages/ai-edge-model-explorer-adapter.yaml'
       - 'patches/ai-edge-model-explorer-adapter/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ai-edge-model-explorer-adapter.yml'
-      - 'docs/packages/ai-edge-model-explorer-adapter.yaml'
-      - 'patches/ai-edge-model-explorer-adapter/**'
 
 run-name: build-ai-edge-model-explorer-adapter ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

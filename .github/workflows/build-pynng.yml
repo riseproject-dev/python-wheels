@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pynng.yml'
       - 'docs/packages/pynng.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pynng.yml'
-      - 'docs/packages/pynng.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

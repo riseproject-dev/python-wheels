@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-schema-salad.yml'
       - 'docs/packages/schema-salad.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-schema-salad.yml'
-      - 'docs/packages/schema-salad.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

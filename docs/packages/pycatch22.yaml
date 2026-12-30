@@ -1,0 +1,73 @@
+package-name: pycatch22
+source-code: https://github.com/DynamicsAndNeuralSystems/pycatch22
+license: GPL-3.0-or-later
+versions:
+- version: 0.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 1.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 1.0.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.0.2
+  tag: pycatch22-v1.0.2-20261230184018
+  files:
+  - python: 3.11:manylinux
+    filename: pycatch22-1.0.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: eed330b018b355802c26748304dab2392d2f98ec5f8f910b0067e1d5ab79f10f
+    requires-python: '>=3.8'
+  - python: 3.11:musllinux
+    filename: pycatch22-1.0.2-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: a5ba56b5cc8d1c8f44116fa10d99afacfab3cab0aab163428689389496c35861
+    requires-python: '>=3.8'
+  - python: 3.12:manylinux
+    filename: pycatch22-1.0.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cb09f4c490eaa50a1d49b610e90026fa8aef4c01f7d889204bc13b6d348480b7
+    requires-python: '>=3.8'
+  - python: 3.12:musllinux
+    filename: pycatch22-1.0.2-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: e1d0e74153b8d075fd1eb450ef1f58814df005f873036abf3900a14edd59adfd
+    requires-python: '>=3.8'
+  - python: 3.13:manylinux
+    filename: pycatch22-1.0.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 32488b5b43fa246fcf6a28fbfdc1ada6c703ddf5cb7d15773206b016627029e8
+    requires-python: '>=3.8'
+  - python: 3.13:musllinux
+    filename: pycatch22-1.0.2-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: afc6667acfce1cba34fbd3417d928b7d9fe804bbcca606aa92da5688ac30d11c
+    requires-python: '>=3.8'
+  - python: 3.14:manylinux
+    filename: pycatch22-1.0.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c62dcc83e80b429973f3e2724b1bfa9068c0805b7c19b4ac7db06c564bddb190
+    requires-python: '>=3.8'
+  - python: 3.14:musllinux
+    filename: pycatch22-1.0.2-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: be127598b4a7177bd9a2de066e4526a4955186925b0c2d2e72ae9a53b36deb79
+    requires-python: '>=3.8'
+  - python: 3.15:manylinux
+    filename: pycatch22-1.0.2-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d7320c1b3cf1ae77cda850c7d57f8018e145477696253aa257196d26067b3f3a
+    requires-python: '>=3.8'
+  - python: 3.15:musllinux
+    filename: pycatch22-1.0.2-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 0e41239795df5e92840808253ba630bd587f0edef04b908d8e8936f3cf9be844
+    requires-python: '>=3.8'

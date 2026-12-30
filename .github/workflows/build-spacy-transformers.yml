@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-spacy-transformers.yml'
       - 'docs/packages/spacy-transformers.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spacy-transformers.yml'
-      - 'docs/packages/spacy-transformers.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

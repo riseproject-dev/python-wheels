@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-hotcoco.yml'
       - 'docs/packages/hotcoco.yaml'
       - 'patches/hotcoco/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hotcoco.yml'
-      - 'docs/packages/hotcoco.yaml'
-      - 'patches/hotcoco/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

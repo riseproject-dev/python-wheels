@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-pemja.yml'
       - 'docs/packages/pemja.yaml'
       - 'patches/pemja/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pemja.yml'
-      - 'docs/packages/pemja.yaml'
-      - 'patches/pemja/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

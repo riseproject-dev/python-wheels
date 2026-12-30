@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ddtrace.yml'
       - 'docs/packages/ddtrace.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ddtrace.yml'
-      - 'docs/packages/ddtrace.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

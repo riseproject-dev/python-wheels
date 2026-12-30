@@ -5,18 +5,21 @@ versions:
 - version: 2.4.0
   patched: true
   license: Apache 2
-  tag: pymatching-v2.4.0-20261005124941
+  tag: pymatching-v2.4.0-20261230112933
   files:
   - python: 3.11:manylinux
+    filename: pymatching-2.4.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: adb29fdb58ef5a408b1adfd9677b60855023a16c31842b0db46cc16fbb9417d3
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: pymatching-2.4.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 839635ddf8237d3c5a8b0b5027ea8559877f6b598290e3bb099758cbc128cadd
+    sha256: 961578d9c51f780691218fefbdfed22f3a91c039a1774aff8d9dc6a8bee6c780
     requires-python: '>=3.8'
   - python: 3.13:manylinux
     filename: pymatching-2.4.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 287ab16c3844a56a7c8de14e6c53aec4064147f5361b8e4de88307244390d3e8
+    sha256: 467f4c3b15fc069faace43dfbb3265585ee48c53c037408cb44d37e6ebb00bbf
     requires-python: '>=3.8'
   - python: 3.14:manylinux
     filename: pymatching-2.4.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: ffec34bde31dd6b79ad544d8e6a02922a55236140f9738493475b258cfbcaf2a
+    sha256: a38e448fad4c3de8c4e613802ff2d438d3706c2c9632df9831f2aba325fda438
     requires-python: '>=3.8'

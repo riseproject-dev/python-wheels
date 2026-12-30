@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pysentry-rs.yml'
       - 'docs/packages/pysentry-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysentry-rs.yml'
-      - 'docs/packages/pysentry-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

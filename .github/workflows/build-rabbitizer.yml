@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-rabbitizer.yml'
       - 'docs/packages/rabbitizer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rabbitizer.yml'
-      - 'docs/packages/rabbitizer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

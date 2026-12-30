@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-janitor-rs.yml'
       - 'docs/packages/janitor-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-janitor-rs.yml'
-      - 'docs/packages/janitor-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

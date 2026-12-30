@@ -20,3 +20,6 @@ versions:
   - python: 3.15:manylinux
     filename: gmsh-4.15.2-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: ea61a303fe88ad0167ab17cb6dac45a2bb04f78fdaf24b4912ae2e37ac88ac1f
+- version: 5.0.0
+  files:
+  - python: 3.11:manylinux

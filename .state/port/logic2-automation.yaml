@@ -1,0 +1,27 @@
+status: blocked
+notes: |
+  Latest PyPI release 2.4.51 (uploaded 2026-12-10) ships only
+  py3-none-<platform> wheels (manylinux_2_27 x86_64/aarch64, macOS x86_64/arm64,
+  win_amd64) and no sdist. The platform tag is real: each wheel bundles
+  saleae/automation_server/, a closed-source Saleae headless server
+  (logic_automation_server, an x86-64 ELF in the x86_64 wheel, ~77 MB),
+  crashpad_handler, libAnalyzer.so, 25 prebuilt analyzer .so files and an
+  embedded pythonlibs/ tree. The Python client (saleae/automation,
+  saleae/grpc) is pure Python.
+
+  The bundled server is governed by saleae/automation_server/License.txt
+  (Saleae Software & SDK License Agreement): no copying, decompiling,
+  modifying or derivative works. Its source is not public. The public repo
+  github.com/saleae/logic2-automation (Apache-2.0) only holds the pure-Python
+  client up to v1.0.11 (latest tag; python/pyproject.toml says 1.0.11, hatchling,
+  wheel includes only saleae/automation and saleae/grpc). No 2.x tag or source
+  exists there. A riscv64 2.4.51 wheel would need a riscv64 build of the
+  proprietary server, which only Saleae can produce (gotchas 35, 157).
+
+  Today riscv64 pip falls back to 1.0.11, which has a py3-none-any wheel and an
+  sdist; it needs grpcio>=1.49.0 and protobuf>=3.20.0 and talks to a separately
+  running Logic 2 app (also not available for riscv64).
+
+  Changes the status: Saleae publishes a riscv64 build of the automation
+  server, or the source of 2.x with a build that can omit or rebuild the
+  server.

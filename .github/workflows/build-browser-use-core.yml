@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-browser-use-core.yml'
       - 'docs/packages/browser-use-core.yaml'
       - 'patches/browser-use-core/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-browser-use-core.yml'
-      - 'docs/packages/browser-use-core.yaml'
-      - 'patches/browser-use-core/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

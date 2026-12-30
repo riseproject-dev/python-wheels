@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-hugr.yml'
       - 'docs/packages/hugr.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hugr.yml'
-      - 'docs/packages/hugr.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

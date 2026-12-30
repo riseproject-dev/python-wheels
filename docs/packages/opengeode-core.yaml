@@ -75,3 +75,190 @@ versions:
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
+- version: 19.10.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.0.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.0.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.2.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.3.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.4.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.4.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.4.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.4.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.4.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.4.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 20.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.7.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.7.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.8.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.10.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.10.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 20.10.2
+  tag: opengeode-core-v20.10.2-20261230005720
+  files:
+  - python: 3.11:manylinux
+    filename: opengeode_core-20.10.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 10641969d85e7f00a2f1ae8b50e4756cf7c02d6082a5dfe12e3f8fad706e7281
+    requires-python: <3.16,>=3.11
+  - python: 3.12:manylinux
+    filename: opengeode_core-20.10.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: dc337f62ddbf39c5a3e5372cc4aa92a73433a2cd33b95c8dc8b69da76ea9cfd4
+    requires-python: <3.16,>=3.11
+  - python: 3.13:manylinux
+    filename: opengeode_core-20.10.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 173535825f52b54df84dd72478b8c6884f4fb2585b61cac96c1aecd8086d3f84
+    requires-python: <3.16,>=3.11
+  - python: 3.14:manylinux
+    filename: opengeode_core-20.10.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 174668dd29ac6d9561013e9ceb07a952ffcfa121e00ac6e2afdbef4918e32dd8
+    requires-python: <3.16,>=3.11
+  - python: 3.15:manylinux
+    filename: opengeode_core-20.10.2-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 7d8965da04b27a8f106cf078d2269a264a88e6606de0b39ef269ac986247837c
+    requires-python: <3.16,>=3.11
+- version: 20.10.3
+  tag: opengeode-core-v20.10.3-20261230164653
+  files:
+  - python: 3.11:manylinux
+    filename: opengeode_core-20.10.3-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: f3f30be1612d7ffac787569a043df506a465b11a6ed1321276ef6541909bede5
+    requires-python: <3.16,>=3.11
+  - python: 3.12:manylinux
+    filename: opengeode_core-20.10.3-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 6591d2561e0129a4d2ebe6e47ce91005b37e339ff53282a7962952e085c4bbb2
+    requires-python: <3.16,>=3.11
+  - python: 3.13:manylinux
+    filename: opengeode_core-20.10.3-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 0ed322429cfa9465e022fceba80d826e725ab520359ba35b7a3c8f76f0c66769
+    requires-python: <3.16,>=3.11
+  - python: 3.14:manylinux
+    filename: opengeode_core-20.10.3-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: a755b848613474ec438efbcc80e9d3fbfe4d317c7025c9d3264629648b3f91c4
+    requires-python: <3.16,>=3.11
+  - python: 3.15:manylinux
+    filename: opengeode_core-20.10.3-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: d6d3bf25f3a79cc6baaf0538f8cb9714c447e6bed1c3a34e5135673599391dae
+    requires-python: <3.16,>=3.11
+- version: 20.10.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

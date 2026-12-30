@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-drjit.yml'
       - 'docs/packages/drjit.yaml'
       - 'patches/drjit/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-drjit.yml'
-      - 'docs/packages/drjit.yaml'
-      - 'patches/drjit/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pymatgen-core.yml'
       - 'docs/packages/pymatgen-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymatgen-core.yml'
-      - 'docs/packages/pymatgen-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -71,7 +66,8 @@ jobs:
       cibw-test-requires: "pytest<9.2"
       cibw-test-sources: "tests"
       # Everything left out reads the test-files tree dropped from the checkout.
-      cibw-test-command: "pytest tests/optimization tests/util tests/core/test_lattice.py tests/core/test_sites.py tests/core/test_composition.py tests/core/test_periodic_table.py tests/core/test_operations.py --ignore=tests/util/test_io.py --ignore=tests/util/test_testing.py"
+      # The tests are staged at test_cwd/pymatgen-core/tests (gotchas 36, 104).
+      cibw-test-command: "cd pymatgen-core && pytest tests/optimization tests/util tests/core/test_lattice.py tests/core/test_sites.py tests/core/test_composition.py tests/core/test_periodic_table.py tests/core/test_operations.py --ignore=tests/util/test_io.py --ignore=tests/util/test_testing.py"
       # These have riscv64 wheels only on our registry; only-binary keeps a newer
       # PyPI release from winning the resolution and then compiling from sdist.
       # Named individually rather than :all:, which holds bibtexparser at 1.3.0

@@ -31,3 +31,12 @@ versions:
   - python: 3.14t:manylinux
     filename: pcodec-1.0.4-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: e5b5ec2b279c64a6ea9ce47c463d484b9ed6cf5a903fdb71f1dffa0c7708f85d
+- version: 1.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux

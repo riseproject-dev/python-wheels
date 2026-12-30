@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the build_wheels job of
+# https://github.com/scikit-tda/ripser.py/blob/v0.7.1/.github/workflows/build_and_deploy.yml
+name: Build ripser wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/ripser.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ripser.yml'
+      - 'docs/packages/ripser.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: ripser
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build ripser ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: ripser
+      version: ${{ matrix.version }}
+      repository: scikit-tda/ripser.py
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      # Upstream clones robin-hood-hashing's default branch; pin its last commit and ship its licence
+      pre-build: |-
+        git init -q robinhood
+        git -C robinhood fetch -q --depth 1 https://github.com/martinus/robin-hood-hashing 7697343363af4cc3f42cab17be49e6af9ab181e2
+        git -C robinhood checkout -q FETCH_HEAD
+        cp robinhood/LICENSE LICENSE-robin-hood-hashing
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'PY'
+        import sys
+        import zipfile
+        assert len(sys.argv) == 2, sys.argv[1:]
+        for wheel in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-${{ matrix.platform }}_" in wheel and wheel.endswith("_riscv64.whl"), wheel
+            names = zipfile.ZipFile(wheel).namelist()
+            assert any(n.startswith("pyRipser.") and n.endswith(".so") for n in names), wheel
+            for licence in ("LICENSE.txt", "LICENSE-robin-hood-hashing"):
+                assert any(n.endswith(f".dist-info/licenses/{licence}") for n in names), (wheel, licence)
+            print(wheel, "ok")
+        PY
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-requires: pytest
+      cibw-test-command: pytest {project}/tests
+      cibw-test-skip: '*musllinux*'
+
+  publish:
+    name: Publish ripser ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: ripser
+      version: ${{ matrix.version }}

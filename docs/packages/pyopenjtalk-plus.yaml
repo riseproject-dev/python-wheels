@@ -18,3 +18,10 @@ versions:
     filename: pyopenjtalk_plus-0.4.1.post10-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 91164a21c8420b4ae2ea404946b06df05ce3185fffdab79ba472b857bafa7462
     requires-python: '>=3.10'
+- version: 0.4.1.post11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

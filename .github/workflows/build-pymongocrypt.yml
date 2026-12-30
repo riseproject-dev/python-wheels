@@ -31,11 +31,6 @@ on:
     paths:
       - '.github/workflows/build-pymongocrypt.yml'
       - 'docs/packages/pymongocrypt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymongocrypt.yml'
-      - 'docs/packages/pymongocrypt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

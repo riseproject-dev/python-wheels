@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-cvc5.yml'
       - 'docs/packages/cvc5.yaml'
       - 'patches/cvc5/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cvc5.yml'
-      - 'docs/packages/cvc5.yaml'
-      - 'patches/cvc5/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

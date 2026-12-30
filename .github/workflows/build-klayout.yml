@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-klayout.yml'
       - 'docs/packages/klayout.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-klayout.yml'
-      - 'docs/packages/klayout.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

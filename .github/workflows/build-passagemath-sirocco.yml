@@ -1,0 +1,157 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-sirocco is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-sirocco, tagged passagemath-<version>; the sdist is built
+# the same way as build-passagemath-objects.yml.
+name: Build passagemath-sirocco wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-sirocco.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-sirocco.yml'
+      - 'docs/packages/passagemath-sirocco.yaml'
+      - 'patches/passagemath-sirocco/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # build/pkgs/sirocco's own pin (checksums.ini), which passagemath-conf builds from source.
+  SIROCCO_VERSION: 2.1.1
+  SIROCCO_SHA256: 83d1dd5622120eda42c475696235dd67be8072a76baad0a70693d9743a659a61
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-sirocco
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-sirocco ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_SIROCCO_VERSION: ${{ matrix.version }}
+
+    # auditwheel vendors libsirocco (GPL), gmp and mpfr (LGPL), and on musllinux the GCC runtime.
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp mpfr
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          curl -fsSL --retry 5 "https://github.com/miguelmarco/SIROCCO2/releases/download/${SIROCCO_VERSION}/libsirocco-${SIROCCO_VERSION}.tar.gz" -o "gpl-sources/libsirocco-${SIROCCO_VERSION}.tar.gz"
+          echo "${SIROCCO_SHA256}  gpl-sources/libsirocco-${SIROCCO_VERSION}.tar.gz" | sha256sum -c -
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-sirocco-${{ env.PASSAGEMATH_SIROCCO_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-sirocco ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # passagemath-conf builds sirocco from its build/pkgs pin against the system gmp
+    # and mpfr, as upstream's sage-local does; Rocky 10 has no sirocco package.
+    # mpc: gmpy2, a dependency of passagemath-modules, has no musllinux riscv64 wheel.
+    # passagemath-conf >= 10.8.17 opens ~/.sage/sage-<version>-<arch>.lock before it creates ~/.sage.
+    # Upstream's tox doctests for the module this split ships; the other paths need
+    # passagemath-schemes, which has no riscv64 wheel. No pyzmq wheel exists for
+    # musllinux riscv64, so passagemath-repl's ipykernel builds it against Alpine's zeromq.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-sirocco
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/sirocco.") and n.endswith(".so") for n in names), whl
+            libs = [n for n in names if n.startswith("passagemath_sirocco.libs/")]
+            assert any("libsirocco" in n for n in libs), (whl, libs)
+            assert any("libmpfr" in n for n in libs), (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.gmp", "LICENSE.mpfr", "LICENSE.sirocco"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev zeromq-dev; fi;
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: passagemath-repl~=${{ matrix.version }}.0
+      cibw-test-command: >
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_sirocco --probe all --optional=sage
+        sage/libs/sirocco.pyx
+
+  publish:
+    name: Publish passagemath-sirocco ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-sirocco
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-sirocco-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gmp, mpfr and libsirocco

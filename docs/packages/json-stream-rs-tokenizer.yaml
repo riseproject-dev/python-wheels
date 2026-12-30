@@ -35,3 +35,10 @@ versions:
     filename: json_stream_rs_tokenizer-0.5.4-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 54d014b72fbd3b053f429dcc377a0ea1a04385417b5914c6d7173503c7e04fe2
     requires-python: '>=3.9,<3.16'
+- version: 0.5.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

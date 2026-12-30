@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tdewolff-minify.yml'
       - 'docs/packages/tdewolff-minify.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tdewolff-minify.yml'
-      - 'docs/packages/tdewolff-minify.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

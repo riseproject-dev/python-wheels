@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-photutils.yml'
       - 'docs/packages/photutils.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-photutils.yml'
-      - 'docs/packages/photutils.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyshtools.yml'
       - 'docs/packages/pyshtools.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyshtools.yml'
-      - 'docs/packages/pyshtools.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -2,6 +2,81 @@ package-name: grpcio-observability
 source-code: https://github.com/grpc/grpc/tree/master/src/python/grpcio_observability
 license: Apache-2.0
 versions:
+- version: 1.78.0
+  tag: grpcio-observability-v1.78.0-20261228203847
+  files:
+  - python: 3.11:manylinux
+    filename: grpcio_observability-1.78.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 891c8e67f4140884168afb26e95157c265768af6779f414059f6c697fa133c4f
+    requires-python: '>=3.9'
+  - python: 3.11:musllinux
+    filename: grpcio_observability-1.78.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: ac2466f855c20d6fc74047a2ab7a86a91a7a3b59ad183c1d689adc8b21db388a
+    requires-python: '>=3.9'
+  - python: 3.12:manylinux
+    filename: grpcio_observability-1.78.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: d922e9e850bea2c0251378642d303550687f5ebd2e98e26e4bc554735228b7ae
+    requires-python: '>=3.9'
+  - python: 3.12:musllinux
+    filename: grpcio_observability-1.78.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 291afa085887ea4e4533d5122302b69b03779e54dd234a8fdb3822fe34d358c1
+    requires-python: '>=3.9'
+  - python: 3.13:manylinux
+    filename: grpcio_observability-1.78.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 0a539498db819ea73fe1ed2d664eacccdcbb359d506307f0ba8cb233bf2715ac
+    requires-python: '>=3.9'
+  - python: 3.13:musllinux
+    filename: grpcio_observability-1.78.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 4c7ae566be1d2aa389604ec3d24c3a1b4c9a8b7b88b68606e35613d5b835d42d
+    requires-python: '>=3.9'
+  - python: 3.14:manylinux
+    filename: grpcio_observability-1.78.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 6c843e7d78cfae7a9159d5cae230c1b5f31d6acc02d88fbe960fb5485f796a13
+    requires-python: '>=3.9'
+  - python: 3.14:musllinux
+    filename: grpcio_observability-1.78.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: aa3eab180c97bc2860b65e4982caf15ce5eeddca0605491aaa88a125703abd07
+    requires-python: '>=3.9'
+- version: 1.78.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 1.80.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 1.81.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 1.82.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
 - version: 1.83.1
   tag: grpcio-observability-v1.83.1-20260928152753
   files:
@@ -21,6 +96,16 @@ versions:
     filename: grpcio_observability-1.83.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 9e8d9b7f0fb091218e51faac7a6467fbbc7d04f9544af217881a844889162f67
     requires-python: '>=3.10'
+  - python: 3.14:musllinux
+- version: 1.83.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
   - python: 3.14:musllinux
 - version: 1.84.0
   tag: grpcio-observability-v1.84.0-20260929164354
@@ -66,6 +151,30 @@ versions:
   - python: 3.14:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux
+- version: 1.84.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.84.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
 - version: 1.85.0
   tag: grpcio-observability-v1.85.0-20261031232727
   files:
@@ -85,6 +194,78 @@ versions:
     filename: grpcio_observability-1.85.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 236a336fe479f04435f884d51ded0b1cb622ecec9a5e144f36a30b7d13aef835
     requires-python: '>=3.10'
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.85.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.85.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.85.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.85.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.86.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.86.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
   - python: 3.14:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux

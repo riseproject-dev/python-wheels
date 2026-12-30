@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-turbohtml.yml'
       - 'docs/packages/turbohtml.yaml'
       - 'patches/turbohtml/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-turbohtml.yml'
-      - 'docs/packages/turbohtml.yaml'
-      - 'patches/turbohtml/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

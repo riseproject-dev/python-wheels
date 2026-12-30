@@ -18,3 +18,9 @@ versions:
     filename: pyaga8-0.1.18-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 9619995e3e96a1e2d084f58e08157900355f01067b602fa7f229f73904f017a3
     requires-python: '>=3.8'
+- version: 0.2.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

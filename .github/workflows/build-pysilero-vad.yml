@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pysilero-vad.yml'
       - 'docs/packages/pysilero-vad.yaml'
       - 'patches/pysilero-vad/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysilero-vad.yml'
-      - 'docs/packages/pysilero-vad.yaml'
-      - 'patches/pysilero-vad/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

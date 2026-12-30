@@ -5,6 +5,12 @@ comment: Vendored header-only Eigen (MPL-2.0) has no LICENSE of its own in the s
   tree; we stage its upstream COPYING.MPL2 at the repo root before building so scikit-build-core's
   default license-file glob bundles it alongside LICENSE.
 versions:
+- version: 1.4.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 1.5.0
   tag: roboticstoolbox-python-v1.5.0-20261112175729
   files:
@@ -24,3 +30,9 @@ versions:
     filename: roboticstoolbox_python-1.5.0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: d3cd229ca501598f87eff8cc509e8b1e6cf0ec8ccd6c2c5f2553fea4cb2901d5
     requires-python: '>=3.10'
+- version: 1.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

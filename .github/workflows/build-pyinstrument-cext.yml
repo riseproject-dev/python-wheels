@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyinstrument-cext.yml'
       - 'docs/packages/pyinstrument-cext.yaml'
       - 'patches/pyinstrument-cext/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyinstrument-cext.yml'
-      - 'docs/packages/pyinstrument-cext.yaml'
-      - 'patches/pyinstrument-cext/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

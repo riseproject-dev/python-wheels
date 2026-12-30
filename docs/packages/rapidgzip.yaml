@@ -5,6 +5,7 @@ versions:
 - version: 0.16.1
   patched: true
   tag: rapidgzip-v0.16.1-20261103043614
+  yanked: true
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
@@ -27,6 +28,42 @@ versions:
     filename: rapidgzip-0.16.1-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 9d2be80bb112bcadc323cdbd7cb793df9074290f3ddc76377e854e0f5ec244a7
     requires-python: '>=3.9'
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.16.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14-abi3:manylinux
+  - python: 3.14-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.17.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14-abi3:manylinux
+  - python: 3.14-abi3:musllinux
+  - python: 3.14t:manylinux
   - python: 3.14t:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux

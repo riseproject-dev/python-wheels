@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-django-rusty-templates-agentic.yml'
       - 'docs/packages/django-rusty-templates-agentic.yaml'
       - 'patches/django-rusty-templates-agentic/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-django-rusty-templates-agentic.yml'
-      - 'docs/packages/django-rusty-templates-agentic.yaml'
-      - 'patches/django-rusty-templates-agentic/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

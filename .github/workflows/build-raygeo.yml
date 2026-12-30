@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-raygeo.yml'
       - 'docs/packages/raygeo.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-raygeo.yml'
-      - 'docs/packages/raygeo.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

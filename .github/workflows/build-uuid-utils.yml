@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-uuid-utils.yml'
       - 'docs/packages/uuid-utils.yaml'
       - 'patches/uuid-utils/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-uuid-utils.yml'
-      - 'docs/packages/uuid-utils.yaml'
-      - 'patches/uuid-utils/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

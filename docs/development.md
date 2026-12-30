@@ -67,22 +67,24 @@ with no `tag:` and no `files:` is **pending**: it has not been released yet.
 pending versions to the build jobs as a matrix, so:
 
 - a `pull_request` run builds every pending version and dry-runs the publish;
-- a `push` to `main` builds every pending version and publishes it;
-- a `workflow_dispatch` with a `version` glob (e.g. `2.5.*`) rebuilds every
-  matching version, released or not, and republishes it from `main`;
+- a `push` to `main` builds nothing: the orchestrator dispatches the workflow
+  on `main` for each pending version, which builds and publishes it;
+- a `workflow_dispatch` with a `version` glob (e.g. `2.5.*`) builds every
+  matching version, released or not, and publishes it from `main`;
 - a run with nothing pending (typically the push that lands `tag:`/`files:`)
   skips every job and stays green.
 
 Publishing fills in `tag:`/`files:` under that entry and pushes the publication
-commit directly to `main` (`ci_scripts/update_doc.py`), which retires it from the pending set. The
+commit directly to `main` (`python -m pipeline publish`), which retires it from the pending set. The
 wheel's version must match a declared entry byte for byte, or the publish
 fails: a `setuptools_scm` dev version (`1.0.1.dev0+g...`) where `1.0.0` was
 declared is a bug in the build, not something to document.
 
 To **upgrade** an existing package, append a `- version: <new version>` line to
 its YAML and open a PR; no workflow change is needed unless the new version
-needs one. The nightly `check_versions.py --declare` run opens one draft PR
-per package from `package/<package>`, so each upgrade is built, reviewed and merged on its
+needs one. `check_versions.py --declare <package>` writes the line, its target
+slots and the patches of the version before. Use one PR per package from
+`package/<package>`, so each upgrade is built, reviewed and merged on its
 own. Publication subsequently records release metadata directly on `main`.
 
 ## Workflow Customizations for riscv64
@@ -136,8 +138,8 @@ published on PyPI for that version:
 - with no version-specific wheels at all (sdist-only or pure-Python
   releases), `requires_python` decides, and no free-threaded build is made.
 
-The nightly job writes it for every version it declares. For a version added
-by hand (a new port, or a manual upgrade), run:
+`check_versions.py --declare` writes it for every version it declares. For a
+version added by hand (a new port, or a manual upgrade), run:
 
 ```
 uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py --python-targets <pkg>
@@ -167,9 +169,8 @@ free-threaded targets without inventing a replacement.
 To build fewer interpreter/platform targets than the central policy permits for
 one version, edit its `files[].python` targets only when upstream does not
 support that target or a verified dependency constraint prevents it. The
-`python-exclude` input of `setup` takes shell-style cibuildwheel tag globs for
-such package-specific exclusions. It can only narrow the central matrix, never
-lower the Python floor.
+targets of the package file are the only way to narrow the matrix of a
+package: the `setup` job takes no list of interpreters to exclude.
 
 Do not retain or add a hard-coded interpreter list as a second source of
 policy. Workflows must derive their target rows and expected wheel tags from
@@ -246,11 +247,6 @@ on:
     paths:
       - '.github/workflows/build-numpy.yml'
       - 'docs/packages/numpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-numpy.yml'
-      - 'docs/packages/numpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -284,7 +280,7 @@ cibuildwheel can build for riscv64. Use this full matrix only when the job comma
 artifact varies by Python/platform. Interpreter-independent jobs, including `py3-none`
 wheels, one fixed ABI3 wheel, native dependencies built once, GPL collection, and publish,
 use the version-only `needs.setup.outputs.versions` matrix. Otherwise GitHub repeats the
-same work for every target row. The `python-exclude` input drops interpreters for a package.
+same work for every target row.
 Job outputs are not
 per matrix leg, so a job must not hand its version to another through
 `outputs:`; use `matrix.version` (or an artifact named after it) instead.
@@ -295,7 +291,7 @@ which performs the following steps:
 1. Downloads the built wheel(s) from the previous job
 2. Creates an immutable GitHub Release containing the wheels
 3. Pushes an update to `docs/packages/<name>.yaml` directly to `main`, recording
-   the release under the version's entry (via `ci_scripts/update_doc.py`), which
+   the release under the version's entry (via `python -m pipeline publish`), which
    `ci_scripts/generate_packages_doc.py` later renders into the published
    Markdown page. With it in place, the `build-numpy.yml` script's `publish`
    job looks like this:
@@ -390,9 +386,10 @@ in dry-run mode. Review the publish job and confirm that it selected exactly the
 expected wheels and derived the expected normalized package name and version.
 Pull request runs never create releases or push documentation updates.
 
-Merging the pull request pushes the pending version to `main`, which triggers
-the package workflow again through its `push` trigger. The successful `main`
-run:
+Merging the pull request pushes the pending version to `main`. The merge builds
+nothing: the package workflow has no `push` trigger. The orchestrator
+dispatches it on `main` for the pending version when the riscv64 runners have
+room, or a maintainer dispatches it by hand. The successful `main` run:
 
 1. creates a draft GitHub Release targeting the workflow's commit;
 2. names the release `<normalized-package>-v<version>` and gives its tag a UTC

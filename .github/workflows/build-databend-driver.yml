@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-databend-driver.yml'
       - 'docs/packages/databend-driver.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-databend-driver.yml'
-      - 'docs/packages/databend-driver.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

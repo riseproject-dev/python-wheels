@@ -18,12 +18,6 @@ on:
       - '.github/workflows/build-grpcio-observability.yml'
       - 'docs/packages/grpcio-observability.yaml'
       - 'patches/grpcio-observability/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-grpcio-observability.yml'
-      - 'docs/packages/grpcio-observability.yaml'
-      - 'patches/grpcio-observability/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

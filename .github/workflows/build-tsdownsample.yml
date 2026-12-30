@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tsdownsample.yml'
       - 'docs/packages/tsdownsample.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tsdownsample.yml'
-      - 'docs/packages/tsdownsample.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

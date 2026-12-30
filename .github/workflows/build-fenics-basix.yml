@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fenics-basix.yml'
       - 'docs/packages/fenics-basix.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fenics-basix.yml'
-      - 'docs/packages/fenics-basix.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

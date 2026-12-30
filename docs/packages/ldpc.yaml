@@ -18,3 +18,10 @@ versions:
     filename: ldpc-2.4.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: a59772e74bb4a31396965914a7f29919f784f5b71433a0ada105d91241cfbe43
     requires-python: '>=3.10'
+- version: 3.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

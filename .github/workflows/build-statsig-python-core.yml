@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-statsig-python-core.yml'
       - 'docs/packages/statsig-python-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-statsig-python-core.yml'
-      - 'docs/packages/statsig-python-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

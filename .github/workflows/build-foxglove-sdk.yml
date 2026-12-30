@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-foxglove-sdk.yml'
       - 'docs/packages/foxglove-sdk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-foxglove-sdk.yml'
-      - 'docs/packages/foxglove-sdk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

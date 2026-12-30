@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-habachen.yml'
       - 'docs/packages/habachen.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-habachen.yml'
-      - 'docs/packages/habachen.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

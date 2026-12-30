@@ -31,3 +31,20 @@ versions:
     sha256: 911485e4e5ef6ddf6082dc577de9c808f9727d400f9ea41b3857afdb2d247f80
     platform: manylinux
     requires-python: '>=3.10'
+- version: 2026.4.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 2026.4.1.0
+  files:
+  - python: 3.11:manylinux
+- version: 2026.5.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 2026.5.1.0
+  tag: openvino-tokenizers-v2026.5.1.0-20261230080649
+  files:
+  - python: 3.11:manylinux
+    filename: openvino_tokenizers-2026.5.1.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: a992bd6193590f332a2ed707ccb9911de937bb81df777815c32ccbcc60beea20
+    platform: manylinux
+    requires-python: '>=3.11'

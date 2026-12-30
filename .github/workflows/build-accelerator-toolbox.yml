@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-accelerator-toolbox.yml'
       - 'docs/packages/accelerator-toolbox.yaml'
       - 'patches/accelerator-toolbox/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-accelerator-toolbox.yml'
-      - 'docs/packages/accelerator-toolbox.yaml'
-      - 'patches/accelerator-toolbox/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

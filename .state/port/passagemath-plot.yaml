@@ -1,2 +1,36 @@
-status: parked
-notes: 'Parked: same monorepo-wide infrastructure blocker already found and recorded on the passagemath-planarity entry. passagemath''s per-package sdist (`make pypi-sdists`) is only reachable after a full top-level `./bootstrap && ./configure` of the entire ~350-SPKG Sage distribution generates build/make/Makefile - there is no way to produce this package''s real sdist with a focused checkout, and this blocks every queued passagemath-* entry equally. See passagemath-planarity''s notes for the full writeup. Revisit only together with the rest of the passagemath-* family, behind a dedicated whole-distribution bring-up.'
+status: needs-maintainer
+version: 10.8.17
+run: null
+notes: |
+  Question: set `status: porting` again, keeping `run: null`, so that the
+  orchestrator dispatches the build of the current head of PR #6636. Nothing
+  else is needed.
+
+  Why this status: this port worker run (52477264345) was dispatched from
+  main c10cd61 at about 07:58 on 2026-12-29, for the red build 52462609348.
+  It did not start in time. The tick of 08:07 gave it up and launched worker
+  52478614841, which did the repair: commit 6d1bcfd on package/passagemath-plot,
+  "expect no vendored gsl on musllinux", pushed at 09:11, with `run: null`.
+  This run started after that. Its check found nothing left to do: the head
+  6d1bcfd has green checks (check_commit_messages, check_packages_yaml,
+  check_patches, and the pull_request run 52488558344, which builds nothing),
+  no dispatched build yet, no failed run on the head to rerun, and no review
+  or comment on the pull request. The description matches the template. The
+  last step turns a `porting` session with neither a commit nor a rerun into
+  `needs-maintainer`. Putting this status here keeps that from happening
+  without an explanation.
+
+  Repair of the earlier worker, still current: in build run 52462609348
+  (attempt 1, 10.8.17), the five manylinux rows were green. All five musllinux
+  rows built and passed the wheel tests, then failed the post-build assert
+  that a vendored libgsl is present. The extensions use no gsl symbols, so
+  Alpine's --as-needed linker drops libgsl, as in upstream's musllinux wheels.
+  It was checked locally with cibuildwheel under QEMU on
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb:
+  cp312-musllinux was built and tested in 54 minutes, and the new check passes.
+  This run built nothing locally and did not use the porting image.
+
+  PyPI latest is still 10.8.17. Versions 10.8.12-10.8.16, which a tick
+  declared on main, are backfilled after the merge. Their build needs the
+  passagemath-modules and passagemath-categories releases of the same
+  version, which are pending on main.

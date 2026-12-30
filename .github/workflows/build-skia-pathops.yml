@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-skia-pathops.yml'
       - 'docs/packages/skia-pathops.yaml'
       - 'patches/skia-pathops/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-skia-pathops.yml'
-      - 'docs/packages/skia-pathops.yaml'
-      - 'patches/skia-pathops/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

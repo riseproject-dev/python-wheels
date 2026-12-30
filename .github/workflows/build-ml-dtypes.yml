@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-ml-dtypes.yml'
       - 'docs/packages/ml-dtypes.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ml-dtypes.yml'
-      - 'docs/packages/ml-dtypes.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

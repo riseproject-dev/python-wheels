@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-unrar-cffi.yml'
       - 'docs/packages/unrar-cffi.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-unrar-cffi.yml'
-      - 'docs/packages/unrar-cffi.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

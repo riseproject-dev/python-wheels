@@ -40,12 +40,6 @@ on:
       - '.github/workflows/build-triton.yml'
       - 'docs/packages/triton.yaml'
       - 'patches/triton/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-triton.yml'
-      - 'docs/packages/triton.yaml'
-      - 'patches/triton/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

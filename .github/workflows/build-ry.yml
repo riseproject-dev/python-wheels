@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ry.yml'
       - 'docs/packages/ry.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ry.yml'
-      - 'docs/packages/ry.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

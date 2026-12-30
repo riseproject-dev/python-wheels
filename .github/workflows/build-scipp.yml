@@ -27,11 +27,6 @@ on:
     paths:
       - '.github/workflows/build-scipp.yml'
       - 'docs/packages/scipp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scipp.yml'
-      - 'docs/packages/scipp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

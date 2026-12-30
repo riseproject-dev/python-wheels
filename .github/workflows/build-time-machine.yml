@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-time-machine.yml'
       - 'docs/packages/time-machine.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-time-machine.yml'
-      - 'docs/packages/time-machine.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

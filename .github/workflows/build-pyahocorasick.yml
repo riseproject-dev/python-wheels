@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyahocorasick.yml'
       - 'docs/packages/pyahocorasick.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyahocorasick.yml'
-      - 'docs/packages/pyahocorasick.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pylibmagic.yml'
       - 'docs/packages/pylibmagic.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pylibmagic.yml'
-      - 'docs/packages/pylibmagic.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

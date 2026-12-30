@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-multi-storage-client.yml'
       - 'docs/packages/multi-storage-client.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-multi-storage-client.yml'
-      - 'docs/packages/multi-storage-client.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-vowpalwabbit.yml'
       - 'docs/packages/vowpalwabbit.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vowpalwabbit.yml'
-      - 'docs/packages/vowpalwabbit.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

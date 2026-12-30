@@ -17,11 +17,6 @@ on:
     paths:
       - '.github/workflows/build-pytsk3.yml'
       - 'docs/packages/pytsk3.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytsk3.yml'
-      - 'docs/packages/pytsk3.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

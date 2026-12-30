@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-clickhouse-connect-core.yml'
       - 'docs/packages/clickhouse-connect-core.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-clickhouse-connect-core.yml'
-      - 'docs/packages/clickhouse-connect-core.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

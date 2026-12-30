@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 11 Dec 2026 00:00:00 +0000
+Subject: [PATCH] python_ext: build the abi3 wheel for CPython 3.11
+
+Upstream-Status: Inappropriate [RISE publishes no wheel targeting CPython older than 3.11]
+
+pyo3's abi3-py39 feature is hard-coded in the extension crate's own
+dependency declaration, so no maturin or cargo flag can raise the
+limited-API floor: an extra pyo3/abi3-py311 feature is ignored because
+pyo3 and maturin both pick the lowest enabled abi3-pyNN. Raising it in
+place makes the extension compile against the CPython 3.11 limited API
+and maturin tag the wheel cp311-abi3.
+
+diff --git a/python_ext/Cargo.toml b/python_ext/Cargo.toml
+index 05bb6ed..70d5ec2 100644
+--- a/python_ext/Cargo.toml
++++ b/python_ext/Cargo.toml
+@@ -12,7 +12,7 @@ llguidance = { workspace = true }
+ toktrie_hf_tokenizers = { workspace = true }
+ toktrie_tiktoken = { workspace = true }
+ bytemuck = "1.21.0"
+-pyo3 = {version = "0.27.1", features = ["extension-module", "abi3-py39", "anyhow"]}
++pyo3 = {version = "0.27.1", features = ["extension-module", "abi3-py311", "anyhow"]}
+ serde = { version = "1.0.217", features = ["derive"] }
+ serde_json = "1.0.138"
+ rayon = "1.10.0"

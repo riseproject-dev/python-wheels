@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-greenify.yml'
       - 'docs/packages/greenify.yaml'
       - 'patches/greenify/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-greenify.yml'
-      - 'docs/packages/greenify.yaml'
-      - 'patches/greenify/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

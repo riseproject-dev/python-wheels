@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyfamsa.yml'
       - 'docs/packages/pyfamsa.yaml'
       - 'patches/pyfamsa/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyfamsa.yml'
-      - 'docs/packages/pyfamsa.yaml'
-      - 'patches/pyfamsa/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -28,12 +28,6 @@ on:
       - '.github/workflows/build-sudachipy.yml'
       - 'docs/packages/sudachipy.yaml'
       - 'patches/sudachipy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sudachipy.yml'
-      - 'docs/packages/sudachipy.yaml'
-      - 'patches/sudachipy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

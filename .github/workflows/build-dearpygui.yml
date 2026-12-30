@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-dearpygui.yml'
       - 'docs/packages/dearpygui.yaml'
       - 'patches/dearpygui/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dearpygui.yml'
-      - 'docs/packages/dearpygui.yaml'
-      - 'patches/dearpygui/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

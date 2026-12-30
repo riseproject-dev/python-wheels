@@ -2,6 +2,315 @@ package-name: raygeo
 source-code: https://github.com/rayforge-org/raygeo
 license: MIT
 versions:
+- version: 1.53.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.53.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.53.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.53.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.54.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.54.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.54.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.54.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.55.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.56.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.56.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.57.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.58.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.58.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.58.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.59.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.60.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.61.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.62.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.63.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.64.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.65.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.66.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.67.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.67.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.67.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.67.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.68.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.69.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.69.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.69.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.70.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.71.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.72.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.73.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.74.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.75.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.76.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.77.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.77.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.78.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.78.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.78.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.79.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.80.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.80.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.80.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.80.4
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.81.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.82.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.82.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.83.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.84.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.85.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.86.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.87.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.87.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.88.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.88.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.89.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.89.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.90.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.91.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.92.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.92.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.93.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.93.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.94.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.95.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.96.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.97.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.98.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.99.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.99.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.99.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.99.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.100.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.101.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.101.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.102.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.102.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.103.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.0.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.1.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.2.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.2.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.3.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.3.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.3.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.4.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.4.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.5.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.6.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.7.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.8.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.9.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.9.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.9.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.9.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.9.4
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.9.5
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.9.6
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 2.9.7
   tag: raygeo-v2.9.7-20261221132741
   files:
@@ -9,3 +318,12 @@ versions:
     filename: raygeo-2.9.7-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 407bc628020c65d48a344e0070f853411103c9a9db0c9937345a9f6f50b958e6
     requires-python: '>=3.11'
+- version: 2.9.8
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.10.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.10.1
+  files:
+  - python: 3.11-abi3:manylinux

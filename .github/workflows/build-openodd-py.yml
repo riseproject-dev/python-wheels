@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-openodd-py.yml'
       - 'docs/packages/openodd-py.yaml'
       - 'patches/openodd-py/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openodd-py.yml'
-      - 'docs/packages/openodd-py.yaml'
-      - 'patches/openodd-py/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

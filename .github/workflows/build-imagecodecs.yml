@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-imagecodecs.yml'
       - 'docs/packages/imagecodecs.yaml'
       - 'patches/imagecodecs/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-imagecodecs.yml'
-      - 'docs/packages/imagecodecs.yaml'
-      - 'patches/imagecodecs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -27,11 +27,6 @@ on:
     paths:
       - '.github/workflows/build-tomli.yml'
       - 'docs/packages/tomli.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tomli.yml'
-      - 'docs/packages/tomli.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

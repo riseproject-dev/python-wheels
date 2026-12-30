@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-ruckig.yml'
       - 'docs/packages/ruckig.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ruckig.yml'
-      - 'docs/packages/ruckig.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

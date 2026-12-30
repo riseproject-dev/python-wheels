@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-mini-racer.yml'
       - 'docs/packages/mini-racer.yaml'
       - 'patches/mini-racer/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mini-racer.yml'
-      - 'docs/packages/mini-racer.yaml'
-      - 'patches/mini-racer/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

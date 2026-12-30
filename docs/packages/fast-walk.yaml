@@ -54,3 +54,15 @@ versions:
     filename: fast_walk-0.3.0-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 4b3b6147c8aeec4aeb273c06d510de5d5aee4b1ba55ca4220c2728778945bd0c
     requires-python: '>=3.13'
+- version: 0.3.1
+  files:
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux

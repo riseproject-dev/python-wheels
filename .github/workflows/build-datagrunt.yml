@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/pmgraham/datagrunt/blob/5.8.2/.github/workflows/build.yml
+# https://github.com/pmgraham/datagrunt/blob/5.8.2/.github/workflows/ci.yml
+name: Build datagrunt wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/datagrunt.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-datagrunt.yml'
+      - 'docs/packages/datagrunt.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: datagrunt
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build datagrunt ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "datagrunt"
+      version: "${{ matrix.version }}"
+      repository: "pmgraham/datagrunt"
+      ref: "${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 180
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PIP_ONLY_BINARY=duckdb,pyarrow,polars-runtime-32,fastexcel,pillow,pydantic-core
+      cibw-test-requires: >-
+        pytest>=9.0.3 pytest-xdist>=3.8.0,<4 hypothesis>=6.164.0,<6.171 reportlab>=5.1.0,<6
+        markdown-it-py>=4.2,<5 pypdfium2>=5.9.0 pillow>=13.0.0 pydantic>=2.14.2 httpx>=0.28.1
+        mcp>=2.0.0 httpx2>=2.10.0 anyio>=4.0.0
+      # The source-hygiene tests read src/ and rust/; the wheel still provides the imported package.
+      cibw-test-sources: "tests scripts src rust pyproject.toml"
+      # test_workflows.py checks upstream's own CI files, and the security_sweep test runs git on the checkout.
+      # Six tests assert a wall-clock bound (0.35 s, 0.5 s, 1 s, 1.5 s, 5 s, 10 s) that riscv64 runners exceed under -n auto,
+      # and 14 of the serial no_cover performance tests (1-5 s budgets, 2.5 s worker deadlines, a 1 % share) exceed theirs.
+      # pypdfium2's riscv64 pdfium reads 1e38 where the x86_64 build reads 0, so that case is left out.
+      cibw-test-command: >
+        cd datagrunt &&
+        SLOW="--deselect=tests/pdf_tests/test_cad_and_tiled_speed.py::TestArgonPhase2CadWordBackingAndTiledScans::test_audit_round1_roundrect_prefix_smuggling_digital_photo_grids_and_ologn_seams
+        --deselect=tests/rationalization_tests/test_providers_gemini.py::TestGoogleCloudSchema::test_an_expansion_past_the_bound_is_refused_quickly
+        --deselect=tests/rationalization_tests/test_schema.py::TestCheckJsonSchema::test_a_walk_past_the_node_bound_is_rejected_quickly
+        --deselect=tests/rationalization_tests/test_providers_http_sockets.py::test_a_server_that_stops_reading_the_request_is_cut_at_the_deadline
+        --deselect=tests/pdf_tests/test_cad_and_tiled_speed.py::TestNode3SharedRenderAndFastPng::test_grey_png_is_pixel_exact_across_edge_and_16mp_dimensions
+        --deselect=tests/pdf_tests/test_cad_and_tiled_speed.py::TestAuditRound2PromptInjectionAndFigurePreservation::test_overlapping_stamp_and_stacked_subplots_preserved_and_tile_sweep_is_ologn
+        --deselect=tests/pdf_tests/test_pdfium_segments.py::TestTransforms::test_a_number_pdfium_cannot_read_is_zero_so_the_path_collapses[100000000000000000000000000000000000000]
+        --deselect=tests/pdf_tests/test_layout_lattice.py::TestComponents::test_a_dashed_mesh_of_15_000_segments_groups_within_1_second
+        --deselect=tests/pdf_tests/test_layout_lattice.py::TestPageBounds::test_a_page_past_max_crossings_stops_the_sweep_at_the_cap
+        --deselect=tests/pdf_tests/test_layout_stream.py::TestTextBlocksBounds::test_a_grid_of_20_000_one_char_pieces
+        --deselect=tests/pdf_tests/test_layout_stream.py::TestTextBlocksBounds::test_a_staircase_driving_the_xy_cut_to_its_depth_cap
+        --deselect=tests/pdf_tests/test_layout_stream.py::TestTextLinesBounds::test_40_000_runs_on_the_line_of_one_wide_run
+        --deselect=tests/pdf_tests/test_layout_stream_tables.py::TestStreamLayoutBounds::test_20_000_pieces_in_lines_that_never_fit_the_line_before
+        --deselect=tests/pdf_tests/test_layout_stream_tables.py::TestStreamLayoutBounds::test_a_grid_of_20_000_one_char_pieces_is_one_table
+        --deselect=tests/pdf_tests/test_ocr.py::TestMerged::test_a_strip_dense_with_one_word_merges_within_a_second
+        --deselect=tests/pdf_tests/test_pipeline.py::TestWorkers::test_a_fast_chunk_behind_a_slow_one_is_never_killed
+        --deselect=tests/pdf_tests/test_pipeline.py::TestWorkers::test_a_hung_page_is_killed_within_its_bound_and_only_it_is_lost[giant]
+        --deselect=tests/pdf_tests/test_pipeline.py::TestWorkers::test_a_hung_page_is_killed_within_its_bound_and_only_it_is_lost[letter]
+        --deselect=tests/pdf_tests/test_scope.py::TestBounds::test_20_000_headings_of_20_000_tiers_rank_within_1_5_seconds
+        --deselect=tests/pdf_tests/test_scope.py::TestBounds::test_40_000_elements_on_2_000_pages_scope_within_1_5_seconds
+        --deselect=tests/rationalization_tests/test_consensus.py::TestBenchmarkGate::test_blending_takes_at_most_one_percent_of_the_runs_wall_time" &&
+        python -c "import datagrunt._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
+        python scripts/smoke_wheel.py &&
+        python -m pytest -p no:cov -o addopts="" -n auto -q -m "not corpus and not live and not no_cover" tests
+        --ignore=tests/test_workflows.py
+        --deselect=tests/rationalization_tests/test_security_sweep.py::test_document_immutability_and_zero_pdf_package_diff $SLOW &&
+        DATAGRUNT_DISABLE_RUST=1 python -m pytest -p no:cov -o addopts="" -n auto -q -m "not corpus and not live and not no_cover" tests
+        --ignore=tests/test_workflows.py
+        --deselect=tests/rationalization_tests/test_security_sweep.py::test_document_immutability_and_zero_pdf_package_diff $SLOW &&
+        python -m pytest -p no:cov -o addopts="" -q -m "no_cover and not corpus and not live" tests
+        --ignore=tests/test_workflows.py $SLOW &&
+        DATAGRUNT_DISABLE_RUST=1 python -m pytest -p no:cov -o addopts="" -q -m "no_cover and not corpus and not live" tests
+        --ignore=tests/test_workflows.py $SLOW
+
+  publish:
+    name: Publish datagrunt ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: datagrunt
+      version: ${{ matrix.version }}

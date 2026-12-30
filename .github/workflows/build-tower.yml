@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tower.yml'
       - 'docs/packages/tower.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tower.yml'
-      - 'docs/packages/tower.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

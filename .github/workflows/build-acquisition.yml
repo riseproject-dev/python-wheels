@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-acquisition.yml'
       - 'docs/packages/acquisition.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-acquisition.yml'
-      - 'docs/packages/acquisition.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

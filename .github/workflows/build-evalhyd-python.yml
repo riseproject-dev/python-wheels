@@ -1,0 +1,123 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-python/-/blob/85f9060b2b7d6efcfe9dd783049cf79a946158c4/.github/workflows/build+deploy.yml
+# and its test job:
+#   https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-python/-/blob/fa92372fc8ccdbb78fc13cc0d5d512109ac0ccce/.gitlab-ci.yml
+name: Build evalhyd-python wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/evalhyd-python.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-evalhyd-python.yml'
+      - 'docs/packages/evalhyd-python.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: evalhyd-python
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build evalhyd-python ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: evalhyd-python
+      version: ${{ matrix.version }}
+      # Upstream's GitHub mirror, where its wheel workflow runs; the mirror carries no tags, so this is the commit of tag v0.1.3.0
+      repository: ThibHlln/evalhyd-python
+      ref: fa92372fc8ccdbb78fc13cc0d5d512109ac0ccce
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      pre-build: |-
+        grep -qx "__version__ = '${{ matrix.version }}'" evalhyd/version.py
+        # The gitlab.irstea.fr URL of evalhyd-cpp in .gitmodules no longer resolves; upstream moved it to forge.inrae.fr,
+        # which intermittently redirects git requests to its Pages login
+        for attempt in 1 2 3 4 5; do
+          git -c url.https://forge.inrae.fr/hydroGR/evalhyd/evalhyd-cpp.git.insteadOf=https://gitlab.irstea.fr/HYCAR-Hydro/evalhyd/evalhyd-cpp.git \
+            submodule update --init --recursive --depth 1 && break
+          test "$attempt" -lt 5
+          sleep $((attempt * 30))
+        done
+        cp deps/evalhyd-cpp/LICENCE.rst LICENCE.evalhyd-cpp.rst
+        cp deps/xtl/LICENSE LICENSE.xtl
+        cp deps/xtensor/LICENSE LICENSE.xtensor
+        cp deps/xtensor-python/LICENSE LICENSE.xtensor-python
+        curl -sSfL -o LICENSE.pybind11 https://raw.githubusercontent.com/pybind/pybind11/v3.1.0/LICENSE
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream's CRPS_FROM_BS reference values assume unfused multiply-adds; GCC fuses them by default on riscv64
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true CPPFLAGS=-ffp-contract=off
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-extras: tests
+      cibw-test-sources: tests
+      cibw-test-command: >-
+        python -c "import importlib.metadata as m, evalhyd;
+        assert evalhyd.__version__ == '${{ matrix.version }}', evalhyd.__version__;
+        so = [str(p) for p in m.files('evalhyd-python') if str(p).endswith('.so')];
+        assert len(so) == 1 and so[0].startswith('evalhyd/_evalhyd.'), so;
+        lic = sorted(p.name for p in m.files('evalhyd-python') if '.dist-info/licenses/' in str(p));
+        assert lic == ['LICENCE.evalhyd-cpp.rst', 'LICENCE.rst', 'LICENSE.pybind11', 'LICENSE.xtensor', 'LICENSE.xtensor-python', 'LICENSE.xtl'], lic"
+        && cd evalhyd-python/tests && python run_all_tests.py
+
+  gpl_sources:
+    name: Collect GPL sources for evalhyd-python ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: evalhyd-python
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's libstdc++ and libgcc_s into the musllinux wheels.
+      packages: gcc
+
+  publish:
+    name: Publish evalhyd-python ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: evalhyd-python
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: evalhyd-python-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

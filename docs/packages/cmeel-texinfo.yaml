@@ -1,0 +1,33 @@
+package-name: cmeel-texinfo
+source-code: https://github.com/cmake-wheel/cmeel-texinfo.git
+license: GPL-3.0-or-later
+versions:
+- version: '7.1'
+  patched: true
+  tag: cmeel-texinfo-v7.1-20261230001314
+  files:
+  - python: 3.11:manylinux
+    filename: cmeel_texinfo-7.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 4fdc90c820cd0b5bb05fd8bffacd8081293e61ea6463058fb4ef02b4438b8c64
+    platform: manylinux
+    requires-python: '>= 3.8'
+  - python: 3.12:manylinux
+    filename: cmeel_texinfo-7.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 4fdc90c820cd0b5bb05fd8bffacd8081293e61ea6463058fb4ef02b4438b8c64
+    platform: manylinux
+    requires-python: '>= 3.8'
+  - python: 3.13:manylinux
+    filename: cmeel_texinfo-7.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 4fdc90c820cd0b5bb05fd8bffacd8081293e61ea6463058fb4ef02b4438b8c64
+    platform: manylinux
+    requires-python: '>= 3.8'
+  - python: 3.14:manylinux
+    filename: cmeel_texinfo-7.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 4fdc90c820cd0b5bb05fd8bffacd8081293e61ea6463058fb4ef02b4438b8c64
+    platform: manylinux
+    requires-python: '>= 3.8'
+  - python: 3.15:manylinux
+    filename: cmeel_texinfo-7.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 4fdc90c820cd0b5bb05fd8bffacd8081293e61ea6463058fb4ef02b4438b8c64
+    platform: manylinux
+    requires-python: '>= 3.8'

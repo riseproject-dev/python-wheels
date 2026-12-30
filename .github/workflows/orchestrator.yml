@@ -5,10 +5,13 @@ name: Orchestrator
 
 on:
   # A push to main is what a worker, a merge or a published wheel leaves: the
-  # tick follows at once. A tick that changes no state file pushes nothing,
-  # so the tick that its own push raises is the last of the chain.
+  # tick follows at once. A tick that changes no state file pushes only its
+  # report, .state/summary.md, and that push raises no tick: the tick that
+  # the push of a state file raises is the last of the chain.
   push:
     branches: [main]
+    paths-ignore:
+      - .state/summary.md
   # What GitHub reports without a push, like the checks of a pull request or
   # a build that failed, is read on the schedule.
   schedule:
@@ -30,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
-      group: publish-wheel # never merge while nightly.yml or a publish job pushes
+      group: publish-wheel # never push or merge while a publish job pushes
       cancel-in-progress: false
       queue: max
     steps:
@@ -51,9 +54,12 @@ jobs:
         with:
           enable-cache: false
 
-      # What PyPI, the RISE registry and the dashboard answered to the ticks
-      # before. A tick asks again only for what is no longer fresh, and gets
-      # an answer with no body when it did not change.
+      # What GitHub, PyPI, the RISE registry and the dashboard answered to the
+      # ticks before. A tick asks PyPI, the RISE registry and the dashboard
+      # again only for what is no longer fresh. It asks GitHub every time. Each
+      # of them answers with no body when nothing changed, which GitHub does
+      # not count against the rate limit. What PyPI lists for a whole package
+      # is not kept: see pipeline/upstream.py.
       - name: Restore the HTTP cache
         id: http-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
@@ -67,11 +73,12 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           # The log shows what the tick prints as it prints it, in order with
-          # the output of the git and gh commands it runs.
+          # the output of the git commands it runs.
           PYTHONUNBUFFERED: "1"
         run: |
           ci_scripts/git-identity.sh
-          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline tick --push
+          # `debug` logs every HTTP request of the tick with its answer.
+          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline --log-level debug tick --push
 
       - name: Save the HTTP cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0

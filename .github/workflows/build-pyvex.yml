@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pyvex.yml'
       - 'docs/packages/pyvex.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyvex.yml'
-      - 'docs/packages/pyvex.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

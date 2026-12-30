@@ -11,3 +11,6 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: '1.28'
+  files:
+  - python: 3.11-abi3:manylinux

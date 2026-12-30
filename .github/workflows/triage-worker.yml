@@ -50,7 +50,7 @@ jobs:
         # that changes the pipeline and is being tried out.
         with:
           # The session step does not remove the GITHUB_TOKEN that checkout
-          # persists, and git would push with it instead of the App token.
+          # persists.
           persist-credentials: false
 
       # The last step puts its commits on top of main. fetch-depth: 0 would
@@ -90,7 +90,7 @@ jobs:
           bot_id: ${{ steps.identity.outputs.id }}
           # With allowed_bots the action denies every command no rule allows,
           # unless auto mode is asked for.
-          claude_args: --permission-mode auto --model claude-sonnet-5-6
+          claude_args: --permission-mode auto --model claude-opus-5-5
           show_full_output: true
           prompt: /triage-package ${{ inputs.package }}
 
@@ -106,10 +106,11 @@ jobs:
       # docs/packages/<package>.yaml when its status is `triaged`. Check the
       # package file in code and commit it alone to main, then commit the state
       # file alone to main. Record needs-maintainer when the package file fails
-      # a check, or when the session failed or left no valid state file. git
-      # takes GH_TOKEN through the credential helper the session step
-      # configured. A run dispatched on another branch is a trial: it pushes
-      # nothing and prints what a run on main would have pushed.
+      # a check, or when the session failed or left no valid state file.
+      # Nothing is pushed with git: GitHub creates the commits again through
+      # its API, with GH_TOKEN, and signs them (pipeline/signed_push.py). A
+      # run dispatched on another branch is a trial: it pushes nothing and
+      # prints what a run on main would have pushed.
       - name: Push the package file and the state file
         if: always()
         env:
@@ -118,5 +119,5 @@ jobs:
           DRY_RUN: ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
-          uv run --with pyyaml --with packaging python -m pipeline record "$PACKAGE"
+          uv run --with pyyaml --with packaging --with requests-cache python -m pipeline record "$PACKAGE"
           --triage --run-url "$RUN_URL" $FAILED $DRY_RUN

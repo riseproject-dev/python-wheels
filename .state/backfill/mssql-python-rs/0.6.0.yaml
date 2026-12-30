@@ -1,0 +1,42 @@
+status: needs-maintainer
+run: 52494659567
+notes: |
+  Run 52494659567 (attempt 1, on baec4c63, after the timeout raise f3c4d5dd
+  "mssql-python-rs: fix build", 360 -> 720): the manylinux job (162401342512,
+  riscv-runner-14) passed in 106 min. The musllinux job (162401342387,
+  riscv-runner-40) was cancelled at its timeout-minutes of 720. Its last line
+  is "Compiling pyo3-async-runtimes v0.29.0" at 10:31:52Z, then nothing until
+  the cancel at 21:51:46Z.
+  The earlier run 52330886262 (musl job 161849519734, riscv-runner-9, limit
+  360) stalled at exactly the same line. So it hung twice, on two different
+  machines, at two different limits.
+  The crate that never finishes is most likely mssql-tds v0.6.0, not
+  pyo3-async-runtimes: it starts at 10:15:10Z, and mssql-py-core, which
+  depends on it, never starts. On the same hardware mssql-tds takes 19 min
+  for 0.6.0 on glibc (manylinux job: 10:10 -> 10:29), and mssql-tds 0.3.0
+  took 8 min on musl in the green 0.4.0 run 44095823147. All three used rustc
+  1.99.1, and the musl jobs used its riscv64gc-unknown-linux-musl host
+  toolchain. The previous worker's full QEMU run of the musl row
+  (quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80)
+  finished in 3 h 40 min, with the whole wheel built and the tests passing.
+  So the hang shows up only on real hardware and does not reproduce under
+  QEMU. A third run would be needed to test any fix, so none was committed.
+  A timeout raise to 1440 would likely just hang for 24 h. This is not a
+  runner flake, because a job that hit its timeout does not count as one.
+  Two causes would explain it on hardware but not under QEMU: a
+  memory-ordering race or deadlock in the musl-host rustc (the QEMU host
+  is x86, which orders memory more strictly), or memory thrash from the musl
+  rustc's allocator on a big crate with fat LTO (profile.release lto = true).
+  Question for the maintainer, with options:
+  1. Raise build_wheels timeout-minutes 720 -> 1440 (the next rung) and set
+     backfilling with run: null. This costs a riscv64 runner for up to 24 h,
+     probably for nothing.
+  2. Try a workaround in the workflow for the musl row only, e.g.
+     CARGO_BUILD_JOBS=1 and CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, or a
+     newer musl-host rustc. Watch the next run's musl job live, and check
+     whether rustc is using CPU or is stuck (top or memory on the runner).
+  3. Park 0.6.0 (status: parked). Note: 0.4.0 (its 3.11-abi3 slots) and
+     0.5.0 are pending too, and no other version of the package starts while
+     this file is needs-maintainer.
+  Still open, outside this version: 0.4.0 has no cp311 patch, and its build
+  will fail the wheel-tag assertion until 0002 is rebased on 5fb832bb.

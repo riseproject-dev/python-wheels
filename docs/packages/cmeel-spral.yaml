@@ -1,0 +1,12 @@
+package-name: cmeel-spral
+source-code: https://github.com/cmake-wheel/cmeel-spral.git
+license: BSD-3-Clause
+versions:
+- version: 2025.9.18
+  tag: cmeel-spral-v2025.9.18-20261230063741
+  files:
+  - python: 3.11:manylinux
+    filename: cmeel_spral-2025.9.18-2-py3-none-manylinux_2_39_riscv64.whl
+    sha256: cc440a6cd51d27f099f26f789e814108d67a26b7d99216ce06cf5d653455a1cc
+    platform: manylinux
+    requires-python: '>= 3.10'

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-cmarkgfm.yml'
       - 'docs/packages/cmarkgfm.yaml'
       - 'patches/cmarkgfm/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmarkgfm.yml'
-      - 'docs/packages/cmarkgfm.yaml'
-      - 'patches/cmarkgfm/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

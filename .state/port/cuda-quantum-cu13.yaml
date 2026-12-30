@@ -1,5 +1,8 @@
-status: parked
+status: blocked
 notes: |
+  Set to blocked 2026-12-28 (was parked): The package requires CUDA. The cu13 build of CUDA-Q requires, outside macOS, the NVIDIA runtime wheels custatevec-cu13, cutensornet-cu13, cudensitymat-cu13, nvidia-cublas, nvidia-curand, nvidia-cusparse, nvidia-cuda-runtime and cupy-cuda13x, none of which has a riscv64 wheel or source.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
   Parked by the maintainer (2026-12-27): a CUDA package, and CUDA does not
   support riscv64.
   PyPI 0.17.0 (Apache-2.0) has cp311-cp314 manylinux_2_28 x86_64/aarch64 and

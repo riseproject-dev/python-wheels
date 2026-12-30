@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-shellcheck-py.yml'
       - 'docs/packages/shellcheck-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-shellcheck-py.yml'
-      - 'docs/packages/shellcheck-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -19,3 +19,14 @@ versions:
     filename: cyclonedds-11.0.1-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 5878e0c26741c7e1c6cbc2fc06e8ac732cde96403e88f97497473714b835a417
     requires-python: '>=3.10'
+- version: 11.1.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 11.1.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

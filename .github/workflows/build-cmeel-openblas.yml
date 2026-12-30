@@ -1,0 +1,161 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-openblas/blob/v0.3.31.c0/.github/workflows/release.yml
+name: Build cmeel-openblas wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-openblas.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-openblas.yml'
+      - 'docs/packages/cmeel-openblas.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-openblas
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-openblas ${{ matrix.version }} py3-none-manylinux_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "cmeel-openblas"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/cmeel-openblas"
+      ref: "v${{ matrix.version }}.c0"
+      artifact-tag: "py3-none-manylinux_riscv64"
+      timeout-minutes: 180
+      checkout-submodules: "true"
+      pre-build: |-
+        # The wheel would carry no licence text: name OpenBLAS's own and the bundled netlib LAPACK's.
+        sed -i '/^\[project\]$/a license-files = ["OpenBLAS/LICENSE", "OpenBLAS/lapack-netlib/LICENSE"]' pyproject.toml
+        grep -n '^license-files' pyproject.toml
+      cibw-build: "cp313-manylinux_riscv64"
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=DEBUG"
+      cibw-repair-wheel-command: ''
+
+  verify_wheels:
+    name: Test cmeel-openblas ${{ matrix.version }} py3-none-manylinux_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      CMEEL_OPENBLAS_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cmeel-openblas-${{ env.CMEEL_OPENBLAS_VERSION }}-py3-none-manylinux_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python3 - wheelhouse/*.whl "$CMEEL_OPENBLAS_VERSION" <<'EOF'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert "cmeel.prefix/lib/libopenblas.so.0.3" in names, names
+          assert "cmeel.prefix/include/openblas/cblas.h" in names, names
+          assert "cmeel.prefix/lib/cmake/OpenBLAS/OpenBLASConfig.cmake" in names, names
+          assert f"cmeel_openblas-{sys.argv[2]}.dist-info/licenses/OpenBLAS/LICENSE" in names, names
+          assert f"cmeel_openblas-{sys.argv[2]}.dist-info/licenses/OpenBLAS/lapack-netlib/LICENSE" in names, names
+          EOF
+
+      - name: Smoke-test the built library
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-venv
+          python3 -m venv .venv
+          . .venv/bin/activate
+          # gotcha 234: stock Ubuntu 24.04 apt pip (24.0) has zero manylinux_*_riscv64
+          # tags, so it rejects the riscv64 wheel outright without upgrading first.
+          pip install -q --upgrade pip
+          pip install -q cmeel
+          pip install -q wheelhouse/*.whl
+          python3 - <<'EOF'
+          import ctypes, pathlib, sysconfig
+          lib = pathlib.Path(sysconfig.get_paths()["purelib"]) / "cmeel.prefix/lib/libopenblas.so"
+          blas = ctypes.CDLL(str(lib))
+          blas.openblas_get_config.restype = ctypes.c_char_p
+          print(lib, blas.openblas_get_config().decode())
+          blas.cblas_ddot.restype = ctypes.c_double
+          x = (ctypes.c_double * 3)(1.0, 2.0, 3.0)
+          y = (ctypes.c_double * 3)(4.0, 5.0, 6.0)
+          assert blas.cblas_ddot(3, x, 1, y, 1) == 32.0
+          n, nrhs = ctypes.c_int(2), ctypes.c_int(1)
+          a = (ctypes.c_double * 4)(2.0, 1.0, 1.0, 3.0)
+          b = (ctypes.c_double * 2)(3.0, 5.0)
+          ipiv = (ctypes.c_int * 2)()
+          info = ctypes.c_int()
+          blas.dgesv_(ctypes.byref(n), ctypes.byref(nrhs), a, ctypes.byref(n), ipiv, b, ctypes.byref(n), ctypes.byref(info))
+          assert info.value == 0 and abs(b[0] - 0.8) < 1e-12 and abs(b[1] - 1.4) < 1e-12, (info.value, list(b))
+          EOF
+
+  gpl_sources:
+    name: Collect GPL sources for cmeel-openblas ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: cmeel-openblas
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's libgfortran into the wheel.
+      packages: gcc
+
+  publish:
+    name: Publish cmeel-openblas ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-openblas
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: cmeel-openblas-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

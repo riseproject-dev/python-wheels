@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fast-json-repair.yml'
       - 'docs/packages/fast-json-repair.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fast-json-repair.yml'
-      - 'docs/packages/fast-json-repair.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

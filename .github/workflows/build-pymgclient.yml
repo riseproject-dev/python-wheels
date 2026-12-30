@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pymgclient.yml'
       - 'docs/packages/pymgclient.yaml'
       - 'patches/pymgclient/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymgclient.yml'
-      - 'docs/packages/pymgclient.yaml'
-      - 'patches/pymgclient/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

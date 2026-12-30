@@ -1,0 +1,74 @@
+package-name: passagemath-plantri
+source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-plantri
+license: GPL-2.0-or-later AND Apache-2.0
+versions:
+- version: 10.8.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.15
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.17
+  tag: passagemath-plantri-v10.8.17-20261230024807
+  files:
+  - python: 3.11:manylinux
+    filename: passagemath_plantri-10.8.17-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 165de3aad2e4f7e041625021d0eb2d32664c71f57d973225bdcc10cfcd34a95d
+    requires-python: <3.15,>=3.11
+  - python: 3.11:musllinux
+    filename: passagemath_plantri-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 47e9464ef9f302ffa7ab9fe5e74ca0ace43157369630abb2cc66440d3550da13
+    requires-python: <3.15,>=3.11
+  - python: 3.12-abi3:manylinux
+    filename: passagemath_plantri-10.8.17-cp312-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 100aff032de24c97823a200affdc661d35e790700576f1926df024621c4b13f3
+    requires-python: <3.15,>=3.11
+  - python: 3.12-abi3:musllinux
+    filename: passagemath_plantri-10.8.17-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 8bd800328c43234b6069768633b3ebfd32fe422f4f7b9e4859b38578fd0cedd7
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:manylinux
+    filename: passagemath_plantri-10.8.17-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ee52aa11e42ae0ed38065c08f7093ebc0575ec0a1a72a205cf38e5ac17e94961
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:musllinux
+    filename: passagemath_plantri-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 82b41949d740d939e431b9597b9fe878bfdf7ab445858465db5cee6e52492b18
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: plantri

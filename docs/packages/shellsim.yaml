@@ -2,6 +2,96 @@ package-name: shellsim
 source-code: https://github.com/rjpower/shellsim
 license: Apache-2.0
 versions:
+- version: 0.1.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.2
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.3
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.4
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.5
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.7
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.8
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.9
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.10
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.11
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.12
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.13
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.14
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.15
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.16
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.17
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.18
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.19
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.20
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.21
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.22
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.25
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.27
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.29
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.33
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.34
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.35
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.36
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.37
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.1.38
+  files:
+  - python: 3.11-abi3:manylinux
 - version: 0.1.39
   tag: shellsim-v0.1.39-20261216151004
   files:

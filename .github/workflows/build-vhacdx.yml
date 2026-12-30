@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-vhacdx.yml'
       - 'docs/packages/vhacdx.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vhacdx.yml'
-      - 'docs/packages/vhacdx.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

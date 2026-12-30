@@ -31,11 +31,6 @@ on:
     paths:
       - '.github/workflows/build-adbc-driver-sqlite.yml'
       - 'docs/packages/adbc-driver-sqlite.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-adbc-driver-sqlite.yml'
-      - 'docs/packages/adbc-driver-sqlite.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-chematic.yml'
       - 'docs/packages/chematic.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-chematic.yml'
-      - 'docs/packages/chematic.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

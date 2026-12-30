@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-fill-voids.yml'
       - 'docs/packages/fill-voids.yaml'
       - 'patches/fill-voids/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fill-voids.yml'
-      - 'docs/packages/fill-voids.yaml'
-      - 'patches/fill-voids/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

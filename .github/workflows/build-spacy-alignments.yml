@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-spacy-alignments.yml'
       - 'docs/packages/spacy-alignments.yaml'
       - 'patches/spacy-alignments/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-spacy-alignments.yml'
-      - 'docs/packages/spacy-alignments.yaml'
-      - 'patches/spacy-alignments/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -48,8 +42,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: spacy-alignments
-      # python_requires caps Python below 3.14 and pyo3 0.24 supports up to 3.13.
-      python-exclude: 'cp39 cp314* cp315*'
       version: ${{ inputs.version }}
 
   build_wheels:

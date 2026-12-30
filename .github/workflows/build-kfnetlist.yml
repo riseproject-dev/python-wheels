@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-kfnetlist.yml'
       - 'docs/packages/kfnetlist.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kfnetlist.yml'
-      - 'docs/packages/kfnetlist.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

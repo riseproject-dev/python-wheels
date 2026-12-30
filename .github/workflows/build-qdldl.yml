@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-qdldl.yml'
       - 'docs/packages/qdldl.yaml'
       - 'patches/qdldl/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-qdldl.yml'
-      - 'docs/packages/qdldl.yaml'
-      - 'patches/qdldl/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -68,7 +62,9 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # numpy is a build-time requirement too, and has no riscv64 wheel on
       # public PyPI; scipy is only needed at test time. Both are on our registry.
-      cibw-environment-linux: "CMAKE_GENERATOR=\"Unix Makefiles\""
+      # CIBW_ENVIRONMENT_LINUX replaces the CIBW_ENVIRONMENT that carries the
+      # registry index, so it has to name the index again.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy CMAKE_GENERATOR=\"Unix Makefiles\""
       cibw-test-environment: "PIP_ONLY_BINARY=numpy,scipy"
       cibw-test-requires: "pytest"
       cibw-test-command: "python -c \"import importlib.metadata as m; f = sorted(str(p).split('licenses/', 1)[1] for p in m.files('qdldl') if '.dist-info/licenses/' in str(p)); assert f == ['LICENSE', 'LICENSE.amd'], f\" && python -m pytest {project}/tests"

@@ -1,0 +1,12 @@
+package-name: cmeel-automake
+source-code: https://github.com/cmake-wheel/cmeel-automake.git
+license: GPL-3.0-or-later
+versions:
+- version: '1.18'
+  tag: cmeel-automake-v1.18-20261230031621
+  files:
+  - python: 3.11:manylinux
+    filename: cmeel_automake-1.18-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: f84ecf2051fa30714ada7ec51a9a636dd88fc0fbe79f8c944b0e4297dcd726f3
+    platform: manylinux
+    requires-python: '>= 3.9'

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-embedded-postgres.yml'
       - 'docs/packages/embedded-postgres.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-embedded-postgres.yml'
-      - 'docs/packages/embedded-postgres.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

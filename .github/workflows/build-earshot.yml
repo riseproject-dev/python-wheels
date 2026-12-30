@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-earshot.yml'
       - 'docs/packages/earshot.yaml'
       - 'patches/earshot/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-earshot.yml'
-      - 'docs/packages/earshot.yaml'
-      - 'patches/earshot/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

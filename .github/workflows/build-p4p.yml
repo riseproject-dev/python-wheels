@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-p4p.yml'
       - 'docs/packages/p4p.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-p4p.yml'
-      - 'docs/packages/p4p.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

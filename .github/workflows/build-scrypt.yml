@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-scrypt.yml'
       - 'docs/packages/scrypt.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scrypt.yml'
-      - 'docs/packages/scrypt.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

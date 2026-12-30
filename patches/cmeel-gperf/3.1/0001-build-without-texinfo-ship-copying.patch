@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] Build gperf without texinfo and ship its licence
+
+Keep the release tarball's timestamps: with DOWNLOAD_EXTRACT_TIMESTAMP
+OFF the extracted gperf.texi can look newer than the gperf.info,
+gperf.pdf and gperf.html the tarball ships, so make rebuilds them with
+makeinfo, texi2pdf and texi2html. With the archive times kept, the
+shipped documentation is up to date and is installed as it is.
+
+Drop cmeel-texinfo from the build requirements, as nothing runs it any
+more. It has no riscv64 wheel and no sdist, so pip cannot resolve it.
+
+Run gperf's test suite with -j1: every check-* target in tests/Makefile
+links and runs the same ./aout, so the parallel build that cmeel runs makes them
+race and fail with "./aout: not found" or wrong lookup results.
+
+Install gperf's COPYING next to the README, as the wheel otherwise
+ships no licence.
+
+Upstream-Status: Inappropriate [riscv64 lacks cmeel-texinfo; the -j1 tests and COPYING install are to upstream, not yet submitted]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index edb49b6..47e0a4e 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -8,13 +8,14 @@ include(ExternalProject)
+ ExternalProject_Add(
+   gperf
+   URL "https://ftpmirror.gnu.org/gnu/gperf/gperf-${GPERF_VERSION}.tar.gz"
+-  DOWNLOAD_EXTRACT_TIMESTAMP OFF
++  DOWNLOAD_EXTRACT_TIMESTAMP ON
+   BUILD_IN_SOURCE ON
+   CONFIGURE_COMMAND "./configure" "--prefix=${CMAKE_INSTALL_PREFIX}"
+   #"--with-bugurl=https://github.com/cmake-wheel/cmeel-gperf/issues"
+   BUILD_COMMAND "make"
+-  TEST_COMMAND "make" "check"
++  TEST_COMMAND "make" "-j1" "check"
+   INSTALL_COMMAND "make" "install")
+ 
+ # dummy file for install target
+ install(FILES README.md DESTINATION share/cmeel-gperf/)
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/gperf-prefix/src/gperf/COPYING" DESTINATION share/cmeel-gperf/)
+diff --git a/pyproject.toml b/pyproject.toml
+index d209be7..7a21acc 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [build-system]
+ build-backend = "cmeel.build"
+-requires = ["cmeel[build]", "cmeel-texinfo"]
++requires = ["cmeel[build]"]
+ 
+ [project]
+ description = "cmeel distribution for gperf"

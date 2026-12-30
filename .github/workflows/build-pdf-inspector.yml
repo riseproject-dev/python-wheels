@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pdf-inspector.yml'
       - 'docs/packages/pdf-inspector.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pdf-inspector.yml'
-      - 'docs/packages/pdf-inspector.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

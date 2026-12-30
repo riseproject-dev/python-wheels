@@ -2,6 +2,33 @@ package-name: cysignals
 source-code: https://github.com/sagemath/cysignals
 license: GNU Lesser General Public License v3 or later (LGPLv3+)
 versions:
+- version: 1.12.5
+  tag: cysignals-v1.12.5-20261228140104
+  files:
+  - python: 3.11:manylinux
+    filename: cysignals-1.12.5-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5c27e5870c7722bd3ada820f261994d420716fffe0d23ba77302fb91a9114c43
+    requires-python: <3.14,>=3.9
+  - python: 3.11:musllinux
+    filename: cysignals-1.12.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 05288e9b93f1dd3dbf7a2cce54e8d69f907114659bbc9f7430b1b34f4364d3e6
+    requires-python: <3.14,>=3.9
+  - python: 3.12:manylinux
+    filename: cysignals-1.12.5-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 35ae1f00fe5d853ffec26aa2c3bdb25742628323252cb1bf0c6a25491bd6e72e
+    requires-python: <3.14,>=3.9
+  - python: 3.12:musllinux
+    filename: cysignals-1.12.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: d9ca42dd43e50deef6aed86696e3f1343e56d859e6d98d9395d241d3ee5923ba
+    requires-python: <3.14,>=3.9
+  - python: 3.13:manylinux
+    filename: cysignals-1.12.5-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 669e650825f0db2fda61e61dd9e089d695a289e8cd7a14845d1d58739f4a1339
+    requires-python: <3.14,>=3.9
+  - python: 3.13:musllinux
+    filename: cysignals-1.12.5-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: f98d5ca061cd842e4d482d29e8457b3ec4a343d724f135c26d6af85232b799dc
+    requires-python: <3.14,>=3.9
 - version: 1.12.6
   tag: cysignals-v1.12.6-20260908082613
   files:
@@ -68,33 +95,45 @@ versions:
     requires-python: '>=3.13'
 - version: 1.13.1
   license: LGPL-3.0-or-later
-  tag: cysignals-v1.13.1-20261013020010
+  tag: cysignals-v1.13.1-20261230132421
   files:
   - python: 3.13:manylinux
     filename: cysignals-1.13.1-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 1aca01f5c90dfffad293a923d248bc246dd0168d57e5e51821d38b88f584ea88
+    sha256: a02d89f44059ec7ab778cdeab476fc60704c1d68a0c096cfd537fffb085c7769
     requires-python: '>=3.13'
   - python: 3.13:musllinux
     filename: cysignals-1.13.1-cp313-cp313-musllinux_1_2_riscv64.whl
-    sha256: 144eb060bb6ab140863f867c3b2ef1548a7cff656ed90b57810ae0806d6f5c5d
+    sha256: e61b83fca22d6ff837ba17fb723a617373b959427c1b966e4b0adcbe39e30949
     requires-python: '>=3.13'
   - python: 3.14:manylinux
     filename: cysignals-1.13.1-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: bed09236bc597364b289a1d693a02d92f3c29ecab08b2da0350a289e1ad2d122
+    sha256: 67cf8f5c093a572b3e50795194c208c2fde1cfe98f508945c1245dbcfcd6251a
     requires-python: '>=3.13'
   - python: 3.14:musllinux
     filename: cysignals-1.13.1-cp314-cp314-musllinux_1_2_riscv64.whl
-    sha256: c0d7bd9edf83324d66ea22603001bd8f66b5885d06239ccfe03b0dd5e0d4b51c
+    sha256: 864dd6bea00df30c3db5b3e540c06b3969f9c369c5f1f22181326dd09d94084d
     requires-python: '>=3.13'
   - python: 3.14t:manylinux
     filename: cysignals-1.13.1-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4e5f598fc3e4c4292c932701686e10f9aaacc78efd83e8fb51e591bf8fd09ff2
+    sha256: 7444ffb68af8492e8690e8ae9319eaf6463bd3efba585c0f843752bfe85bfbef
     requires-python: '>=3.13'
   - python: 3.14t:musllinux
     filename: cysignals-1.13.1-cp314-cp314t-musllinux_1_2_riscv64.whl
-    sha256: deab7be077820410383701b122bb2da3b24a01caf1c509ee6dee98580aeb445d
+    sha256: 2a759d36957a703bd2e5c98b90a734dff35fa86e405f25975979c6c778fd0156
     requires-python: '>=3.13'
   - python: 3.15:manylinux
+    filename: cysignals-1.13.1-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9dc6a2896c199701f50604747dbdbb11c7cf90f5978904320ea9c20aa9611921
+    requires-python: '>=3.13'
   - python: 3.15:musllinux
+    filename: cysignals-1.13.1-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: e049cda95d4cd569f9074a900f276b4237659b8b82a966054eec841ce69f6319
+    requires-python: '>=3.13'
   - python: 3.15t:manylinux
+    filename: cysignals-1.13.1-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: be978d38795c14a569c6c3b5786529791b997165e3b30e8c92a59048d5b01a63
+    requires-python: '>=3.13'
   - python: 3.15t:musllinux
+    filename: cysignals-1.13.1-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 8fcea6ec4c76599ef13af884364dfebd2c5a5ada1156390eefd6c89c00ad691a
+    requires-python: '>=3.13'

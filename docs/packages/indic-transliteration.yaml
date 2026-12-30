@@ -1,0 +1,35 @@
+package-name: indic-transliteration
+source-code: https://github.com/indic-transliteration/indic_transliteration_py
+license: MIT
+versions:
+- version: 2.5.0
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 2.6.0
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 2.7.0
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 2.7.1
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 2.7.2
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 2.7.3
+  files:
+  - python: 3.12-abi3:manylinux
+- version: 2.7.4
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.7.5
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 2.7.6
+  tag: indic-transliteration-v2.7.6-20261229163957
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: indic_transliteration-2.7.6-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: ba6e550988300c37599330569b19549ed1f72101e715eedc3415c342363fbd7f
+    requires-python: '>=3.10'

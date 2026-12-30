@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-hdf5plugin.yml'
       - 'docs/packages/hdf5plugin.yaml'
       - 'patches/hdf5plugin/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hdf5plugin.yml'
-      - 'docs/packages/hdf5plugin.yaml'
-      - 'patches/hdf5plugin/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

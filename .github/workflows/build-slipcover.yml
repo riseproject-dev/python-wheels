@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-slipcover.yml'
       - 'docs/packages/slipcover.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-slipcover.yml'
-      - 'docs/packages/slipcover.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

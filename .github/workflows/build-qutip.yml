@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-qutip.yml'
       - 'docs/packages/qutip.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-qutip.yml'
-      - 'docs/packages/qutip.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -60,7 +55,11 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,scipy,matplotlib"
+      # CIBW_ENVIRONMENT_LINUX replaces the reusable workflow's CIBW_ENVIRONMENT, which carries
+      # the RISE index; without it the scipy>=1.13 build requirement of 5.4.0 has no wheel.
+      cibw-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_ONLY_BINARY=numpy,scipy,matplotlib
       cibw-test-environment: MPLBACKEND=Agg PYTHONUNBUFFERED=1
       cibw-test-requires: >-
         pytest pytest-rerunfailures pytest-timeout ipython loky!=3.5.0 tqdm mpmath

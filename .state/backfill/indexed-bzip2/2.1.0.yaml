@@ -1,0 +1,32 @@
+status: backfilling
+run: null
+notes: |
+  Run 52726287682 (attempt 1): all 16 build jobs failed in pre-build after about
+  1 minute. Patch 0002, copied from 2.0.1, does not apply
+  ("patch failed: src/tests/testPythonWrappers.py:314"), because 2.1.0 rewrote
+  that test file. This is the first fix for 2.1.0.
+
+  Fix commit "indexed-bzip2: fix build":
+  - Patch 0002 refreshed for 2.1.0. rapidgzip stays optional, the rapidgzip-only
+    tests are skipped, and so are the gzip cases of the mixed tests.
+  - Patch 0001 refreshed. Since 2.0.0 the package dir links src/ instead of
+    external/, so the old "external/cxxopts/LICENSE" entry matched nothing and
+    the verify step would have failed. license-files now names
+    src/external/{cxxopts/LICENSE,libsais/LICENSE,bzip2/COPYING}, because
+    libsais and bzip2 are compiled in by default.
+  - The verify step of build-indexed-bzip2.yml accepts the 1.x external/ and
+    the 2.x src/external/ paths, and requires the libsais and bzip2 licences
+    for 2.x.
+
+  Local check: porting-agent ubuntu-24.04-riscv:latest, linux/riscv64 manifest
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5, QEMU,
+  CPython 3.12. Patches apply, the wheel builds in 5 minutes, and
+  testPythonWrappers.py passed in 36 minutes (CI=true, numpy from the RISE
+  index). The verify script passes on that wheel. Not run locally:
+  cibuildwheel's manylinux/musllinux images, and the other interpreters.
+
+  For later workers: 2.0.0 and 2.0.1 have the same "external/cxxopts/LICENSE"
+  problem in patch 0001 and need the same refresh. The new verify step requires
+  it for every 2.x version.
+
+  Next: the orchestrator dispatches a new build. If it fails, read its log.

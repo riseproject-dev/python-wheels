@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-hogql-parser-rs.yml'
       - 'docs/packages/hogql-parser-rs.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hogql-parser-rs.yml'
-      - 'docs/packages/hogql-parser-rs.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-deflate.yml'
       - 'docs/packages/deflate.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-deflate.yml'
-      - 'docs/packages/deflate.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-dbmate-bin.yml'
       - 'docs/packages/dbmate-bin.yaml'
       - 'patches/dbmate-bin/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dbmate-bin.yml'
-      - 'docs/packages/dbmate-bin.yaml'
-      - 'patches/dbmate-bin/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

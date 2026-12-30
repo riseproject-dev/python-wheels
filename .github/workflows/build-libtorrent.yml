@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-libtorrent.yml'
       - 'docs/packages/libtorrent.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-libtorrent.yml'
-      - 'docs/packages/libtorrent.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -42,8 +37,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: libtorrent
-      # Boost 1.83 Boost.Python accesses ob_refcnt in free-threaded builds.
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

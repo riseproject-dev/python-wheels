@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-cascadio.yml'
       - 'docs/packages/cascadio.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cascadio.yml'
-      - 'docs/packages/cascadio.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

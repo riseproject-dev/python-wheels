@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-glean-sdk.yml'
       - 'docs/packages/glean-sdk.yaml'
       - 'patches/glean-sdk/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-glean-sdk.yml'
-      - 'docs/packages/glean-sdk.yaml'
-      - 'patches/glean-sdk/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

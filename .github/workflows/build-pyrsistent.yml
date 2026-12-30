@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyrsistent.yml'
       - 'docs/packages/pyrsistent.yaml'
       - 'patches/pyrsistent/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyrsistent.yml'
-      - 'docs/packages/pyrsistent.yaml'
-      - 'patches/pyrsistent/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

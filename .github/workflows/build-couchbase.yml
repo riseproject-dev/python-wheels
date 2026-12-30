@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-couchbase.yml'
       - 'docs/packages/couchbase.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-couchbase.yml'
-      - 'docs/packages/couchbase.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

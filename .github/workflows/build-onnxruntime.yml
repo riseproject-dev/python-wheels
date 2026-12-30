@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-onnxruntime.yml'
       - 'docs/packages/onnxruntime.yaml'
       - 'patches/onnxruntime/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-onnxruntime.yml'
-      - 'docs/packages/onnxruntime.yaml'
-      - 'patches/onnxruntime/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

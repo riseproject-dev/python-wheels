@@ -28,11 +28,6 @@ on:
     paths:
       - '.github/workflows/build-espeakng-loader.yml'
       - 'docs/packages/espeakng-loader.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-espeakng-loader.yml'
-      - 'docs/packages/espeakng-loader.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

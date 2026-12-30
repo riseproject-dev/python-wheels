@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-minify-html.yml'
       - 'docs/packages/minify-html.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-minify-html.yml'
-      - 'docs/packages/minify-html.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

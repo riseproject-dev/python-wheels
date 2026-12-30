@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-textual-speedups.yml'
       - 'docs/packages/textual-speedups.yaml'
       - 'patches/textual-speedups/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-textual-speedups.yml'
-      - 'docs/packages/textual-speedups.yaml'
-      - 'patches/textual-speedups/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

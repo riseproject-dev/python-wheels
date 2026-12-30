@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-suitesparse-graphblas.yml'
       - 'docs/packages/suitesparse-graphblas.yaml'
       - 'patches/suitesparse-graphblas/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-suitesparse-graphblas.yml'
-      - 'docs/packages/suitesparse-graphblas.yaml'
-      - 'patches/suitesparse-graphblas/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

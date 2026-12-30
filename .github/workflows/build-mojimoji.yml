@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-mojimoji.yml'
       - 'docs/packages/mojimoji.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mojimoji.yml'
-      - 'docs/packages/mojimoji.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-fastar.yml'
       - 'docs/packages/fastar.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastar.yml'
-      - 'docs/packages/fastar.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

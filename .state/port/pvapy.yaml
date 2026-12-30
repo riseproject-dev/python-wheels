@@ -1,2 +1,41 @@
-status: parked
-notes: 'Not in .queue.yml at all; found while mining the epics-base org after p4p/pvxslibs/epicscorelibs landed. Unlike p4p, its PyPI requires_dist has no epicscorelibs/pvxslibs dependency - confirmed why by downloading and inspecting the real cp312 manylinux2014_x86_64 wheel directly (unzip -l + readelf -d): pvaccess.so dynamically links 10 EPICS libraries (libCom/libca/libdbCore/libdbRecStd/libpvAccess/libpvAccessCA/libpvAccessIOC/libpvData/libpvDatabase/libpvaClient/libnt) plus boost_python/boost_numpy, and the wheel bundles its OWN from-source-built copies of all of them under pvaccess/lib/linux-x86_64/ (33 .so files, ~10MB) rather than depending on this registry''s already-published epicscorelibs/pvxslibs wheels at all. This is the OLD-STYLE EPICS stack (Channel Access + pvAccessCPP + pvDataCPP + pvDatabaseCPP), distinct from and larger in scope than pvxslibs'' own modern PVXS-based build - building it from source means standing up EPICS_BASE itself (Com/ca/dbCore/dbRecStd) plus the full C++ pvAccess layer plus a separate boost_python/boost_numpy build per interpreter, each layer needing its own riscv64 verification. Comparable to or larger than pvxslibs'' own dedicated porting effort, not a routine mining-pass candidate. Parked pending a dedicated pass with real build-system investigation (upstream has no setup.py at the obvious tag path checked this pass; needs locating the actual build driver - likely a Makefile-based EPICS build wrapped by a custom setup.py or scons). No worktree/branch/PR created.'
+status: needs-maintainer
+version: 5.6.0
+run: null
+notes: |
+  PR #6670 (draft), head 6d4f04e48, port of 5.6.0 (still PyPI's latest on
+  2026-12-30; pypi.riseproject.dev/simple/pvapy/ is 404). No review or
+  comment on the PR. No build has been dispatched on the head yet, because
+  the PR's check_patches is red.
+
+  The red check_patches (run 52762258394, and 52762256981) comes from main,
+  not from pvapy. The check diffs the PR's base.sha 4778cd5ae against the
+  merge commit, and that base is older than 58d61398c "warp-lang: fix build"
+  (main, 10:28), which added
+  patches/warp-lang/1.14.0/0005-clang-support-LLVM-19-22-APIs-and-fix-diagnostics-li.patch
+  with "Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147..., in v1.16.0]".
+  ci_scripts/check_patch.py rejects that: it wants exactly one bracketed
+  URL. It fails for current main too: check_patch.py 4778cd5ae origin/main
+  reports the same error. All three pvapy patches pass
+  (check_patch.py 06e92eb9a origin/package/pvapy reports no error).
+  A port branch may only touch pvapy files, so this worker cannot fix it,
+  and a rerun replays the same merge commit and fails again.
+
+  Question for the maintainer: fix the warp-lang 0005 header on main, for
+  example "Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147a6d19c3a01159a145d50c56ec1f34101]",
+  with "in v1.16.0" moved into the patch body. This also turns check_patches
+  red for every other PR whose base is older than 58d61398c. Then set this
+  file back to porting. The PR needs a new pull_request event so that the
+  check runs on a merge commit with the fixed patch: a push to
+  package/pvapy, or close and reopen the PR. If nothing is pushed, the
+  next worker should rebase package/pvapy on main. Every commit on it is
+  by the configured identity. If the header stays as it is, the PR cannot
+  merge.
+
+  Earlier state, still valid: build 52728124058 (on 67f689fd8) had cp311,
+  cp312, cp313 and cp314 green (cp312 run_tests.sh, 114 passed). cp314t
+  failed on Boost.Python 1.87 ob_refcnt. Patch 0003 (backport of
+  boostorg/python cbdf1ce2, 3e7be69e and a40bb656) fixes it, and was
+  validated locally for cp314t under QEMU
+  (quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  1 h 30 min): wheel built, run_tests.sh 114 passed. This iteration ran no
+  local build: there was no pvapy failure to reproduce.

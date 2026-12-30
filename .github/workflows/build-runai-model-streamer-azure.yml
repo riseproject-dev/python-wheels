@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-runai-model-streamer-azure.yml'
       - 'docs/packages/runai-model-streamer-azure.yaml'
       - 'patches/runai-model-streamer-azure/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-runai-model-streamer-azure.yml'
-      - 'docs/packages/runai-model-streamer-azure.yaml'
-      - 'patches/runai-model-streamer-azure/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -60,8 +54,6 @@ jobs:
     with:
       package: runai-model-streamer-azure
       version: ${{ inputs.version }}
-      # runai-model-streamer requires torch, which has riscv64 wheels for cp312-cp314 only.
-      python-exclude: 'cp39 cp31[01] cp315*'
 
   bazel:
     needs: [setup]

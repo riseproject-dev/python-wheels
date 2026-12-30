@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-tesserocr.yml'
       - 'docs/packages/tesserocr.yaml'
       - 'patches/tesserocr/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tesserocr.yml'
-      - 'docs/packages/tesserocr.yaml'
-      - 'patches/tesserocr/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

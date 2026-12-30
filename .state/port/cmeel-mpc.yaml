@@ -1,2 +1,49 @@
 status: blocked-on-dependency
-notes: 'Not in .queue.yml at all; found in the same cmake-wheel sibling sweep. GNU MPC (license not resolved from the wheel''s own metadata - LGPL-family per upstream, not independently confirmed this pass). Depends on both cmeel-gmp and cmeel-mpfr as arch-specific build-time prefixes, neither published yet (cmeel-gmp PR #4822, cmeel-mpfr blocked above) - doubly blocked. Verified via the real published x86_64 wheel that the lib file is libmpc.so.3.3.1. Revisit once both cmeel-gmp and cmeel-mpfr publish, and confirm the exact license at that point. Re-checked 2026-12-22: cmeel-gmp 6.3.0 is now on RISE; only cmeel-mpfr is still missing. Still blocked.'
+version: 1.3.1
+blocked_on:
+- cmeel-gmp==6.3.0
+- cmeel-mpfr==4.2.2
+- cmeel-texinfo==7.1
+notes: |
+  Port worker 2026-12-30. Gap still genuine: cmeel-mpc 1.3.1 (latest on PyPI,
+  tag v1.3.1.c2 of https://github.com/cmake-wheel/cmeel-mpc) ships py3-none
+  wheels for manylinux_2_28 x86_64/aarch64, musllinux_1_1 x86_64 and macOS
+  only, no sdist, nothing on pypi.riseproject.dev. No package/cmeel-mpc
+  branch and no pull request exist.
+
+  Blocker: the setup matrix of 1.3.1 on main has two rows, 3.11:manylinux and
+  3.11:musllinux. build-system.requires at the tag is
+  ["cmeel-gmp", "cmeel-mpfr", "cmeel-texinfo", "cmeel[build]"], and none of
+  the three cmeel packages has a musllinux riscv64 wheel:
+  - cmeel-gmp 6.3.0: RISE has manylinux_2_39_riscv64 only; its package file
+    declares manylinux targets only. PyPI has an sdist.
+  - cmeel-mpfr 4.2.2: RISE has manylinux_2_39_riscv64 only, package file
+    manylinux only. PyPI has an sdist, but upstream ships no musllinux wheel
+    for any arch, and its build needs cmeel-automake (RISE: manylinux only),
+    cmeel-gmp and cmeel-texinfo.
+  - cmeel-texinfo 7.1: RISE has manylinux_2_39_riscv64 only, package file
+    manylinux only. PyPI 7.1 has only a macOS arm64 wheel and no sdist, so the
+    musllinux job cannot even source-build it through PIP_PREFER_BINARY.
+  So the musllinux row cannot resolve its build environment; the manylinux
+  row could be built today (all three have manylinux riscv64 wheels on RISE).
+  The musllinux target is kept, as policy requires.
+
+  What unblocks it: a maintainer adds a 3.11:musllinux target to
+  docs/packages/cmeel-gmp.yaml (6.3.0), cmeel-texinfo.yaml (7.1) and
+  cmeel-mpfr.yaml (4.2.2), plus cmeel-automake.yaml for the mpfr build (its
+  musllinux_1_2 riscv64 image: see build-cmeel-help2man.yml), and they get
+  built. cmeel-gettext and cmeel-help2man (texinfo's build deps) already have
+  musllinux riscv64 wheels on RISE. Alternatively the maintainer decides what
+  to do with the 3.11:musllinux target of cmeel-mpc.
+
+  Handoff for the port once unblocked: mirror build-cmeel-mpfr.yml (same
+  _build-cibuildwheel.yml shape, ref v${version}.c2, artifact tag
+  py3-none-${platform}_riscv64, CIBW_ENVIRONMENT_LINUX with CMEEL_LOG_LEVEL,
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true, repair "cp {wheel} {dest_dir}"). CMakeLists finds
+  gmp/mpfr by pkg-config and downloads mpc-1.3.1.tar.gz from
+  ftpmirror.gnu.org, runs make check with LD_LIBRARY_PATH=<GMP_PREFIX>/lib.
+  Test: install cmeel cmeel-gmp cmeel-mpfr then the wheel, ctypes-load
+  cmeel.prefix/lib/libmpc.so and assert mpc_get_version() == 1.3.1. Runtime
+  requires_dist is only cmeel; libmpc needs libgmp/libmpfr from the other
+  cmeel wheels. Nothing was built locally in this iteration.

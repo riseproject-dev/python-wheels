@@ -50,3 +50,9 @@ versions:
     filename: python_flirt-0.10.2-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 4a96a04500072b7a376ff3be383b08a941680da9ed839ae7a1bc2b99e760b1bc
     requires-python: '>=3.10'
+- version: 0.11.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

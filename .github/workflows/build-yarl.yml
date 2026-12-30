@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-yarl.yml'
       - 'docs/packages/yarl.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-yarl.yml'
-      - 'docs/packages/yarl.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-power-grid-model.yml'
       - 'docs/packages/power-grid-model.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-power-grid-model.yml'
-      - 'docs/packages/power-grid-model.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

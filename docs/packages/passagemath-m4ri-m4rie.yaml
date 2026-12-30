@@ -1,0 +1,110 @@
+package-name: passagemath-m4ri-m4rie
+source-code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-m4ri-m4rie
+license: GPL-2.0-or-later
+versions:
+- version: 10.8.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.15
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.17
+  tag: passagemath-m4ri-m4rie-v10.8.17-20261230000352
+  files:
+  - python: 3.11:manylinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ec7dcb2a26d64d71ab0fbc5c84d7b2b04a438999b3fd8bd4fe98b39129540aff
+    requires-python: <3.15,>=3.11
+  - python: 3.11:musllinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: d7c202ec4ea4e93527fc88c46a37b7f51f052015a105b601c00d6145ff83a061
+    requires-python: <3.15,>=3.11
+  - python: 3.12:manylinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b290aed8310176a9338eacb5163874cadb6e8033a3b48b460d411a84836df665
+    requires-python: <3.15,>=3.11
+  - python: 3.12:musllinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 8ae6a44dbbd977c254f558a73710a47fd53f4e39d3add647a0176cd884539c22
+    requires-python: <3.15,>=3.11
+  - python: 3.13:manylinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 785d3f4cf974dd8cf962e695b636ef7c5b809f26d7ee14baf5b9e8ec547e666b
+    requires-python: <3.15,>=3.11
+  - python: 3.13:musllinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: b1259368f58a6dd37aba3555afc479bb78b3dc283efae3151792783dfea092c3
+    requires-python: <3.15,>=3.11
+  - python: 3.14:manylinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0bebdbde38d29de2a1630d9a1754f7f984dedbe198f576f652a91f15996a04b9
+    requires-python: <3.15,>=3.11
+  - python: 3.14:musllinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 6f4050e2a715ed91f33410ba3b8a6819d684206a19bec1108130529f641d6517
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:manylinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0920c93f483fac03f1fb0f3e660eefd1747b8e15a5a58c77819a1afe8e29ab6a
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:musllinux
+    filename: passagemath_m4ri_m4rie-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 87603023d4a1c5225b0ab81c99fa2a7a2cbb5d6273095aeb782d3f0583801fc8
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gmp, M4RI and M4RIE

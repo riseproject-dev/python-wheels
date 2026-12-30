@@ -23,3 +23,19 @@ versions:
     filename: pystemmer-3.1.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
     sha256: 0195b1feb03ff13f11f71f4475f32c4c0a56b49bb1b8c469f8f4535c3579c648
   - python: 3.14t:musllinux
+- version: 3.2.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux

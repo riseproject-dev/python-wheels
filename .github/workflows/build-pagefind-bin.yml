@@ -33,11 +33,6 @@ on:
     paths:
       - '.github/workflows/build-pagefind-bin.yml'
       - 'docs/packages/pagefind-bin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pagefind-bin.yml'
-      - 'docs/packages/pagefind-bin.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

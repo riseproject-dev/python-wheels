@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-opencv-python-headless.yml'
       - 'docs/packages/opencv-python-headless.yaml'
       - 'patches/opencv-python-headless/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opencv-python-headless.yml'
-      - 'docs/packages/opencv-python-headless.yaml'
-      - 'patches/opencv-python-headless/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

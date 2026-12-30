@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-gemmi.yml'
       - 'docs/packages/gemmi.yaml'
       - 'patches/gemmi/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gemmi.yml'
-      - 'docs/packages/gemmi.yaml'
-      - 'patches/gemmi/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

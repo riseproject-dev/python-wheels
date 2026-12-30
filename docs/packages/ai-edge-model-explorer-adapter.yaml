@@ -2,6 +2,9 @@ package-name: ai-edge-model-explorer-adapter
 source-code: https://github.com/google-ai-edge/model-explorer
 license: Apache-2.0
 versions:
+- version: 0.2.1
+  files:
+  - python: 3.11:manylinux
 - version: 0.2.2
   patched: true
   license: Apache 2.0

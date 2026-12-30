@@ -1,0 +1,42 @@
+package-name: shap
+source-code: https://github.com/shap/shap
+license: MIT
+versions:
+- version: 0.53.0
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.54.1
+  tag: shap-v0.54.1-20261228224804
+  files:
+  - python: 3.12-abi3:manylinux
+    filename: shap-0.54.1-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: d153f935df71f3ed14e3f1fe0704026973bfc9ea9623d0906f070d35a69486ac
+    requires-python: '>=3.12'
+  - python: 3.12-abi3:musllinux
+    filename: shap-0.54.1-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 45b4a9e5ac5602a8245c1faff75351fb4d802fc1e12555028d4b0c68dbb4c790
+    requires-python: '>=3.12'
+  - python: 3.14t:manylinux
+    filename: shap-0.54.1-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: b4c1f3f671d4fbb795d44ba81556dcbe7475078bde4322da4614452a82c8d7b0
+    requires-python: '>=3.12'
+  - python: 3.14t:musllinux
+    filename: shap-0.54.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 03724ab9dbe352c3ade3fd04cc067f3d72af7f0b3e7f09aff1562a46159c70fe
+    requires-python: '>=3.12'
+  - python: 3.15t:manylinux
+    filename: shap-0.54.1-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 40bc11980e6838cddbf0bf83c110db03e551c596219ca7353ee9de598c01f3c6
+    requires-python: '>=3.12'
+  - python: 3.15t:musllinux
+    filename: shap-0.54.1-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: de32b6b6432c1578ec80179b4760874f52c3349eb0ac31dd80e1727e38652c95
+    requires-python: '>=3.12'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc

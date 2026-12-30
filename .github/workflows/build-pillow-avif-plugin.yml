@@ -22,11 +22,7 @@ on:
     paths:
       - '.github/workflows/build-pillow-avif-plugin.yml'
       - 'docs/packages/pillow-avif-plugin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pillow-avif-plugin.yml'
-      - 'docs/packages/pillow-avif-plugin.yaml'
+      - 'patches/pillow-avif-plugin/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -62,6 +58,8 @@ jobs:
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
+      patches: true
+      patches-required: false
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Upstream's own before-all builds libavif through multi-build/multibuild,
       # whose ccache/sccache/nasm helpers all fetch architecture-specific prebuilt
@@ -102,6 +100,7 @@ jobs:
         done
         printf '\n\n' >> {package}/LICENSE
         cat {package}/wheelbuild/dependency_licenses/PATENTS >> {package}/LICENSE
+      cibw-test-command: "cd {project} && .github/workflows/wheels-test.sh"
       # Pillow ships no riscv64 wheel on public PyPI; ours is what the test env installs.
   verify_wheels:
     name: Test pillow-avif-plugin ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
@@ -123,22 +122,41 @@ jobs:
           path: wheelhouse
 
       - name: Check the wheel contents
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
+          import os, sys, zipfile
+          # auditwheel's musllinux policy does not allowlist the GCC runtime.
+          expected = ["libavif", "libgcc_s"] if os.environ["PLATFORM"] == "musllinux" else ["libavif"]
           for whl in sys.argv[1:]:
               names = zipfile.ZipFile(whl).namelist()
               assert any(n.startswith("pillow_avif/_avif") and n.endswith(".so") for n in names), whl
               libs = sorted({n.split("/")[1].split("-")[0] for n in names if n.startswith("pillow_avif_plugin.libs/") and n != "pillow_avif_plugin.libs/"})
-              assert libs == ["libavif"], (whl, libs)
+              assert libs == expected, (whl, libs)
               licenses = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
               assert licenses == {"LICENSE"}, (whl, licenses)
               print(whl, "ok")
           EOF
 
+  gpl_sources:
+    name: Collect GPL sources for pillow-avif-plugin ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: pillow-avif-plugin
+      version: ${{ matrix.version }}
+      # The musllinux wheels vendor the image's libgcc_s into pillow_avif_plugin.libs/.
+      packages: gcc
+
   publish:
     name: Publish pillow-avif-plugin ${{ matrix.version }}
-    needs: [setup, build_wheels, verify_wheels]
+    needs: [setup, build_wheels, gpl_sources, verify_wheels]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -154,3 +172,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: pillow-avif-plugin
       version: ${{ matrix.version }}
+      gpl-sources-artifact: pillow-avif-plugin-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

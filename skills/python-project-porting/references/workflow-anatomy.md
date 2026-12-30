@@ -18,27 +18,24 @@ on:
   pull_request:
     branches: [main]
     paths: ['.github/workflows/build-<pkg>.yml', 'docs/packages/<pkg>.yaml']
-  push:
-    branches: [main]
-    paths: ['.github/workflows/build-<pkg>.yml', 'docs/packages/<pkg>.yaml']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
 ```
 
-The concurrency key serializes runs of the same workflow and branch. Push runs never cancel
-the previous run, because a later push may have no pending versions to build. Pull request
+The concurrency key serializes runs of the same workflow and branch. Pull request
 and manual runs cancel the previous run by default. Pass `cancel-in-progress=false` when
 dispatching a queue so the active run can finish first. GitHub retains at most one pending
 run per concurrency group, so a third dispatch can still replace the pending run even when
 cancellation is disabled.
 
-**All three triggers, always.** `pull_request: paths` is not optional and is not redundant
+**Both triggers, always, and no `push` trigger.** `pull_request: paths` is not optional and is not redundant
 with `workflow_dispatch`: it is the only thing that can produce a new workflow's first run,
 and without it the workflow is never registered, so `workflow_dispatch` fails with
-`HTTP 404` (gotcha 54; this is why #364 was reverted by #391). `push` is what builds and
-publishes the pending versions once the PR merges. Never ship a `build-<pkg>.yml` with
+`HTTP 404` (gotcha 54; this is why #364 was reverted by #391). A push to `main` builds
+nothing: once the PR merges, the orchestrator dispatches the workflow on `main`, which builds
+and publishes the pending versions. Never ship a `build-<pkg>.yml` with
 `workflow_dispatch` alone, and never bake a version literal into the workflow.
 
 **The versions come from `docs/packages/<pkg>.yaml`.** A port adds that file alongside the
@@ -88,7 +85,7 @@ actually varies by Python or Linux platform. Use
 GPL source collection, and publish jobs. Using the full setup matrix for version-only work
 silently repeats an identical build for every Python/platform row. Jobs then carry (for
 `runs-on` jobs) the `env:` line; a `uses:` job (publish) takes no `env:`. `version` is the
-version the **wheel** will carry — `update_doc.py` refuses to document a wheel whose version
+version the **wheel** will carry — `python -m pipeline publish` refuses to document a wheel whose version
 is not declared — so the workflow derives the git ref from it (`ref: v${{ env.X_VERSION }}`,
 or a small `run:` step for irregular tags, see `build-rtoml.yml`/`build-torch.yml`), never the
 reverse. **Job outputs are not per matrix leg**: never pass the sdist filename or version
@@ -149,7 +146,7 @@ computed for every workflow; the ones still hard-coding `python:` simply ignore 
 `files` is required and non-empty for every version entry. Every item needs `python`; items without `filename` keep the whole version pending for a complete rebuild.
 
 `files[].python` targets are written by `ci_scripts/check_versions.py` from upstream's wheels on PyPI:
-the nightly job adds it to every version it declares; for a version you add by hand, run
+`--declare` adds it to every version it declares; for a version you add by hand, run
 `uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py --python-targets <pkg>`. It maps:
 
 - `cpXY-cpXY` / `cpXY-cpXYt` wheels to `'3.X:PLATFORM'` / `'3.Xt:PLATFORM'`; a `cpXY-abi3` wheel to
@@ -166,12 +163,10 @@ Do not remove those targets from package metadata: `files` records everything up
 publishes, including experimental or otherwise unsupported targets such as 3.13t. Update
 `RISCV64_PYTHONS` when bumping cibuildwheel; it is a technical build limit, not a metadata policy.
 
-Override in two ways, each with a comment saying why. Edit a version's `files[].python` targets to
-build more or fewer interpreter/platform targets than upstream for that version (e.g. add
-`'3.14t:manylinux'`). Use the
-`python-exclude` input to drop cibuildwheel tags (globs) for every version. It defaults to
-`"cp39"`; setting it replaces that default, so `python-exclude: ""` also builds Python 3.9,
-and `"cp39 cp31[01] cp315*"` drops 3.10, 3.11, and 3.15.
+Override in one way: edit a version's `files[].python` targets to build more or fewer
+interpreter/platform targets than upstream for that version (e.g. add `'3.14t:manylinux'`).
+The `setup` job takes no list of interpreters to exclude. A target that stays declared and
+has no job leaves its version pending for good.
 
 **Choose the matrix by whether the output varies.** For a per-interpreter or per-platform
 wheel/test job, make sure the new version has target slots under `files`, and use
@@ -274,7 +269,7 @@ so each build job's upload name must end in `_riscv64` (usually
 sources, debug symbols) must not end in `_riscv64`.
 
 `_publish-wheel.yml` fills the version's entry of `docs/packages/<pkg>.yaml` with the
-release tag and wheel files (`ci_scripts/update_doc.py`). The package YAML is also the
+release tag and wheel files (`python -m pipeline publish`). The package YAML is also the
 package registry, so beyond the YAML **a new package needs no manual registration
 anywhere**. Per-version `patched: true`, `comment:` and `warning:` keys
 may be pre-filled on the pending entry. `permissions` needs `contents: write` **and**

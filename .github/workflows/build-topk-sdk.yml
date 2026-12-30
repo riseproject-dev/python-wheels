@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-topk-sdk.yml'
       - 'docs/packages/topk-sdk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-topk-sdk.yml'
-      - 'docs/packages/topk-sdk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

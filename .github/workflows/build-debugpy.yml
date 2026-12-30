@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-debugpy.yml'
       - 'docs/packages/debugpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-debugpy.yml'
-      - 'docs/packages/debugpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

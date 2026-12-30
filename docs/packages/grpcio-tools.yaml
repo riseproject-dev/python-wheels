@@ -2,6 +2,81 @@ package-name: grpcio-tools
 source-code: https://github.com/grpc/grpc/tree/master/tools/distrib/python/grpcio_tools
 license: Apache-2.0
 versions:
+- version: 1.78.0
+  tag: grpcio-tools-v1.78.0-20261229095842
+  files:
+  - python: 3.11:manylinux
+    filename: grpcio_tools-1.78.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 7fb67ebe0b408d42a96b68adc46262dfcbff953453c1cd3ce806c923009f9800
+    requires-python: '>=3.9'
+  - python: 3.11:musllinux
+    filename: grpcio_tools-1.78.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 2ac74b765cebcfcce878738f3914a878aa8f1dbedf6a2a884c3ec2c70d78cece
+    requires-python: '>=3.9'
+  - python: 3.12:manylinux
+    filename: grpcio_tools-1.78.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 3509daac3b9653379dda8c6ecd3ed4c818ea9a11b4dd44e8183b02b263561863
+    requires-python: '>=3.9'
+  - python: 3.12:musllinux
+    filename: grpcio_tools-1.78.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: c8f14ccd6489b6fba1da3228db8366397e1e6832e6d21bf8c3bf148cdd7818dd
+    requires-python: '>=3.9'
+  - python: 3.13:manylinux
+    filename: grpcio_tools-1.78.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: ea286cef0042fead216ff9a8cb28dcd6248e7eb306450766bfe7e37f30be0d9f
+    requires-python: '>=3.9'
+  - python: 3.13:musllinux
+    filename: grpcio_tools-1.78.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 799d9d3b175d0bff347ae18bf9262d29a622471782073f47532e2a1785f5f4a8
+    requires-python: '>=3.9'
+  - python: 3.14:manylinux
+    filename: grpcio_tools-1.78.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 922afce1527245de62cee1f3b873eda67afc10369c0791106ed681fd82448ec6
+    requires-python: '>=3.9'
+  - python: 3.14:musllinux
+    filename: grpcio_tools-1.78.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 5fa91260493ea766961172075827ebbe9f8cc0b4af04133bd2736c5a1e1eb91e
+    requires-python: '>=3.9'
+- version: 1.78.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 1.80.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 1.81.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 1.82.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
 - version: 1.83.1
   tag: grpcio-tools-v1.83.1-20260904081804
   files:
@@ -21,6 +96,16 @@ versions:
     filename: grpcio_tools-1.83.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 718c839f8f3677a866c6e6ae5c549a6ee870bc4d10e298571419819ac0d1567a
     requires-python: '>=3.10'
+  - python: 3.14:musllinux
+- version: 1.83.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
   - python: 3.14:musllinux
 - version: 1.84.0
   tag: grpcio-tools-v1.84.0-20260923224617
@@ -66,6 +151,30 @@ versions:
   - python: 3.14:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux
+- version: 1.84.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.84.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
 - version: 1.85.0
   tag: grpcio-tools-v1.85.0-20261101000704
   files:
@@ -88,7 +197,7 @@ versions:
   - python: 3.14:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux
-- version: 1.78.2
+- version: 1.85.1
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
@@ -98,7 +207,9 @@ versions:
   - python: 3.13:musllinux
   - python: 3.14:manylinux
   - python: 3.14:musllinux
-- version: 1.80.1
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.85.3
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
@@ -108,7 +219,9 @@ versions:
   - python: 3.13:musllinux
   - python: 3.14:manylinux
   - python: 3.14:musllinux
-- version: 1.81.2
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.85.4
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
@@ -118,3 +231,41 @@ versions:
   - python: 3.13:musllinux
   - python: 3.14:manylinux
   - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.85.5
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.86.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+- version: 1.86.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux

@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-torchmonarch.yml'
       - 'docs/packages/torchmonarch.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-torchmonarch.yml'
-      - 'docs/packages/torchmonarch.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

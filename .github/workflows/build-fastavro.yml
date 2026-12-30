@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fastavro.yml'
       - 'docs/packages/fastavro.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastavro.yml'
-      - 'docs/packages/fastavro.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -46,27 +41,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build fastavro ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build fastavro ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # Per-interpreter (not abi3), matching upstream's own wheel matrix.
-        # `test_requires` varies because 3.14 has zstd in the stdlib and the
-        # registry ships no free-threaded pandas wheel.
-        include:
-          - python: "cp312"
-            test_requires: "backports.zstd pandas<3.0.4"
-            pytest_k: ""
-          - python: "cp313"
-            test_requires: "backports.zstd pandas<3.0.4"
-            pytest_k: ""
-          - python: "cp314"
-            test_requires: "pandas<3.0.4"
-            pytest_k: ""
-          - python: "cp314t"
-            test_requires: ""
-            pytest_k: "and not test_pandas_datetime"
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -74,26 +53,41 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "fastavro/fastavro"
       ref: "${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 180
-      cibw-build: "${{ matrix.python }}-manylinux_riscv64"
-      # cramjam (the snappy codec the suite needs) has no riscv64 wheel and
-      # builds from its maturin sdist, so Rust has to be in the container.
-      cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # cramjam (the snappy codec the suite needs) has no musllinux riscv64 wheel
+      # and builds from its maturin sdist, so Rust has to be in the container.
+      # 1.9 cimports cpython/int.pxd, which Cython 3.1 removed.
+      cibw-before-all-linux: >-
+        echo '${{ startsWith(matrix.version, '1.9.') && 'Cython<3.1' || '' }}' > /build-constraints.txt &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        PIP_CONSTRAINT=/build-constraints.txt
+        PIP_BUILD_CONSTRAINT=/build-constraints.txt
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
       # Upstream tests the checkout, not the wheel; stage only the suite so the
-      # repo-root `fastavro/` can't shadow the installed extension modules.
+      # repo-root `fastavro/` can't shadow the installed extension modules. The
+      # suite is staged under fastavro/, which the test command enters.
       cibw-test-sources: "tests pytest.ini"
-      cibw-test-requires: "pytest numpy lz4 zlib_ng cramjam ${{ matrix.test_requires }}"
+      # 1.9 reads and writes its zstandard codec with the zstandard package; from
+      # 1.12.2 it uses backports.zstd before 3.14 and the stdlib after. The
+      # registry ships no free-threaded pandas wheel.
+      cibw-test-requires: >-
+        pytest numpy lz4 zlib_ng cramjam
+        ${{ startsWith(matrix.version, '1.9.') && 'zstandard' || (contains(fromJSON('["cp311", "cp312", "cp313"]'), matrix.python) && 'backports.zstd' || '') }}
+        ${{ !endsWith(matrix.python, 't') && 'pandas' || '' }}
       # is_testing_cython_modules() is upstream's own check that the compiled
       # modules, not the pure-Python fallback, are in use.
       # test_regular_vs_ordered_dict_record_typeerror asserts on a traceback
       # source line, so it only passes next to the .pyx sources of an in-place
       # build; it fails against any installed wheel, on every architecture.
-      cibw-test-command: "python -c \"from tests.conftest import is_testing_cython_modules as c; assert c()\" && python -m pytest tests -k \"not test_regular_vs_ordered_dict_record_typeerror ${{ matrix.pytest_k }}\""
+      cibw-test-command: "cd fastavro && python -c \"from tests.conftest import is_testing_cython_modules as c; assert c()\" && python -m pytest tests -k \"not test_regular_vs_ordered_dict_record_typeerror ${{ endsWith(matrix.python, 't') && 'and not test_pandas_datetime' || '' }}\""
 
   verify_wheels:
-    name: Test fastavro ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Test fastavro ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -101,30 +95,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # Per-interpreter (not abi3), matching upstream's own wheel matrix.
-        # `test_requires` varies because 3.14 has zstd in the stdlib and the
-        # registry ships no free-threaded pandas wheel.
-        include:
-          - python: "cp312"
-            test_requires: "backports.zstd pandas<3.0.4"
-            pytest_k: ""
-          - python: "cp313"
-            test_requires: "backports.zstd pandas<3.0.4"
-            pytest_k: ""
-          - python: "cp314"
-            test_requires: "pandas<3.0.4"
-            pytest_k: ""
-          - python: "cp314t"
-            test_requires: ""
-            pytest_k: "and not test_pandas_datetime"
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       FASTAVRO_VERSION: ${{ matrix.version }}
     steps:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: fastavro-${{ env.FASTAVRO_VERSION }}-${{ matrix.python }}-manylinux_riscv64
+          name: fastavro-${{ env.FASTAVRO_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
       - name: Check the Cython extensions made it into the wheel

@@ -17,15 +17,3 @@ versions:
     filename: fastrlock-0.8.3-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_35_riscv64.whl
     sha256: a148049a78b3f64f254308346137a669101812ac391f5f8db65e00f39acdaa9c
   - python: 3.13:musllinux
-- version: 0.8.4
-  files:
-  - python: 3.11:manylinux
-  - python: 3.11:musllinux
-  - python: 3.12:manylinux
-  - python: 3.12:musllinux
-  - python: 3.13:manylinux
-  - python: 3.13:musllinux
-  - python: 3.14:manylinux
-  - python: 3.14:musllinux
-  - python: 3.15:manylinux
-  - python: 3.15:musllinux

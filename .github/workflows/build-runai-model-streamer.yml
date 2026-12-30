@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-runai-model-streamer.yml'
       - 'docs/packages/runai-model-streamer.yaml'
       - 'patches/runai-model-streamer/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-runai-model-streamer.yml'
-      - 'docs/packages/runai-model-streamer.yaml'
-      - 'patches/runai-model-streamer/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

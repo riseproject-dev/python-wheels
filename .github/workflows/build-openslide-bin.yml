@@ -27,11 +27,6 @@ on:
     paths:
       - '.github/workflows/build-openslide-bin.yml'
       - 'docs/packages/openslide-bin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openslide-bin.yml'
-      - 'docs/packages/openslide-bin.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

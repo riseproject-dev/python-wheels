@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-openmm.yml'
       - 'docs/packages/openmm.yaml'
       - 'patches/openmm/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openmm.yml'
-      - 'docs/packages/openmm.yaml'
-      - 'patches/openmm/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

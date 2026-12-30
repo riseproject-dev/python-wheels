@@ -1,2 +1,6 @@
-status: parked
-notes: 'Parked: transitively CUDA-blocked. PyPI METADATA Requires-Dist (0.51.1) pins `librmm-cu12==26.10.*` unconditionally (plus `libucx-cu12>=1.19.0,<1.22`, which IS CPU-portable and already published - PR #2954 - but that doesn''t help here). librmm-cu12 is already parked in this file: CUDAToolkit REQUIRED at build time, cudart_static + libcuda.so.1 dlopen at runtime, no riscv64 anywhere in NVIDIA''s redistrib manifests. Same wall ucxx-cu12 (its own consumer, also parked in this pass) hits one level up. Revisit only once librmm-cu12 is unparked.'
+status: blocked
+notes: |
+  Set to blocked 2026-12-28 (was parked): The package requires CUDA. RAPIDS CUDA 12 variant that pins librmm-cu12 unconditionally, which requires the CUDA toolkit at build time and cudart and libcuda.so.1 at run time.
+  The earlier notes follow. They are a snapshot: verify them against the live state.
+
+  Parked: transitively CUDA-blocked. PyPI METADATA Requires-Dist (0.51.1) pins `librmm-cu12==26.10.*` unconditionally (plus `libucx-cu12>=1.19.0,<1.22`, which IS CPU-portable and already published - PR #2954 - but that doesn't help here). librmm-cu12 is already parked in this file: CUDAToolkit REQUIRED at build time, cudart_static + libcuda.so.1 dlopen at runtime, no riscv64 anywhere in NVIDIA's redistrib manifests. Same wall ucxx-cu12 (its own consumer, also parked in this pass) hits one level up. Revisit only once librmm-cu12 is unparked.

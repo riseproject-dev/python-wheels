@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-arize-phoenix-sqlean.yml'
       - 'docs/packages/arize-phoenix-sqlean.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-arize-phoenix-sqlean.yml'
-      - 'docs/packages/arize-phoenix-sqlean.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

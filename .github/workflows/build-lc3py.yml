@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-lc3py.yml'
       - 'docs/packages/lc3py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lc3py.yml'
-      - 'docs/packages/lc3py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

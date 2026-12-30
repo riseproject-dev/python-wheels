@@ -21,3 +21,17 @@ versions:
     filename: pye57-0.4.19-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 8059f9dc30182412e827b1528354716a952ecb05a1ea14dfa8716d250626b5ea
     requires-python: '>=3.10'
+- version: 0.5.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 0.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

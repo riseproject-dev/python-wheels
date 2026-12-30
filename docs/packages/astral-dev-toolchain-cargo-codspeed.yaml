@@ -2,6 +2,15 @@ package-name: astral-dev-toolchain-cargo-codspeed
 source-code: https://github.com/CodSpeedHQ/codspeed-rust
 license: MIT OR Apache-2.0
 versions:
+- version: 5.0.2
+  files:
+  - python: 3.11:manylinux
+- version: 5.0.3
+  files:
+  - python: 3.11:manylinux
+- version: 6.0.0
+  files:
+  - python: 3.11:manylinux
 - version: 6.1.0
   tag: astral-dev-toolchain-cargo-codspeed-v6.1.0-20261220085754
   files:

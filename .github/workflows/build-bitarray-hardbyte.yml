@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-bitarray-hardbyte.yml'
       - 'docs/packages/bitarray-hardbyte.yaml'
       - 'patches/bitarray-hardbyte/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-bitarray-hardbyte.yml'
-      - 'docs/packages/bitarray-hardbyte.yaml'
-      - 'patches/bitarray-hardbyte/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

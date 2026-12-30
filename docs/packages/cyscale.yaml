@@ -31,3 +31,13 @@ versions:
     filename: cyscale-0.8.0-cp314-cp314-musllinux_1_2_riscv64.whl
     sha256: 12690e3e9d26cb991b429f754b0d448445ddb891ab311e25fad377853c345aa9
     requires-python: '>=3.10'
+- version: 0.8.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux

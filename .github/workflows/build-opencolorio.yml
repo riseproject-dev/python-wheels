@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-opencolorio.yml'
       - 'docs/packages/opencolorio.yaml'
       - 'patches/opencolorio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-opencolorio.yml'
-      - 'docs/packages/opencolorio.yaml'
-      - 'patches/opencolorio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

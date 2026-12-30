@@ -1,7 +1,0 @@
-status: porting
-notes: |
-  PyPI latest is 0.5.1 (no riscv64 wheel upstream; none on pypi.riseproject.dev). Genuine gap, Rust/maturin extension.
-  Draft pull request #6579 (replaces closed #5463) is open from package/openrsxl, rebased on main (head 67a237e3f). It carries three commits unchanged from #5463: workflow, xdist, serial temp-file tests.
-  Prior run 52094976267 on #5463 (head e50a1642): 8 of 10 legs succeeded; cp311 and cp313 musllinux were cancelled when #5463 closed, not failed. The new pull request's first run covers every leg.
-  Not run locally: the earlier CI runs already built and tested these legs, so no QEMU build was started this iteration.
-  Next action: if the checks on #6579 are red, repair from the failing job; if green the orchestrator merges.

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-migrate-to-uv.yml'
       - 'docs/packages/migrate-to-uv.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-migrate-to-uv.yml'
-      - 'docs/packages/migrate-to-uv.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cbor2.yml'
       - 'docs/packages/cbor2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cbor2.yml'
-      - 'docs/packages/cbor2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

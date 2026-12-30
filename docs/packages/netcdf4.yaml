@@ -20,3 +20,17 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.15t:manylinux
+- version: 1.7.5.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.15t:manylinux
+- version: 1.7.5.1.post1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux
+- version: 1.7.6
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15t:manylinux

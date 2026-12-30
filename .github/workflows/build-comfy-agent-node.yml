@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-comfy-agent-node.yml'
       - 'docs/packages/comfy-agent-node.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-comfy-agent-node.yml'
-      - 'docs/packages/comfy-agent-node.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

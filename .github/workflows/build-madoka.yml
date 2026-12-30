@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-madoka.yml'
       - 'docs/packages/madoka.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-madoka.yml'
-      - 'docs/packages/madoka.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pymupdf-lite.yml'
       - 'docs/packages/pymupdf-lite.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymupdf-lite.yml'
-      - 'docs/packages/pymupdf-lite.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

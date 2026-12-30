@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tombi.yml'
       - 'docs/packages/tombi.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tombi.yml'
-      - 'docs/packages/tombi.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

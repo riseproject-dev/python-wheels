@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-enola-cli.yml'
       - 'docs/packages/enola-cli.yaml'
       - 'patches/enola-cli/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-enola-cli.yml'
-      - 'docs/packages/enola-cli.yaml'
-      - 'patches/enola-cli/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

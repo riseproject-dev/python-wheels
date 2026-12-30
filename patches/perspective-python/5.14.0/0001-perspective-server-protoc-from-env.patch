@@ -1,0 +1,30 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] perspective-server: take protoc from PROTOC when it is set
+
+protoc-bin-vendored ships no riscv64 protoc, so protoc_bin_path() panics with
+"No prebuilt protoc for this host platform" on riscv64 hosts. Read the protoc
+binary from the PROTOC environment variable first, as perspective-client's
+build script already does for prost, and fall back to the vendored binary.
+
+Upstream-Status: To upstream [upstream builds no riscv64 wheel and protoc-bin-vendored has no riscv64 binary]
+---
+diff --git a/rust/perspective-server/build.rs b/rust/perspective-server/build.rs
+index bb0284f..df5226e 100644
+--- a/rust/perspective-server/build.rs
++++ b/rust/perspective-server/build.rs
+@@ -45,10 +45,11 @@ fn cmake_build() -> Result<Option<PathBuf>, std::io::Error> {
+     dst.define("ARROW_BUILD_EXAMPLES", "OFF");
+     dst.define("RAPIDJSON_BUILD_EXAMPLES", "OFF");
+     dst.define("ARROW_CXX_FLAGS_DEBUG", "-Wno-error");
+-    dst.define(
+-        "Protobuf_EXECUTABLE",
+-        protoc_bin_path().expect("No prebuilt protoc for this host platform"),
+-    );
++    let protoc = match std::env::var_os("PROTOC") {
++        Some(protoc) => PathBuf::from(protoc),
++        None => protoc_bin_path().expect("No prebuilt protoc for this host platform"),
++    };
++    dst.define("Protobuf_EXECUTABLE", protoc);
+     dst.define("CMAKE_COLOR_DIAGNOSTICS", "ON");
+     dst.define(
+         "PSP_PROTO_PATH",

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-omfiles.yml'
       - 'docs/packages/omfiles.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-omfiles.yml'
-      - 'docs/packages/omfiles.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

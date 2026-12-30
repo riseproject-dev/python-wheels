@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-neologdn.yml'
       - 'docs/packages/neologdn.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-neologdn.yml'
-      - 'docs/packages/neologdn.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

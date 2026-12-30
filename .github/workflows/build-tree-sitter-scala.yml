@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tree-sitter-scala.yml'
       - 'docs/packages/tree-sitter-scala.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tree-sitter-scala.yml'
-      - 'docs/packages/tree-sitter-scala.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

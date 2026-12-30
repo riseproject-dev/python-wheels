@@ -2,6 +2,83 @@ package-name: skylos
 source-code: https://github.com/duriantaco/skylos
 license: Apache-2.0
 versions:
+- version: 4.50.0
+  files:
+  - python: 3.11:manylinux
+- version: 4.50.1
+  files:
+  - python: 3.11:manylinux
+- version: 5.0.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.1.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.1.1
+  files:
+  - python: 3.11:manylinux
+- version: 5.1.2
+  files:
+  - python: 3.11:manylinux
+- version: 5.1.3
+  files:
+  - python: 3.11:manylinux
+- version: 5.1.4
+  files:
+  - python: 3.11:manylinux
+- version: 5.1.5
+  files:
+  - python: 3.11:manylinux
+- version: 5.2.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.3.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.4.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.5.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.6.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.7.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.8.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.9.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.10.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.10.1
+  files:
+  - python: 3.11:manylinux
+- version: 5.11.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.12.0
+  files:
+  - python: 3.11:manylinux
+- version: 5.12.1
+  files:
+  - python: 3.11:manylinux
+- version: 5.12.2
+  files:
+  - python: 3.11:manylinux
 - version: 5.13.0
+  tag: skylos-v5.13.0-20261228130126
+  files:
+  - python: 3.11:manylinux
+    filename: skylos-5.13.0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 10856bcdd9c6172772e2a92d6826fb37328db8a1b26ff1ac3fc478b71800d249
+    platform: manylinux
+    requires-python: '>=3.11'
+- version: 5.14.0
   files:
   - python: 3.11:manylinux

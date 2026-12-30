@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-yara-x.yml'
       - 'docs/packages/yara-x.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-yara-x.yml'
-      - 'docs/packages/yara-x.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -1,0 +1,110 @@
+package-name: passagemath-glpk
+source-code: https://github.com/passagemath/passagemath
+license: GPL-2.0-or-later
+versions:
+- version: 10.8.12
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.13
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.14
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.15
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.16
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 10.8.17
+  tag: passagemath-glpk-v10.8.17-20261229001548
+  files:
+  - python: 3.11:manylinux
+    filename: passagemath_glpk-10.8.17-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9b1df311c920827f7f9e72b36fbe6fde766266049131424f7db2efd95dbd97c3
+    requires-python: <3.15,>=3.11
+  - python: 3.11:musllinux
+    filename: passagemath_glpk-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: a083e4a8899da5b38ce219e7554f394f18cd1a5e0749ee8a6da0a99d78b1bc12
+    requires-python: <3.15,>=3.11
+  - python: 3.12:manylinux
+    filename: passagemath_glpk-10.8.17-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 92a13c6aba0f8ad5647d42f39f5dd56490915e9f373c09ee5ae05020667155f1
+    requires-python: <3.15,>=3.11
+  - python: 3.12:musllinux
+    filename: passagemath_glpk-10.8.17-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 9c3200079d0de62166b36cf844e51b9ea84fe669e79b9c93d54f69904d313a5f
+    requires-python: <3.15,>=3.11
+  - python: 3.13:manylinux
+    filename: passagemath_glpk-10.8.17-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8c0003bb9ebf74d4e63f80b1a3f4ca5df3e28802665cb6d3f77cd528d56c5a24
+    requires-python: <3.15,>=3.11
+  - python: 3.13:musllinux
+    filename: passagemath_glpk-10.8.17-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: bbd3f26987e080862611677d901fb0f6a67b2c7c96dd1906d0df9db775726914
+    requires-python: <3.15,>=3.11
+  - python: 3.14:manylinux
+    filename: passagemath_glpk-10.8.17-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7440e78a8eeb4c05eaa2419e3c398d0e334ddda295254cc7dc075cfdc77205d0
+    requires-python: <3.15,>=3.11
+  - python: 3.14:musllinux
+    filename: passagemath_glpk-10.8.17-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 0f94d2b2702ed25924e31486746e0e92ed7157ea7f212b2893a6a05fd1ffae07
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:manylinux
+    filename: passagemath_glpk-10.8.17-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: af5989c433b71e74c4d45314a4462e006af5682d719ce37c5d0847b1e1085460
+    requires-python: <3.15,>=3.11
+  - python: 3.14t:musllinux
+    filename: passagemath_glpk-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: af80a7981fdf15758b1f86070192d5648a50558680e2270e965d438567939b3e
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: GLPK

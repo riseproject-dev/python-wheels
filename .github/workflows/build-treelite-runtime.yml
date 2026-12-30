@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-treelite-runtime.yml'
       - 'docs/packages/treelite-runtime.yaml'
       - 'patches/treelite-runtime/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-treelite-runtime.yml'
-      - 'docs/packages/treelite-runtime.yaml'
-      - 'patches/treelite-runtime/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

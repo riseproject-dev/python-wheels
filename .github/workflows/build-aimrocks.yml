@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-aimrocks.yml'
       - 'docs/packages/aimrocks.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-aimrocks.yml'
-      - 'docs/packages/aimrocks.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

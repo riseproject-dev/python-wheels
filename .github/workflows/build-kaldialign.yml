@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-kaldialign.yml'
       - 'docs/packages/kaldialign.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kaldialign.yml'
-      - 'docs/packages/kaldialign.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

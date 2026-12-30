@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-zensical.yml'
       - 'docs/packages/zensical.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zensical.yml'
-      - 'docs/packages/zensical.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

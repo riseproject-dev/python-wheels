@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-cc-transcript.yml'
       - 'docs/packages/cc-transcript.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cc-transcript.yml'
-      - 'docs/packages/cc-transcript.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

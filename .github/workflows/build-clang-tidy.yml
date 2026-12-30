@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-clang-tidy.yml'
       - 'docs/packages/clang-tidy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-clang-tidy.yml'
-      - 'docs/packages/clang-tidy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

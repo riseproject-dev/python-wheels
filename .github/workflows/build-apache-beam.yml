@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-apache-beam.yml'
       - 'docs/packages/apache-beam.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-apache-beam.yml'
-      - 'docs/packages/apache-beam.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

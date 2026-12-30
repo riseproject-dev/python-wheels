@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-simplejson.yml'
       - 'docs/packages/simplejson.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-simplejson.yml'
-      - 'docs/packages/simplejson.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

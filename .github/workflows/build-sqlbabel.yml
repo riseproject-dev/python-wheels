@@ -1,0 +1,233 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` job of
+# https://github.com/sqlstack-io/sqlbabel/blob/main/.github/workflows/build-distributions.yml
+name: Build sqlbabel wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/sqlbabel.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-sqlbabel.yml'
+      - 'docs/packages/sqlbabel.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: sqlbabel
+      version: ${{ inputs.version }}
+
+  build_wheel:
+    name: Build sqlbabel ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: sqlbabel
+      version: ${{ matrix.version }}
+      repository: sqlstack-io/sqlbabel
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 360
+      maturin-version: v1.16.0
+      maturin-working-directory: python
+      maturin-args: -i python${{ matrix.python-version }} --release --compression-level 9 --locked
+
+  # The wheel pins sqlbabel-cli at its own version, which has no riscv64 wheel. Upstream builds
+  # both wheels from the same tree and tests them together; this one is a test input, not published.
+  build_cli_wheel:
+    name: Build sqlbabel-cli ${{ matrix.version }} ${{ matrix.platform }}_riscv64
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-maturin.yml
+    with:
+      package: sqlbabel-cli
+      version: ${{ matrix.version }}
+      repository: sqlstack-io/sqlbabel
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}-cli
+      timeout-minutes: 360
+      maturin-version: v1.16.0
+      maturin-working-directory: crates/sqlbabel
+      maturin-args: --release --compression-level 9 --locked
+
+  test_wheel:
+    name: Test sqlbabel ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheel, build_cli_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    env:
+      SQLBABEL_VERSION: ${{ matrix.version }}
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      PIP_PREFER_BINARY: 'true'
+      UV_PYTHON_PREFERENCE: only-managed
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    steps:
+      - name: Download wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: sqlbabel-${{ env.SQLBABEL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist
+
+      - name: Download command line wheel
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: sqlbabel-cli-${{ env.SQLBABEL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}-cli
+          path: dist
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: false
+
+      - name: Check wheels
+        run: |
+          set -euxo pipefail
+          ls -l dist
+          wheel=$(ls dist/sqlbabel-${SQLBABEL_VERSION}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl)
+          ls dist/sqlbabel_cli-${SQLBABEL_VERSION}-py3-none-${{ matrix.platform }}_*_riscv64.whl
+          python3 - "$wheel" <<'PY'
+          import os, sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          dist_info = f"sqlbabel-{os.environ['SQLBABEL_VERSION']}.dist-info"
+          for name in ["sqlbabel/_native.abi3.so", f"{dist_info}/licenses/LICENSE", f"{dist_info}/licenses/THIRD_PARTY_NOTICES"]:
+              assert name in names, name
+          PY
+
+      - name: Smoke test the installed wheels as the site's quick start runs them
+        run: |
+          set -euo pipefail
+          # setup-uv only selects the version; only-managed finds nothing until it is installed.
+          uv python install ${{ matrix.python-version }}
+          uv python find ${{ matrix.python-version }}
+          "$(uv python find ${{ matrix.python-version }})" -m venv "${RUNNER_TEMP}/wheel-smoke"
+          bin="${RUNNER_TEMP}/wheel-smoke/bin"
+          python=("${bin}/python")
+          "${python[@]}" -m pip install --no-index --find-links dist sqlbabel
+          cd "${RUNNER_TEMP}"
+          "${python[@]}" -c 'import sys; h = open(sys.argv[1], "rb").read(20); assert h[:4] == b"\x7fELF" and int.from_bytes(h[18:20], "little") == 243, h' "${bin}/sqlbabel"
+          "${bin}/sqlbabel" --version
+          "${python[@]}" -c "import sqlbabel.api"
+          set +e
+          check="$(echo "SELECT 1 QUALIFY TRUE" | "${bin}/sqlbabel" check 2>&1)"
+          status=$?
+          set -e
+          echo "${check}"
+          if [[ ${status} -ne 1 ]] || ! grep -q 'error\[SBL0203\]' <<< "${check}"; then
+            echo "check should refuse QUALIFY without a window function with SBL0203 and exit 1" >&2
+            exit 1
+          fi
+          converted="$(echo "SELECT 1 AS total" | "${bin}/sqlbabel" convert --no-config)"
+          echo "${converted}"
+          grep -qx 'SELECT CAST(1 AS DECIMAL(1, 0)) AS "TOTAL"' <<< "${converted}"
+          for dialect in databricks postgres sqlite; do
+            script="$(printf 'CREATE TABLE t (a INT);\nINSERT INTO t VALUES (1)\n' | "${bin}/sqlbabel" convert --no-config --dialect "${dialect}")"
+            echo "${script}"
+            grep -q '^CREATE TABLE "t" ("a" [A-Z]*);$' <<< "${script}"
+            grep -qx 'INSERT INTO "t" VALUES (1)' <<< "${script}"
+            set +e
+            echo 'INSERT INTO t VALUES (1)' | "${bin}/sqlbabel" convert --no-config --dialect "${dialect}"
+            status=$?
+            set -e
+            if [[ ${status} -ne 1 ]]; then
+              echo "${dialect}: an insert into an undefined table should be refused with exit 1" >&2
+              exit 1
+            fi
+          done
+          mkdir readme-smoke && cd readme-smoke
+          printf "SELECT customer_id, SUM(total) AS revenue\nFROM orders\nGROUP BY customer_id\n" > query.sql
+          mkdir sources
+          printf 'sources:\n  - name: orders\n    columns:\n      - name: customer_id\n        type: NUMBER(38,0)\n      - name: total\n        type: NUMBER(12,2)\n' > sources/orders.yml
+          "${bin}/sqlbabel" check query.sql
+          converted="$("${bin}/sqlbabel" convert query.sql)"
+          echo "${converted}"
+          grep -q 'CAST(sum("ORDERS"."TOTAL") AS DECIMAL(24, 2)) AS "REVENUE"' <<< "${converted}"
+          "${bin}/sqlbabel" run query.sql --fixture 'orders=[[1, 2.5], [1, 4]]' --expect '[[1, 6.5]]'
+          printf 'customer_id,total\n2,1.25\n' > orders.csv
+          ran="$("${bin}/sqlbabel" run query.sql --fixture orders=./orders.csv)"
+          echo "${ran}"
+          grep -q '^2 *1.25$' <<< "${ran}"
+          "${python[@]}" -c 'import sqlbabel
+          result = sqlbabel.convert(sql="SELECT 1 AS total", options=sqlbabel.ConvertOptions(no_config=True))
+          assert result.sql == "SELECT CAST(1 AS DECIMAL(1, 0)) AS \"TOTAL\"", result.sql'
+          "${python[@]}" -c 'import sqlbabel, threading
+          def nested(levels):
+              return "SELECT " + "ABS(" * levels + "1" + ")" * levels
+          found = []
+          threading.stack_size(256 * 1024)
+          def check():
+              found.append(sqlbabel.check(sql=nested(511), max_call_depth=512).ok)
+              found.append(sqlbabel.check(sql=nested(257)).diagnostics[0].code)
+          thread = threading.Thread(target=check)
+          thread.start()
+          thread.join()
+          assert found == [True, "SBL0107"], found'
+          "${python[@]}" -c 'import importlib.util; assert importlib.util.find_spec("numpy") is None'
+          "${python[@]}" -m pip install --find-links "${GITHUB_WORKSPACE}/dist" 'sqlbabel[runtime]'
+          "${python[@]}" - <<'PY'
+          import hashlib
+          import duckdb
+          import sqlbabel
+
+          result = sqlbabel.convert(
+              sql="SELECT SHA2('abc', 224) AS digest",
+              options=sqlbabel.ConvertOptions(no_config=True, python_runtime=True),
+          )
+          assert result.converted, result.report
+          with duckdb.connect() as db:
+              sqlbabel.register_functions(connection=db, functions=result.report["python_functions"], handlers={})
+              assert db.execute(result.sql).fetchone() == (hashlib.sha224(b"abc").hexdigest(),)
+          PY
+
+  publish:
+    name: Publish sqlbabel ${{ matrix.version }}
+    needs: [setup, build_wheel, test_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: sqlbabel
+      version: ${{ matrix.version }}

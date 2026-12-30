@@ -1,0 +1,43 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] buildtools: repair manylinux wheels on any architecture
+
+repair_manylinux_wheel.py hard-codes the manylinux_2_39_x86_64 platform tag,
+and manylinux_required_system_libs.txt lists only the x86_64 dynamic loader,
+so a wheel built on an Ubuntu 24.04 riscv64 host cannot be repaired. Take the
+architecture from the build host and allow the riscv64 loader.
+
+Upstream-Status: To upstream [not yet submitted; python-wheels does not open issues/PRs on third-party repos]
+---
+diff --git a/buildtools/manylinux_required_system_libs.txt b/buildtools/manylinux_required_system_libs.txt
+index bf180ac..19c3d4e 100644
+--- a/buildtools/manylinux_required_system_libs.txt
++++ b/buildtools/manylinux_required_system_libs.txt
+@@ -4,6 +4,7 @@
+ 
+ # glibc and the C++ runtime
+ ld-linux-x86-64.so.2
++ld-linux-riscv64-lp64d.so.1
+ libc.so.6
+ libm.so.6
+ libgcc_s.so.1
+diff --git a/buildtools/repair_manylinux_wheel.py b/buildtools/repair_manylinux_wheel.py
+index 708dcb6..c31a2bc 100644
+--- a/buildtools/repair_manylinux_wheel.py
++++ b/buildtools/repair_manylinux_wheel.py
+@@ -18,6 +18,7 @@ Usage: repair_manylinux_wheel.py WHEEL OUTDIR
+ """
+ 
+ import os
++import platform
+ import re
+ import subprocess
+ import sys
+@@ -27,7 +28,7 @@ import zipfile
+ from elftools.elf.dynamic import DynamicSection
+ from elftools.elf.elffile import ELFFile
+ 
+-PLATFORM = 'manylinux_2_39_x86_64'
++PLATFORM = f'manylinux_2_39_{platform.machine()}'
+ GRAFT = re.compile(r'^lib(tiff|jpeg|jbig|deflate|Lerc|webp|webpdemux|webpdecoder|sharpyuv|pcre2-32)\.so')
+ SYSTEM_LIBS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            'manylinux_required_system_libs.txt')

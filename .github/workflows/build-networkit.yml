@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-networkit.yml'
       - 'docs/packages/networkit.yaml'
       - 'patches/networkit/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-networkit.yml'
-      - 'docs/packages/networkit.yaml'
-      - 'patches/networkit/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

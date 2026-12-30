@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-lalsuite.yml'
       - 'docs/packages/lalsuite.yaml'
       - 'patches/lalsuite/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-lalsuite.yml'
-      - 'docs/packages/lalsuite.yaml'
-      - 'patches/lalsuite/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -7,13 +7,13 @@
 # ///
 """Run the four steps that remain once a package PR is merged.
 
-Merging a package PR pushes its pending `- version:` entry to `main`, and
-`build-<pkg>.yml`'s own `push` trigger builds and publishes it -- this script
-never dispatches a build itself. What is left, and what this script does, for
+Merging a package PR pushes its pending `- version:` entry to `main`, and the
+orchestrator dispatches `build-<pkg>.yml` on `main` to build and publish it --
+this script never dispatches a build itself. What is left, and what this script does, for
 `<pr>`/`<pkg>`:
 
 1. **Check the publish**: confirm `build-<pkg>.yml` has a completed,
-   successful run for the `push` event on `main`, then confirm
+   successful dispatched run on `main`, then confirm
    `https://pypi.riseproject.dev/simple/<pkg>/` returns 200. A 302 means the
    request redirected to real PyPI, i.e. we do not host it yet -- redirects
    are never followed.
@@ -139,15 +139,15 @@ def parse_pr_fields(body: str) -> dict[str, str]:
 
 def check_publish(repo: Repository, pkg: str) -> None:
     workflow = repo.get_workflow(f"build-{pkg}.yml")
-    runs = workflow.get_runs(branch="main", event="push")
+    runs = workflow.get_runs(branch="main", event="workflow_dispatch")
     if runs.totalCount == 0:
-        raise SystemExit(f"no `push` run of build-{pkg}.yml on main yet")
+        raise SystemExit(f"no dispatched run of build-{pkg}.yml on main yet")
     latest = runs[0]
     if latest.status != "completed":
-        raise SystemExit(f"push run is still {latest.status}: {latest.html_url}")
+        raise SystemExit(f"build run is still {latest.status}: {latest.html_url}")
     if latest.conclusion != "success":
         raise SystemExit(
-            f"push run did not succeed ({latest.conclusion}): {latest.html_url}"
+            f"build run did not succeed ({latest.conclusion}): {latest.html_url}"
         )
 
     url = PYPI_SIMPLE_URL.format(pkg=pkg)
@@ -157,7 +157,7 @@ def check_publish(repo: Repository, pkg: str) -> None:
             f"{url} returned {response.status_code}, not 200 -- a 302 means the "
             "request redirected to real PyPI, i.e. we do not host it yet (gotcha 30)"
         )
-    print(f"[1/4] build-{pkg}.yml's push run succeeded; {url} returns 200")
+    print(f"[1/4] build-{pkg}.yml's run on main succeeded; {url} returns 200")
 
 
 def find_existing_issue(github: Github, pkg: str) -> Issue | None:

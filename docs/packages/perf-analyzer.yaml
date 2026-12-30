@@ -26,3 +26,6 @@ versions:
   - python: 3.15:manylinux
     filename: perf_analyzer-2.60.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 14015b4c85fe4f07b8cb48b1f0d7fdff2b6e162a14c959a54c9ae6454cd191e8
+- version: 2.61.0
+  files:
+  - python: 3.11:manylinux

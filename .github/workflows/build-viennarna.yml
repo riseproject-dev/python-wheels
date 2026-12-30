@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-viennarna.yml'
       - 'docs/packages/viennarna.yaml'
       - 'patches/viennarna/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-viennarna.yml'
-      - 'docs/packages/viennarna.yaml'
-      - 'patches/viennarna/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

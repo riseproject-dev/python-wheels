@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-caio.yml'
       - 'docs/packages/caio.yaml'
       - 'patches/caio/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-caio.yml'
-      - 'docs/packages/caio.yaml'
-      - 'patches/caio/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

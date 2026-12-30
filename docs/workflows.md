@@ -19,20 +19,21 @@ A package normally moves through these states:
    `docs/packages/<pkg>.yaml`. The YAML contains a **pending** version.
 2. The PR builds and tests that version. Its `publish` job calls
    `_publish-wheel.yml` in dry-run mode; no release or automated PR is created.
-3. Merging the PR triggers the package workflow on `main`. The wheels are built
-   again and published in a new immutable GitHub Release.
+3. Merging the PR builds nothing: the version is then pending on `main`. The
+   orchestrator dispatches the package workflow on `main` when the riscv64
+   runners have room, or a maintainer dispatches it by hand. The wheels are
+   built again and published in a new immutable GitHub Release.
 4. The publish job commits the release metadata directly to `main`, making the
    release visible in the generated Simple API and triggering website deployment.
-5. Each night, `check_versions` compares tracked packages with PyPI. An upgrade,
-   yanked release, or deprecation is proposed on the same `package/<pkg>` branch
-   and in a PR with the same `<pkg>: update packages` title.
-6. Merging an upgrade PR returns to step 3. A deprecation PR instead retires the
-   package when PyPI provides an upstream riscv64 or universal wheel.
+5. Once a day, a tick of the orchestrator compares each tracked package with
+   PyPI. It commits a yanked release or a deprecation directly to `main`.
+6. Merging an upgrade PR, which a maintainer opens, returns to step 3. A
+   deprecation instead retires the package when PyPI provides an upstream
+   riscv64 or universal wheel.
 
-Nightly version checks use one `package/<pkg>` branch per package. Publication
-updates `main` directly. Publication and nightly version checks are serialized
-by the `publish-wheel` concurrency group, which prevents the two automation
-sources from overwriting one another.
+Publication and the PyPI checks of a tick both update `main` directly. They
+are serialized by the `publish-wheel` concurrency group, which prevents the
+two automation sources from overwriting one another.
 
 ## 1. Adding a package
 
@@ -64,8 +65,8 @@ only one of them is invalid.
 
 ### Required package-workflow triggers
 
-Every `build-<pkg>.yml` must have all three triggers, with both the workflow and
-package YAML in the `pull_request` and `push` path filters:
+Every `build-<pkg>.yml` must have both triggers, with both the workflow and
+package YAML in the `pull_request` path filter, and no `push` trigger:
 
 ```yaml
 on:
@@ -85,19 +86,13 @@ on:
     paths:
       - '.github/workflows/build-<pkg>.yml'
       - 'docs/packages/<pkg>.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-<pkg>.yml'
-      - 'docs/packages/<pkg>.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
 ```
 
-The concurrency key serializes runs of the same workflow and branch. Push runs never cancel
-an existing run, because a later push may have no pending versions to build. Pull request and
+The concurrency key serializes runs of the same workflow and branch. Pull request and
 manual runs cancel an existing run by default. Set `cancel-in-progress` to `false` when
 queueing a rebuild that must wait for the active run. GitHub retains at most one pending run
 in a concurrency group, so another dispatch can replace that pending run even when the
@@ -107,9 +102,13 @@ They have distinct purposes:
 
 - `pull_request` registers a brand-new workflow with GitHub and validates the
   pending versions before merge;
-- `push` performs the post-merge build and publication from `main`;
-- `workflow_dispatch` is for an intentional rebuild, selected with a version
-  glob. It is not the normal post-merge mechanism.
+- `workflow_dispatch` on `main` performs the post-merge build and
+  publication. The orchestrator dispatches it for each pending version, within
+  its limit on riscv64 jobs (see `AGENTS.md`). A manual dispatch, selected
+  with a version glob, is for an intentional build or rebuild.
+
+No build workflow has a `push` trigger: a push to `main` builds nothing, so
+that every riscv64 build on `main` is one that was dispatched.
 
 A new workflow cannot be usefully dispatched before GitHub has registered it.
 The first PR run provides that registration. Do not remove the PR trigger to
@@ -187,8 +186,8 @@ published beside the wheels and recorded in the package YAML.
 The PR's package workflow builds and tests every pending version. The publish
 job downloads and inspects the selected wheels, verifies that their normalized
 project names and versions agree, computes the prospective release tag, and
-prints a dry-run summary. `ci_scripts/update_doc.py` also prints the YAML diff
-it would push to `main`.
+prints a dry-run summary. `python -m pipeline publish --dry-run` also prints the
+YAML diff it would push to `main`.
 
 Because the ref is not `main`, a PR run does **not** create a GitHub Release or
 push package metadata. Reviewers should verify:
@@ -206,8 +205,11 @@ push package metadata. Reviewers should verify:
 ## 2. Publishing after merge
 
 Merging the first contribution or an upgrade PR places a pending version on
-`main`. The package workflow's `push` trigger builds and tests it again. This
-second build is intentional: only reviewed code from `main` may publish.
+`main`. The merge itself builds nothing: the orchestrator dispatches the
+package workflow on `main` for that version when the riscv64 runners have
+room, or a maintainer dispatches it by hand. That run builds and tests the
+version again. This second build is intentional: only reviewed code from
+`main` may publish.
 
 For each selected version, `_publish-wheel.yml`:
 
@@ -219,7 +221,7 @@ For each selected version, `_publish-wheel.yml`:
 4. uploads all wheels and, when configured, `gpl-sources.tar`;
 5. publishes the release and verifies that repository immutable releases froze
    it;
-6. runs `ci_scripts/update_doc.py` to record the publication.
+6. runs `python -m pipeline publish` to record the publication.
 
 Every successful `main` publication creates a new immutable release. A manual
 rebuild therefore creates a new timestamped release rather than editing an old
@@ -232,7 +234,7 @@ tag, so the old release is linked from nowhere. `gc-releases.yml` (manual
 dispatch, dry run by default) runs `ci_scripts/gc-releases.py`, which deletes
 every release named `<package>-v<version>-<timestamp>` whose tag is not the
 `tag` of a version entry in `docs/packages/*.yaml` on `main`. A tag recorded by the YAML of an open `package/<pkg>` pull request is also kept,
-because a nightly declaration and publication may race before publication can
+because a declaration and publication may race before publication can
 push the metadata to `main`.
 The script refuses to run if it finds no tag at all or would delete more than
 half of the releases. It shares the `publish-wheel` concurrency group so no
@@ -241,9 +243,12 @@ immutable release's tag cannot be removed.
 
 ### The publication commit
 
-`update_doc.py` fetches the latest `main`, commits the publication metadata, and
-pushes directly to `main`. If another push wins the race, it rebases the commit
-and retries. The publication commit fills the declared version entry with:
+`python -m pipeline publish` (`pipeline/publish.py`) fetches the latest `main`
+and commits the publication metadata locally. The commit is not pushed with
+git: GitHub creates it again on `main` through its Git Data API and signs it
+(`pipeline/signed_push.py`). If another push wins the race, the local commit is
+rebased and the push is made again. The publication commit fills the declared
+version entry with:
 
 - the immutable release `tag`;
 - every wheel's `filename` and SHA-256 digest;
@@ -253,13 +258,13 @@ and retries. The publication commit fills the declared version entry with:
 - a per-version license only when wheel metadata identifies a meaningful change
   from the package's top-level license.
 
-On a package's first publication, the package YAML makes it eligible for nightly
-checks without a separate package list.
+On a package's first publication, the package YAML makes it eligible for the
+PyPI checks of the tick without a separate package list.
 
 ### Serialization
 
-The `publish` job in `_publish-wheel.yml` and the `check_versions` job in
-`nightly.yml` use the same repository-wide concurrency group:
+The `publish` job in `_publish-wheel.yml` and the `tick` job in
+`orchestrator.yml` use the same repository-wide concurrency group:
 
 ```yaml
 concurrency:
@@ -270,7 +275,7 @@ concurrency:
 
 Only one of these jobs mutates package metadata at a time. `queue: max` retains
 waiting jobs instead of replacing an older pending job, and
-`cancel-in-progress: false` lets the active publication or nightly check finish.
+`cancel-in-progress: false` lets the active publication or tick finish.
 This is deliberately job-level concurrency: package builds may proceed in
 parallel, but package metadata mutation is serialized.
 
@@ -291,10 +296,9 @@ metadata. It verifies:
 6. no unrelated package files were changed.
 
 Pushing the publication commit places `tag` and `files` on `main`, so the
-version is no longer pending. That push has two effects:
+version is no longer pending. That push raises no package build, because the
+build workflows have no `push` trigger. It has one effect:
 
-- the package build workflow may be triggered by its YAML path, but `_setup.yml`
-  returns `[]`, so all guarded build/publish jobs skip;
 - `website.yml` regenerates package pages and the static PEP 503/691 Simple API,
   builds the Jekyll site, and deploys it to `pypi.riseproject.dev`. Its
   `sync-project-status` job then runs `ci_scripts/sync_project_status.py`, which
@@ -308,80 +312,84 @@ the RISE index until the website deployment completes. Publication is therefore
 not complete until the publication commit reaches `main` and the site deploy
 succeeds.
 
-## 4. Nightly upgrades and maintenance
+## 4. Yanked versions, deprecations and upgrades
 
-`nightly.yml` runs on a schedule (Mondays and Thursdays at 02:00 UTC), by manual dispatch, and for PRs that modify
-its version-checking logic. Its `check_versions` job lists active package YAML
-files under `docs/packages/` and compares their release state with PyPI.
+No nightly workflow compares the packages with PyPI: the tick of the
+orchestrator does (`pipeline/upstream.py`). See "Yanked versions and
+deprecations" in `AGENTS.md`.
 
-The detection phase leaves the checkout clean and writes reports. For each
-package it can detect:
+Every tick checks every package that has a `docs/packages/` file. PyPI is
+asked through the HTTP cache of the pipeline: it lets an answer be used for a
+quarter of an hour, then replies `304 Not Modified` until the package changes.
+For each package the tick can detect:
 
-- stable PyPI releases not yet declared in the package YAML;
+- versions that upstream released and the package YAML does not declare;
 - released versions that PyPI has yanked;
 - a point where upstream starts shipping a riscv64 wheel;
 - a point where upstream switches to a universal pure-Python wheel, making a
-  separate RISE binary build unnecessary;
-- malformed/missing metadata or network/API errors.
+  separate RISE binary build unnecessary.
 
-A release already supplied upstream as riscv64 or pure Python is not added as a
-new RISE build. Deprecation waits until all already-declared versions have been
-published, so a pending build is not silently abandoned.
+### Deprecation and yanks
 
-Upgrades are off for now: the `UPGRADES` variable of `nightly.yml` passes
-`--no-upgrades` to `check_versions.py`. A new upstream version is listed in
-the job summary under "Upgrades not declared" and gets no pull request.
-Deprecations and yanked versions are handled as described below. A package
-with a new version to declare is not deprecated, even when upstream now ships
-a later release for riscv64: the versions before that release are still to
-build. Empty `UPGRADES` to declare new versions again.
+When upstream supplies riscv64 wheels for every target of its latest release
+(a compatible `abi3` wheel counts for the interpreters it serves) or only
+universal pure-Python wheels, the tick deprecates the package: the package YAML
+is marked with `deprecated:`. A release with riscv64 wheels for some targets
+only, such as manylinux without musllinux, deprecates nothing: RISE still
+builds the targets that are left.
+
+RISE builds only what upstream does not ship. The tick drops from the package
+YAML the empty slots of the targets that upstream now ships for riscv64, and
+a version that is left with no file. A published entry stays. Once upstream
+ships every target of its latest release, the package gets no new version,
+whether or not the YAML declares that release.
+
+Deprecation waits until all already-declared versions have been published, so
+a pending build is not silently abandoned. A package with a new version to
+declare is not deprecated either, even when upstream now ships a later release
+for riscv64: the versions before that release are still to build.
+
+Versions yanked on PyPI are marked `yanked: true` in the package YAML. The
+Simple API renders this using the corresponding package-index yank metadata.
+
+Each change is one commit that changes only `docs/packages/<pkg>.yaml`, and
+`patches/<pkg>/<version>/` for a version that it declares. The
+tick puts it straight on `main` through the GitHub API, which signs it. There
+is no branch and no pull request, and the commit builds nothing. The message of
+a deprecation explains it and names the `<pkg> riscv64 support` issue with
+`Fixes #<issue>`. GitHub links the commit to the issue and leaves it open: the
+App has only read access to issues, so a maintainer closes it.
+
+### Upgrades
+
+A tick declares the stable releases that upstream made since 2026-09-15 and
+that the package YAML does not declare, in a `<pkg>: declare <versions>`
+commit: it does what `check_versions.py --declare --since 2026-09-15` does.
+Each version gets the empty slots of the targets that upstream does not ship
+for riscv64, and a copy of the patches of the version before it. The backfill
+flow then builds it like any pending version. A tick makes 10 commits at
+most, and the next one goes on.
+
+To keep a version out, create `.state/backfill/<pkg>/<version>.yaml` with
+`status: parked`: without it, a version that is removed from the YAML is
+declared again by the next tick.
+
+An older release is declared by hand. To see the stable PyPI releases that
+the package YAML does not declare, whatever their date, run:
+
+```sh
+uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py --summary
+```
+
+To declare them, run the script with `--declare` and the package names, and
+open a pull request with the result. A release already supplied upstream as
+riscv64 or pure Python is not added as a new RISE build.
 
 When `--declare` adds a version of a package, it copies the patch directory of
 the version declared immediately before it to `patches/<pkg>/<new-version>/`
 (keeping a local suffix such as `+cpu`); several new versions chain in order.
 If that preceding version has no patches, none are copied, since they may have
 been upstreamed. The build shows whether the copied patches still apply.
-
-### One branch and PR per package
-
-For every actionable result, the workflow re-runs
-`check_versions.py --declare <package>` in isolation. It uses a
-`package/<normalized-pkg>` branch:
-
-1. fetch the existing package branch when present, otherwise start at `main`;
-2. rebase existing package work onto the current `main` and push that rebase
-   even if the requested declaration is already present;
-3. declare new pending versions, mark yanked versions, or apply deprecation;
-4. commit only `docs/packages/<pkg>.yaml` and any carried patches;
-5. push with a lease when updating an existing branch;
-6. open or update a draft PR titled `<normalized-pkg>: update packages`.
-
-The PR body explains the detected upgrade/deprecation/yank. For an upgrade, the
-new bare `- version:` entries trigger that package's `build-<pkg>.yml` PR run.
-The build and publish dry run must pass before merge. Merging the nightly PR
-then invokes the same `main` publication path described above.
-
-Using the existing package branch retains earlier nightly declarations and
-maintenance updates. Shared concurrency prevents nightly from mutating a
-package branch while publication updates `main`.
-
-### Deprecation and yanks
-
-When upstream supplies riscv64 wheels (including a compatible `abi3` wheel) or
-only universal pure-Python wheels, nightly can propose deprecation. The package
-YAML is marked with `deprecated:`. `check_deprecated_packages` discovers those
-YAML files directly and continues checking that deprecated upstream support has
-not disappeared.
-
-Versions yanked on PyPI are marked `yanked: true` in the package YAML. The
-Simple API renders this using the corresponding package-index yank metadata.
-A package PR can contain a yank together with an upgrade or deprecation.
-
-The other nightly jobs are independent of package-branch mutation:
-
-- `check_deprecated_packages` verifies that deprecated packages still provide a
-  riscv64 or universal wheel upstream;
-- `pip_audit` scans the installed packages and reports vulnerabilities.
 
 ## 5. Manual rebuilds and failure recovery
 
@@ -399,7 +407,7 @@ gh workflow run build-<pkg>.yml --ref main -f version='<glob>' -f cancel-in-prog
 
 Pending versions are normally built by the orchestrator (`pipeline/orchestrator.py`), which
 dispatches one exact version of a package at a time, and no
-new version once 70 riscv64 jobs of the repository are queued or in progress, and
+new version once 55 riscv64 jobs of the repository are queued or in progress, and
 launches a repair worker when a build fails. A build dispatched by hand skips those limits;
 the orchestrator leaves the package alone until that run ends.
 
@@ -435,18 +443,18 @@ Important failure boundaries:
   immutable release may already exist; rerunning creates another release.
 - If another push reaches `main` first, the documentation updater rebases and
   retries. A real conflict fails publication and requires inspection.
-- Do not dispatch a rebuild merely because the normal post-merge `push` run is
-  still queued or running.
+- Do not dispatch a rebuild merely because the normal post-merge run is not
+  dispatched yet, or is still queued or running.
 
 ## 6. Automation credentials
 
 GitHub restricts recursive workflow triggering from the repository's default
 `GITHUB_TOKEN`; depending on the event, runs are suppressed or require manual
-approval. `nightly.yml` and `_publish-wheel.yml` therefore prefer an installation
-token for the `riseproject-dev` GitHub App so nightly package PR checks and
-publication metadata pushes trigger follow-up workflows normally. They fall
-back to `GITHUB_TOKEN` when App credentials are unavailable, including untrusted
-pull-request contexts.
+approval. `orchestrator.yml` and `_publish-wheel.yml` therefore use an
+installation token for the `riseproject-dev` GitHub App so the pushes and
+the merges of the tick and publication metadata pushes trigger follow-up
+workflows normally. `_publish-wheel.yml` falls back to `GITHUB_TOKEN` when App
+credentials are unavailable, including untrusted pull-request contexts.
 
 Required repository configuration:
 
@@ -459,15 +467,15 @@ Because `_publish-wheel.yml` is reusable, each package workflow must explicitly
 pass the private key as `app-private-key`. Token permissions can only be
 maintained or reduced across a reusable-workflow call, so the caller's publish
 job must grant `contents: write`. Existing callers also grant
-`pull-requests: write` for compatibility with nightly package PR automation.
+`pull-requests: write`, which publication does not need.
 
 ## 7. Related workflows
 
 - `_setup.yml` selects pending or explicitly requested package versions.
 - `_publish-wheel.yml` inspects artifacts, creates immutable releases, and
   pushes publication metadata to `main`.
-- `nightly.yml` detects upgrades, yanks, deprecations, installation failures,
-  and known vulnerabilities.
+- `orchestrator.yml` runs the tick, which also records yanks and
+  deprecations.
 - `pr-checks.yml` checks commit/PR policy, validates package YAML/workflow
   pairing, and validates patch `Upstream-Status` headers.
 - `website.yml` turns `docs/packages/*.yaml` into package documentation and the

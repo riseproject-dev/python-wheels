@@ -1,12 +1,14 @@
 # SPDX-FileCopyrightText: 2026 The RISE Project
 # SPDX-License-Identifier: MIT
-"""State files under .state/ and their commits to main.
+"""State files under .state/ and their commits to main, which GitHub signs.
 
 A state file holds only what GitHub cannot report. A port has one file per
 package, `.state/port/<pkg>.yaml`:
 
     status: porting
+    version: 4.4.0     # the version that the port builds, from the triage on
     run: 52163354861   # the build dispatched on the branch, null before a dispatch
+    worker: 52462553613  # the worker run that was launched, while it has not completed
     rerun: true        # only when the worker judged the red runs a runner flake
     blocked_on:        # only with blocked-on-dependency
       - shiboken6==6.12.1
@@ -19,10 +21,34 @@ port is needed leaves `docs/packages/<pkg>.yaml` and sets `triaged`. The
 orchestrator sets `porting` when the package gets a place in the port flow and
 its port worker is launched.
 
+`version` is the one version that the port builds: the build of its pull
+request is dispatched with it, and it is the version that is backfilled once
+the pull request is merged, and no other. The final step of the triage writes
+it, from the package file it pushes, and only the maintainer changes it
+afterwards, to a version that the package file declares on main. A port must
+have one: a port that is `triaged` or `porting` becomes `needs-maintainer`
+when its file has no `version`, when main does not have its package file, or
+when that file does not declare its version. Only a package that was never
+triaged has none. A version that YAML would read as a number is quoted:
+`version: '1.17'`.
+
+`worker` is the id of the run of the worker that the orchestrator launched
+for the package, as GitHub returned it for the dispatch. A file of a version
+has one too. The package has a worker while that run has not completed, and
+nothing else says that it has one: no tick looks for a worker run that no
+state file names. A launch for which GitHub returns no run id makes the
+package, or the version, `needs-maintainer`. The orchestrator
+writes it right after the launch and removes it once the run has completed,
+and the final step of a worker run never writes it. A run that has not
+started 5 minutes after its launch is cancelled, when GitHub lets it be,
+and is no longer the worker: a tick launches another one. A package with no state file gets one for its triage
+worker, with the status `queued`.
+
 A backfill has one file per version, `.state/backfill/<pkg>/<version>.yaml`:
 
     status: backfilling
     run: 52131435437   # last build run dispatched for this version, null before a dispatch
+    worker: 52455322091  # the worker run that was launched, while it has not completed
     rerun: true        # only when the worker judged that run a runner flake
     blocked_on:        # only with blocked-on-dependency
       - scipy-openblas32==0.3.34.237.2
@@ -40,8 +66,13 @@ A package is named by its normalized PyPI name and a version exactly as
 optional version: without a version it handles the port file of the package,
 with one the backfill file of that version. Paths are relative to the
 repository root, which is where `python -m pipeline` runs.
+
+`.state/summary.md` is not a state file. It is the report of the last tick
+that ended, the one the orchestrator workflow shows as the summary of its run.
+Only a tick writes it, and nothing reads it back.
 """
 
+import logging
 import random
 import re
 import subprocess
@@ -50,8 +81,16 @@ from pathlib import Path
 
 import yaml
 
+from . import github, signed_push
+
+log = logging.getLogger(__name__)
+
+REPO = "riseproject-dev/python-wheels"
+# Pushes of others that a push to main is rebased on before it gives up.
+RACES = 5
 PORT_DIR = Path(".state/port")
 BACKFILL_DIR = Path(".state/backfill")
+SUMMARY = Path(".state/summary.md")
 PORT_STATUSES = (
     "queued",
     "triaged",
@@ -71,7 +110,7 @@ BACKFILL_STATUSES = (
     "parked",
 )
 # The order in which a file lists its fields.
-FIELDS = ("status", "run", "rerun", "blocked_on", "notes")
+FIELDS = ("status", "version", "run", "worker", "rerun", "blocked_on", "notes")
 
 
 def normalize(name):
@@ -84,18 +123,26 @@ def path(pkg, version=None):
     return BACKFILL_DIR / pkg / f"{version}.yaml"
 
 
-def read(pkg, version=None):
-    """The state of pkg, or of one of its versions, or None without a valid state file."""
+def parse(text, port):
+    """The state that the text of a state file holds, or None when it is not valid.
+
+    `port` tells whether it is the file of a port or the one of a version.
+    """
     try:
-        entry = yaml.safe_load(path(pkg, version).read_text())
-    except (OSError, yaml.YAMLError):
+        entry = yaml.safe_load(text)
+    except yaml.YAMLError:
         return None
     if not isinstance(entry, dict):
         return None
-    # An empty `notes:` or `blocked_on:` is the same as none.
-    for field in ("notes", "blocked_on"):
+    # An empty `notes:`, `blocked_on:`, `version:` or `worker:` is the same as none.
+    for field in ("notes", "blocked_on", "version", "worker"):
         if entry.get(field) is None:
             entry.pop(field, None)
+    # `version: 1.10` is the number 1.1, and no version.
+    if "version" in entry and not (
+        isinstance(entry["version"], str) and entry["version"]
+    ):
+        return None
     if not isinstance(entry.get("notes", ""), str) or not (
         isinstance(entry.get("blocked_on", []), list)
         and all(isinstance(item, str) for item in entry.get("blocked_on", []))
@@ -106,8 +153,19 @@ def read(pkg, version=None):
     # bool is an int, and `run: true` is not a run.
     if entry.get("run") is not None and type(entry["run"]) is not int:
         return None
-    statuses = PORT_STATUSES if version is None else BACKFILL_STATUSES
+    if "worker" in entry and type(entry["worker"]) is not int:
+        return None
+    statuses = PORT_STATUSES if port else BACKFILL_STATUSES
     return entry if entry.get("status") in statuses else None
+
+
+def read(pkg, version=None):
+    """The state of pkg, or of one of its versions, or None without a valid state file."""
+    try:
+        text = path(pkg, version).read_text()
+    except OSError:
+        return None
+    return parse(text, port=version is None)
 
 
 def read_ports():
@@ -156,33 +214,72 @@ def delete(pkg, version=None):
     path(pkg, version).unlink()
 
 
-def push_main(attempts=1):
-    """Push HEAD to main, and return whether main has it.
+def put_on_main():
+    """Put HEAD on main, on top of what others pushed, and return the commit that main got, or None.
 
-    safe_push_main.sh gives up after a few races with other pushes. With more
-    than one attempt, wait and run it again: many workers can end together.
+    HEAD is rebased on main whenever main is not under it. A rebase that
+    stops on a conflict needs a decision, and is left as it stopped.
+    """
+    for _ in range(RACES):
+        fetched = subprocess.run(
+            ["git", "fetch", "--quiet", "origin", "main"], check=False
+        )
+        if fetched.returncode:
+            return None
+        base = signed_push.revision("origin/main")
+        based = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", base, "HEAD"], check=False
+        )
+        if based.returncode:
+            log.warning("HEAD is not on the latest main: rebasing")
+            if subprocess.run(["git", "rebase", "origin/main"], check=False).returncode:
+                log.error("The rebase on main stopped on a conflict")
+                return None
+        try:
+            return signed_push.push("HEAD", "refs/heads/main", base, [base], REPO)
+        except signed_push.Rejected:
+            log.warning("main moved while it was pushed: trying again")
+        except (signed_push.Error, github.Error) as error:
+            log.error("The push to main failed: %s", error)
+            return None
+    log.error("Gave up the push to main after %d races with other pushes", RACES)
+    return None
+
+
+def push_main(attempts=1):
+    """Put HEAD on main, and return the commit that main got for it, or None.
+
+    The commits of HEAD that main does not have are not sent: GitHub creates
+    them again, and signs them (signed_push.py). main gets other
+    commits than the local ones, with the same content, and HEAD is left on
+    the last of them.
+
+    A push gives up after a few races with other pushes. With more than one
+    attempt, wait and try again: many workers can end together.
     """
     for attempt in range(attempts):
         if attempt:
             time.sleep(random.uniform(10, 60))
-        if (
-            subprocess.run(["ci_scripts/safe_push_main.sh"], check=False).returncode
-            == 0
-        ):
-            return True
+        pushed = put_on_main()
+        if pushed:
+            # The commit of GitHub has the tree of HEAD: nothing changes in
+            # the checkout.
+            subprocess.run(["git", "fetch", "--quiet", "origin", "main"], check=False)
+            subprocess.run(["git", "reset", "--quiet", "--soft", pushed], check=False)
+            return pushed
         # A rebase that stopped would make the next attempt fail too.
         subprocess.run(
             ["git", "rebase", "--abort"], check=False, stderr=subprocess.DEVNULL
         )
-    return False
+    return None
 
 
 def push(message, attempts=1):
     """Commit the .state changes alone and push the commit to main.
 
     Without a change there is no commit and no push. The orchestrator runs on
-    every push to main: a tick that pushed with nothing to record would raise
-    the next one forever.
+    every push to main that changes more than the summary: a tick that pushed
+    a state file with nothing to record would raise the next one forever.
     """
     subprocess.run(["git", "add", "--all", ".state"], check=True)
     staged = subprocess.run(["git", "diff", "--cached", "--quiet"], check=False)
@@ -190,4 +287,4 @@ def push(message, attempts=1):
         return
     subprocess.run(["git", "commit", "--signoff", "--message", message], check=True)
     if not push_main(attempts):
-        raise subprocess.CalledProcessError(1, "ci_scripts/safe_push_main.sh")
+        raise RuntimeError(f"the commit `{message}` could not be put on main")

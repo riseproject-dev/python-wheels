@@ -36,6 +36,13 @@ versions:
     filename: kaldifst-1.8.1-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: e3d3f7ebdbe28dd4342910be41a4957514f8a9ea328dafa890fe48863187c788
     requires-python: '>=3.8'
+- version: 1.8.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
 - version: 1.8.3
   files:
   - python: 3.11:manylinux
@@ -43,3 +50,40 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
   - python: 3.15:manylinux
+- version: 1.9.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 1.9.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
+- version: 1.9.2
+  tag: kaldifst-v1.9.2-20261229185908
+  files:
+  - python: 3.11:manylinux
+    filename: kaldifst-1.9.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 79048caa31c7b27fb9ef8a444ceffa674948d7424dd8a50ceef237a4eaa24c56
+    requires-python: '>=3.8'
+  - python: 3.12:manylinux
+    filename: kaldifst-1.9.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 8a276fd214f8ecd1c9cd5ed2475851801aa11a2dcaf8f463194eaf99d51f40eb
+    requires-python: '>=3.8'
+  - python: 3.13:manylinux
+    filename: kaldifst-1.9.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 197684a686bd8f5e6b72fd00eb452a41e2a6f00c6c3e9f74f30199f5cf192b97
+    requires-python: '>=3.8'
+  - python: 3.14:manylinux
+    filename: kaldifst-1.9.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: aba7354408aebf0ddb897c1ee21b255e97495f4e4387b3b3002e87d461072cc0
+    requires-python: '>=3.8'
+  - python: 3.15:manylinux
+    filename: kaldifst-1.9.2-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 5968437b81720d84f4d4ab5e9a6a051ff9ac149c5b9d380a984d090ed2763a04
+    requires-python: '>=3.8'

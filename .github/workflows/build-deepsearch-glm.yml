@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-deepsearch-glm.yml'
       - 'docs/packages/deepsearch-glm.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-deepsearch-glm.yml'
-      - 'docs/packages/deepsearch-glm.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

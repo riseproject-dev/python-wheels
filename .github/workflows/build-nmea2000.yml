@@ -1,0 +1,174 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels` and `verify` jobs of
+# https://github.com/tomer-w/nmea2000/blob/v2026.12.2/.github/workflows/python-publish.yml
+name: Build nmea2000 wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/nmea2000.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-nmea2000.yml'
+      - 'docs/packages/nmea2000.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: nmea2000
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build nmea2000 ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      NMEA2000_VERSION: ${{ matrix.version }}
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
+      UV_PYTHON_PREFERENCE: only-managed
+
+    steps:
+      - name: Checkout nmea2000 v${{ env.NMEA2000_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: tomer-w/nmea2000
+          ref: v${{ env.NMEA2000_VERSION }}
+          persist-credentials: false
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
+        with:
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+          sccache: false
+          args: --release --out dist
+
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            dist/nmea2000-${NMEA2000_VERSION}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+          unzip -l "$wheel" | tee "$RUNNER_TEMP/contents.txt"
+          grep -E ' nmea2000/_canboat\.abi3\.so$' "$RUNNER_TEMP/contents.txt"
+          grep -E ' nmea2000-[^/]*\.dist-info/licenses/LICENSE$' "$RUNNER_TEMP/contents.txt"
+          libs="$(sed -nE 's|.* nmea2000\.libs/([^-.]+).*|\1|p' "$RUNNER_TEMP/contents.txt" | sort -u | tr '\n' ' ')"
+          echo "bundled: ${libs:-none}"
+          [ "$libs" = "${{ matrix.platform == 'musllinux' && 'libgcc_s ' || '' }}" ]
+
+      # Upstream's verify job: the suite runs outside the source tree, so the installed wheel is what runs.
+      - name: Stage tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/nmea2000-tests/.github/workflows"
+          cp -r tests canboat2python.py "$RUNNER_TEMP/nmea2000-tests/"
+          cp .github/workflows/copy-canboat-json.yml "$RUNNER_TEMP/nmea2000-tests/.github/workflows/"
+
+      # RISE has no musllinux orjson wheel, so pip builds it from source with the container's rustup toolchain.
+      - name: Test wheel
+        if: matrix.platform == 'musllinux'
+        env:
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+          PIP_PREFER_BINARY: 'true'
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" -v "$RUNNER_TEMP/nmea2000-tests:/src:ro" \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY -e NMEA2000_VERSION -w / "$IMAGE" sh -ec '
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+            /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python -m venv /venv
+            /venv/bin/python -m pip install --find-links /dist "nmea2000==$NMEA2000_VERSION" pytest pytest-asyncio
+            cp -r /src /work
+            cd /work
+            /venv/bin/python -c "import os, nmea2000._canboat as m; from importlib.metadata import version; assert version(\"nmea2000\") == os.environ[\"NMEA2000_VERSION\"]; print(m.__file__)"
+            /venv/bin/python -m pytest -o asyncio_mode=auto tests'
+
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        env:
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+          PIP_PREFER_BINARY: 'true'
+        run: |
+          uv pip install pip
+          python -m pip install --find-links dist "nmea2000==${NMEA2000_VERSION}" pytest pytest-asyncio
+          cd "$RUNNER_TEMP/nmea2000-tests"
+          python -c 'import os, nmea2000._canboat as m; from importlib.metadata import version; assert version("nmea2000") == os.environ["NMEA2000_VERSION"]; print(m.__file__)'
+          python -m pytest -o asyncio_mode=auto tests
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: nmea2000-${{ env.NMEA2000_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  gpl_sources:
+    name: Collect GPL sources for nmea2000 ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: nmea2000
+      version: ${{ matrix.version }}
+      # auditwheel's musllinux policy does not allowlist libgcc_s, so the musl wheel vendors it.
+      packages: gcc
+
+  publish:
+    name: Publish nmea2000 ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: nmea2000
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: nmea2000-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc

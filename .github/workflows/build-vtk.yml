@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-vtk.yml'
       - 'docs/packages/vtk.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vtk.yml'
-      - 'docs/packages/vtk.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

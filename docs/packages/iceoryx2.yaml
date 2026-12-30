@@ -14,3 +14,11 @@ versions:
     filename: iceoryx2-0.10.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: eac8de7de868f0e0100ae7434b3075afdbf54d6f6c539cb955b3057d063ffac7
     requires-python: '>=3.8, <4.0'
+- version: 0.10.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+- version: 0.11.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-biom-format.yml'
       - 'docs/packages/biom-format.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-biom-format.yml'
-      - 'docs/packages/biom-format.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

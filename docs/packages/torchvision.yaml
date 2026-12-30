@@ -25,3 +25,6 @@ versions:
     filename: torchvision-0.29.1-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: e931825dd883fa44cddde50898fc65d8d7583239a65ec85209983cd72dbbb218
     requires-python: '>=3.10,!=3.14.1'
+- version: 0.29.2
+  files:
+  - python: 3.11:manylinux

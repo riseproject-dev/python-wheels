@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-monotonic-alignment-search.yml'
       - 'docs/packages/monotonic-alignment-search.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-monotonic-alignment-search.yml'
-      - 'docs/packages/monotonic-alignment-search.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

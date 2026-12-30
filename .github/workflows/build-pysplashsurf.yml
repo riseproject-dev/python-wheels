@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pysplashsurf.yml'
       - 'docs/packages/pysplashsurf.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pysplashsurf.yml'
-      - 'docs/packages/pysplashsurf.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

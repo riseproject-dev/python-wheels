@@ -27,11 +27,6 @@ on:
     paths:
       - '.github/workflows/build-duckdb-cli.yml'
       - 'docs/packages/duckdb-cli.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-duckdb-cli.yml'
-      - 'docs/packages/duckdb-cli.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

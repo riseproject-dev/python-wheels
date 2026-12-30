@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-finufft.yml'
       - 'docs/packages/finufft.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-finufft.yml'
-      - 'docs/packages/finufft.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

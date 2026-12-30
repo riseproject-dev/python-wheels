@@ -2,6 +2,24 @@ package-name: h2o-wave
 source-code: https://github.com/h2oai/wave
 license: Apache-2.0
 versions:
+- version: 1.8.14
+  files:
+  - python: 3.11:manylinux
+- version: 1.8.15
+  files:
+  - python: 3.11:manylinux
+- version: 1.8.16
+  files:
+  - python: 3.11:manylinux
+- version: 1.8.17
+  files:
+  - python: 3.11:manylinux
+- version: 1.8.18
+  files:
+  - python: 3.11:manylinux
+- version: 1.8.19
+  files:
+  - python: 3.11:manylinux
 - version: 1.9.0
   tag: h2o-wave-v1.9.0-20261228060205
   files:

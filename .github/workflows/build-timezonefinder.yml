@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-timezonefinder.yml'
       - 'docs/packages/timezonefinder.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-timezonefinder.yml'
-      - 'docs/packages/timezonefinder.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

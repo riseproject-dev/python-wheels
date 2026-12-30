@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-backports-datetime-fromisoformat.yml'
       - 'docs/packages/backports-datetime-fromisoformat.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-backports-datetime-fromisoformat.yml'
-      - 'docs/packages/backports-datetime-fromisoformat.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

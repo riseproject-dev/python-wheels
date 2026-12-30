@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-pyopen-wakeword.yml'
       - 'docs/packages/pyopen-wakeword.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyopen-wakeword.yml'
-      - 'docs/packages/pyopen-wakeword.yaml'
 
 run-name: build-pyopen-wakeword ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 

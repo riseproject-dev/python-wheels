@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-cyscale.yml'
       - 'docs/packages/cyscale.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cyscale.yml'
-      - 'docs/packages/cyscale.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-hydride.yml'
       - 'docs/packages/hydride.yaml'
       - 'patches/hydride/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-hydride.yml'
-      - 'docs/packages/hydride.yaml'
-      - 'patches/hydride/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

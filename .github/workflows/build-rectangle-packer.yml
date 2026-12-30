@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-rectangle-packer.yml'
       - 'docs/packages/rectangle-packer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rectangle-packer.yml'
-      - 'docs/packages/rectangle-packer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

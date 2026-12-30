@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-soundfile.yml'
       - 'docs/packages/soundfile.yaml'
       - 'patches/soundfile/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-soundfile.yml'
-      - 'docs/packages/soundfile.yaml'
-      - 'patches/soundfile/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

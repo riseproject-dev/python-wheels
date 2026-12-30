@@ -45,4 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
           DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+          # The log shows what the script prints as it prints it, in order
+          # with the output of the commands it runs.
+          PYTHONUNBUFFERED: "1"
         run: uv run ci_scripts/gc-releases.py $DRY_RUN

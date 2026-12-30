@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pymavlink.yml'
       - 'docs/packages/pymavlink.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymavlink.yml'
-      - 'docs/packages/pymavlink.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-passagemath-combinat.yml'
       - 'docs/packages/passagemath-combinat.yaml'
       - 'patches/passagemath-combinat/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-combinat.yml'
-      - 'docs/packages/passagemath-combinat.yaml'
-      - 'patches/passagemath-combinat/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}

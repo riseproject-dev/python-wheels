@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-fugashi.yml'
       - 'docs/packages/fugashi.yaml'
       - 'patches/fugashi/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fugashi.yml'
-      - 'docs/packages/fugashi.yaml'
-      - 'patches/fugashi/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

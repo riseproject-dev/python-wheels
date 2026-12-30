@@ -2,6 +2,17 @@ package-name: solders
 source-code: https://github.com/kevinheavey/solders
 license: Apache-2.0
 versions:
+- version: 0.26.0
+  tag: solders-v0.26.0-20261230011937
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: solders-0.26.0-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e8d52045e2a6f27f22e56a338f6b78d07011fe6e7c647dc3aaee0add27b1063b
+    requires-python: '>=3.7'
+  - python: 3.11-abi3:musllinux
+    filename: solders-0.26.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 6d8381900ccb5c8dc6db31099fff0d99b00092ad1551f51b99d70b751a4167cf
+    requires-python: '>=3.7'
 - version: 0.29.0
   patched: true
   tag: solders-v0.29.0-20260910125205

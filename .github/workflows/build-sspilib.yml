@@ -26,11 +26,6 @@ on:
     paths:
       - '.github/workflows/build-sspilib.yml'
       - 'docs/packages/sspilib.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sspilib.yml'
-      - 'docs/packages/sspilib.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

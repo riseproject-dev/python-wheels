@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-numpy-minmax.yml'
       - 'docs/packages/numpy-minmax.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-numpy-minmax.yml'
-      - 'docs/packages/numpy-minmax.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

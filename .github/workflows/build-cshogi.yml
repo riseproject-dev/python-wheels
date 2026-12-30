@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-cshogi.yml'
       - 'docs/packages/cshogi.yaml'
       - 'patches/cshogi/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cshogi.yml'
-      - 'docs/packages/cshogi.yaml'
-      - 'patches/cshogi/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyfai.yml'
       - 'docs/packages/pyfai.yaml'
       - 'patches/pyfai/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyfai.yml'
-      - 'docs/packages/pyfai.yaml'
-      - 'patches/pyfai/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

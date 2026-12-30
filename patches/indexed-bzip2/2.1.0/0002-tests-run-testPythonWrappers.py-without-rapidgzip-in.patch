@@ -1,0 +1,246 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 23 Oct 2026 00:00:00 +0200
+Subject: [PATCH] tests: run testPythonWrappers.py without rapidgzip installed
+
+Upstream's `test-python.yml` installs both packages of this monorepo,
+indexed_bzip2 and rapidgzip, before running `src/tests/testGIL.py` and
+`src/tests/testPythonWrappers.py`. testGIL.py only exercises
+rapidgzip, but testPythonWrappers.py is also upstream's Python test of
+indexed_bzip2 (`IndexedBzip2File` and `indexed_bzip2.open` across
+parallelizations, encoders, buffer sizes and seeks). It imports
+rapidgzip unconditionally at module level, though, and rapidgzip has no
+riscv64 wheel on PyPI or pypi.riseproject.dev. Without it, `import
+rapidgzip` even resolves to the `src/tests/rapidgzip/` C++ test
+directory as an empty namespace package, so the script dies with
+`ImportError: cannot import name 'RapidgzipFile'`.
+
+Make the rapidgzip import optional and skip only the rapidgzip-specific
+checks, and the gzip cases of the mixed path and CLI tests, when it is
+missing; every indexed_bzip2 check still runs.
+
+Upstream-Status: Inappropriate [rapidgzip, which these tests also exercise, has no riscv64 wheel to install in the test environment]
+---
+ src/tests/testPythonWrappers.py | 100 +++++++++++++++++++-------------
+ 1 file changed, 61 insertions(+), 39 deletions(-)
+
+diff --git a/src/tests/testPythonWrappers.py b/src/tests/testPythonWrappers.py
+index b311653..a5387b4 100644
+--- a/src/tests/testPythonWrappers.py
++++ b/src/tests/testPythonWrappers.py
+@@ -365,8 +365,18 @@ def openThroughGlobalFile(name, module):
+     return module.open(openedFileForInterfaceTest, parallelization=parallelization)
+ 
+ 
+-import rapidgzip
+-from rapidgzip import RapidgzipFile
++try:
++    import rapidgzip
++    from rapidgzip import RapidgzipFile
++except ImportError:
++    rapidgzip = None
++    RapidgzipFile = None
++
++
++def withoutRapidgzip(cases):
++    """Drop the gzip cases, which need rapidgzip, when it is not installed."""
++    return [case for case in cases if rapidgzip is not None or not case[0].endswith('.gz')]
++
+ 
+ try:
+     import indexed_bzip2
+@@ -375,7 +385,7 @@ except ImportError:
+     # The rapidgzip repository does not install the standalone indexed_bzip2 extension. The rapidgzip
+     # module exposes the same bzip2 classes, so use them when explicitly requested. Requiring the
+     # environment variable keeps the librapidarchive tests strict about the standalone package.
+-    if os.environ.get('RAPIDGZIP_TEST_USE_RAPIDGZIP_BZIP2') != '1':
++    if rapidgzip is None or os.environ.get('RAPIDGZIP_TEST_USE_RAPIDGZIP_BZIP2') != '1':
+         raise
+     indexed_bzip2 = rapidgzip
+     IndexedBzip2File = rapidgzip.IndexedBzip2File
+@@ -622,6 +632,7 @@ def testPathLikeOnlyObjects():
+         ('test.bz2', bz2.compress(contents), lambda path: IndexedBzip2File(path, parallelization=1)),
+         ('test-parallel.bz2', bz2.compress(contents), lambda path: IndexedBzip2File(path, parallelization=2)),
+     ]
++    compressedFiles = withoutRapidgzip(compressedFiles)
+     with tempfile.TemporaryDirectory() as temporaryDirectory:
+         for fileName, compressed, openReader in compressedFiles:
+             path = os.path.join(temporaryDirectory, fileName)
+@@ -642,10 +653,10 @@ def testNonUtf8StringPath():
+     # File systems may reject arbitrary byte names. Skip the test rather than failing on such a platform.
+     contents = b'non-UTF-8 path test\n' * 1000
+     with tempfile.TemporaryDirectory() as temporaryDirectory:
+-        for extension, compressed, openReader in [
++        for extension, compressed, openReader in withoutRapidgzip([
+             ('.gz', gzip.compress(contents), lambda path: RapidgzipFile(path, parallelization=1)),
+             ('.bz2', bz2.compress(contents), lambda path: IndexedBzip2File(path, parallelization=1)),
+-        ]:
++        ]):
+             encodedPath = os.path.join(os.fsencode(temporaryDirectory), b'non-utf8-\xff' + extension.encode())
+             try:
+                 with open(encodedPath, 'wb') as file:
+@@ -674,6 +685,7 @@ def testUnicodeStringPath():
+                 lambda path: IndexedBzip2File(path, parallelization=2),
+             ),
+         ]
++        compressedFiles = withoutRapidgzip(compressedFiles)
+         for fileName, compressed, openReader in compressedFiles:
+             path = os.path.join(unicodeDirectory, fileName)
+             with open(path, 'wb') as file:
+@@ -701,10 +713,12 @@ def testCliNonUtf8Arg():
+ 
+         gzipPath = os.fsdecode(encodedGzipPath)
+         bzip2Path = os.fsdecode(encodedBzip2Path)
+-        cases = [
+-            (rapidgzip.cli, gzipPath),
+-            (rapidgzip.ibzip2_cli, bzip2Path),
+-        ]
++        cases = []
++        if rapidgzip is not None:
++            cases += [
++                (rapidgzip.cli, gzipPath),
++                (rapidgzip.ibzip2_cli, bzip2Path),
++            ]
+         if indexed_bzip2 is not rapidgzip and hasattr(indexed_bzip2, 'cli'):
+             cases.append((indexed_bzip2.cli, bzip2Path))
+ 
+@@ -723,10 +737,10 @@ def testCliNonUtf8Arg():
+ def testEmbeddedNullInPathIsRejected():
+     contents = b'embedded null test\n' * 1000
+     with tempfile.TemporaryDirectory() as temporaryDirectory:
+-        for extension, compressed, openReader in [
++        for extension, compressed, openReader in withoutRapidgzip([
+             ('.gz', gzip.compress(contents), lambda path: RapidgzipFile(path, parallelization=1)),
+             ('.bz2', bz2.compress(contents), lambda path: IndexedBzip2File(path, parallelization=1)),
+-        ]:
++        ]):
+             path = os.path.join(temporaryDirectory, 'valid' + extension)
+             with open(path, 'wb') as file:
+                 file.write(compressed)
+@@ -969,13 +983,14 @@ def testNegativeParallelizationIsRejected():
+             reader.close()
+             raise AssertionError("A non-int parallelization was accepted instead of raising TypeError")
+ 
+-        try:
+-            reader = rapidgzip.IndexedBzip2File(file.name, parallelization=-1)
+-        except ValueError:
+-            pass
+-        else:
+-            reader.close()
+-            raise AssertionError("rapidgzip.IndexedBzip2File accepted a negative parallelization")
++        if rapidgzip is not None:
++            try:
++                reader = rapidgzip.IndexedBzip2File(file.name, parallelization=-1)
++            except ValueError:
++                pass
++            else:
++                reader.close()
++                raise AssertionError("rapidgzip.IndexedBzip2File accepted a negative parallelization")
+ 
+ 
+ def testConversionFailureDoesNotLeak():
+@@ -1006,7 +1021,10 @@ class NoneTellFile(io.BytesIO):
+ 
+ def testInvalidFileObjectConversions():
+     compressed = bz2.compress(b'x' * 1000, compresslevel=1)
+-    for readerFactory in (lambda file: RapidgzipFile(file), lambda file: IndexedBzip2File(file)):
++    readerFactories = [lambda file: IndexedBzip2File(file)]
++    if rapidgzip is not None:
++        readerFactories.insert(0, lambda file: RapidgzipFile(file))
++    for readerFactory in readerFactories:
+         try:
+             reader = readerFactory(NoneTellFile(compressed))
+         except (TypeError, ValueError) as exception:
+@@ -1054,20 +1072,22 @@ def testIndexImportExport():
+ 
+ if __name__ == '__main__':
+     print("indexed_bzip2 version:", indexed_bzip2.__version__)
+-    print("rapidgzip version:", rapidgzip.__version__)
++    print("rapidgzip version:", rapidgzip.__version__ if rapidgzip is not None else None)
+     print("Cores:", os.cpu_count())
+ 
+-    testFileTypeAPI()
+-    testBzip2IndexImportSeekToStart()
+-    testDetermineFileTypeKeepsFileDescriptor()
++    if rapidgzip is not None:
++        testFileTypeAPI()
++        testBzip2IndexImportSeekToStart()
++        testDetermineFileTypeKeepsFileDescriptor()
+     testNegativeParallelizationIsRejected()
+     testInvalidFileObjectConversions()
+-    testConversionFailureDoesNotLeak()
+-    testNonSeekableFileObjectWithoutFileno()
+-    testNoReferenceLeak()
+-    testPythonExceptionIsPreserved()
+-    testFailedPythonFileConstruction()
+-    testCloseAfterUnderlyingFileIsClosed()
++    if rapidgzip is not None:
++        testConversionFailureDoesNotLeak()
++        testNonSeekableFileObjectWithoutFileno()
++        testNoReferenceLeak()
++        testPythonExceptionIsPreserved()
++        testFailedPythonFileConstruction()
++        testCloseAfterUnderlyingFileIsClosed()
+     testJoinThreadsDoesNotDeadlock()
+     testIndexedBzip2BytesPath()
+     testPathLikeOnlyObjects()
+@@ -1075,13 +1095,15 @@ if __name__ == '__main__':
+     testUnicodeStringPath()
+     testCliNonUtf8Arg()
+     testEmbeddedNullInPathIsRejected()
+-    testZlibCannotBeDisabled()
+-    testUnclosedFileAtInterpreterShutdown()
+-    testReadReturnsMoreThanRequested()
++    if rapidgzip is not None:
++        testZlibCannotBeDisabled()
++        testUnclosedFileAtInterpreterShutdown()
++        testReadReturnsMoreThanRequested()
+     testIndexImportExport()
+-    testDeadlock('pygzip')
+-    testRpmallocThreadSafety('pygzip')
+-    testMemoryReleaseAfterClose()
++    if rapidgzip is not None:
++        testDeadlock('pygzip')
++        testRpmallocThreadSafety('pygzip')
++        testMemoryReleaseAfterClose()
+ 
+     def test(openIndexedFileFromName, closeUnderlyingFile=None):
+         testPythonInterface(
+@@ -1111,7 +1133,7 @@ if __name__ == '__main__':
+             openIndexedFileFromName, compressionLevel=9, encoder="pygzip", closeUnderlyingFile=closeUnderlyingFile
+         )
+ 
+-    for encoder in ['pygzip', 'pybz2']:
++    for encoder in ['pygzip', 'pybz2'] if rapidgzip is not None else []:
+         for parallelization in [1, 2, 3, 8]:
+             print("Test Python Interface of RapidgzipFile for parallelization = ", parallelization)
+ 
+@@ -1130,7 +1152,7 @@ if __name__ == '__main__':
+             test(lambda name: rapidgzip.open(openFileAsBytesIO(name), parallelization=parallelization), encoder)
+ 
+     # Regression test for rapidgzip/issues/55
+-    for size in [512 * 1024 + 2, 1, 2, 4, 128, 1000, 1024, 128 * 1024, 100_000, 200_000, 400_000, 1024 * 1024]:
++    for size in [512 * 1024 + 2, 1, 2, 4, 128, 1000, 1024, 128 * 1024, 100_000, 200_000, 400_000, 1024 * 1024] if rapidgzip is not None else []:
+         original_data = b'A' * size
+         compressed_data = bz2.compress(original_data, compresslevel=1)
+         compressed_file = io.BytesIO(compressed_data)
+@@ -1165,7 +1187,7 @@ if __name__ == '__main__':
+     bufferSizes = [-1, 128, 333, 500, 1024, 1024 * 1024, 64 * 1024 * 1024]
+     parameters = [
+         TestParameters(size, encoder, compressionLevel, pattern, patternSize, bufferSizes, 1, 'bz2', FileOpener)
+-        for FileOpener in [RapidgzipFile, IndexedBzip2File]
++        for FileOpener in [RapidgzipFile, IndexedBzip2File] if FileOpener is not None
+         for size in [1, 2, 3, 4, 5, 10, 20, 30, 100, 1000, 10000, 100000, 200000, 0]
+         for encoder in encoders
+         for compressionLevel in range(1, 9 + 1)
+@@ -1173,7 +1195,7 @@ if __name__ == '__main__':
+         for patternSize in ([None] if pattern == 'random' else [1, 2, 8, 123, 257, 2048, 100000])
+     ]
+ 
+-    encoders = ['pygzip']
++    encoders = ['pygzip'] if rapidgzip is not None else []
+     parameters += [
+         TestParameters(size, encoder, compressionLevel, pattern, patternSize, bufferSizes, 1, 'gz', RapidgzipFile)
+         for size in [1, 2, 3, 4, 5, 10, 20, 30, 100, 1000, 10000, 100000, 200000, 0]
+--
+2.43.0

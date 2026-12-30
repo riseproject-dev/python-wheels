@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-rbloom.yml'
       - 'docs/packages/rbloom.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rbloom.yml'
-      - 'docs/packages/rbloom.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

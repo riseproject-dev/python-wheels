@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-qiskit-aer.yml'
       - 'docs/packages/qiskit-aer.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-qiskit-aer.yml'
-      - 'docs/packages/qiskit-aer.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -65,7 +60,11 @@ jobs:
       # [tool.cibuildwheel.linux]); also stages OpenBLAS' licence, which
       # auditwheel bundles the library without.
       cibw-before-all-linux: "dnf -y install openblas-devel && cp /usr/share/licenses/openblas/LICENSE {project}/LICENSE.openblas"
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,scipy,qiskit,rustworkx"
+      # Upstream's pyproject.toml test-command, given here so that its
+      # {project} is rewritten to the qiskit-aer/ checkout: cibuildwheel's
+      # {project} is the workspace root, which has no tools/.
+      cibw-test-command: "python {project}/tools/verify_wheels.py"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,scipy,qiskit,rustworkx"
       # cmake/dependency_utils.cmake's setup_conan() runs Conan 1.x
       # (conan<2.0.0, pinned by pyproject.toml) to build fmt/8.0.1 from
       # source. Conan 1.x's settings.yml has no riscv64 arch entry, and

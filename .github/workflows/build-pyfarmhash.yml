@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyfarmhash.yml'
       - 'docs/packages/pyfarmhash.yaml'
       - 'patches/pyfarmhash/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyfarmhash.yml'
-      - 'docs/packages/pyfarmhash.yaml'
-      - 'patches/pyfarmhash/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

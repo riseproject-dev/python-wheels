@@ -2,6 +2,9 @@ package-name: mpich
 source-code: https://github.com/pmodels/mpich
 license: LicenseRef-MPICH
 versions:
+- version: 5.0.2
+  files:
+  - python: 3.11:manylinux
 - version: 5.0.3
   tag: mpich-v5.0.3-20261220212853
   files:

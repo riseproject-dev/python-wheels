@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-rnet.yml'
       - 'docs/packages/rnet.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rnet.yml'
-      - 'docs/packages/rnet.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -10,3 +10,4 @@ wheel.svg
 docs/packages/*.md
 !docs/packages/AGENTS.md
 .claude/worktrees/
+.pytest_cache/

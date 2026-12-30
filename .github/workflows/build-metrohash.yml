@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-metrohash.yml'
       - 'docs/packages/metrohash.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-metrohash.yml'
-      - 'docs/packages/metrohash.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

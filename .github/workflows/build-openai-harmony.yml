@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-openai-harmony.yml'
       - 'docs/packages/openai-harmony.yaml'
       - 'patches/openai-harmony/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-openai-harmony.yml'
-      - 'docs/packages/openai-harmony.yaml'
-      - 'patches/openai-harmony/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

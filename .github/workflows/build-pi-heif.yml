@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-pi-heif.yml'
       - 'docs/packages/pi-heif.yaml'
       - 'patches/pi-heif/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pi-heif.yml'
-      - 'docs/packages/pi-heif.yaml'
-      - 'patches/pi-heif/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

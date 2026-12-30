@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-wolfxl.yml'
       - 'docs/packages/wolfxl.yaml'
       - 'patches/wolfxl/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-wolfxl.yml'
-      - 'docs/packages/wolfxl.yaml'
-      - 'patches/wolfxl/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

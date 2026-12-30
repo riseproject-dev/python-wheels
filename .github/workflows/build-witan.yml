@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-witan.yml'
       - 'docs/packages/witan.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-witan.yml'
-      - 'docs/packages/witan.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

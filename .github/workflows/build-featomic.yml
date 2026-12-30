@@ -28,11 +28,6 @@ on:
     paths:
       - '.github/workflows/build-featomic.yml'
       - 'docs/packages/featomic.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-featomic.yml'
-      - 'docs/packages/featomic.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

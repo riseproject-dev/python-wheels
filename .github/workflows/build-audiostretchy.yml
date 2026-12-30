@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-audiostretchy.yml'
       - 'docs/packages/audiostretchy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-audiostretchy.yml'
-      - 'docs/packages/audiostretchy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

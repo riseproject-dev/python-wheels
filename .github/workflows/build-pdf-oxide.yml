@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-pdf-oxide.yml'
       - 'docs/packages/pdf-oxide.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pdf-oxide.yml'
-      - 'docs/packages/pdf-oxide.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

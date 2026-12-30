@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-truss-transfer.yml'
       - 'docs/packages/truss-transfer.yaml'
       - 'patches/truss-transfer/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-truss-transfer.yml'
-      - 'docs/packages/truss-transfer.yaml'
-      - 'patches/truss-transfer/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

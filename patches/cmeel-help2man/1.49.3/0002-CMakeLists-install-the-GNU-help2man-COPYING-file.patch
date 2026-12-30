@@ -1,0 +1,18 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] CMakeLists: install the GNU help2man COPYING file
+
+The wheel ships GNU help2man, which is GPL-3.0-or-later, without its license
+text. Install the COPYING file of the release tarball next to README.md.
+
+Upstream-Status: To upstream [upstream wheels on every platform ship no license file]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5a3bee8..eb22f78 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -16,4 +16,4 @@ ExternalProject_Add(
+   INSTALL_COMMAND "make" "install")
+ 
+ # dummy file for install target
+-install(FILES README.md DESTINATION share/cmeel-help2man/)
++install(FILES README.md "${CMAKE_CURRENT_BINARY_DIR}/help2man-prefix/src/help2man/COPYING" DESTINATION share/cmeel-help2man/)

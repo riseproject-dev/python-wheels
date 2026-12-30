@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-islpy.yml'
       - 'docs/packages/islpy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-islpy.yml'
-      - 'docs/packages/islpy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -39,8 +34,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: islpy
-      # Upstream excludes free-threaded builds.
-      python-exclude: 'cp39 cp3*t'
       version: ${{ inputs.version }}
 
   build_wheels:

@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-mysql-connector-python.yml'
       - 'docs/packages/mysql-connector-python.yaml'
       - 'patches/mysql-connector-python/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mysql-connector-python.yml'
-      - 'docs/packages/mysql-connector-python.yaml'
-      - 'patches/mysql-connector-python/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -98,3 +98,19 @@ versions:
     filename: wandb-0.31.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: 3d36887cf5a8709069ed82ddb1a41021d6c7acf4242bcf2c9f04d4f1985100d3
     requires-python: '>=3.10'
+- version: 0.31.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.31.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.31.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+- version: 0.32.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux

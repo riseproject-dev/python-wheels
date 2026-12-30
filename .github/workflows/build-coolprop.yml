@@ -29,11 +29,6 @@ on:
     paths:
       - '.github/workflows/build-coolprop.yml'
       - 'docs/packages/coolprop.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-coolprop.yml'
-      - 'docs/packages/coolprop.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

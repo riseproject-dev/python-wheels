@@ -137,3 +137,28 @@ versions:
     filename: blake3-1.0.8-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 0aa7526ae0f78bb21a828b01e1330aba9361ba1ada6bd1bbb378216b1edbe87a
     requires-python: '>=3.8'
+- version: 1.0.10
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+- version: 1.0.11
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 1.0.12
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux

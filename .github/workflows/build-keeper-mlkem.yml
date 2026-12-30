@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-keeper-mlkem.yml'
       - 'docs/packages/keeper-mlkem.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-keeper-mlkem.yml'
-      - 'docs/packages/keeper-mlkem.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

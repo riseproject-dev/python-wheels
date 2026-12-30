@@ -1,0 +1,31 @@
+From 7b490f396389987de26403b77716bbb4cf6ccb26 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 24 Dec 2026 05:54:44 +0000
+Subject: [PATCH 2/2] drop passagemath-conf from the build requirements
+
+Upstream-Status: Inappropriate [riscv64 packaging; upstream builds inside the Sage distribution]
+
+With passagemath-conf installed, sage_setup tries to "make tdlib-ensure" in a
+Sage source tree, which a plain wheel build from the sdist does not have. The
+tdlib headers are installed system-wide before the build instead.
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 54b6b4e..8e66297 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -2,7 +2,6 @@
+ # Minimum requirements for the build system to execute.
+ requires = [
+     'setuptools >= 77.0.0',
+-    'passagemath-conf ~= 10.8.13.0 ; sys_platform != "win32"',
+     'passagemath-setup ~= 10.8.13.0',
+     'passagemath-environment ~= 10.8.13.0',
+     'cython >=3.1.0,<3.4.0',
+-- 
+2.43.0
+

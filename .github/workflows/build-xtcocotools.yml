@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-xtcocotools.yml'
       - 'docs/packages/xtcocotools.yaml'
       - 'patches/xtcocotools/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-xtcocotools.yml'
-      - 'docs/packages/xtcocotools.yaml'
-      - 'patches/xtcocotools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

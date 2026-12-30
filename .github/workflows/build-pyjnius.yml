@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyjnius.yml'
       - 'docs/packages/pyjnius.yaml'
       - 'patches/pyjnius/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyjnius.yml'
-      - 'docs/packages/pyjnius.yaml'
-      - 'patches/pyjnius/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

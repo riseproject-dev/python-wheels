@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-passagemath-planarity.yml'
       - 'docs/packages/passagemath-planarity.yaml'
       - 'patches/passagemath-planarity/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-passagemath-planarity.yml'
-      - 'docs/packages/passagemath-planarity.yaml'
-      - 'patches/passagemath-planarity/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

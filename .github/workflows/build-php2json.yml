@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-php2json.yml'
       - 'docs/packages/php2json.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-php2json.yml'
-      - 'docs/packages/php2json.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

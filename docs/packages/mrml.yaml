@@ -22,3 +22,6 @@ versions:
     filename: mrml-0.2.4-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: f86fa133b493df0ef0fc1f4225ecb98ba356b56b52157cb7d3c0340f70027265
     requires-python: '>=3.7'
+- version: 0.2.5
+  files:
+  - python: 3.11-abi3:manylinux

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fast-diff-match-patch.yml'
       - 'docs/packages/fast-diff-match-patch.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fast-diff-match-patch.yml'
-      - 'docs/packages/fast-diff-match-patch.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

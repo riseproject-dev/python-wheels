@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-nassl.yml'
       - 'docs/packages/nassl.yaml'
       - 'patches/nassl/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-nassl.yml'
-      - 'docs/packages/nassl.yaml'
-      - 'patches/nassl/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

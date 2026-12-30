@@ -2,6 +2,33 @@ package-name: python-calamine
 source-code: https://github.com/dimastbk/python-calamine
 license: MIT
 versions:
+- version: 0.2.3
+  tag: python-calamine-v0.2.3-20261229004342
+  files:
+  - python: 3.11:manylinux
+    filename: python_calamine-0.2.3-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 95593ed2b3949580455f376b834c8bd9b3de7d339ea246a97af9ad592ca9376c
+    requires-python: '>=3.8'
+  - python: 3.11:musllinux
+    filename: python_calamine-0.2.3-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 5a073a0d4f2e62897395a156288c34e89a5280ef509f403d7f717a66ef549953
+    requires-python: '>=3.8'
+  - python: 3.12:manylinux
+    filename: python_calamine-0.2.3-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 204c800b327d24c397871cbd61b1fefcbd7281ae5384485b4cd1a155d4889f65
+    requires-python: '>=3.8'
+  - python: 3.12:musllinux
+    filename: python_calamine-0.2.3-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 5cc5572cef6011f49b75105274f5ab59e253c9d1d6b95954baf72b9b4efa32b5
+    requires-python: '>=3.8'
+  - python: 3.13:manylinux
+    filename: python_calamine-0.2.3-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6447a3bfe01c3a5ce0a8f453444d4f84fddb0d6bfa556084d97f71980ba9b777
+    requires-python: '>=3.8'
+  - python: 3.13:musllinux
+    filename: python_calamine-0.2.3-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 5e0bc36238a1fbf2ffd5bf651b52fad309c74b0fa6df87c2aeaf84dd48f72db4
+    requires-python: '>=3.8'
 - version: 0.8.2
   tag: python-calamine-v0.8.2-20260904093119
   files:
@@ -58,6 +85,22 @@ versions:
     filename: python_calamine-0.9.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 6fe64d1edf5b4b4566031c7eb3aa4ddd3a5dcdc763df9d234a901ca4a905497d
     requires-python: '>=3.11'
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.9.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
   - python: 3.14t:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux

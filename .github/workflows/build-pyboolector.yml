@@ -27,12 +27,6 @@ on:
       - '.github/workflows/build-pyboolector.yml'
       - 'docs/packages/pyboolector.yaml'
       - 'patches/pyboolector/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyboolector.yml'
-      - 'docs/packages/pyboolector.yaml'
-      - 'patches/pyboolector/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

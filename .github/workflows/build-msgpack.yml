@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-msgpack.yml'
       - 'docs/packages/msgpack.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-msgpack.yml'
-      - 'docs/packages/msgpack.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

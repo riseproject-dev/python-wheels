@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-statsforecast.yml'
       - 'docs/packages/statsforecast.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-statsforecast.yml'
-      - 'docs/packages/statsforecast.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

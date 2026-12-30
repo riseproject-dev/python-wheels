@@ -31,11 +31,6 @@ on:
     paths:
       - '.github/workflows/build-adbc-driver-snowflake.yml'
       - 'docs/packages/adbc-driver-snowflake.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-adbc-driver-snowflake.yml'
-      - 'docs/packages/adbc-driver-snowflake.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

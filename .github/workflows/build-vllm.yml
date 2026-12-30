@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-vllm.yml'
       - 'docs/packages/vllm.yaml'
       - 'patches/vllm/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vllm.yml'
-      - 'docs/packages/vllm.yaml'
-      - 'patches/vllm/**'
 
 run-name: build-vllm ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 
@@ -46,8 +40,6 @@ jobs:
     uses: $/.github/workflows/_setup.yml
     with:
       package: vllm
-      # torch has no riscv64 wheel for CPython 3.11; the cp311-abi3 floor is built on cp312.
-      python-exclude: 'cp311'
       version: ${{ inputs.version }}
 
   # One build leg per declared target slot of each version to build: the setup matrix

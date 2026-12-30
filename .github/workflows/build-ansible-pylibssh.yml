@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-ansible-pylibssh.yml'
       - 'docs/packages/ansible-pylibssh.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ansible-pylibssh.yml'
-      - 'docs/packages/ansible-pylibssh.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

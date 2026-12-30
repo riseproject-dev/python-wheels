@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-gsd.yml'
       - 'docs/packages/gsd.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-gsd.yml'
-      - 'docs/packages/gsd.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -1,2 +1,35 @@
 status: blocked-on-dependency
-notes: 'Blocked, not Bazel-tree-size: WORKSPACE pulls abseil/protobuf/grpc/BoringSSL/google-cloud-cpp 1.21.0 as plain http_archive source builds, all with riscv64 precedent elsewhere in this repo (gotcha 132). The real blocker is structural: tools/build/configure.py imports the pip-installed tensorflow package and reads tf.sysconfig.get_compile_flags()/get_link_flags(); WORKSPACE''s tf_configure rule then copies that package''s actual libtensorflow_framework.so into @local_config_tf, and tensorflow_io_gcs_filesystem/core/BUILD links the plugin .so directly against it (TF_SetStatus, TF_Filesystem*Ops etc. are real symbols in that library, not header-only declarations). No riscv64 libtensorflow_framework.so exists anywhere to link against: no tensorflow* wheel on PyPI or pypi.riseproject.dev ships riscv64 (this repo''s own tensorflow entry is parked with zero work started), and Google''s official standalone libtensorflow C-library tarball has no riscv64 build either (storage.googleapis.com/tensorflow/versions/2.16.1/libtensorflow-cpu-linux-riscv64.tar.gz -> 404, confirmed against the working linux-x86_64 URL). Producing one means bootstrapping full TensorFlow core via Bazel for riscv64, a much larger effort than jaxlib -- which shares the same XLA/TSL stack at a fraction of TF-core''s size and is itself still parked on an upstream RISC-V codegen gap, PR #526. No sdist on PyPI either (wheels only, would need to build our own from a checkout). Parking rather than hand-rolling a synthetic stub .so with fabricated symbols: that would diverge completely from upstream''s own build and produce an artifact nothing on riscv64 can actually load or test. Revisit once tensorflow itself has a real riscv64 build.'
+blocked_on:
+- tensorflow==2.16.2
+notes: |
+  Re-triaged 2026-12-28. A real gap, but blocked on a riscv64 tensorflow in the
+  2.16.x line, which exists nowhere (gotcha 343).
+
+  Current state: PyPI latest is 0.37.1 (requires_python >=3.7,<3.13), built
+  from github.com/tensorflow/io at tag v0.37.1 (Apache-2.0, LICENSE at the tag;
+  repo not archived, last push 2026-06-25, no newer tag). 16 wheels, no sdist:
+  cp39-cp312 manylinux2014 x86_64/aarch64 and macOS, no riscv64. Targets at or
+  above the CPython floor would be cp311 and cp312.
+  pypi.riseproject.dev/simple/tensorflow-io-gcs-filesystem/ and .../tensorflow/
+  are 404. No package/tensorflow-io-gcs-filesystem pull request in any state, no
+  build workflow on main.
+
+  Blocker, verified at v0.37.1: tools/build/configure.py does
+  `import tensorflow as tf` and writes tf.sysconfig.get_compile_flags() and
+  get_link_flags() into the bazel config; the tf_configure rule
+  (third_party/toolchains/tf/tf_configure.bzl) copies the pip-installed
+  tensorflow's libtensorflow_framework.so into @local_config_tf, and the plugin
+  links against it. The released cp312 x86_64 wheel confirms it:
+  libtensorflow_io_gcs_filesystem.so has DT_NEEDED libtensorflow_framework.so.2.
+  So a riscv64 tensorflow wheel is needed at build time and at load time. The
+  package's own metadata pins tensorflow >=2.16.0,<2.17.0 (extras), and the
+  plugin uses the framework ABI of that line, so a newer tensorflow (PyPI latest
+  2.22.1) does not satisfy it; 2.16.2 is the newest of that line (cp39-cp312,
+  x86_64/aarch64 only). This repo's tensorflow entry is parked
+  (.state/port/tensorflow.yaml) with no package file or workflow on main, and
+  Google's libtensorflow C tarball has no riscv64 build.
+
+  Condition that changes this: a riscv64 tensorflow 2.16.x wheel on
+  pypi.riseproject.dev (any 2.16.x would do; 2.16.2 is listed), or a new
+  tensorflow-io release that moves to a tensorflow line with a riscv64 wheel.
+  Then triage again against the latest release.

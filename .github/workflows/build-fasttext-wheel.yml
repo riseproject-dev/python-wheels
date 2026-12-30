@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-fasttext-wheel.yml'
       - 'docs/packages/fasttext-wheel.yaml'
       - 'patches/fasttext-wheel/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fasttext-wheel.yml'
-      - 'docs/packages/fasttext-wheel.yaml'
-      - 'patches/fasttext-wheel/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

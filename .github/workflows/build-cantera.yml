@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-cantera.yml'
       - 'docs/packages/cantera.yaml'
       - 'patches/cantera/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cantera.yml'
-      - 'docs/packages/cantera.yaml'
-      - 'patches/cantera/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

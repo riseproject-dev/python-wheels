@@ -8,3 +8,6 @@ versions:
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
+- version: 1.6.1
+  files:
+  - python: 3.11-abi3:manylinux

@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-zipfile-deflate64.yml'
       - 'docs/packages/zipfile-deflate64.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-zipfile-deflate64.yml'
-      - 'docs/packages/zipfile-deflate64.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

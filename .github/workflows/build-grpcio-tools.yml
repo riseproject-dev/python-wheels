@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-grpcio-tools.yml'
       - 'docs/packages/grpcio-tools.yaml'
       - 'patches/grpcio-tools/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-grpcio-tools.yml'
-      - 'docs/packages/grpcio-tools.yaml'
-      - 'patches/grpcio-tools/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -50,6 +44,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build grpcio-tools ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 720
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:

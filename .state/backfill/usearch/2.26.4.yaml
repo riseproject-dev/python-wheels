@@ -1,0 +1,40 @@
+status: blocked-on-dependency
+run: null
+blocked_on:
+- numkong
+notes: |
+  Run 52744232422 (attempt 1) failed in every build job. These were the
+  first jobs since the move to _build-cibuildwheel.yml, and the move had
+  broken three things. The local commit `usearch: fix build` fixes them,
+  only in build-usearch.yml:
+  - manylinux: upstream's before-build `git submodule update` ran in
+    /project, which is no longer a git work tree since the source is
+    checked out in usearch/ (exit 128). Fix: checkout-submodules:
+    recursive, and cibw-before-build-linux with the rest of upstream's
+    before-build.
+  - musllinux: cibw-before-all-linux replaces upstream's musllinux
+    override, so yum ran on Alpine (exit 127). Fix: use upstream's apk
+    line where there is no yum.
+  - cibw-environment-linux replaced the builder's PIP_EXTRA_INDEX_URL,
+    so pip built numpy 2.6.0 from source. Fix: it names the RISE index
+    again.
+  Local check in porting-agent ubuntu-24.04-riscv (linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571)
+  under QEMU, with cibuildwheel 4.2.0 and the builder's environment:
+  - cp312-manylinux: built and tested, 793 passed and 32 skipped, the
+    same counts as the last green CI job (114805820354). The run used
+    QEMU_CPU with zvfbfwma, zvfbfmin and zfbfmin off. With QEMU's default
+    CPU, numkong uses its rvvbf16 kernels and one BF16 L2sq distance test
+    fails. That is emulation only.
+  - cp312-musllinux: blocked. numkong is a build requirement and a
+    runtime requirement of usearch (>=7.5.0). Upstream ships riscv64
+    wheels of numkong 7.8.7 for manylinux only, and the RISE index has
+    none. Its sdist does not compile with Alpine gcc 14.2 (errors in
+    include/numkong/*/rvv.h). main has no package file for numkong.
+  Every musllinux target of 2.26.4 (cp311 to cp314t) needs a numkong
+  musllinux riscv64 wheel. The publish job needs every build job to
+  pass, so the manylinux wheels are not published either until then.
+  Next step: once numkong has musllinux riscv64 wheels for cp311 to
+  cp314t, build this version again on main, which has the fix commit.
+  Do not rerun 52744232422: a rerun builds the commit from before the
+  fix. Set `run: null` to get a new build.

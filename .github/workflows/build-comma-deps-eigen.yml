@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-comma-deps-eigen.yml'
       - 'docs/packages/comma-deps-eigen.yaml'
       - 'patches/comma-deps-eigen/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-comma-deps-eigen.yml'
-      - 'docs/packages/comma-deps-eigen.yaml'
-      - 'patches/comma-deps-eigen/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

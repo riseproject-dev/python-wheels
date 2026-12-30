@@ -52,3 +52,11 @@ versions:
     filename: pact_python_ffi-0.5.12.1-cp312-abi3-manylinux_2_39_riscv64.whl
     sha256: 588b20bf369bd1ec40ee21a6cbc69be8a6b8f77b28340626d5ad07320244104e
     requires-python: '>=3.11'
+- version: 0.5.13.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.5.14.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux

@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-rust-store-py.yml'
       - 'docs/packages/rust-store-py.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rust-store-py.yml'
-      - 'docs/packages/rust-store-py.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

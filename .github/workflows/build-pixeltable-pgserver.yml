@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pixeltable-pgserver.yml'
       - 'docs/packages/pixeltable-pgserver.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pixeltable-pgserver.yml'
-      - 'docs/packages/pixeltable-pgserver.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

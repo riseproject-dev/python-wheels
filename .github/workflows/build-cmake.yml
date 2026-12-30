@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmake.yml'
       - 'docs/packages/cmake.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmake.yml'
-      - 'docs/packages/cmake.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

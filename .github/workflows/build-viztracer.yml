@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-viztracer.yml'
       - 'docs/packages/viztracer.yaml'
       - 'patches/viztracer/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-viztracer.yml'
-      - 'docs/packages/viztracer.yaml'
-      - 'patches/viztracer/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyodps.yml'
       - 'docs/packages/pyodps.yaml'
       - 'patches/pyodps/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyodps.yml'
-      - 'docs/packages/pyodps.yaml'
-      - 'patches/pyodps/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

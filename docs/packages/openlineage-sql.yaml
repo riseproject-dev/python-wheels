@@ -15,3 +15,9 @@ versions:
   tag: openlineage-sql-v1.54.0-20261016233003
   files:
   - python: 3.11-abi3:manylinux
+- version: 1.55.0
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 1.56.0
+  files:
+  - python: 3.11-abi3:manylinux

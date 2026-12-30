@@ -23,3 +23,12 @@ versions:
     filename: viztracer-1.1.1-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 3fe579791c1e84cc6e6d5c6e232d2722a3db7261a685eb77716d35e561e7e714
     requires-python: '>=3.10'
+- version: 2.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux

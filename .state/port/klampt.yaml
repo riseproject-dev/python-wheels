@@ -1,2 +1,90 @@
-status: parked
-notes: 'Parked after read-only triage; no worktree/branch/PR created. Confirmed via PyPI JSON that Klampt 0.10.1.post1 ships real cp38-cp313 manylinux_2_17 wheels for x86_64/aarch64 (plus macOS universal2), zero riscv64 - a real gap on its face. But upstream carries no GitHub Actions workflow at all (only a stale .travis.yml and a GUI-demo Dockerfile; confirmed via a shallow clone of krishauser/Klampt): there is no CI recipe this repo''s goal 2 (mirror upstream''s own CI, narrowed to riscv64) can replay. Its CMakeLists.txt statically links its own large vendored C++ dependency, KrisLibrary (a separate git submodule/sibling checkout with its own geometry/optimization/robotics code), plus ODE (physics engine) and optionally Assimp/GLPK/OpenSceneGraph - a from-scratch multi-library C++ bring-up with no riscv64 precedent anywhere in this repo''s history, disproportionate to a single wheel port (same shape as this repo''s already-parked pyOpenMS verdict: gotcha 214''s ''disproportionate scope, not an ISA wall'' framing). Re-triage if upstream ever publishes a GitHub Actions wheel workflow replacing its current ad hoc dist/ process.'
+status: needs-maintainer
+version: 0.10.1.post1
+notes: |
+  Question for the maintainer: may RISE redistribute a klampt wheel whose
+  compiled payload combines code under licences that conflict? The technical
+  port looks feasible. Nothing was committed and no PR exists.
+
+  What upstream's wheel really contains: upstream labels it BSD-3-Clause and
+  ships no licence file. Checked with nm on the PyPI cp312 aarch64 wheel and in
+  the KrisLibrary source at 1464008 (the commit the 0.10.1.post1 wheels were
+  built from):
+  - GLPK 4.60, linked statically (glp_* symbols): GPL-3.0-or-later.
+  - SOLID 3.5 (KrisLibrary geometry/solid3, always compiled into
+    libKrisLibrary.a; DT_GetPenDepth is exported): GPL-2.0-only OR QPL-1.0.
+    It also bundles qhull.
+  - PQP 1.3 (geometry/PQP, always compiled; PQP_Collide etc. exported):
+    Copyright UNC, "for educational, research and non-profit purposes" only.
+  - Also bundled: KrisLibrary BSD-3 (Indiana), ODE 0.14 (LGPL-2.1+ OR BSD),
+    tinyxml (zlib), assimp 5.2.5 BSD-3, GLEW 2.1.0 BSD/MIT, mesa GLU (SGI-B-2.0),
+    HACD.
+  GPL-2.0-only and GPL-3.0-or-later cannot be combined in one binary. PQP's
+  field-of-use limit is an extra restriction that both GPLs forbid. There is no
+  set of licence choices under which the wheel as upstream builds it can be
+  redistributed cleanly. The precedent here is bio-grumpy, parked because its
+  licence forbade redistribution.
+  Options:
+  a) Mirror upstream anyway: ship every licence text, ship the GLPK 4.60 and
+     KrisLibrary (SOLID) sources as gpl-sources, and say in the PR that the
+     combination conflicts. Set status porting and the next worker builds it
+     with the recipe below. Consequence: RISE publishes a binary with an
+     unresolved licence conflict.
+  b) Build with -DUSE_GLPK=OFF (a KrisLibrary option; HAVE_GLPK=0 turns off
+     the GLPK-based optimisation code). This removes the GPL-3 part, but the
+     SOLID GPL-2 and PQP conflict remains. Removing SOLID or PQP needs source
+     patches to KrisLibrary that change collision behaviour, far beyond
+     upstream. Consequence: the wheel has fewer features and still a conflict.
+  c) Set parked (or blocked) on the licence until upstream relicenses or
+     unbundles. Consequence: no riscv64 klampt.
+
+  Technical recipe for the next worker if a) is chosen. It was validated
+  locally under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (porting image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  pulled; binfmt qemu-riscv64 flags POCF).
+  - The source is github.com/krishauser/Klampt at 85525209 (branch
+    cibuildwheel; no tag exists). Mirror .github/workflows/manylinux-aarch64-wheels.yml
+    and Python/make_deps_linux_aarch64.sh there: package-dir Python, config-file
+    Python/pyproject.toml, whose repair command excludes libGLX/libGLdispatch/
+    libOpenGL.
+  - This before-all ran without errors through GLPK, unpack-deps, assimp, GLEW,
+    tinyxml, ODE and all of KrisLibrary, and reached 77% of libKlampt in the
+    120-minute budget (06:20-08:20 UTC, 4 emulated cores):
+      dnf -y install mesa-libGLU-devel
+      GLPK: https://ftp.gnu.org/gnu/glpk/glpk-4.60.tar.gz, sha256
+        1356620cb0a0d33ac3411dd49d9fd40d53ece73eaec8f6b8d19a77887ff5e297.
+        It is byte-identical to the firedrakeproject/glpk clone upstream uses.
+        Copy /usr/share/automake-1.16/config.{guess,sub} in (the 2012 ones do not
+        know riscv64), then ./configure --disable-shared, make CFLAGS='-fPIC -O3',
+        make install.
+      cd Cpp/Dependencies; make unpack-deps; git -C KrisLibrary checkout
+        1464008fb3f027e70716a1ed54dbdcb0e4bc1f73
+      sed -i "s/ -msse2 -mfpmath=sse//" KrisLibrary/geometry/solid3/CMakeLists.txt
+        (needed on riscv64: its CMake adds the x86 flags for every arch but
+        arm/aarch64, and riscv64 gcc rejects -msse2. KrisLibrary master still
+        has the same bug.)
+      cp automake config.{guess,sub} into ode-0.14/ (the 2014 ones do not know
+        riscv64)
+      assimp v5.2.5: cmake -DASSIMP_BUILD_TESTS=OFF -DASSIMP_WARNINGS_AS_ERRORS=OFF
+        (GCC 14 fails it on -Werror=dangling-reference in FBXParser.cpp)
+      then upstream's steps: glew make install, make dep-tinyxml dep-ode,
+        KrisLibrary cmake -DC11_ENABLED=ON -DUSE_GLUT=OFF -DUSE_GLUI=OFF && make,
+        and at the root cmake . && make Klampt && make Pack, with MAKEFLAGS=-j$(nproc).
+  - Left untested: the rest of libKlampt, Pack, and the setuptools build of the
+    three SWIG extensions. The build needs PIP_EXTRA_INDEX_URL plus
+    PIP_PREFER_BINARY for numpy: RISE has cp311-cp313 riscv64 wheels, PyPI has
+    none. Then auditwheel, and the tests.
+  - Tests: upstream's CI runs none. Its tests/*.py read data/ from
+    krishauser/Klampt-examples (pin a6ad5848, 2025-02-04, the last commit before
+    the release). Run them with pytest from that checkout, with HOME set so
+    that ~/Klampt-examples resolves (test_types.py).
+  - Licences: stage LICENSE files into Python/ for setuptools' default glob:
+    Klampt, KrisLibrary, solid3 GPL/QPL, the PQP header notice, qhull, ODE
+    (COPYING, LICENSE.TXT and LICENSE-BSD.TXT), tinyxml, assimp, GLEW, GLPK and
+    mesa GLU. Then assert them in post-build. Pattern: build-cvxopt.yml (it puts
+    an RPM collection and a pinned tarball in one gpl-sources archive). Check
+    whether HACD's OpenMP makes auditwheel vendor libgomp; if it does, add gcc
+    to the gpl-sources.
+  - Expect a long CI build per row. Use timeout-minutes well above 60.
+  Port version 0.10.1.post1 is still the latest on PyPI (2025-04-21).
+  pypi.riseproject.dev/simple/klampt/ returns 404. There is no package/klampt
+  branch and no PR.

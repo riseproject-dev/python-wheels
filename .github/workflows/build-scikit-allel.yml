@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-scikit-allel.yml'
       - 'docs/packages/scikit-allel.yaml'
       - 'patches/scikit-allel/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-scikit-allel.yml'
-      - 'docs/packages/scikit-allel.yaml'
-      - 'patches/scikit-allel/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

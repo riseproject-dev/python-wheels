@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pytomlpp.yml'
       - 'docs/packages/pytomlpp.yaml'
       - 'patches/pytomlpp/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytomlpp.yml'
-      - 'docs/packages/pytomlpp.yaml'
-      - 'patches/pytomlpp/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

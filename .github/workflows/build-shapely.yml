@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-shapely.yml'
       - 'docs/packages/shapely.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-shapely.yml'
-      - 'docs/packages/shapely.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

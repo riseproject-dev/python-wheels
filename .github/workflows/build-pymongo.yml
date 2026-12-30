@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pymongo.yml'
       - 'docs/packages/pymongo.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymongo.yml'
-      - 'docs/packages/pymongo.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

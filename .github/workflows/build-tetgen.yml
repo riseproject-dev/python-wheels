@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-tetgen.yml'
       - 'docs/packages/tetgen.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-tetgen.yml'
-      - 'docs/packages/tetgen.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

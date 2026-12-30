@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-iregexp-check.yml'
       - 'docs/packages/iregexp-check.yaml'
       - 'patches/iregexp-check/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-iregexp-check.yml'
-      - 'docs/packages/iregexp-check.yaml'
-      - 'patches/iregexp-check/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

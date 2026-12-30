@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-dd.yml'
       - 'docs/packages/dd.yaml'
       - 'patches/dd/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dd.yml'
-      - 'docs/packages/dd.yaml'
-      - 'patches/dd/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

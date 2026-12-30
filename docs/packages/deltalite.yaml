@@ -38,3 +38,27 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
   - python: 3.12-abi3:musllinux
+- version: 0.1.16
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 0.1.17
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 0.1.18
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 0.1.19
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 0.1.20
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux
+- version: 0.1.21
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux

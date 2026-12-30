@@ -2,6 +2,42 @@ package-name: navigator-auth
 source-code: https://github.com/phenobarbital/navigator-auth
 license: Apache-2.0
 versions:
+- version: 0.28.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.28.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.28.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.28.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.28.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.28.6
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 0.28.7
   tag: navigator-auth-v0.28.7-20261016122812
   files:
@@ -19,6 +55,42 @@ versions:
     sha256: d7c1edf6affacef9af4602af71f65d9c42af4fbc5bb06d35ee78ed00a8bce82e
     requires-python: '>=3.10.1'
 - version: 0.28.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.28.9
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.29.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.29.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.29.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.29.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.29.5
   files:
   - python: 3.11:manylinux
   - python: 3.12:manylinux
@@ -43,3 +115,64 @@ versions:
     filename: navigator_auth-0.29.6-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 923722035f2ea7b01e3e40dde91d319c09b98aa63b720fc52c5af0d3dc198cf6
     requires-python: '>=3.10.1'
+- version: 0.29.8
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.30.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 0.30.7
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.0.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.1.0
+  tag: navigator-auth-v1.1.0-20261230013543
+  files:
+  - python: 3.11:manylinux
+    filename: navigator_auth-1.1.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3e69da47a641def799ed4254d27dce4c4dd857161fd864af61cbdb9940e1da16
+    requires-python: '>=3.11'
+  - python: 3.12:manylinux
+    filename: navigator_auth-1.1.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 373aa5e9be6a5a70b37d5bf89b80f38bec5a4f489d0d886a156c06e2f2cf3341
+    requires-python: '>=3.11'
+  - python: 3.13:manylinux
+    filename: navigator_auth-1.1.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 30de6e37c4a85a64ad0658a90dcb575661e5ac9739a8099162d07db7f02527a5
+    requires-python: '>=3.11'
+  - python: 3.14:manylinux
+    filename: navigator_auth-1.1.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 48895ebeac57d7cecdc54ac485ec32f63e8fe946d479eca82ffafcd6165010dd
+    requires-python: '>=3.11'
+- version: 1.1.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.1.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 1.1.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux

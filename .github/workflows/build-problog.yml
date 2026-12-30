@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-problog.yml'
       - 'docs/packages/problog.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-problog.yml'
-      - 'docs/packages/problog.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -30,11 +30,6 @@ on:
     paths:
       - '.github/workflows/build-pymupdf-layout.yml'
       - 'docs/packages/pymupdf-layout.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pymupdf-layout.yml'
-      - 'docs/packages/pymupdf-layout.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

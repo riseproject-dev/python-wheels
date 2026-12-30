@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-cmeel-tinyxml2.yml'
       - 'docs/packages/cmeel-tinyxml2.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cmeel-tinyxml2.yml'
-      - 'docs/packages/cmeel-tinyxml2.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -44,11 +39,12 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build cmeel-tinyxml2 ${{ matrix.version }} py3-none-manylinux_riscv64
+    name: Build cmeel-tinyxml2 ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        platform: [manylinux, musllinux]
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: cmeel-tinyxml2
@@ -57,11 +53,12 @@ jobs:
       # suffix (.c0) that isn't part of the wheel's own version.
       repository: cmake-wheel/cmeel-tinyxml2
       ref: v${{ matrix.version }}.c0
-      artifact-tag: py3-none-manylinux_riscv64
+      artifact-tag: py3-none-${{ matrix.platform }}_riscv64
       checkout-submodules: true
       # has-sitelib = false: the wheel holds no Python extension, so one
       # py3-none wheel covers every interpreter.
-      cibw-build: cp312-manylinux_riscv64
+      cibw-build: cp312-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-environment-linux: "CMEEL_LOG_LEVEL=DEBUG"
       # cmeel links libtinyxml2.so with an $ORIGIN RUNPATH into the shared
       # cmeel prefix; repair would only re-tag it, as upstream's own

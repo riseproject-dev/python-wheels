@@ -19,12 +19,6 @@ on:
       - '.github/workflows/build-numpy.yml'
       - 'docs/packages/numpy.yaml'
       - 'patches/numpy/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-numpy.yml'
-      - 'docs/packages/numpy.yaml'
-      - 'patches/numpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

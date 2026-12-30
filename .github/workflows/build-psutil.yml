@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-psutil.yml'
       - 'docs/packages/psutil.yaml'
       - 'patches/psutil/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-psutil.yml'
-      - 'docs/packages/psutil.yaml'
-      - 'patches/psutil/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

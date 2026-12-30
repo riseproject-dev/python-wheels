@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-solana-anchor-events.yml'
       - 'docs/packages/solana-anchor-events.yaml'
       - 'patches/solana-anchor-events/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-solana-anchor-events.yml'
-      - 'docs/packages/solana-anchor-events.yaml'
-      - 'patches/solana-anchor-events/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

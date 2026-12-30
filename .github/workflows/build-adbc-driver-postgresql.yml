@@ -31,11 +31,6 @@ on:
     paths:
       - '.github/workflows/build-adbc-driver-postgresql.yml'
       - 'docs/packages/adbc-driver-postgresql.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-adbc-driver-postgresql.yml'
-      - 'docs/packages/adbc-driver-postgresql.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

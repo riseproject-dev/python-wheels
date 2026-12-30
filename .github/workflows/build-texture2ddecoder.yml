@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-texture2ddecoder.yml'
       - 'docs/packages/texture2ddecoder.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-texture2ddecoder.yml'
-      - 'docs/packages/texture2ddecoder.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

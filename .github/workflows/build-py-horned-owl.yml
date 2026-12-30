@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-py-horned-owl.yml'
       - 'docs/packages/py-horned-owl.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-py-horned-owl.yml'
-      - 'docs/packages/py-horned-owl.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

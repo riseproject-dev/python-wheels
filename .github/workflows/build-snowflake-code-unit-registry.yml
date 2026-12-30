@@ -26,12 +26,6 @@ on:
       - '.github/workflows/build-snowflake-code-unit-registry.yml'
       - 'docs/packages/snowflake-code-unit-registry.yaml'
       - 'patches/snowflake-code-unit-registry/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-snowflake-code-unit-registry.yml'
-      - 'docs/packages/snowflake-code-unit-registry.yaml'
-      - 'patches/snowflake-code-unit-registry/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

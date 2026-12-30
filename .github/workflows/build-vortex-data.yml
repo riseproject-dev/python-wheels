@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-vortex-data.yml'
       - 'docs/packages/vortex-data.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-vortex-data.yml'
-      - 'docs/packages/vortex-data.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -1,0 +1,38 @@
+From 147337fbfbca33ea1767a542d6ba68ccb39dc794 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 30 Dec 2026 10:27:50 +0000
+Subject: [PATCH] build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.8 compatibility]
+
+---
+ setup.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/setup.py b/setup.py
+index 9ace498..9eb8dfd 100644
+--- a/setup.py
++++ b/setup.py
+@@ -9,7 +9,7 @@ from setuptools import setup
+ from wheel.bdist_wheel import bdist_wheel
+ 
+ 
+-py_limited_api = '0x03080000'
++py_limited_api = '0x030B0000'
+ # py_limited_api = False
+ 
+ build_extension = bool(int(os.environ.get('SINGLESTOREDB_BUILD_EXTENSION', '1')))
+@@ -30,8 +30,8 @@ class bdist_wheel_abi3(bdist_wheel):
+             if universal2_flags:
+                 plat = plat.replace('x86_64', 'universal2')
+ 
+-            # on CPython, our wheels are abi3 and compatible back to 3.8
+-            return 'cp38', 'abi3', plat
++            # on CPython, our wheels are abi3 and compatible back to 3.11
++            return 'cp311', 'abi3', plat
+ 
+         return python, abi, plat
+ 
+-- 
+2.56.1
+

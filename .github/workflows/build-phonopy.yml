@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-phonopy.yml'
       - 'docs/packages/phonopy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-phonopy.yml'
-      - 'docs/packages/phonopy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

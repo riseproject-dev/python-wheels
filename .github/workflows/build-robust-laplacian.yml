@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-robust-laplacian.yml'
       - 'docs/packages/robust-laplacian.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-robust-laplacian.yml'
-      - 'docs/packages/robust-laplacian.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

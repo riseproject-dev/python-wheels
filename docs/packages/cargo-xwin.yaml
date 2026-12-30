@@ -21,3 +21,12 @@ versions:
   - python: 3.15:manylinux
     filename: cargo_xwin-0.23.1-py3-none-manylinux_2_39_riscv64.whl
     sha256: 5bf3005dc1d56b3e71a69ef78610bca2f879bb3ab9e0c0604a047ea7433fafcc
+- version: 0.24.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.24.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.25.0
+  files:
+  - python: 3.11:manylinux

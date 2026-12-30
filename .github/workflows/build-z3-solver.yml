@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-z3-solver.yml'
       - 'docs/packages/z3-solver.yaml'
       - 'patches/z3-solver/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-z3-solver.yml'
-      - 'docs/packages/z3-solver.yaml'
-      - 'patches/z3-solver/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

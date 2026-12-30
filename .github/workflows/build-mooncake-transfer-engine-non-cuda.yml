@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-mooncake-transfer-engine-non-cuda.yml'
       - 'docs/packages/mooncake-transfer-engine-non-cuda.yaml'
       - 'patches/mooncake-transfer-engine-non-cuda/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mooncake-transfer-engine-non-cuda.yml'
-      - 'docs/packages/mooncake-transfer-engine-non-cuda.yaml'
-      - 'patches/mooncake-transfer-engine-non-cuda/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

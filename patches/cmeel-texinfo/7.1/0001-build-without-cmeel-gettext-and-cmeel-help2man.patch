@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Tue, 29 Dec 2026 09:53:13 +0000
+Subject: [PATCH] build without cmeel-gettext and cmeel-help2man
+
+cmeel-gettext and cmeel-help2man have no riscv64 wheel, and both list
+cmeel-texinfo as a build dependency of their own, so they can never be built
+before it. texinfo does not need them: the release tarball ships its man pages
+and info files already built. Keep the timestamps of the tarball when it is
+extracted, so that make does not regenerate them.
+
+Upstream-Status: Inappropriate [breaks the cmeel-texinfo build cycle with cmeel-gettext and cmeel-help2man on a platform where none has a wheel yet]
+---
+ CMakeLists.txt | 2 +-
+ pyproject.toml | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c0ef854..927afda 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -12,7 +12,7 @@ ExternalProject_Add(
+   ${NAME}
+   URL "https://ftp.gnu.org/gnu/${NAME}/${NAME}-${VERSION}.${EXT}"
+   URL_HASH "SHA1=${HASH}"
+-  DOWNLOAD_EXTRACT_TIMESTAMP OFF
++  DOWNLOAD_EXTRACT_TIMESTAMP ON
+   BUILD_IN_SOURCE ON
+   CONFIGURE_COMMAND "./configure" "--prefix=${CMAKE_INSTALL_PREFIX}"
+   BUILD_COMMAND "make"
+diff --git a/pyproject.toml b/pyproject.toml
+index 895bbb6..7891365 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [build-system]
+ build-backend = "cmeel"
+-requires = ["cmeel-gettext", "cmeel-help2man", "cmeel[build]"]
++requires = ["cmeel[build]"]
+ 
+ [project]
+ description = "cmeel distribution for Texinfo"

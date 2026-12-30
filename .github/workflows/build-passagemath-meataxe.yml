@@ -1,0 +1,175 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-meataxe is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-meataxe, tagged passagemath-<version>; the sdist is the
+# one PyPI ships, as for build-passagemath-libecm.yml.
+name: Build passagemath-meataxe wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-meataxe.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-meataxe.yml'
+      - 'docs/packages/passagemath-meataxe.yaml'
+      - 'patches/passagemath-meataxe/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  # build/pkgs/meataxe's pin (package-version.txt, checksums.ini).
+  MEATAXE_VERSION: 1.0.3
+  MEATAXE_SHA256: 3b2fe10d44379e8bc749e586449dfa0ccf993bbd30490d64a99645ca4884c4c3
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-meataxe
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-meataxe ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    env:
+      PASSAGEMATH_MEATAXE_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Fetch pinned SharedMeatAxe source
+        run: |
+          set -euo pipefail
+          curl -fsSLo "shared_meataxe-${MEATAXE_VERSION}.tar.bz2" "https://github.com/simon-king-jena/SharedMeatAxe/releases/download/v${MEATAXE_VERSION}/shared_meataxe-${MEATAXE_VERSION}.tar.bz2"
+          echo "${MEATAXE_SHA256}  shared_meataxe-${MEATAXE_VERSION}.tar.bz2" | sha256sum -c -
+
+      - run: tar cf gpl-sources.tar "shared_meataxe-${MEATAXE_VERSION}.tar.bz2"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-meataxe-${{ env.PASSAGEMATH_MEATAXE_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-meataxe ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # Neither Rocky 10 nor Alpine ships SharedMeatAxe, so passagemath-conf's
+    # `make meataxe-ensure` builds libmtx and its multiplication tables, which
+    # repair_wheel.py copies into sage_wheels/share/meataxe. The Cython
+    # extensions include gmp.h through passagemath-modules' declarations.
+    # Upstream's own repair-wheel-command pip installs passagemath-conf unpinned; pin it
+    # to the release the build step used so repair_wheel.py tars the tables from the
+    # sage tree meataxe-ensure populated (gotcha 719).
+    # passagemath-conf >= 10.8.17 opens ~/.sage/sage-<version>-<arch>.lock before it creates ~/.sage.
+    # sage.env never points MTXLIB at sage_wheels/share/meataxe, so the tables are
+    # not found unless it is set; upstream's x86_64 wheel fails the same way.
+    # Upstream's doctests need passagemath-pari (test extra, not built for riscv64)
+    # for every non-prime field; this replays the prime-field doctests.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-meataxe
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            names = zipfile.ZipFile(whl).namelist()
+            for module in ("sage/libs/meataxe.", "sage/matrix/matrix_gfpn_dense."):
+                assert any(n.startswith(module) and n.endswith(".so") for n in names), (whl, module)
+            libs = [n for n in names if n.startswith("passagemath_meataxe.libs/")]
+            assert any("libmtx" in n for n in libs), (whl, libs)
+            tables = [n for n in names if n.startswith("sage_wheels/share/meataxe/")]
+            assert len(tables) > 50, (whl, len(tables))
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.meataxe"}, (whl, licences)
+            print(whl, "ok", len(tables), "tables")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev; fi;
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-command: >
+        MTXLIB="$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')/sage_wheels/share/meataxe"
+        python -c "from sage.rings.integer import Integer;
+        from sage.all__sagemath_modules import GF, MatrixSpace, loads, dumps;
+        from sage.matrix.matrix_gfpn_dense import Matrix_gfpn_dense as MTX, mtx_unpickle;
+        assert MTX(MatrixSpace(GF(5), 2, 3), [1, 2, 3, 4, 5, 6]).list() == [1, 2, 3, 4, 0, 1];
+        assert MTX(MatrixSpace(GF(7), 5), 2).list() == [2 if i % 6 == 0 else 0 for i in range(25)];
+        M = MatrixSpace(GF(7), 5, 3, implementation=MTX)([[0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6]]);
+        S = M.get_slice(1, 3);
+        assert type(S) is MTX and S.list() == [1, 2, 3, 2, 3, 4];
+        assert M.rank() == 2;
+        K = M.left_kernel_matrix();
+        assert type(K) is MTX and K.nrows() == 3 and (K * M).is_zero();
+        MS = MatrixSpace(GF(251), 4, implementation=MTX);
+        A = MS([[1, 2, 3, 4], [0, 1, 5, 6], [0, 0, 1, 7], [3, 0, 0, 1]]);
+        assert type(A) is MTX and type(~A) is MTX and (A * ~A).is_one() and (~A * A).is_one();
+        assert A.transpose()[3, 0] == 4 and A.transpose().transpose() == A;
+        E = MS([[1, 2, 3, 4], [2, 4, 6, 8], [0, 1, 0, 0], [0, 0, 0, 0]]).echelon_form();
+        assert type(E) is MTX and E.rank() == 2 and E[0, 0] == 1 and E[1, 1] == 1 and E[2:].is_zero();
+        assert loads(dumps(A)) == A;
+        N = MTX(MatrixSpace(GF(13), 2, 5), [[6, 7, 8, 9, 10], [12, 11, 10, 9, 8]]);
+        assert mtx_unpickle(N.parent(), 2, 5, N.__reduce__()[1][3], True) == N;
+        B = MatrixSpace(GF(2), 3, implementation=MTX)([[1, 1, 0], [0, 1, 1], [1, 0, 1]]);
+        assert B.rank() == 2 and (B * B).list() == [1, 0, 1, 1, 1, 0, 0, 1, 1];
+        print('meataxe ok')"
+
+  publish:
+    name: Publish passagemath-meataxe ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-meataxe
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-meataxe-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: SharedMeatAxe

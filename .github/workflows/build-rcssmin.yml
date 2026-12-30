@@ -20,11 +20,6 @@ on:
     paths:
       - '.github/workflows/build-rcssmin.yml'
       - 'docs/packages/rcssmin.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-rcssmin.yml'
-      - 'docs/packages/rcssmin.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

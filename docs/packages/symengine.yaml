@@ -22,3 +22,21 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc, gmp, mpfr, mpc
+- version: 0.15.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.14t:manylinux
+- version: 0.16.0
+  tag: symengine-v0.16.0-20261229185204
+  files:
+  - python: 3.11-abi3:manylinux
+    filename: symengine-0.16.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 14043ff6367182f12207845be5e6b03f8f0e7400ccf4f6cb37176aeb06ffe529
+    requires-python: '>=3.11'
+  - python: 3.14t:manylinux
+    filename: symengine-0.16.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 2313a76790c4537be3ce2ad77b0bbd2a1950c19d45e4cebcfec7118eda2e8564
+    requires-python: '>=3.11'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc, gmp, mpfr, mpc

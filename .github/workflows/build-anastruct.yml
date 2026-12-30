@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-anastruct.yml'
       - 'docs/packages/anastruct.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-anastruct.yml'
-      - 'docs/packages/anastruct.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

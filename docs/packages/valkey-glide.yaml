@@ -2,6 +2,29 @@ package-name: valkey-glide
 source-code: https://github.com/valkey-io/valkey-glide
 license: Apache-2.0
 versions:
+- version: 2.1.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+- version: 2.2.11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 2.3.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 2.4.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 2.5.1
   tag: valkey-glide-v2.5.1-20260911120407
   files:
@@ -50,3 +73,28 @@ versions:
     filename: valkey_glide-2.5.3-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: 9277db0f698a4be88a654ad8872e9b37734c062fe1c2bc7a2c644d55f1d27242
     requires-python: '>=3.9'
+- version: 2.5.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 2.6.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 2.6.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+- version: 2.7.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux

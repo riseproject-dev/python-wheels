@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fastexcel.yml'
       - 'docs/packages/fastexcel.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fastexcel.yml'
-      - 'docs/packages/fastexcel.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

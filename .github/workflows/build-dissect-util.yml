@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-dissect-util.yml'
       - 'docs/packages/dissect-util.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-dissect-util.yml'
-      - 'docs/packages/dissect-util.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -25,12 +25,6 @@ on:
       - '.github/workflows/build-maturin.yml'
       - 'docs/packages/maturin.yaml'
       - 'patches/maturin/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-maturin.yml'
-      - 'docs/packages/maturin.yaml'
-      - 'patches/maturin/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pyarrow.yml'
       - 'docs/packages/pyarrow.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyarrow.yml'
-      - 'docs/packages/pyarrow.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -98,6 +93,16 @@ jobs:
           path: python-wheels
           persist-credentials: false
 
+      # patches/pyarrow/<version>/arrow/ apply to the Arrow source tree, the
+      # top-level *.patch files to the bundled ORC below
+      - name: Patch Apache Arrow
+        run: |
+          shopt -s nullglob
+          patches=("$PWD/python-wheels/patches/pyarrow/$PYARROW_VERSION"/arrow/*.patch)
+          if [ ${#patches[@]} -gt 0 ]; then
+              git -C arrow apply -v "${patches[@]}"
+          fi
+
       # exceptions cannot unwind out of std::call_once on musl riscv64
       - name: Patch bundled ORC
         if: matrix.platform == 'musllinux'
@@ -164,6 +169,7 @@ jobs:
           export CMAKE_POLICY_VERSION_MINIMUM=3.5
 
           ORC_CMAKE_ARGS=()
+          ARROW_CXX_FLAGS="-include cstdint"
 
           # ninja and OpenSSL headers aren't in the base image (Alpine's ninja is samurai)
           if [ -f /etc/alpine-release ]; then
@@ -171,6 +177,11 @@ jobs:
               # musl's <sys/syscall.h> predates hwprobe, which bundled mimalloc needs
               export CFLAGS="-D__NR_riscv_hwprobe=258"
               ORC_CMAKE_ARGS=(-DFETCHCONTENT_SOURCE_DIR_ORC=/orc)
+              # bundled Abseil 20211102.0 (23.0.1) uses off64_t, which musl >= 1.2.4 hides
+              if grep -q '^ARROW_ABSL_BUILD_VERSION=20211102' "$ARROW_SRC/cpp/thirdparty/versions.txt"; then
+                  export CFLAGS="$CFLAGS -D_LARGEFILE64_SOURCE"
+                  ARROW_CXX_FLAGS="$ARROW_CXX_FLAGS -D_LARGEFILE64_SOURCE"
+              fi
           else
               dnf install -y --setopt=install_weak_deps=False ninja-build openssl-devel
           fi
@@ -228,7 +239,7 @@ jobs:
               -DARROW_RPATH_ORIGIN=ON \
               -DARROW_USE_CCACHE=ON \
               -DCMAKE_BUILD_TYPE=release \
-              -DCMAKE_CXX_FLAGS="-include cstdint" \
+              -DCMAKE_CXX_FLAGS="$ARROW_CXX_FLAGS" \
               -DCMAKE_INSTALL_PREFIX="$DIST" \
               -DCMAKE_INSTALL_LIBDIR=lib \
               -DCMAKE_UNITY_BUILD=OFF \
@@ -295,6 +306,14 @@ jobs:
               # scope to this version alone: its declared targets stop at cp312, so
               # no leg needs 3.1's free-threading support.
               CYTHON_SPEC="cython>=3,<3.1"
+          elif [ "$ARROW_VERSION" = "23.0.1" ]; then
+              # Cython 3.3.0 (Aug 2026, after this release) emits cython_std::move(T&)
+              # for KmsConnectionConfig.wrap's `move(config)` on a const reference, which
+              # g++ rejects ("discards qualifiers") in _parquet_encryption.cpp. Upstream
+              # copies the config first since GH-49565 (24.0.0); release-era Cython was
+              # 3.2.x, so cap below the breaking version (gotcha 23). 3.2.x supports
+              # free-threading and ships a py3-none-any wheel.
+              CYTHON_SPEC="cython>=3.1,<3.3"
           fi
           "$pybin" -m pip install -U "$CYTHON_SPEC" scikit-build-core "setuptools_scm<10" wheel build "setuptools<82"
           mkdir -p /output
@@ -379,6 +398,34 @@ jobs:
           esac
           pybin="/opt/python/$pydir/bin/python"
           echo "=== ($pydir) Testing pyarrow wheel ==="
+
+          # riscv64 musllinux CPython 3.15 is built without
+          # _Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP, so it takes the ~128 KiB of
+          # main-thread stack musl reports as its limit and importing pandas
+          # raises RecursionError. Restore the rlimit-sized stack for the tests.
+          if [ -f /etc/alpine-release ]; then
+              cat > "$("$pybin" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/sitecustomize.py" <<'EOF'
+          import sys, sysconfig
+
+          if sys.version_info[:2] == (3, 15) and not sysconfig.get_config_var("_Py_HAVE_UNRELIABLE_PTHREAD_GETATTR_NP"):
+              import ctypes, resource
+
+              libc, api = ctypes.CDLL(None), ctypes.pythonapi
+              libc.pthread_self.restype = api.PyThreadState_Get.restype = ctypes.c_void_p
+              attr = ctypes.create_string_buffer(256)
+              addr, size = ctypes.c_void_p(), ctypes.c_size_t()
+              libc.pthread_getattr_np(ctypes.c_void_p(libc.pthread_self()), attr)
+              libc.pthread_attr_getstack(attr, ctypes.byref(addr), ctypes.byref(size))
+              limit = resource.getrlimit(resource.RLIMIT_STACK)[0]
+              if not 0 < limit <= 1 << 30:
+                  limit = 8 << 20
+              top = addr.value + size.value
+              api.PyUnstable_ThreadState_SetStackProtection(
+                  ctypes.c_void_p(api.PyThreadState_Get()), ctypes.c_void_p(top - limit), ctypes.c_size_t(limit)
+              )
+          EOF
+          fi
+
           "$pybin" -m pip install --extra-index-url "$PIP_EXTRA_INDEX_URL" \
               /output/pyarrow-*-"$pydir"-*.whl
 

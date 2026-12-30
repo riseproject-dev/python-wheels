@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-cloudcheck.yml'
       - 'docs/packages/cloudcheck.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-cloudcheck.yml'
-      - 'docs/packages/cloudcheck.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

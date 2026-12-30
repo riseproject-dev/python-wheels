@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-polyscope.yml'
       - 'docs/packages/polyscope.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-polyscope.yml'
-      - 'docs/packages/polyscope.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

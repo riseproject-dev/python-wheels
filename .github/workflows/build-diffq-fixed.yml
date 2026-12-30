@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-diffq-fixed.yml'
       - 'docs/packages/diffq-fixed.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-diffq-fixed.yml'
-      - 'docs/packages/diffq-fixed.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

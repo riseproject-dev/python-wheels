@@ -1,14 +1,14 @@
 ## After a PR is merged (the maintainer merges, not you)
 
-Merging pushes the pending `- version:` entry to `main`, and the workflow's `push` trigger
-builds and publishes it — **do not dispatch anything**. Four steps remain, all scriptable —
+Merging pushes the pending `- version:` entry to `main`, and the orchestrator dispatches the
+workflow on `main` to build and publish it — **do not dispatch anything**. Four steps remain, all scriptable —
 `uv run ci_scripts/package-postmerge.py <pr> <pkg>` does them and is idempotent:
 
 1. **Check the publish**: `gh run list --workflow build-<pkg>.yml --branch main --limit 3`
-   must show the `push` run; when it is green, the package PR (`package/<pkg>`, titled
+   must show the dispatched run; when it is green, the package PR (`package/<pkg>`, titled
    `<pkg>: update packages`) holds the version's `tag:`/`files:`. A dispatch is only for a *re*build:
    `gh workflow run build-<pkg>.yml --ref main -f version=<glob>` re-releases every matching
-   version, so never fire one while the `push` run is still going. Only a run whose ref is
+   version, so never fire one while that run is still going. Only a run whose ref is
    `main` publishes; every other ref dry-runs. Confirm afterwards with
    `curl -s -o /dev/null -w '%{http_code}' --max-redirs 0 https://pypi.riseproject.dev/simple/<pkg>/`:
    **200 means we host it, 302 means we do not** (gotcha 30). Do not follow the redirect and grep
@@ -60,7 +60,7 @@ Mirrors [upstream's `<workflow>.yml`](<link>).
 **Differs from upstream**
 - <what> - <why>
 
-**Matrix**: <only if the workflow uses `python-exclude`, edits `python-versions` away from upstream's, or hard-codes `python:` - say which and why>
+**Matrix**: <only if the package file's `files[].python` targets differ from upstream's, or the workflow hard-codes `python:` - say which and why>
 
 **Testing**
 - same as upstream
@@ -123,10 +123,11 @@ shape (it is in the diff), or any debugging history. Do not hard-wrap (see PR / 
 - Sanity that the `publish` job **dry-ran** on your PR branch (grep its log for
   "Dry run (not on main branch …)"); it should list the wheels it *would* upload
   without uploading.
-- **Merging is what publishes.** `_publish-wheel.yml` only does the real thing
-  (immutable GitHub Release and docs PR) when the run's ref is `main`; on any other
-  ref it prints a dry run — resolved artifacts, release details, and the branch/PR title
-  `update_doc.py` would have used. That is deliberate: only reviewed, merged workflows push
-  packages. The merge's push to `main` runs the workflow for every still-pending version;
-  nothing needs to be re-triggered by hand.
+- **Only a run on `main` publishes.** `_publish-wheel.yml` only does the real thing
+  (immutable GitHub Release and a metadata commit to `main`) when the run's ref is `main`;
+  on any other ref it prints a dry run — resolved artifacts, release details, and the
+  commit `python -m pipeline publish` would have made. That is deliberate: only reviewed,
+  merged workflows push packages. The merge itself builds nothing: no build workflow has a
+  `push` trigger. The orchestrator dispatches the workflow on `main` for each still-pending
+  version when the riscv64 runners have room; do not dispatch it by hand in bulk.
 

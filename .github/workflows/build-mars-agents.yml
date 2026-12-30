@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-mars-agents.yml'
       - 'docs/packages/mars-agents.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mars-agents.yml'
-      - 'docs/packages/mars-agents.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

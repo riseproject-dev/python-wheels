@@ -1,2 +1,17 @@
 status: blocked-on-dependency
-notes: 'Triaged 2026-12-17 (live PyPI JSON: latest 0.1.8, Requires-Python >=3.12, Apache-2.0). Genuine gap: the only wheel is cp312-abi3-manylinux_2_27/2_28_x86_64 and bundles compiled C++ abi3 extensions (tunix/rl/_packing_ext, tunix/utils/_trajectory_logger_ext, tunix/dist_rl/worker/_compression_ext) from sdist google_tunix-0.1.8.tar.gz; no riscv64 wheel on PyPI and /simple/google-tunix/ on pypi.riseproject.dev is 404. No PR, branch or worktree exists. Blocked on mandatory runtime dependencies with no riscv64 wheel: jax requires jaxlib (jaxlib 0.12.1 ships only x86_64/aarch64/macOS/Windows wheels; queue entry jaxlib is parked, PR 526, XLA embed_bitcode lacks RISC-V arm) and numba requires llvmlite (parked: needs conda-distributed LLVM builds). RISE registry also returns 404 for jax, jaxlib, flax, orbax-checkpoint, numba, llvmlite, google-metrax, qwix, tensorflow-datasets, perfetto, transformers and datasets (pure-Python ones can come from PyPI, but jaxlib and llvmlite cannot). Unblock condition: a riscv64 jaxlib wheel and a riscv64 llvmlite/numba wheel are published to pypi.riseproject.dev (or upstream), then re-triage and port with a cp312-abi3 matrix row from ci_scripts/pending_versions.py.'
+blocked_on:
+- jaxlib==0.11.0
+- numba
+notes: |
+  Re-triaged 2026-12-28 (live PyPI JSON: latest 0.1.8, Requires-Python >=3.12, Apache-2.0, source https://github.com/google/tunix).
+  Genuine gap: the only wheel is google_tunix-0.1.8-cp312-abi3-manylinux_2_27/2_28_x86_64, with compiled C++ abi3
+  extensions (tunix/rl/_packing_ext, tunix/utils/_trajectory_logger_ext, tunix/dist_rl/worker/_compression_ext) built from
+  sdist google_tunix-0.1.8.tar.gz. No riscv64 wheel on PyPI; pypi.riseproject.dev /simple/google-tunix/ is 404. main has no
+  docs/packages/google-tunix.yaml and no build-google-tunix.yml.
+  Blocked on mandatory runtime dependencies with no riscv64 wheel on PyPI or the RISE registry:
+  - jaxlib: tunix pins jax!=0.7.2,<0.11.1,>=0.6.0; jax 0.11.0 requires jaxlib==0.11.0. jaxlib is not built on main and
+    .state/port/jaxlib.yaml is parked (XLA embed_bitcode lacks a RISC-V arm, see PR 526).
+  - numba (0.68.1): .state/port/numba.yaml is blocked-on-dependency on llvmlite==0.50.0, and llvmlite is parked
+    (needs conda-distributed LLVM builds).
+  Unblock condition: riscv64 wheels of jaxlib 0.11.0 (or the jaxlib that a then-current tunix release needs) and numba exist;
+  then re-triage against the latest tunix release, which would get a 3.12-abi3 target.

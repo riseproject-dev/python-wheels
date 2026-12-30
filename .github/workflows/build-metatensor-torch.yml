@@ -28,11 +28,6 @@ on:
     paths:
       - '.github/workflows/build-metatensor-torch.yml'
       - 'docs/packages/metatensor-torch.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-metatensor-torch.yml'
-      - 'docs/packages/metatensor-torch.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

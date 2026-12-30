@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-aiotieba.yml'
       - 'docs/packages/aiotieba.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-aiotieba.yml'
-      - 'docs/packages/aiotieba.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

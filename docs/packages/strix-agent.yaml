@@ -21,3 +21,9 @@ versions:
     filename: strix_agent-1.7.0-py3-none-manylinux_2_39_riscv64.whl
     sha256: afc0721e83b44664a34220928900bfdae9c196a7fa9166a34c182a6726109060
     requires-python: '>=3.12'
+- version: 1.8.0
+  files:
+  - python: 3.12:manylinux
+- version: 1.8.1
+  files:
+  - python: 3.12:manylinux

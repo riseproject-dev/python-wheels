@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyxdelta.yml'
       - 'docs/packages/pyxdelta.yaml'
       - 'patches/pyxdelta/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyxdelta.yml'
-      - 'docs/packages/pyxdelta.yaml'
-      - 'patches/pyxdelta/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

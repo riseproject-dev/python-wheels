@@ -22,12 +22,6 @@ on:
       - '.github/workflows/build-edt.yml'
       - 'docs/packages/edt.yaml'
       - 'patches/edt/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-edt.yml'
-      - 'docs/packages/edt.yaml'
-      - 'patches/edt/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

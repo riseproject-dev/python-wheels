@@ -3,23 +3,113 @@ source-code: https://github.com/ERGO-Code/HiGHS
 license: MIT
 versions:
 - version: 1.15.1
-  tag: highspy-v1.15.1-20260902125649
   patched: true
+  tag: highspy-v1.15.1-20261230082335
+  files:
+  - python: 3.11:manylinux
+    filename: highspy-1.15.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 4154d024ae386f51043a8860fce01e1130c52ca3e17d3c6e313f778119a1951f
+    requires-python: '>=3.9'
+  - python: 3.11:musllinux
+    filename: highspy-1.15.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 95f6b8c826bcffff3f492960be334c88e66e95f6509a80cb21a4800537d00562
+    requires-python: '>=3.9'
+  - python: 3.12:manylinux
+    filename: highspy-1.15.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 803573519400f7cdbebf6b6367535b8e8180e9d77e6431ddb5b9888ae2d7655f
+    requires-python: '>=3.9'
+  - python: 3.12:musllinux
+    filename: highspy-1.15.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 9f6446d3162dccc462606ff46002cca6d83ee63d821573bf0059317f01485d05
+    requires-python: '>=3.9'
+  - python: 3.13:manylinux
+    filename: highspy-1.15.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: c2d41d4b6136dcff0ef9f1efd77ce0aac9862936b0dfdc5c59b41f5a101f794e
+    requires-python: '>=3.9'
+  - python: 3.13:musllinux
+    filename: highspy-1.15.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: c1ab17aec603acd4170400be0aed4bc605887c83c486afd53c8db47c8121f4f5
+    requires-python: '>=3.9'
+  - python: 3.14:manylinux
+    filename: highspy-1.15.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 92f028108cc0c8bc009e0618ad38944cb4ccf29c908f0f51695922bac4e8e96d
+    requires-python: '>=3.9'
+  - python: 3.14:musllinux
+    filename: highspy-1.15.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 3d5ed633d2f2d6dbb1b0204a7137f9b9309ceb8eca757201a0c6428a71fd2824
+    requires-python: '>=3.9'
+- version: 1.16.0
+  tag: highspy-v1.16.0-20261230184318
+  files:
+  - python: 3.11:manylinux
+    filename: highspy-1.16.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 4da96a7c959c613e16093f9cbd2c8259a3ce66f7df27719ccf7bf4eab73f1c46
+    requires-python: '>=3.9'
+  - python: 3.11:musllinux
+    filename: highspy-1.16.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: f6af9ac4a4b2653824f07243edf2087e243f9d288c0282357c7bffce7bfc2972
+    requires-python: '>=3.9'
+  - python: 3.12:manylinux
+    filename: highspy-1.16.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: ba3a829a0b162e057df56978cd8e6a48436c3d93fd0b12280f9b2f0be2d0fa0b
+    requires-python: '>=3.9'
+  - python: 3.12:musllinux
+    filename: highspy-1.16.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 4c5fcd0f324074a9898f98be3660d26c7487f0a084d2618273387ceffacdb47e
+    requires-python: '>=3.9'
+  - python: 3.13:manylinux
+    filename: highspy-1.16.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 3dd5b1016280abe4634b05516cdab87b4d1c62567473208c266b2fc415252080
+    requires-python: '>=3.9'
+  - python: 3.13:musllinux
+    filename: highspy-1.16.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 0b3e061b7ba869400200178094ff757394396d2da0d621ae707cf8ae4c48ff1f
+    requires-python: '>=3.9'
+  - python: 3.14:manylinux
+    filename: highspy-1.16.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 7c66b2eabf70c875bd3b7e924cce77f2f7641685dd4a2613ee224df278ed3f8c
+    requires-python: '>=3.9'
+  - python: 3.14:musllinux
+    filename: highspy-1.16.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 739a352026de757cbda99aa0629bc45d54847f142368cf009138a14670d87ff0
+    requires-python: '>=3.9'
+  - python: 3.14t:manylinux
+    filename: highspy-1.16.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: fcbb9ee3e502c199806c34af25f2a185b6c201779b78508728ec2c2ef38cfbf2
+    requires-python: '>=3.9'
+  - python: 3.14t:musllinux
+    filename: highspy-1.16.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 677325a7d1124a67eff5cba32cea13fe1283962d3ddb5dc2c1366a6c83753a0d
+    requires-python: '>=3.9'
+  - python: 3.15:manylinux
+    filename: highspy-1.16.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 9088925ad1c236b14a021a72e652b9fc25864d18532fa759bf1d6e8c0c64e57d
+    requires-python: '>=3.9'
+  - python: 3.15:musllinux
+    filename: highspy-1.16.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 65f8ad14da75d2ec04ede67170e69115b37ca55c9593fb7367c1be7ff2a4e1f4
+    requires-python: '>=3.9'
+  - python: 3.15t:manylinux
+    filename: highspy-1.16.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 61e6d4413bb77adb90824c6837302e838a12ffbe9a4f7d069ef687b4a69b1125
+    requires-python: '>=3.9'
+  - python: 3.15t:musllinux
+    filename: highspy-1.16.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 9dc7fd70ae186e058fd73d1c66a24f0b094cac7906fd2d022e1cd0d488f3e693
+    requires-python: '>=3.9'
+- version: 1.16.1
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
   - python: 3.12:manylinux
-    filename: highspy-1.15.1-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: b94229464b8ce3dab2d7a25a11415365edb97287ae7a71e6c5713daf103d8611
-    requires-python: '>=3.9'
   - python: 3.12:musllinux
   - python: 3.13:manylinux
-    filename: highspy-1.15.1-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 7ef8b0eae00f2900a74b0a17b6f6d1f01f968bb063191246095af8b1c4107ef1
-    requires-python: '>=3.9'
   - python: 3.13:musllinux
   - python: 3.14:manylinux
-    filename: highspy-1.15.1-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 7bcf420f99a404db13cb6e90e21e34b0c5b88ea559ccda3d3da87dd1c4fa4351
-    requires-python: '>=3.9'
   - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux

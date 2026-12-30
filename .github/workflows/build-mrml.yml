@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-mrml.yml'
       - 'docs/packages/mrml.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-mrml.yml'
-      - 'docs/packages/mrml.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

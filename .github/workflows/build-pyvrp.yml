@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-pyvrp.yml'
       - 'docs/packages/pyvrp.yaml'
       - 'patches/pyvrp/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyvrp.yml'
-      - 'docs/packages/pyvrp.yaml'
-      - 'patches/pyvrp/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

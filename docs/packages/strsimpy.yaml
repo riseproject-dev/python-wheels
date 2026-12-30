@@ -2,6 +2,26 @@ package-name: strsimpy
 source-code: https://github.com/luozhouyang/python-string-similarity
 license: MIT
 versions:
+- version: 0.4.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.4.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.4.2
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.4.3
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.4.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 0.5.0
   tag: strsimpy-v0.5.0-20261213182333
   files:
@@ -9,4 +29,12 @@ versions:
     filename: strsimpy-0.5.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: e15b75b691fc373e6c8527359182686276d9040e0c08a7abdaaa24b050ee0d8f
     requires-python: '>=3.10'
+  - python: 3.11-abi3:musllinux
+- version: 0.5.1
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+- version: 0.5.2
+  files:
+  - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux

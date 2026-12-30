@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 10 Dec 2026 00:00:00 +0000
+Subject: [PATCH] alien-bindings-python: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a cp310-abi3
+wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
+promise installation on CPython 3.10.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/crates/alien-bindings-python/Cargo.toml b/crates/alien-bindings-python/Cargo.toml
+index e9ab3fc9..f295706c 100644
+--- a/crates/alien-bindings-python/Cargo.toml
++++ b/crates/alien-bindings-python/Cargo.toml
+@@ -28,7 +28,7 @@ alien-core = { workspace = true }
+ alien-error = { workspace = true }
+ futures = { workspace = true }
+ object_store = { workspace = true }
+-pyo3 = { workspace = true, features = ["abi3-py310"] }
++pyo3 = { workspace = true, features = ["abi3-py311"] }
+ pyo3-async-runtimes = { workspace = true }
+ serde = { workspace = true, features = ["derive"] }
+ serde_json = { workspace = true }
+-- 
+2.43.0
+

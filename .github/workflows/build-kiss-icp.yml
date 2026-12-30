@@ -24,11 +24,6 @@ on:
     paths:
       - '.github/workflows/build-kiss-icp.yml'
       - 'docs/packages/kiss-icp.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kiss-icp.yml'
-      - 'docs/packages/kiss-icp.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

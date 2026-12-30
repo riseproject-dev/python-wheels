@@ -29,12 +29,6 @@ on:
       - '.github/workflows/build-pytest-mergify.yml'
       - 'docs/packages/pytest-mergify.yaml'
       - 'patches/pytest-mergify/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pytest-mergify.yml'
-      - 'docs/packages/pytest-mergify.yaml'
-      - 'patches/pytest-mergify/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

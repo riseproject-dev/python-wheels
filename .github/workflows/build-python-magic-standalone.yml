@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-python-magic-standalone.yml'
       - 'docs/packages/python-magic-standalone.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-python-magic-standalone.yml'
-      - 'docs/packages/python-magic-standalone.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

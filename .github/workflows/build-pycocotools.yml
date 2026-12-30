@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-pycocotools.yml'
       - 'docs/packages/pycocotools.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pycocotools.yml'
-      - 'docs/packages/pycocotools.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

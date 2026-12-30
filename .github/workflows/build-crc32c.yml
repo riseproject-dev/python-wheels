@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-crc32c.yml'
       - 'docs/packages/crc32c.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-crc32c.yml'
-      - 'docs/packages/crc32c.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-pulumi-rs-yaml.yml'
       - 'docs/packages/pulumi-rs-yaml.yaml'
       - 'patches/pulumi-rs-yaml/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pulumi-rs-yaml.yml'
-      - 'docs/packages/pulumi-rs-yaml.yaml'
-      - 'patches/pulumi-rs-yaml/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -25,11 +25,6 @@ on:
     paths:
       - '.github/workflows/build-pyceres.yml'
       - 'docs/packages/pyceres.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pyceres.yml'
-      - 'docs/packages/pyceres.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

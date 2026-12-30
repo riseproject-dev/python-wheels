@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-typos.yml'
       - 'docs/packages/typos.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-typos.yml'
-      - 'docs/packages/typos.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

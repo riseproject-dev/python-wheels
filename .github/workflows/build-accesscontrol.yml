@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-accesscontrol.yml'
       - 'docs/packages/accesscontrol.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-accesscontrol.yml'
-      - 'docs/packages/accesscontrol.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

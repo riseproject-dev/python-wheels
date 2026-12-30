@@ -1,0 +1,45 @@
+status: blocked-on-dependency
+run: null
+blocked_on:
+- astropy==8.0.3
+notes: |
+  Run 52750386804 (attempt 1) failed in its only build job, cp314t-manylinux
+  (job 163265744091, about 4 minutes): "No matching distribution found for
+  numpy>=2.0.0" while it was resolving the build requirements. The
+  cibw-environment-linux input replaces the CIBW_ENVIRONMENT of
+  _build-cibuildwheel.yml, so the RISE index never reached pip. The matrix
+  was also hand-written: its include list collapsed into the cp314t row, and
+  no job ever built the pending 3.11-abi3 and musllinux slots.
+
+  The fix commit "astropy-healpix: fix build", left for this run to push,
+  restates the index, drives build_wheels and verify_wheels from the setup
+  matrix (wheel-tag and platform per row, the limited API set to the abi3
+  floor), and restates PIP_ONLY_BINARY=numpy in the test environment.
+  Without that, pip built the numpy 2.4.6 sdist from PyPI on cp311. Local
+  check with cibuildwheel 4.2.0 run from
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU:
+  - cp314t-manylinux built in 2 minutes, tests skipped as before (gotcha 149).
+  - cp311-abi3 manylinux built, passed abi3audit --strict, and passed the
+    test suite: 125 passed, 1 skipped.
+  - cp311-abi3 musllinux built and was repaired. Its test install fails:
+    "No matching distribution found for astropy>=6.1".
+
+  Blocker: astropy, a hard runtime and test requirement (install_requires
+  astropy>=6.1), has no musllinux riscv64 wheel on PyPI or on
+  pypi.riseproject.dev. RISE has only astropy 8.0.1 and 8.0.2
+  cp311-abi3-manylinux. This blocks the 3.11-abi3:musllinux and
+  3.14t:musllinux slots of 2.0.1. The targets are kept.
+  docs/packages/astropy.yaml declares 3.11-abi3:musllinux for each version,
+  but build-astropy.yml only builds manylinux. astropy also needs pyerfa,
+  which RISE has only as cp39-abi3 manylinux, so pyerfa needs a musllinux
+  riscv64 wheel before astropy can have one.
+
+  For the maintainer: upstream astropy ships no cp314t wheel for any
+  platform. The orchestrator's availability check requires a wheel for
+  every row of this version, cp314t included, so this entry will not clear
+  by itself. Once astropy has a cp311-abi3 musllinux riscv64 wheel on the
+  registry, set `backfilling` with `run: null` to build all four rows. That
+  build tests musllinux cp311-abi3 and skips the cp314t tests. The
+  alternative is to decide that the musllinux slots wait, or are not
+  wanted, for this package.

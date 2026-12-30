@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-kaldi-decoder.yml'
       - 'docs/packages/kaldi-decoder.yaml'
       - 'patches/kaldi-decoder/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kaldi-decoder.yml'
-      - 'docs/packages/kaldi-decoder.yaml'
-      - 'patches/kaldi-decoder/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-kivy.yml'
       - 'docs/packages/kivy.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-kivy.yml'
-      - 'docs/packages/kivy.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

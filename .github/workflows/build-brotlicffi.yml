@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-brotlicffi.yml'
       - 'docs/packages/brotlicffi.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-brotlicffi.yml'
-      - 'docs/packages/brotlicffi.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

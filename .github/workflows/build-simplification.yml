@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-simplification.yml'
       - 'docs/packages/simplification.yaml'
       - 'patches/simplification/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-simplification.yml'
-      - 'docs/packages/simplification.yaml'
-      - 'patches/simplification/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -67,3 +67,21 @@ versions:
   - python: 3.14t:manylinux
     filename: vtk-9.7.1-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 03b25913915ae581dee8e6efb93e82f8715a6bf3d2bf091352233fa32531f2fb
+- version: 9.7.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
+- version: 9.7.3
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux

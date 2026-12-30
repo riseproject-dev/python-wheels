@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-pybcj.yml'
       - 'docs/packages/pybcj.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pybcj.yml'
-      - 'docs/packages/pybcj.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

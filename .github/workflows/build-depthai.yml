@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-depthai.yml'
       - 'docs/packages/depthai.yaml'
       - 'patches/depthai/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-depthai.yml'
-      - 'docs/packages/depthai.yaml'
-      - 'patches/depthai/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

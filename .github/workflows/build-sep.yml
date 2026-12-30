@@ -21,11 +21,6 @@ on:
     paths:
       - '.github/workflows/build-sep.yml'
       - 'docs/packages/sep.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-sep.yml'
-      - 'docs/packages/sep.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

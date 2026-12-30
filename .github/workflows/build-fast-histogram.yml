@@ -22,11 +22,6 @@ on:
     paths:
       - '.github/workflows/build-fast-histogram.yml'
       - 'docs/packages/fast-histogram.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-fast-histogram.yml'
-      - 'docs/packages/fast-histogram.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

@@ -4,9 +4,30 @@ license: Apache-2.0
 versions:
 - version: 0.9.0
   patched: true
+  tag: protoc-gen-connect-python-v0.9.0-20261230112119
   files:
   - python: 3.11:manylinux
+    filename: protoc_gen_connect_python-0.9.0-py3-none-manylinux_2_31_riscv64.whl
+    sha256: 4f4c4e3235a27eb98e2b418c37fdff7a4f188888f18bddfc46b4de61bdf2eee0
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: protoc_gen_connect_python-0.9.0-py3-none-manylinux_2_31_riscv64.whl
+    sha256: 4f4c4e3235a27eb98e2b418c37fdff7a4f188888f18bddfc46b4de61bdf2eee0
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: protoc_gen_connect_python-0.9.0-py3-none-manylinux_2_31_riscv64.whl
+    sha256: 4f4c4e3235a27eb98e2b418c37fdff7a4f188888f18bddfc46b4de61bdf2eee0
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: protoc_gen_connect_python-0.9.0-py3-none-manylinux_2_31_riscv64.whl
+    sha256: 4f4c4e3235a27eb98e2b418c37fdff7a4f188888f18bddfc46b4de61bdf2eee0
+    platform: manylinux
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: protoc_gen_connect_python-0.9.0-py3-none-manylinux_2_31_riscv64.whl
+    sha256: 4f4c4e3235a27eb98e2b418c37fdff7a4f188888f18bddfc46b4de61bdf2eee0
+    platform: manylinux
+    requires-python: '>=3.10'

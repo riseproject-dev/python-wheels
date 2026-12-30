@@ -24,12 +24,6 @@ on:
       - '.github/workflows/build-ctranslate2.yml'
       - 'docs/packages/ctranslate2.yaml'
       - 'patches/ctranslate2/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ctranslate2.yml'
-      - 'docs/packages/ctranslate2.yaml'
-      - 'patches/ctranslate2/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

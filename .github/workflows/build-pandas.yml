@@ -21,12 +21,6 @@ on:
       - '.github/workflows/build-pandas.yml'
       - 'docs/packages/pandas.yaml'
       - 'patches/pandas/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-pandas.yml'
-      - 'docs/packages/pandas.yaml'
-      - 'patches/pandas/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

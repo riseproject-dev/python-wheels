@@ -23,11 +23,6 @@ on:
     paths:
       - '.github/workflows/build-ansys-mapdl-reader.yml'
       - 'docs/packages/ansys-mapdl-reader.yaml'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ansys-mapdl-reader.yml'
-      - 'docs/packages/ansys-mapdl-reader.yaml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}

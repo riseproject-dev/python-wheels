@@ -2,6 +2,28 @@ package-name: clickhouse-connect-core
 source-code: https://github.com/ClickHouse/clickhouse-connect
 license: Apache-2.0
 versions:
+- version: 0.2.1
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+- version: 0.2.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 0.2.3
   tag: clickhouse-connect-core-v0.2.3-20261109153655
   files:
@@ -39,6 +61,22 @@ versions:
     filename: clickhouse_connect_core-0.2.3-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 1112a5f2f2afd8dfb2c89e3655af9e2738d0237370fd2bc203fc6446880a2a38
     requires-python: '>=3.10'
+  - python: 3.15:manylinux
+  - python: 3.15:musllinux
+  - python: 3.15t:manylinux
+  - python: 3.15t:musllinux
+- version: 0.2.4
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
   - python: 3.15:manylinux
   - python: 3.15:musllinux
   - python: 3.15t:manylinux

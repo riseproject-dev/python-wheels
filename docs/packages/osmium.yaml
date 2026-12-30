@@ -2,6 +2,21 @@ package-name: osmium
 source-code: https://github.com/osmcode/pyosmium
 license: BSD-2-Clause
 versions:
+- version: 4.0.2
+  tag: osmium-v4.0.2-20261229121347
+  files:
+  - python: 3.11:manylinux
+    filename: osmium-4.0.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 995851c2fdf5ad9b6ddebda257bd2b31dc85df202a6b316f25601f1ec9afe590
+    requires-python: '>=3.7'
+  - python: 3.12:manylinux
+    filename: osmium-4.0.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 2109aea7c753241439acc0f5807dd14d0dea277860bbd86606cd24b7a5aaa4ab
+    requires-python: '>=3.7'
+  - python: 3.13:manylinux
+    filename: osmium-4.0.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 2ac70fda186961700ffbf99e0693e1300297bddd33c17a9fbad000908e4107ef
+    requires-python: '>=3.7'
 - version: 4.3.1
   tag: osmium-v4.3.1-20260926105332
   files:
@@ -42,5 +57,14 @@ versions:
     filename: osmium-4.3.2-cp314-cp314t-manylinux_2_39_riscv64.whl
     sha256: 5380e3d8aaa0dc830835d074edaf36f72451834f0cb658f314a8bff180460746
     requires-python: '>=3.8'
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
+- version: 4.4.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
   - python: 3.15:manylinux
   - python: 3.15t:manylinux

@@ -14,3 +14,6 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc, gmp, mpfr, CGAL, LAStools
+- version: 6.2.1.post202612162330
+  files:
+  - python: 3.11-abi3:manylinux

@@ -23,12 +23,6 @@ on:
       - '.github/workflows/build-ray.yml'
       - 'docs/packages/ray.yaml'
       - 'patches/ray/**'
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/build-ray.yml'
-      - 'docs/packages/ray.yaml'
-      - 'patches/ray/**'
 
 run-name: build-ray ${{ inputs.version && format('- {0}', inputs.version) || '' }}
 
