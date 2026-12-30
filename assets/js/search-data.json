@@ -2962,7 +2962,7 @@
   },"423": {
     "doc": "eigenpy",
     "title": "eigenpy",
-    "content": "Source code: https://github.com/cmake-wheel/eigenpy.git . Select version: 3.13.0 (latest) pip install eigenpy --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: eigenpy-v3.13.0-20261117175939 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/eigenpy/3.13.0 . ",
+    "content": "Source code: https://github.com/cmake-wheel/eigenpy.git . Select version: 3.13.0 (latest) 3.5.1 pip install eigenpy --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: eigenpy-v3.13.0-20261117175939 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/eigenpy/3.13.0 . pip install eigenpy==3.5.1 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-2-Clause . Download files: eigenpy-v3.5.1-20261230070452 . ",
     "url": "/project/eigenpy/#eigenpy",
     
     "relUrl": "/project/eigenpy/#eigenpy"
