@@ -260,7 +260,7 @@ jobs:
             ninja-build libX11-devel libXi-devel libXxf86vm-devel libXrender-devel \
             libXfixes-devel libxkbcommon-devel mesa-libGL-devel mesa-libEGL-devel \
             wayland-devel wayland-protocols-devel libdecor-devel dbus-devel \
-            libffi-devel libuuid-devel zlib-devel git-lfs
+            libffi-devel libuuid-devel zlib-devel git-lfs libdrm-devel
 
           # startup.blend, fonts, icons and the other data files are Git LFS objects,
           # which only upstream's own server hosts.
@@ -272,6 +272,8 @@ jobs:
           pybin=/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin
           "$pybin/pip" install --quiet setuptools wheel numpy zstandard cython requests cattrs
 
+          # The harvested FFmpeg found libdrm (kmsgrab, hwcontext_drm), which Blender's
+          # link line does not name: link it, as a system library like libX11.
           # Blender normally takes precompiled libraries from lib/<platform>; point it at
           # the harvest tree. Cycles keeps CPU rendering but loses the x86/GPU-only
           # integrations (OSL, Embree, OIDN, OpenPGL, CUDA/HIP/oneAPI/Metal).
@@ -286,7 +288,8 @@ jobs:
             -DWITH_CYCLES_DEVICE_HIP=OFF -DWITH_CYCLES_DEVICE_HIPRT=OFF \
             -DWITH_CYCLES_DEVICE_ONEAPI=OFF -DWITH_CYCLES_DEVICE_METAL=OFF \
             -DWITH_CYCLES_CUDA_BINARIES=OFF -DWITH_CYCLES_HIP_BINARIES=OFF \
-            -DWITH_GTESTS=OFF -DWITH_COMPILER_ASAN=OFF
+            -DWITH_GTESTS=OFF -DWITH_COMPILER_ASAN=OFF \
+            -DCMAKE_MODULE_LINKER_FLAGS="-Wl,--push-state,--no-as-needed,-ldrm,--pop-state"
           ninja -C /work/build_bpy -j"$(nproc)" install
 
           # make_bpy_wheel.py copies symlinked libraries once per name: keep only the SONAME,
@@ -305,6 +308,13 @@ jobs:
           # setuptools picks these up from the install tree into dist-info/licenses.
           cp COPYING build_bpy/bin/COPYING
           cp release/license/license.md build_bpy/bin/LICENSE-3RD-PARTY.md
+
+          # Python loads the module with RTLD_NOW: list every symbol left unresolved, other
+          # than the interpreter's own, and fail.
+          if LD_LIBRARY_PATH=build_bpy/bin/bpy/lib ldd -r build_bpy/bin/bpy/__init__.so 2>&1 \
+              | grep -E 'undefined symbol|not found' | grep -v -E 'undefined symbol: _?Py'; then
+            exit 1
+          fi
 
           # Blender's own packaging script tags the wheel from the host glibc.
           "$pybin/python3" /work/build_files/utils/make_bpy_wheel.py \
@@ -328,7 +338,7 @@ jobs:
           # The system libraries a desktop installation provides.
           dnf install -y --setopt=install_weak_deps=False \
             libX11 libXi libXxf86vm libXrender libXfixes libxkbcommon libSM libICE \
-            mesa-libGL mesa-libEGL
+            mesa-libGL mesa-libEGL libdrm
 
           /opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python -m venv /tmp/venv
           /tmp/venv/bin/pip install /dist/bpy-*.whl
@@ -414,7 +424,11 @@ jobs:
         env:
           BPY_VERSION: ${{ matrix.version }}
         run: |
-          git -C blender archive --prefix="blender-${BPY_VERSION}/" -o "../dependency-sources/blender-${BPY_VERSION}.tar.gz" HEAD
+          # The Git LFS data files are on upstream's server only. Leave the test data out
+          # as LFS pointers: none of it is in the wheel, and it is most of the LFS store.
+          git -C blender -c lfs.url=https://projects.blender.org/blender/blender.git/info/lfs \
+            -c lfs.fetchexclude='tests/**' \
+            archive --prefix="blender-${BPY_VERSION}/" -o "../dependency-sources/blender-${BPY_VERSION}.tar.gz" HEAD
           tar -rf gpl-sources.tar dependency-sources "patches/bpy/${BPY_VERSION}" .github/workflows/build-bpy.yml
           tar -tf gpl-sources.tar
 
