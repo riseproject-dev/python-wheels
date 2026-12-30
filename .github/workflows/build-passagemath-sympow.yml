@@ -1,0 +1,130 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-sympow is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-sympow, tagged passagemath-<version>; built from its PyPI
+# sdist like build-passagemath-kissat.yml.
+name: Build passagemath-sympow wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-sympow.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-sympow.yml'
+      - 'docs/packages/passagemath-sympow.yaml'
+      - 'patches/passagemath-sympow/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-sympow
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-sympow ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # SYMPOW's armd.sh cleans the data files that gp writes with
+    # grep -v '^\?', which BusyBox grep reads as matching every line, so
+    # musllinux needs GNU grep or every datafiles/*.txt is left empty.
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before it
+    # creates that directory, so the build fails in a fresh container.
+    # Upstream's own repair-wheel-command pip installs passagemath-conf
+    # unpinned; pin it to the release the build step used, as
+    # build-passagemath-cddlib.yml does.
+    # Upstream's doctests need passagemath-schemes, -linbox and -repl, which
+    # are not on RISE, so the test lets sage.env (passagemath-environment)
+    # point the bundled sympow at its data files, as it does at run time,
+    # and replays the analytic ranks of build/pkgs/sympow/spkg-configure.m4.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-sympow
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - ${{ matrix.wheel-tag }} $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        assert len(wheels) == 1, wheels
+        for whl in wheels:
+            assert f"-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
+            zf = zipfile.ZipFile(whl)
+            names = zf.namelist()
+            data = [i for i in zf.infolist() if i.filename.startswith("sage_wheels/share/sympow/datafiles/") and i.filename.endswith(".txt")]
+            assert data and all(i.file_size > 100 for i in data), [(i.filename, i.file_size) for i in data if i.file_size <= 100]
+            assert any(n.startswith("sage/libs/sympow.") and n.endswith(".so") for n in names), whl
+            for n in ("bin/sympow", "libexec/sympow/new_data", "share/sympow/datafiles/param_data"):
+                assert f"sage_wheels/{n}" in names, (whl, n)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.sympow"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev grep; fi &&
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-requires: passagemath-environment~=${{ matrix.version }}.0
+      cibw-test-command: >
+        cd "$(mktemp -d)" &&
+        HOME="$PWD" python -c "import os, subprocess, sage.env, sage.libs.sympow, sage_wheels;
+        root = os.path.realpath(list(sage_wheels.__path__)[0]);
+        assert os.path.realpath(os.environ['SYMPOW_PKGDATADIR']) == os.path.join(root, 'share', 'sympow'), os.environ['SYMPOW_PKGDATADIR'];
+        run = lambda curve, opt: subprocess.run([os.path.join(root, 'bin', 'sympow'), '-curve', curve, opt], capture_output=True, text=True, check=True).stdout;
+        out = run('[1,-1,0,-79,289]', '-analrank'); assert 'Analytic Rank is 4' in out, out;
+        out = run('[0,1,1,-2,0]', '-analrank'); assert 'Analytic Rank is 2' in out, out;
+        out = run('[0,0,1,-1,0]', '-analrank'); assert 'Analytic Rank is 1' in out, out;
+        out = run('[0,0,1,-1,0]', '-moddeg'); assert 'Modular Degree is 2' in out, out;
+        print('sympow ok')"
+
+  publish:
+    name: Publish passagemath-sympow ${{ matrix.version }}
+    needs: [setup, linux]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-sympow
+      version: ${{ matrix.version }}
