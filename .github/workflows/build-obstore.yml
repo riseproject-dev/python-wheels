@@ -124,6 +124,7 @@ jobs:
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
         MATURIN_PEP517_ARGS="${{ matrix.features }}"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
       # arro3-core (used by tests/test_list.py) has no riscv64 wheel on
       # public PyPI, only on our own registry.
       cibw-test-environment: "PIP_ONLY_BINARY=arro3-core"
