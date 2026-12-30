@@ -1,40 +1,34 @@
 status: porting
 version: 10.8.17
-worker: 52791377610
+run: null
 notes: |
-  Triaged 2026-12-30 against the latest PyPI release 10.8.17
-  (requires-python >=3.11,<3.15).
-  Gap: upstream ships cp311-cp314 and cp314t manylinux/musllinux wheels for
-  x86_64 and aarch64 only, with no riscv64 wheel. The package has compiled
-  Cython extensions (sage/geometry/palp_normal_form.pyx,
-  sage/groups/semimonomial_transformations/semimonomial_transformation.pyx).
-  setup.py calls sage_setup(['sagemath-groups'], required_modules=('flint',)).
-  main has no build-passagemath-groups.yml, and there is no
-  package/passagemath-groups PR and no RISE wheel.
-  Source: passagemath/passagemath monorepo at pkgs/sagemath-groups, tag
-  passagemath-10.8.17. License: GPL-2.0-or-later (sdist pyproject and the
-  monorepo COPYING.txt), so it needs the gpl_sources job like its siblings.
-  Build recipe: mirror the sibling workflows on main, for example
-  build-passagemath-combinat.yml. They replay build/pkgs/sagemath_groups/spkg-src:
-  ./bootstrap renders pyproject.toml from pyproject.toml.m4, then
-  `python -m build --sdist --no-isolation`, then cibuildwheel on riscv64.
-  Dependency audit (all pinned ~=10.8.17.0; every RISE wheel covers cp311,
-  cp312, cp313, cp314 and cp314t, manylinux and musllinux):
-  - build: setuptools>=77, cython>=3.1,<3.4, pkgconfig, passagemath-setup and
-    passagemath-environment (py3-none-any on PyPI), passagemath-categories,
-    passagemath-flint, passagemath-gap and passagemath-modules (RISE wheels).
-    passagemath-flint 10.8.17 was published on 2026-12-30, so its release
-    tag holds all 10 wheels. At triage time
-    pypi.riseproject.dev/simple/passagemath-flint/ still returned 404,
-    because the index refresh had not run yet. Check that the index lists it
-    before the first build.
-  - runtime: passagemath-categories, passagemath-gap, passagemath-modules
-    (RISE wheels).
-  - test extra: passagemath-repl (py3-none-any).
-  Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
-  PIP_PREFER_BINARY=true for the build and test resolvers, as the siblings do.
-  Tests: upstream doctests the installed wheel with sage -t (see tox.ini and
-  known-test-failures.json in pkgs/sagemath-groups); follow the sibling
-  workflows' test step.
-  Risk: many ~= pinned siblings. If upstream moves past 10.8.17, every
-  sibling must be available at the same version.
+  Port of 10.8.17 (PyPI latest is still 10.8.17). Branch package/passagemath-groups
+  has one commit: .github/workflows/build-passagemath-groups.yml plus the licence
+  patch 0001-add-the-package-s-own-licence-file.patch for every declared version
+  (10.8.12-10.8.17; it applies to each sdist). No pull request existed before this run.
+  Recipe: PyPI sdist through _build-cibuildwheel.yml. The sdist ships no licence text,
+  so the patch adds one. setup.py requires the flint pkg-config module, and the
+  Cython code includes the FLINT and GAP headers. Neither the passagemath-flint wheel
+  nor the passagemath-gap wheel ships headers. before-all reads the flint and gap pins
+  of build/pkgs at tag passagemath-<version> (flint 3.6.0, or 3.5.0 for 10.8.12; gap
+  4.16.1), checks their sha256, configures FLINT for its headers and flint.pc only,
+  and builds and installs libgap and the GAP headers. The extensions call no FLINT,
+  GAP or GMP symbol (upstream's x86_64 wheel only overlinks libgap and libgmp).
+  LDFLAGS=-Wl,--as-needed leaves only libc NEEDED, so nothing is vendored, the wheel
+  needs no gpl_sources job, and at runtime libgap comes from passagemath-gap.
+  Test: upstream's tox command, sage-runtests --baseline-stats-path with
+  known-test-failures.json of the tag, run on this distribution's own .py/.pyx files.
+  The test extra passagemath-repl installs from wheels.
+  Local run (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+  cibuildwheel 4.2.0, manylinux_2_39_riscv64 under QEMU): the cp312-manylinux build
+  succeeded end to end in 36 min. All build deps resolved as RISE riscv64 wheels.
+  The wheel is tagged manylinux_2_31.manylinux_2_39, holds both extensions and
+  LICENSE, and has no .libs. The post-build check passed. 1077 doctests ran in 30
+  files. The only failures are in finitely_presented_named.py (timed out under
+  QEMU) and fqf_orthogonal.py, which the baseline already marks as failed, so the
+  test command succeeded.
+  For musllinux, only the busybox/GNU tar --exclude, sed and sha256sum steps were
+  checked locally. The musllinux and cp314t legs are left to CI.
+  Next: the orchestrator dispatches the build of 10.8.17 on the PR branch.
+  If a leg fails, check the musllinux GAP configure first.
