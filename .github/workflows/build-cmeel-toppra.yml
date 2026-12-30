@@ -1,0 +1,163 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-toppra/blob/v0.6.8.c1/.github/workflows/release.yml
+name: Build cmeel-toppra wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-toppra.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-toppra.yml'
+      - 'docs/packages/cmeel-toppra.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-toppra
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-toppra ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "cmeel-toppra"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/cmeel-toppra"
+      # Upstream's tags carry the cmeel build number, which is 1 for 0.6.8.
+      ref: "${{ case(matrix.version == '0.6.8', 'v0.6.8.c1', format('v{0}.c0', matrix.version)) }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 240
+      checkout-submodules: "true"
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The pin, coal, eigenpy and cmeel-boost build requirements have riscv64 wheels on the registry only.
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"false\" CMEEL_CMAKE_ARGS=\"-DBUILD_WITH_OPENMP_SUPPORT=ON\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ PIP_PREFER_BINARY=true"
+      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+
+  verify_wheels:
+    name: Test cmeel-toppra ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      CMEEL_TOPPRA_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cmeel-toppra-${{ env.CMEEL_TOPPRA_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          tag = os.environ["WHEEL_TAG"]
+          assert f"-{tag}-{tag}-manylinux_" in sys.argv[1] and sys.argv[1].endswith("_riscv64.whl"), sys.argv[1]
+          assert "cmeel.prefix/lib/libtoppra.so" in names, names
+          assert "cmeel.prefix/lib/cmake/toppra/toppraConfig.cmake" in names, names
+          assert "cmeel.prefix/include/toppra/toppra.hpp" in names, names
+          for lic in ("LICENSE", "toppra/LICENSE"):
+              assert any(n.endswith(f".dist-info/licenses/{lic}") for n in names), (lic, names)
+          EOF
+
+      - name: Checkout upstream tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: cmake-wheel/cmeel-toppra
+          ref: ${{ case(matrix.version == '0.6.8', 'v0.6.8.c1', format('v{0}.c0', matrix.version)) }}
+          path: cmeel-toppra
+          submodules: "true"
+          persist-credentials: false
+
+      - name: Install Python
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # Upstream's release job only installs the wheel; its C++ suite runs here against the installed package.
+      - name: Test wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+          UV_NO_BUILD: "1"
+        run: |
+          uv pip install cmeel cmeel-eigen wheelhouse/*.whl
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends cmake g++ make libgtest-dev
+          prefix=$(python3 -c "import pathlib, sysconfig; print(pathlib.Path(sysconfig.get_paths()['purelib']) / 'cmeel.prefix')")
+          src="$GITHUB_WORKSPACE/cmeel-toppra/toppra/cpp"
+          mkdir -p "$RUNNER_TEMP/toppra-tests"
+          cat > "$RUNNER_TEMP/toppra-tests/CMakeLists.txt" <<EOF
+          cmake_minimum_required(VERSION 3.22)
+          project(toppra_tests CXX)
+          find_package(Threads REQUIRED)
+          find_package(toppra REQUIRED)
+          add_library(toppra ALIAS toppra::toppra)
+          set(TOPPRA_WARN_ON ON)
+          enable_testing()
+          add_subdirectory("$src/tests" tests)
+          target_include_directories(all_tests PRIVATE "$src/src")
+          EOF
+          cmake -S "$RUNNER_TEMP/toppra-tests" -B "$RUNNER_TEMP/toppra-tests/build" -DCMAKE_PREFIX_PATH="$prefix" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/toppra-tests/build"
+          ldd "$RUNNER_TEMP/toppra-tests/build/tests/all_tests" | grep "$prefix/lib/libtoppra.so"
+          ctest --test-dir "$RUNNER_TEMP/toppra-tests/build" --output-on-failure -V
+
+  publish:
+    name: Publish cmeel-toppra ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-toppra
+      version: ${{ matrix.version }}
