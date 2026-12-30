@@ -3,5 +3,9 @@ source-code: https://github.com/Qiskit/pauli-prop
 license: Apache-2.0
 versions:
 - version: 0.2.1
+  tag: pauli-prop-v0.2.1-20261230225638
   files:
   - python: 3.11-abi3:manylinux
+    filename: pauli_prop-0.2.1-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e531582f0adbb05b1348610fbc18b4df7027015b5113e70329bf90b527732567
+    requires-python: '>=3.10'
