@@ -1,7 +1,12 @@
-status: needs-maintainer
+status: porting
 version: 5.6.0
 run: null
 notes: |
+  2026-12-30, maintainer answer: the warp-lang Backport header is fixed on main (b127656a4).
+  A rerun does not help: the checks of a pull request run on the merge commit of its last
+  head push. Main was merged into the branch instead (head 1dc4572db, a merge commit, never
+  rebase it away), and the checks of #6670 are green on it. The build of that head is to
+  dispatch. What follows is the earlier note.
   PR #6670 (draft), head 6d4f04e48, port of 5.6.0 (still PyPI's latest on
   2026-12-30; pypi.riseproject.dev/simple/pvapy/ is 404). No review or
   comment on the PR. No build has been dispatched on the head yet, because
