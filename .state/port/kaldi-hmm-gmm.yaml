@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- kaldifst==1.9.2
-- kaldilm
+status: queued
 notes: |
   Triaged 2026-12-28. Live PyPI latest kaldi-hmm-gmm 1.4.0 (requires-python >=3.8,
   Apache-2.0, https://github.com/csukuangfj/kaldi-hmm-gmm). No workflow, package file
@@ -23,3 +20,5 @@ notes: |
 
   Unblock when kaldifst 1.9.2 and kaldilm have riscv64 wheels on
   pypi.riseproject.dev for cp311+; then triage again and write the package file.
+
+  Unblocked by the orchestrator: kaldifst==1.9.2, kaldilm now available.
