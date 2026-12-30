@@ -1,4 +1,5 @@
 status: queued
+worker: 52766994142
 notes: |
   Triaged 2026-12-28 against live PyPI chgnet 0.4.2 (latest; Requires-Python >=3.10). No build-chgnet.yml, no docs/packages/chgnet.yaml, no package/chgnet pull request in any state, and pypi.riseproject.dev/simple/chgnet/ returns 404.
 
