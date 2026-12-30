@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-run: 52273631648
-blocked_on:
-- coal==3.0.3
+status: backfilling
 notes: |
   Run 52273631648 (attempt 1): every build job succeeded, including
   cp311 (job 161656605690). Only "Test pin 4.1.0 cp311-manylinux_riscv64"
@@ -18,3 +15,5 @@ notes: |
   Next: once coal 3.0.3 cp311 is published, dispatch a new build of pin
   4.1.0 (run: null). That build only needs to build and publish the cp311
   target.
+
+  Unblocked by the orchestrator: coal==3.0.3 now available.
