@@ -1,2 +1,16 @@
-status: queued
-worker: 52738494985
+status: no-gap
+notes: |
+  polars 2.2.0 (latest on PyPI, requires-python >=3.11) ships only
+  polars-2.2.0-py3-none-any.whl and an sdist. Since the runtime split, the
+  polars distribution is a pure-Python facade; the native engine lives in
+  polars-runtime-32 (hard requirement, ==2.2.0), with polars-runtime-64 and
+  polars-runtime-compat as extras. The universal wheel installs on riscv64
+  as is, so polars itself needs no port.
+  The native payload is already handled on main: build-polars-runtime.yml
+  builds all three polars-runtime-* packages, and
+  docs/packages/polars-runtime-32.yaml declares 2.2.0
+  (3.11-abi3:manylinux, 3.11-abi3:musllinux), still pending (no tag yet),
+  so it is backfill work, not a port. pypi.riseproject.dev has no
+  polars index (404), which is expected for a pure-Python package.
+  Would change only if upstream starts publishing platform wheels for
+  polars itself.
