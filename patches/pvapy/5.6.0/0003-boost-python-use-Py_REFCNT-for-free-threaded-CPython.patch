@@ -3,13 +3,17 @@ From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.
 Date: Wed, 30 Dec 2026 14:00:00 +0000
 Subject: [PATCH] boost-python: use Py_REFCNT for free-threaded CPython
 
-Upstream-Status: Backport [https://github.com/boostorg/python/commit/cbdf1ce2, https://github.com/boostorg/python/commit/3e7be69e, https://github.com/boostorg/python/commit/a40bb656; in Boost 1.89.0]
+Upstream-Status: Backport [https://github.com/boostorg/python/commit/cbdf1ce2a1f68abbc64729e9026e312fb858e3c6]
 
 Free-threaded CPython has no PyObject::ob_refcnt, so Boost.Python
 1.87.0, which configure/BUILD.conf pins and tools/pip/pvapy-boost-pip
 builds, fails on cp314t with "'PyObject' has no member named
 'ob_refcnt'" in src/converter/from_python.cpp. Use Py_REFCNT there and
 in indexing_suite_detail.hpp, as Boost.Python 1.89.0 does.
+
+Backports boostorg/python cbdf1ce2a1f68abbc64729e9026e312fb858e3c6,
+3e7be69e1e405e1d5ddd232c69c024ee441592c5 and
+a40bb656ee0f26f470444a47ea26701a4baca2e5, all in Boost 1.89.0.
 
 This patch applies to the boost_1_87_0 release tree, not to pvaPy.
 
