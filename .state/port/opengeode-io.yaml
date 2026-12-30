@@ -1,6 +1,7 @@
 status: porting
 version: 8.9.0
 run: 52672735992
+worker: 52698520658
 notes: |
   Port of 8.9.0 (still the latest on PyPI on 2026-12-30). The commit on package/opengeode-io adds only .github/workflows/build-opengeode-io.yml; no patches.
 
