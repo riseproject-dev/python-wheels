@@ -1,59 +1,33 @@
 status: porting
 version: 1.22.2
-worker: 52669743669
+run: null
 notes: |
-  Triage 2026-12-30. PyPI latest eth-brownie 1.22.2 (Requires-Python
-  >=3.10,<4). Upstream ships cp310-cp314 and cp314t wheels for manylinux
-  x86_64/i686, musllinux x86_64, macOS arm64 and Windows, plus an sdist. It
-  ships no riscv64 wheel. pypi.riseproject.dev/simple/eth-brownie/ returns 404,
-  main has no build-eth-brownie.yml, and no package/eth-brownie pull request
-  exists. This is a real gap: the wheels are mypyc-compiled.
+  Port worker 2026-12-30. PyPI latest is still 1.22.2; no riscv64 wheel
+  upstream, pypi.riseproject.dev/simple/eth-brownie/ is 404, no pull request
+  or package/eth-brownie branch existed. Triage holds.
 
-  Source: https://github.com/eth-brownie/brownie, tag v1.22.2 (commit
-  8a8baed68220cfd7bc8acaaa4340a3c6f0f7ade4). License: MIT (LICENSE file at
-  the tag).
+  Committed .github/workflows/build-eth-brownie.yml on package/eth-brownie
+  (_build-cibuildwheel.yml from the setup matrix, upstream tag v1.22.2,
+  timeout 180 min, PIP_EXTRA_INDEX_URL=RISE + PIP_PREFER_BINARY=true,
+  test group `test`, tests/convert tests/utils tests/test_expansion.py with
+  -p no:pytest-brownie, ignoring tests/convert/test_return_value.py, which
+  needs vyper binaries and anvil). No patches.
 
-  Build: setuptools setup.py with mypycify() over about 25 modules
-  (group_name="eth_brownie"). It is skipped for non-CPython or when
-  BROWNIE_NOCOMPILE is set. Never set BROWNIE_NOCOMPILE: the wheel must be
-  compiled. The recipe is .github/workflows/release.yaml: plain
-  `python -m cibuildwheel` with CIBW_SKIP=pp*, CIBW_BUILD "*manylinux*" or
-  "*musllinux*", and CIBW_ARCHS_LINUX per row. pyproject.toml has no
-  [tool.cibuildwheel] and no test-command.
-  The build-system requires are heavy and pinned: mypy[mypyc]==1.19.0 (a
-  py3-none-any wheel on riscv64), web3==7.15.0, vyper==0.4.3, eth-account,
-  eip712, faster-eth-abi/-utils, faster-hexbytes==1.3.8, eth-event==1.4.10
-  and others. These are installed in the isolated build env.
+  Local run in porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
+  under QEMU, cp312 (python -m build --wheel, isolated, RISE index):
+  build env resolved fully from binaries; mypy + one 10 MB C file took
+  49 min. Wheel has eth_brownie__mypyc .so plus per-module shims and
+  dist-info/licenses/LICENSE. Installing it with the test group and running
+  the selected tests: 113 passed. Note: the image's stock pip 24.0 sees no
+  manylinux riscv64 tags and source-builds everything; upgrade pip first
+  for local runs (cibuildwheel's own pip in CI is unaffected).
 
-  Dependencies (wheel Requires-Dist is fully pinned and uv-frozen), checked
-  with ci_scripts/check_riscv64_deps.py against PyPI plus the RISE registry:
-  - eth-event==1.4.10 was published by main today (docs/packages/eth-event.yaml
-    has the tag eth-event-v1.4.10-20261230003316 for cp311-cp314t
-    manylinux/musllinux). The gh-pages simple index did not list it yet at
-    triage time, so it should show up once the site is rebuilt.
-  - faster-hexbytes==1.3.8 is on RISE.
-  - With eth-event available, runtime deps and build-system requires both
-    resolve fully from binaries for cp312 and cp313.
-  - cp311/cp314/cp314t lack binary wheels for exact pins: immutables==0.21
-    (RISE has only cp312/cp313; it is needed by vyper), safe-pysha3==1.0.5
-    (cp312/cp313 only; needed by cchecksum), lazy-object-proxy==1.12.0, and
-    psutil==5.9.8 (cp311-abi3 only, so it is unusable on cp314t). These are
-    small C extensions. Pass PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
-    with PIP_PREFER_BINARY=true, plus the UV_* equivalents for cibuildwheel's
-    build frontend, and let them build from source on those rows. Do not drop
-    targets.
-  - pygments-lexer-solidity==0.7.0 is sdist-only pure Python. That is normal
-    and not a gap.
+  Left to CI: auditwheel repair, musllinux rows, cp311/cp314/cp314t, where
+  immutables, safe-pysha3, lazy-object-proxy, psutil==5.9.8 (cp314t) and
+  pycryptodome (cp314t) have no riscv64 wheel and build from sdist in the
+  build/test envs. If one of them fails to build on a row, that is a
+  dependency gap for that row (blocked-on-dependency), not a reason to drop
+  the target.
 
-  Tests: upstream runs tox (`python pytest_patched.py tests/ -s -vv`) against
-  the built wheel through .github/actions/run-tox-with-wheel. The suite needs
-  ganache/anvil (node) and downloads solc/vyper compiler binaries. Those
-  binaries are not published for riscv64, so most of the suite cannot run
-  there. A wheel test should install the wheel with the RISE index and check
-  that the mypyc modules load: `import brownie` and
-  `brownie._config`, and check that the compiled eth_brownie__mypyc .so exists.
-  Run a subset of tests/ that needs no chain and no compiler only if one can
-  be found.
-
-  Risks: mypyc compile time under riscv64 is large for 10 rows. The build
-  env resolve is big. cp314t needs psutil and others built from source.
+  Next: the orchestrator dispatches the build of 1.22.2 on the PR branch.
