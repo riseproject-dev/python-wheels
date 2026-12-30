@@ -130,6 +130,9 @@ jobs:
       cibw-test-environment: "PIP_ONLY_BINARY=arro3-core"
       cibw-test-requires: "pytest pytest-asyncio docker minio requests arro3-core"
       cibw-test-sources: "tests"
+      # The reusable builder prefixes cibw-test-sources with the checkout
+      # directory, so the tests land in obstore/tests of the test cwd: the
+      # command changes into obstore/ first.
       # tests/test_fsspec.py and tests/auth/ need a live Planetary
       # Computer/minio endpoint (fsspec, pystac); the handful of other
       # tests needing a running minio container are deselected below --
@@ -140,6 +143,7 @@ jobs:
       # riscv64 wheel on either index.
       cibw-test-command: >
         python -c "import obstore._obstore as m; assert m.__file__.endswith('.so'), m.__file__"
+        && cd obstore
         && python -m pytest -v tests
         --ignore=tests/test_fsspec.py
         --ignore=tests/auth
@@ -147,6 +151,8 @@ jobs:
         --deselect tests/test_delete.py::test_delete_prefix
         --deselect tests/test_buffered.py::test_open_reader_with_prefix
         --deselect tests/test_head.py::test_head_with_prefix
+        --deselect tests/test_get.py::test_get_version
+        --deselect tests/test_head.py::test_head_version
         --deselect tests/store/test_s3.py::test_list_async
         --deselect tests/store/test_s3.py::test_get_async
         --deselect tests/store/test_sign.py::test_sign_roundtrip_with_prefix
