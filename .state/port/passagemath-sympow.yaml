@@ -1,6 +1,6 @@
 status: porting
 version: 10.8.17
-run: null
+run: 52655149833
 notes: |
   Port 2026-12-30 of 10.8.17 (PyPI latest is still 10.8.17; the package file also declares 10.8.12-10.8.16, built on main after the merge). No package/passagemath-sympow branch or pull request existed; the RISE simple page still 404s.
   Branch package/passagemath-sympow, one commit: build-passagemath-sympow.yml (model: build-passagemath-kissat.yml, source pypi-sdist, setup matrix with wheel-tag artifacts, upstream's repair_wheel.py with passagemath-conf pinned ~=<version>.0, ~/.sage created in before-all, gmp/mpfr/mpc devel from the distro) and patches/passagemath-sympow/<10.8.12..10.8.17>/0001 adding LICENSE (GPL-2.0) and LICENSE.sympow (SYMPOW v2.023.7 COPYING, BSD-style, preceded by the "less-restrictive licence" statement its third clause asks for). No gpl_sources job: SYMPOW is not GPL, and nothing GPL is bundled (gp is built only to fill in the compiled-in GP path, as upstream does, and is not shipped).
