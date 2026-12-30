@@ -1,5 +1,6 @@
 status: porting
 version: 0.1.0
+worker: 52661493025
 notes: |
   Triaged 2026-12-30. Live PyPI 0.1.0 (only release), requires-python >=3.12. No workflow on main, no package/mirage-solana pull request, /simple/mirage-solana/ 404.
   Gap: maturin (>=1.4,<2) / pyo3 0.20.3 (Cargo.lock) extension mirage._rust_core (crate "mirage", Rust 2021, rust-version 1.70; arkworks 0.4 Groth16/bn254, blake3 1.8.2, sha2, cpufeatures; no target_arch or asm in src/). Upstream wheels: cp310-cp313 manylinux_2_34 x86_64 only, so the targets are 3.12 and 3.13 manylinux (check_versions.py --python-targets; cp310/cp311 are below requires-python or not shipped). No musllinux upstream.
