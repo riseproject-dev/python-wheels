@@ -11347,10 +11347,10 @@
   {
    "downloads": 169721,
    "name": "teptris",
-   "css_class": "success",
-   "icon": "\u2713",
-   "riscv64_wheel": true,
-   "rise_registry": false
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
+   "riscv64_wheel": false,
+   "rise_registry": true
   },
   {
    "downloads": 169704,
@@ -17569,5 +17569,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Wednesday, 30 December 2026, 01:47:38 UTC"
+ "last_update": "Wednesday, 30 December 2026, 01:57:11 UTC"
 }
