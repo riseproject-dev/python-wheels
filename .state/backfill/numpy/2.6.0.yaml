@@ -1,3 +1,30 @@
-status: backfilling
+status: blocked-on-dependency
 run: 52739345336
-worker: 52752531762
+blocked_on:
+- scipy-openblas64==0.3.34.481.7
+- hypothesis==6.170.14
+notes: |
+  Run 52739345336 (attempt 1): six targets built and tested green
+  (cp312/cp313/cp314/cp315/cp315t manylinux). Seven jobs failed on missing
+  riscv64 wheels of two pinned dependencies. Neither is a numpy defect.
+
+  1. Every musllinux job (cp312, cp313, cp314, cp314t, cp315, cp315t;
+     e.g. job 163228582353) fails in before-build,
+     tools/wheels/cibw_before_build.sh -> `pip install --group openblas64`:
+     "No matching distribution found for scipy-openblas64==0.3.34.481.7".
+     PyPI ships only the manylinux riscv64 wheel of 0.3.34.481.7. RISE does
+     not have the musllinux one yet: docs/packages/scipy-openblas64.yaml
+     declares 0.3.34.481.7 with an empty 3.11:musllinux slot (pending).
+  2. cp314t-manylinux (job 163228582359) builds the wheel and then fails in
+     the test step, `pip install --group test`: hypothesis==6.170.14 has no
+     cp314t riscv64 wheel on PyPI (only cp311-abi3 and cp315-abi3.abi3t),
+     and pip falls back to the sdist, whose Rust build fails ("Target triple
+     not supported by rustup"). docs/packages/hypothesis.yaml declares
+     6.170.14 with empty 3.14t:manylinux and 3.14t:musllinux slots (pending).
+     cp314t-musllinux also needs it after the OpenBLAS fix.
+
+  No fix commit: both versions are declared on main and pending, so the
+  orchestrator builds them first. Once both are published, return this
+  version to backfilling with a new build. No earlier
+  `numpy: fix build` commit addressed 2.6.0 (ac7b0cf0b and 7b0c603e4 are
+  for 1.26.4).
