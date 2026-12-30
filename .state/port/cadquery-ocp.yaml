@@ -1,5 +1,8 @@
-status: blocked-on-dependency
+status: blocked
 notes: |
+  2026-12-30: status changed from blocked-on-dependency to blocked. The missing piece is
+  not a PyPI distribution, so no blocked_on entry can name it and no tick can clear it.
+
   Triaged 2026-12-28. Still blocked, but now only on a riscv64 VTK SDK (headers plus
   CMake package). The runtime pin is no longer a blocker.
 

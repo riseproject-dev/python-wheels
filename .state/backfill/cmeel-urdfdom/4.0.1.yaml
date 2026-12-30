@@ -1,24 +1,28 @@
 status: blocked-on-dependency
+blocked_on:
+- cmeel-console-bridge
 notes: |
-  Declaration session for cmeel-urdfdom 4.0.1, which placo 0.9.26 to 0.10.2 build-require
-  (.state/port/placo.yaml). Checked 2026-12-29. Nothing declared, nothing committed.
+  cmeel-urdfdom 4.0.1 is a version to declare: placo 0.9.26 to 0.10.2 build-require it
+  (.state/port/placo.yaml). Nothing is declared yet. Updated 2026-12-30.
 
-  `check_versions.py --declare --version 4.0.1 cmeel-urdfdom` accepts the version and gives it
-  two targets, 3.11:manylinux and 3.11:musllinux (upstream ships 4.0.1 for manylinux_2_28 and
-  musllinux_1_2). Two dependencies have no riscv64 wheel for those targets:
+  `check_versions.py --declare --version 4.0.1 cmeel-urdfdom` gives it two targets,
+  3.11:manylinux and 3.11:musllinux (upstream ships 4.0.1 for manylinux_2_28 and
+  musllinux_1_2). cmeel-console-bridge and cmeel-tinyxml2 are build and runtime requirements
+  (pyproject.toml at v4.0.1.c1).
 
-  1. musllinux: cmeel-console-bridge and cmeel-tinyxml2 are build and runtime requirements
-     (pyproject.toml at v4.0.1.c1). Neither PyPI nor pypi.riseproject.dev has a musllinux
-     riscv64 wheel of either, at any version, and docs/packages/cmeel-console-bridge.yaml and
-     cmeel-tinyxml2.yaml declare manylinux slots only. A blocked_on entry cannot name a
-     missing target slot, so blocked_on is left out.
-  2. tinyxml2 ABI: upstream's last 4.0.1 build (cmeel_urdfdom-4.0.1-1, tag v4.0.1.c1) links
-     libtinyxml2.so.10 (readelf -d of liburdfdom_model.so.4.0 in the manylinux_2_28_x86_64
-     wheel), and placo 0.10.x pins cmeel-tinyxml2==10.0.0. RISE only has cmeel-tinyxml2
-     11.0.0 (libtinyxml2.so.11), and the dependency is unpinned, so a build today would link
-     .so.11 and fail to load next to placo's tinyxml2 10. cmeel-tinyxml2==10.0.0 is not
-     declared on main; placo's blocked_on already names it, so it gets a place in the
-     backfill flow anyway.
+  Blocked on cmeel-console-bridge for musllinux: RISE has only
+  cmeel_console_bridge-1.0.2.3-0-py3-none-manylinux_2_39_riscv64.whl, PyPI has no riscv64
+  wheel, and docs/packages/cmeel-console-bridge.yaml declares manylinux targets only. The
+  orchestrator returns this file to backfilling once a riscv64 musllinux wheel of any
+  cmeel-console-bridge release is published. It adds no target by itself: a maintainer adds a
+  musllinux target to docs/packages/cmeel-console-bridge.yaml (build-cmeel-console-bridge.yml
+  then needs a musllinux leg), or parks this version (status: parked) and removes the old
+  pins from placo's file, as .state/port/placo.yaml suggests.
+
+  No longer blocking: cmeel-tinyxml2 10.0.0 is published on pypi.riseproject.dev for
+  manylinux and musllinux (tag cmeel-tinyxml2-v10.0.0-20261229153620). The build of 4.0.1 must
+  install that version, not 11.0.0: upstream's cmeel_urdfdom-4.0.1-1 links libtinyxml2.so.10,
+  placo 0.10.x pins cmeel-tinyxml2==10.0.0, and the requirement in pyproject.toml is unpinned.
 
   Also for the worker that declares it: build ref v4.0.1.c1, not the workflow's hard-coded
   .c0. c1 adds cmeel.patch (the $ORIGIN INSTALL_RPATH of the libraries and urdf_parser) and
@@ -26,15 +30,3 @@ notes: |
   liburdfdom_*.so.6.0.0; 4.0.1 installs liburdfdom_*.so.4.0. build_wheels builds manylinux
   only (cibw-build cp312-manylinux_riscv64); a musllinux slot needs a matrix over
   needs.setup.outputs.matrix and cibw-musllinux-riscv64-image, as build-cmeel-hwloc.yml does.
-
-  Question for the maintainer: how should the musllinux slot be met?
-  a) Declare musllinux slots for cmeel-console-bridge 1.0.2.3 and cmeel-tinyxml2 10.0.0
-     (and build them), then set this file to backfilling. Keeps every upstream target; costs
-     two extra musllinux ports of their workflows.
-  b) Let the musllinux build of cmeel-urdfdom resolve both dependencies from their sdists
-     during the build and the test. No other package changes, but every musllinux install
-     would compile them from source.
-  c) Park this version (status: parked) and remove the old pins from placo's file instead, as
-     .state/port/placo.yaml already suggests. Nothing gets built for 4.0.1.
-  Once the musllinux question is settled and cmeel-tinyxml2 10.0.0 is published, set
-  status: backfilling and a worker declares the version.

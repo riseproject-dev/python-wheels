@@ -1,5 +1,8 @@
-status: blocked-on-dependency
+status: blocked
 notes: |
+  2026-12-30: status changed from blocked-on-dependency to blocked. The missing piece is
+  not a PyPI distribution, so no blocked_on entry can name it and no tick can clear it.
+
   Re-triaged 2026-12-28 against prophet 1.6.0 (latest on PyPI; requires-python >=3.10; MIT; source github.com/facebook/prophet, tag v1.6.0, package in python/). No build-prophet.yml on main, no docs/packages/prophet.yaml, no package/prophet PR, pypi.riseproject.dev/simple/prophet/ answers 404. Upstream ships py3-none wheels for manylinux x86_64/aarch64, macOS and win_amd64, so there is a real riscv64 gap.
 
   Blocker (unchanged since gotcha 341, feasibility-and-triage.md): python/setup.py at v1.6.0 calls cmdstanpy.install_cmdstan(version="2.37.0") at wheel-build time, and CmdStan's make/stanc downloads bin/stanc (the OCaml Stan-to-C++ transpiler) as a prebuilt binary from stan-dev/stanc3 releases. It picks the binary with a uname -m ARCH_TAG table that covers only ppc64le, s390x, aarch64 and armv7l. That table is the same at cmdstan v2.37.0 and develop. On riscv64 it falls back to the x86_64 linux-stanc. Also, prune_cmdstan() keeps bin/stanc (BINARIES = diagnose, print, stanc, stansummary) inside the wheel, so stanc is also part of the runtime payload. Pre-generating the model C++ on x86_64 would not remove that need.
