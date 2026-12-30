@@ -41,17 +41,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build zuvloop ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Build zuvloop ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python: ["cp314", "cp314t", "cp315", "cp315t"]
-        include:
-          # hypothesis ships no cp314t riscv64 wheel and its sdist needs a Rust
-          # toolchain riscv64 lacks; pin its last pure-Python release there.
-          - python: cp314t
-            hypothesis: "hypothesis<6.156"
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -59,7 +53,7 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "Kludex/zuvloop"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
       pre-build: |-
         rm -rf "python-wheels"
@@ -74,13 +68,19 @@ jobs:
           printf -v "$pw_key" '%s' "$pw_value"
           export "$pw_key"
         done < "$GITHUB_ENV"
-      cibw-build: "${{ matrix.python }}-manylinux_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's frontend and test paths are relative to its checkout root,
+      # which is a subdirectory of /project here.
+      cibw-build-frontend: "uv; args: --require-hashes --build-constraints /project/.github/build-constraints.txt"
+      cibw-test-command: "pytest {package}/tests -q --import-mode=importlib --timeout=120 --timeout-method=thread"
       # The applied patch dirties the tree, so hatch-vcs would stamp the next .dev0.
       cibw-environment-linux: "SETUPTOOLS_SCM_PRETEND_VERSION=${{ matrix.version }}"
-      cibw-test-requires: "aiohttp anyio httptools ${{ matrix.hypothesis || 'hypothesis' }} opentelemetry-sdk pytest pytest-timeout uvicorn"
+      # hypothesis ships no cp314t riscv64 wheel and its sdist needs a Rust
+      # toolchain riscv64 lacks; pin its last pure-Python release there.
+      cibw-test-requires: "aiohttp anyio httptools ${{ matrix.python == 'cp314t' && 'hypothesis<6.156' || 'hypothesis' }} opentelemetry-sdk pytest pytest-timeout uvicorn"
 
   verify_wheels:
-    name: Test zuvloop ${{ matrix.version }} ${{ matrix.python }}-manylinux_riscv64
+    name: Test zuvloop ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -88,20 +88,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python: ["cp314", "cp314t", "cp315", "cp315t"]
-        include:
-          # hypothesis ships no cp314t riscv64 wheel and its sdist needs a Rust
-          # toolchain riscv64 lacks; pin its last pure-Python release there.
-          - python: cp314t
-            hypothesis: "hypothesis<6.156"
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       ZUVLOOP_VERSION: ${{ matrix.version }}
     steps:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: zuvloop-${{ env.ZUVLOOP_VERSION }}-${{ matrix.python }}-manylinux_riscv64
+          name: zuvloop-${{ env.ZUVLOOP_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
       - name: Check the wheel is compiled and carries the release version
