@@ -26,24 +26,27 @@ versions:
     sha256: e4265466c1b86cd2f2e76ed2eb695a4aaf799f7026a2c799e795a3a320fe87a5
     requires-python: '>=3.10'
 - version: 3.12.0
-  tag: mujoco-v3.12.0-20260914113515
+  tag: mujoco-v3.12.0-20261230224237
   files:
   - python: 3.11:manylinux
+    filename: mujoco-3.12.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: ebc7b52613ab9f08456d2ec74f1fdae4a42b5a629dbb30c082b5b40856c1ba6b
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: mujoco-3.12.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: d6eff60831ebc24acc9275e0d1bb2b1945f3efff2a7715a1af79209985d2dab3
+    sha256: 3288a33aeec4419baa38667619c7886b18168b4476e6491d2c36cc03dc62f899
     requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: mujoco-3.12.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 2f3fca26f8586224d19d66c022509242b662c1c23c9c26b8b393b70333066fe4
+    sha256: 9fdc58fc6b78461104edcada71b348e92bec18b6ce30e9d72525e73e4c16ffc1
     requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: mujoco-3.12.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 75189eca9128b8a5c9ca1a0d833352adf23fcdcc0ba6efe44e8fa23d53a151ba
+    sha256: 0da75a05204885dd320fcc56cdb843c33e230869f099e100813d910f5c65836d
     requires-python: '>=3.10'
   - python: 3.14t:manylinux
     filename: mujoco-3.12.0-cp314-cp314t-manylinux_2_39_riscv64.whl
-    sha256: edf36fe13c5b7aba566fea9e4fdf95f4c66ee63fa4ec50848b6d6db207a7fc7d
+    sha256: a5d99922b56a66343afad89869426336da9837470fd843b5d818467b6188bebc
     requires-python: '>=3.10'
 - version: 3.13.0
   tag: mujoco-v3.13.0-20260918204637
