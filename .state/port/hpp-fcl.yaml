@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.4.4
 notes: |
   Triaged 2026-12-30. A real gap: hpp-fcl 2.4.4 is the latest PyPI release and is frozen, because upstream moved to coal-library/coal, which main builds as coal and libcoal. PyPI has cp38-cp312 manylinux_2_28 and musllinux_1_1 wheels for x86_64 and aarch64, macOS wheels and an sdist. It has no riscv64 wheel. pypi.riseproject.dev has no hpp-fcl. main has no build-hpp-fcl.yml, and no package/hpp-fcl pull request exists in any state.
