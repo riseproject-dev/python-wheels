@@ -1,35 +1,42 @@
-status: queued
-worker: 52806859558
+status: triaged
+version: 5.1.1.1
 notes: |
-  Re-triaged 2026-12-28. There is a real gap. The latest PyPI release is 5.1.1.1 (requires-python >=3.10).
-  It ships cp310-abi3 wheels for manylinux_2_34_x86_64, manylinux_2_39_aarch64, macOS and Windows,
-  plus an sdist, and has no riscv64 wheel. pypi.riseproject.dev/simple/pyside6-qtads/ returns 404 and
-  main has no build-pyside6-qtads.yml.
+  Triaged 2026-12-30. Gap: the latest PyPI release, 5.1.1.1 (requires-python >=3.10), ships
+  cp310-abi3 wheels for manylinux_2_34_x86_64, manylinux_2_39_aarch64, macOS and Windows, plus an
+  sdist. It has no riscv64 wheel. pypi.riseproject.dev/simple/pyside6-qtads/ returns 404, main has
+  no build-pyside6-qtads.yml, and there is no package/pyside6-qtads pull request. Package file target:
+  3.11-abi3:manylinux (one matrix row).
 
-  Blocker: shiboken6-generator 6.12.0 for riscv64, needed at build time.
-  - pyproject build-system requires PySide6-Essentials, shiboken6 and shiboken6_generator.
-    Upstream CI (.github/workflows/main.yml at tag v5.1.1.1) runs
-    scripts/set-qt-constraint.py $(cat .pyside-version), which pins all three to ==6.12.0.
-    setup.py then hard-pins the runtime Requires-Dist to the PySide6/shiboken6 versions it was
-    built against: PySide6-Essentials==6.12.0 and shiboken6==6.12.0.
-  - RISE already has riscv64 wheels for PySide6-Essentials 6.12.0 and shiboken6 6.12.0
-    (cp311-abi3, manylinux_2_39).
-  - shiboken6-generator has no riscv64 wheel on PyPI or on RISE. Its port is in flight
-    (.state/port/shiboken6-generator.yaml is `porting`) and declares only 6.12.1. Once
-    build-shiboken6-generator.yml is on main, the orchestrator declares 6.12.0 and builds it.
-    The package then returns to the queue.
+  Dependencies (all available for cp311-abi3 manylinux riscv64):
+  - Runtime: setup.py hard-pins Requires-Dist to the versions it was built against:
+    PySide6-Essentials==6.12.0 and shiboken6==6.12.0. RISE has both (cp311-abi3, manylinux_2_39).
+  - Build: pyproject requires wheel, setuptools>=45, setuptools_scm, cmake_build_extension (py3-none-any),
+    PySide6-Essentials, shiboken6 and shiboken6_generator. Upstream pins all three Qt packages to
+    .pyside-version (6.12.0) with scripts/set-qt-constraint.py. shiboken6-generator 6.12.0 was
+    published by RISE on 2026-12-30 (release shiboken6-generator-v6.12.0-20261230174951, asset
+    shiboken6_generator-6.12.0-cp311-abi3-manylinux_2_39_riscv64.whl). The simple index page still
+    returned 404 at triage time, probably because the site had not been redeployed yet. Check it
+    before the first build. cmake and ninja have riscv64 wheels on PyPI.
 
-  For the next triage or port: setuptools + cmake_build_extension builds a vendored submodule
-  (Qt-Advanced-Docking-System) and generates the binding with shiboken. Upstream builds a single
-  cp310-abi3 wheel with cibuildwheel, which on RISE clamps to 3.11-abi3. On Linux, upstream gets Qt
-  from aqtinstall (gcc_64 only), which has no riscv64 Qt. The port has to use the same Qt that the
-  RISE pyside6-essentials build uses (Rocky Qt 6.10.1, see build-pyside6-essentials.yml). It also
-  needs libclang/LLVM, and its own repair step (scripts/custom-auditwheel.py) must exclude the
-  PySide6/shiboken6 libraries. Upstream tests with
-  `QT_QPA_PLATFORM=minimal:enable_fonts python -m unittest discover -v -s {package}/tests`.
-  License: LICENSE.txt says LGPL-2.1, with MIT-licensed portions from cniemira/pyside6_qtads.
-  The vendored Qt-ADS is LGPL-2.1. Verify the exact SPDX expression when writing the package file.
-  Another risk: the RISE pyside6-essentials and shiboken6 wheels link Qt 6.10.1 while declaring
-  6.12.x. The binding must compile against that Qt.
+  Build recipe (.github/workflows/main.yml at tag v5.1.1.1, github.com/mborgerson/pyside6_qtads):
+  - setuptools + cmake_build_extension (Ninja) build the vendored submodule Qt-Advanced-Docking-System
+    and generate the binding with shiboken6-generator. You need a checkout with submodules
+    (upstream builds the sdist with `python -m build --sdist`, with
+    PYSIDE6_QTADS_NO_HARD_PYSIDE_REQUIREMENT=1, then cibuildwheel from the unpacked sdist).
+  - On Linux, upstream gets Qt 6.12.0 from aqtinstall (gcc_64 only, no riscv64) and yum-installs
+    mesa-libGL libxslt llvm clang clang-devel libxkbcommon-devel in CIBW_BEFORE_BUILD. The port has
+    to use the same Qt as the RISE pyside6-essentials build (Rocky Qt 6.10.1, see
+    build-pyside6-essentials.yml and build-shiboken6-generator.yml). The RISE PySide6/shiboken6
+    6.12.0 wheels link Qt 6.10.1 while declaring 6.12.x, so the binding must compile against Qt 6.10.1.
+  - Repair: scripts/custom-auditwheel.py repair --only-plat --plat <plat>. It excludes the PySide6,
+    shiboken6 and Qt libraries. LD_LIBRARY_PATH must reach the Qt libs.
+  - ABI3: CMakeLists.txt:263 sets -DPy_LIMITED_API=0x030A0000, and setup.py bdist_wheel_abi3.get_tag
+    hard-codes "cp310". The RISE floor needs a patch that targets 0x030B0000 and tags cp311.
+    Assert that the emitted wheel tag is cp311-abi3 (never rename). Upstream's cibuildwheel 4 runs
+    abi3audit, and CMakeLists has a workaround for leaked "Python..." symbols.
+  - Test: `QT_QPA_PLATFORM=minimal:enable_fonts python -m unittest discover -v -s {package}/tests`.
 
-  Unblocked by the orchestrator: shiboken6-generator==6.12.0 now available.
+  License: LICENSE.txt says the project is GNU LGPL v2.1 (no "or later"), with MIT-licensed portions
+  from cniemira/pyside6_qtads and LGPL v2.1 bindings.xml from metgem/PySide2Ads. The vendored Qt-ADS
+  is LGPL-2.1-or-later (its LICENSE and source headers). Declared as LGPL-2.1-only AND MIT. The wheel
+  bundles LGPL code, so ship the license files and consider the gpl_sources job.
