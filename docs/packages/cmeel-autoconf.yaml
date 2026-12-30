@@ -3,5 +3,10 @@ source-code: https://github.com/cmake-wheel/cmeel-autoconf.git
 license: GPL-3.0-or-later
 versions:
 - version: 2.72.0.1
+  tag: cmeel-autoconf-v2.72.0.1-20261230001012
   files:
   - python: 3.11:manylinux
+    filename: cmeel_autoconf-2.72.0.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 00bef120d4ea4dabc8f4a28f7ded2527ee00a1055c7b011a0c9af15b1d64e682
+    platform: manylinux
+    requires-python: '>= 3.9'
