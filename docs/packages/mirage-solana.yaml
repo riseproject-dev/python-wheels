@@ -1,0 +1,8 @@
+package-name: mirage-solana
+source-code: https://pypi.org/project/mirage-solana/
+license: MIT
+versions:
+- version: 0.1.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
