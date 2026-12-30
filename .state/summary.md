@@ -1,18 +1,18 @@
 ## Pipeline
 
 **75.9 %** of packages ported\
-**11.69 %** of declared versions published
+**11.70 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1667 of 2197 packages ported
-- 1401 of 11983 declared versions published
-- 10564 versions of 1641 packages pending, which would queue 46102 riscv64 jobs
+- 1402 of 11983 declared versions published
+- 10563 versions of 1641 packages pending, which would queue 46099 riscv64 jobs
 
 State files:
 
 - **Needs you:** 6 needs-maintainer
-- **Moving:** 183 backfilling, 8 porting, 4 triaged
+- **Moving:** 182 backfilling, 8 porting, 4 triaged
 - **Waiting:** 133 blocked, 96 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
@@ -20,6 +20,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
+| [onnxsim:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/onnxsim.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | needs-maintainer |  |  |  | [#6670](https://github.com/riseproject-dev/python-wheels/pull/6670) |  |
@@ -104,7 +105,6 @@ State files:
 | [onnxruntime:1.32.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime/1.32.0.yaml) | backfilling | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52742689884) |  |  |  |
 | [onnxruntime-openvino:1.24.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxruntime-openvino/1.24.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [onnxsim:0.7.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxsim/0.7.3.yaml) | backfilling |  |  |  |  | build waits for room |
-| [onnxsim:0.8.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/onnxsim/0.8.1.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52713592002) |  |  |  |
 | [openbabel:3.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openbabel/3.2.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opencolorio:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opencolorio/2.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opendp:0.17.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opendp/0.17.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -119,7 +119,7 @@ State files:
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-benzene/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-categories:10.8.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.12.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-categories:10.8.14](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.14.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-categories:10.8.15](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.15.yaml) | backfilling | 10 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52751877681) |  |  |  |
+| [passagemath-categories:10.8.15](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.15.yaml) | backfilling | 9 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52751877681) |  |  |  |
 | [passagemath-cddlib:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cddlib/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
