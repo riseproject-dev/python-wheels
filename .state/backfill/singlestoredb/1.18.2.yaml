@@ -1,5 +1,6 @@
 status: backfilling
 run: 52725931243
+worker: 52730536928
 notes: |
   python-exclude was removed from build-singlestoredb.yml on 2026-12-28: it excluded cp311 because
   the test installs pyarrow, which has no cp311 riscv64 wheel. The other test
