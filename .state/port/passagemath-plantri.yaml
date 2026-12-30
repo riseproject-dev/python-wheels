@@ -1,58 +1,33 @@
 status: porting
 version: 10.8.17
-worker: 52638458048
+run: null
 notes: |
-  Triaged 2026-12-28 against PyPI 10.8.17 (latest; git tag passagemath-10.8.17 of
-  github.com/passagemath/passagemath, distribution in pkgs/sagemath-plantri, pyproject
-  generated from pyproject.toml.m4). Genuine gap: PyPI ships the sdist plus cp311-cp311,
-  cp312-abi3 and cp314-cp314t wheels for manylinux/musllinux x86_64/aarch64 and macOS only.
-  No riscv64 wheel on PyPI, pypi.riseproject.dev/simple/passagemath-plantri/ is 404, main
-  has no build-passagemath-plantri.yml and there is no package/passagemath-plantri PR in any
-  state. The earlier park (objects/categories missing on RISE) is resolved.
+  Port of 10.8.17 (the triaged version, still the latest on PyPI on 2026-12-30). No
+  package/passagemath-plantri branch or PR existed; this iteration created the branch with one
+  commit: .github/workflows/build-passagemath-plantri.yml (modeled on build-passagemath-benzene.yml:
+  source pypi-sdist, ~/.sage created in before-all, gmp/mpfr/mpc devel packages, passagemath-conf
+  pinned ~=<version>.0 in the repair command, gpl_sources job with plantri58.tar.gz from the
+  passagemath release plus the passagemath-conf sdist) and the same licence patch for every
+  declared version (patches/passagemath-plantri/10.8.1{2..7}/0001-..., adds LICENSE = GPL-2.0 text
+  and LICENSE.plantri = plantri-guide appendix G + LICENSE-2.0.txt). Every 10.8.12-10.8.17 sdist has
+  the same repair_wheel.py and no licence file; passagemath-conf pins plantri 5.8 for all of them.
+  No package YAML change.
 
-  Package file: 10.8.17 with six targets from check_versions.py --python-targets: 3.11,
-  3.12-abi3, 3.14t x manylinux/musllinux (pending_versions --python-matrix prints six rows).
-  requires-python >=3.11,<3.15.
+  Local validation (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+  qemu-riscv64 binfmt flags POCF, cibuildwheel 4.2.0 with the workflow's own env, docker socket
+  mounted for the manylinux_2_39/musllinux images): cp312-abi3 manylinux built (abi3audit clean,
+  tag cp312-abi3) and passed the plantri counts, failing only on a wrong fullgen stderr string,
+  now fixed; cp311 musllinux (9 min) and cp314t manylinux (11 min) built, passed the full test and
+  the post-build check (tag, .so, sage_wheels/bin/{plantri,fullgen}, licenses LICENSE +
+  LICENSE.plantri). About 45 minutes of the local budget. The manylinux binaries are non-PIE but
+  link only libc, so auditwheel leaves them alone and they run (no -Ttext-segment needed, unlike
+  cddlib). Build deps (passagemath-objects/-categories, cysignals) resolve from RISE.
 
-  Shape: same as passagemath-buckygen (triaged, not ported yet) and passagemath-cddlib /
-  -nauty; use build-passagemath-cddlib.yml on main as the model, source: pypi-sdist.
-  setup.py calls sage_setup(spkgs=['plantri'], py_limited_api=True); sage/libs/plantri.pyx
-  is an empty marker extension. passagemath-conf's make builds the plantri spkg (5.8;
-  spkg-install: `sdh_make plantri fullgen`, i.e. upstream makefile, `$CC -O4 plantri.c`,
-  single portable C files, no arch-specific code) into SAGE_LOCAL/bin, and repair_wheel.py
-  ([tool.cibuildwheel.linux] repair-wheel-command, before auditwheel) tars bin/plantri and
-  bin/fullgen into sage_wheels/bin. Keep that repair step but pin
-  "passagemath-conf~=<version>.0" in the repair command as cddlib does (gotcha 721), and
-  consider LDFLAGS=-Wl,-Ttext-segment=0x200000 on manylinux for the non-PIE bundled binaries
-  (gotcha 595, as cddlib). Tarball plantri58.tar.gz, sha256
-  e78a944116fec9f2c9f5e484206276cc2b0043bae803e9815f4b2683614629b8, upstream_url
-  https://users.cecs.anu.edu.au/~bdm/plantri/plantri58.tar.gz (downloaded and verified
-  2026-12-28). host-requires: plantri (built from the spkg), gmp, mpc, mpfr (devel packages
-  in before-all).
+  Tests: upstream's doctests need passagemath-graphs 10.8.17 and passagemath-repl, which RISE
+  does not have yet; the test replays the plantri doctest counts of
+  sage/graphs/graph_generators.py (plantri 6 -> 2, -qm2c2 4..12, -m5c5 12..22) and fullgen 60 ->
+  1812. The real doctest can replace it once graphs 10.8.17 and repl are on RISE.
 
-  Dependencies: [project] dependencies are empty, so the wheel has no runtime dependency.
-  Build requires: setuptools>=77, pkgconfig, passagemath-conf (sdist only),
-  passagemath-setup and -environment (py3-none-any), passagemath-categories and
-  passagemath-objects ~=10.8.17.0 (RISE has riscv64 wheels for cp311-cp314 and cp314t,
-  manylinux and musllinux), cython >=3.1,<3.4, cysignals >=1.11.2,!=1.12.0 (>=1.12.6 on 3.14;
-  RISE has 1.12.5 for cp311-cp313, 1.12.6+ for cp312-cp314 and cp314t). Use
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
-
-  Tests: upstream tox runs sage-runtests on sage/graphs/graph_generators.py with the test
-  extra passagemath-graphs~=10.8.17.0 + passagemath-repl. RISE has only passagemath-graphs
-  10.8.13 (10.8.17 is backfilling on main) and no passagemath-repl. Do not source-build them:
-  smoke-test the bundled binaries instead, e.g. sage_wheels/bin/plantri 8 -u (or similar,
-  take the flags and expected counts from plantri-guide.txt) and fullgen on a small size,
-  checking the counts on stderr, plus import sage.libs.plantri / passagemath_plantri. The
-  upstream doctest can be added once graphs 10.8.17 and repl are available.
-
-  License: package GPL-2.0-or-later (pyproject at the tag); bundled plantri 5.8 is
-  Apache-2.0 (LICENSE-2.0.txt in the tarball, plantri-guide.txt appendix G,
-  build/pkgs/plantri/SPKG.rst), hence GPL-2.0-or-later AND Apache-2.0. The sdist ships no
-  LICENSE file: add a licence patch like patches/passagemath-cddlib/10.8.13 (package licence
-  plus plantri's LICENSE-2.0.txt), and add a gpl_sources job as the other passagemath ports
-  on main do for their GPL wheels.
-
-  Risks: check the cp312-abi3 tag really comes out (not cp312-cp312); plantri's makefile
-  sets CC=gcc and CFLAGS=-O4; check in the build log that the container
-  compiler is used (musllinux included).
+  Next: the orchestrator dispatches the build of 10.8.17 on the PR branch; a new worker repairs
+  it if red.
