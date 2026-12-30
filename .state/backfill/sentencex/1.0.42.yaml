@@ -1,3 +1,21 @@
 status: backfilling
-run: 52705749350
-worker: 52711949152
+run: null
+notes: |
+  Run 52705749350 (attempt 1): all 14 build jobs succeeded, and the publish
+  job (163135098818) failed with "release is incomplete; no wheel was built
+  for: 3.11:musllinux, ... 3.15t:musllinux". The workflow passed the gnu
+  target and `manylinux: 2_39` on every leg, so the musllinux legs built
+  manylinux wheels. No version of sentencex has been published yet, and the
+  musllinux slots exist since 1.0.35, so the cause is shared by every version.
+  Fix commit "sentencex: fix build" (the first one): musllinux legs use the
+  riscv64gc-unknown-linux-musl target, `manylinux: musllinux_1_2` and
+  `container: quay.io/pypa/musllinux_1_2_riscv64`, as build-djc-core.yml
+  does. Their tests run in that image, and the wheel check asserts the
+  platform tag. Manylinux legs are unchanged.
+  Local check under QEMU in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
+  a cp312 musllinux build of v1.0.42 (maturin 1.17.3, rustup stable musl host)
+  took about 16 minutes and produced sentencex-1.0.42-cp312-cp312-musllinux_1_2_riscv64.whl.
+  The wheel check and the musllinux test step passed (17 of 17).
+  Next: the orchestrator dispatches a new build. If it fails, read the
+  musllinux legs first (maturin-action running in the given container).
