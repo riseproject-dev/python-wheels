@@ -1,6 +1,6 @@
 status: porting
 version: 0.6.8
-run: null
+run: 52851540596
 notes: |
   2026-12-30: first port commit left on package/cmeel-toppra (no PR existed before). PyPI's
   latest is still 0.6.8 (build 1, tag v0.6.8.c1); no riscv64 wheel on PyPI or the registry.
