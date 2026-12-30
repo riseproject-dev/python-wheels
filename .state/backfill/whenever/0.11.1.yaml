@@ -1,3 +1,18 @@
 status: backfilling
-run: 52676593967
-worker: 52698516311
+run: null
+notes: |
+  Run 52676593967 (attempt 1): all 14 build jobs built the wheel and then
+  failed the test step with "ERROR: file or directory not found: tests"
+  (e.g. job 163020425827, cp311-manylinux). _build-cibuildwheel.yml checks
+  the source out in whenever/, so CIBW_TEST_SOURCES "tests" is staged as
+  whenever/tests in the cibuildwheel test directory.
+  Fix (first fix for this problem, commit "whenever: fix build"): the test
+  command runs "cd whenever" first, as build-solders.yml and
+  build-eth-event.yml do.
+  Local check in porting-agent ubuntu-24.04-riscv (linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571)
+  under QEMU: pip wheel of tag 0.11.1 for cp312 (12m40s), tests staged as
+  cibuildwheel does. The old command reproduced exit 4. The new one passed:
+  6199 passed, 8 skipped.
+  Next: the orchestrator dispatches the build on main. 0.11.0 is also pending
+  and was never published; the same fix applies to it.
