@@ -1,13 +1,17 @@
-status: queued
-worker: 52795451496
+status: blocked-on-dependency
+blocked_on:
+- numpy==2.6.0
 notes: |
-  Re-triaged 2026-12-30 against live PyPI. There is a real gap. The latest release is now 6.25.0 (tag v6.25.0, commit 2eac121eb2b30ac282d112e9514d608aa3d5165a), with wheels cp311-cp315 for manylinux_2_28_x86_64 and win_amd64 only, and no sdist. pypi.riseproject.dev has nothing for opengeode-inspector, there is no package/opengeode-inspector pull request, and main has no build-opengeode-inspector.yml or docs/packages/opengeode-inspector.yaml. Source: github.com/Geode-solutions/OpenGeode-Inspector, MIT LICENSE checked at v6.25.0. requires_python is >=3.11,<3.16.
+  Re-triaged 2026-12-30 against live PyPI. There is a real gap. The latest release is 6.25.0 (tag v6.25.0, commit 2eac121eb2b30ac282d112e9514d608aa3d5165a). It has wheels for cp311 through cp315, manylinux_2_28_x86_64 and win_amd64 only, and no sdist. pypi.riseproject.dev has nothing for opengeode-inspector (404). There is no package/opengeode-inspector pull request, and main has no build-opengeode-inspector.yml or docs/packages/opengeode-inspector.yaml. Source: github.com/Geode-solutions/OpenGeode-Inspector, MIT LICENSE checked at v6.25.0. requires_python is >=3.11,<3.16.
 
-  Blocker: 6.25.0 requires opengeode-core==20.*,>=20.10.3 (and numpy==2.*,>=2.4.6). main publishes opengeode-core 20.10.2 (cp311-cp315 manylinux_2_39_riscv64), but 20.10.3 is declared in docs/packages/opengeode-core.yaml and still pending, so the runtime requirement cannot resolve on riscv64. Once 20.10.3 is published, triage again against whatever PyPI's latest is then.
+  Blocker: the runtime chain cannot be installed on riscv64.
+  - 6.25.0 requires opengeode-core==20.*,>=20.10.3 and numpy==2.*,>=2.4.6.
+  - opengeode-core 20.10.3 is now published by RISE for cp311 through cp315 manylinux. That clears the previous blocker. But it requires numpy==2.*,>=2.6.0, and so does 20.10.4.
+  - numpy 2.6.0 has no riscv64 wheel on PyPI or on RISE. docs/packages/numpy.yaml declares it, and it is pending. Its backfill (.state/backfill/numpy/2.6.0.yaml) is blocked-on-dependency on scipy-openblas64 and hypothesis. Its manylinux cp312 to cp315 builds were green but are not published.
+  - The condition that changes this: numpy 2.6.0 is published for riscv64 manylinux. Then triage again against whatever PyPI's latest is at that point.
 
-  Handoff for the next triage (same shape as the triaged sibling opengeode-io, see .state/port/opengeode-io.yaml):
-  - Build: upstream deploys through Geode-solutions/actions cpp-deploy-linux-python.yml, CMake -DOPENGEODE_INSPECTOR_WITH_PYTHON=ON and the `wheel` target. It needs the OpenGeode C++ SDK (headers + CMake config), which upstream downloads from an x86_64-only OpenGeode release asset. Neither the PyPI nor the RISE opengeode-core wheel ships include/ or *Config.cmake, so the port must build the OpenGeode superbuild itself, at the core version it links against, with the configuration of build-opengeode-core.yml, and auditwheel --exclude the OpenGeode/absl/async++ libraries so they resolve from the opengeode-core wheel at runtime.
-  - numpy: RISE numpy 2.5.x needs Python >=3.12; for cp311 follow build-opengeode-core.yml, which pip-compiles bindings/python/requirements.in (just `OpenGeode-core`) per interpreter, so cp311 gets a numpy that RISE has.
-  - Risks: multi-hour superbuild per row on riscv64 (consider building the SDK once per version); ABI must match the installed core wheel since upstream pins only opengeode-core==20.*.
+  cp311 risk for the next triage: numpy 2.6.0 requires Python >=3.12. Any opengeode-core >=20.10.3 therefore cannot be installed on cp311 on any architecture, upstream's own x86_64 wheels included. A cp311 opengeode-inspector row would build, but its wheel test cannot resolve. check_versions.py will still derive 3.11:manylinux from upstream's wheels. The port worker must keep that target and handle the test install, or ask a maintainer. Listing numpy==2.4.6 here would not help, because cp311 stays unresolvable through opengeode-core.
 
-  Unblocked by the orchestrator: opengeode-core==20.10.3 now available.
+  Handoff for the port (same shape as the ported sibling opengeode-io, see build-opengeode-io.yml):
+  - Build: upstream deploys through Geode-solutions/actions cpp-deploy-linux-python.yml: CMake with -DOPENGEODE_INSPECTOR_WITH_PYTHON=ON and the `wheel` target. bindings/python/requirements.in at v6.25.0 contains only `OpenGeode-core`. The build needs the OpenGeode C++ SDK (headers and CMake config), which upstream downloads from an x86_64-only OpenGeode release asset. Neither the PyPI nor the RISE opengeode-core wheel ships include/ or *Config.cmake. The port must build the OpenGeode superbuild itself, at the core version it links against, with the configuration of build-opengeode-core.yml. It must then use auditwheel --exclude on the OpenGeode, absl and async++ libraries so they resolve from the opengeode-core wheel at runtime.
+  - Risks: the superbuild takes hours per row on riscv64, so consider building the SDK once per version. The ABI must match the installed core wheel, because upstream pins only opengeode-core==20.*.
