@@ -1,6 +1,7 @@
 status: porting
 version: 5.3.1
 run: null
+worker: 52790572357
 notes: |
   2026-12-30. Repair of build 52462193781 (head 478393ead, version 5.3.1). build_deps passed (21 h). Two jobs failed, fixed in the new commit "bpy: link libdrm and fetch Blender's LFS data for the GPL source archive" on package/bpy (no patch changed, so the harvest cache key bpy-harvest-5.3.1-<hash>-v2 still hits and build_deps should restore it instead of rebuilding).
   1. build_wheels (12 h 20 m): Blender compiled, linked and packaged bpy-5.3.1-cp313-cp313-manylinux_2_39_riscv64.whl (197 MB); import_bpy.py failed with "undefined symbol: drmPrimeHandleToFD". The harvested static FFmpeg 8.1 autodetected libdrm (libdrm-devel is installed in build_deps for SDL/Weston): libavdevice kmsgrab.o and libavutil hwcontext_drm need drm* symbols, and Blender's link line has no -ldrm. Upstream's x86_64 wheel has no drm references at all. Fix: libdrm-devel in build_wheels, -DCMAKE_MODULE_LINKER_FLAGS=-Wl,--push-state,--no-as-needed,-ldrm,--pop-state, libdrm in the test image, and an ldd -r check before packaging that lists every unresolved non-Python symbol. A scan of every harvest .a for system-library prefixes found only these drm symbols (plus openal's internal dbus_handle). Alternative if a maintainer prefers upstream parity: a patch adding --disable-libdrm to ffmpeg.cmake, which changes the cache key and costs another 21 h build_deps.
