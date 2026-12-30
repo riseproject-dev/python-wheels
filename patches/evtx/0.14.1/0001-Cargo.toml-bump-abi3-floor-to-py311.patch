@@ -1,0 +1,25 @@
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Subject: [PATCH] Cargo.toml: bump abi3 floor to py311
+
+Upstream-Status: Inappropriate [RISE publishes no wheel below CPython 3.11]
+
+RISE's distribution floor is CPython 3.11, so the riscv64 wheel must not
+claim cp310-abi3. Compile against the 3.11 limited API (pyo3 abi3-py311)
+so the wheel is genuinely cp311-abi3 rather than renamed; every other
+platform's wheel is unaffected.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/Cargo.toml b/Cargo.toml
+index 0c84bd2..33fcd96 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -16,7 +16,7 @@ evtx_rs = { version = "0.14.0", default-features = false, features = [
+     "multithreading",
+ ], package = "evtx" }
+ encoding_rs = "0.8"
+-pyo3 = { version = "0.30.1", features = ["abi3-py310"] }
++pyo3 = { version = "0.30.1", features = ["abi3-py311"] }
+ pyo3-file = "0.18.0"
+ serde_json = "1"
+ bumpalo = "3"

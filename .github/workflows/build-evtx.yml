@@ -42,15 +42,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build evtx ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    name: Build evtx ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        platform: ["manylinux", "musllinux"]
-        # pyo3's abi3-py310 feature gives one cp310-abi3 wheel, built on cp310 and
-        # re-tested on cp311-cp314; pyo3 drops abi3 under Py_GIL_DISABLED.
-        python: ["abi3", "cp314t"]
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
@@ -58,7 +54,10 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "omerbenamram/pyevtx-rs"
       ref: "${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      # patches/ moves pyo3's abi3-py310 to abi3-py311 (the RISE CPython
+      # floor) so the abi3 wheel is genuinely cp311-abi3.
+      patches: true
       timeout-minutes: 240
       pre-build: |-
         ver=$(grep -A1 '^name = "evtx"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')
@@ -70,16 +69,16 @@ jobs:
           printf -v "$pw_key" '%s' "$pw_value"
           export "$pw_key"
         done < "$GITHUB_ENV"
-      cibw-build: "${{ matrix.python == 'abi3' && 'cp31?' || matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest"
       cibw-test-sources: "tests samples python/evtx/__init__.py"
-      cibw-test-command: "python -m pytest tests"
+      cibw-test-command: "python -m pytest evtx/tests"
 
   verify_wheels:
-    name: Test evtx ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    name: Test evtx ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -89,25 +88,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        platform: ["manylinux", "musllinux"]
-        # pyo3's abi3-py310 feature gives one cp310-abi3 wheel, built on cp310 and
-        # re-tested on cp311-cp314; pyo3 drops abi3 under Py_GIL_DISABLED.
-        python: ["abi3", "cp314t"]
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       EVTX_VERSION: ${{ matrix.version }}
     steps:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: evtx-${{ env.EVTX_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          name: evtx-${{ env.EVTX_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
       - name: Check wheel contents
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PLATFORM: ${{ matrix.platform }}
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
-          for whl in sys.argv[1:]:
+          import os, sys, zipfile
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          for whl in wheels:
+              assert f"-{os.environ['WHEEL_TAG']}-{os.environ['PLATFORM']}_" in whl, whl
               names = zipfile.ZipFile(whl).namelist()
               assert any(n.startswith("evtx/_native.") and n.endswith(".so") for n in names), whl
               licences = {n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n} - {""}
