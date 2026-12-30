@@ -1,36 +1,58 @@
-status: queued
-worker: 52789731458
+status: triaged
+version: 10.8.17
 notes: |
   Gap: PyPI latest is 10.8.17 (requires-python <3.15,>=3.11). Upstream ships
-  cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 on x86_64 and
-  aarch64, plus macOS. It ships no riscv64 wheel, and the sdist is the only Linux
-  fallback. pypi.riseproject.dev has no passagemath-iml. main has no
-  build-passagemath-iml.yml, and no package/passagemath-iml branch or pull request
-  exists.
+  cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 on x86_64
+  and aarch64, plus macOS, and no riscv64 wheel. The sdist is the only Linux
+  fallback, and it compiles a Cython extension against the IML C library.
+  pypi.riseproject.dev has no passagemath-iml. main has no
+  build-passagemath-iml.yml, and no package/passagemath-iml branch or pull
+  request exists. The package file declares 10.8.17 with 10 targets: 3.11-3.14
+  and 3.14t, manylinux and musllinux.
 
-  Blocker: passagemath-flint ~= 10.8.17.0 is both a [build-system] requirement and
-  a runtime dependency. main declares passagemath-flint 10.8.17 in
-  docs/packages/passagemath-flint.yaml, and build-passagemath-flint.yml exists, but
-  no version of passagemath-flint is published yet: it has no tag, there are no
-  wheels on RISE, and .state/backfill/passagemath-flint/10.8.17.yaml is backfilling
-  with run: null. Triage again once passagemath-flint 10.8.17 is published.
+  Earlier blocker cleared: passagemath-flint 10.8.17 is published on main (tag
+  passagemath-flint-v10.8.17-20261230161425, all 10 targets in the GitHub
+  release). When this triage ran, https://pypi.riseproject.dev/simple/passagemath-flint/
+  still answered 404 because the website had not been rebuilt yet. Check that
+  the index lists the 10.8.17 wheels before the first build, or the build will
+  try to compile flint from source.
 
-  Other dependencies already have riscv64 wheels on RISE for cp311-cp314 and
-  cp314t, on manylinux and musllinux:
-  - passagemath-categories 10.8.17
-  - passagemath-modules 10.8.17
-  - cysignals: 1.12.5 for cp311, 1.12.6 for cp312-cp314t
-  passagemath-environment and passagemath-repl (the test extra) are py3-none-any.
-  passagemath-conf and passagemath-setup are build requirements shared with the
-  sibling ports already on main.
+  Dependencies, all at ~=10.8.17.0 where pinned:
+  - Build and runtime: passagemath-flint, passagemath-categories and
+    passagemath-modules have riscv64 wheels on RISE for cp311-cp314 and cp314t,
+    on manylinux and musllinux. cysignals: 1.12.5 for cp311, 1.12.6 for
+    cp312-cp314t, on both platforms. The requirement is >=1.11.2,!=1.12.0, plus
+    >=1.12.6 on 3.14.
+  - passagemath-environment, passagemath-setup, passagemath-repl (test extra)
+    and pkgconfig have py3-none-any wheels. passagemath-conf is sdist only, and
+    the sibling ports on main already build it in the build environment.
+    Cython is >=3.1.0,<3.4.0.
 
-  Handoff for the port: the upstream monorepo is github.com/passagemath/passagemath,
-  with the distribution under pkgs/sagemath-iml. The license is GPL-2.0-or-later,
-  per PyPI license_expression; verify it in the source at the release tag. The
-  build is setuptools plus Cython (sage/matrix/matrix_integer_iml.pyx,
-  sage/libs/iml.pxd) against the IML C library, which is built through
-  passagemath-conf's spkg machinery and needs GMP and a CBLAS. Follow the shape of
-  the merged sibling workflows (build-passagemath-flint.yml,
-  build-passagemath-cddlib.yml; gotchas 716/717). The GPL sources job applies.
+  Source and license: monorepo github.com/passagemath/passagemath, tag
+  passagemath-10.8.17 (commit 2c6d0455354cc91fee3d5886967eb81e46bb530f),
+  distribution under pkgs/sagemath-iml (pyproject.toml.m4, setup.py). The
+  license is GPL-2.0-or-later, from m4/pyproject_toml_metadata.m4 at the tag
+  and the sdist pyproject.toml. The IML spkg (build/pkgs/iml) is GPLv2+, from
+  the tarball iml-VERSION.tar.bz2, and depends on $(MP_LIBRARY) $(BLAS) |
+  pkgconf. The GPL sources job applies: IML, GMP, the BLAS that is vendored,
+  and the musllinux GCC runtime.
 
-  Unblocked by the orchestrator: passagemath-flint==10.8.17 now available.
+  Build handoff: setup.py calls sage_setup(['sagemath-iml'],
+  required_modules=('flint',), spkgs=['iml']), so passagemath-conf's
+  make("iml-ensure") builds IML during the build (gotcha 716). The single
+  extension, sage/matrix/matrix_integer_iml.pyx, cimports sage.libs.flint
+  (fmpz, fmpz_mat), sage.libs.gmp, sage.matrix.matrix_integer_dense
+  (passagemath-modules), sage.rings.integer and cysignals. So the flint and
+  modules headers and .pxd files come from their installed RISE wheels.
+  Follow build-passagemath-flint.yml for the GMP and openblas packages from
+  the image, SAGE_CONF_TARGETS, PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY,
+  the ~/.sage lock directory and the gpl_sources job. Upstream builds its
+  wheels with cibuildwheel from .github/workflows in the monorepo. Test like
+  the siblings with upstream's doctests on the installed wheel, with the test
+  extra (passagemath-repl), and consult pkgs/sagemath-iml/known-test-failures.json.
+
+  Risks: IML is linked against a CBLAS. Make sure passagemath-conf accepts
+  the system openblas on both manylinux and musllinux, rather than building
+  one from source. Check with auditwheel which libraries end up vendored
+  (libiml, BLAS, libgmp), and that libflint resolves to the copy the
+  passagemath-flint wheel ships rather than being vendored a second time.
