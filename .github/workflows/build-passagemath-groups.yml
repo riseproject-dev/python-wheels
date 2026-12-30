@@ -71,7 +71,8 @@ jobs:
         tag, wheels = sys.argv[1], sys.argv[2:]
         assert len(wheels) == 1, wheels
         for whl in wheels:
-            assert f"-{tag}-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
+            # A free-threaded wheel is tagged cp314-cp314t.
+            assert f"-{tag.removesuffix('t')}-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
             names = zipfile.ZipFile(whl).namelist()
             so_files = [n for n in names if n.endswith(".so")]
             for module in ("sage/geometry/palp_normal_form.", "sage/groups/semimonomial_transformations/semimonomial_transformation."):
