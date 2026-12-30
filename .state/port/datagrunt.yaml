@@ -1,7 +1,6 @@
 status: porting
 version: 5.8.2
-run: 52674588102
-worker: 52678908705
+run: null
 notes: |
   Port of 5.8.2 (triage version; PyPI latest is also 5.8.2). PR #6650.
   Older versions in the package file are backfilled on main after the merge.
@@ -10,30 +9,31 @@ notes: |
   rustup in before-all, maturin from pyproject's range, one cp311-abi3
   manylinux row. Test deps resolve to riscv64 wheels (RISE and PyPI).
 
-  Build run 52647688796 (head bab31fbc9, attempt 1, failed after 35 min):
-  first pytest run (Rust backend): 16183 passed, 102 skipped, 1 failed.
-  The failure was test_cad_and_tiled_speed.py::TestNode3SharedRenderAndFast
-  Png::test_grey_png_is_pixel_exact_across_edge_and_16mp_dimensions: 16MP
-  grey_png_bytes took 0.374 s against a 0.35 s bound. It passed in the
-  earlier riscv64 runs, so it depends on load. The Python-backend and
-  no_cover runs have still not run on riscv64.
+  Build run 52674588102 (head dddbbe34a, attempt 1, failed after 31 min):
+  first pytest run (Rust backend): 16182 passed, 102 skipped, 1 failed:
+  test_cad_and_tiled_speed.py::TestAuditRound2PromptInjectionAndFigure
+  Preservation::test_overlapping_stamp_and_stacked_subplots_preserved_and_
+  tile_sweep_is_ologn. The pure-Python _tile_grid_positions sweep took
+  1.133 s against a 1.0 s bound. It passed in earlier riscv64 runs, so it
+  depends on load. The Python-backend and no_cover runs have still not run
+  on riscv64.
 
-  Fix committed: that test id is added to SLOW (now 5 timing tests plus
+  Fix committed: that test id is added to SLOW (now 6 timing tests plus
   the pdfium 1e38 case), and the workflow comment and PR description are
   updated.
 
   Local check (porting image
   sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
-  QEMU, hostedtoolcache Python 3.11.18, maturin 1.17.3 wheel): wheel
-  build 12 min. The test alone fails with the same message as CI (0.920 s
-  under QEMU). The 25 test files that assert a wall-clock bound were then
-  run with the new deselection list on both backends (17 and 14 min):
-  Rust 16 failed, Python 13 failed, and the Python failures are a subset
-  of the Rust ones. Every one of them passed in the Rust run on real
-  riscv64, so QEMU over-reports them and none was deselected. Nothing
-  points to a Python-backend-only timing failure. The full suite was left
-  to CI. On x86, both backends pass the full suite even with 8 workers on
-  one core.
+  QEMU, hostedtoolcache Python 3.11.18, pip wheel of tag 5.8.2): wheel
+  build 72 min. The test alone fails the same way as CI (1.135 s). With
+  the workflow's deselection list, test_cad_and_tiled_speed.py passes on
+  both backends (22 passed each, -n 4). The full suite was left to CI.
+  The pip 24.0 in a fresh venv misses the riscv64 hypothesis wheel and
+  builds it from source; upgrade pip first in a local run.
+
+  The upstream tests hold about 50 wall-clock assertions (grep "elapsed <"
+  in tests/); an earlier local run found 16 that QEMU fails, all green on
+  real riscv64, so they are not deselected ahead of time.
 
   Next: read the build of the new head. If another wall-clock test fails
   in a later pytest run, deselect it the same way.
