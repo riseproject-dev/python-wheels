@@ -1,4 +1,5 @@
 status: queued
+worker: 52795451496
 notes: |
   Re-triaged 2026-12-30 against live PyPI. There is a real gap. The latest release is now 6.25.0 (tag v6.25.0, commit 2eac121eb2b30ac282d112e9514d608aa3d5165a), with wheels cp311-cp315 for manylinux_2_28_x86_64 and win_amd64 only, and no sdist. pypi.riseproject.dev has nothing for opengeode-inspector, there is no package/opengeode-inspector pull request, and main has no build-opengeode-inspector.yml or docs/packages/opengeode-inspector.yaml. Source: github.com/Geode-solutions/OpenGeode-Inspector, MIT LICENSE checked at v6.25.0. requires_python is >=3.11,<3.16.
 
