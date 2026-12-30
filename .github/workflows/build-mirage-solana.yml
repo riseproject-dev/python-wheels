@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's Makefile `build` and `test` targets.
+# The repository in the project metadata is not public, so the self-contained
+# PyPI sdist (Cargo.lock, src/, mirage/, tests/) is the source.
+name: Build mirage-solana wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/mirage-solana.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-mirage-solana.yml'
+      - 'docs/packages/mirage-solana.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: mirage-solana
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build mirage-solana ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: mirage-solana
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal --default-toolchain stable
+      # Upstream builds with this set: pyo3 0.20 stops at CPython 3.12 without it.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+      cibw-test-requires: pytest pytest-asyncio
+      cibw-test-environment-linux: >-
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-sources: tests pyproject.toml
+      # anchorpy's pytest plugin needs its [pytest] extra, which upstream's uv.lock does not install.
+      # The deselected tests fail the same way against upstream's x86_64 wheel.
+      cibw-test-command: >-
+        python -c "import mirage._rust_core as m; assert m.__file__.endswith('-linux-gnu.so'), m.__file__" &&
+        cd mirage-solana && python -m pytest -v -p no:pytest_anchorpy tests
+        --deselect tests/integration/test_integration.py::test_full_flow
+        --deselect tests/integration/test_integration.py::test_unshield_flow
+        --deselect tests/unit/test_shield.py::test_shield_assets
+        --deselect tests/unit/test_shield.py::test_shield_transaction_has_signature
+        --deselect tests/unit/test_x402.py::TestNetworkConfig::test_get_network_config_invalid
+        --deselect tests/unit/test_x402.py::TestPaymentTypes::test_payment_response_creation
+        --deselect tests/unit/test_x402.py::TestPaymentTypes::test_payment_requirements_creation
+
+  publish:
+    name: Publish mirage-solana ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: mirage-solana
+      version: ${{ matrix.version }}
