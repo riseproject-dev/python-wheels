@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 7.15.0
 notes: |
   Checked 2026-12-30. This is a real gap and needs a port. heyoka.py 7.15.0 is the latest release on PyPI (sdist included). Its Linux wheels are only cp312-cp315t manylinux_2_28 x86_64/aarch64, about 100 MB each because they bundle a static LLVM. Neither PyPI nor pypi.riseproject.dev has riscv64 wheels. main has no build-heyoka.yml, and no package/heyoka pull request exists in any state.
