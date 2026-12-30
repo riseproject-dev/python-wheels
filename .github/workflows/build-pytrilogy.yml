@@ -52,14 +52,26 @@ jobs:
       PYTRILOGY_VERSION: ${{ matrix.version }}
 
     steps:
-      - name: Checkout pytrilogy ${{ env.PYTRILOGY_VERSION }}
+      - name: Checkout pytrilogy
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: trilogy-data/pytrilogy
-          # Upstream pushes a version-bump commit straight to main and never tags
-          # a release (gotcha 103); this is the commit that bumped to 0.3.339.
-          ref: 51c435926ff532c7d8465d9bc33224216cf87445
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
+
+      # Upstream never tags a release: it publishes from the push to main that
+      # first carries a new trilogy.__version__ (gotcha 103).
+      - name: Check out the release commit of pytrilogy ${{ env.PYTRILOGY_VERSION }}
+        run: |
+          sha="$(git log --first-parent --reverse --format=%H \
+            -G"^__version__ = \"${PYTRILOGY_VERSION//./\\.}\"\$" -- trilogy/__init__.py | head -n 1)"
+          if [ -z "$sha" ]; then
+            echo "::error::no commit of main sets __version__ to ${PYTRILOGY_VERSION}"
+            exit 1
+          fi
+          git checkout --detach "$sha"
+          grep -qxF "__version__ = \"${PYTRILOGY_VERSION}\"" trilogy/__init__.py
 
       - name: Determine target interpreter
         id: interp
@@ -67,6 +79,13 @@ jobs:
           v="${{ matrix.python }}"
           v="${v#cp}"
           echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          floor="${{ matrix.abi3-floor }}"
+          if [ -n "$floor" ]; then
+            echo "features=--features python,pyo3/extension-module,pyo3/abi3-py${floor/./}" >> "$GITHUB_OUTPUT"
+            echo "tag=${{ matrix.wheel-tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Sync version to Cargo.toml
         run: python3 .scripts/sync_version.py
@@ -75,7 +94,7 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           target: riscv64gc-unknown-linux-gnu
-          args: --release -i ${{ steps.interp.outputs.value }} --out dist
+          args: --release -i ${{ steps.interp.outputs.value }} --out dist ${{ steps.interp.outputs.features }}
           manylinux: '2_39'
 
       - name: Patch wheels with dependencies
@@ -96,13 +115,14 @@ jobs:
           UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           UV_INDEX_STRATEGY: unsafe-best-match
         run: |
-          uv pip install --only-binary duckdb --only-binary pyarrow dist/*.whl
+          wheel="$(ls dist/pytrilogy-${PYTRILOGY_VERSION}-${{ steps.interp.outputs.tag }}-manylinux_*_riscv64.whl)"
+          uv pip install --only-binary duckdb --only-binary pyarrow "$wheel"
           trilogy --help
           trilogy run "SELECT 1 + 1->test;" duckdb
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: pytrilogy-${{ env.PYTRILOGY_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          name: pytrilogy-${{ env.PYTRILOGY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: dist/*.whl
           if-no-files-found: error
 
