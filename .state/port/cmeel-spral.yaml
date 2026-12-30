@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2025.9.18
 notes: |
   Triage 2026-12-30. There is a real gap. cmeel-spral 2025.9.18 is the only release (wheel build number 2). It ships an sdist and py3-none wheels for manylinux_2_28 x86_64/aarch64 and macOS, and no riscv64 wheel on PyPI or pypi.riseproject.dev. main has no build workflow for it and no package/cmeel-spral pull request exists.
