@@ -55,12 +55,15 @@ jobs:
       artifact-tag: "py3-none-${{ matrix.platform }}_riscv64"
       timeout-minutes: 120
       # The tag zero-pads the month and day that the wheel version drops (v2025.09.18.c2).
+      # The project version keeps that padding; write the normalized one PyPI lists.
       # Upstream's wheels ship no licence text; install SPRAL's LICENCE.
       pre-build: |-
         IFS='.' read -r year month day <<< '${{ matrix.version }}'
         printf -v ref 'v%s.%02d.%02d.c2' "$year" "$month" "$day"
         git fetch -q --no-tags --depth=1 origin "refs/tags/$ref"
         git checkout -q --detach FETCH_HEAD
+        sed -i "s/^version = \"${ref:1:-3}\"\$/version = \"${{ matrix.version }}\"/" pyproject.toml
+        grep -qx 'version = "${{ matrix.version }}"' pyproject.toml
         sed -i '/^install(FILES "README.md" DESTINATION "share\/cmeel-\${NAME}\/")$/a install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}/LICENCE" DESTINATION "share/cmeel-${NAME}/")' CMakeLists.txt
         grep -n LICENCE CMakeLists.txt
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
