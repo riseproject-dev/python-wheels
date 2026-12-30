@@ -103,20 +103,23 @@ versions:
     description: gcc
 - version: 0.6.1
   patched: true
-  tag: sparsediffpy-v0.6.1-20260923234912
+  tag: sparsediffpy-v0.6.1-20261230190245
   files:
   - python: 3.11:manylinux
+    filename: sparsediffpy-0.6.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a929c7831cde6c27065eac753fc4f9da3cc1808c215ff98f7c9ed4e33c85581f
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
     filename: sparsediffpy-0.6.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: aed2031b4a7c22d9c6b71cd692c3bd4a154e3fd9abe7fdd849b37f6ada363ed0
+    sha256: 891cf614f83ab7036ee033d1cedbc9d07c5147024513fcf86e02d73e6d95094d
     requires-python: '>=3.11'
   - python: 3.13:manylinux
     filename: sparsediffpy-0.6.1-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 387eb8f4ff28700509805fce567350579c14327fcc44c85927735cbf7563b160
+    sha256: 410f00fd9112db2e4ef64ddcc278ad56414fc61daa3c570e435c60540887f21a
     requires-python: '>=3.11'
   - python: 3.14:manylinux
     filename: sparsediffpy-0.6.1-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 51451c243fe9fa316cfc765e3fa7c407aa3f5b970640fc7e4d31a7b7a91ac78e
+    sha256: 67150f3de3f0e12a7432fe25b53faf09af710353012ddda60c6af16210d7f35f
     requires-python: '>=3.11'
   gpl-sources:
     filename: gpl-sources.tar
