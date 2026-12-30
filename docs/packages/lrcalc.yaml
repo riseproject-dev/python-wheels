@@ -3,14 +3,48 @@ source-code: https://bitbucket.org/asbuch/lrcalc
 license: GPL-3.0-or-later
 versions:
 - version: '2.1'
+  tag: lrcalc-v2.1-20261230005350
   files:
   - python: 3.11:manylinux
+    filename: lrcalc-2.1-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ea9783031a105613205ce6a1be0a1359ea4c2c7b1ac24df4c19d32b28c0cebee
+    requires-python: '>=3'
   - python: 3.11:musllinux
+    filename: lrcalc-2.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: d4cb795ec63c0f795eb59c0023dfa1330af20276f28ca510ed60b8beda2b5609
+    requires-python: '>=3'
   - python: 3.12:manylinux
+    filename: lrcalc-2.1-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bfd6e4495ee50fd59eb14941241fa96ad804c43ff9a22cd7fcbcb59db245533d
+    requires-python: '>=3'
   - python: 3.12:musllinux
+    filename: lrcalc-2.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: a5d6b10e95698957a02a64696bb54f4ed0aefb1d2e7043f00036f502adee46bd
+    requires-python: '>=3'
   - python: 3.13:manylinux
+    filename: lrcalc-2.1-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d2fb34f0be6e1bd56cc951a16bec033b4212a8ab3e44cf4fc01bebaaf203883d
+    requires-python: '>=3'
   - python: 3.13:musllinux
+    filename: lrcalc-2.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: c6560238a310cf2c8cc3ea2f0e86afd9fdfd3cef24281cca28b12d7440320e1e
+    requires-python: '>=3'
   - python: 3.14:manylinux
+    filename: lrcalc-2.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8d05e0659b3ba6ef8dca649196e22a8a2649f744a2257684923fcb3c9710950f
+    requires-python: '>=3'
   - python: 3.14:musllinux
+    filename: lrcalc-2.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 10350a10040077f5500db1be1187bf732af905627d7820709758e250eafdb705
+    requires-python: '>=3'
   - python: 3.14t:manylinux
+    filename: lrcalc-2.1-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 75af7813e509c549c3d651c6f44095a173f3d3aa117477539cf58bd18d44a80a
+    requires-python: '>=3'
   - python: 3.14t:musllinux
+    filename: lrcalc-2.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: e333e8964e1c4ff237d87e97e477560c3c9d34023d4ef69c3e4b4540643574d8
+    requires-python: '>=3'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: lrcalc and liblrcalc
