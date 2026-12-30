@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- openvino==2026.5.1
+status: backfilling
 notes: |
   Version to declare: docs/packages/openvino-tokenizers.yaml declares only
   2026.3.1.0, and openvino-genai (.state/port/openvino-genai.yaml) is
@@ -21,3 +19,5 @@ notes: |
   0001-cmake-find-TBB-in-the-openvino-wheel-s-flat-cmake-dir.patch against the
   2026.5.1.0 tag, and builds one wheel locally before it commits
   "openvino-tokenizers: add version 2026.5.1.0".
+
+  Unblocked by the orchestrator: openvino==2026.5.1 now available.
