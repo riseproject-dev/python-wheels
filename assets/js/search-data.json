@@ -12104,7 +12104,7 @@
   },"1729": {
     "doc": "sqlbabel",
     "title": "sqlbabel",
-    "content": "Source code: https://github.com/sqlstack-io/sqlbabel . Select version: 0.171.0 (latest) pip install sqlbabel --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 AND MIT . Download files: sqlbabel-v0.171.0-20261230055820 . ",
+    "content": "Source code: https://github.com/sqlstack-io/sqlbabel . Select version: 0.171.0 (latest) 0.165.0 pip install sqlbabel --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 AND MIT . Download files: sqlbabel-v0.171.0-20261230055820 . pip install sqlbabel==0.165.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 AND MIT . Download files: sqlbabel-v0.165.0-20261230190011 . ",
     "url": "/project/sqlbabel/#sqlbabel",
     
     "relUrl": "/project/sqlbabel/#sqlbabel"
