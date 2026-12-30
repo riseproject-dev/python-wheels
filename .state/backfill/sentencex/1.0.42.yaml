@@ -1,22 +1,23 @@
 status: backfilling
-run: 52715633087
-worker: 52748768068
+run: null
 notes: |
-  Run 52705749350 (attempt 1): all 14 build jobs succeeded, and the publish
-  job (163135098818) failed with "release is incomplete; no wheel was built
-  for: 3.11:musllinux, ... 3.15t:musllinux". The workflow passed the gnu
-  target and `manylinux: 2_39` on every leg, so the musllinux legs built
-  manylinux wheels. No version of sentencex has been published yet, and the
-  musllinux slots exist since 1.0.35, so the cause is shared by every version.
-  Fix commit "sentencex: fix build" (the first one): musllinux legs use the
-  riscv64gc-unknown-linux-musl target, `manylinux: musllinux_1_2` and
-  `container: quay.io/pypa/musllinux_1_2_riscv64`, as build-djc-core.yml
-  does. Their tests run in that image, and the wheel check asserts the
-  platform tag. Manylinux legs are unchanged.
-  Local check under QEMU in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
-  a cp312 musllinux build of v1.0.42 (maturin 1.17.3, rustup stable musl host)
-  took about 16 minutes and produced sentencex-1.0.42-cp312-cp312-musllinux_1_2_riscv64.whl.
-  The wheel check and the musllinux test step passed (17 of 17).
-  Next: the orchestrator dispatches a new build. If it fails, read the
-  musllinux legs first (maturin-action running in the given container).
+  Run 52715633087 (attempt 1, cancelled): the publish job was skipped
+  because two musllinux build jobs stopped at timeout-minutes 180:
+  cp311-musllinux (163148544641) and cp315-musllinux (163148544657). Both
+  stopped inside "Compiling sentencex v0.1.42" in maturin-action. They ran
+  in quay.io/pypa/musllinux_1_2_riscv64 with the rustup stable musl host,
+  rustc 1.101.0, and maturin 1.17.1. Each was stuck there for about 2h50m.
+  The other five musllinux legs have the same toolchain and compiled that
+  crate in about 2.5 minutes. All seven manylinux legs succeeded, so the
+  musllinux fix of the first "sentencex: fix build" (5dc0e7dea) works.
+  This fix, the second "sentencex: fix build", raises build_wheels
+  timeout-minutes from 180 to 360, one rung on the ladder. Only the YAML was
+  validated, with no local build.
+  The stall looks like an intermittent rustc hang, not a slow build, so a
+  longer limit may not be enough. If a musllinux leg stalls again in
+  "Compiling sentencex", treat it as a deterministic hang and do not raise
+  the limit again. Reproduce that leg under QEMU, for example with
+  CARGO_BUILD_JOBS=1 or a gnu-host toolchain that cross-compiles to the
+  riscv64gc-unknown-linux-musl target. An earlier local cp312 musllinux build
+  of 1.0.42 took about 16 minutes and passed:
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80.
