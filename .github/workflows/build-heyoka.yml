@@ -1,0 +1,296 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# Mirrors upstream's .github/workflows/gh_actions_ci.yml (manylinux_2_28 jobs) and tools/gha_manylinux.sh.
+name: Build heyoka wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/heyoka.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-heyoka.yml'
+      - 'docs/packages/heyoka.yaml'
+      - 'patches/heyoka/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  # The versions baked into upstream's pagmo2/manylinux_2_28_*_with_deps image.
+  BOOST_VERSION: 1.92.0
+  FMT_VERSION: 12.1.0
+  MPPP_VERSION: 3.0.0
+  SPDLOG_VERSION: 1.17.0
+  SLEEF_VERSION: 3.9.0
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: heyoka
+      version: ${{ inputs.version }}
+
+  build_heyoka:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build heyoka C++ and its dependencies for heyoka ${{ matrix.version }}
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    env:
+      HEYOKA_PY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout bluescarni/heyoka.py v${{ env.HEYOKA_PY_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: bluescarni/heyoka.py
+          ref: v${{ env.HEYOKA_PY_VERSION }}
+          path: heyoka.py
+          persist-credentials: false
+
+      - name: Resolve the heyoka C++ release
+        run: |
+          heyoka=$(sed -n 's/^export HEYOKA_VERSION_RELEASE="\(.*\)"$/\1/p' heyoka.py/tools/gha_manylinux.sh)
+          test -n "$heyoka"
+          echo "HEYOKA_VERSION=$heyoka" >> "$GITHUB_ENV"
+
+      - name: Checkout bluescarni/heyoka v${{ env.HEYOKA_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: bluescarni/heyoka
+          ref: v${{ env.HEYOKA_VERSION }}
+          path: heyoka
+          persist-credentials: false
+
+      - name: Build Boost, fmt, mp++, spdlog, SLEEF and heyoka
+        run: |
+          mkdir -p output
+          docker run -i --rm \
+            -v "$PWD/heyoka:/heyoka" \
+            -v "$PWD/output:/output" \
+            -e BOOST_VERSION -e FMT_VERSION -e MPPP_VERSION -e SPDLOG_VERSION -e SLEEF_VERSION \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'DEPS_EOF'
+          set -euxo pipefail
+          P=/opt/heyoka-deps
+          J=$(nproc)
+
+          # The image's static LLVM 22 stands in for the LLVM 23 that upstream's image compiles.
+          dnf --enablerepo=crb install -y --setopt=install_weak_deps=False --setopt=tsflags= \
+            llvm-devel llvm-static gmp-devel mpfr-devel tbb-devel openssl-devel sqlite-devel zlib-ng-compat-devel
+
+          cd /tmp
+          boost=boost_${BOOST_VERSION//./_}
+          curl -fsSL "https://archives.boost.io/release/$BOOST_VERSION/source/$boost.tar.bz2" | tar xj
+          (cd "$boost" && ./bootstrap.sh --prefix="$P" \
+            && ./b2 --toolset=gcc link=shared threading=multi cxxflags="-std=c++17" variant=release \
+              --with-regex --with-serialization --with-charconv -j"$J" install)
+
+          cmake_args=(-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$P" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH="$P")
+
+          curl -fsSL "https://github.com/fmtlib/fmt/archive/$FMT_VERSION.tar.gz" | tar xz
+          cmake -S "fmt-$FMT_VERSION" -B fmt-build "${cmake_args[@]}" \
+            -DBUILD_SHARED_LIBS=TRUE -DFMT_TEST=OFF -DFMT_DOC=OFF -DFMT_INSTALL=ON
+          cmake --build fmt-build --target install -j"$J"
+
+          curl -fsSL "https://github.com/bluescarni/mppp/archive/v$MPPP_VERSION.tar.gz" | tar xz
+          cmake -S "mppp-$MPPP_VERSION" -B mppp-build "${cmake_args[@]}" \
+            -DMPPP_WITH_MPFR=yes -DMPPP_WITH_BOOST_S11N=ON -DMPPP_WITH_FMT=ON
+          cmake --build mppp-build --target install -j"$J"
+
+          curl -fsSL "https://github.com/gabime/spdlog/archive/refs/tags/v$SPDLOG_VERSION.tar.gz" | tar xz
+          cmake -S "spdlog-$SPDLOG_VERSION" -B spdlog-build "${cmake_args[@]}" \
+            -DSPDLOG_FMT_EXTERNAL=ON -DSPDLOG_BUILD_SHARED=ON -DSPDLOG_BUILD_EXAMPLE=OFF
+          cmake --build spdlog-build --target install -j"$J"
+
+          curl -fsSL "https://github.com/shibatch/sleef/archive/$SLEEF_VERSION.tar.gz" | tar xz
+          cmake -S "sleef-$SLEEF_VERSION" -B sleef-build "${cmake_args[@]}" \
+            -DSLEEF_BUILD_TESTS=no -DSLEEF_BUILD_SHARED_LIBS=yes
+          cmake --build sleef-build --target install -j"$J"
+
+          # The static heyoka_erfa archive is linked into libheyoka.so; without PIC its LTO partitions fail on riscv64.
+          cmake -S /heyoka -B heyoka-build "${cmake_args[@]}" \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+            -DHEYOKA_WITH_SLEEF=yes \
+            -DHEYOKA_ENABLE_IPO=ON \
+            -DHEYOKA_FORCE_STATIC_LLVM=yes \
+            -DHEYOKA_HIDE_LLVM_SYMBOLS=yes
+          cmake --build heyoka-build --target install -j"$J"
+
+          mkdir -p "$P/licenses"
+          cp /heyoka/COPYING "$P/licenses/LICENSE.heyoka"
+          cp "$boost/LICENSE_1_0.txt" "$P/licenses/LICENSE.boost"
+          cp "fmt-$FMT_VERSION/LICENSE" "$P/licenses/LICENSE.fmt"
+          cp "mppp-$MPPP_VERSION/COPYING" "$P/licenses/LICENSE.mppp"
+          cp "spdlog-$SPDLOG_VERSION/LICENSE" "$P/licenses/LICENSE.spdlog"
+          cp "sleef-$SLEEF_VERSION/LICENSE.txt" "$P/licenses/LICENSE.sleef"
+          cp /usr/share/licenses/llvm-static/LICENSE.TXT "$P/licenses/LICENSE.llvm"
+          cp /usr/share/licenses/tbb/LICENSE.txt "$P/licenses/LICENSE.tbb"
+          cp /usr/share/licenses/gmp/COPYING.LESSERv3 "$P/licenses/LICENSE.gmp"
+          cp /usr/share/licenses/gmp/COPYINGv3 "$P/licenses/LICENSE.gmp-gpl3"
+          cp /usr/share/licenses/mpfr/COPYING.LESSER "$P/licenses/LICENSE.mpfr"
+          cp /usr/share/licenses/openssl-libs/LICENSE.txt "$P/licenses/LICENSE.openssl"
+          cp /usr/share/licenses/libzstd/LICENSE "$P/licenses/LICENSE.zstd"
+          tar -C / -czf /output/heyoka-deps.tar.gz "${P#/}"
+          DEPS_EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: heyoka-${{ env.HEYOKA_PY_VERSION }}-deps
+          path: output/heyoka-deps.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  build_wheels:
+    needs: [setup, build_heyoka]
+    if: needs.setup.outputs.matrix != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build heyoka ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    env:
+      HEYOKA_PY_VERSION: ${{ matrix.version }}
+      PYTHON_TAG: ${{ matrix.python }}
+      WHEEL_TAG: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          sparse-checkout: patches/heyoka
+          persist-credentials: false
+
+      - name: Checkout bluescarni/heyoka.py v${{ env.HEYOKA_PY_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: bluescarni/heyoka.py
+          ref: v${{ env.HEYOKA_PY_VERSION }}
+          path: heyoka.py
+          persist-credentials: false
+
+      - name: Apply patches
+        run: |
+          shopt -s nullglob
+          for p in python-wheels/patches/heyoka/"$HEYOKA_PY_VERSION"/*.patch; do
+            git -C heyoka.py apply -v "$PWD/$p"
+          done
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: heyoka-${{ env.HEYOKA_PY_VERSION }}-deps
+          path: deps
+
+      - name: Build the ${{ env.WHEEL_TAG }} wheel
+        run: |
+          mkdir -p output
+          docker run -i --rm \
+            -v "$PWD/heyoka.py:/heyoka.py" \
+            -v "$PWD/deps:/deps" \
+            -v "$PWD/output:/output" \
+            -e PYTHON_TAG -e WHEEL_TAG \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple \
+            -e PIP_PREFER_BINARY=true \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'BUILD_EOF'
+          set -euxo pipefail
+          P=/opt/heyoka-deps
+          PY=$(echo /opt/python/cp3*-"$PYTHON_TAG"/bin/python)
+
+          dnf install -y --setopt=install_weak_deps=False \
+            gmp-devel mpfr-devel tbb-devel openssl-libs sqlite-libs libzstd
+          tar -C / -xzf /deps/heyoka-deps.tar.gz
+
+          cd /heyoka.py
+          cp "$P"/licenses/LICENSE.* ./
+
+          CMAKE_PREFIX_PATH="$P" "$PY" -m pip wheel . -v --no-deps -w dist
+          LD_LIBRARY_PATH="$P/lib" auditwheel repair dist/heyoka-*.whl -w /output
+          wheel=$(ls /output/heyoka-*.whl)
+          [[ "$wheel" == *-"${WHEEL_TAG%%-*}"-"${WHEEL_TAG%%-*}"-manylinux_*_riscv64.whl ]]
+          unzip -l "$wheel" | grep -E "heyoka/_core\.cpython-${PYTHON_TAG#cp}-riscv64-linux-gnu\.so$"
+          unzip -l "$wheel" | grep -E 'heyoka\.libs/libheyoka-'
+          unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE\.llvm$'
+          BUILD_EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: heyoka-${{ env.HEYOKA_PY_VERSION }}-${{ env.WHEEL_TAG }}
+          path: output/*.whl
+          if-no-files-found: error
+
+      - name: Test the wheel
+        run: |
+          docker run -i --rm \
+            -v "$PWD/heyoka.py:/heyoka.py:ro" \
+            -v "$PWD/output:/output" \
+            -e PYTHON_TAG \
+            -e PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple \
+            -e PIP_PREFER_BINARY=true \
+            "$MANYLINUX_RISCV64_IMAGE" bash -s <<'TEST_EOF'
+          set -euxo pipefail
+          PY=$(echo /opt/python/cp3*-"$PYTHON_TAG"/bin/python)
+          "$PY" -m venv /tmp/venv
+          /tmp/venv/bin/pip install -U pip
+          /tmp/venv/bin/pip install /output/heyoka-*.whl
+          /tmp/venv/bin/pip install --group /heyoka.py/pyproject.toml:test
+          cp -r /heyoka.py/tools /tmp/tools
+          cd /tmp/tools
+          /tmp/venv/bin/python ci_test_runner.py
+          TEST_EOF
+
+  gpl_sources:
+    name: Collect GPL sources for heyoka ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: heyoka
+      version: ${{ matrix.version }}
+      # auditwheel vendors the image's LGPL libgmp and libmpfr into the wheel.
+      packages: gmp mpfr
+
+  publish:
+    name: Publish heyoka ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: heyoka
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: heyoka-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gmp, mpfr

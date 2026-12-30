@@ -1,0 +1,24 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] pyproject: ship the licences of the bundled libraries
+
+The Linux wheel bundles heyoka, LLVM, Boost, fmt, spdlog, mp++, SLEEF, oneTBB,
+GMP, MPFR, OpenSSL, SQLite and zstd, but its license-files list names only
+heyoka.py's own LICENSE. Widen it to LICENSE* so that the LICENSE.<dep> files
+staged at the root of the checkout before the wheel build reach
+dist-info/licenses. The sdist still matches the pattern with LICENSE alone.
+
+Upstream-Status: To upstream [the x86_64 and aarch64 wheels bundle the same libraries without their licences]
+---
+diff --git a/pyproject.toml b/pyproject.toml
+index ea540d1..82ffaeb 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -15,7 +15,7 @@ dependencies = ['cloudpickle', 'numpy >= 2, < 3', 'certifi']
+ authors = [{ name = 'Francesco Biscani', email = 'bluescarni@gmail.com' }]
+ # NOTE: SPDX license expression + license file (PEP 639).
+ license = "MPL-2.0"
+-license-files = ["LICENSE"]
++license-files = ["LICENSE*"]
+ classifiers = [
+     # How mature is this project? Common values are
+     #   3 - Alpha
