@@ -1,4 +1,5 @@
 status: queued
+worker: 52806070199
 notes: |
   Genuine gap. pauli-prop 0.2.1 (latest on PyPI) ships a compiled Rust/pyo3
   extension (pauli_prop._accelerate) as cp310-abi3 wheels for manylinux_2_28
