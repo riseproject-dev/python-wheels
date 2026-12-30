@@ -1,14 +1,47 @@
-status: backfilling
-run: 52713586583
-worker: 52715835818
+status: blocked-on-dependency
+run: null
+blocked_on:
+- qdldl==0.1.9.post1
+- sparsediffpy==0.6.1
+- highspy==1.16.0
 notes: |
   Wanted for riskfolio-lib 7.4.0, which is blocked-on-dependency on
-  cvxpy==1.9.3: riskfolio-lib requires cvxpy>=1.7.2, which has riscv64 wheels
-  for cp312, cp313 and cp314 only.
-  Pending: 3.11:manylinux and 3.14t:manylinux. cvxpy requires osqp, scs and
-  highspy, and none of them has a cp311 riscv64 wheel yet: their 3.11 slots are
-  being backfilled. clarabel is abi3 and installs on cp311.
-  For the 3.14t slot: osqp 1.1.3 has a cp314t wheel, scs 3.3.1 has its 3.14t
-  slot pending, and docs/packages/highspy.yaml declares no 3.14t target.
+  cvxpy==1.9.3 (cp311). Pending slots: 3.11:manylinux and 3.14t:manylinux.
 
-  Unblocked by the orchestrator: osqp==1.1.3, scs==3.3.1, highspy==1.15.1 now available.
+  Run 52713586583 (attempt 1): every build job (cp311, cp312, cp313, cp314,
+  cp314t) failed while the isolated build environment was being set up, with
+  "No matching distribution found for numpy>=2.0.0" (scipy>=1.13.0 on
+  cp314t). Cause: the migration to _build-cibuildwheel.yml (d4225b571) left
+  only PIP_ONLY_BINARY in cibw-environment-linux. CIBW_ENVIRONMENT_LINUX
+  replaces the shared CIBW_ENVIRONMENT, so PIP_EXTRA_INDEX_URL was dropped.
+  Fix in the local "cvxpy: fix build" commit: put
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple back into
+  cibw-environment-linux. This is the first fix for this problem.
+  Local check, in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (the CI image) under QEMU: reproduced the error without the index. With the
+  index, the cp311 `python -m build --wheel` plus `auditwheel repair` built
+  cvxpy-1.9.3-cp311-cp311-manylinux_2_39_riscv64.whl in 6 minutes. Pulled the
+  porting image too (linux/riscv64 sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5),
+  but the failing step runs in the manylinux image, so that is where it ran.
+
+  Why the version is still blocked: in that image, installing the cp311
+  wheel with its runtime dependencies (PIP_ONLY_BINARY as in the workflow)
+  fails. No riscv64 wheel exists, on PyPI or RISE, for:
+  - cp311: qdldl (0.1.9.post1, its 3.11 slot is pending) and sparsediffpy
+    (cvxpy needs >=0.6.0,<0.7.0, so 0.6.1, whose 3.11 slot is pending).
+    numpy, scipy, osqp, scs, highspy 1.15.1 and clarabel (abi3) all
+    resolve on cp311.
+  - cp314t: highspy (1.15.1 declares no 3.14t, so blocked_on uses 1.16.0,
+    whose 3.14t slot is pending) and sparsediffpy.
+
+  Maintainer question for the 3.14t slot, which blocked_on cannot express:
+  upstream sparsediffpy 0.6.1 ships no cp314t wheel (only cp311 to cp314),
+  and docs/packages/sparsediffpy.yaml declares no 3.14t slot for 0.6.1.
+  Once the blocked_on entries are available and the build runs again, the
+  cp314t job will still fail to install sparsediffpy, and the publish job
+  waits for every job, so cp311 will not be published either. Options:
+  (a) add a 3.14t:manylinux slot for sparsediffpy 0.6.1 and build it here,
+  which keeps every target; (b) make another decision about this cvxpy 3.14t
+  slot. Next action: once qdldl 0.1.9.post1, sparsediffpy 0.6.1 and highspy
+  1.16.0 are published and the cp314t question is settled, build this
+  version on main with the fix.
