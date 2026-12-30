@@ -4,7 +4,7 @@ Date: Mon, 13 Jul 2026 11:47:33 -0700
 Subject: [PATCH 5/5] clang: support the LLVM 19-22 APIs and fix the
  diagnostics lifetime
 
-Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147a6d19c3a01159a145d50c56ec1f34101, in v1.16.0]
+Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147a6d19c3a01159a145d50c56ec1f34101]
 
 build_llvm.py --build-llvm builds LLVM 21.1.0, but warp-clang.so in v1.14.0
 still calls the pre-LLVM-19 getHostCPUFeatures(StringMap&) and fails to
