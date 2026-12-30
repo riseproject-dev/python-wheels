@@ -3,5 +3,9 @@ source-code: https://gitlab.com/alelec/mpy_cross
 license: MIT
 versions:
 - version: 1.29.0.post2
+  tag: mpy-cross-v1.29.0.post2-20261230155529
   files:
   - python: 3.11:manylinux
+    filename: mpy_cross-1.29.0.post2-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: ba35e644cc0a9184aa5a505c42a5be0e5b537741259da11ddacbb50c7f9feff8
+    platform: manylinux
