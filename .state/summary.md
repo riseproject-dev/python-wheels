@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1660 of 2196 packages ported
-- 1374 of 11702 declared versions published
-- 10310 versions of 1633 packages pending, which would queue 45426 riscv64 jobs
+- 1374 of 11704 declared versions published
+- 10312 versions of 1635 packages pending, which would queue 45428 riscv64 jobs
 
 State files:
 
@@ -38,9 +38,9 @@ State files:
 | [cloudcheck:11.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cloudcheck/11.2.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-gperf/3.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-libdrm/2.4.118.yaml) | backfilling |  |  |  |  | build waits for room |
-| [cmeel-mpfr:4.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-mpfr/4.2.2.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52693306229) |  |  | build dispatched |
-| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-omniorb/4.3.4.yaml) | backfilling |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52640324021) |  |  | failed jobs rerun |
-| [cmeel-spral:2025.9.18](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-spral/2025.9.18.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52693310817) |  |  | build dispatched |
+| [cmeel-mpfr:4.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-mpfr/4.2.2.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52693306229) |  |  |  |
+| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-omniorb/4.3.4.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52640324021) |  |  |  |
+| [cmeel-spral:2025.9.18](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-spral/2025.9.18.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52693310817) |  |  |  |
 | [cocoindex:1.4.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cocoindex/1.4.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [convertertools:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/convertertools/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cosmos-xenna:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cosmos-xenna/0.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -196,11 +196,11 @@ State files:
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
-| [cmeel-gettext:0.22.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gettext.yaml) | porting |  |  |  |  | worker launched |
+| [cmeel-gettext:0.22.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-gettext.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52693188648) |  |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52674588102) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52678908705) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
 | [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | porting | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52684691511) |  | [#6665](https://github.com/riseproject-dev/python-wheels/pull/6665) |  |
 | [opengeode-io:8.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opengeode-io.yaml) | porting | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52672735992) |  | [#6663](https://github.com/riseproject-dev/python-wheels/pull/6663) |  |
-| [passagemath-flint:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-flint.yaml) | porting |  |  |  |  | worker launched |
+| [passagemath-flint:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-flint.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52693183772) |  |  |
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52691321292) |  | [#6659](https://github.com/riseproject-dev/python-wheels/pull/6659) |  |
 | [perspective-python:5.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52672926920) |  | [#6651](https://github.com/riseproject-dev/python-wheels/pull/6651) |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
@@ -220,5 +220,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [cmeel-mpfr:4.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-mpfr.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52684272065) |  | [#6664](https://github.com/riseproject-dev/python-wheels/pull/6664) | merged |
-| [cmeel-spral:2025.9.18](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-spral.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52684478206) |  | [#6661](https://github.com/riseproject-dev/python-wheels/pull/6661) | merged |
