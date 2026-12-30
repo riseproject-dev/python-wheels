@@ -4,22 +4,31 @@ license: Apache-2.0
 versions:
 - version: 3.2.9
   patched: true
-  tag: cython-v3.2.9-20260912003150
+  tag: cython-v3.2.9-20261230153002
   files:
   - python: 3.11:manylinux
+    filename: cython-3.2.9-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bb6b12e38b82e45293762db40a16a35fcb16237eeb2a895cef2ddb915c3597a7
+    requires-python: '>=3.8'
   - python: 3.11-abi3:manylinux
+    filename: cython-3.2.9-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ccbb640cfabcdafb5c4f3d8583f9c2e59a9273a988631c000e7ccfdc34f7d011
+    requires-python: '>=3.8'
   - python: 3.11-abi3:musllinux
+    filename: cython-3.2.9-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: a7cdd2fd35971cc26e2f33449da470c1d43516e58c161be1d03e2608ca5e867d
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
     filename: cython-3.2.9-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a72b69790d770a9386a6ce4bb925ce6844a916bdda54cce92a77a69c8c6723ec
+    sha256: 650723eb45618201a9508b5d0046ab49297acae82fcdc9283933e2493f232095
     requires-python: '>=3.8'
   - python: 3.13:manylinux
     filename: cython-3.2.9-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 669d3bdbf9c1b760200384fb3432a544f3b5322cf8c336765599cd11e4970e9e
+    sha256: c5fb178d493a71d524e8c1aec74cc529121eff5739520c0e69eb05325e66047d
     requires-python: '>=3.8'
   - python: 3.14:manylinux
     filename: cython-3.2.9-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: ea34297be938e6e9e9516c0d5785184b5930cf10d7ca8d55f920da495d1d9e03
+    sha256: a3517335e2ea4d1ff507ddd54c071d633a64add94ab3fe0be40cc7d1c20059ef
     requires-python: '>=3.8'
 - version: 3.3.0
   patched: true
