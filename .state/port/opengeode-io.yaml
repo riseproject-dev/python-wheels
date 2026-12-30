@@ -1,7 +1,6 @@
 status: porting
 version: 8.9.0
 run: 52702792981
-rerun: true
 notes: |-
   Port of 8.9.0 (still the latest on PyPI on 2026-12-30), draft PR #6663 on package/opengeode-io, head 64cc6964e (workflow, plus patches/opengeode-io/8.9.0/opengeode/0001-zlib-build-zlib-ng-without-RVV.patch). No maintainer comments or reviews. PR checks green.
 
