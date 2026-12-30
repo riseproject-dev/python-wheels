@@ -1,6 +1,7 @@
 status: porting
 version: 5.3.1
 run: 52462193781
+worker: 52787012275
 notes: |
   2026-12-29. Answer to the question below: (a). _setup.yml on main now compares a pull request with the first parent of its merge commit (20681b02712), so the next pull_request run of #6599 selects no version. Run 52383026809 predates that and stays cancelled, but it is no longer the newest run of the workflow on the head. Build 52462193781 was dispatched on head 478393ead with version 5.3.1, the `version` of this port, in place of 52282363979. Nothing to repair unless that build ends red.
   2026-12-28. PR #6599 is open (draft), head 478393ead "bpy: remove the push trigger" (a maintainer commit). Its pull_request run 52383026809 is the only red check: it was cancelled 3 minutes in, after setup selected 11 versions (4.5.14-4.5.18, 5.2.2-5.2.6, 5.3.0), each a build_deps job of about 21 h on riscv64. No bpy workflow defect is involved.
