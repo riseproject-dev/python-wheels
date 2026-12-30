@@ -1,5 +1,6 @@
 status: porting
 version: 7.0.0
+worker: 52828253199
 notes: |
   Gap: kerykeion 7.0.0 (latest on PyPI, released 2026-12-30) is the first
   release with a compiled core. It ships cp312-abi3 wheels for manylinux_2_28
