@@ -1,7 +1,5 @@
-status: blocked-on-dependency
+status: triaged
 version: 1.7.0
-blocked_on:
-- pyarrow==23.0.1
 notes: |
   Port worker 2026-12-29. Genuine gap holds, but 5 of the 6 declared versions
   cannot be tested on riscv64 today.
@@ -64,3 +62,5 @@ notes: |
 
   Unblocks when pyarrow 23.0.1 has a cp311 riscv64 wheel on
   pypi.riseproject.dev (or the maintainer removes 1.1.0..1.5.0).
+
+  Unblocked by the orchestrator: pyarrow==23.0.1 now available.
