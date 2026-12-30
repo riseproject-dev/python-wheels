@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-run: null
-blocked_on:
-- passagemath-objects==10.8.12
+status: backfilling
 notes: |
   Run 52812671649 (attempt 1): all 10 build jobs failed after about 35 s at
   "Apply patches": "patch pattern matched no files:
@@ -28,3 +25,5 @@ notes: |
   Next: once passagemath-objects 10.8.12 is published, the version returns
   to backfilling with run: null and its build is dispatched. The other build
   requirements are the same as for 10.8.13, which built green.
+
+  Unblocked by the orchestrator: passagemath-objects==10.8.12 now available.
