@@ -1,5 +1,6 @@
 status: porting
 version: 4.2.2
+worker: 52674972673
 notes: |
   Triaged 2026-12-30. Genuine gap: cmeel-mpfr 4.2.2 (latest on PyPI, the
   only 4.2.2 build is .c0, tag v4.2.2.c0) ships py3-none wheels for
