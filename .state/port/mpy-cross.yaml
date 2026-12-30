@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.29.0.post2
 notes: |
   Genuine riscv64 gap. mpy-cross 1.29.0.post2 (latest on PyPI, no sdist)
