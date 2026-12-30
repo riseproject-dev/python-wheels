@@ -1,25 +1,42 @@
-status: queued
-worker: 52760762288
+status: triaged
+version: 1.4.0
 notes: |
-  Triaged 2026-12-28. Live PyPI latest kaldi-hmm-gmm 1.4.0 (requires-python >=3.8,
-  Apache-2.0, https://github.com/csukuangfj/kaldi-hmm-gmm). No workflow, package file
-  or PR on origin/main; pypi.riseproject.dev/simple/kaldi-hmm-gmm/ has nothing.
-  Genuine gap: compiled C++/pybind11 extension; upstream wheels cover manylinux2014
-  x86_64/aarch64, macOS universal2, Windows and Android, no riscv64; only the sdist
-  otherwise.
+  Triaged 2026-12-30. Live PyPI latest kaldi-hmm-gmm 1.4.0 (requires-python >=3.8).
+  Nothing on main (no workflow, no PR on package/kaldi-hmm-gmm); pypi.riseproject.dev
+  has no kaldi-hmm-gmm. Genuine gap: compiled pybind11 extension
+  (kaldi_hmm_gmm/lib/_kaldi_hmm_gmm.cpython-3xx-*.so plus a static
+  libkaldi-native-fbank-core.a and headers in the wheel). Upstream ships cp38-cp315
+  manylinux2014 x86_64/aarch64, macOS, Windows, Android; no riscv64, no musllinux.
+  Targets from check_versions.py: 3.11-3.15 manylinux (5 rows).
+
+  Source: https://github.com/csukuangfj/kaldi-hmm-gmm, tag v1.4.0 (e554201). License:
+  Apache-2.0 (LICENSE at the tag is the Apache 2.0 text, with Kaldi legal notices).
+  Build: setup.py + cmake/cmake_extension.py driving CMakeLists.txt (KHG_VERSION 1.4.0).
+  CMake FetchContent downloads pybind11, eigen 5.0.1 (gitlab), kaldi-native-io,
+  kaldifst v1.9.2, kaldi-decoder v0.6.5, kaldi-native-fbank, googletest. setup.py
+  already passes -DBUILD_SHARED_LIBS=OFF -DKHG_ENABLE_TESTS=OFF -DKHG_BUILD_PYTHON=ON;
+  extra flags via KHG_CMAKE_ARGS / KHG_MAKE_ARGS.
+  No x86/ARM intrinsics, BLAS or MKL in the tree. Upstream wheel recipe:
+  .github/workflows/build-wheels-linux.yaml (cibuildwheel v4.3.2, CIBW_BUILD
+  cp3xx-*, skip musllinux, manylinux2014 image) and build-wheels-aarch64.yaml.
+  Mirror the sibling ports by the same author already on main: build-kaldilm.yml,
+  build-kaldifst.yml, build-kaldi-decoder.yml, build-kaldi-native-fbank.yml.
+  Wheel test upstream (.github/workflows/test-pip-install.yaml): install the wheel,
+  then `cd tools && python3 -c "import kaldi_hmm_gmm as khg; print(khg.__file__)"`
+  and `python3 ./smoke_test.py`. ctest in linux.yaml is the C++/CMake-tree test.
 
   Runtime Requires-Dist: kaldialign, kaldifst>=1.9.0, numpy, kaldilm.
-  - kaldialign 0.12.0: RISE has cp311-cp314 manylinux_2_39_riscv64. Available.
-  - numpy: RISE riscv64 wheels available.
-  - kaldifst>=1.9.0: main builds kaldifst (docs/packages/kaldifst.yaml declares
-    1.8.0, 1.8.1, 1.8.3); RISE only has 1.8.0/1.8.1 riscv64 wheels. PyPI latest is
-    1.9.2 (1.9.0-1.9.2 exist, no riscv64 upstream). Listed as kaldifst==1.9.2 so
-    the backfill flow declares and builds it.
-  - kaldilm 1.15.5 (Apache-2.0, https://github.com/csukuangfj/kaldilm): upstream
-    wheels for x86_64/aarch64/armv7l/macOS/Windows/Android, no riscv64; not on RISE,
-    no package file, workflow, PR or state file on main. Needs its own port.
-
-  Unblock when kaldifst 1.9.2 and kaldilm have riscv64 wheels on
-  pypi.riseproject.dev for cp311+; then triage again and write the package file.
-
-  Unblocked by the orchestrator: kaldifst==1.9.2, kaldilm now available.
+  - kaldifst 1.9.2: RISE cp311-cp315 manylinux riscv64. Available.
+  - kaldilm 1.15.5: RISE cp311-cp315 manylinux riscv64. Available.
+  - numpy: RISE has cp311-cp315 manylinux riscv64 (2.5.5). Available.
+  - kaldialign 0.12.0: RISE cp311-cp314 manylinux riscv64 only. Upstream ships
+    no cp315 wheel on any arch (only cp310-cp314 plus sdist, requires-python >=3.10),
+    so this is not a riscv64-specific gap. Risk for the 3.15 row: the test install
+    builds kaldialign from its sdist (small pybind11 extension) unless a maintainer
+    adds `python: 3.15:manylinux` to docs/packages/kaldialign.yaml for 0.12.0 and
+    it is built. Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+    PIP_PREFER_BINARY=true so the other rows take the RISE wheels and 3.15 falls
+    back to source.
+  tools/smoke_test.py imports only kaldi_hmm_gmm (plus stdlib), so the wheel test
+  needs no extra packages. The repo requirements.txt (graphviz, kaldi_native_io,
+  kaldi-native-fbank, soundfile, ...) is for the CMake-tree tests and examples only.
