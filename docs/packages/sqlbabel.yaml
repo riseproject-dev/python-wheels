@@ -27,8 +27,12 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
 - version: 0.165.0
+  tag: sqlbabel-v0.165.0-20261230190011
   files:
   - python: 3.12-abi3:manylinux
+    filename: sqlbabel-0.165.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: 0d3783b3246ab7cf575d37dc9b8f4a6dda3e86d69d781bb6f30e3b58d467dbab
+    requires-python: '>=3.12'
 - version: 0.169.0
   files:
   - python: 3.12-abi3:manylinux
