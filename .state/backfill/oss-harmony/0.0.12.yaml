@@ -1,3 +1,21 @@
 status: backfilling
-run: 52705207811
-worker: 52711943813
+run: null
+notes: |
+  Run 52705207811 (attempt 1), job 163114048944
+  (cp314t-manylinux_riscv64): the wheel built, then pytest failed with
+  "ERROR: file or directory not found: tests" (exit 4). The reusable
+  workflow checks out into oss-harmony/, so cibuildwheel stages the test
+  sources as oss-harmony/tests; the test command now starts with
+  `cd oss-harmony`. That run had no other build job: the hand-written
+  include list overwrote its cp38-abi3 entry with cp314t, a target the
+  package file does not declare. The matrix is now the setup matrix
+  (cp311-abi3 manylinux and musllinux), patch 0001 moves pyo3 from
+  abi3-py38 to abi3-py311, and PIP_EXTRA_INDEX_URL is repeated in
+  cibw-environment-linux because it replaces CIBW_ENVIRONMENT (PyPI has
+  no cp311 musllinux riscv64 pydantic-core; our registry has 2.50.5).
+  Fix commit "oss-harmony: fix build" (first fix for this problem).
+  Checked locally in the porting image (linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571)
+  under QEMU with cibuildwheel 4.2.0: both legs built cp311-abi3 wheels
+  and passed 42 tests each, in 49 min. Next: the orchestrator's build of
+  0.0.12 on main; if it fails, read that run.
