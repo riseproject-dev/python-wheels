@@ -1,13 +1,13 @@
 ## Pipeline
 
 **75.5 %** of packages ported\
-**11.65 %** of declared versions published
+**11.64 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1659 of 2196 packages ported
-- 1361 of 11682 declared versions published
-- 10303 versions of 1636 packages pending, which would queue 45422 riscv64 jobs
+- 1361 of 11688 declared versions published
+- 10309 versions of 1637 packages pending, which would queue 45458 riscv64 jobs
 
 State files:
 
@@ -205,7 +205,7 @@ State files:
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [cmeel-automake:1.18](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-automake.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52661081855) |  | [#6660](https://github.com/riseproject-dev/python-wheels/pull/6660) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52647688796) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52653819081) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
-| [mirage-solana:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mirage-solana.yaml) | porting |  |  |  |  | worker launched |
+| [mirage-solana:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mirage-solana.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52661493025) |  |  |
 | [opengeode-io:8.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opengeode-io.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52653823813) |  |  |
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52655149833) |  | [#6659](https://github.com/riseproject-dev/python-wheels/pull/6659) |  |
 | [perspective-python:5.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52640296511) |  | [#6651](https://github.com/riseproject-dev/python-wheels/pull/6651) |  |
@@ -229,4 +229,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [passagemath-rubiks:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/passagemath-rubiks.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52651117345) |  | [#6658](https://github.com/riseproject-dev/python-wheels/pull/6658) | merged |
