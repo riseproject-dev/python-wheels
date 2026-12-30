@@ -766,18 +766,23 @@ def awaited_packages(entries, declared, known):
 
     A `blocked_on` entry names such a package, with or without a version. It
     is not available to what waits, main does not build it, and it has no
-    port state file: `known` holds the packages that have one. Nothing else
-    would have it triaged when the dashboard does not list it.
+    port state file: `known` holds the packages that have one, which are
+    left alone whatever their status. Nothing else would have it triaged
+    when the dashboard does not list it. The result maps a package to the
+    sorted `blocked_on` entries that name it, each with the name of the
+    state file that waits.
     """
-    return {
-        name
-        for _, item, needs in named(entries)
-        for name in [requirement(item)[0]]
-        if name not in known
-        and name not in declared
-        and is_port(name)
-        and not available(item, declared, needs)
-    }
+    awaited = {}
+    for blocked, item, needs in named(entries):
+        name = requirement(item)[0]
+        if (
+            name not in known
+            and name not in declared
+            and is_port(name)
+            and not available(item, declared, needs)
+        ):
+            awaited.setdefault(name, set()).add((item, blocked))
+    return {name: sorted(waiting) for name, waiting in awaited.items()}
 
 
 def launch_worker(pkg, version=None, triage=False):
@@ -1219,18 +1224,33 @@ def tick(push):
         # A pending version that a blocked package waits for gets a state
         # file too, so that its build is dispatched with the versions that
         # have one, and before the ones that block nothing. It gets one
-        # whatever other version of its package is in flight: only a worker
-        # or a pull request holds the package.
-        taken = (
-            set(backfills)
-            | set(workers)
-            | unread
-            | {build_package(pkg) for pkg in prs}
-        )
-        for key, blocked in awaited_versions(waits, pending, taken).items():
+        # whatever its package has in flight: a state file only says that
+        # the version is wanted. What runs for the package is checked when
+        # its build is dispatched.
+        for key, blocked in awaited_versions(waits, pending, set(backfills)).items():
             actions[key] = f"{', '.join(blocked)} waits for it"
             save(key, {"status": "backfilling", "run": None})
+        # So does a version that main has to declare, with no `run`: a worker
+        # declares it. What runs for the package is checked when that worker
+        # is launched.
         wanted.update(wanted_versions(waits, declared))
+        for key, blocked in wanted.items():
+            if key not in backfills:
+                actions[key] = f"{', '.join(blocked)} waits for it, to declare"
+                save(key, {"status": "backfilling"})
+        # A package that a blocked package waits for, that main does not
+        # build and that has no state file is queued for its triage, with
+        # what waits for it in its notes. One that has a state file is left
+        # alone, whatever its status.
+        for name, waiting in awaited_packages(waits, declared, ports).items():
+            needed = "\n".join(f"- {item}, for {blocked}" for item, blocked in waiting)
+            ports[name] = {
+                "status": "queued",
+                "notes": f"Queued by the orchestrator. A blocked package waits for it:\n{needed}\n",
+            }
+            actions[name] = "queued for triage: a blocked package waits for it"
+            if push:
+                state.write(name, ports[name])
         for key, entry in list(backfills.items()):
             if key[0] not in workers and key[0] not in unread and key not in published:
                 follow(key, entry)
@@ -1312,8 +1332,19 @@ def tick(push):
         # 6. Launch workers
         # A package has one worker at a time, and can have several versions
         # in flight: the others wait for the next tick.
+        with_pr = {build_package(pkg) for pkg in prs}
         for key in fixes:
-            if not busy(key[0]):
+            if busy(key[0]):
+                continue
+            # The worker of a version to declare commits to the package file
+            # of main. It waits while the bot has a pull request open for the
+            # package, and while a build of it runs on main, which publishes
+            # into that file.
+            if key in wanted and key[0] in with_pr:
+                actions[key] = "worker waits for the pull request"
+            elif key in wanted and build_active(key[0]):
+                actions[key] = "worker waits for the run active on main"
+            else:
                 launch(*key)
         for pkg in repairs:
             launch(pkg)
@@ -1377,12 +1408,11 @@ def tick(push):
             and not package["rise_registry"]
             and package["css_class"] != "pure-py"
         ]
-        # So is a package that a blocked package waits for, whether the
-        # dashboard lists it or not.
+        # A package that a blocked package waits for was queued above, whether
+        # the dashboard lists it or not.
         candidates = (
             {pkg for pkg in ports if status(pkg) == "queued"}
             | {pkg for pkg in uncovered if pkg not in ports}
-            | awaited_packages(waits, declared, ports)
         )
         triages = sum(run["workflow"] == TRIAGE_WORKFLOW for run in workers.values())
         for pkg in sorted(candidates, key=port_order):
@@ -1399,25 +1429,6 @@ def tick(push):
             | set(workers)
             | {build_package(pkg) for pkg in prs}
         )
-        # A version that main has to declare gets the worker that declares
-        # it, whatever the riscv64 jobs and whatever other version of its
-        # package is in flight: the worker queues no job, and what waits for
-        # the version would wait for ever behind a version that is itself
-        # blocked. A package has one worker at a time, and its file is left
-        # alone while the bot has a pull request open for it or a build of it
-        # runs on main, which publishes into that file.
-        with_pr = {build_package(pkg) for pkg in prs}
-        for key in sorted(wanted, key=lambda key: (dashboard_order(key[0]), key[1])):
-            if (
-                key in backfills
-                or key[0] in with_pr
-                or busy(key[0])
-                or build_active(key[0])
-            ):
-                continue
-            held.add(key[0])
-            save(key, {"status": "backfilling"})
-            launch(*key)
         # `porting` is on main before a port worker starts, and so is the
         # state file of a version to declare before its worker does. The last
         # step of that worker writes the same file: it must come after this

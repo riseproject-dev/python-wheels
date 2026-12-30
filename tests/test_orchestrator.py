@@ -231,8 +231,10 @@ def test_awaited_packages(registries, monkeypatch):
     declared = {"tracked": {"1.0": True}}
     # The name is normalized. A package that has a state file, that main
     # builds or declares, or that a file that is not blocked names, is left out.
-    assert orchestrator.awaited_packages(entries, declared, {"known"}) == {"new-dep"}
+    assert orchestrator.awaited_packages(entries, declared, {"known"}) == {
+        "new-dep": [("New_Dep==1.0", "port")]
+    }
     # So is one that is available.
     registries["pypi"] = ["shipped-1.0-py3-none-any.whl"]
     entries = [("port", blocked("shipped==1.0"), frozenset())]
-    assert orchestrator.awaited_packages(entries, declared, set()) == set()
+    assert orchestrator.awaited_packages(entries, declared, set()) == {}

@@ -103,6 +103,8 @@ or upstream now ships is recorded, by an orchestrator workflow and three worker 
   that is pushed by hand.
 - A worker writes only the state file of its own package or of its own version.
   The orchestrator writes a file only when no worker runs for that package.
+  It still creates the file of a version that has none, which no worker
+  writes.
 - Both queues start what a `blocked_on` list names first, then follow
   `dashboard/results.json`, from the most to the least downloaded package.
 - Upgrades are automatic: a tick declares in `docs/packages/` the versions
@@ -273,9 +275,13 @@ A port adds a package that `main` does not build. It has three stages.
   yet, and a backfill has none.
 - `queued` means that no triage worker has handled the package yet. A package
   with no file was never touched: it is queued too, in the order of the
-  dashboard. So is a package that a `blocked_on` entry names, that `main`
-  does not build, that has no state file and that is not available to what
-  waits for it, even when the dashboard does not list it. `triaged` means that its package file is on `main` and that it
+  dashboard. A package that a `blocked_on` entry names, that `main` does not
+  build, that has no state file and that is not available to what waits for
+  it, gets a state file with `queued`, even when the dashboard does not list
+  it: its `notes` name what waits for it, and it is triaged ahead of the
+  order of the dashboard. A package that has a state file is left alone,
+  whatever its status: `parked`, `blocked` and `no-gap` stay as they are.
+  `triaged` means that its package file is on `main` and that it
   waits for a place. The orchestrator sets `porting` when it launches the
   first port worker for the package, and commits it before the worker starts.
   A package that is `triaged` or `porting` with no package file on `main`
@@ -363,8 +369,9 @@ A backfill builds and publishes one pending version of a package that is on
   and no longer waits behind them as a new pending version. It gets its
   file whatever other version of its package is in flight, and so does every
   version of the package that is waited for: what waits would wait for ever
-  behind a version that is itself blocked. Nothing is written while the
-  package has a running worker or an open pull request of the bot.
+  behind a version that is itself blocked. The file only says that the
+  version is wanted: what runs for the package is checked when its build is
+  dispatched.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
   dispatches nothing. When it judges the failed run a runner flake, it
@@ -387,9 +394,9 @@ A backfill builds and publishes one pending version of a package that is on
   `needs-maintainer` or `blocked-on-dependency`, a running worker, an open
   pull request of the bot or a build run active on `main` gets no new version
   started. A version that a blocked package waits for is the exception: it
-  is started next to the others, whether it is pending or to declare. Its
-  build still waits for the end of a build run of the package that is active
-  on `main`.
+  gets its state file next to the others, whether it is pending or to
+  declare, and whatever runs for the package. Its build still waits for the
+  end of a build run of the package that is active on `main`.
 - A package has one worker at a time. When several of its versions want one,
   the others get theirs on a later tick.
 - A build repair is one `<pkg>: fix build` commit that goes straight to `main`,
@@ -429,12 +436,14 @@ maintainer: a tick declares the later ones by itself.
 - A version is to declare while such an entry names it, no `docs/packages/`
   file of its package declares it, and the entry is not available to the
   package that waits: see "Available dependencies".
-- The tick starts it whatever the riscv64 jobs, and whatever other version
-  of its package is in flight: its worker queues no job. It does not start
-  it while the package has a running worker or an open pull request of the
-  bot, or while a build run of the package is active on `main`. It writes
-  `.state/backfill/<pkg>/<version>.yaml` with `backfilling` and launches a
-  backfill worker.
+- The tick that finds it writes `.state/backfill/<pkg>/<version>.yaml` with
+  `backfilling`, with no exception: whatever the riscv64 jobs, and whatever
+  runs or is in flight for its package. The file says that the version is
+  wanted.
+- The worker that declares it is launched whatever the riscv64 jobs: it
+  queues none. It waits, with the file in place, while the package has a
+  running worker or an open pull request of the bot, and while a build run
+  of the package is active on `main`, which publishes into the package file.
 - The session adds the version to the package file, with its target slots and
   the patches it needs, and leaves one commit `<pkg>: add version <version>`.
   `ci_scripts/check_versions.py --declare --version <version> <pkg>` writes
