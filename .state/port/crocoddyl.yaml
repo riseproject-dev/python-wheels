@@ -1,4 +1,5 @@
 status: queued
+worker: 52803065820
 notes: |
   Re-triaged 2026-12-28. A real gap: crocoddyl 3.2.1.1 (PyPI latest, requires_python >=3.10)
   ships cp310-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels and an sdist, with no riscv64
