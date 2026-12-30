@@ -1562,7 +1562,7 @@
   },"223": {
     "doc": "gmpy2",
     "title": "gmpy2",
-    "content": "Source code: https://github.com/gmpy2/gmpy2 . Select version: 2.3.1 (latest) pip install gmpy2 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-or-later . Download files: gmpy2-v2.3.1-20260908081307 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/gmpy2/2.3.1 . ",
+    "content": "Source code: https://github.com/gmpy2/gmpy2 . Select version: 2.3.2 (latest) 2.3.1 pip install gmpy2 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-or-later . Download files: gmpy2-v2.3.2-20261229235829 . pip install gmpy2==2.3.1 --index-url https://pypi.riseproject.dev/simple/ . License: LGPL-3.0-or-later . Download files: gmpy2-v2.3.1-20260908081307 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/gmpy2/2.3.1 . ",
     "url": "/project/gmpy2/#gmpy2",
     
     "relUrl": "/project/gmpy2/#gmpy2"
@@ -22184,7 +22184,7 @@
   },"3169": {
     "doc": "statsmodels",
     "title": "statsmodels",
-    "content": "Source code: https://github.com/statsmodels/statsmodels . Select version: 0.15.0 (latest) 0.14.6 pip install statsmodels --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: statsmodels-v0.15.0-20260919103056 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/statsmodels/0.15.0 . pip install statsmodels==0.14.6 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: statsmodels-v0.14.6-20260902125649 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/statsmodels/0.14.6 . ",
+    "content": "Source code: https://github.com/statsmodels/statsmodels . Select version: 0.15.0 (latest) 0.14.6 pip install statsmodels --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: statsmodels-v0.15.0-20261229235723 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/statsmodels/0.15.0 . pip install statsmodels==0.14.6 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: statsmodels-v0.14.6-20260902125649 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/statsmodels/0.14.6 . ",
     "url": "/project/statsmodels/#statsmodels",
     
     "relUrl": "/project/statsmodels/#statsmodels"
