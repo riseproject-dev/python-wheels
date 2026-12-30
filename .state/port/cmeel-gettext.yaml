@@ -1,5 +1,6 @@
 status: porting
 version: 0.22.4
+worker: 52693188648
 notes: |
   Triaged 2026-12-30 against cmeel-gettext 0.22.4, the latest on PyPI (build tags -0 and -1; upstream tags v0.22.4.c0 and v0.22.4.c1 of https://github.com/cmake-wheel/cmeel-gettext, build-number 1 at v0.22.4.c1). main has no build-cmeel-gettext.yml, no pull request exists on package/cmeel-gettext, and pypi.riseproject.dev/simple/cmeel-gettext/ returns 404.
 
