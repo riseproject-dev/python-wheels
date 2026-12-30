@@ -1,5 +1,6 @@
 status: porting
 version: 1.22.2
+worker: 52669743669
 notes: |
   Triage 2026-12-30. PyPI latest eth-brownie 1.22.2 (Requires-Python
   >=3.10,<4). Upstream ships cp310-cp314 and cp314t wheels for manylinux
