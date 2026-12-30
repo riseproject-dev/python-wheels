@@ -1,37 +1,26 @@
 status: porting
 version: 0.6.8
-worker: 52838054525
+run: null
 notes: |
-  Checked 2026-12-28. The gap is real: PyPI's latest is still 0.6.8 (build number 1), with no
-  riscv64 wheel there or on pypi.riseproject.dev. No package/cmeel-toppra branch or PR exists
-  and main has no build-cmeel-toppra.yml.
+  2026-12-30: first port commit left on package/cmeel-toppra (no PR existed before). PyPI's
+  latest is still 0.6.8 (build 1, tag v0.6.8.c1); no riscv64 wheel on PyPI or the registry.
 
-  Blocker: the cp311 target (docs/packages/cmeel-toppra.yaml declares 3.11-3.14 manylinux)
-  needs pin at build and run time, and no cp311 manylinux riscv64 wheel of pin exists. pin
-  4.1.0 is on the registry for cp312-cp314 only. pin 4.1.0 requires coal>=3.0.3,<4, and coal
-  3.0.3 is also cp312-cp314 only. Both cp311 targets are declared and pending on main
-  (docs/packages/pin.yaml and coal.yaml), so coal cp311 has to be published before pin cp311
-  can build. cmeel-boost 1.90.0 and eigenpy 3.13.0 have cp311 riscv64 wheels; libcoal,
-  libpinocchio, cmeel-glpk, cmeel-qpoases and cmeel-qhull have py3-none riscv64 wheels.
-  A pip dry run of the build requirements with pin==4.1.0 against PyPI and the registry for
-  riscv64 resolves on 3.12, 3.13 and 3.14, and fails on 3.11 with no pin distribution.
+  Dependencies: pin 4.1.0, coal 3.0.3, eigenpy 3.13.0 and cmeel-boost 1.90.0 now have
+  manylinux_2_39 riscv64 wheels for cp311-cp314 on the registry; cmeel-glpk, cmeel-qpoases,
+  libpinocchio, libcoal are py3-none riscv64 there. Build and test resolvers used wheels only.
 
-  Unblocks when coal 3.0.3 and pin 4.1.0 are no longer pending on main. Nothing was built
-  locally and nothing was committed.
+  Workflow: upstream release.yml recipe (cibuildwheel, CMEEL_RUN_TESTS=false,
+  -DBUILD_WITH_OPENMP_SUPPORT=ON, repair = copy). Upstream's configure-args lack "-D", so CMake
+  ignores them: pinocchio, GLPK and qpOASES are OFF, exactly as in upstream's x86_64 wheel. The
+  wheel holds only libtoppra.so (NEEDED: libstdc++, libm, libgcc_s, libc), headers and CMake
+  config; no Python module, no GPL code. Patch 0001 adds toppra/LICENSE (Hung Pham, MIT) to
+  license-files, as upstream ships only the wrapper's notice. Test: upstream's toppra C++
+  gtest suite (50 tests) built with apt gtest against the installed wheel's CMake package.
 
-  Next worker: implement the port for all four targets.
-  - Build: cmeel-wrapped CMake (build-backend "cmeel", pyproject.toml at the root, source =
-    "toppra/cpp" from the hungpham2511/toppra submodule, plus cmeel.patch). configure-args:
-    BUILD_WITH_GLPK, BUILD_WITH_PINOCCHIO, BUILD_WITH_PINOCCHIO_PYTHON and BUILD_WITH_qpOASES
-    all ON. Build requires: cmeel-boost[build]~=1.90.0, cmeel-glpk[build],
-    cmeel-qpoases[build], cmeel[build], pin[build], pybind11.
-  - Recipe: https://github.com/cmake-wheel/cmeel-toppra, tag v0.6.8.c1 (build number 1),
-    .github/workflows/release.yml. It runs cibuildwheel with no musllinux, an empty repair
-    command, CMEEL_RUN_TESTS=false and -DBUILD_WITH_OPENMP_SUPPORT=ON on Linux. Its wheel
-    test only installs the wheel, so add an import of toppra and a solve through pinocchio,
-    GLPK and qpOASES. Follow build-pin.yml for the registry settings.
-  - Licensing: the wrapper and toppra are MIT. The extension links libglpk (GPL-3.0-only, from
-    cmeel-glpk) and qpOASES (LGPL-2.1-or-later, from cmeel-qpoases). Check what ends up inside
-    the wheel and follow patching-and-licensing.md for anything vendored.
+  Local (QEMU, manylinux_2_39_riscv64 sha256:01111b3d0ee6..., porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26):
+  cp312 wheel built in 6 min (CMEEL_JOBS=4), cp311 with the patch in 6 min; the verify steps
+  passed for both in the porting image (50/50 tests). cp313 and cp314 left to CI.
 
-  Unblocked by the orchestrator: coal==3.0.3, pin==4.1.0 now available.
+  Next: the orchestrator dispatches the build on the PR branch. On a red run, read the failed
+  job; a dependency resolver failure means a missing registry wheel.
