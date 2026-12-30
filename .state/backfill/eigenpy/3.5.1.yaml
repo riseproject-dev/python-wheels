@@ -1,5 +1,6 @@
 status: backfilling
 run: 52621741657
+worker: 52664943883
 notes: |
   Declared 2026-12-28 for hpp-fcl (blocked_on eigenpy==3.5.1: hpp-fcl 2.4.4 pins cmeel-boost ~=1.83.0, and 3.5.1 is the newest eigenpy on that Boost). Declaration commit "eigenpy: add version 3.5.1" (cp311/cp312, manylinux and musllinux; MINRES lifetime patch ported to patches/eigenpy/3.5.1/; version-specific test list; tag v3.5.1.c0).
   Earlier problem, fixed: run 52325918721 failed resolving cmeel-boost because cibw-environment-linux lacked the RISE index; fix commit 03130c0b9 "eigenpy: fix build" added PIP_EXTRA_INDEX_URL/PIP_PREFER_BINARY. Run 52528359441 confirmed it: all four jobs resolved and compiled the wheel.
