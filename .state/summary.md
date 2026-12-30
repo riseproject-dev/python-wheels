@@ -1,13 +1,13 @@
 ## Pipeline
 
 **75.9 %** of packages ported\
-**11.72 %** of declared versions published
+**11.71 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1667 of 2197 packages ported
-- 1405 of 11991 declared versions published
-- 10568 versions of 1643 packages pending, which would queue 46103 riscv64 jobs
+- 1405 of 11994 declared versions published
+- 10571 versions of 1643 packages pending, which would queue 46122 riscv64 jobs
 
 State files:
 
@@ -224,6 +224,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [cshogi](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cshogi.yaml) |  |  |  |  |  | pushed: cshogi: declare v1.3.7 |
-| [djlint](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/djlint.yaml) |  |  |  |  |  | pushed: djlint: declare v1.55.3 |
-| [rdflib-turbo](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/rdflib-turbo.yaml) |  |  |  |  |  | pushed: rdflib-turbo: declare v0.2.79 |
