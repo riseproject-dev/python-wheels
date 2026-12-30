@@ -102,7 +102,7 @@ jobs:
           version = os.environ["PROTOC_GEN_CONNECT_PYTHON_VERSION"]
           assert len(sys.argv) == 2, sys.argv
           wheel = sys.argv[1]
-          assert wheel.endswith(f"protoc_gen_connect_python-{version}-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl"), wheel
+          assert wheel.endswith(f"protoc_gen_connect_python-{version}-py3-none-manylinux_2_31_riscv64.whl"), wheel
           with zipfile.ZipFile(wheel) as zf:
               names = zf.namelist()
               binary = f"protoc_gen_connect_python-{version}.data/scripts/protoc-gen-connect-python"
