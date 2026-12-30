@@ -1,6 +1,7 @@
 status: porting
 version: 0.4.2
 run: 52795047383
+worker: 52810627630
 notes: |
   Port of chgnet 0.4.2 (the triaged version; PyPI latest is still 0.4.2). Local commit on package/chgnet adds only .github/workflows/build-chgnet.yml; no patches, the package file on main is unchanged. No pull request existed before this run.
 

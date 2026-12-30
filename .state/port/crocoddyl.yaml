@@ -1,5 +1,6 @@
 status: porting
 version: 3.2.1.1
+worker: 52810633580
 notes: |
   Triaged 2026-12-30. Real gap: crocoddyl 3.2.1.1 (PyPI latest, requires_python >=3.10) ships
   cp310-cp314 manylinux_2_28 x86_64/aarch64 and macOS wheels plus an sdist, no riscv64 wheel.
