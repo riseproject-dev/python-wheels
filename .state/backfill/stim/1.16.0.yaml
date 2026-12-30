@@ -1,5 +1,6 @@
 status: backfilling
 run: 52674605056
+worker: 52684642092
 notes: |
   Wanted for ldpc 2.4.1 and pymatching 2.4.0, which are blocked-on-dependency on
   stim==1.16.0: both need stim on CPython 3.11, and stim has riscv64 wheels for
