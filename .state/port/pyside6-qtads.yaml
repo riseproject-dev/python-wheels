@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- shiboken6-generator==6.12.0
+status: queued
 notes: |
   Re-triaged 2026-12-28. There is a real gap. The latest PyPI release is 5.1.1.1 (requires-python >=3.10).
   It ships cp310-abi3 wheels for manylinux_2_34_x86_64, manylinux_2_39_aarch64, macOS and Windows,
@@ -32,3 +30,5 @@ notes: |
   The vendored Qt-ADS is LGPL-2.1. Verify the exact SPDX expression when writing the package file.
   Another risk: the RISE pyside6-essentials and shiboken6 wheels link Qt 6.10.1 while declaring
   6.12.x. The binding must compile against that Qt.
+
+  Unblocked by the orchestrator: shiboken6-generator==6.12.0 now available.
