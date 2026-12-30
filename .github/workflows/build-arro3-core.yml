@@ -280,6 +280,7 @@ jobs:
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
         MATURIN_PEP517_ARGS="${{ matrix.features }}"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
       # Without it pip prefers PyPI's newer numpy, which has no riscv64
       # wheel, and source-builds it in the container.
       cibw-test-environment: "PIP_ONLY_BINARY=numpy"
