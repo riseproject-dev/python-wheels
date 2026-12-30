@@ -786,6 +786,9 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: 0.3.34.237.1
+  files:
+  - python: 3.11:musllinux
 - version: 0.3.34.237.2
   tag: scipy-openblas64-v0.3.34.237.2-20261214131121
   files:
@@ -1066,3 +1069,9 @@ versions:
   gpl-sources:
     filename: gpl-sources.tar
     description: gcc
+- version: 0.3.34.481.7
+  files:
+  - python: 3.11:musllinux
+- version: 0.3.34.481.8
+  files:
+  - python: 3.11:musllinux
