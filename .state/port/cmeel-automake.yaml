@@ -1,51 +1,42 @@
 status: porting
 version: '1.18'
-worker: 52656954762
+run: null
 notes: |
-  Triaged 2026-12-30. Latest PyPI release: cmeel-automake 1.18 (sdist plus
-  cmeel_automake-1.18-0-py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,
-  macosx_10_9_x86_64,macosx_11_0_arm64}.whl). No riscv64 wheel on PyPI or on
-  pypi.riseproject.dev (simple page 404). main has no build-cmeel-automake.yml
-  and no pull request or branch exists for package/cmeel-automake.
+  Port of cmeel-automake 1.18 (also the latest PyPI release on 2026-12-30;
+  no riscv64 wheel on PyPI or pypi.riseproject.dev). Gap confirmed: upstream
+  ships only py3-none-manylinux_2_28_{x86_64,aarch64} and macOS wheels, so
+  riscv64 falls back to the sdist, whose build needs cmeel-autoconf and
+  cmeel-m4.
 
-  Gap: the wheel holds no ELF (Perl scripts automake, aclocal, their -1.18
-  aliases, share/automake-1.18 and share/aclocal-1.18 .m4 files; has-sitelib =
-  false). Upstream publishes no -any wheel, so on riscv64 pip falls back to the
-  sdist, whose build needs cmeel-autoconf, cmeel-m4 and cmeel[build]. Port is
-  one py3-none-manylinux riscv64 wheel, same shape as cmeel-autoconf and
-  cmeel-m4 on main (gotcha 487): check_versions.py --python-targets gives one
-  target, 3.11:manylinux.
+  Commit on package/cmeel-automake: .github/workflows/build-cmeel-automake.yml,
+  modelled on build-cmeel-autoconf.yml, from cmake-wheel/cmeel-automake tag
+  v1.18.c0. Matrix is the one setup row 3.11:manylinux (cp311 build,
+  py3-none-manylinux wheel). Build uses the RISE index with prefer-binary
+  for cmeel-autoconf/cmeel-m4, and the repair is "cp {wheel} {dest_dir}" (no ELF).
+  A pre-build sed installs GNU Automake's COPYING (GPLv2, the only licence
+  file in automake-1.18.tar.xz) into share/cmeel-automake/. No patches, and
+  docs/packages/cmeel-automake.yaml is unchanged.
 
-  Dependencies, all available: cmeel (pure, runtime); build: cmeel-autoconf
-  2.72.0.1 (cmeel_autoconf-2.72.0.1-0-py3-none-manylinux_2_39_riscv64.whl on
-  the RISE registry, built by main's build-cmeel-autoconf.yml), cmeel-m4
-  1.4.20 (riscv64 wheel on the RISE registry), cmeel[build] (pure).
+  Verify job: it checks the wheel contents, installs cmeel, cmeel-autoconf and
+  cmeel-m4 plus the wheel with uv, and then runs aclocal, autoconf and automake
+  on a small C project, followed by configure, make, make check and make
+  distcheck. The installed scripts default to build-time /tmp paths (upstream's
+  wheels do the same), so the test sets PERL5LIB, AUTOMAKE_LIBDIR,
+  ACLOCAL_AUTOMAKE_DIR, the autoconf overrides and a rewritten AUTOM4TE_CFG
+  (the same sed upstream's CMakeLists uses), and passes --system-acdir to an
+  empty directory.
 
-  Source: https://github.com/cmake-wheel/cmeel-automake, tag v1.18.c0 (branch
-  cmeel). License GPL-3.0-or-later from pyproject.toml at the tag; the repo has
-  no LICENSE file, and the wheel ships none, so install GNU automake's COPYING
-  in a pre-build sed like build-cmeel-autoconf.yml does. GNU automake itself is
-  GPL-2.0-or-later with exceptions for some installed scripts/m4 files.
+  Local runs under QEMU:
+  - Wheel build in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+    using cp311 pip wheel with the patched CMakeLists. Took about 2 minutes and gave
+    cmeel_automake-1.18-0-py3-none-manylinux_2_39_riscv64.whl (135 entries,
+    COPYING present, no .so). cmeel-autoconf and cmeel-m4 came from RISE wheels.
+  - The verify job's steps in
+    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+    with python 3.12 venv pip instead of uv. All passed in about 2 minutes,
+    including make distcheck.
+  CI still has to run the real cibuildwheel build, the cp311 uv test and the
+  publish job.
 
-  Build: cmeel backend. CMakeLists.txt (cmake >= 3.30) ExternalProject_Add
-  downloads https://ftpmirror.gnu.org/gnu/automake/automake-1.18.tar.xz
-  (SHA256 5bdccca96b007a7e344c24204b9b9ac12ecd17f5971931a9063bdee4887f4aaf),
-  copies autom4te.cfg from $CMAKE_PREFIX_PATH/share/autoconf and seds its
-  --prepend-include path, then configure/make/make install with AUTOCONF,
-  AUTOHEADER, AUTOM4TE and M4 from the cmeel prefix. Needs perl and make.
-  Tests disabled (run-tests = false, make check commented out).
-  Upstream recipe: .github/workflows/release.yml at the tag: cibuildwheel,
-  CIBW_BUILD cp313-*, CIBW_SKIP "*-musllinux* *i686", manylinux_2_28 images,
-  CIBW_REPAIR_WHEEL_COMMAND "" (use "cp {wheel} {dest_dir}" here: no ELF),
-  CMEEL_LOG_LEVEL=DEBUG, PIP_EXTRA_INDEX_URL to the RISE index so the build
-  finds cmeel-autoconf and cmeel-m4. Upstream test: pip install cmeel
-  cmeel-autoconf cmeel-m4, then install the wheel from the wheelhouse.
-  Model the workflow on build-cmeel-autoconf.yml.
-
-  Risks: the scripts embed build-time /tmp paths (upstream's wheels do too);
-  a smoke test should run automake --version and aclocal --version and ideally
-  automake on a tiny configure.ac/Makefile.am, setting the same env overrides
-  (AUTOM4TE, AC_MACRODIR, autom4te_perllibdir, M4, trailer_m4) that the
-  autoconf verify step sets, plus ACLOCAL_PATH / AUTOMAKE_LIBDIR /
-  AUTOMAKE_UNINSTALLED-style overrides for automake's own share dirs. The
-  ftpmirror.gnu.org download can flake.
+  Next: the orchestrator dispatches the build on the PR branch. If it is red,
+  repair from its log.
