@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/jd-boyd/python-lzo/blob/v1.17/.github/workflows/build-linux.yml
+# and the [tool.cibuildwheel] table of its pyproject.toml.
+name: Build python-lzo wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/python-lzo.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-python-lzo.yml'
+      - 'docs/packages/python-lzo.yaml'
+      - 'patches/python-lzo/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: python-lzo
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build python-lzo ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: python-lzo
+      version: ${{ matrix.version }}
+      repository: jd-boyd/python-lzo
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      patches: true
+      patches-required: false
+      pre-build: |-
+        grep -qx 'version = "${{ matrix.version }}"' pyproject.toml
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # CIBW_ENVIRONMENT replaces the environment of pyproject.toml, so restate its bundled-LZO switch.
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PYTHON_LZO_SYSTEM_LZO=0
+      # The lzop of the musllinux image is BusyBox's, which has no -o option.
+      cibw-test-command: pytest {package}/tests${{ matrix.platform == 'musllinux' && ' -k "not test_lzop_utility_interop"' || '' }}
+      post-build: |-
+        python3 - ../wheelhouse/*.whl '${{ matrix.wheel-tag }}' '${{ matrix.platform }}' <<'EOF'
+        import sys, zipfile
+        path, tag, platform = sys.argv[1:]
+        if not tag.endswith("abi3"):
+            tag = f"{tag}-{tag}"
+        assert f"-{tag}-{platform}_" in path and path.endswith("_riscv64.whl"), path
+        names = zipfile.ZipFile(path).namelist()
+        extensions = [n for n in names if n.endswith(".so")]
+        expected = "lzo.abi3.so" if tag.endswith("abi3") else f"lzo.cpython-{tag.split('-')[0][2:]}-riscv64-linux-"
+        assert len(extensions) == 1 and extensions[0].startswith(expected), names
+        assert not [n for n in names if ".libs/" in n], names
+        licences = {n.split(".dist-info/licenses/", 1)[1] for n in names if ".dist-info/licenses/" in n and not n.endswith("/")}
+        assert licences == {"COPYING"}, licences
+        print(path, extensions[0])
+        EOF
+
+  publish:
+    name: Publish python-lzo ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: python-lzo
+      version: ${{ matrix.version }}

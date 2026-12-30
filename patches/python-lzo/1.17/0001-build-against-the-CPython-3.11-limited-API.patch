@@ -1,0 +1,65 @@
+From 25bea98dc8926aba168199f8c70c13cd90b39b7d Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 22:04:59 +0000
+Subject: [PATCH] build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the stable ABI wheel is built against the 3.11 limited API and tagged cp311-abi3]
+
+Upstream pins its stable-ABI floor to 3.8 in three places that
+tools/check_abi_floor.py keeps in step: Py_LIMITED_API in lzomodule.c,
+the bdist_wheel py_limited_api tag in setup.py and requires-python in
+pyproject.toml. Raise all three to 3.11 so the riscv64 wheel is
+compiled against the 3.11 limited API and tagged cp311-abi3.
+lzomodule.c already uses the Py_buffer API from that level on.
+---
+ lzomodule.c    | 2 +-
+ pyproject.toml | 2 +-
+ setup.py       | 4 ++--
+ 3 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/lzomodule.c b/lzomodule.c
+index 741b5a5..f7fa272 100644
+--- a/lzomodule.c
++++ b/lzomodule.c
+@@ -45,7 +45,7 @@
+  * there and we use cpyext's own (version-locked) API instead.
+  */
+ #ifndef PYTHON_LZO_NO_LIMITED_API
+-#  define Py_LIMITED_API 0x03080000
++#  define Py_LIMITED_API 0x030b0000
+ #endif
+ 
+ #include <Python.h>
+diff --git a/pyproject.toml b/pyproject.toml
+index d4889bc..cddc1fc 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -10,7 +10,7 @@ name = "python-lzo"
+ version = "1.17"
+ description = "Python bindings for the LZO data compression library"
+ readme = "README.md"
+-requires-python = ">=3.8"
++requires-python = ">=3.11"
+ authors = [
+     {name = "Markus F.X.J. Oberhumer", email = "markus@oberhumer.com"},
+ ]
+diff --git a/setup.py b/setup.py
+index c85acad..91d4485 100644
+--- a/setup.py
++++ b/setup.py
+@@ -122,9 +122,9 @@ setup(
+         )
+     ],
+     # Required as well: py_limited_api on the Extension alone still produces a
+-    # cp3XX-cp3XX wheel.  This cp38, Py_LIMITED_API in lzomodule.c and
++    # cp3XX-cp3XX wheel.  This cp311, Py_LIMITED_API in lzomodule.c and
+     # requires-python in pyproject.toml must all name the same version;
+     # tools/check_abi_floor.py verifies that in CI.  bdist_wheel ignores this
+     # tag on anything that is not cp3XX, so PyPy wheels stay pypy-tagged.
+-    options={"bdist_wheel": {"py_limited_api": "cp38"}},
++    options={"bdist_wheel": {"py_limited_api": "cp311"}},
+ )
+-- 
+2.56.1
+
