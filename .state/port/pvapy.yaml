@@ -1,6 +1,7 @@
 status: porting
 version: 5.6.0
 run: null
+worker: 52762555070
 notes: |
   PR #6670 (draft), port of 5.6.0, still PyPI's latest on 2026-12-30;
   no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/pvapy/ is 404.
