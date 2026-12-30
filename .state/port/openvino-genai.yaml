@@ -1,6 +1,5 @@
 status: porting
 version: 2026.5.1.0
-worker: 52734353031
 notes: |
   Triaged 2026-12-30 for 2026.5.1.0, the latest release on PyPI. There is a real
   gap. PyPI ships cp311-cp315 wheels plus cp314t/cp315t wheels (build tag 2906)

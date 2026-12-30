@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.15.5
 notes: |
   Genuine riscv64 gap. kaldilm 1.15.5 (latest on PyPI, released 2026-10-21)
