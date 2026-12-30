@@ -1,28 +1,4 @@
-status: porting
-version: 10.8.17
-run: 52820036262
+status: queued
 notes: |
-  Port of 10.8.17, which is still the PyPI latest. PR #6682 is open, and
-  package/passagemath-groups is at 4de79571a plus one new local commit.
-  Build run 52804063731 (attempt 1, on 4de79571a): eight legs are green, built
-  and tested (cp311-cp314, manylinux and musllinux). Both cp314t legs built
-  their wheel, and upstream's sage-runtests passed with only the baseline
-  failures (finitely_presented_named.py timed out, fqf_orthogonal.py). They
-  then failed only in the post-build check: it asserted -cp314t-cp314t-, but a
-  free-threaded wheel is tagged cp314-cp314t. The fix asserts
-  -<tag without t>-<tag>-.
-  Reproduced on the host, where the post-build step runs: python3 3.12 ran the
-  old and the new check on the cp311-manylinux and cp314-musllinux artifacts of
-  run 52804063731, and on a copy of the cp314 wheel renamed to
-  cp314-cp314t-musllinux_1_2. The old check fails on the cp314t name exactly
-  as in CI. The new one passes all three and still rejects a cp314-cp314 wheel
-  in a cp314t job. The porting image was not needed: the build and test steps
-  already passed in CI and are unchanged. An earlier local cp312-manylinux build
-  used ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
-  Recipe (unchanged): PyPI sdist through _build-cibuildwheel.yml. before-all
-  builds the FLINT headers, flint.pc, libgap and the GAP headers from the
-  pinned build/pkgs sources of the tag, with sha256 checks. LDFLAGS=-Wl,--as-needed
-  leaves only libc NEEDED, so nothing is vendored. A licence patch is applied to
-  every declared version.
-  Next: the orchestrator dispatches the build of 10.8.17 on the new head. Every
-  leg is expected green.
+  Queued by the orchestrator. A blocked package waits for it:
+  - passagemath-groups==10.8.17, for passagemath-standard-no-symbolics

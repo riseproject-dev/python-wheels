@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 5.1.1.1
 notes: |
   Triaged 2026-12-30. Gap: the latest PyPI release, 5.1.1.1 (requires-python >=3.10), ships
