@@ -1,43 +1,30 @@
 status: porting
 version: 5.6.0
 run: null
-worker: 52761851963
 notes: |
   PR #6670 (draft), port of 5.6.0, still PyPI's latest on 2026-12-30;
   no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/pvapy/ is 404.
   The package file on main declares 5.6.0 with 3.11, 3.12, 3.13, 3.14
   and 3.14t manylinux, and the branch does not change it.
 
-  Build 52728124058 (workflow_dispatch on 67f689fd8, attempt 1): cp311,
-  cp312, cp313 and cp314 green (cp312: upstream's test/run_tests.sh,
-  114 passed). cp314t failed after 63 min: Boost.Python 1.87.0 (pinned
-  by configure/BUILD.conf) reads PyObject::ob_refcnt, which free-threaded
-  CPython lacks ("'PyObject' has no member named 'ob_refcnt'" in
-  libs/python/src/converter/from_python.cpp), so no libboost_python314
-  was built and pvaPy configure then found no Boost.
-  Upstream's own cp314t x86_64 wheel bundles a free-threaded
-  libboost_python314.so.1.87.0, so upstream patches Boost by hand too.
+  Build 52728124058 (workflow_dispatch on 67f689fd8): cp311, cp312,
+  cp313 and cp314 green (cp312: upstream's test/run_tests.sh, 114
+  passed). cp314t failed: Boost.Python 1.87.0 reads PyObject::ob_refcnt,
+  which free-threaded CPython lacks. Commit 0f444d913 added patch 0003,
+  a backport of boostorg/python cbdf1ce2, 3e7be69e and a40bb656
+  (Py_REFCNT, in Boost 1.89.0) applied to the boost_1_87_0 tree; it was
+  validated locally for cp314t under QEMU
+  (quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  1 h 30 min): wheel built, auditwheel repaired, run_tests.sh 114 passed.
 
-  Repair commit: patch 0003 backports boostorg/python cbdf1ce2,
-  3e7be69e and a40bb656 (Py_REFCNT instead of ob_refcnt, in Boost
-  1.89.0) to the boost_1_87_0 release tree; the stage step downloads
-  the Boost tarball into tools/pip/pvapy-boost-pip/build, unpacks and
-  patches it there, where build.linux.sh reuses the tree.
-
-  Local validation (quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU, cp314t, the workflow's own stage and container steps):
-  the unpatched from_python.cpp fails with the CI error; with 0003 the
-  Boost stage built 232 targets with no failure in 18 min and installed
-  libboost_python314 and libboost_numpy314.
-  EPICS base then built in 40 min, pvaPy configure found boost_python314
-  with HAVE_BOOST_PYTHON_NUMPY=1, and the pip package step, auditwheel
-  repair and the wheel content check passed:
-  pvapy-5.6.0-cp314-cp314t-manylinux_2_39_riscv64.whl with
-  libboost_python314/libboost_numpy314 and the licence files. Upstream's
-  test/run_tests.sh in a venv: 114 passed (the GIL-enabled warning on
-  import is pvaccess's own: its module declares no free-threading
-  support). The whole run took 1 h 30 min; nothing was left to CI but
-  the other four rows, which were green in 52728124058.
+  This iteration: the check_patches check of 0f444d913 was red because
+  0003's Upstream-Status: Backport listed three URLs and a comment, and
+  ci_scripts/check_patch.py requires exactly one bracketed URL. The new
+  commit names cbdf1ce2 alone in the header and lists the three commits
+  in the patch body; check_patch.py origin/main HEAD now passes for all
+  three pvapy patches. Only the patch header changed (applied with
+  patch -p1), so the earlier local cp314t validation still holds; no
+  local build was run. PR description's 0003 link updated to cbdf1ce2.
 
   Next: the orchestrator dispatches build-pvapy.yml on the new head. On
   a red build, read build.log (uploaded on failure) for the failing
