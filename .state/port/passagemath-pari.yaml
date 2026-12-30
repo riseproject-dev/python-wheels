@@ -1,6 +1,6 @@
 status: porting
 version: 10.8.17
-run: null
+run: 52825134737
 notes: |
   Port 2026-12-30. The triage holds: PyPI latest is still 10.8.17, with no riscv64 wheel,
   pypi.riseproject.dev/simple/passagemath-pari/ is 404, and there was no package/passagemath-pari
