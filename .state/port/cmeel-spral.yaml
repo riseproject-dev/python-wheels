@@ -1,6 +1,6 @@
 status: porting
 version: 2025.9.18
-run: null
+run: 52684478206
 notes: |
   Repair 2026-12-30 of PR #6661 (draft, no comments or reviews). Build run 52669502783 on a65065d26: build and test green; only the publish validation failed with "version 2025.09.18 is not declared in the package YAML". Cause: upstream's pyproject.toml has version = "2025.09.18", which cmeel copies verbatim into the wheel metadata, while PyPI and docs/packages/cmeel-spral.yaml use the normalized 2025.9.18, and pipeline/publish.py compares the strings exactly. Reproduced locally by running python -m pipeline publish --validate-only on the CI artifact.
   Fix: a new commit on package/cmeel-spral. pre-build rewrites pyproject's version from the padded tag form to matrix.version and asserts the result with grep. CMakeLists VERSION is left padded because it builds the SPRAL source URL. The PR description gains a "Differs from upstream" bullet for it.
