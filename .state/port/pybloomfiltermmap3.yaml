@@ -1,6 +1,6 @@
 status: porting
 version: 0.6.5
-run: null
+run: 52745253713
 notes: |
   Gap: PyPI 0.6.5 (still the latest on 2026-12-30) ships cp310-cp315 manylinux/musllinux wheels for x86_64 and aarch64 only; no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/pybloomfiltermmap3/ is 404. Source github.com/prashnts/pybloomfiltermmap3 tag v0.6.5 (64278eb), MIT, no vendored third-party code, no runtime deps. Build deps setuptools and cython are pure (cython 3.3.2 py3-none-any).
 
