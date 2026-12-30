@@ -1,8 +1,5 @@
-status: blocked-on-dependency
+status: triaged
 version: 0.6.8
-blocked_on:
-- coal==3.0.3
-- pin==4.1.0
 notes: |
   Checked 2026-12-28. The gap is real: PyPI's latest is still 0.6.8 (build number 1), with no
   riscv64 wheel there or on pypi.riseproject.dev. No package/cmeel-toppra branch or PR exists
@@ -35,3 +32,5 @@ notes: |
   - Licensing: the wrapper and toppra are MIT. The extension links libglpk (GPL-3.0-only, from
     cmeel-glpk) and qpOASES (LGPL-2.1-or-later, from cmeel-qpoases). Check what ends up inside
     the wheel and follow patching-and-licensing.md for anything vendored.
+
+  Unblocked by the orchestrator: coal==3.0.3, pin==4.1.0 now available.

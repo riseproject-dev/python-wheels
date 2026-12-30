@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- qiskit-aer==0.18.4
+status: queued
 notes: |
   Genuine gap. pauli-prop 0.2.1 (latest on PyPI) ships a compiled Rust/pyo3
   extension (pauli_prop._accelerate) as cp310-abi3 wheels for manylinux_2_28
@@ -31,3 +29,5 @@ notes: |
   the 3.11 limited API (e.g. PYO3 abi3-py311 via a patch or maturin feature
   override) and assert the cp311-abi3 tag. Crate edition 2024 needs Rust
   >=1.85.
+
+  Unblocked by the orchestrator: qiskit-aer==0.18.4 now available.
