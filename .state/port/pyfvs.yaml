@@ -1,7 +1,6 @@
 status: porting
 version: 0.3.10
 run: 52771836593
-rerun: true
 notes: |
   PR #6678 (draft, head 5f5f0b5, one commit: build-pyfvs.yml plus patches/pyfvs/0.3.10/0001
   ship-fvs-license and 0002 declare-six). 0.3.10 is still the latest on PyPI; no riscv64 wheel
