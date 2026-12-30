@@ -1,6 +1,5 @@
 status: backfilling
 run: 52640324021
-rerun: true
 notes: |
   Run 52640324021 (attempt 1) built cp311, cp313 and cp314 green in 42-45 min
   each. Job 162900376803 (cp312, runner riscv-runner-ci-qij22ywz2) was cancelled
