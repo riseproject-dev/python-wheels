@@ -1,53 +1,43 @@
 status: porting
 version: 5.6.0
-run: 52728124058
-worker: 52746102835
+run: null
 notes: |
-  Port of 5.6.0 (still PyPI's latest on 2026-12-30; no riscv64 wheel on
-  PyPI, pypi.riseproject.dev/simple/pvapy/ is 404, no earlier PR or
-  package/pvapy branch). docs/packages/pvapy.yaml on main declares 5.6.0
-  with 3.11, 3.12, 3.13, 3.14, 3.14t manylinux; the package file is not
-  changed by the branch.
+  PR #6670 (draft), port of 5.6.0, still PyPI's latest on 2026-12-30;
+  no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/pvapy/ is 404.
+  The package file on main declares 5.6.0 with 3.11, 3.12, 3.13, 3.14
+  and 3.14t manylinux, and the branch does not change it.
 
-  The branch adds build-pvapy.yml and two patches. Each setup-matrix row
-  runs upstream's tools/pip recipe (epics-base-pip and pvapy-boost-pip
-  build targets, then pvapy-pip package) in quay.io/pypa/manylinux_2_39_riscv64,
-  then auditwheel repair --plat manylinux_2_39_riscv64, a zipfile check for
-  pvaccess.so, the bundled EPICS/Boost libs and the licence files, and
-  upstream's test/run_tests.sh against the installed wheel in a venv.
-  - 0001 (pvaPy): adds linux-riscv64 to the CONFIG_SITE loop of
-    tools/pip/epics-base-pip/build.linux.sh and riscv64 to the 64-bit case
-    of ax_boost_base.m4 (otherwise configure does not search
-    lib/linux-riscv64 for Boost).
-  - 0002 (EPICS base 7.0.8.1): linux-riscv64 configure/os files modelled
-    on linux-aarch64 plus the EpicsHostArch.pl mapping. The workflow
-    applies it to the downloaded base tarball and re-tars it where
-    build.linux.sh reuses it; the patched pvaPy checkout is likewise
-    staged as build/pvaPy-5.6.0.tar.gz so the pip script does not
-    re-download the unpatched tag.
-  - manylinux interpreters have no libpython: configure gets
-    PYTHON_LDFLAGS=-L<python>/lib and CFLAGS/CXXFLAGS
-    -Wl,--unresolved-symbols=ignore-all for its link tests (EPICS make
-    overrides CFLAGS/CXXFLAGS in the real build, and pvaPy strips -lpython
-    from the pvaccess.so link anyway). LDFLAGS does not work: the
-    Boost.Python.NumPy macro overwrites it.
+  Build 52728124058 (workflow_dispatch on 67f689fd8, attempt 1): cp311,
+  cp312, cp313 and cp314 green (cp312: upstream's test/run_tests.sh,
+  114 passed). cp314t failed after 63 min: Boost.Python 1.87.0 (pinned
+  by configure/BUILD.conf) reads PyObject::ob_refcnt, which free-threaded
+  CPython lacks ("'PyObject' has no member named 'ob_refcnt'" in
+  libs/python/src/converter/from_python.cpp), so no libboost_python314
+  was built and pvaPy configure then found no Boost.
+  Upstream's own cp314t x86_64 wheel bundles a free-threaded
+  libboost_python314.so.1.87.0, so upstream patches Boost by hand too.
 
-  Local validation (2026-12-30, quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU, cp312, the workflow's own stage and container steps): EPICS
-  base 7.0.8.1 built for linux-riscv64 with both patches (~90 min of QEMU
-  including a restart), Boost 1.87.0 Python + NumPy built (libboost_python312,
-  libboost_numpy312), then pvaPy configure failed on the missing libpython;
-  after the fix above a configure-only rerun passed with EPICS_HOST_ARCH
-  linux-riscv64, BOOST_PYTHON_LIB boost_python312 and
-  HAVE_BOOST_PYTHON_NUMPY=1. The 120-minute budget was spent before the
-  pvaccess compile, auditwheel, and tests; those are left to CI.
+  Repair commit: patch 0003 backports boostorg/python cbdf1ce2,
+  3e7be69e and a40bb656 (Py_REFCNT instead of ob_refcnt, in Boost
+  1.89.0) to the boost_1_87_0 release tree; the stage step downloads
+  the Boost tarball into tools/pip/pvapy-boost-pip/build, unpacks and
+  patches it there, where build.linux.sh reuses the tree.
 
-  Known differences to watch in CI: with the full perl package, EPICS also
-  builds libCap5.so (the Perl CA binding, needs only libca/libCom), which
-  pvapy-pip copies into pvaccess/lib/linux-riscv64; upstream's wheels do
-  not have it. The pip wheel step re-runs build.linux.sh inside pip's
-  build isolation, as upstream's Makefile does; setup.py ignores its exit
-  status, so the wheel check is what catches a broken build.
+  Local validation (quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU, cp314t, the workflow's own stage and container steps):
+  the unpatched from_python.cpp fails with the CI error; with 0003 the
+  Boost stage built 232 targets with no failure in 18 min and installed
+  libboost_python314 and libboost_numpy314.
+  EPICS base then built in 40 min, pvaPy configure found boost_python314
+  with HAVE_BOOST_PYTHON_NUMPY=1, and the pip package step, auditwheel
+  repair and the wheel content check passed:
+  pvapy-5.6.0-cp314-cp314t-manylinux_2_39_riscv64.whl with
+  libboost_python314/libboost_numpy314 and the licence files. Upstream's
+  test/run_tests.sh in a venv: 114 passed (the GIL-enabled warning on
+  import is pvaccess's own: its module declares no free-threading
+  support). The whole run took 1 h 30 min; nothing was left to CI but
+  the other four rows, which were green in 52728124058.
 
-  Next: the orchestrator dispatches build-pvapy.yml on the PR branch. On a
-  red build, read build.log (uploaded on failure) for the failing stage.
+  Next: the orchestrator dispatches build-pvapy.yml on the new head. On
+  a red build, read build.log (uploaded on failure) for the failing
+  stage.
