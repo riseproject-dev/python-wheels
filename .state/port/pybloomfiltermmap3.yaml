@@ -1,5 +1,6 @@
 status: porting
 version: 0.6.5
+worker: 52739654821
 notes: |
   Gap: PyPI 0.6.5 (latest, 2026-11-06) ships cp310-cp315 wheels for manylinux and musllinux on x86_64 and aarch64, macOS x86_64/arm64, and an sdist. There is no riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/pybloomfiltermmap3/ returns 404. No package/pybloomfiltermmap3 PR exists. The earlier no-gap note was for 0.6.3, which had no Linux wheels at all. It no longer applies.
 
