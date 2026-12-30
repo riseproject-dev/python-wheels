@@ -1,4 +1,5 @@
 status: queued
+worker: 52704386131
 notes: |
   Triaged 2026-12-28. Genuine gap: cmeel-omniorbpy 4.3.1 (latest on PyPI; the
   GitHub repo also has a tag v4.3.4.c0 that is not released to PyPI) ships cp38-cp312
