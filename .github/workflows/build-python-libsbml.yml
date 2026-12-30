@@ -111,6 +111,9 @@ jobs:
 
         Julian Seward, jseward@acm.org
         BZIP2_LICENSE_EOF
+      # The reusable workflow checks the project out under python-libsbml/ and prefixes
+      # test-sources with it, and cibuildwheel stages each source at its path relative to
+      # its cwd (gotchas 36, 104): the script lands at test_cwd/python-libsbml/.
       cibw-test-sources: test_libsbml.py
       cibw-test-command: >-
         python -c "import libsbml._libsbml as ext; assert ext.__file__.endswith('.so'), ext.__file__" &&
@@ -126,7 +129,7 @@ jobs:
         assert doc2.getNumErrors() == 0, doc2.getErrorLog().toString();
         assert doc2.getModel().getSpecies(0).getId() == 's';
         " &&
-        python test_libsbml.py &&
+        python python-libsbml/test_libsbml.py &&
         python -c "import importlib.metadata as md;
         names = sorted(str(f) for f in md.files('python-libsbml') if '.dist-info/licenses/' in str(f));
         assert any('LICENSE.expat' in n for n in names), names;
