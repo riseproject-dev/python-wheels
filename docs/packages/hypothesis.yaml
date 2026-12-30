@@ -718,9 +718,16 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 6.170.14
+  tag: hypothesis-v6.170.14-20261230142149
   files:
   - python: 3.14t:manylinux
+    filename: hypothesis-6.170.14-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 59cc0243034c8eab17ff911f5cb91d4ee30cce087457132e5dec4448190c3e60
+    requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: hypothesis-6.170.14-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 3a5464621a00c5fd3952e0e008f36627f9fa7edcbaa2707e9bc28bb7ad497618
+    requires-python: '>=3.11'
 - version: 6.170.15
   files:
   - python: 3.14t:manylinux
