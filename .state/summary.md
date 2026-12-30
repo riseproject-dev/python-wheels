@@ -6,13 +6,13 @@
 <details><summary>Details</summary>
 
 - 1659 of 2196 packages ported
-- 1357 of 11667 declared versions published
-- 10292 versions of 1634 packages pending, which would queue 45387 riscv64 jobs
+- 1357 of 11668 declared versions published
+- 10293 versions of 1634 packages pending, which would queue 45382 riscv64 jobs
 
 State files:
 
 - **Needs you:** 4 needs-maintainer
-- **Moving:** 181 backfilling, 11 triaged, 8 porting, 2 queued
+- **Moving:** 181 backfilling, 12 triaged, 8 porting, 1 queued
 - **Waiting:** 128 blocked, 105 blocked-on-dependency
 - **Closed:** 348 parked, 237 no-gap, 18 not-applicable
 
@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cmeel-openblas.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [accesscontrol:7.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/accesscontrol/7.9.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -216,6 +215,7 @@ State files:
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | blocked-on-dependency |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
+| [opengeode-io:8.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opengeode-io.yaml) | triaged |  |  |  |  | pushed: opengeode-io: declare 27 versions |
 | [cmeel-automake:1.18](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-automake.yaml) | triaged |  |  |  |  |  |
 | [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | triaged |  |  |  |  |  |
 | [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | triaged |  |  |  |  |  |
@@ -228,10 +228,7 @@ State files:
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
 | [opengeode-inspector](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opengeode-inspector.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52650560261) |  |  |
-| [opengeode-io](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/opengeode-io.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52650555362) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [cyksuid](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyksuid.yaml) |  |  |  |  |  | pushed: cyksuid: drop the targets that upstream ships |
-| [tombi](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tombi.yaml) |  |  |  |  |  | pushed: tombi: declare v1.12.11 |
