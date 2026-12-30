@@ -1,5 +1,6 @@
 status: porting
 version: 1.15.5
+worker: 52745676271
 notes: |
   Genuine riscv64 gap. kaldilm 1.15.5 (latest on PyPI, released 2026-10-21)
   ships cp38-cp315 manylinux wheels for x86_64, aarch64 and armv7l, plus
