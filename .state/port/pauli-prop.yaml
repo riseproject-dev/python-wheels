@@ -1,34 +1,35 @@
-status: queued
-worker: 52806070199
+status: triaged
+version: 0.2.1
 notes: |
   Genuine gap. pauli-prop 0.2.1 (latest on PyPI) ships a compiled Rust/pyo3
   extension (pauli_prop._accelerate) as cp310-abi3 wheels for manylinux_2_28
   x86_64/aarch64, macOS and Windows; no riscv64 wheel, no musllinux, nothing on
-  pypi.riseproject.dev. Source: https://github.com/Qiskit/pauli-prop, tag 0.2.1
-  (1b12e226), Apache-2.0 (LICENSE.txt). No arch-specific code in src/lib.rs.
+  pypi.riseproject.dev, no build workflow or pull request on main. Source:
+  https://github.com/Qiskit/pauli-prop, tag 0.2.1 (annotated tag 1b12e226,
+  commit 7074643b), Apache-2.0 (LICENSE.txt). No arch-specific code in
+  src/lib.rs. requires-python >=3.10.
 
-  Targets: check_versions.py --python-targets gives one target,
-  3.11-abi3:manylinux (upstream abi3-py310 clamped to the floor), so the setup
-  matrix is one cp311 manylinux row.
+  Targets: check_versions.py --python-targets gives 3.11-abi3:manylinux
+  (upstream abi3-py310 clamped to the floor); setup matrix is one cp311
+  manylinux row.
 
-  Blocker: runtime dependency qiskit-aer (>=0.17.1) has no cp311 riscv64 wheel.
-  main declares qiskit-aer 0.18.4 (pending, latest upstream, upstream ships
-  cp311 for other arches), and the cp311 slots of the published 0.17.2 and
-  0.18.0 are also empty, so the cp311 build of qiskit-aer may need a repair.
-  Other runtime deps are available: qiskit (RISE cp310-abi3 riscv64 wheels,
-  2.6.1; pauli-prop needs >=2.1.2,<3), numpy (cp311 manylinux on RISE),
-  rustworkx/scipy (qiskit deps, RISE has them). Test extra qiskit-addon-utils
-  is py3-none-any. Re-triage once qiskit-aer 0.18.4 cp311 manylinux is
-  published.
+  Runtime dependencies, all available for cp311 manylinux riscv64:
+  qiskit (<3,>=2.1.2; RISE 2.6.1 cp310-abi3), numpy (RISE cp311), qiskit-aer
+  (>=0.17.1; RISE 0.18.4 cp311 published as release
+  qiskit-aer-v0.18.4-20261230174621; the simple index page may lag the
+  release by a few minutes), and their deps scipy (RISE cp311), rustworkx
+  (RISE cp310-abi3), psutil (PyPI cp311-abi3 riscv64), dill/stevedore/
+  python-dateutil/typing-extensions (pure). Test extra: pytest, pytest-cov
+  (coverage has PyPI cp311 riscv64 wheels), qiskit-addon-utils (py3-none-any).
+  Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true for the test environment.
 
-  Handoff for the port: maturin (pyproject [tool.maturin], python-source
-  python, module pauli_prop._accelerate); upstream builds with cibuildwheel
-  v3.4.0 (.github/workflows/release.yml, build = "cp310-*", skip musllinux,
-  manylinux_2_28, RUSTUP_TOOLCHAIN=stable), test-extras test,
+  Handoff for the port: maturin (pyproject [tool.maturin], bindings pyo3,
+  python-source python, module pauli_prop._accelerate); upstream builds with
+  cibuildwheel v3.4.0 (.github/workflows/release.yml, build = "cp310-*", skip
+  musllinux, manylinux_2_28, RUSTUP_TOOLCHAIN=stable), test-extras test,
   test-command "pytest {project}/test". Cargo.toml pins pyo3 0.26 with feature
   abi3-py310 in the dependency line, so the port must genuinely build against
-  the 3.11 limited API (e.g. PYO3 abi3-py311 via a patch or maturin feature
-  override) and assert the cp311-abi3 tag. Crate edition 2024 needs Rust
-  >=1.85.
-
-  Unblocked by the orchestrator: qiskit-aer==0.18.4 now available.
+  the 3.11 limited API (e.g. a patch switching to abi3-py311, or a maturin
+  feature override) and assert the cp311-abi3 tag; never rename the wheel.
+  Crate edition 2024 needs Rust >=1.85.
