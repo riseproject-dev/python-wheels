@@ -1,9 +1,0 @@
-status: porting
-version: 2025.9.18
-run: 52684478206
-notes: |
-  Repair 2026-12-30 of PR #6661 (draft, no comments or reviews). Build run 52669502783 on a65065d26: build and test green; only the publish validation failed with "version 2025.09.18 is not declared in the package YAML". Cause: upstream's pyproject.toml has version = "2025.09.18", which cmeel copies verbatim into the wheel metadata, while PyPI and docs/packages/cmeel-spral.yaml use the normalized 2025.9.18, and pipeline/publish.py compares the strings exactly. Reproduced locally by running python -m pipeline publish --validate-only on the CI artifact.
-  Fix: a new commit on package/cmeel-spral. pre-build rewrites pyproject's version from the padded tag form to matrix.version and asserts the result with grep. CMakeLists VERSION is left padded because it builds the SPRAL source URL. The PR description gains a "Differs from upstream" bullet for it.
-  Local validation: the pre-build ran under bash -euo pipefail on a fresh clone. pip wheel with cp311 in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8 took 9.7 min and gave cmeel_spral-2025.9.18-2-py3-none-manylinux_2_39_riscv64.whl, whose namelist equals the CI wheel's apart from the dist-info name. publish --validate-only on it printed "Validated complete wheel set for cmeel-spral 2025.9.18". The test steps (uv install of cmeel plus DEPS from RISE, the wheel with --no-index, six SPRAL examples) passed on Python 3.11 in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba in 30 s. The cibuildwheel wrapper and the real runner are left to CI.
-  Alternative for a maintainer: have pipeline/publish.py compare canonical versions, which would let the wheel keep upstream's padded version.
-  Next: the orchestrator dispatches the build of 2025.9.18 on the new head commit.
