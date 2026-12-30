@@ -60,6 +60,12 @@ versions:
     filename: cmeel_boost-1.87.0.1-0-cp314-cp314-manylinux_2_39_riscv64.whl
     sha256: ace2a1fcf255ab89d41cf8f232d51f52caec76bc3ae7f3b1a2a079794a75e7fa
     requires-python: '>= 3.8'
+- version: 1.89.0
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 1.90.0
   tag: cmeel-boost-v1.90.0-20261221134914
   files:
