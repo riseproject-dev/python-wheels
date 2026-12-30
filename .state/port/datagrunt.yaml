@@ -1,7 +1,6 @@
 status: porting
 version: 5.8.2
-run: 52647688796
-worker: 52653819081
+run: null
 notes: |
   Port of 5.8.2 (triage version; PyPI latest is also 5.8.2). PR #6650.
   Older versions in the package file are backfilled on main after the merge.
@@ -10,30 +9,30 @@ notes: |
   rustup in before-all, maturin from pyproject's range, one cp311-abi3
   manylinux row. Test deps resolve to riscv64 wheels (RISE and PyPI).
 
-  Build run 52638603626 (head 62c8570c1, attempt 1, failed after 31 min):
-  first pytest run (Rust backend): 16184 passed, 102 skipped, 1 failed.
-  The failure was test_providers_http_sockets.py::test_a_server_that_stops_
-  reading_the_request_is_cut_at_the_deadline. It has a 0.5 s budget, and
-  serializing its 16 MiB body used all of it, so the request was refused
-  before it was sent. It passed in run 52597506544, so it depends on load.
-  The chain stopped there again, so the Python-backend and no_cover runs
-  have still not run on riscv64.
+  Build run 52647688796 (head bab31fbc9, attempt 1, failed after 35 min):
+  first pytest run (Rust backend): 16183 passed, 102 skipped, 1 failed.
+  The failure was test_cad_and_tiled_speed.py::TestNode3SharedRenderAndFast
+  Png::test_grey_png_is_pixel_exact_across_edge_and_16mp_dimensions: 16MP
+  grey_png_bytes took 0.374 s against a 0.35 s bound. It passed in the
+  earlier riscv64 runs, so it depends on load. The Python-backend and
+  no_cover runs have still not run on riscv64.
 
-  Fix committed: that test id is added to SLOW (now 4 timing tests plus
+  Fix committed: that test id is added to SLOW (now 5 timing tests plus
   the pdfium 1e38 case), and the workflow comment and PR description are
   updated.
 
   Local check (porting image
   sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
-  QEMU, hostedtoolcache Python 3.11.18): wheel build 8 min. The
-  test_providers_http_sockets.py file with the workflow's pytest command
-  fails this test with the same message as CI. Under QEMU two more tests
-  with the same 0.5 s budget also fail
-  (test_a_proxy_trickling_its_connect_reply_is_cut_at_the_deadline and
-  test_a_forward_proxy_trickling_the_reply_is_cut_at_the_deadline). Both
-  passed in both CI runs on riscv64, so they are kept. The full suite was
-  left to CI.
+  QEMU, hostedtoolcache Python 3.11.18, maturin 1.17.3 wheel): wheel
+  build 12 min. The test alone fails with the same message as CI (0.920 s
+  under QEMU). The 25 test files that assert a wall-clock bound were then
+  run with the new deselection list on both backends (17 and 14 min):
+  Rust 16 failed, Python 13 failed, and the Python failures are a subset
+  of the Rust ones. Every one of them passed in the Rust run on real
+  riscv64, so QEMU over-reports them and none was deselected. Nothing
+  points to a Python-backend-only timing failure. The full suite was left
+  to CI. On x86, both backends pass the full suite even with 8 workers on
+  one core.
 
-  Next: read the build of the new head. If one of those two proxy tests,
-  or another wall-clock test, fails in a later pytest run, deselect it the
-  same way.
+  Next: read the build of the new head. If another wall-clock test fails
+  in a later pytest run, deselect it the same way.
