@@ -38,7 +38,7 @@ State files:
 | [cloudcheck:11.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cloudcheck/11.2.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-gperf/3.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-libdrm/2.4.118.yaml) | backfilling |  |  |  |  | build waits for room |
-| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-omniorb/4.3.4.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52640324021) |  |  |  |
+| [cmeel-omniorb:4.3.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-omniorb/4.3.4.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52640324021) |  |  |  |
 | [cmeel-openblas:0.3.31](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-openblas/0.3.31.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52640328806) |  |  |  |
 | [cocoindex:1.4.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cocoindex/1.4.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [convertertools:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/convertertools/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -80,7 +80,7 @@ State files:
 | [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libcrocoddyl/3.2.1.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52641221386) |  |  |  |
 | [libsql-experimental:0.0.55](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libsql-experimental/0.0.55.yaml) | backfilling |  |  |  |  | build waits for room |
 | [libucx-cu12:1.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libucx-cu12/1.22.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52641226091) |  |  |  |
+| [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52641226091) |  |  |  |
 | [lsst-sphgeom:30.2026.5100](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lsst-sphgeom/30.2026.5100.yaml) | backfilling |  |  |  |  | build waits for room |
 | [matrix-synapse:1.167.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/matrix-synapse/1.167.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mavsdk/4.7.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -207,7 +207,7 @@ State files:
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
-| [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52638603626) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52644306449) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
+| [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52647688796) |  | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) | build dispatched |
 | [louvain:0.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/louvain.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52634187301) |  |  |
 | [passagemath-plantri:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52647016251) |  | [#6656](https://github.com/riseproject-dev/python-wheels/pull/6656) |  |
 | [passagemath-rubiks:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-rubiks.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52642693058) |  |  |
