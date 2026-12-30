@@ -142,6 +142,10 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
+- version: 1.108.36
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
 - version: 1.109.0
   files:
   - python: 3.11-abi3:manylinux
