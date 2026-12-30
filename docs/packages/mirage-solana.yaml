@@ -3,6 +3,13 @@ source-code: https://pypi.org/project/mirage-solana/
 license: MIT
 versions:
 - version: 0.1.0
+  tag: mirage-solana-v0.1.0-20261230042508
   files:
   - python: 3.12:manylinux
+    filename: mirage_solana-0.1.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1555ed852134b7867146ff1fae1054e79a3ea8ef5d0eb100090289b7b50e8f2c
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: mirage_solana-0.1.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 57f77b006ebf3e546f85297e49424aee6091fdf8fb7f790fb0fa3f26543e2515
+    requires-python: '>=3.12'
