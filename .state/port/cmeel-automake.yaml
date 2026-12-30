@@ -1,4 +1,5 @@
 status: queued
+worker: 52646012483
 notes: |
   Triaged 2026-12-28. Latest PyPI release: cmeel-automake 1.18 (sdist plus
   cmeel_automake-1.18-0-py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,
