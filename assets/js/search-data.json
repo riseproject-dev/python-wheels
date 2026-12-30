@@ -15464,7 +15464,7 @@
   },"2209": {
     "doc": "mujoco-core",
     "title": "mujoco-core",
-    "content": "Source code: https://github.com/google-deepmind/mujoco . Select version: 4.1.0 (latest) pip install mujoco-core --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: mujoco-core-v4.1.0-20261212190847 . ",
+    "content": "Source code: https://github.com/google-deepmind/mujoco . Select version: 4.1.0 (latest) pip install mujoco-core --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: mujoco-core-v4.1.0-20261230221609 . ",
     "url": "/project/mujoco-core/#mujoco-core",
     
     "relUrl": "/project/mujoco-core/#mujoco-core"
