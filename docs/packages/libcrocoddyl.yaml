@@ -3,5 +3,10 @@ source-code: https://github.com/cmake-wheel/libcrocoddyl.git
 license: BSD-3-Clause
 versions:
 - version: 3.2.1.1
+  tag: libcrocoddyl-v3.2.1.1-20261230032508
   files:
   - python: 3.11:manylinux
+    filename: libcrocoddyl-3.2.1.1-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 6c5860a9b865f2ab53723e17ca13e0b0e607c705e1fbbbabe250ead423c2aafc
+    platform: manylinux
+    requires-python: '>=3.10'
