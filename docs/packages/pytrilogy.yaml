@@ -826,8 +826,12 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 0.3.610
+  tag: pytrilogy-v0.3.610-20261230235409
   files:
   - python: 3.11-abi3:manylinux
+    filename: pytrilogy-0.3.610-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 92c8812ee3343a0217c6d6fafc685073e84053bd62d8d6c72ab0c30c59060da6
+    requires-python: '>=3.11'
 - version: 0.3.611
   files:
   - python: 3.11-abi3:manylinux
