@@ -1,6 +1,6 @@
 status: porting
 version: 0.8.2
-run: null
+run: 52649346234
 notes: |
   Port of louvain 0.8.2 (latest on PyPI, 2026-12-29; no riscv64 wheel on PyPI or
   pypi.riseproject.dev). One commit on package/louvain adds
