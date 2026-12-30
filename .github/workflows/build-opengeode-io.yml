@@ -95,6 +95,20 @@ jobs:
           ref: v${{ steps.core.outputs.version }}
           persist-credentials: false
 
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      # patches/opengeode-io/<version>/opengeode/ apply to the OpenGeode source tree.
+      - name: Patch OpenGeode source
+        run: |
+          shopt -s nullglob
+          for p in python-wheels/patches/opengeode-io/${{ env.OPENGEODE_IO_VERSION }}/opengeode/*.patch; do
+            git apply "$p"
+          done
+
       - name: Generate package
         run: |
           set -euo pipefail
