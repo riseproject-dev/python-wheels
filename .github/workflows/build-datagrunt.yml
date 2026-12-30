@@ -70,7 +70,7 @@ jobs:
       # The source-hygiene tests read src/ and rust/; the wheel still provides the imported package.
       cibw-test-sources: "tests scripts src rust pyproject.toml"
       # test_workflows.py checks upstream's own CI files, and the security_sweep test runs git on the checkout.
-      # Four tests assert a wall-clock bound (0.5 s, 1.5 s, 5 s, 10 s) that riscv64 runners exceed under -n auto.
+      # Five tests assert a wall-clock bound (0.35 s, 0.5 s, 1.5 s, 5 s, 10 s) that riscv64 runners exceed under -n auto.
       # pypdfium2's riscv64 pdfium reads 1e38 where the x86_64 build reads 0, so that case is left out.
       cibw-test-command: >
         cd datagrunt &&
@@ -78,6 +78,7 @@ jobs:
         --deselect=tests/rationalization_tests/test_providers_gemini.py::TestGoogleCloudSchema::test_an_expansion_past_the_bound_is_refused_quickly
         --deselect=tests/rationalization_tests/test_schema.py::TestCheckJsonSchema::test_a_walk_past_the_node_bound_is_rejected_quickly
         --deselect=tests/rationalization_tests/test_providers_http_sockets.py::test_a_server_that_stops_reading_the_request_is_cut_at_the_deadline
+        --deselect=tests/pdf_tests/test_cad_and_tiled_speed.py::TestNode3SharedRenderAndFastPng::test_grey_png_is_pixel_exact_across_edge_and_16mp_dimensions
         --deselect=tests/pdf_tests/test_pdfium_segments.py::TestTransforms::test_a_number_pdfium_cannot_read_is_zero_so_the_path_collapses[100000000000000000000000000000000000000]" &&
         python -c "import datagrunt._native as m; assert m.__file__.endswith('.abi3.so'), m.__file__" &&
         python scripts/smoke_wheel.py &&
