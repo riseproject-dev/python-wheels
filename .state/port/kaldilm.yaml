@@ -1,46 +1,33 @@
 status: porting
 version: 1.15.5
-worker: 52745676271
+run: null
 notes: |
-  Genuine riscv64 gap. kaldilm 1.15.5 (latest on PyPI, released 2026-10-21)
-  ships cp38-cp315 manylinux wheels for x86_64, aarch64 and armv7l, plus
-  macOS, Windows and Android. It has no riscv64 wheel, no musllinux wheel,
-  and nothing on pypi.riseproject.dev. The wheel holds a real compiled
-  pybind11 extension (kaldilm/lib/_kaldilm.cpython-3XX-<arch>-linux-gnu.so,
-  about 440 KB) over an ARPA-to-FST compiler built on OpenFst.
+  Port of 1.15.5 (the triaged version, still the latest on PyPI) is
+  committed on package/kaldilm: build-kaldilm.yml (copied from the
+  build-kaldifst.yml shape, mirroring upstream's build-wheels-aarch64.yaml
+  cibuildwheel recipe and its scripts/smoke_test.py test command, plus an
+  assertion that dist-info/licenses holds LICENSE, LICENSE.openfst and
+  LICENSE.pybind11), patches/kaldilm/1.15.5/0001 (adds OpenFst COPYING from
+  csukuangfj/openfst v1.8.5-2026-04-10 and pybind11 v3.0.0 LICENSE at the
+  root; same texts as the kaldifst patches), and patched: true on the
+  version in docs/packages/kaldilm.yaml. No versions or targets changed.
 
-  Source: https://github.com/csukuangfj/kaldilm, tag v1.15.5 (commit
-  a3f19b0ac671b2ae4e8afa304439ad02d25bfd85). The version comes from
-  set(kaldilm_VERSION "1.15.5") in CMakeLists.txt. License: Apache-2.0
-  (the LICENSE file at the tag; the PyPI metadata says the same). The
-  upstream wheel ships only that LICENSE. The vendored OpenFst (Apache-2.0)
-  and pybind11 (BSD-3-Clause) licenses are not in it. The kaldifst port on
-  main adds LICENSE.openfst and LICENSE.pybind11 and asserts them in its
-  test command; consider doing the same here.
+  Gap re-checked: PyPI 1.15.5 has manylinux x86_64/aarch64/armv7l wheels,
+  no riscv64; pypi.riseproject.dev/simple/kaldilm/ is 404. No runtime or
+  extra build dependencies. The real aarch64 cp312 wheel from PyPI ships
+  only LICENSE in dist-info/licenses.
 
-  Build: setup.py drives a CMake build through a custom build_ext
-  (KALDILM_CMAKE_ARGS / KALDILM_MAKE_ARGS env vars, KALDILM_BUILD_TESTS=OFF,
-  installs into kaldilm/lib). At configure time CMake fetches
-  pybind11 v3.0.0 and csukuangfj/openfst v1.8.5-2026-04-10 from GitHub as
-  tarballs pinned by SHA256 (cmake/pybind11.cmake, cmake/openfst.cmake).
-  Network access is needed in the container. No x86 or ARM intrinsics or
-  arch #ifdefs in kaldilm/. The project has no runtime Python dependencies
-  (requires_dist is empty) and no build dependencies beyond
-  setuptools, CMake and a C++17 compiler.
+  Local validation: cibuildwheel 4.2.0 under QEMU with
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  built cp312-manylinux_riscv64 in about 9 minutes (CMake fetched
+  OpenFst and pybind11 fine) and the workflow's test command passed
+  (SMOKE TEST PASSED, licence assertion OK). The wheel
+  kaldilm-1.15.5-cp312-cp312-manylinux_2_39_riscv64.whl holds
+  kaldilm/lib/_kaldilm.cpython-312-riscv64-linux-gnu.so. The smoke test
+  also passed with that wheel installed in the porting container
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  (its stock pip 24.0 does not accept manylinux riscv64 tags; upgrading
+  pip in the venv fixed that). cp311, cp313, cp314 and cp315 are left to CI.
 
-  Upstream recipe: .github/workflows/build-wheels-aarch64.yaml (the closest
-  model) and build-wheels.yaml use cibuildwheel v4.3.2, CIBW_BUILD
-  cpXY-*, CIBW_SKIP "*-musllinux*" (manylinux only, which is why the
-  targets are manylinux only), the manylinux2014 image, and
-  CIBW_TEST_COMMAND "python {project}/scripts/smoke_test.py". That script
-  compiles a small ARPA model with no third-party dependencies. Drop
-  upstream's CIBW_BUILD_VERBOSITY. The C++ unit tests
-  (kaldilm/csrc/*_test.cc) are off in the wheel build, and upstream has no
-  pytest suite for the wheels.
-
-  Precedent: build-kaldifst.yml on main (same author, also OpenFst and
-  pybind11 through CMake) uses _build-cibuildwheel.yml and is the template
-  to copy.
-
-  Risks: the CMake FetchContent downloads in the build container, and
-  cp315, which needs a cibuildwheel and manylinux image that provide it.
+  Next: the orchestrator dispatches the build on the pull request branch;
+  a later worker repairs it if a row fails (cp315 is the most likely risk).
