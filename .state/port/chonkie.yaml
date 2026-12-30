@@ -1,5 +1,6 @@
 status: porting
 version: 2.0.0
+worker: 52737822096
 notes: |
   Gap: chonkie 2.0.0 (released 2026-12-30) is a Rust rewrite. Its wheels are
   cp310-abi3 for manylinux x86_64 (2014), manylinux_2_28 aarch64, macOS and
