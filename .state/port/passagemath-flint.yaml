@@ -1,19 +1,46 @@
-status: queued
-worker: 52677288295
+status: triaged
+version: 10.8.17
 notes: |
-  Triage 2026-12-27. PyPI latest 10.8.17: sdist plus cp311-cp314/cp314t wheels for manylinux
-  x86_64/aarch64, musllinux and macOS only; no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-flint/
-  returns 404; no build workflow on main, no package/passagemath-flint branch. Real gap (compiled
-  FLINT bindings). GPL-2.0-or-later (per earlier note, not re-verified in source).
-  Blockers, from the 10.8.17 sdist pyproject.toml:
-  - Build requires and runtime requires passagemath-ntl~=10.8.17.0: not on pypi.riseproject.dev (404),
-    no port yet (state queued).
-  - Build requires passagemath-modules~=10.8.17.0: not on RISE (its own state is blocked-on-dependency).
-  - Already on RISE: passagemath-categories, passagemath-objects. passagemath-environment is on PyPI
-    only (404 on RISE); check whether it is a universal wheel. Also build-requires passagemath-setup
-    and passagemath-conf (check their wheels too), numpy>=2.1, cython>=3.1,<3.4.
-  Once ntl and modules are available, re-triage: write the package file with check_versions.py
-  --python-targets and port from the passagemath monorepo (pkgs/sagemath-flint), the same way as the
-  ported siblings (cddlib, bliss). Test extra needs passagemath-repl and -modules.
+  Triaged 2026-12-30 against PyPI latest 10.8.17 (requires-python >=3.11,<3.15).
+  The release has an sdist and cp311-cp314 + cp314t wheels for manylinux_2_28 and
+  musllinux_1_2 x86_64/aarch64 and macOS, with no riscv64 wheel.
+  pypi.riseproject.dev/simple/passagemath-flint/ returns 404. There is no build
+  workflow on main and no package/passagemath-flint pull request. This is a real gap:
+  the x86_64 cp312 wheel has 56 compiled extensions and bundles libflint, libmpfi, libntl,
+  libgf2x, libgsl, libgmp, libmpfr and openblas in passagemath_flint.libs/.
 
-  Unblocked by the orchestrator: passagemath-ntl, passagemath-modules now available.
+  Source: passagemath monorepo https://github.com/passagemath/passagemath, tag
+  passagemath-10.8.17, pkgs/sagemath-flint. setup.py calls
+  sage_setup(['sagemath-flint'], required_modules=('flint','gsl'),
+  spkgs=['flint','mpfi','gsl']). The FLINT pin is build/pkgs/flint 3.6.0
+  (sha256 b95e2c77...c4b36b). The [external] host-requires are flint, gmp, mpc and mpfr.
+  License: GPL-2.0-or-later (sdist PKG-INFO License-Expression and pyproject, and
+  COPYING.txt at the tag). The wheel bundles GPL/LGPL libraries, so it needs a gpl_sources
+  job like the ones in build-passagemath-ntl.yml and build-passagemath-modules.yml.
+  Model the port on those two workflows: _build-cibuildwheel.yml with source: pypi-sdist,
+  gmp/mpfr/mpc from dnf/apk, mkdir ~/.sage, and
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
+  Rocky 10 has no riscv64 gsl, and modules builds gsl 2.9 from build/pkgs/gsl's pin. Decide
+  whether FLINT 3.6.0 and MPFI are built by passagemath-conf's spkg machinery or have to be
+  built in before-all, the way modules builds gsl.
+
+  Dependency audit, all available for riscv64 today:
+  - Build requires: passagemath-modules, -ntl, -categories ~=10.8.17.0 all have
+    10.8.17 riscv64 wheels on RISE, for every cp311-cp314t target and both libcs.
+    passagemath-setup and passagemath-environment are py3-none-any.
+    passagemath-conf is sdist only, and the ntl and modules ports already consume it.
+    numpy, gmpy2 and cysignals have RISE riscv64 wheels. cython has RISE riscv64 wheels
+    and a py3-none-any wheel. pkgconfig and setuptools are pure Python.
+  - Runtime: passagemath-categories, passagemath-ntl and numpy, all on RISE.
+  - Test extra: passagemath-repl (py3-none-any, which pulls ipykernel/pyzmq) and
+    passagemath-modules. The ntl port notes that musllinux riscv64 has no pyzmq wheel,
+    so it builds pyzmq against Alpine's zeromq-dev. Do the same here.
+  Upstream's test (pkgs/sagemath-flint/tox.ini) is
+  sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_modules
+  --probe all --baseline-stats-path=known-test-failures.json --installed.
+  Mirror it the way build-passagemath-ntl.yml does: cd to SAGE_LIB and run the
+  modules that known-test-failures.json records as passing.
+  Risks: FLINT is a large C build on slow riscv64 runners, so use a generous timeout
+  (the siblings use 360 minutes). FLINT's riscv64 configure path has not been checked
+  locally. The ~=10.8.17.0 lock means a later flint version needs the matching
+  ntl and modules versions on RISE.
