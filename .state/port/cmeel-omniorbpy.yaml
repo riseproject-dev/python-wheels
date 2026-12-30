@@ -1,60 +1,48 @@
-status: porting
+status: blocked-on-dependency
 version: 4.3.1
-worker: 52739060795
+blocked_on:
+- cmeel-omniorb==4.3.4
 notes: |
-  Triaged 2026-12-30. Genuine gap: cmeel-omniorbpy 4.3.1 (the only release on
-  PyPI) ships cp38-cp312 manylinux_2_28 x86_64/aarch64, musllinux_1_1 x86_64 and
-  macOS wheels, plus a 3.5 KB sdist, and has no riscv64 wheel. pypi.riseproject.dev
-  has no page for it (404). main has no workflow for it, and no package/cmeel-omniorbpy
-  PR exists. The upstream repo also has a tag v4.3.4.c0 that was never released to
-  PyPI. Ignore it and build v4.3.1.c0, the only .cN tag of 4.3.1 (build-number = 0).
+  Port worker 2026-12-30. Gap still genuine: cmeel-omniorbpy 4.3.1 is the latest
+  and only release on PyPI (cp38-cp312 manylinux_2_28 x86_64/aarch64, musllinux_1_1
+  x86_64, macOS, sdist), no riscv64 wheel, pypi.riseproject.dev answers 404. No
+  package/cmeel-omniorbpy branch and no pull request exist. The package file on main
+  declares 4.3.1 with 3.11/3.12 manylinux and musllinux; the setup matrix has four
+  rows (cp311/cp312 x manylinux/musllinux).
 
-  Earlier blocker cleared: cmeel-omniorb 4.3.4 (satisfies ~= 4.3.1) is on main and
-  published on RISE as cp311-cp314 manylinux_2_39_riscv64 (build tag 1).
-  cmeel 0.62.0 is py3-none-any.
+  Blocker: the musllinux rows. pyproject.toml at v4.3.1.c0 requires
+  cmeel-omniorb[build] ~= 4.3.1 at build time and cmeel-omniorb ~= 4.3.1 at run time,
+  and the built _omnipy.so NEEDs libomniORB4.so.3 and libomnithread.so.4 from it (a
+  real link, not nominal). cmeel-omniorb has no musllinux wheel for any architecture:
+  PyPI 4.3.4 ships manylinux_2_28 x86_64/aarch64 and macOS plus an sdist, and RISE has
+  only cmeel_omniorb-4.3.4-1-cp311..cp314-manylinux_2_39_riscv64. Its package file
+  docs/packages/cmeel-omniorb.yaml declares manylinux targets only. A musllinux build
+  would source-build omniORB from the cmeel-omniorb sdist (an ExternalProject that
+  downloads the tarball), and the published musllinux wheel would carry a
+  Requires-Dist that no index satisfies binary-only (gotchas 483 and 492), the same
+  case as .state/port/cmeel-mpc.yaml. The musllinux targets are kept, as policy
+  requires. The manylinux rows could be built today.
 
-  Build: repo https://github.com/cmake-wheel/cmeel-omniorbpy, tag v4.3.1.c0.
-  build-backend = "cmeel"; build-system.requires = cmeel[build] and
-  cmeel-omniorb[build] ~= 4.3.1; runtime dependency cmeel-omniorb ~= 4.3.1.
-  CMakeLists.txt runs an ExternalProject that downloads omniORBpy-4.3.1.tar.bz2 from
-  sourceforge (SHA1 90470ee4d7f78c1e0f2e58bc301c1a30b2b8d78f, checked), then runs
-  `./configure --build=${CMAKE_HOST_SYSTEM_PROCESSOR}-unknown-linux-gnu
-  --with-omniorb=<cmeel prefix>`, make and make install. The tarball's 2001-era
-  bin/scripts/config.sub accepts riscv64-unknown-linux-gnu (checked), and
-  configure.ac maps any *-*-linux-* to Linux, so no config.sub patch is expected.
-  Upstream's recipe is .github/workflows/release.yml: cibuildwheel with
-  manylinux_2_28 images, CIBW_REPAIR_WHEEL_COMMAND "" (no auditwheel), CIBW_ENVIRONMENT
-  CMEEL_LOG_LEVEL=DEBUG CMEEL_JOBS=1 CMEEL_TEST_JOBS=1 CMEEL_RUN_TESTS=false.
-  It runs no tests (run-tests = false, and make check is commented out). Follow
-  build-cmeel-omniorb.yml on main, which builds the same shape, and give the build env
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple plus PIP_PREFER_BINARY=true so
-  cmeel-omniorb[build] resolves to the RISE wheel. A smoke test could import omniORB
-  and CORBA, and run ORB_init and a local echo servant.
+  What unblocks it: a maintainer adds 3.11:musllinux and 3.12:musllinux targets to
+  version 4.3.4 of docs/packages/cmeel-omniorb.yaml, and build-cmeel-omniorb.yml gets
+  a musllinux leg (it already iterates needs.setup.outputs.matrix; it needs
+  cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64 as
+  build-cmeel-hwloc.yml has, and its verify job asserts "-manylinux_" in the wheel
+  name and a -riscv64-linux-gnu extension suffix, which must follow the platform).
+  cmeel-omniorb's own build needs only cmeel[build]. Alternatively the maintainer
+  decides what to do with the musllinux targets of cmeel-omniorbpy.
 
-  Wheel shape: per-interpreter cpXY-cpXY wheels with build tag 0. The cp312 aarch64
-  wheel has cmeel.prefix/lib/python3.12/site-packages/_omnipy.so,
-  _omniConnMgmt.so, _omniZIOP.so and _omnicodesets.so, the omniORB and CORBA Python
-  packages, omniidl_be/python.py, and include/omniORBpy.h. _omnipy NEEDs
-  libomniORB4.so.3 and libomnithread.so.4 from cmeel-omniorb, nothing bundled.
-  The wheel ships no license file. Install COPYING.LIB from the extracted tarball, as
-  build-cmeel-omniorb.yml does for omniORB.
-
-  License: LGPL-2.1-or-later AND GPL-2.0-or-later. The tarball's COPYING.LIB is
-  LGPL 2.1, and the sources are "version 2.1 or later". omniidl_be/python.py, which is
-  installed in the wheel, is GPL-2.0-or-later. The pyproject.toml at the tag says
-  LGPL-2.0-or-later, and the cmeel wrapper repo itself has no LICENSE file.
-  The workflow likely needs the gpl_sources job.
-
-  Targets: check_versions.py derived 3.11/3.12 manylinux and musllinux from upstream's
-  wheels (upstream stops at cp312).
-  Risks:
-  - musllinux: cmeel-omniorb has no musllinux wheel anywhere (PyPI 4.3.4 is
-    manylinux/macOS only, and RISE declares only manylinux). A musllinux build would
-    compile omniORB from the cmeel-omniorb sdist inside the build env. A published
-    musllinux wheel would not install binary-only either (gotchas 483 and 492). If that
-    does not work, the musllinux rows need a maintainer decision: a cmeel-omniorb
-    musllinux port first, or dropping the targets.
-  - Building against cmeel-omniorb 4.3.4 when upstream used 4.3.1: the soname is the
-    same (libomniORB4.so.3), so this is expected to work, but check that it builds.
-  - cmeel-omniorb on RISE has manylinux_2_39. Check the tag that cmeel gives the wheel
-    with no repair step.
+  Handoff for the port once unblocked (nothing was built locally this iteration):
+  mirror build-cmeel-omniorb.yml with repository cmake-wheel/cmeel-omniorbpy, ref
+  v${version}.c0 (build-number 0; ignore the unreleased v4.3.4.c0 tag),
+  cibw-build ${python}-${platform}_riscv64, artifact tag
+  ${wheel-tag}-${platform}_riscv64, CIBW_ENVIRONMENT_LINUX CMEEL_LOG_LEVEL=DEBUG
+  CMEEL_JOBS=1 CMEEL_TEST_JOBS=1 CMEEL_RUN_TESTS=false plus
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true,
+  repair "cp {wheel} {dest_dir}". Upstream (release.yml) runs no tests. Add a
+  pre-build install() of the omniORBpy tarball's COPYING.LIB (and COPYING, since
+  omniidl_be/python.py is GPL-2.0-or-later) into share/cmeel-omniorbpy/, and a
+  gpl_sources job. Verify: wheel contains cmeel.prefix/lib/pythonX.Y/site-packages/
+  _omnipy*.so, omniORB/, CORBA.py, omniidl_be/python.py and include/omniORBpy.h;
+  smoke test installs the wheel with the RISE index, imports omniORB and CORBA,
+  runs CORBA.ORB_init and a local echo servant compiled with omniidl -bpython.
