@@ -21610,7 +21610,7 @@
   },"3087": {
     "doc": "qiskit-aer",
     "title": "qiskit-aer",
-    "content": "Source code: https://github.com/Qiskit/qiskit-aer . Select version: 0.18.0 (latest) 0.17.2 pip install qiskit-aer --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: qiskit-aer-v0.18.0-20261027142044 . Sources of bundled GPL libraries (gcc) . pip install qiskit-aer==0.17.2 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: qiskit-aer-v0.17.2-20260924072942 . Sources of bundled GPL libraries (gcc) . ",
+    "content": "Source code: https://github.com/Qiskit/qiskit-aer . Select version: 0.18.4 (latest) 0.18.0 0.17.2 pip install qiskit-aer --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: qiskit-aer-v0.18.4-20261230174621 . Sources of bundled GPL libraries (gcc) . pip install qiskit-aer==0.18.0 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: qiskit-aer-v0.18.0-20261027142044 . Sources of bundled GPL libraries (gcc) . pip install qiskit-aer==0.17.2 --index-url https://pypi.riseproject.dev/simple/ . License: Apache 2.0 . Download files: qiskit-aer-v0.17.2-20260924072942 . Sources of bundled GPL libraries (gcc) . ",
     "url": "/project/qiskit-aer/#qiskit-aer",
     
     "relUrl": "/project/qiskit-aer/#qiskit-aer"
