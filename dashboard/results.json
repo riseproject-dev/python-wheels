@@ -5443,10 +5443,10 @@
   {
    "downloads": 1075987,
    "name": "pyjpegls",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 1074801,
@@ -17569,5 +17569,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Wednesday, 30 December 2026, 09:44:09 UTC"
+ "last_update": "Wednesday, 30 December 2026, 09:52:30 UTC"
 }
