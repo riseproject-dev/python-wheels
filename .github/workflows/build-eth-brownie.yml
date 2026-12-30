@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/eth-brownie/brownie/blob/v1.22.2/.github/workflows/release.yaml
+name: Build eth-brownie wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/eth-brownie.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-eth-brownie.yml'
+      - 'docs/packages/eth-brownie.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: eth-brownie
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build eth-brownie ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: eth-brownie
+      version: ${{ matrix.version }}
+      repository: eth-brownie/brownie
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # mypyc type-checks and compiles about 25 modules into one 10 MB C file; the 60 minute default is too short.
+      timeout-minutes: 180
+      # The pinned eth-event, faster-eth-abi, faster-eth-utils and faster-hexbytes build and runtime requirements have riscv64 wheels only on the RISE index.
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-groups: test
+      cibw-test-sources: tests pytest_patched.py
+      # Upstream runs the whole suite through tox against anvil/ganache and downloaded solc/vyper binaries, none of
+      # which exist for riscv64; run the tests that need neither. The import assert catches a pure-Python wheel.
+      cibw-test-command: >-
+        python -c "import brownie._config as m; assert m.__file__.endswith('.so'), m.__file__"
+        && cd eth-brownie
+        && python pytest_patched.py -p no:pytest-brownie tests/convert tests/utils tests/test_expansion.py
+        --ignore tests/convert/test_return_value.py
+
+  publish:
+    name: Publish eth-brownie ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: eth-brownie
+      version: ${{ matrix.version }}
