@@ -1,38 +1,32 @@
 status: porting
 version: 0.8.2
-worker: 52634187301
+run: null
 notes: |
-  Re-triaged 2026-12-29. louvain 0.8.2 (2024-03) is the latest PyPI release: sdist
-  plus cp37-cp311 and pp37-pp39 wheels (manylinux x86_64/i686/aarch64, musllinux
-  x86_64/i686), none for riscv64. Not on pypi.riseproject.dev, no build-louvain.yml
-  on main, no package/louvain PR. Genuine gap: a C++ extension that builds and
-  statically links the vendored igraph C core (vendor/source/igraph, 0.10.10).
-  Source github.com/vtraag/louvain-igraph, tag 0.8.2 (4d4bad33); not archived, but
-  upstream marks it superseded by leidenalg. License GPL-3.0-or-later (LICENSE is
-  GPLv3, README "or any later version", classifier GPLv3+).
+  Port of louvain 0.8.2 (latest on PyPI, 2026-12-29; no riscv64 wheel on PyPI or
+  pypi.riseproject.dev). One commit on package/louvain adds
+  .github/workflows/build-louvain.yml; no patches, package file unchanged.
 
-  Targets: 3.11:manylinux and 3.11:musllinux only (upstream ships no cp312+ wheels;
-  check_versions.py derived these). python_requires >=3.7.
+  Workflow: setup matrix (cp311 manylinux + musllinux), checkout of
+  vtraag/louvain-igraph at tag 0.8.2 with submodules and fetch-depth 0, upstream's
+  before-build (flex/bison/zlib, `python setup.py build_c_core`) plus
+  `pip install setuptools setuptools_scm` (not in cibuildwheel 4.2 build venvs),
+  igraph COPYING staged as LICENSE.igraph. Tests are upstream's
+  `python -m unittest -v` with ddt and `setuptools<81`: louvain/__init__.py
+  imports pkg_resources at runtime, removed from current setuptools. Tests resolve
+  igraph 0.11.9 cp311-abi3 from RISE (PIP_EXTRA_INDEX_URL + PIP_PREFER_BINARY).
+  A post-build step checks the wheel tag, the _c_louvain .so and both licences.
+  gpl_sources collects gcc (manylinux vendors libgomp, musllinux libstdc++ and
+  libgcc_s).
 
-  Former blocker cleared: install_requires is `igraph >=0.10.0,<0.12`, and the
-  extension takes python-igraph's igraph_t via graph.__graph_as_capsule()
-  (src/louvain/functions.py), so the installed python-igraph must be 0.10/0.11
-  with a 0.10-series C core. igraph 0.11.9 is now published on RISE as
-  cp311-abi3 manylinux and musllinux (docs/packages/igraph.yaml). Build and test
-  resolvers need PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
-  PIP_PREFER_BINARY=true, and must resolve igraph 0.11.9, not 1.0.0 (the pin
-  excludes 1.x anyway).
+  Local validation (2026-12-29/30): porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:dbff7bf4aeb4792bfed2469d7250ec3bcd7053babf12ad1e2ed72c3ff9cc7a21
+  (linux/riscv64; index e6639e0e...), QEMU binfmt flags POCF, cibuildwheel 4.2.0
+  with the workflow's own settings and nested Docker. First manylinux run (~50 min)
+  built the wheel and failed tests on pkg_resources; after the fix manylinux and
+  musllinux ran in parallel in ~38 min: both wheels built and repaired
+  (manylinux_2_39, musllinux_1_2), 161 tests ran, 135 passed, 26 skipped
+  (upstream's own skips), and the post-build check passed on both. About 90 min
+  of local build and test in total.
 
-  Upstream recipe (.github/workflows/build.yml at 0.8.2): cibuildwheel 2.10.2,
-  CIBW_BEFORE_BUILD "yum install -y flex bison zlib-devel && pip install cmake
-  wheel && python setup.py build_c_core" (musllinux: "apk add flex bison zlib-dev"),
-  checkout with submodules and fetch-depth 0 (setuptools_scm versioning; the sdist
-  already contains vendor/source/igraph). Test: CIBW_TEST_REQUIRES=ddt,
-  CIBW_TEST_COMMAND "cd {project} && python -m unittest -v". CIBW_TEST_EXTRAS
-  test-musl names an extra that setup.py does not define (no-op).
-
-  Risks: the build compiles the whole igraph C core (moderate cost per row); its
-  vendored 0.10.10 core and its f2c/ARPACK arith configuration may need a riscv64
-  check (upstream passes an arith header only for macOS arm64). Old setuptools_scm
-  plus setup.py-driven build may need pinned build tools on current cibuildwheel.
-  The static C core is GPL: collect GPL sources for the publish.
+  Next: the orchestrator dispatches build-louvain.yml on the PR branch; a red run
+  gets a repair worker.
