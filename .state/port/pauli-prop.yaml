@@ -1,5 +1,6 @@
 status: porting
 version: 0.2.1
+worker: 52823179482
 notes: |
   Genuine gap. pauli-prop 0.2.1 (latest on PyPI) ships a compiled Rust/pyo3
   extension (pauli_prop._accelerate) as cp310-abi3 wheels for manylinux_2_28
