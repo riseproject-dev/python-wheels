@@ -1,6 +1,6 @@
 status: porting
 version: 0.22.4
-run: null
+run: 52713566149
 notes: |
   First port iteration, 2026-12-30. PyPI latest is still 0.22.4 (build tags -0 and -1); no branch or pull request existed before, and pypi.riseproject.dev/simple/cmeel-gettext/ returns 404. The triage holds.
 
