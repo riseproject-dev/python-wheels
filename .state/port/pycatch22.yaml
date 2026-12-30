@@ -1,14 +1,12 @@
 status: porting
 version: 1.0.2
 run: 52794056957
-worker: 52801394429
+rerun: true
 notes: |
   Genuine riscv64 gap: PyPI 1.0.2 (still the latest) ships cp39-cp315 manylinux and musllinux wheels for x86_64 and aarch64 only; pypi.riseproject.dev/simple/pycatch22/ is 404. docs/packages/pycatch22.yaml on main also declares 0.6.0, 1.0.0 and 1.0.1 as pending; the port builds 1.0.2 only, the others are backfilled on main after the merge.
 
-  PR #6674 (draft). Build run 52769248121 on 03200aecc failed all 10 rows in the test step: upstream's pyproject test-command "pytest {project}/tests/unit_tests.py {project}/tests/test_features.py" resolved to /project/tests, but _build-cibuildwheel.yml checks upstream out into the pycatch22/ subdirectory, so pytest found no file (exit 4). The wheel itself built and repaired on every row.
+  PR #6674 (draft), head 9f1868db6 (test-command repair). Build run 52794056957 (attempt 1) on that head: 9 of 10 rows green, cp311-cp315 manylinux and musllinux built and tested, the earlier /project/tests path failure is fixed. Only cp314-manylinux_riscv64 failed, about 30 s into the cibuildwheel step, before any build: "Cannot connect to the Docker daemon at unix:///var/run/docker.sock" / "cibuildwheel: Build failed because docker is too old or is not working properly". This is a runner fault, not a workflow defect, so no commit this iteration and rerun: true. No local run was needed: the failure never reached the container. No review or comment feedback on the PR; the description still matches the template.
 
-  Repair commit on package/pycatch22: pass the same test-command as the cibw-test-command input, which the reusable workflow rewrites to {project}/pycatch22/tests/... No other change; no patches.
+  Earlier local validation (host cibuildwheel 4.2.0 under QEMU, image quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866, cp312-manylinux_riscv64): wheel built, 1036 passed, numpy taken from RISE.
 
-  Local validation (host cibuildwheel 4.2.0 under QEMU, binfmt flags POCF, image quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866, cp312-manylinux_riscv64, about 10 min each): without the input the same "file or directory not found: /project/tests/unit_tests.py" error; with it, pycatch22-1.0.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl (catch22_C riscv64 .so, LICENSE in dist-info/licenses), numpy-2.5.5 manylinux_2_39_riscv64 taken from RISE, 1036 passed. musllinux and the other interpreters are left to CI.
-
-  Next: the orchestrator dispatches build-pycatch22.yml on the PR branch with version 1.0.2. If a row fails, check test_features.py tolerances on riscv64 and that numpy resolved to a RISE wheel (musllinux rows included).
+  Next: the orchestrator reruns the failed job of run 52794056957. If cp314-manylinux fails the same way on attempt 2, treat it as deterministic and inspect the runner and cibuildwheel step; if it fails in build or tests, reproduce it in the porting container.
