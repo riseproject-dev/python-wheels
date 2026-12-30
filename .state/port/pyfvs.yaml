@@ -1,6 +1,7 @@
 status: porting
 version: 0.3.10
 run: 52771836593
+worker: 52806852517
 notes: |
   Port of 0.3.10 (still the latest on PyPI, 2026-10-08), no riscv64 wheel on PyPI or
   pypi.riseproject.dev. Branch package/pyfvs: one commit with build-pyfvs.yml and two patches
