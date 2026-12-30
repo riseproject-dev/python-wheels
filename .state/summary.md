@@ -6,13 +6,13 @@
 <details><summary>Details</summary>
 
 - 1674 of 2198 packages ported
-- 1433 of 12062 declared versions published
-- 10611 versions of 1644 packages pending, which would queue 46327 riscv64 jobs
+- 1433 of 12063 declared versions published
+- 10612 versions of 1645 packages pending, which would queue 46328 riscv64 jobs
 
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 163 backfilling, 9 porting, 5 triaged
+- **Moving:** 164 backfilling, 8 porting, 5 triaged
 - **Waiting:** 133 blocked, 87 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
@@ -74,7 +74,7 @@ State files:
 | [kyrax:1.0.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/kyrax/1.0.7.yaml) | backfilling |  |  |  |  | build waits for room |
 | [lcm:1.5.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lcm/1.5.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [ldpc:2.4.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ldpc/2.4.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [libcoal:3.0.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libcoal/3.0.2.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52837355286) |  |  |
+| [libcoal:3.0.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libcoal/3.0.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [libsql-experimental:0.0.55](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libsql-experimental/0.0.55.yaml) | backfilling |  |  |  |  | build waits for room |
 | [libucx-cu12:1.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libucx-cu12/1.22.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [louvain:0.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/louvain/0.8.2.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -150,6 +150,7 @@ State files:
 | [pysoem:1.1.14](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pysoem/1.1.14.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pytetwild:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytetwild/0.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [python-libsbml:5.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-libsbml/5.22.0.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52863345106) |  |  |  |
+| [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-lzo/1.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pytket:2.18.6](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytket/2.18.6.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pytrilogy:0.3.610](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytrilogy/0.3.610.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52863340383) |  |  |  |
 | [pyvista-zstd:0.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyvista-zstd/0.8.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -194,7 +195,6 @@ State files:
 | [passagemath-iml:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-iml.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52815158820) |  | [#6683](https://github.com/riseproject-dev/python-wheels/pull/6683) |  |
 | [passagemath-pari:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-pari.yaml) | porting | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52825134737) |  | [#6684](https://github.com/riseproject-dev/python-wheels/pull/6684) |  |
 | [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pvapy.yaml) | porting | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52854930728) |  | [#6670](https://github.com/riseproject-dev/python-wheels/pull/6670) |  |
-| [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/python-lzo.yaml) | porting | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52861149616) |  | [#6690](https://github.com/riseproject-dev/python-wheels/pull/6690) |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | blocked-on-dependency |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
@@ -209,3 +209,4 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
+| [python-lzo:1.17](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/python-lzo.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52861149616) |  | [#6690](https://github.com/riseproject-dev/python-wheels/pull/6690) | merged |
