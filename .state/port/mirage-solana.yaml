@@ -1,4 +1,5 @@
 status: queued
+worker: 52653828741
 notes: |
   Re-triaged 2026-12-28. Live PyPI 0.1.0 (only release), requires-python >=3.12, MIT. No workflow or package file on main, /simple/mirage-solana/ 404.
   Gap: maturin/pyo3 0.20.3 extension mirage._rust_core; upstream wheels are cp310-cp313 manylinux_2_34 x86_64 only, plus a complete sdist (Rust sources, tests, LICENSE). The repository named in the metadata, https://github.com/miragesolana/mirage-sdk, answers 404 (private or removed), so source-code and license must be checked in the sdist at port time.
