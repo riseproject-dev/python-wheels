@@ -1,4 +1,5 @@
 status: queued
+worker: 52677288295
 notes: |
   Triage 2026-12-27. PyPI latest 10.8.17: sdist plus cp311-cp314/cp314t wheels for manylinux
   x86_64/aarch64, musllinux and macOS only; no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-flint/
