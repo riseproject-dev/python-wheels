@@ -113,9 +113,10 @@ jobs:
   check_patches:
     runs-on: ubuntu-latest
     steps:
+      # Depth 2: the merge commit of the PR and its two parents.
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 1
+          fetch-depth: 2
 
       - uses: actions/setup-python@v7
         with:
@@ -123,12 +124,23 @@ jobs:
 
       - name: Validate Upstream-Status in added/modified patches
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        # The checkout is the PR merged into its base: diffing the base commit
-        # against it lists exactly what the PR changes, with no history needed.
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # The checkout is the PR merged into its base branch. Its first parent
+        # is the commit of the base branch that the PR was merged with:
+        # diffing it against the checkout lists exactly what the PR changes.
+        # It is not github.event.pull_request.base.sha, which stays where the
+        # base branch was when the PR was opened: every patch that reached the
+        # base branch since then would look like one that the PR adds.
         run: |
-          git fetch --quiet --depth=1 origin "$BASE_SHA"
-          python ci_scripts/check_patch.py "$BASE_SHA" HEAD
+          set -euo pipefail
+          read -r merge_sha base_sha merged_sha more \
+            <<< "$(git rev-list --parents --max-count=1 HEAD)"
+          if [ -z "$merged_sha" ] || [ -n "$more" ] || [ "$merged_sha" != "$PR_HEAD_SHA" ]; then
+            echo "::error::HEAD $merge_sha is not the merge commit of the pull request" \
+              "head $PR_HEAD_SHA with its base branch: there is no base to compare the patches with."
+            exit 1
+          fi
+          python ci_scripts/check_patch.py "$base_sha" HEAD
 
   check_packages_yaml:
     runs-on: ubuntu-latest
