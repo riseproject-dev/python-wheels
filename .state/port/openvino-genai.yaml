@@ -1,33 +1,60 @@
-status: queued
-worker: 52708924025
+status: triaged
+version: 2026.5.1.0
 notes: |
-  Re-triaged 2026-12-28. Genuine gap: latest openvino-genai 2026.5.1.0 ships
-  cp311-cp315 and cp314t/cp315t wheels for manylinux x86_64/aarch64 only, with no
-  riscv64 wheel on PyPI, and pypi.riseproject.dev/simple/openvino-genai/ is 404.
-  main has no build-openvino-genai.yml, no docs/packages/openvino-genai.yaml and no
-  package/openvino-genai PR.
+  Triaged 2026-12-30 for 2026.5.1.0, the latest release on PyPI. There is a real
+  gap. PyPI ships cp311-cp315 wheels plus cp314t/cp315t wheels (build tag 2906)
+  for manylinux x86_64/aarch64, macOS arm64 and Windows only. No riscv64 wheel
+  exists, and pypi.riseproject.dev/simple/openvino-genai/ returns 404. main has
+  no build-openvino-genai.yml, and no package/openvino-genai PR has ever existed.
+  The wheel is a compiled pybind11 extension (py_openvino_genai) over the
+  openvino runtime, not a pure or universal wheel.
 
-  Blocker: the only runtime dependency of 2026.5.1.0 is
-  openvino_tokenizers~=2026.5.1.0.dev (PyPI requires_dist and pyproject.toml at
-  tag 2026.5.1.0). That in turn requires openvino~=2026.5.1.dev. genai's CMake
-  build also links against the openvino wheel's runtime, so it needs openvino
-  2026.5.1 at build time too. main builds both packages, but
-  docs/packages/openvino-tokenizers.yaml declares only 2026.3.1.0 (published), and
-  docs/packages/openvino.yaml declares 2026.3.1 (published, cp311-cp314 and 314t)
-  plus 2026.4.0 and 2026.4.1, which are pending. Neither 2026.5.1 version is
-  declared or on the registry, so both are listed in blocked_on for a backfill
-  worker to declare. The openvino one has to come first, because the tokenizers
-  build needs it. Porting an older genai to match the published 3.11.x stack is
-  not an option, because triage must declare the latest PyPI version.
+  The earlier blocker is gone. Both companions are now published on
+  pypi.riseproject.dev:
+  - openvino 2026.5.1: cp311-cp315, cp314t and cp315t, manylinux_2_39_riscv64.
+  - openvino-tokenizers 2026.5.1.0: py3-none-manylinux_2_39_riscv64.
 
-  For the port worker, once unblocked: Apache-2.0 (LICENSE at the tag), source
-  https://github.com/openvinotoolkit/openvino.genai, requires-python >=3.11.
-  Build backend py-build-cmake (CMake >=3.26). pyproject sets BUILD_TOKENIZERS=OFF,
-  so it links against the installed openvino wheel's CMake config and does not
-  vendor a tokenizers copy. That is the same pattern as
-  build-openvino-tokenizers.yml, so use it as the template. Upstream wheel shape:
-  one cpXY-cpXY wheel per interpreter, including free-threaded 3.14t/3.15t.
-  Install openvino and openvino-tokenizers from pypi.riseproject.dev when
-  building and testing.
+  Source and license: https://github.com/openvinotoolkit/openvino.genai at tag
+  2026.5.1.0. LICENSE at the tag is Apache-2.0. requires-python is >=3.11.
 
-  Unblocked by the orchestrator: openvino-tokenizers==2026.5.1.0, openvino==2026.5.1 now available.
+  Build: the backend is py-build-cmake==0.5.0 (pure wheel). It needs CMake >=3.26
+  and builds the target py_openvino_genai_stub, installing the component
+  wheel_genai with --strip. pyproject options:
+  ENABLE_PYTHON=ON, BUILD_TOKENIZERS=OFF, ENABLE_SAMPLES/TESTS/TOOLS=OFF.
+  Because of BUILD_TOKENIZERS=OFF, the thirdparty/openvino_tokenizers submodule
+  (the only .gitmodules entry) is not compiled. The build links against the
+  CMake config of the installed openvino wheel.
+  Build-system requires:
+  - py-build-cmake==0.5.0
+  - openvino~=2026.5.1.0.dev (RISE wheel)
+  - pybind11-stubgen==2.5.5 (pure)
+  - cmake~=3.26.0
+  Use build-openvino-tokenizers.yml as the template. It has the same openvino
+  CMake-config pattern and uses PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  with PIP_PREFER_BINARY=true.
+
+  Risk: cmake~=3.26.0 has no riscv64 wheel on PyPI or on RISE. PyPI's riscv64
+  wheels start at 4.1, and RISE has 3.27.7 and later. The tokenizers trick
+  PIP_ONLY_BINARY=cmake would therefore fail to resolve. The only fallback is
+  building the cmake 3.26.4 sdist, which compiles CMake itself and is slow.
+  Pick one of these and document it as a deviation:
+  - a PIP_BUILD_CONSTRAINT or patch that allows a RISE cmake wheel, or
+  - a no-build-isolation build that uses the image's cmake.
+  pybind11-stubgen runs at build time, imports the built extension and generates
+  .pyi stubs, so it has to run on the riscv64 runner with the built extension.
+
+  Runtime deps: only openvino_tokenizers~=2026.5.1.0.dev, which pulls in
+  openvino~=2026.5.1.dev. Both are on RISE. The export extra (torch,
+  torchvision, transformers, nncf, ...) is optional and outside the port.
+
+  Targets come from check_versions.py --python-targets: 3.11-3.15 plus 3.14t and
+  3.15t, all manylinux, 7 matrix rows. Upstream ships no musllinux. Wheels are
+  cpXY-cpXY per interpreter, including free-threaded. openvino on RISE covers
+  all 7 interpreters.
+
+  Tests: upstream's tests/python_tests need downloaded HF models and optimum
+  exports, which is heavy. For the port worker:
+  - Read upstream's .github/workflows/linux.yml at the tag for the exact pytest
+    selection it runs on the wheels.
+  - Mirror a model-free subset, at minimum an import and a version check of
+    openvino_genai against the installed openvino.
