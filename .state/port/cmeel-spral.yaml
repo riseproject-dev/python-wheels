@@ -1,5 +1,6 @@
 status: porting
 version: 2025.9.18
+worker: 52663168250
 notes: |
   Triage 2026-12-30. There is a real gap. cmeel-spral 2025.9.18 is the only release (wheel build number 2). It ships an sdist and py3-none wheels for manylinux_2_28 x86_64/aarch64 and macOS, and no riscv64 wheel on PyPI or pypi.riseproject.dev. main has no build workflow for it and no package/cmeel-spral pull request exists.
   Source: https://github.com/cmake-wheel/cmeel-spral, tag v2025.09.18.c2 (commit f5ed0b0). CMakeLists.txt uses ExternalProject_Add to download https://github.com/ralna/spral/archive/refs/tags/v2025.09.18.tar.gz (sha256 1358168a…dae7, verified). It builds that with meson: -Dexamples=true -Dtests=true -Dlibblas=openblas -Dliblapack=openblas -Dlibmetis_path=$CMEEL_AVAILABLE_PREFIX/lib, with OpenMP on Linux. License: BSD-3-Clause in the pyproject.toml at the tag, and in the upstream SPRAL LICENCE (STFC). [tool.cmeel] sets has-sitelib = false and run-tests = false, so the result is one py3-none wheel. check_versions.py gives one target, 3.11:manylinux.
