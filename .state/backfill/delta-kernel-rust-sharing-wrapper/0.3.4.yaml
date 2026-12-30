@@ -1,3 +1,21 @@
 status: backfilling
-run: 52710292435
-worker: 52725616881
+run: null
+notes: |
+  Run 52710292435 (attempt 1) built only a cp314t wheel; publish job
+  163180295222 failed with "effective target list is empty" because the
+  declared 3.11-abi3:manylinux target was never built. Causes: the
+  hard-coded two-leg include: matrix collapsed into one job (gotcha 402),
+  the abi3 leg claimed cp310-abi3 (below the floor), and the workflow
+  pinned the 0.3.3 commit for every version.
+  Fix (local commit "delta-kernel-rust-sharing-wrapper: fix build", first
+  fix for this problem): build and verify jobs follow the setup matrix;
+  per-version upstream ref (0.3.3 d0712f61b728, 0.3.4 ee337ad7b222);
+  patches/<pkg>/{0.3.3,0.3.4} bump pyo3 abi3-py310 -> abi3-py311.
+  Local check: cibuildwheel 4.2.0 under qemu-riscv64 in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
+  cp311 from ee337ad7b222 with the patch: built
+  delta_kernel_rust_sharing_wrapper-0.3.4-cp311-abi3-manylinux_2_39_riscv64.whl
+  in about 2 h, abi3audit --strict and the test command passed, and
+  pipeline publish --validate-only validated the wheel set.
+  Next: the orchestrator dispatches the build of 0.3.4 on main. 0.3.3 is
+  also pending and uses the same fix. If it fails, read the new run.
