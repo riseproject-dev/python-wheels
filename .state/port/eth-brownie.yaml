@@ -1,34 +1,42 @@
-status: porting
+status: blocked-on-dependency
 version: 1.22.2
 run: 52684691511
-worker: 52703431799
 notes: |
-  Port worker 2026-12-30. PyPI latest is still 1.22.2; no riscv64 wheel
-  upstream, pypi.riseproject.dev/simple/eth-brownie/ is 404, no pull request
-  or package/eth-brownie branch existed. Triage holds.
+  Port worker 2026-12-30 (repair pass). PyPI latest is still 1.22.2, no
+  riscv64 wheel upstream, pypi.riseproject.dev/simple/eth-brownie/ is 404.
+  PR #6665 (draft, head 8c4616d21) is unchanged, with no comments or reviews.
 
-  Committed .github/workflows/build-eth-brownie.yml on package/eth-brownie
-  (_build-cibuildwheel.yml from the setup matrix, upstream tag v1.22.2,
-  timeout 180 min, PIP_EXTRA_INDEX_URL=RISE + PIP_PREFER_BINARY=true,
-  test group `test`, tests/convert tests/utils tests/test_expansion.py with
-  -p no:pytest-brownie, ignoring tests/convert/test_return_value.py, which
-  needs vyper binaries and anvil). No patches.
+  Build run 52684691511 (attempt 1) on the head: cp311/cp312/cp313/cp314
+  manylinux are green. On all 6 failed rows the wheel built and was
+  repaired. Each one failed later, when cibuildwheel installed the test
+  environment. That comes from eth-brownie 1.22.2's own hard pins in
+  Requires-Dist, so the failures are deterministic and not a flake:
+  - musllinux cp311, cp312, cp313, cp314, cp314t: pydantic-core==2.46.4 has
+    no musllinux riscv64 wheel. PyPI ships only manylinux_2_31_riscv64.
+    docs/packages/pydantic-core.yaml does not declare 2.46.4. The sdist
+    build fails with "Target triple not supported by rustup:
+    riscv64-unknown-linux-musl".
+  - manylinux cp314t: psutil==5.9.8 has no cp314t wheel. RISE has only
+    cp311-abi3 manylinux. The 5.9.8 sdist defines Py_LIMITED_API and fails on
+    3.14t ("The limited API is not currently supported in the free-threaded
+    build"). musllinux cp314t needs it as well, once pydantic-core is there.
+  The workflow itself has no defect to repair, and dropping the rows is not
+  allowed.
 
-  Local run in porting image
+  No blocked_on entry is set: the orchestrator cannot express these gaps.
+  pydantic-core==2.46.4 would count as available right away, because PyPI
+  has manylinux riscv64 wheels. psutil==5.9.8 is declared and not pending.
+  Maintainer action that unblocks the port:
+  1. Declare pydantic-core 2.46.4 in docs/packages/pydantic-core.yaml with
+     the musllinux slots 3.11, 3.12, 3.13, 3.14 and 3.14t, and backfill it.
+  2. Add a 3.14t:manylinux and a 3.14t:musllinux target to psutil 5.9.8.
+     This probably needs a patch so that the 5.9.8 build does not define
+     Py_LIMITED_API on free-threaded CPython. Upstream added that only in
+     psutil 7.1.2.
+  Once both are published, set status: porting and run: null. A new build
+  of 1.22.2 on the PR branch then needs no workflow change.
+
+  Nothing was run locally in this pass: the failures are resolver gaps that
+  the CI log shows. The earlier local cp312 build in porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  under QEMU, cp312 (python -m build --wheel, isolated, RISE index):
-  build env resolved fully from binaries; mypy + one 10 MB C file took
-  49 min. Wheel has eth_brownie__mypyc .so plus per-module shims and
-  dist-info/licenses/LICENSE. Installing it with the test group and running
-  the selected tests: 113 passed. Note: the image's stock pip 24.0 sees no
-  manylinux riscv64 tags and source-builds everything; upgrade pip first
-  for local runs (cibuildwheel's own pip in CI is unaffected).
-
-  Left to CI: auditwheel repair, musllinux rows, cp311/cp314/cp314t, where
-  immutables, safe-pysha3, lazy-object-proxy, psutil==5.9.8 (cp314t) and
-  pycryptodome (cp314t) have no riscv64 wheel and build from sdist in the
-  build/test envs. If one of them fails to build on a row, that is a
-  dependency gap for that row (blocked-on-dependency), not a reason to drop
-  the target.
-
-  Next: the orchestrator dispatches the build of 1.22.2 on the PR branch.
+  passed 113 tests, which matches the green manylinux rows in CI.
