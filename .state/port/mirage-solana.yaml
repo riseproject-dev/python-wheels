@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.1.0
 notes: |
   Triaged 2026-12-30. Live PyPI 0.1.0 (only release), requires-python >=3.12. No workflow on main, no package/mirage-solana pull request, /simple/mirage-solana/ 404.
