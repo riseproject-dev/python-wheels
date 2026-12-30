@@ -1,6 +1,6 @@
 status: porting
 version: 10.8.17
-run: null
+run: 52651117345
 notes: |
   Port of 10.8.17 (latest on PyPI, the triage version). No PR or branch existed before this iteration; pypi.riseproject.dev had no passagemath-rubiks. Triage still holds: upstream ships x86_64/aarch64 only, wheel has sage/libs/rubik.abi3.so plus six compiled solvers in sage_wheels/bin.
   Branch package/passagemath-rubiks: one commit adding .github/workflows/build-passagemath-rubiks.yml (copy of build-passagemath-benzene.yml: pypi-sdist via _build-cibuildwheel.yml, gmp/mpfr/mpc from dnf/apk, ~/.sage created, passagemath-conf pinned in upstream's repair-wheel-command, gpl_sources = rubiks-20070912-unix.tar.bz2 from sagemath/sage-package tars (sha256 aae4c88c...) + passagemath-conf sdist) and patches/passagemath-rubiks/10.8.12..10.8.17/0001 adding LICENSE (GPL-2.0) and LICENSE.rubiks-{dietz,dik,reid} (the tarball's license.txt files). Patch applies to the 10.8.12 and 10.8.17 sdists; pyproject repair command and repair_wheel.py are identical across them.
