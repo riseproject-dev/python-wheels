@@ -93,6 +93,16 @@ jobs:
           path: python-wheels
           persist-credentials: false
 
+      # patches/pyarrow/<version>/arrow/ apply to the Arrow source tree, the
+      # top-level *.patch files to the bundled ORC below
+      - name: Patch Apache Arrow
+        run: |
+          shopt -s nullglob
+          patches=("$PWD/python-wheels/patches/pyarrow/$PYARROW_VERSION"/arrow/*.patch)
+          if [ ${#patches[@]} -gt 0 ]; then
+              git -C arrow apply -v "${patches[@]}"
+          fi
+
       # exceptions cannot unwind out of std::call_once on musl riscv64
       - name: Patch bundled ORC
         if: matrix.platform == 'musllinux'

@@ -1,0 +1,24 @@
+From: Apache Arrow contributors
+Subject: [PATCH] GH-49933: [Python] Fix test_table_column_subset_metadata to set freq on correct object
+
+The test cleared the freq of the source frame's DatetimeIndex after taking
+expected = df[['a']], relying on the subset sharing that index. With
+pandas 3.1 it no longer reaches the subset, so expected keeps freq=<Day>
+and the comparison with the round-tripped frame (freq=None) fails; pandas
+3.0 passes. Clear the freq on the expected frame instead.
+
+Upstream-Status: Backport [https://github.com/apache/arrow/commit/35667adc8ab4]
+---
+--- a/python/pyarrow/tests/test_pandas.py
++++ b/python/pyarrow/tests/test_pandas.py
+@@ -642,8 +642,8 @@ def test_table_column_subset_metadata(self):
+             table_subset = table.remove_column(1)
+             result = table_subset.to_pandas()
+             expected = df[['a']]
+-            if isinstance(df.index, pd.DatetimeIndex):
+-                df.index.freq = None
++            if isinstance(expected.index, pd.DatetimeIndex):
++                expected.index.freq = None
+             tm.assert_frame_equal(result, expected)
+ 
+             table_subset2 = table_subset.remove_column(1)
