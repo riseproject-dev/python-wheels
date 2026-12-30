@@ -1,4 +1,5 @@
 status: queued
+worker: 52700049744
 notes: |
   Re-triaged 2026-12-28. A real gap: hpp-fcl 2.4.4 is still the latest PyPI release (frozen, since upstream moved to coal-library/coal). It ships cp38-cp312 manylinux_2_28/musllinux_1_1 x86_64/aarch64 wheels and no riscv64 wheel. It is not on pypi.riseproject.dev. main has no build-hpp-fcl.yml and no package/hpp-fcl pull request exists in any state.
   The source is cmake-wheel/hpp-fcl at tag v2.4.4.c3 (cmeel build). The license is BSD-3-Clause. CMakeLists.txt has no arch gate.
