@@ -1,28 +1,27 @@
 status: backfilling
-run: 52735646501
-worker: 52746368158
+run: null
 notes: |
-  Run 52714487158 (attempt 1): all four build jobs (cp314, cp314t, cp315,
-  cp315t manylinux) failed in `uv build` with "File not found:
-  .github/build-constraints.txt". Cause: since the move to
-  _build-cibuildwheel.yml (d4225b571) the upstream checkout is at
-  /project/zuvloop, while upstream's pyproject build-frontend args and
-  test-command ({project}/tests) are relative to /project. All declared
-  versions 0.0.13-0.0.22 carry the same config, so every version was
-  affected (0.0.13 last built green in run 39998343219, before the move).
-  Fix commit (zuvloop: fix build): cibw-build-frontend with
-  /project/.github/build-constraints.txt (rewritten to /project/zuvloop),
-  cibw-test-command with {package}/tests, and build/test jobs switched to
-  the setup matrix so the declared cp312, cp313 and musllinux targets are
-  built (cp314t keeps the hypothesis<6.156 pin). First fix for this problem.
-  Local check, cibuildwheel 4.2.0 under QEMU, v0.0.22 + patch:
-  manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866
-  reproduced the error, then cp314 built and repaired; tests 688 passed,
-  4 failed under emulation (spawn-error tests that passed on real riscv64
-  for 0.0.13, a 5 s thread-join deadline, a subprocess GC check).
-  musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
-  cp312 built and repaired; tests 689 passed, 1 failed (thread-join
-  deadline). Next: if the new run fails only in
-  test_anyio_worker_threads_stop_with_the_run_until_complete_task or
-  test_closing_releases_the_arguments_of_queued_callbacks on real
-  hardware, those are new upstream tests to investigate there.
+  Run 52735646501 (attempt 1), testing fix 5bc8265db (build-frontend and
+  test paths under /project/zuvloop, first fix): that fix worked, every
+  wheel built. 11 of 12 jobs then failed in the cibuildwheel test step on
+  one test only, test_lifecycle.py::test_anyio_worker_threads_stop_with_the_run_until_complete_task
+  (assert not outlived_the_root_task). cp313-musllinux (job 163216120434)
+  failed before building on "docker is too old or is not working
+  properly", a runner flake that the new run covers.
+  Cause: test-requires installs the latest anyio, 4.17.0, which replaced
+  its per-root-task worker threads with one process-wide WorkerThreadPool,
+  so workers no longer stop with the run_until_complete task. Upstream's
+  uv.lock tests with anyio 4.15.1 (v0.0.22) and 4.16.0 (main). Not a
+  riscv64 problem.
+  Fix commit (zuvloop: fix build, second fix overall, first for this
+  cause): cibw-test-requires pins anyio<4.17.
+  Local check, cibuildwheel 4.2.0 under QEMU, v0.0.22 + patch,
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  cp312-manylinux built and repaired in 16 min, the test step installed
+  anyio 4.16.0 and the full suite passed (690 passed, 8 skipped). With
+  the same wheel the single test fails with anyio 4.17.0 and passes with
+  4.16.0. Porting container digest (resolved, not used):
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  Next: if the new run fails, read it for other emulation-sensitive tests
+  noted earlier (spawn-error tests, a 5 s thread-join deadline, a
+  subprocess GC check), which passed on real riscv64 in run 52735646501.
