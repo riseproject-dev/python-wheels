@@ -1,15 +1,18 @@
-status: porting
+status: needs-maintainer
 version: 1.5.5
 run: 52468285537
-worker: 52669271603
 notes: |
-  Port of xberg 1.5.5 (PyPI latest, tag v1.5.5), PR #6620, head 3e27aa90b ("xberg: stage test fixtures, keep fat LTO on musllinux"). Still no riscv64 wheel on PyPI or pypi.riseproject.dev. The setup matrix has two rows: cp311 / cp311-abi3 manylinux and musllinux. The PR has no comments or reviews, and its checks are green.
+  Port of xberg 1.5.5 (PyPI latest), PR #6620 (draft), head 3e27aa90b ("xberg: stage test fixtures, keep fat LTO on musllinux"). There is still no riscv64 wheel on PyPI or pypi.riseproject.dev. The PR has no comments or reviews, and its checks are green. The setup matrix has two rows, cp311-abi3 manylinux and musllinux.
 
-  Build run 52468285537, attempt 1, on head 3e27aa90b:
-  - manylinux: success after 7 h 20 min. With the staged fixtures the tests now pass.
-  - musllinux (job 162313662014, runner rise-riscv-runner-0wj9vqorf): failure 9 h 28 min in, during "Build wheels". It has the dead-runner shape of gotcha 458. The step was never completed, the job log answers 404 BlobNotFound, and the only annotation is the job-level "The self-hosted runner lost communication with the server". No compiler output survives. It could be a runner loss or fat LTO starving the runner on the final xberg-py cdylib (gotcha 639). A sweep of the failed jobs since 2026-12-27 found no other riscv64 job with this shape.
-  - Earlier run 52391961485 (head 32cd5404a): musllinux under thin LTO died in rustc on _xberg with SIGSEGV after 3 h 27 min. That led to the switch to fat LTO on musllinux.
+  Build run 52468285537 on 3e27aa90b:
+  - manylinux, thin LTO: success in both attempts (attempt 2: job 162652789477, 7 h 20 min). Tests pass.
+  - musllinux, fat LTO, attempt 1 (job 162313662014): the runner was lost 9 h 28 min into "Build wheels".
+  - musllinux, fat LTO, attempt 2, the rerun (job 162652788116, runner rise-riscv-runner-r0vf07482, 2026-12-29 17:06 to 2026-12-30 03:03 UTC): the same shape again. The runner was lost about 10 h into "Build wheels" and the step never completed. The only annotation is "The self-hosted runner lost communication with the server", and the job log answers 404 BlobNotFound. No compiler output survives.
+  - Earlier run 52391961485 (head 32cd5404a), musllinux, thin LTO: rustc died with SIGSEGV on the final _xberg cdylib after 3 h 27 min.
+  So the musllinux build fails every time: SIGSEGV under thin LTO, and two lost runners under fat LTO. The loss is deterministic, not a flake. Most likely it is the memory or CPU starvation of the musl-hosted rustc linking the large xberg-py cdylib (gotchas 458 and 639). No rerun is left that would tell more, and since each job runs more than five hours, no local reproduction fits in a worker run. Nothing was committed this iteration, and the porting container was not used.
 
-  Nothing was committed this iteration. The job ran more than five hours, so a local reproduction does not fit, and the porting container was not used. rerun: true asks the orchestrator for one rerun of the failed musllinux job.
-
-  Next action: if the rerun of musllinux passes, the PR can merge. If it dies again (lost runner, SIGSEGV, SIGKILL or a hang in rustc on _xberg), set needs-maintainer. The musl-hosted rustc then cannot reliably build this cdylib on the riscv64 runner (gotcha 639), and targets cannot be dropped from the package file. The maintainer has to decide about the musllinux slot. If a log survives, look for OOM signs first (SIGKILL, "memory allocation of N bytes failed"). Those would point to fat LTO memory, not to the musl rustc.
+  Question for the maintainer: how should the musllinux slot be handled? Targets cannot be dropped from docs/packages/xberg.yaml by a worker.
+  (a) Try a lighter musllinux profile, such as CARGO_PROFILE_RELEASE_LTO=off with codegen-units=16 or CARGO_BUILD_JOBS=1. Set status porting with that instruction. The next worker commits it, and it costs another build of up to about 10 h, with no log if it dies again.
+  (b) Find out whether the riscv64 runners can give this job more memory, or a larger runner, then set porting to rebuild with fat LTO.
+  (c) Accept manylinux only. A maintainer has to remove the musllinux slots from docs/packages/xberg.yaml on main, and from the workflow; then set porting.
+  (d) Park the package until the musl rustc toolchain on riscv64 improves: status parked.
