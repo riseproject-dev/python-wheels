@@ -1,6 +1,6 @@
 status: porting
 version: 2026.5.1.0
-run: null
+run: 52768205199
 notes: |
   Port of 2026.5.1.0, still the latest release on PyPI on 2026-12-30. The
   package file on main also declares 2026.4.0.0, 2026.4.1.0 and 2026.5.0.0;
