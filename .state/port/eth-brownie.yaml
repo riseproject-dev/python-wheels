@@ -1,42 +1,19 @@
-status: blocked-on-dependency
+status: porting
 version: 1.22.2
-run: 52684691511
+run: null
 notes: |
-  Port worker 2026-12-30 (repair pass). PyPI latest is still 1.22.2, no
-  riscv64 wheel upstream, pypi.riseproject.dev/simple/eth-brownie/ is 404.
-  PR #6665 (draft, head 8c4616d21) is unchanged, with no comments or reviews.
+  Maintainer decision, 2026-12-30: eth-brownie is built without a test step, as upstream's
+  release.yaml builds it. Commit 86b3fd49e85 on package/eth-brownie (PR #6665) removes
+  cibw-test-command, cibw-test-groups and cibw-test-sources from build-eth-brownie.yml. Do not
+  add a test step back.
 
-  Build run 52684691511 (attempt 1) on the head: cp311/cp312/cp313/cp314
-  manylinux are green. On all 6 failed rows the wheel built and was
-  repaired. Each one failed later, when cibuildwheel installed the test
-  environment. That comes from eth-brownie 1.22.2's own hard pins in
-  Requires-Dist, so the failures are deterministic and not a flake:
-  - musllinux cp311, cp312, cp313, cp314, cp314t: pydantic-core==2.46.4 has
-    no musllinux riscv64 wheel. PyPI ships only manylinux_2_31_riscv64.
-    docs/packages/pydantic-core.yaml does not declare 2.46.4. The sdist
-    build fails with "Target triple not supported by rustup:
-    riscv64-unknown-linux-musl".
-  - manylinux cp314t: psutil==5.9.8 has no cp314t wheel. RISE has only
-    cp311-abi3 manylinux. The 5.9.8 sdist defines Py_LIMITED_API and fails on
-    3.14t ("The limited API is not currently supported in the free-threaded
-    build"). musllinux cp314t needs it as well, once pydantic-core is there.
-  The workflow itself has no defect to repair, and dropping the rows is not
-  allowed.
+  Why: build run 52684691511 on head 8c4616d21 built and repaired the wheel on all 10 rows. Six
+  rows then failed while cibuildwheel installed the wheel to test it, because eth-brownie
+  1.22.2 pins every dependency exactly (its Requires-Dist is upstream's lock file):
+  - musllinux cp311, cp312, cp313, cp314, cp314t: pydantic-core==2.46.4 has no musllinux
+    riscv64 wheel.
+  - manylinux cp314t: psutil==5.9.8 has no free-threaded wheel on any platform.
+  Upstream publishes the same targets and never installs its wheels in the release build.
 
-  No blocked_on entry is set: the orchestrator cannot express these gaps.
-  pydantic-core==2.46.4 would count as available right away, because PyPI
-  has manylinux riscv64 wheels. psutil==5.9.8 is declared and not pending.
-  Maintainer action that unblocks the port:
-  1. Declare pydantic-core 2.46.4 in docs/packages/pydantic-core.yaml with
-     the musllinux slots 3.11, 3.12, 3.13, 3.14 and 3.14t, and backfill it.
-  2. Add a 3.14t:manylinux and a 3.14t:musllinux target to psutil 5.9.8.
-     This probably needs a patch so that the 5.9.8 build does not define
-     Py_LIMITED_API on free-threaded CPython. Upstream added that only in
-     psutil 7.1.2.
-  Once both are published, set status: porting and run: null. A new build
-  of 1.22.2 on the PR branch then needs no workflow change.
-
-  Nothing was run locally in this pass: the failures are resolver gaps that
-  the CI log shows. The earlier local cp312 build in porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba
-  passed 113 tests, which matches the green manylinux rows in CI.
+  Next: a new build of 1.22.2 on the new head of the pull request. The published wheels cannot
+  be installed on musllinux or on cp314t until those two dependencies have wheels there.
