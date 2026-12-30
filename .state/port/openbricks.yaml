@@ -1,73 +1,140 @@
-status: porting
+status: blocked-on-dependency
 version: 4.36.0
-worker: 52802073065
+blocked_on:
+- mujoco==3.12.0
 notes: |
-  Triaged 2026-12-30 against openbricks 4.36.0 (latest on PyPI).
+  Port worker 2026-12-30, version 4.36.0 (still the latest on PyPI). No branch
+  or pull request exists; triage holds (no riscv64 wheel on PyPI or RISE).
 
-  Gap: PyPI ships cp39-cp314 wheels for manylinux x86_64
-  (manylinux1/_2_5/_2_28), macOS universal2 and win_amd64 only, plus an
-  sdist. There is no riscv64 wheel, pypi.riseproject.dev/simple/openbricks/
-  returns 404, main has no build-openbricks.yml and no package/openbricks
-  branch or pull request exists. check_versions.py --python-targets gives
-  3.11-3.14 manylinux, and no musllinux because upstream skips it.
+  Blocked on mujoco==3.12.0 for cp311 only. Upstream's host suite (the [sim]
+  extra, mujoco>=3.2,<3.13) needs mujoco 3.12: with 3.11.0,
+  tests/test_shim.py::ShimQTRTests::test_right_edge_follower_tracks_the_line_and_stops_at_the_bar
+  fails ("wandered 55 mm off", limit 30). That reproduces identically on x86_64
+  with mujoco 3.11.0 and passes there with 3.12.0, so it is the mujoco version,
+  not riscv64. RISE has mujoco 3.12.0 for cp312-cp314 only;
+  docs/packages/mujoco.yaml declares its 3.11:manylinux slot but it was never
+  built (3.12.0 is pending on main, with no backfill state file). cp312-cp314
+  have mujoco 3.12.0 and are not blocked. Every other dependency resolved to a
+  riscv64 wheel (mpy-cross 1.29.0.post2, cryptography, cffi, numpy, pyyaml,
+  coverage, dbus-fast and glfw from RISE; esptool 5.7.0 sdist builds pure).
 
-  Source and license: https://github.com/1e0ng/openbricks is a monorepo. The
-  PyPI distribution is built from tools/openbricks/, not from the firmware at
-  the root. The release tag is cli/v4.36.0, which upstream's ci.yaml
-  publish-openbricks job keys on (refs/tags/cli/v*). v4.36.0 is the firmware
-  tag and points at the same commit 8a116230ee34. Root LICENSE is MIT
-  ("The openbricks contributors"), and pyproject has license = {text = "MIT"}.
+  Validated locally in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU (binfmt flags POCF), running cibuildwheel 4.2.0 with the
+  workflow's exact CIBW_* settings and the host Docker socket (for the
+  manylinux_2_39_riscv64 image):
+  - cp312: built openbricks-4.36.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    (openbricks_sim/_native riscv64 .so, dist-info/licenses/LICENSE), then the
+    full test command passed: 1009 passed, 30 skipped, 1 deselected, and all
+    headless sim previews. 39 minutes.
+  - cp311 (earlier unittest-based command): wheel built; 2 failures, the
+    mujoco 3.11 drift above and test_hubcache's read-only-file test, which
+    fails because the cibuildwheel container runs as root (fixed below by the
+    deselect). About 40 minutes.
 
-  Build system: setuptools (pyproject.toml plus setup.py). setup.py builds a
-  single Extension, openbricks_sim._native, from
-  native/openbricks_sim_native.c and six native/_shared/*_core.c files. It
-  copies those files from ../../native/user_c_modules/openbricks and the
-  firmware package from ../../openbricks at build time, so the build needs a
-  full repo checkout, or the sdist that MANIFEST.in bundles. The
-  native/micropython submodule is not needed. setup.py also requires the
-  committed openbricks_dev/_docs/offline-docs.zip, which is present at the
-  tag. The C is portable, with no SIMD, inline asm or arch code.
-  Upstream recipe (.github/workflows/ci.yaml at cli/v4.36.0): the
-  build-openbricks-sdist job runs python -m build --sdist in tools/openbricks.
-  The build-openbricks-wheels job runs pypa/cibuildwheel@v4.2.1 with
-  package-dir tools/openbricks, and reads [tool.cibuildwheel] in
-  tools/openbricks/pyproject.toml: build cp39-cp314, skip musllinux, i686
-  and win32. The cibuildwheel test-command is:
-    python -c "from openbricks_sim import _native; assert hasattr(_native, \"TrapezoidalProfile\"); import openbricks.parameters; print(_native.__file__)"
-  The fuller host suite (openbricks-host job) runs
-  pip install -e ".[sim,dev]", then
-  python -m unittest discover -s tests -t . in tools/openbricks, plus
-  openbricks --help and openbricks sim preview --headless smoke tests.
+  Next action, once mujoco==3.12.0 is published for cp311: commit this
+  workflow, which was validated as written, as
+  .github/workflows/build-openbricks.yml on package/openbricks, no patches and
+  no package file change, then open the pull request. Lead: "Compiles the
+  openbricks_sim._native C extension (motion cores shared with the firmware)."
+  Differs from upstream: the root LICENSE is copied into tools/openbricks so the
+  wheel carries it. Testing: upstream's cibuildwheel test-command plus its host
+  suite with [sim,dev] under pytest, installed packages staged beside the tests,
+  the sdist/wheel-rebuild modules ignored, one root-only test deselected.
 
-  Dependency audit (all targets are cp311-cp314 manylinux riscv64):
-  - mpy-cross==1.29.0.post2 is an exact hard pin and was the previous
-    blocker. RISE now builds and publishes it: release
-    mpy-cross-v1.29.0.post2-20261230155529 has
-    mpy_cross-1.29.0.post2-py2.py3-none-manylinux_2_39_riscv64.whl, and
-    docs/packages/mpy-cross.yaml has the tag. The simple index still returned
-    404 just after the publish, until the site regenerated. Check that it is
-    listed before the first build.
-  - cryptography: RISE has cp311-abi3 manylinux riscv64 (51.0.1). cffi: RISE
-    has cp311-cp314 manylinux riscv64 (2.1.1).
-  - bleak is py3-none-any. On Linux it needs dbus-fast, which PyPI ships for
-    riscv64 (cp311-cp314 manylinux_2_31).
-  - pyserial, mpremote (platformdirs), reedsolo, intelhex, rich-click, click,
-    esp-pylib and rich are py3-none-any. esptool 5.7.0 is sdist-only on PyPI,
-    a pure Python build that works on every arch.
-  - The dev extra needs pyyaml. PyPI has only the 6.0.5 sdist, RISE has
-    6.0.4 wheels, and the sdist falls back to pure Python anyway.
-  - The sim extra (test only) needs mujoco>=3.2,<3.13. RISE has mujoco 3.11.0
-    for cp311-cp314 and 3.12.0 for cp312-cp314. mujoco 3.11/3.12 pull in
-    glfw (a PyPI sdist only) and pyopengl (pure). numpy is on RISE.
+  # SPDX-FileCopyrightText: 2026 The RISE Project
+  # SPDX-License-Identifier: MIT
+  ---
+  # This workflow is based on upstream's own wheel builder:
+  #   https://github.com/1e0ng/openbricks/blob/cli/v4.36.0/.github/workflows/ci.yaml
+  name: Build openbricks wheels (riscv64)
 
-  Risks for the port worker:
-  - Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
-    PIP_PREFER_BINARY=true in the test environment, for mpy-cross,
-    cryptography and cffi. The cibuildwheel test-command installs the
-    wheel's runtime deps, which include the mpy-cross pin.
-  - The build input must come from the repo checkout at cli/v<version>
-    (package-dir tools/openbricks), or from an sdist built there. The
-    version is read from openbricks_dev.__version__.
-  - Running the [sim] test suite on riscv64 pulls mujoco and glfw, which
-    may need a source build. The cibuildwheel test-command alone needs no
-    sim extra.
+  on:
+    workflow_dispatch:
+      inputs:
+        version:
+          description: 'Version glob to (re)build; empty builds every version of docs/packages/openbricks.yaml not released yet'
+          required: false
+          default: ''
+        cancel-in-progress:
+          description: Cancel an in-progress run in the same concurrency group.
+          required: false
+          type: boolean
+          default: true
+    pull_request:
+      branches: [main]
+      paths:
+        - '.github/workflows/build-openbricks.yml'
+        - 'docs/packages/openbricks.yaml'
+
+  concurrency:
+    group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+    cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+  permissions:
+    contents: read  # to fetch code (actions/checkout)
+
+  jobs:
+    setup:
+      uses: $/.github/workflows/_setup.yml
+      with:
+        package: openbricks
+        version: ${{ inputs.version }}
+
+    build_wheels:
+      needs: [setup]
+      if: needs.setup.outputs.versions != '[]'
+      name: Build openbricks ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      strategy:
+        fail-fast: ${{ github.event_name == 'pull_request' }}
+        matrix:
+          include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+      uses: $/.github/workflows/_build-cibuildwheel.yml
+      with:
+        package: openbricks
+        version: ${{ matrix.version }}
+        repository: 1e0ng/openbricks
+        ref: cli/v${{ matrix.version }}
+        artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+        timeout-minutes: 120
+        # The MIT licence sits at the monorepo root, outside the package directory.
+        pre-build: |-
+          grep -qx '__version__ = "${{ matrix.version }}"' tools/openbricks/openbricks_dev/__init__.py
+          cp LICENSE tools/openbricks/
+        cibw-package-dir: tools/openbricks
+        cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+        cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+        cibw-test-extras: sim,dev
+        cibw-test-sources: tools/openbricks/tests tools/openbricks/examples tools/openbricks/pyproject.toml tools/openbricks/README.md tools/sim/assets examples
+        # Upstream's wheel test, then its host suite against the installed packages, staged beside
+        # the tests, which read their data from the package tree. The two ignored modules rebuild the
+        # sdist and the wheel from the checkout; the deselected test expects a 0444 file to be
+        # unwritable, which root in the build container is not held to.
+        cibw-test-command: |-
+          set -eu
+          python -c "from openbricks_sim import _native; assert hasattr(_native, \"TrapezoidalProfile\"); import openbricks.parameters; print(_native.__file__)"
+          cd openbricks/tools/openbricks
+          for module in openbricks openbricks_dev openbricks_sim; do cp -a "$(python -c "import $module, os; print(os.path.dirname($module.__file__))")" "$module"; done
+          ls openbricks_sim/_native.*.so
+          python -m pytest tests -p no:cacheprovider --ignore=tests/test_sdist_build.py --ignore=tests/test_wheel_bundles_worlds.py --deselect tests/test_hubcache.py::HubCacheTests::test_forget_on_a_read_only_file_is_silent
+          openbricks --help
+          openbricks sim --help
+          for world in empty wro-2026-elementary wro-2026-junior wro-2026-senior practice-zones; do openbricks sim preview --headless --duration 0.2 --world "$world"; done
+
+    publish:
+      name: Publish openbricks ${{ matrix.version }}
+      needs: [setup, build_wheels]
+      if: needs.setup.outputs.versions != '[]'
+      strategy:
+        fail-fast: false
+        matrix:
+          version: ${{ fromJSON(needs.setup.outputs.versions) }}
+      permissions:
+        contents: write
+        pull-requests: write
+      uses: $/.github/workflows/_publish-wheel.yml
+      secrets:
+        app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+      with:
+        matrix: ${{ needs.setup.outputs.matrix }}
+        package: openbricks
+        version: ${{ matrix.version }}
