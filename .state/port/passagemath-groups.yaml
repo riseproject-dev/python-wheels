@@ -1,8 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-gap==10.8.17
-- passagemath-modules==10.8.17
-- passagemath-flint==10.8.17
+status: queued
 notes: |
   RE-TRIAGED 2026-12-28 against the latest PyPI release 10.8.17 (sdist
   pyproject.toml; source https://github.com/passagemath/passagemath, license
@@ -26,3 +22,5 @@ notes: |
   (the build should mirror the sibling passagemath-* workflows on main,
   e.g. build-passagemath-combinat.yml). If upstream moves on to 10.8.18 by
   then, the siblings' versions must follow the same ~= pin.
+
+  Unblocked by the orchestrator: passagemath-gap==10.8.17, passagemath-modules==10.8.17, passagemath-flint==10.8.17 now available.
