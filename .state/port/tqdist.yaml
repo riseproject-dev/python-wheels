@@ -1,2 +1,14 @@
-status: queued
-worker: 52738500652
+status: no-gap
+notes: |
+  No riscv64 gap (gotcha 50: upstream ships no Linux wheel on any architecture).
+  PyPI tqdist (checked 2026-12-30): latest info.version is 1.1, whose only file is
+  tqdist-1.1-cp38-cp38-macosx_10_9_x86_64.whl (2021-07-10), with no sdist. Release
+  1.0 has a tqdist-1.0.tar.gz sdist plus cp37/cp38/cp39 macosx_10_9_x86_64 wheels.
+  No manylinux or musllinux wheel exists for any version or architecture, so x86_64
+  and aarch64 Linux users build from the 1.0 sdist exactly as riscv64 users would;
+  check_versions.py would derive no Linux target from what upstream publishes.
+  Source: github.com/uym2/tripVote, directory tqDist (C++ extension built with
+  CMake/setup.py, LGPL-3.0 per the repo license). No PyPI release since 2021, and the
+  wheels top out at cp39. Not on main, no package/tqdist PR, and
+  pypi.riseproject.dev/simple/tqdist/ answers 404.
+  Revisit only if upstream publishes Linux wheels for another architecture.
