@@ -1,6 +1,6 @@
 status: porting
 version: 10.8.17
-run: null
+run: 52691321292
 notes: |
   Repair 2026-12-30 of PR #6659 (draft, no review or comment). PyPI latest is still 10.8.17; the package file also declares 10.8.12-10.8.16, built on main after the merge. RISE simple page still 404s.
   Build run 52655149833 (dispatch on af82be5b, attempt 1): the three manylinux rows passed. cp311-musllinux and cp312-abi3-musllinux failed in the test after about 41 min, because sympow exited with 255 on [1,-1,0,-79,289]. cp314t-musllinux was cancelled.
