@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 3.2.1.1
 notes: |
   Triaged 2026-12-30. Real gap: crocoddyl 3.2.1.1 (PyPI latest, requires_python >=3.10) ships
