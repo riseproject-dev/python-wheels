@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/libcrocoddyl.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -107,7 +106,7 @@ State files:
 | [openslide-bin:4.0.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openslide-bin/4.0.1.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openvino/2026.5.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52528366057) |  |  |  |
 | [optimaru:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/optimaru/0.22.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [osqp:1.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/osqp/1.1.3.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52671007664) |  |  | build dispatched |
+| [osqp:1.1.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/osqp/1.1.3.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52671007664) |  |  |  |
 | [oss-harmony:0.0.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/oss-harmony/0.0.12.yaml) | backfilling |  |  |  |  | build waits for room |
 | [ouster-sdk:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ouster-sdk/2.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [oxbow:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/oxbow/0.8.4.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -116,14 +115,14 @@ State files:
 | [passagemath-brial:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-brial/10.8.17.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52649366647) |  |  |  |
 | [passagemath-cddlib:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cddlib/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
-| [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
-| [passagemath-gap:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-gap/10.8.17.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52661099578) |  |  |  |
-| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
+| [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
+| [passagemath-gap:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-gap/10.8.17.yaml) | backfilling | 0 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52661099578) |  |  |  |
+| [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-kissat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-libbraiding:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-lrslib:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-lrslib/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-ntl/10.8.17.yaml) | backfilling | 8 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52663395985) |  |  |  |
+| [passagemath-ntl:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-ntl/10.8.17.yaml) | backfilling | 7 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52663395985) |  |  |  |
 | [passagemath-rubiks:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-rubiks/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-sirocco:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-sirocco/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pcapy-ng:2.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pcapy-ng/2.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -151,13 +150,13 @@ State files:
 | [pyopencl:2026.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyopencl/2026.1.5.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyroomacoustics:0.11.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyroomacoustics/0.11.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pysequoia:0.1.37](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pysequoia/0.1.37.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pyside6:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6/6.12.0.yaml) | backfilling |  |  |  |  | dispatch failed |
-| [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  |  |  | dispatch failed |
+| [pyside6:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6/6.12.0.yaml) | backfilling |  |  |  |  | build waits for room |
+| [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pysoem:1.1.14](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pysoem/1.1.14.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pytetwild:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytetwild/0.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [python-libsbml:5.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/python-libsbml/5.22.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pytket:2.18.6](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytket/2.18.6.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52664548535) |  |  |  |
+| [pytomlpp:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytomlpp/1.1.0.yaml) | backfilling | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52664548535) |  |  |  |
 | [pytrilogy:0.3.610](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pytrilogy/0.3.610.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyvista-zstd:0.8.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyvista-zstd/0.8.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [quantile-forest:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/quantile-forest/1.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -197,7 +196,7 @@ State files:
 | [warp-lang:1.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/warp-lang/1.14.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52628655062) |  |  |  |
 | [whenever:0.11.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/whenever/0.11.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [wxpython:4.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/wxpython/4.4.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/xinterp/0.2.1.yaml) | backfilling | 11 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52664772007) |  |  |  |
+| [xinterp:0.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/xinterp/0.2.1.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52664772007) |  |  |  |
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
