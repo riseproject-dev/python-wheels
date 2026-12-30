@@ -1,6 +1,6 @@
 status: porting
 version: 2.4.4
-run: null
+run: 52724390416
 notes: |
   Port in flight: .github/workflows/build-hpp-fcl.yml committed on package/hpp-fcl (one commit), no patches, no change to docs/packages/hpp-fcl.yaml. PyPI latest is still 2.4.4 (frozen; upstream moved to coal). No pull request existed before this run.
   Workflow: cmake-wheel/hpp-fcl tag v2.4.4.c3 with submodules, cibuildwheel per setup-matrix row (cp311/cp312 x manylinux/musllinux), upstream's x86_64 env (CMEEL_JOBS=1, CMEEL_TEST_JOBS=1, CMEEL_RUN_TESTS=ON) plus PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and PIP_PREFER_BINARY=true, repair "cp {wheel} {dest_dir}" (upstream skips repair). verify_wheels checks the wheel tag, cmeel.prefix/lib/libhpp-fcl.so, the hppfcl extension and LICENSE, and on manylinux rows installs the wheel with uv and runs a collide/distance smoke test.
