@@ -1,0 +1,57 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] llvm_state: state the RV64GC features and lp64d ABI on riscv64
+
+LLVM detects the riscv64 host features with the riscv_hwprobe syscall. Where
+that syscall is unavailable, as in a container whose seccomp profile predates
+it, detectHost() reports no feature at all. The JIT then generates soft-float
+code with the lp64 ABI, and every integrator fails to materialise because
+__adddf3, __muldf3 and the other soft-float libcalls cannot be resolved.
+
+Linux on riscv64 requires RV64GC and the lp64d ABI, so add those features and
+that ABI to the host JITTargetMachineBuilder in both places that create it.
+
+Upstream-Status: To upstream [the riscv64 JIT generates soft-float code when riscv_hwprobe is unavailable]
+---
+diff --git a/src/llvm_state.cpp b/src/llvm_state.cpp
+index 2afb0fc..d1a370a 100644
+--- a/src/llvm_state.cpp
++++ b/src/llvm_state.cpp
+@@ -174,11 +174,28 @@ const boost::regex ppc_regex_pattern("pwr([1-9][0-9]*)");
+ // NOLINTNEXTLINE(cert-err58-cpp,bugprone-throwing-static-initialization)
+ const boost::regex zen_regex_pattern("znver([1-9][0-9]*)");
+ 
++// Helper to create a JITTargetMachineBuilder for the host system.
++llvm::Expected<llvm::orc::JITTargetMachineBuilder> detect_host_jtmb()
++{
++    auto jtmb = llvm::orc::JITTargetMachineBuilder::detectHost();
++
++    // NOTE: on riscv64, LLVM detects the host features via the riscv_hwprobe syscall. Where that syscall is
++    // unavailable (e.g., in a container whose seccomp profile predates it), no feature is reported, and LLVM then
++    // generates soft-float code with the lp64 ABI, whose libcalls (__adddf3, ...) cannot be resolved by the JIT.
++    // Linux on riscv64 requires RV64GC and the lp64d ABI, so state them explicitly.
++    if (jtmb && jtmb->getTargetTriple().isRISCV64()) {
++        jtmb->addFeatures({"+m", "+a", "+f", "+d", "+c", "+zicsr", "+zifencei"});
++        jtmb->getOptions().MCOptions.ABIName = "lp64d";
++    }
++
++    return jtmb;
++}
++
+ // Helper function to detect specific features
+ // on the host machine via LLVM's machinery.
+ target_features get_target_features_impl()
+ {
+-    auto jtmb = llvm::orc::JITTargetMachineBuilder::detectHost();
++    auto jtmb = detect_host_jtmb();
+     if (!jtmb) [[unlikely]] {
+         throw_llvm_error("Error creating a JITTargetMachineBuilder for the host system.", jtmb.takeError());
+     }
+@@ -312,7 +329,7 @@ llvm::orc::JITTargetMachineBuilder create_jit_tmb(const unsigned opt_level, cons
+     using cg_opt_level = llvm::CodeGenOptLevel;
+ 
+     // Try creating the target machine builder.
+-    auto jtmb = llvm::orc::JITTargetMachineBuilder::detectHost();
++    auto jtmb = detect_host_jtmb();
+     if (!jtmb) [[unlikely]] {
+         // LCOV_EXCL_START
+         throw_llvm_error("Error creating a JITTargetMachineBuilder for the host system.", jtmb.takeError());
