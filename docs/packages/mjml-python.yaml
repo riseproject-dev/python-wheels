@@ -13,6 +13,13 @@ versions:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
 - version: 1.5.0
+  tag: mjml-python-v1.5.0-20261230114021
   files:
   - python: 3.11-abi3:manylinux
+    filename: mjml_python-1.5.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cff2740c516720c0b5b3794248e9691bb34bdced6d6392f961827cc5f691dcc2
+    requires-python: '>=3.8'
   - python: 3.11-abi3:musllinux
+    filename: mjml_python-1.5.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 05cf23c768dd0a14940682ef860335dcd472983262ef06d9453f78419d8ff750
+    requires-python: '>=3.8'
