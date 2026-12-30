@@ -1,6 +1,6 @@
 status: porting
 version: 2025.9.18
-run: null
+run: 52669502783
 notes: |
   Port 2026-12-30: one commit on package/cmeel-spral adds .github/workflows/build-cmeel-spral.yml (no patches, package file unchanged). PyPI's latest is still 2025.9.18 (build number 2, tag v2025.09.18.c2); no riscv64 wheel on PyPI or pypi.riseproject.dev; no earlier package/cmeel-spral branch or pull request.
   Workflow: copies build-cmeel-automake.yml. Setup matrix row 3.11:manylinux gives one py3-none-manylinux_riscv64 wheel (has-sitelib = false). ref '' and pre-build fetches the tag, because the tag zero-pads month/day (v%s.%02d.%02d.c2) that the wheel version drops. pre-build adds install(FILES .../spral-prefix/src/spral/LICENCE) to CMakeLists.txt, because upstream's wheel ships no licence. CIBW env: CMEEL_LOG_LEVEL=DEBUG, PIP_EXTRA_INDEX_URL=RISE, PIP_PREFER_BINARY=true. Repair is "cp {wheel} {dest_dir}", matching upstream's disabled repair. Test: installs cmeel plus upstream's DEPS with uv from RISE, then the wheel with --no-index, then runs examples C/ssidss_c, Fortran/ssidss, C/lsmrs_c, Fortran/lsmrs, C/auction_syms_c and Fortran/random_matrixs with LD_LIBRARY_PATH=cmeel.prefix/lib and OMP_CANCELLATION=TRUE and OMP_PROC_BIND=TRUE. Without cancellation SSIDS fails with flag -53, verified locally.

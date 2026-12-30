@@ -1,6 +1,6 @@
 status: porting
 version: 0.1.0
-run: null
+run: 52669496064
 notes: |
   Port of 0.1.0 (still the only PyPI release; requires-python >=3.12; RISE /simple/mirage-solana/ 404). No package/mirage-solana branch or pull request existed before this run.
   Workflow: build-mirage-solana.yml via _build-cibuildwheel.yml, source pypi-sdist (upstream repository is private/404), setup matrix rows cp312 and cp313 manylinux. Rust stable via rustup in before-all; PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 as upstream's Makefile sets it (pyo3 0.20.3 stops at 3.12). Tests: upstream's pytest suite from the sdist (tests/ + pyproject.toml for asyncio_mode=auto), run from the staged mirage-solana/ dir, with -p no:pytest_anchorpy (anchorpy's plugin needs its [pytest] extra: pytest<8, pytest-xprocess<0.19) and 7 deselected tests that fail identically against upstream's own x86_64 cp312 wheel (stale assertions in test_integration full_flow/unshield_flow, test_shield x2, test_x402 x3). Test env adds the RISE index with PIP_PREFER_BINARY.
