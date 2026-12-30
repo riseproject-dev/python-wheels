@@ -1,2 +1,57 @@
-status: queued
-worker: 52738476719
+status: triaged
+version: 1.29.0.post2
+notes: |
+  Genuine riscv64 gap. mpy-cross 1.29.0.post2 (latest on PyPI, no sdist)
+  ships only py2.py3-none-<platform> wheels: manylinux1 x86_64/i686,
+  manylinux2014 aarch64/armv7l, macOS universal2, win32/win_amd64. No
+  riscv64 wheel on PyPI or pypi.riseproject.dev. The wheel is not pure: it
+  is the micropython mpy-cross C executable (dynamically linked, NEEDED
+  libc/libm only), installed as package data, which mpy_cross/__init__.py
+  runs with subprocess (gotchas 81/145: py3-none tag with compiled content).
+  No ABI tag, so one build per version covers every interpreter; the
+  package file has the single row 3.11:manylinux.
+
+  Source and recipe: https://gitlab.com/alelec/mpy_cross, tag v1.29.0
+  (commit f33592d), with submodule micropython pinned at 0fd6c573e
+  (micropython v1.29.0). The wrapper files in the released wheel match
+  that tag. Recipe is .gitlab-ci.yml:
+  - binaries stage: `make -C micropython/mpy-cross`, then move
+    micropython/mpy-cross/build/mpy-cross to ./mpy_cross/.
+  - archive stage: downloads mpy-cross binaries of older tags from old
+    GitLab CI artifacts into mpy_cross/archive/<ver>/mpy-cross, for the
+    versions of `python3 mpy_cross/versions.py`. The aarch64 wheel has
+    v1.9.3, v1.11, v1.12, v1.19, v1.20.0, v1.22.0, v1.23.0 (not v1.9,
+    v1.5.1). For riscv64 these must be built from source: check out each
+    micropython tag and run make -C mpy-cross. These are used by
+    `mpy-cross -c/--compat <ver>` and `-b <bytecode>`.
+  - usage stage: `python -m mpy_cross --help > usage.txt`;
+    check_versions: `./mpy-cross --version` bytecode must be listed by
+    `python mpy_cross/versions.py -b`.
+  - wheel stage: `PLATFORM_TAG=<tag> MPY_CROSS_USAGE=usage.txt
+    python -m build --wheel`, with RE_RELEASE=2 for the .post2 suffix.
+    setup.py takes the version from the micropython submodule with
+    setuptools-scm (root=micropython), so the submodule must be on the
+    exact v1.29.0 tag with tags fetched; without RE_RELEASE=2 the version
+    is 1.29.0, not 1.29.0.post2. The wheel tag is py2.py3-none-PLATFORM_TAG.
+  Build deps: setuptools>=70.1, setuptools-scm>=9 (pure Python), make,
+  a C compiler and python3 (qstr generation). No runtime dependencies.
+  Test: run the installed `mpy-cross --version`, `python -m mpy_cross
+  --help`, compile a .py file to .mpy, and `mpy-cross -c v1.12 ...` to
+  exercise an archive binary; `file` every binary to check it is riscv64.
+
+  riscv64 support: micropython v1.29.0 py/nlr.h has native __riscv
+  (rv32/rv64) NLR. v1.9.3, v1.11 and v1.12 fall back to
+  MICROPY_NLR_SETJMP for unknown arches, so they should build too.
+
+  License: MIT (wrapper LICENSE at the tag; micropython is MIT too).
+
+  Risks:
+  - Old micropython tags (v1.9.3 to v1.12) with a modern GCC may fail on
+    -Werror warnings; upstream's macOS job already passes
+    CFLAGS_EXTRA="-Wno-unused-but-set-variable -Wno-array-bounds".
+    Use CFLAGS_EXTRA rather than patching, where it suffices.
+  - Upstream's aarch64 wheel carries an x86-64 archive/v1.11 binary
+    (upstream packaging bug); do not copy that, build all for riscv64.
+  - Building the archive needs the micropython submodule checked out at
+    each older tag, then returned to v1.29.0 before the wheel build so
+    setuptools-scm gives the right version.
