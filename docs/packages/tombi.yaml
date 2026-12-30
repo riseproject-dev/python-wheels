@@ -739,3 +739,7 @@ versions:
   files:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
+- version: 1.12.11
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
