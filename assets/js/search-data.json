@@ -8520,7 +8520,7 @@
   },"1217": {
     "doc": "coal",
     "title": "coal",
-    "content": "Source code: https://github.com/cmake-wheel/coal.git . Select version: 3.0.3 (latest) pip install coal --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: coal-v3.0.3-20261220050947 . ",
+    "content": "Source code: https://github.com/cmake-wheel/coal.git . Select version: 3.0.3 (latest) pip install coal --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: coal-v3.0.3-20261230124629 . ",
     "url": "/project/coal/#coal",
     
     "relUrl": "/project/coal/#coal"
