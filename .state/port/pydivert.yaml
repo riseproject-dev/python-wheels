@@ -1,5 +1,8 @@
-status: blocked-on-dependency
+status: blocked
 notes: |
+  2026-12-30: status changed from blocked-on-dependency to blocked. The missing piece is
+  not a PyPI distribution, so no blocked_on entry can name it and no tick can clear it.
+
   Re-triaged 2026-12-28. Still blocked, on a native binary that is not a PyPI
   distribution, so blocked_on cannot name it: a maintainer must requeue the
   package by hand (set status: queued) once the condition below holds.

@@ -118,15 +118,36 @@ notes: |
   orchestrator returns the package to the port flow once every entry is
   available. An entry `name==version` whose version is declared in
   `docs/packages/<name>.yaml` is available once that version is no longer
-  pending, and it puts that version ahead in the backfill order. Any other
-  entry is available with a riscv64 wheel on PyPI or on pypi.riseproject.dev:
-  a bare name is checked against the latest PyPI release and any RISE release,
-  `name==version` against that version. List only entries that are not
-  available today. When `main` builds `<name>` and its package file does not
-  declare the version you need, list it all the same: the orchestrator has a
-  backfill worker declare it, and builds it. Leave `blocked_on` out when the
-  missing piece cannot be written that way; the maintainer then unblocks the
-  package by hand.
+  pending, and it puts that version ahead in the backfill order. An entry
+  that `main` does not declare is checked against the riscv64 wheels on PyPI
+  and on pypi.riseproject.dev: of the latest PyPI release and any RISE
+  release for a bare name, of that version for `name==version`.
+  - A release is not enough. The entry is available only when every
+    interpreter and platform that the build of your version runs on has a
+    wheel that it installs: the rows of the setup matrix of your version on
+    `main`. A dependency with manylinux wheels only blocks a build that has a
+    musllinux job, and one with no `cp314t` wheel blocks a free-threaded job.
+    An ABI3 wheel serves its own CPython release and the later ones, and no
+    free-threaded interpreter.
+  - A `py3-none-any` wheel serves every interpreter: such a dependency needs
+    no port, so do not list it. A `py3-none-manylinux` or `py3-none-musllinux`
+    wheel is built for one architecture, and must be ported: list it while it
+    has no riscv64 wheel for one of your platforms.
+  - So list a dependency that lacks a wheel for one of your targets, even
+    when it has wheels for the others. List only entries that are not
+    available today.
+  - When `main` builds `<name>` and its package file does not declare the
+    version you need, list it all the same: the orchestrator has a backfill
+    worker declare it, with the targets that upstream does not ship, and
+    builds it.
+  - When `main` declares that version, has published it, and it lacks one of
+    your targets, list it too and say in `notes` which target its package
+    file needs: the orchestrator adds no target, a maintainer does.
+  - `blocked-on-dependency` always has at least one entry: with none, the
+    run records `needs-maintainer`. When the missing piece is not a PyPI
+    distribution, such as a release binary of another project, the status is
+    `blocked`: say in `notes` what has to exist before a maintainer queues it
+    again.
 - Keep `notes` factual and current: the evidence for the status, the dependency
   and blocker checks, what was validated locally, the pull request and run you
   acted on, and the exact next action. Every status other than `porting` needs

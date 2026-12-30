@@ -4,6 +4,13 @@ license: Apache-2.0
 versions:
 - version: 0.0.12
   license: Unknown
+  tag: oss-harmony-v0.0.12-20261230102638
   files:
   - python: 3.11-abi3:manylinux
+    filename: oss_harmony-0.0.12-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 45c61521066f91aa704be3844a4a65f41bacf235d80e2ebad0c5198be92f55db
+    requires-python: '>=3.8'
   - python: 3.11-abi3:musllinux
+    filename: oss_harmony-0.0.12-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 0693563ec724d676a3e4a1e8bb0585ab5ae27a368c37b489ecbf27f4de758708
+    requires-python: '>=3.8'

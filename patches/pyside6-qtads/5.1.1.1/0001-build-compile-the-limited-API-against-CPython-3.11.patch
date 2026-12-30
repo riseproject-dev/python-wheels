@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 30 Dec 2026 21:00:00 +0000
+Subject: [PATCH] build: compile the limited API against CPython 3.11
+
+RISE distributes CPython 3.11 and newer only. Raise Py_LIMITED_API from
+0x030A0000 to 0x030B0000 and tag the abi3 wheel cp311.
+
+Upstream-Status: Inappropriate [RISE distribution floor is CPython 3.11, irrelevant upstream]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 30cf38b..f832821 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -260,7 +260,7 @@ if(NOT WIN32)
+ target_compile_options(qtadvanceddocking-qt6 PRIVATE -Og -fPIC)
+ target_compile_options(${bindings_library} PRIVATE -Og -fPIC)
+ endif()
+-target_compile_definitions(${bindings_library} PRIVATE "-DPy_LIMITED_API=0x030A0000")
++target_compile_definitions(${bindings_library} PRIVATE "-DPy_LIMITED_API=0x030B0000")
+ 
+ # Adjust the name of generated module.
+ set_property(TARGET ${bindings_library} PROPERTY PREFIX "")
+diff --git a/setup.py b/setup.py
+index 72a798c..b90c906 100644
+--- a/setup.py
++++ b/setup.py
+@@ -29,8 +29,8 @@ class bdist_wheel_abi3(bdist_wheel):
+         python, abi, plat = super().get_tag()
+ 
+         if python.startswith("cp"):
+-            # on CPython, our wheels are abi3 and compatible back to 3.10
+-            return "cp310", "abi3", plat
++            # on CPython, our wheels are abi3 and compatible back to 3.11
++            return "cp311", "abi3", plat
+ 
+         return python, abi, plat
+ 

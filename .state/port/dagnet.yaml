@@ -1,0 +1,44 @@
+status: blocked-on-dependency
+blocked_on:
+- obstore==0.12.1
+notes: |
+  Gap: dagnet 0.40.1 (latest on PyPI) ships cp312-abi3 wheels for
+  manylinux_2_28 x86_64/aarch64, macOS arm64 and win_amd64, plus an sdist.
+  It has no riscv64 wheel, and nothing on pypi.riseproject.dev. The wheel
+  contains a compiled Rust extension (dagnet._native), so there is a real gap.
+  The expected target is 3.12-abi3:manylinux (requires-python >=3.12, pyo3
+  abi3-py312). Upstream ships no musllinux.
+
+  Blocker: dagnet requires obstore>=0.12.1,<0.13. main declares obstore
+  0.12.1 in docs/packages/obstore.yaml, but it is still pending. RISE has
+  0.12.0 only, and that version does not satisfy the pin. Triage dagnet
+  again once obstore 0.12.1 is published for 3.11-abi3:manylinux.
+
+  Other runtime deps resolve on riscv64: filelock, pathspec,
+  pydantic-settings and uuid6 ship py3-none-any. pydantic-core 2.50.5 has
+  riscv64 wheels on PyPI. psutil 7.2.2 (cp311-abi3 manylinux and musllinux)
+  and zstandard 0.25.0 (cp312+) are on RISE.
+
+  Handoff for the port:
+  - Source: https://github.com/sqlstack-io/dagnet, tag v0.40.1. License:
+    Apache-2.0 (the LICENSE file at the tag, and license = "Apache-2.0" in
+    pyproject.toml and Cargo.toml).
+  - Build: maturin>=1.16,<2, pinned to 1.16.0 in CI. maturin has a py3-none
+    riscv64 wheel. The workspace has 20 crates, with manifest-path
+    crates/dagnet-extension/Cargo.toml and rust-version 1.95 (edition 2024).
+  - Upstream recipe: .github/workflows/build-distributions.yml. It runs
+    `npm ci && npm run build` in ui/ (Node 24), then runs PyO3/maturin-action
+    with `--release --compression-level 9 --locked --features ui`,
+    manylinux 2_28 and DAGNET_UI_REQUIRED=1. The smoke test runs
+    `python -I tests/integration/src/dagnet/__root__/test_wheel.py` and
+    asserts `_native._UI_ASSET_COUNT > 0`. The sdist job repeats that test
+    after installing the sdist.
+  - Risk: the ui/ toolchain uses vite, rolldown, @tailwindcss/oxide and
+    lightningcss. Their native npm bindings have no linux-riscv64 package in
+    ui/package-lock.json. The UI output is arch-independent, so build it on
+    an x86_64 job and hand ui/app/build to the riscv64 build (or pass it with
+    DAGNET_UI_DIST).
+  - Crates: ring 0.17.14 (supports riscv64), rusqlite with bundled SQLite,
+    zstd-sys and openssl-sys. keyring pulls in dbus-secret-service and
+    openssl, so the build may need openssl-devel and dbus-devel in the
+    manylinux image.

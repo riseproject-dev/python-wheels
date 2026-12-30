@@ -1,74 +1,41 @@
-status: porting
+status: needs-maintainer
 version: 5.6.0
-worker: 52699776057
+run: null
 notes: |
-  Triage 2026-12-28. Gap is real: PyPI latest 5.6.0 (no sdist) ships
-  manylinux2014 x86_64 cp37-cp314 plus cp313t/cp314t, aarch64 cp37-cp313,
-  macOS and Windows wheels, and no riscv64 wheel. pypi.riseproject.dev has
-  no pvapy (404). No PR on package/pvapy. Targets from check_versions.py:
-  3.11, 3.12, 3.13, 3.14, 3.14t manylinux.
+  PR #6670 (draft), head 6d4f04e48, port of 5.6.0 (still PyPI's latest on
+  2026-12-30; pypi.riseproject.dev/simple/pvapy/ is 404). No review or
+  comment on the PR. No build has been dispatched on the head yet, because
+  the PR's check_patches is red.
 
-  Source and license: github.com/epics-base/pvaPy, tag 5.6.0
-  (451abf59d8b50b365ce50ad81fd486df823199d6). LICENSE is the EPICS Open
-  License (SPDX EPICS). The wheel also bundles Boost.Python/Boost.NumPy
-  built from source (BSL-1.0), hence "EPICS AND BSL-1.0". It bundles EPICS
-  base too, which is under the EPICS license.
+  The red check_patches (run 52762258394, and 52762256981) comes from main,
+  not from pvapy. The check diffs the PR's base.sha 4778cd5ae against the
+  merge commit, and that base is older than 58d61398c "warp-lang: fix build"
+  (main, 10:28), which added
+  patches/warp-lang/1.14.0/0005-clang-support-LLVM-19-22-APIs-and-fix-diagnostics-li.patch
+  with "Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147..., in v1.16.0]".
+  ci_scripts/check_patch.py rejects that: it wants exactly one bracketed
+  URL. It fails for current main too: check_patch.py 4778cd5ae origin/main
+  reports the same error. All three pvapy patches pass
+  (check_patch.py 06e92eb9a origin/package/pvapy reports no error).
+  A port branch may only touch pvapy files, so this worker cannot fix it,
+  and a rerun replays the same merge commit and fails again.
 
-  Build recipe, the piece the earlier pass did not find, is tools/pip/ at
-  the tag: tools/pip/Makefile runs epics-base-pip, pvapy-boost-pip and
-  pvapy-pip in that order, each `make` driving its build.linux.sh. Versions
-  are in configure/BUILD.conf: EPICS_BASE_VERSION=7.0.8.1,
-  BOOST_VERSION=1.87.0, PVAPY_USE_CPP11=1.
-  - epics-base-pip/build.linux.sh downloads
-    https://epics.anl.gov/download/base/base-7.0.8.1.tar.gz, edits
-    configure/CONFIG_SITE INSTALL_LOCATION and the CONFIG_SITE.Common.<arch>
-    files (a loop over linux-x86, linux-x86_64 and linux-aarch64 sets
-    COMMANDLINE_LIBRARY=EPICS and adds -std=c++11), then runs make, make
-    install and patchelf to $ORIGIN rpaths. EPICS 7 base contains every C++
-    module pvaccess links against: libcom, ca, database, pvData,
-    pvAccess, pvDatabase, pvaClient, normativeTypes.
-  - pvapy-boost-pip/build.linux.sh downloads boost 1.87.0 from sourceforge
-    and runs bootstrap.sh --with-libraries=python plus b2 for each
-    interpreter. It also builds boost_numpy, so numpy has to be installed at
-    build time.
-  - pvapy-pip: `pip wheel . -w dist -r requirements.txt` with
-    BUILD_CONF set. Its setup.py build_ext only runs build.linux.sh, which
-    downloads the pvaPy tag tarball from GitHub, runs `make configure
-    EPICS_BASE=... BOOST_ROOT=... PVAPY_ROOT=...` and `make`, plus `make doc`
-    (sphinx), copies the EPICS and Boost .so files into
-    pvaccess/lib/<EPICS_HOST_ARCH>/, sets the pvaccess.so rpath with
-    patchelf, removes libpython from NEEDED and strips. Build requirements:
-    tools/pip/pvapy-pip/requirements.build.txt (numpy pinned per python,
-    pytest, sphinx, sphinx_rtd_theme, auditwheel, patchelf needed).
-    Upstream has no GitHub Actions; jenkins/ holds only cloudbees scripts.
-    The upstream wheels carry a manylinux2014 tag, so the build presumably
-    runs in a manylinux container followed by auditwheel.
+  Question for the maintainer: fix the warp-lang 0005 header on main, for
+  example "Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/309c6147a6d19c3a01159a145d50c56ec1f34101]",
+  with "in v1.16.0" moved into the patch body. This also turns check_patches
+  red for every other PR whose base is older than 58d61398c. Then set this
+  file back to porting. The PR needs a new pull_request event so that the
+  check runs on a merge commit with the fixed patch: a push to
+  package/pvapy, or close and reopen the PR. If nothing is pushed, the
+  next worker should rebase package/pvapy on main. Every commit on it is
+  by the configured identity. If the header stays as it is, the PR cannot
+  merge.
 
-  Main riscv64 risk: EPICS base 7.0.8.1, and the 7.0 branch head, have no
-  linux-riscv64 target. configure/os has linux-aarch64 files and
-  src/tools/EpicsHostArch.pl has no riscv64 mapping, so EpicsHostArch
-  returns unsupported. A patch has to add CONFIG.Common.linux-riscv64,
-  CONFIG.linux-riscv64.Common, CONFIG.linux-riscv64.linux-riscv64,
-  CONFIG_SITE.Common.linux-riscv64 and CONFIG_SITE.linux-riscv64.linux-riscv64,
-  mirroring the five short aarch64 files (ARCH_CLASS = riscv64 includes
-  CONFIG.Common.linuxCommon), plus the EpicsHostArch.pl mapping. The
-  CONFIG_SITE loop in epics-base-pip/build.linux.sh also has to cover
-  linux-riscv64. The same libcom, pvData and pvAccess sources already build
-  on riscv64 in this repo's epicscorelibs port, whose only patch is a host
-  arch label. pvaccess is a large, slow build: EPICS base plus one Boost
-  build per interpreter. Building EPICS base once per job is acceptable.
-  Free-threaded 3.14t needs Boost.Python on a t interpreter; upstream ships
-  cp314t for x86_64, so it builds there.
-
-  Dependencies: the only runtime dependency is numpy>=2.0, or >=2.1 on
-  3.13+, and RISE has numpy riscv64 wheels. The optional extras
-  (pillow, h5py, hdf5plugin, pycryptodome, rsa, blosc, lz4, bitshuffle)
-  all have RISE riscv64 wheels except bitshuffle, which is only in extras
-  and requirements.optional.txt and not needed by the default tests.
-  The build tools are Boost and EPICS from tarballs, perl and make for
-  EPICS, and patchelf.
-
-  Tests: tools/pip/pvapy-pip/run_test.sh runs test/run_tests.sh, which
-  starts `python testServer.py 30` in the background and runs pytest -s on
-  the test*.py files that import pvaccess. That needs pytest and network
-  loopback for PVA/CA.
+  Earlier state, still valid: build 52728124058 (on 67f689fd8) had cp311,
+  cp312, cp313 and cp314 green (cp312 run_tests.sh, 114 passed). cp314t
+  failed on Boost.Python 1.87 ob_refcnt. Patch 0003 (backport of
+  boostorg/python cbdf1ce2, 3e7be69e and a40bb656) fixes it, and was
+  validated locally for cp314t under QEMU
+  (quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  1 h 30 min): wheel built, run_tests.sh 114 passed. This iteration ran no
+  local build: there was no pvapy failure to reproduce.

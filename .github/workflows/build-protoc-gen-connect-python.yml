@@ -102,7 +102,7 @@ jobs:
           version = os.environ["PROTOC_GEN_CONNECT_PYTHON_VERSION"]
           assert len(sys.argv) == 2, sys.argv
           wheel = sys.argv[1]
-          assert wheel.endswith(f"protoc_gen_connect_python-{version}-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl"), wheel
+          assert wheel.endswith(f"protoc_gen_connect_python-{version}-py3-none-manylinux_2_31_riscv64.whl"), wheel
           with zipfile.ZipFile(wheel) as zf:
               names = zf.namelist()
               binary = f"protoc_gen_connect_python-{version}.data/scripts/protoc-gen-connect-python"
@@ -164,12 +164,14 @@ jobs:
 
       # Upstream's `just checkgenerate` (buf + `go run` of the plugin) narrowed to the
       # installed binary: regenerating the committed *_connect.py must leave no diff.
+      # `--no-build` keeps uv on a grpcio-tools release that has a riscv64 wheel: an
+      # sdist-only release (1.86.1) compiles grpcio from source past the job timeout.
       - name: Test wheel
         run: |
           set -euo pipefail
           plugin=$(command -v protoc-gen-connect-python)
           protoc() {
-            uv run --no-project --python 3.12 --with grpcio-tools python -m grpc_tools.protoc \
+            uv run --no-build --no-project --python 3.12 --with grpcio-tools python -m grpc_tools.protoc \
               --plugin=protoc-gen-connect-python="$plugin" "$@"
           }
           (cd test && protoc -I proto --connect-python_out=imports=relative:. proto/haberdasher.proto)

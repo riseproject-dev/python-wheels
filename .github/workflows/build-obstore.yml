@@ -65,35 +65,38 @@ jobs:
                   # this era's pyo3 predates CPython 3.14.
                   for py in ("cp312", "cp313"):
                       rows.append({
-                          "version": v, "tag": py,
+                          "version": v, "tag": py, "platform": "manylinux",
                           "build": f"{py}-manylinux_riscv64", "features": "",
                           "test_ignore": "--ignore=tests/test_list.py",
                       })
               else:
-                  rows += [
-                      {
-                          "version": v, "tag": "cp311-abi3",
-                          "build": (
-                              "cp311-manylinux_riscv64 cp312-manylinux_riscv64 "
-                              "cp313-manylinux_riscv64 cp314-manylinux_riscv64"
-                          ),
-                          "features": "--features abi3-py311 --features pyo3/extension-module",
-                          "test_ignore": "",
-                      },
-                      {
-                          "version": v, "tag": "cp314t",
-                          "build": "cp314t-manylinux_riscv64",
-                          "features": "--features pyo3/extension-module",
-                          "test_ignore": "",
-                      },
-                  ]
+                  # Every declared target of these versions has a manylinux
+                  # and a musllinux slot, and the publish job requires both.
+                  for plat in ("manylinux", "musllinux"):
+                      rows += [
+                          {
+                              "version": v, "tag": "cp311-abi3", "platform": plat,
+                              "build": " ".join(
+                                  f"{py}-{plat}_riscv64"
+                                  for py in ("cp311", "cp312", "cp313", "cp314")
+                              ),
+                              "features": "--features abi3-py311 --features pyo3/extension-module",
+                              "test_ignore": "",
+                          },
+                          {
+                              "version": v, "tag": "cp314t", "platform": plat,
+                              "build": f"cp314t-{plat}_riscv64",
+                              "features": "--features pyo3/extension-module",
+                              "test_ignore": "",
+                          },
+                      ]
           print("matrix=" + json.dumps(rows))
           EOF
 
   build_wheels:
     needs: [setup, plan]
     if: needs.setup.outputs.versions != '[]'
-    name: Build obstore ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build obstore ${{ matrix.version }} ${{ matrix.tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -111,24 +114,31 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "developmentseed/obstore"
       ref: "py-v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 480
       pre-build: "cp LICENSE obstore/LICENSE"
       cibw-package-dir: "obstore"
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
       cibw-build: "${{ matrix.build }}"
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       # obstore ships no [tool.cibuildwheel], so the Rust toolchain its
-      # maturin backend needs is installed in-container here.
+      # maturin backend needs is installed in-container here. sh.rustup.rs
+      # picks the riscv64 musl host toolchain in the musllinux image
+      # (gotcha 636).
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
         MATURIN_PEP517_ARGS="${{ matrix.features }}"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/
       # arro3-core (used by tests/test_list.py) has no riscv64 wheel on
-      # public PyPI, only on our own registry.
+      # public PyPI, only on our own registry, and there only for manylinux:
+      # the musllinux legs need its musllinux wheels.
       cibw-test-environment: "PIP_ONLY_BINARY=arro3-core"
       cibw-test-requires: "pytest pytest-asyncio docker minio requests arro3-core"
       cibw-test-sources: "tests"
+      # The reusable builder prefixes cibw-test-sources with the checkout
+      # directory, so the tests land in obstore/tests of the test cwd: the
+      # command changes into obstore/ first.
       # tests/test_fsspec.py and tests/auth/ need a live Planetary
       # Computer/minio endpoint (fsspec, pystac); the handful of other
       # tests needing a running minio container are deselected below --
@@ -139,6 +149,7 @@ jobs:
       # riscv64 wheel on either index.
       cibw-test-command: >
         python -c "import obstore._obstore as m; assert m.__file__.endswith('.so'), m.__file__"
+        && cd obstore
         && python -m pytest -v tests
         --ignore=tests/test_fsspec.py
         --ignore=tests/auth
@@ -146,6 +157,8 @@ jobs:
         --deselect tests/test_delete.py::test_delete_prefix
         --deselect tests/test_buffered.py::test_open_reader_with_prefix
         --deselect tests/test_head.py::test_head_with_prefix
+        --deselect tests/test_get.py::test_get_version
+        --deselect tests/test_head.py::test_head_version
         --deselect tests/store/test_s3.py::test_list_async
         --deselect tests/store/test_s3.py::test_get_async
         --deselect tests/store/test_sign.py::test_sign_roundtrip_with_prefix

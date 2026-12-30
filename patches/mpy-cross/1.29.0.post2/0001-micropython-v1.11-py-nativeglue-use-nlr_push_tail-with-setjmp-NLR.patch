@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 30 Dec 2026 00:00:00 +0000
+Subject: [PATCH] py/nativeglue: use nlr_push_tail with the setjmp NLR
+
+Applies to micropython v1.11, which builds the archive/v1.11 mpy-cross.
+That release has no native NLR for riscv64, so it falls back to
+MICROPY_NLR_SETJMP, where nlr_push is a function-like macro, and
+mp_fun_table fails to compile with "'nlr_push' undeclared". mpy-cross
+never runs native code, so the entry only has to name a function.
+Backports the mp_fun_table hunk of the upstream commit that v1.12 ships.
+
+Upstream-Status: Backport [https://github.com/micropython/micropython/commit/3504edc8048f8ab038ace50b0bbdf65b30619cc5]
+---
+ py/nativeglue.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/py/nativeglue.c b/py/nativeglue.c
+index c810f31e6..5158d55f5 100644
+--- a/py/nativeglue.c
++++ b/py/nativeglue.c
+@@ -223,7 +223,11 @@ const void *const mp_fun_table[MP_F_NUMBER_OF] = {
+     mp_call_method_n_kw_var,
+     mp_native_getiter,
+     mp_native_iternext,
++    #if MICROPY_NLR_SETJMP
++    nlr_push_tail,
++    #else
+     nlr_push,
++    #endif
+     nlr_pop,
+     mp_native_raise,
+     mp_import_name,

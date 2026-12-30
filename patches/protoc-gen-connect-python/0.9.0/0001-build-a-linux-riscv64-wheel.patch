@@ -8,9 +8,11 @@ Upstream-Status: To upstream [not submitted yet: v0.9.0-connect-python is the la
 The plugin is a pure-Go binary built with CGO_ENABLED=0, so linux/riscv64
 only needs adding to goreleaser's targets. generate_wheels.py then needs a
 platform tag for it, otherwise it raises "Unsupported platform:
-linux/riscv64". The binary is static, so it gets the same manylinux +
-musllinux pair as amd64/arm64, with manylinux_2_31 as the riscv64 floor
-(uv recognises no older riscv64 manylinux tag).
+linux/riscv64". The binary is static, but the riscv64 wheel is tagged
+manylinux_2_31 alone, the riscv64 floor that uv recognises: the RISE
+index records one Linux platform family per wheel and publishes only the
+manylinux targets, so the manylinux + musllinux pair of amd64/arm64 is
+kept out of it.
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
@@ -39,7 +41,7 @@ index 8076157..371c150 100644
                      case "arm64":
                          platform = "manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64"
 +                    case "riscv64":
-+                        platform = "manylinux_2_31_riscv64.musllinux_1_1_riscv64"
++                        platform = "manylinux_2_31_riscv64"
              case "windows":
                  match artifact["goarch"]:
                      case "amd64":

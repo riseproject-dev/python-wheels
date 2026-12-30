@@ -125,3 +125,7 @@ versions:
     filename: watchfiles-1.1.1-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: 505cf608feca245329ee69d4fecca70a11d04c5ef8a4c2328cc270f6040f5dc6
     requires-python: '>=3.9'
+- version: 1.3.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux

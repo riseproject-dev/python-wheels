@@ -5,18 +5,21 @@ versions:
 - version: 1.16.0
   patched: true
   license: Apache 2
-  tag: stim-v1.16.0-20260926120223
+  tag: stim-v1.16.0-20261230084528
   files:
   - python: 3.11:manylinux
+    filename: stim-1.16.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 43ca02e06337c0b084912dbebd3f1dbaab43f72ec53d371ad64ba01095b5228d
+    requires-python: '>=3.6.0'
   - python: 3.12:manylinux
     filename: stim-1.16.0-cp312-cp312-manylinux_2_39_riscv64.whl
-    sha256: 4c5b2f9d245e397cdbf467691bc2e832572deade3f4b9220db4105f1e491a42a
+    sha256: 9a43df7ffce7a912ad629295253007a65b43bb3551011e571aeb45edbc52a8d3
     requires-python: '>=3.6.0'
   - python: 3.13:manylinux
     filename: stim-1.16.0-cp313-cp313-manylinux_2_39_riscv64.whl
-    sha256: 715b06954ff1fba6dd0c8e7e2adba2719f5b78b2eee5503adce78a9b881ef9b2
+    sha256: efe8a9b4e8daac94890f4e3827749003e84cc53800fa972ccbd2bec77821dd02
     requires-python: '>=3.6.0'
   - python: 3.14:manylinux
     filename: stim-1.16.0-cp314-cp314-manylinux_2_39_riscv64.whl
-    sha256: 2bbe3100863e0867ee6fc4a5743cdb53e904875fe53a5600ea6dabf6a860c506
+    sha256: 3bb06b2acde7150457bb6e0678846030fd5d79d455a28c6b767395837c6b8c33
     requires-python: '>=3.6.0'

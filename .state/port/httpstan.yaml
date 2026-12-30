@@ -1,5 +1,8 @@
-status: blocked-on-dependency
+status: blocked
 notes: |
+  2026-12-30: status changed from blocked-on-dependency to blocked. The missing piece is
+  not a PyPI distribution, so no blocked_on entry can name it and no tick can clear it.
+
   Re-triaged 2026-12-28: still blocked. No blocked_on entry: the missing piece is a stanc3 release binary, not a PyPI distribution, so it cannot be named there; the maintainer re-queues the package by hand (set queued) once the condition below holds.
 
   Current state: latest PyPI release is 4.17.0, with Linux wheels only for cp312, cp313 and cp314 manylinux2014_x86_64 (plus macOS arm64). There is no riscv64 wheel on PyPI or on pypi.riseproject.dev (simple/httpstan/ answers 404). main has neither docs/packages/httpstan.yaml nor build-httpstan.yml, and no pull request on package/httpstan exists.

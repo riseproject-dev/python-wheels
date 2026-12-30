@@ -3,6 +3,15 @@ source-code: https://github.com/cmake-wheel/cmeel-gettext.git
 license: GPL-3.0-or-later
 versions:
 - version: 0.22.4
+  tag: cmeel-gettext-v0.22.4-20261230101127
   files:
   - python: 3.11:manylinux
+    filename: cmeel_gettext-0.22.4-1-py3-none-manylinux_2_39_riscv64.whl
+    sha256: fe1029be41ef033f7ea8633775e2b286df2c0fb83211c857cd0a0d7f775f3c16
+    platform: manylinux
+    requires-python: '>= 3.8'
   - python: 3.11:musllinux
+    filename: cmeel_gettext-0.22.4-1-py3-none-musllinux_1_2_riscv64.whl
+    sha256: 060c59d677cfeda369b2bd48a16be88ce5d4550843184b8e59475aea1b55fc8f
+    platform: musllinux
+    requires-python: '>= 3.8'

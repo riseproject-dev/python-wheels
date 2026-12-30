@@ -1,0 +1,11 @@
+package-name: pyside6-qtads
+source-code: https://github.com/mborgerson/pyside6_qtads
+license: LGPL-2.1-only AND MIT
+versions:
+- version: 5.1.1
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 5.1.1.1
+  patched: true
+  files:
+  - python: 3.11-abi3:manylinux

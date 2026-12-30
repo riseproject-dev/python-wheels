@@ -234,3 +234,15 @@ versions:
 - version: 0.2.76
   files:
   - python: 3.11-abi3:manylinux
+- version: 0.2.77
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.2.78
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.2.79
+  files:
+  - python: 3.11-abi3:manylinux
+- version: 0.2.80
+  files:
+  - python: 3.11-abi3:manylinux

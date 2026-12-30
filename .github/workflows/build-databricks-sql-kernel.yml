@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `build-and-test` job of
+# https://github.com/databricks/databricks-sql-kernel/blob/v1.7.0/.github/workflows/pyo3-checks.yml
+name: Build databricks-sql-kernel wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/databricks-sql-kernel.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-databricks-sql-kernel.yml'
+      - 'docs/packages/databricks-sql-kernel.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: databricks-sql-kernel
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build databricks-sql-kernel ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # maturin only picks up licence files next to pyo3/pyproject.toml, so
+    # upstream's wheels ship neither LICENSE nor the third-party NOTICE.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "databricks-sql-kernel"
+      version: "${{ matrix.version }}"
+      repository: "databricks/databricks-sql-kernel"
+      ref: "v${{ matrix.version }}"
+      patches: true
+      patches-required: true
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 300
+      pre-build: cp LICENSE NOTICE* pyo3/
+      cibw-package-dir: pyo3
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: >
+        PATH="$PATH:$HOME/.cargo/bin"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        CARGO_BUILD_JOBS=2
+        MATURIN_PEP517_ARGS="--locked"
+      cibw-test-environment: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-requires: "pytest>=8.3,<9.0 packaging>=24,<27"
+      cibw-test-command: >
+        python -c "import importlib.metadata as md, databricks_sql_kernel.databricks_sql_kernel as m;
+        assert m.__file__.endswith('.abi3.so'), m.__file__;
+        names = {p.name for p in md.files('databricks-sql-kernel') if '.dist-info/' in str(p)};
+        assert 'LICENSE' in names and any(n.startswith('NOTICE') for n in names), names" &&
+        cd {package} && python -m pytest -v
+
+  publish:
+    name: Publish databricks-sql-kernel ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: databricks-sql-kernel
+      version: ${{ matrix.version }}

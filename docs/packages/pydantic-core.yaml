@@ -366,6 +366,48 @@ versions:
     filename: pydantic_core-2.41.5-cp314-cp314t-musllinux_1_2_riscv64.whl
     sha256: fbe0879a29b6a450a20a77b192f8480851a13b8d0f09a7a4315b4807a64b99ca
     requires-python: '>=3.9'
+- version: 2.50.0
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 2.50.1
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 2.50.2
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
+- version: 2.50.3
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:manylinux
+- version: 2.50.4
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:musllinux
+  - python: 3.15:musllinux
+  - python: 3.15t:musllinux
 - version: 2.50.5
   tag: pydantic-core-v2.50.5-20261224225831
   files:

@@ -1,0 +1,25 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] CMakeLists: install the GNU gettext license files
+
+The wheel ships GNU gettext, which is GPL-3.0-or-later, with libintl and
+libasprintf under LGPL-2.1-or-later and libtextstyle carrying a copy of
+libxml2 under MIT, without any license text. Install the COPYING file of
+the release tarball, the LGPL text of gettext-runtime and the libxml2
+notice next to README.md.
+
+Upstream-Status: To upstream [upstream wheels on every platform ship no license file]
+---
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4a66b0b..a6a0487 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -19,4 +19,8 @@ ExternalProject_Add(
+   INSTALL_COMMAND "make" "install")
+ 
+ # dummy file for install target
+-install(FILES README.md DESTINATION share/cmeel-gettext/)
++install(FILES README.md "${CMAKE_CURRENT_BINARY_DIR}/gettext-prefix/src/gettext/COPYING"
++              "${CMAKE_CURRENT_BINARY_DIR}/gettext-prefix/src/gettext/gettext-runtime/intl/COPYING.LIB"
++        DESTINATION share/cmeel-gettext/)
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/gettext-prefix/src/gettext/libtextstyle/lib/libxml/COPYING"
++        DESTINATION share/cmeel-gettext/ RENAME COPYING.libxml)

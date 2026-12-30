@@ -20,3 +20,11 @@ versions:
     filename: unicode_segmentation_rs-0.3.3-cp315-abi3.abi3t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
     sha256: 8e39b9e1e30d7bcdbd91381a9aecb9840717ecf98912b17582d13beb080f439a
     requires-python: '>=3.10'
+- version: 1.0.0
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux
+- version: 1.0.1
+  files:
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:musllinux

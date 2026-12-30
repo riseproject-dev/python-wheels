@@ -528,3 +528,12 @@ versions:
 - version: 0.57.0
   files:
   - python: 3.11:manylinux
+- version: 0.57.1
+  files:
+  - python: 3.11:manylinux
+- version: 0.57.2
+  files:
+  - python: 3.11:manylinux
+- version: 0.57.3
+  files:
+  - python: 3.11:manylinux

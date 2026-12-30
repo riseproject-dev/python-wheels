@@ -97,15 +97,29 @@ jobs:
           name: indexed-bzip2-${{ env.INDEXED_BZIP2_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
-      - name: Check the wheel carries the cxxopts license
+      - name: Check the wheel carries the licenses of the bundled sources
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
+          import os, posixpath, sys, zipfile
           z = zipfile.ZipFile(sys.argv[1])
-          meta = next(n for n in z.namelist() if n.endswith(".dist-info/METADATA"))
-          licenses = [n for n in z.namelist() if ".dist-info/" in n and "LICEN" in n.upper()]
-          if "License-File: external/cxxopts/LICENSE" not in z.read(meta).decode() or not any(b"Jarryd Beck" in z.read(n) for n in licenses):
-              raise SystemExit(f"error: cxxopts license missing from {sys.argv[1]}: {licenses}")
+          names = z.namelist()
+          meta = next(n for n in names if n.endswith(".dist-info/METADATA"))
+          entries = [line.split(":", 1)[1].strip() for line in z.read(meta).decode().splitlines() if line.startswith("License-File:")]
+          # 1.x lists external/cxxopts/LICENSE; since 2.0.0 the path is src/external/... and the
+          # extension also compiles in the vendored libsais and bzip2 sources.
+          required = {"cxxopts/LICENSE": b"Jarryd Beck"}
+          if not os.environ["INDEXED_BZIP2_VERSION"].startswith("1."):
+              required["libsais/LICENSE"] = b"Apache License"
+              required["bzip2/COPYING"] = b"Julian R Seward"
+          missing = []
+          for suffix, marker in required.items():
+              entry = next((e for e in entries if e in ("external/" + suffix, "src/external/" + suffix)), None)
+              # setuptools < 72 flattens license files to dist-info/<basename>; newer ones keep the path.
+              files = [n for n in names if ".dist-info/" in n and entry and (n.endswith("/" + entry) or n.endswith(".dist-info/" + posixpath.basename(entry)))]
+              if not any(marker in z.read(n) for n in files):
+                  missing.append(suffix)
+          if missing:
+              raise SystemExit(f"error: licenses {missing} missing from {sys.argv[1]}: License-File {entries}")
           EOF
 
   publish:

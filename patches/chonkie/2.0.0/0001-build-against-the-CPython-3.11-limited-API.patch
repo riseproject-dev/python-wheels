@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 30 Dec 2026 00:00:00 +0000
+Subject: [PATCH] chonkie: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a cp310-abi3
+wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
+promise installation on CPython 3.10. requires-python follows the same
+floor.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/crates/chonkie-python/Cargo.toml b/crates/chonkie-python/Cargo.toml
+index b2b0d34..e995f26 100644
+--- a/crates/chonkie-python/Cargo.toml
++++ b/crates/chonkie-python/Cargo.toml
+@@ -19,4 +19,4 @@ extension-module = ["pyo3/extension-module"]
+ 
+ [dependencies]
+ chonkie-core = { package = "chonkie", path = "../chonkie", default-features = false }
+-pyo3 = { version = "0.29", features = ["abi3-py310"] }
++pyo3 = { version = "0.29", features = ["abi3-py311"] }
+diff --git a/crates/chonkie-python/pyproject.toml b/crates/chonkie-python/pyproject.toml
+index 69e3f9f..92619fe 100644
+--- a/crates/chonkie-python/pyproject.toml
++++ b/crates/chonkie-python/pyproject.toml
+@@ -7,7 +7,7 @@ name = "chonkie"
+ version = "2.0.0"
+ description = "Small, fast, correct text chunking"
+ readme = "../../README.md"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ license = { text = "MIT" }
+ keywords = [
+     "chunking",
+-- 
+2.43.0

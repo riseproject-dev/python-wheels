@@ -27,7 +27,10 @@ version of a port that was just merged is backfilled at once, and so is the
 newest version of a package that main builds and that has no published version
 yet. A version that a
 blocked package waits for, and that main does not declare, is backfilled too:
-a worker session declares it first.
+a worker session declares it first. One that main declares and that is
+pending gets a state file, so that its build comes before the versions that
+block nothing. A package that a blocked package waits for, and that main does
+not build, is triaged whether the dashboard lists it or not.
 
 Every build is dispatched by a tick, and only while fewer than MAX_JOBS riscv64
 jobs of the repository are queued or in progress, as GitHub lists them. A build
@@ -53,6 +56,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import yaml
+from packaging.utils import InvalidWheelFilename, parse_wheel_filename
 from packaging.version import InvalidVersion, Version
 
 from . import github, state, upstream
@@ -187,23 +191,73 @@ def is_port(pkg):
 
 
 @functools.cache
-def version_jobs(name):
-    """The riscv64 jobs that a build of each version of docs/packages/<name>.yaml queues.
+def matrix(name):
+    """The versions of docs/packages/<name>.yaml, each with the rows of its setup matrix.
 
-    It is one job per row of the setup matrix of the version, whether its
-    targets are published or not: a build makes them all. Nothing when main
-    has no such file or pending_versions.py rejects it.
+    A row is one riscv64 job of the build of the version, whether its target
+    is published or not: a build makes them all. Nothing when main has no
+    such file or pending_versions.py rejects it.
     """
     # load_versions exits on a file it rejects, and anything can raise on a
     # file whose structure it does not expect.
     try:
         entries = pending_versions.load_versions(name)
         selected = {str(entry["version"]) for entry in entries}
-        matrix, _ = pending_versions.python_matrix(name, entries, selected)
+        rows, _ = pending_versions.python_matrix(name, entries, selected)
     except (SystemExit, Exception):  # noqa: BLE001
         return {}
-    rows = Counter(row["version"] for row in matrix)
-    return {str(entry["version"]): rows[str(entry["version"])] for entry in entries}
+    return {
+        version: [row for row in rows if row["version"] == version]
+        for version in selected
+    }
+
+
+def version_jobs(name):
+    """The riscv64 jobs that a build of each version of docs/packages/<name>.yaml queues."""
+    return {version: len(rows) for version, rows in matrix(name).items()}
+
+
+@functools.cache
+def declarable(name, version):
+    """The rows of the setup matrix that a version would have once docs/packages/<name>.yaml declares it.
+
+    They are the rows of the targets that a declaration gives it: the ones
+    that upstream does not ship for riscv64. Nothing when main has no such
+    file, when PyPI does not know the version or when it cannot be declared.
+    """
+    file = Path(f"docs/packages/{name}.yaml")
+    if not version or not file.exists():
+        return []
+    info = upstream.pypi(name)
+    if info is None or version not in info.get("releases", {}):
+        return []
+    # Anything can raise on a file or an answer whose structure is not expected.
+    try:
+        text, _ = upstream.check_versions.declare_in_text(file.read_text(), [version], info)
+        entries = [
+            entry
+            for entry in yaml.safe_load(text)["versions"]
+            if str(entry["version"]) == version
+        ]
+        rows, _ = pending_versions.python_matrix(name, entries, {version})
+    except (SystemExit, Exception):  # noqa: BLE001
+        return []
+    return rows
+
+
+def interpreters(pkg, version):
+    """The (interpreter, platform) pairs that a build of a version of pkg runs on.
+
+    It is one pair per row of the setup matrix, such as `("cp314t",
+    "musllinux")`. An ABI3 target counts as the interpreter that builds it.
+    For a version that main does not declare yet, they are the rows that its
+    declaration would give. Nothing when neither is known.
+    """
+    return frozenset(
+        (row["python"], row["platform"])
+        for name in members(pkg)
+        for row in matrix(name).get(version) or declarable(name, version)
+    )
 
 
 def jobs(pkg, version=None):
@@ -557,18 +611,61 @@ def requirement(entry):
     return state.normalize(name), version or None
 
 
-def available(entry, declared):
+def installs(filename, python, platform):
+    """Whether a wheel installs on a riscv64 interpreter, such as `cp314t`, of a platform.
+
+    A riscv64 wheel does when it is one of that interpreter, or an ABI3 wheel
+    of that CPython release or of an older one, which no free-threaded
+    interpreter installs, or a `py3-none` wheel of that platform, which holds
+    no extension module and still has to be built for riscv64. A
+    `py3-none-any` wheel installs everywhere: it needs no port.
+    """
+    try:
+        tags = parse_wheel_filename(filename)[3]
+    except (InvalidWheelFilename, InvalidVersion):
+        return False
+    minor = int(python.removeprefix("cp3").removesuffix("t"))
+    for tag in tags:
+        built_for = re.fullmatch(r"(cp|py)3(\d*)", tag.interpreter)
+        if built_for is None or int(built_for[2] or 0) > minor:
+            continue
+        pure = tag.abi == "none" and built_for[1] == "py"
+        if pure and tag.platform == "any":
+            return True
+        if not (tag.platform.startswith(platform) and tag.platform.endswith("riscv64")):
+            continue
+        if pure:
+            return True
+        if tag.abi == python and tag.interpreter == python.removesuffix("t"):
+            return True
+        if tag.abi == "abi3" and built_for[1] == "cp" and not python.endswith("t"):
+            return True
+    return False
+
+
+def available(entry, declared, needs=()):
     """Whether a blocked_on entry no longer blocks.
 
     The entry is a PyPI name with an optional `==version`. When main declares
-    that version of that package, it is available once it is no longer
-    pending. Any other entry is available with a riscv64 wheel on PyPI or on
-    the RISE registry: a name alone asks for the latest PyPI release or any
-    release on the RISE registry.
+    that version of that package, it is not available while it is pending.
+    Otherwise it is available with riscv64 wheels on PyPI or on the RISE
+    registry: a name alone asks for the latest PyPI release or any release on
+    the RISE registry. A `py3-none-any` wheel counts as one: it needs no
+    port. A `py3-none` wheel of another architecture does not.
+
+    `needs` holds the (interpreter, platform) pairs that the build of what
+    waits runs on. Every one of them must have a wheel that it installs: a
+    version that has manylinux wheels only is not available to a build that
+    has a musllinux job. With no `needs`, because main has no package file
+    for what waits, one riscv64 wheel is enough, and so is a version that
+    main declares and that is not pending.
     """
     name, version = requirement(entry)
     if version in declared.get(name, {}):
-        return not declared[name][version]
+        if declared[name][version]:
+            return False
+        if not needs:
+            return True
     files = []
     try:
         release = json.loads(
@@ -583,23 +680,29 @@ def available(entry, declared):
         files += re.findall(r">([^<>]+\.whl)<", fetch(f"{RISE_INDEX}/{name}/"))
     except OSError:
         pass
-    return any(
-        file.endswith("riscv64.whl") and (not version or file.split("-")[1] == version)
+    files = [
+        file
         for file in files
-    )
+        if file.endswith(("riscv64.whl", "-none-any.whl"))
+        and (not version or file.split("-")[1] == version)
+    ]
+    if not needs:
+        return bool(files)
+    return all(any(installs(file, *need) for file in files) for need in needs)
 
 
 def wanted_versions(entries, declared):
     """The versions that main has to declare, with what each one blocks.
 
-    `entries` maps a name to a state file. A version is wanted when a
-    `blocked_on` entry of a `blocked-on-dependency` file names it exactly,
-    main builds its package, no docs/packages file of that package declares
-    it, and no riscv64 wheel of it is published. The result maps a (package,
+    `entries` lists a name, a state file and the (interpreter, platform)
+    pairs that its build runs on. A version is wanted when a `blocked_on`
+    entry of a `blocked-on-dependency` file names it exactly, main builds its
+    package, no docs/packages file of that package declares it, and it is not
+    available to that build: see `available`. The result maps a (package,
     version) pair to the sorted names of the state files that wait for it.
     """
     wanted = {}
-    for blocked, entry in entries:
+    for blocked, entry, needs in entries:
         if entry.get("status") != "blocked-on-dependency":
             continue
         for item in entry.get("blocked_on") or []:
@@ -611,10 +714,75 @@ def wanted_versions(entries, declared):
                 and not any(
                     version in declared.get(member, {}) for member in members(pkg)
                 )
-                and not available(item, declared)
+                and not available(item, declared, needs)
             ):
                 wanted.setdefault((pkg, version), set()).add(blocked)
     return {key: sorted(blocked) for key, blocked in wanted.items()}
+
+
+def named(entries):
+    """What the `blocked-on-dependency` files wait for, one item per `blocked_on` entry.
+
+    `entries` is the list that `wanted_versions` takes. An item holds the name
+    of the file that waits, its `blocked_on` entry and the (interpreter,
+    platform) pairs of its build.
+    """
+    return [
+        (blocked, item, needs)
+        for blocked, entry, needs in entries
+        if entry.get("status") == "blocked-on-dependency"
+        for item in entry.get("blocked_on") or []
+    ]
+
+
+def awaited_versions(entries, pending, taken):
+    """The pending versions that a blocked package waits for and that get a state file.
+
+    A `blocked_on` entry names such a version exactly, and a build can finish
+    it. `pending` is the one of `tracked_versions`. `taken` holds the
+    packages whose files the orchestrator leaves alone, and the versions that
+    have a state file. Every other version that is waited for gets a file,
+    whatever else its package has in flight: what waits for it would wait
+    for ever behind a version that is itself blocked. The result maps a
+    (package, version) pair to the sorted names of the state files that wait
+    for it.
+    """
+    filed = {}
+    for blocked, item, _ in named(entries):
+        name, version = requirement(item)
+        pkg = build_package(name)
+        if (
+            version
+            and pending.get(pkg, {}).get(version)
+            and pkg not in taken
+            and (pkg, version) not in taken
+        ):
+            filed.setdefault((pkg, version), set()).add(blocked)
+    return {key: sorted(blocked) for key, blocked in filed.items()}
+
+
+def awaited_packages(entries, declared, known):
+    """The packages that a blocked package waits for and that no one has looked at.
+
+    A `blocked_on` entry names such a package, with or without a version. It
+    is not available to what waits, main does not build it, and it has no
+    port state file: `known` holds the packages that have one, which are
+    left alone whatever their status. Nothing else would have it triaged
+    when the dashboard does not list it. The result maps a package to the
+    sorted `blocked_on` entries that name it, each with the name of the
+    state file that waits.
+    """
+    awaited = {}
+    for blocked, item, needs in named(entries):
+        name = requirement(item)[0]
+        if (
+            name not in known
+            and name not in declared
+            and is_port(name)
+            and not available(item, declared, needs)
+        ):
+            awaited.setdefault(name, set()).add((item, blocked))
+    return {name: sorted(waiting) for name, waiting in awaited.items()}
 
 
 def launch_worker(pkg, version=None, triage=False):
@@ -1042,15 +1210,47 @@ def tick(push):
             if first is not None:
                 actions[pkg, first] = "first version of the package"
                 save((pkg, first), {"status": "backfilling", "run": None})
-        wanted.update(
-            wanted_versions(
-                [
-                    *ports.items(),
-                    *((" ".join(key), entry) for key, entry in backfills.items()),
-                ],
-                declared,
-            )
-        )
+        # What each state file waits for, the ports first.
+        waits = [
+            *(
+                (pkg, entry, interpreters(pkg, entry.get("version")))
+                for pkg, entry in ports.items()
+            ),
+            *(
+                (" ".join(key), entry, interpreters(*key))
+                for key, entry in backfills.items()
+            ),
+        ]
+        # A pending version that a blocked package waits for gets a state
+        # file too, so that its build is dispatched with the versions that
+        # have one, and before the ones that block nothing. It gets one
+        # whatever its package has in flight: a state file only says that
+        # the version is wanted. What runs for the package is checked when
+        # its build is dispatched.
+        for key, blocked in awaited_versions(waits, pending, set(backfills)).items():
+            actions[key] = f"{', '.join(blocked)} waits for it"
+            save(key, {"status": "backfilling", "run": None})
+        # So does a version that main has to declare, with no `run`: a worker
+        # declares it. What runs for the package is checked when that worker
+        # is launched.
+        wanted.update(wanted_versions(waits, declared))
+        for key, blocked in wanted.items():
+            if key not in backfills:
+                actions[key] = f"{', '.join(blocked)} waits for it, to declare"
+                save(key, {"status": "backfilling"})
+        # A package that a blocked package waits for, that main does not
+        # build and that has no state file is queued for its triage, with
+        # what waits for it in its notes. One that has a state file is left
+        # alone, whatever its status.
+        for name, waiting in awaited_packages(waits, declared, ports).items():
+            needed = "\n".join(f"- {item}, for {blocked}" for item, blocked in waiting)
+            ports[name] = {
+                "status": "queued",
+                "notes": f"Queued by the orchestrator. A blocked package waits for it:\n{needed}\n",
+            }
+            actions[name] = "queued for triage: a blocked package waits for it"
+            if push:
+                state.write(name, ports[name])
         for key, entry in list(backfills.items()):
             if key[0] not in workers and key[0] not in unread and key not in published:
                 follow(key, entry)
@@ -1061,7 +1261,10 @@ def tick(push):
                 entry["status"] == "blocked-on-dependency"
                 and entry.get("blocked_on")
                 and pkg not in workers
-                and all(available(item, declared) for item in entry["blocked_on"])
+                and all(
+                    available(item, declared, interpreters(pkg, entry.get("version")))
+                    for item in entry["blocked_on"]
+                )
             ):
                 # With a pull request the port goes on. With its package
                 # file on main it waits for a place. Else it is triaged again.
@@ -1080,7 +1283,10 @@ def tick(push):
                 and entry.get("blocked_on")
                 and key[0] not in workers
                 and (key[1] in pending.get(key[0], {}) or key in wanted)
-                and all(available(item, declared) for item in entry["blocked_on"])
+                and all(
+                    available(item, declared, interpreters(*key))
+                    for item in entry["blocked_on"]
+                )
             ):
                 # No run: the version gets a new build, or the worker that
                 # declares it when main does not declare it yet.
@@ -1124,8 +1330,22 @@ def tick(push):
             return tier, dashboard_order(pkg), list(pending[pkg]).index(version)
 
         # 6. Launch workers
+        # A package has one worker at a time, and can have several versions
+        # in flight: the others wait for the next tick.
+        with_pr = {build_package(pkg) for pkg in prs}
         for key in fixes:
-            launch(*key)
+            if busy(key[0]):
+                continue
+            # The worker of a version to declare commits to the package file
+            # of main. It waits while the bot has a pull request open for the
+            # package, and while a build of it runs on main, which publishes
+            # into that file.
+            if key in wanted and key[0] in with_pr:
+                actions[key] = "worker waits for the pull request"
+            elif key in wanted and build_active(key[0]):
+                actions[key] = "worker waits for the run active on main"
+            else:
+                launch(*key)
         for pkg in repairs:
             launch(pkg)
         # A port is in flight with a running port worker, with an open pull
@@ -1188,9 +1408,12 @@ def tick(push):
             and not package["rise_registry"]
             and package["css_class"] != "pure-py"
         ]
-        candidates = {pkg for pkg in ports if status(pkg) == "queued"} | {
-            pkg for pkg in uncovered if pkg not in ports
-        }
+        # A package that a blocked package waits for was queued above, whether
+        # the dashboard lists it or not.
+        candidates = (
+            {pkg for pkg in ports if status(pkg) == "queued"}
+            | {pkg for pkg in uncovered if pkg not in ports}
+        )
         triages = sum(run["workflow"] == TRIAGE_WORKFLOW for run in workers.values())
         for pkg in sorted(candidates, key=port_order):
             if triages >= MAX_TRIAGES:
@@ -1206,18 +1429,6 @@ def tick(push):
             | set(workers)
             | {build_package(pkg) for pkg in prs}
         )
-        # A version that main has to declare gets the worker that declares
-        # it. It has no riscv64 job until main declares it.
-        for key in sorted(wanted, key=lambda key: (dashboard_order(key[0]), key[1])):
-            if total >= MAX_JOBS:
-                break
-            # One version per package at a time, and none next to a build
-            # dispatched by hand.
-            if key in backfills or key[0] in held or build_active(key[0]):
-                continue
-            held.add(key[0])
-            save(key, {"status": "backfilling"})
-            launch(*key)
         # `porting` is on main before a port worker starts, and so is the
         # state file of a version to declare before its worker does. The last
         # step of that worker writes the same file: it must come after this

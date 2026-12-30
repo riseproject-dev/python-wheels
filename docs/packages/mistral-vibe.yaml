@@ -89,3 +89,7 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
   - python: 3.12-abi3:musllinux
+- version: 3.2.10
+  files:
+  - python: 3.12-abi3:manylinux
+  - python: 3.12-abi3:musllinux

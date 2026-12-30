@@ -71,7 +71,9 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Restates upstream's own environment table, which this replaces.
       cibw-environment-linux: "VCPKG_ROOT= VCPKG_INSTALLATION_ROOT= PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy"
-      cibw-test-command: "python -c \"import importlib.metadata as m; got={str(p).split('.dist-info/licenses/', 1)[1] for p in m.files('highspy') if '.dist-info/licenses/' in str(p)}; want={'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'extern/pdqsort/license.txt', 'extern/zstr/LICENSE', 'highs/io/filereaderlp/LICENSE'}; assert got == want, got\" && pytest {project}/highspy/highspy/tests"
+      # The wheel must ship exactly the licence files that the patched
+      # pyproject.toml of the version lists, and the patch must be applied.
+      cibw-test-command: "python -c \"import importlib.metadata as m, tomllib; got={str(p).split('.dist-info/licenses/', 1)[1] for p in m.files('highspy') if '.dist-info/licenses/' in str(p)}; want=set(tomllib.load(open('{project}/highspy/pyproject.toml', 'rb'))['project']['license-files']); assert {'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'extern/pdqsort/license.txt', 'extern/zstr/LICENSE'} <= want, want; assert got == want, (got, want)\" && pytest {project}/highspy/highspy/tests"
 
   verify_wheels:
     name: Test highspy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
@@ -92,14 +94,20 @@ jobs:
           name: highspy-${{ env.HIGHSPY_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
+      # From 1.16 upstream links HiGHS statically into _core, so the wheel
+      # has no libhighs.so.1; before, _core loads the bundled libhighs.so.1.
       - name: Check the wheel ships the extension and the solver library
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
+          import os, sys, zipfile
           names = {n.rsplit("/", 1)[-1] for n in zipfile.ZipFile(sys.argv[1]).namelist()
                    if ".so" in n}
           assert any(n.startswith("_core.") for n in names), names
-          assert "libhighs.so.1" in names, names
+          static = tuple(int(x) for x in os.environ["HIGHSPY_VERSION"].split(".")[:2]) >= (1, 16)
+          if static:
+              assert not any(n.startswith("libhighs") for n in names), names
+          else:
+              assert "libhighs.so.1" in names, names
           EOF
 
   publish:

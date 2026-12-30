@@ -25,22 +25,35 @@ warning: 'onnxsim vendors onnx-optimizer as a git submodule, which in turn vendo
 versions:
 - version: 0.7.3
   patched: true
-  tag: onnxsim-v0.7.3-20260925221804
+  tag: onnxsim-v0.7.3-20261230214021
   files:
   - python: 3.11:manylinux
     filename: onnxsim-0.7.3-cp311-cp311-manylinux_2_39_riscv64.whl
-    sha256: 5fa6c899c0f61277b7714527a719ce6f1c9e0cd8ceace9508cf8f04a806e52df
+    sha256: 0ec528dda84fa65b9317b59874c6f2213e00740ff1567c7a12945b1aef587fa8
     requires-python: '>=3.10'
   - python: 3.12-abi3:manylinux
     filename: onnxsim-0.7.3-cp312-abi3-manylinux_2_39_riscv64.whl
-    sha256: 630922bc5ff479b7616d602f3a8dc9d2bdf749096413be6990ce5e66cf89cfe7
+    sha256: f05955b59c4316145f0903daa034b9e020c80048c3a7075cd3013a1450b89507
     requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: onnxsim-0.7.3-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: c40bc640a381f376e02c06e9d54e3a904474e0a429c0fd75d44b43dbcd4453d0
+    requires-python: '>=3.10'
 - version: 0.8.1
+  tag: onnxsim-v0.8.1-20261230135140
   files:
   - python: 3.11:manylinux
+    filename: onnxsim-0.8.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: b29fd4db7d17c8323ef182d6491d3c7a7d262c45a24ecf13249cd310a5924526
+    requires-python: '>=3.11'
   - python: 3.12-abi3:manylinux
+    filename: onnxsim-0.8.1-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: 5d98b69c3adfd27164a4a1a9c48774bd4e1763dc7a0281c749d162a031abf341
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: onnxsim-0.8.1-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 197e4e31ccbf5d16b8b22cc633e0fc6934fc2453c75a1ed4fbe7cfc73da088b7
+    requires-python: '>=3.11'
 - version: 0.9.0
   files:
   - python: 3.11:manylinux

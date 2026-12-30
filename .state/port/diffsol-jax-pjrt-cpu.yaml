@@ -1,0 +1,34 @@
+status: blocked
+notes: |
+  Triaged 2026-12-30. Origin/main has no build-diffsol-jax-pjrt-cpu.yml and no
+  docs/packages/diffsol-jax-pjrt-cpu.yaml. There is no package/diffsol-jax-pjrt-cpu PR in any
+  state, and https://pypi.riseproject.dev/simple/diffsol-jax-pjrt-cpu/ returns 404.
+
+  Gap: the latest PyPI release is 0.12.0.1 (the only one). Requires-Python >=3.12, no runtime
+  dependencies, Apache-2.0 (pyproject and LICENSE; GitHub reports Apache-2.0). Source:
+  https://github.com/jackbmontgomery/diffsol-jax-pjrt-cpu, tag v0.12.0.1. It ships
+  py3-none-manylinux_2_27 x86_64/aarch64 and macOS arm64 wheels plus an sdist, and no riscv64
+  wheel. The wheel holds a single libpjrt_cpu.so, which is XLA's CPU PJRT plugin. The sdist does
+  not compile it: backend.py downloads the release library or packages one that
+  build_plugin.py built. build_plugin.py clones jax-v0.12.0.1, runs JAX's build/build.py
+  --configure_only, then runs bazel build of //diffsol_jax_pjrt_cpu:libpjrt_cpu.so. That is
+  an xla_cc_binary over @xla//xla/pjrt/c:pjrt_c_api_cpu_internal, so it is a real riscv64 gap.
+  The only consumer is diffsol-jax, which is itself blocked-on-dependency on jaxlib and on this
+  package.
+
+  Blocker (technical, not a PyPI distribution): JAX's MODULE.bazel pins XLA at d867969800d4
+  (2026-10-15). At that commit, xla/codegen/intrinsic/cpp/BUILD wires embed_bitcode with
+  if_llvm_aarch32/hexagon/powerpc/system_z/x86_available and has no if_llvm_riscv_available.
+  embed_bitcode.cc links AArch64 unconditionally and has no RISC-V #if arm. The PJRT CPU client
+  needs the XLA CPU compiler (cpu_compiler -> ir_compiler -> intrinsic_lib ->
+  _cpp_gen_intrinsics), so the plugin hits the same embed_bitcode failure that parked jaxlib
+  (.state/port/jaxlib.yaml, PR #526, parked at maintainer request). Porting this package means
+  carrying the same two-hunk XLA patch, applied through JAX's archive_override patches, plus a
+  riscv64 platform entry in plugin.toml and riscv64 in backend.py (ELF e_machine 243 and
+  host_platform). There is no riscv64 CI config in plugin.toml.
+
+  Unblock condition: the XLA revision that a jax release pins wires RISC-V into embed_bitcode
+  (upstream fix), or a maintainer un-parks jaxlib and accepts the XLA patch. Then triage again
+  at the latest release. The targets would be 3.12:manylinux (py3-none) and musllinux only if
+  upstream adds it. Without a runtime consumer (diffsol-jax also needs jaxlib), this package
+  has no value on riscv64 before jaxlib.

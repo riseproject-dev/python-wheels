@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Wed, 30 Dec 2026 00:00:00 +0000
+Subject: [PATCH] py/persistentcode: define mp_raw_code_save_file() for any
+ unix target
+
+Applies to micropython v1.9, which builds the archive/v1.9 mpy-cross.
+That release defines mp_raw_code_save_file() only on x86 and arm, so
+mpy-cross fails on riscv64 with "#error mp_raw_code_save_file not
+implemented for this platform". Backports the upstream fix that v1.9.3
+ships.
+
+Upstream-Status: Backport [https://github.com/micropython/micropython/commit/f008263022f794c056d8d102deaa62760822761a]
+---
+ py/persistentcode.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/py/persistentcode.c b/py/persistentcode.c
+index 2fa8c1df0..f954038ae 100644
+--- a/py/persistentcode.c
++++ b/py/persistentcode.c
+@@ -374,7 +374,7 @@ void mp_raw_code_save(mp_raw_code_t *rc, mp_print_t *print) {
+ // here we define mp_raw_code_save_file depending on the port
+ // TODO abstract this away properly
+ 
+-#if defined(__i386__) || defined(__x86_64__) || (defined(__arm__) && (defined(__unix__)))
++#if defined(__i386__) || defined(__x86_64__) || defined(__unix__)
+ 
+ #include <unistd.h>
+ #include <sys/stat.h>
