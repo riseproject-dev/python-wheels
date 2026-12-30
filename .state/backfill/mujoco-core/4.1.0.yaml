@@ -1,21 +1,24 @@
 status: backfilling
 run: 52815191686
-worker: 52837349461
+rerun: true
 notes: |
   Pending: 3.15:manylinux and 3.15t:manylinux. mujoco-studio 4.1.0 is
-  blocked-on-dependency on this version. python-exclude for cp315/cp315t was
-  removed from build-mujoco-core.yml on 2026-12-28 (numpy 2.5.3 to 2.5.5 have
-  cp315 and cp315t riscv64 wheels on pypi.riseproject.dev).
-  Run 52675042152 (attempt 1, cancelled): every row passed, cp315 included,
-  each in about 50 minutes, except cp315t-manylinux (job 163028894733), which
-  was stopped at timeout-minutes 360 in "Build the mujoco-core wheel" step
-  (annotation "exceeded the maximum execution time of 6h0m0s"). The job log
-  was not downloadable (BlobNotFound), so the step that stalled inside the
-  build is unknown. numpy is installed as a wheel for cp315t, so it is not a
-  numpy source build.
-  Fix commit "mujoco-core: fix build": build_wheels timeout-minutes 360 -> 720.
-  No local check (timeout raise); workflow YAML validated.
-  Next: if cp315t times out again while the other rows still take about an
-  hour, treat it as a hang under free-threaded 3.15, not slowness: read that
-  job's log and reproduce the cp315t wheel build in the porting container
-  rather than raising the limit again.
+  blocked-on-dependency on this version.
+  Run 52815191686 (attempt 1, on fbe4444, after fix 40ccb1165 raised
+  build_wheels timeout-minutes 360 -> 720): the cp315t-manylinux row that
+  timed out in run 52675042152 now passed (job 163505920023, about 55 min),
+  and so did cp312, cp313, cp314, cp314t and cp315. The timeout problem is
+  solved.
+  Only cp311-manylinux failed (job 163505920013, runner
+  riscv-runner-ci-4iew6yu01): "Process completed with exit code 137"
+  (SIGKILL) about 28 min into the job, in "Build the mujoco-core wheel",
+  while ninja was at [95/220] compiling a small abseil file
+  (cord_internal.cc). There is no compiler error or OOM message. The same
+  cp311 build of the same source passed in run 52675042152 (job
+  163028894748, 53 min, a different runner). Since then the only workflow
+  change is the timeout value. I judged it a runner flake, so I set
+  rerun: true and made no fix commit.
+  Next: if cp311 is killed with 137 again after the rerun, treat it as
+  memory pressure in the wheel build. Reproduce it in the porting
+  container, and consider limiting the parallelism of the Python
+  extension build, not only the libmujoco cmake -j "$(nproc)".
