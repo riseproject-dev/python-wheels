@@ -5,36 +5,37 @@ Subject: [PATCH] Widen license-files to cover the bundled cxxopts licence
 
 The extension statically compiles in `tools/ibzip2.cpp` (for the
 bundled `ibzip2` CLI entry point), which `#include <cxxopts.hpp>` from
-the `src/external/cxxopts` submodule (MIT, Jarryd Beck). The explicit
-`license-files` list only names this package's own two licences, so
-it does not fall back to setuptools' `LICEN[CS]E*` auto-discovery
-glob and cxxopts' licence is silently dropped from the wheel despite
-being compiled in. Confirmed on the real published PyPI wheel
-(indexed_bzip2-1.7.0-cp312-*): dist-info carries only LICENSE-APACHE
-and LICENSE-MIT.
+the `src/external/cxxopts` submodule (MIT, Jarryd Beck). Since 2.0.0
+it also compiles in the vendored libsais (`src/external/libsais`,
+Apache-2.0) and bzip2 (`src/external/bzip2`, bzip2 licence) sources
+by default. The explicit `license-files` list only names this
+package's own two licences, so it does not fall back to setuptools'
+auto-discovery and these licences are dropped from the wheel despite
+being compiled in.
 
-`python/indexed_bzip2/external` is a symlink to the repository's
-top-level `src/external/`, and `MANIFEST.in` already ships
-`external/cxxopts/LICENSE` in the sdist, so the added entry resolves
-through it to the submodule's own LICENSE file with no other
-packaging change. setuptools < 72 (pinned by `build-system.requires`)
-flattens it to `dist-info/LICENSE`; `METADATA` records it as
-`License-File: external/cxxopts/LICENSE`.
+Since 2.0.0, `python/indexed_bzip2/src` is a symlink to the
+repository's top-level `src/` (the 1.x `external` symlink is gone),
+and `MANIFEST.in` already ships `src/external/cxxopts/LICENSE`,
+`src/external/libsais/LICENSE` and `src/external/bzip2/COPYING` in the
+sdist, so the added entries resolve through it to the bundled
+projects' own licence files with no other packaging change.
 
 Upstream-Status: To upstream [not submitted from this automated port run; needs a pull request against mxmlnkn/indexed_bzip2]
 ---
- python/indexed_bzip2/pyproject.toml | 1 +
- 1 file changed, 1 insertion(+)
+ python/indexed_bzip2/pyproject.toml | 3 +++
+ 1 file changed, 3 insertions(+)
 
 diff --git a/python/indexed_bzip2/pyproject.toml b/python/indexed_bzip2/pyproject.toml
-index 8b576ca..44b8177 100644
+index 69ad4c3..c4fac8d 100644
 --- a/python/indexed_bzip2/pyproject.toml
 +++ b/python/indexed_bzip2/pyproject.toml
-@@ -56,4 +56,5 @@ py-modules = ["indexed_bzip2"]
+@@ -77,4 +77,7 @@ py-modules = ["indexed_bzip2"]
  license-files = [
      "LICENSE-APACHE",
      "LICENSE-MIT",
-+    "external/cxxopts/LICENSE",
++    "src/external/cxxopts/LICENSE",
++    "src/external/libsais/LICENSE",
++    "src/external/bzip2/COPYING",
  ]
 --
 2.43.0
