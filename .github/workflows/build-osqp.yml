@@ -73,7 +73,9 @@ jobs:
       # and pybind11's headers need pip to resolve; both need our registry.
       # The patch dirties the tag checkout, which would otherwise poison
       # setuptools_scm's version with a `.dev0+g<sha>` suffix (gotcha 31).
-      cibw-environment-linux: "SETUPTOOLS_SCM_PRETEND_VERSION_FOR_OSQP=${{ matrix.version }}"
+      # CIBW_ENVIRONMENT_LINUX replaces the registry index that the reusable
+      # workflow sets in CIBW_ENVIRONMENT, so it is repeated here.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple SETUPTOOLS_SCM_PRETEND_VERSION_FOR_OSQP=${{ matrix.version }}"
       # numpy/scipy have riscv64 wheels only on our registry; don't let a
       # newer public-PyPI release pull pip into a source build.
       cibw-test-environment: "PIP_ONLY_BINARY=numpy,scipy"
