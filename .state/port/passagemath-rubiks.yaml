@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 10.8.17
 notes: |
   Triaged 2026-12-28 against passagemath-10.8.17 (latest on PyPI, tag passagemath-10.8.17 -> cd2cf904). Not on main, no PR on package/passagemath-rubiks, 404 on pypi.riseproject.dev.
