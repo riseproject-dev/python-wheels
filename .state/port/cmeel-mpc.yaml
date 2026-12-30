@@ -1,4 +1,5 @@
 status: queued
+worker: 52699781271
 notes: |
   Triaged 2026-12-28. Genuine gap: cmeel-mpc 1.3.1 (latest on PyPI, build 2,
   tag v1.3.1.c2 of https://github.com/cmake-wheel/cmeel-mpc) ships only
