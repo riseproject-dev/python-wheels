@@ -501,6 +501,11 @@ A tick also follows what PyPI changed for every package that has a
   not declared. The package is deprecated even when the file declares that
   release, because upstream uploaded its riscv64 wheels after RISE built it.
   The versions before it that the file declares are still built first.
+- `deprecated:` stops nothing. A deprecated package is followed like any
+  other: a later release that upstream ships for riscv64 in part is declared
+  and built, its yanked versions are marked and its shipped targets are
+  dropped. `ci_scripts/check_versions.py` covers it too. The field is only
+  never written twice.
 - Each change is one commit for one package, which goes straight to `main`,
   with no pull request: `<pkg>: declare <versions>`, `<pkg>: mark <versions>
   yanked upstream`, `<pkg>: drop the targets that upstream ships` or

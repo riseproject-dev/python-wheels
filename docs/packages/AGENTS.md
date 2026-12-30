@@ -24,8 +24,8 @@ The script needs the CI requirements, so always run it like this:
 
     uv run --with-requirements ci_scripts/requirements.txt python3 ci_scripts/check_versions.py [options] [packages...]
 
-With no package names it covers every `docs/packages/*.yaml` that is not
-deprecated and declares at least one version. Names are package names, not
+With no package names it covers every `docs/packages/*.yaml` that declares
+at least one version, deprecated or not. Names are package names, not
 file paths.
 
 - No options: compares each package's latest declared version with PyPI and

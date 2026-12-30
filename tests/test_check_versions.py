@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yaml
 
+import check_versions
+
 from check_versions import (
     carry_over_patches,
     declare_in_text,
@@ -416,3 +418,12 @@ def test_undeclarable():
     assert undeclarable(release(">=3.11", "py3-none-any"), "1.0") == "1.0 is pure Python on PyPI"
     assert undeclarable(release(">=3.8", "cp39-cp39", "cp310-cp310"), "1.0") == \
         "1.0 has no target at or above the CPython floor"
+
+
+def test_read_packages_covers_a_deprecated_package(tmp_path, monkeypatch):
+    versions = "versions:\n- version: '1.0'\n  files:\n  - python: 3.12:manylinux\n"
+    (tmp_path / "active.yaml").write_text(versions)
+    (tmp_path / "old.yaml").write_text("deprecated:\n" + versions)
+    (tmp_path / "empty.yaml").write_text("package-name: empty\n")
+    monkeypatch.setattr(check_versions, "DOCS_DIR", tmp_path)
+    assert check_versions.read_packages() == ["active", "old"]

@@ -14,7 +14,8 @@ the targets that upstream does not ship for riscv64, and never when upstream
 ships them all. A commit also drops what RISE has not built and upstream now
 ships for riscv64: the empty slot of a target, and the version that is left
 with no file. Once upstream ships every target of its latest release, the
-package gets no new version and is retired.
+package is retired. `deprecated:` stops nothing: a later release that
+upstream ships for riscv64 in part is declared like any other.
 
 Only a release that upstream made since SINCE is declared: an older one is
 left to the maintainer. A version whose state file is `parked` is never
@@ -227,7 +228,7 @@ def change(name, parked=()):
     """
     text = Path(f"docs/packages/{name}.yaml").read_text()
     data = yaml.safe_load(text) or {}
-    if "deprecated" in data or not data.get("versions"):
+    if not data.get("versions"):
         return None
     info = pypi(name)
     if info is None:
@@ -236,7 +237,9 @@ def change(name, parked=()):
     if dropped:
         data = yaml.safe_load(text)
     versions = yanked(data, info)
-    reason = retired(name, data, info, parked)
+    # A file that is `deprecated:` already is followed like any other, and
+    # is not deprecated twice.
+    reason = None if "deprecated" in data else retired(name, data, info, parked)
     if not versions and not reason and not dropped:
         if new := to_declare(data, info, parked):
             return declaration(name, text, new, info)
