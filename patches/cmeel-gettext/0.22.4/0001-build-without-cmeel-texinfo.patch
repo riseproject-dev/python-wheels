@@ -1,0 +1,21 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] build without cmeel-texinfo
+
+The CMakeLists removes the doc subdirectory from the gettext build, so
+makeinfo is never run and cmeel-texinfo is an unused build dependency.
+Upstream dropped it from the build requirements after 0.22.4.
+
+Upstream-Status: Backport [https://github.com/cmake-wheel/cmeel-gettext/commit/44b511e62c3730a1b40cd313c47385d60d30bb18]
+---
+diff --git a/pyproject.toml b/pyproject.toml
+index 2b4dde9..9471b14 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [build-system]
+ build-backend = "cmeel"
+-requires = ["cmeel-automake", "cmeel-texinfo", "cmeel[build]"]
++requires = ["cmeel-automake", "cmeel[build]"]
+ 
+ [project]
+ description = "cmeel distribution for gettext"
