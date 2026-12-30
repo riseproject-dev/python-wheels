@@ -2682,7 +2682,7 @@
   },"383": {
     "doc": "pytomlpp",
     "title": "pytomlpp",
-    "content": "Source code: https://github.com/bobfang1992/pytomlpp . Select version: 1.0.13 (latest) pip install pytomlpp --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pytomlpp-v1.0.13-20261027020624 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pytomlpp/1.0.13 . The patch ships the licences of toml++ (MIT) and pybind11 (BSD-3-Clause), both compiled into the extension, in the wheel’s dist-info alongside pytomlpp’s own. ",
+    "content": "Source code: https://github.com/bobfang1992/pytomlpp . Select version: 1.1.0 (latest) 1.0.13 pip install pytomlpp --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pytomlpp-v1.1.0-20261230035006 . Sources of bundled GPL libraries (gcc) . pip install pytomlpp==1.0.13 --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: pytomlpp-v1.0.13-20261027020624 . Sources of bundled GPL libraries (gcc) . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/pytomlpp/1.0.13 . The patch ships the licences of toml++ (MIT) and pybind11 (BSD-3-Clause), both compiled into the extension, in the wheel’s dist-info alongside pytomlpp’s own. ",
     "url": "/project/pytomlpp/#pytomlpp",
     
     "relUrl": "/project/pytomlpp/#pytomlpp"
