@@ -1,3 +1,16 @@
 status: backfilling
-run: 52709503846
-worker: 52716205157
+run: null
+notes: |
+  Run 52709503846 (attempt 1): build_wheel green; all five test jobs
+  cancelled at timeout-minutes 30 in "Test wheel". grpcio-tools 1.86.1 has
+  no riscv64 wheel (PyPI or RISE; RISE has cp312 up to 1.85.0), and
+  `uv run --with grpcio-tools` ignores UV_ONLY_BINARY, so it compiled
+  grpcio-tools and grpcio from source.
+  Fix commit "protoc-gen-connect-python: fix build" (first for this
+  problem) adds `--no-build` to that `uv run`, so uv picks a release with a
+  riscv64 wheel. Checked in porting image
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU with the run's wheel artifact on CPython 3.11: the Test wheel
+  script passed in 1m11s with no diff.
+  Next: the rebuild on main tests the fix. If it fails with a resolution
+  error, pin grpcio-tools to a version that RISE has a cp312 wheel for.
