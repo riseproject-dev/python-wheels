@@ -118,12 +118,12 @@ State files:
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-benzene/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-categories:10.8.12](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.12.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-categories:10.8.14](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.14.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-categories:10.8.15](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.15.yaml) | backfilling | 9 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52751877681) |  |  |  |
+| [passagemath-categories:10.8.15](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-categories/10.8.15.yaml) | backfilling | 6 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52751877681) |  |  |  |
 | [passagemath-cddlib:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cddlib/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cliquer:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cliquer/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-combinat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-combinat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
-| [passagemath-flint:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-flint/10.8.17.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52757265596) |  |  |  |
+| [passagemath-flint:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-flint/10.8.17.yaml) | backfilling | 10 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52757265596) |  |  |  |
 | [passagemath-graphs:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-graphs/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-kissat:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-kissat/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-libbraiding:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-libbraiding/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -151,7 +151,7 @@ State files:
 | [pyclothoids:0.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyclothoids/0.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pydivsufsort:0.0.23](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pydivsufsort/0.0.23.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pykvfinder:0.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pykvfinder/0.9.7.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pymatgen-core:2026.10.16](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pymatgen-core/2026.10.16.yaml) | backfilling | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52756974157) |  |  |  |
+| [pymatgen-core:2026.10.16](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pymatgen-core/2026.10.16.yaml) | backfilling | 2 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52756974157) |  |  |  |
 | [pymgclient:1.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pymgclient/1.6.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pymupdf-lite:2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pymupdf-lite/2.3.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyopencl:2026.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyopencl/2026.1.5.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -207,7 +207,7 @@ State files:
 | [zccache:1.15.29](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zccache/1.15.29.yaml) | backfilling |  |  |  |  | build waits for room |
 | [zuvloop:0.0.22](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zuvloop/0.0.22.yaml) | backfilling |  |  |  |  | build waits for room |
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
-| [heyoka:7.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/heyoka.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52744948069) |  |  |
+| [heyoka:7.15.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/heyoka.yaml) | porting |  |  |  | [#6676](https://github.com/riseproject-dev/python-wheels/pull/6676) |  |
 | [kaldi-hmm-gmm:1.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/kaldi-hmm-gmm.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52763142351) |  |  |
 | [mpy-cross:1.29.0.post2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/mpy-cross.yaml) | porting |  |  |  | [#6675](https://github.com/riseproject-dev/python-wheels/pull/6675) | build waits for room |
 | [openvino-genai:2026.5.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/openvino-genai.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52745670764) |  |  |
@@ -227,3 +227,7 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
+| [pyqrack](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack.yaml) |  |  |  |  |  | pushed: pyqrack: declare v2.37.0 |
+| [pyqrack-cpu](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pyqrack-cpu.yaml) |  |  |  |  |  | pushed: pyqrack-cpu: declare v2.37.0 |
+| [sqlload](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlload.yaml) |  |  |  |  |  | pushed: sqlload: declare v0.123.5 |
+| [sqlload-cli](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/sqlload-cli.yaml) |  |  |  |  |  | pushed: sqlload-cli: declare v0.123.5 |
