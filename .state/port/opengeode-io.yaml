@@ -1,4 +1,5 @@
 status: queued
+worker: 52650555362
 notes: |
   Checked 2026-12-28. The gap is real, but a runtime dependency is missing.
 

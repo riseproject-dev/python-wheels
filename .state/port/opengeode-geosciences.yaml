@@ -1,4 +1,5 @@
 status: queued
+worker: 52650550698
 notes: |
   Triaged 2026-12-28 against live PyPI 10.7.0 (released 2026-12-22, upstream tag v10.7.0, commit ef9a386e7e63bee4f69dd3047dbc68159dfc5ef7). There is a real gap. PyPI ships only cp311-cp315 manylinux_2_28_x86_64 and win_amd64 wheels, with no sdist and no riscv64. pypi.riseproject.dev/simple/opengeode-geosciences/ returns 404. origin/main has no build-opengeode-geosciences.yml and no package file, and there is no package/opengeode-geosciences branch or PR. Upstream is open source: MIT (LICENSE at the tag), github.com/Geode-solutions/OpenGeode-Geosciences, C++ with pybind11, requires-python >=3.11,<3.16.
 
