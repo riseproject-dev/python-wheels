@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.4.0
 notes: |
   Triaged 2026-12-30. Live PyPI latest kaldi-hmm-gmm 1.4.0 (requires-python >=3.8).
