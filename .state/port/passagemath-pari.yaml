@@ -1,47 +1,58 @@
 status: porting
 version: 10.8.17
-worker: 52799461957
+run: null
 notes: |
-  Triage 2026-12-30. Genuine gap. PyPI latest is 10.8.17 (requires-python >=3.11,<3.15): an sdist
-  plus cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 x86_64/aarch64 and macOS,
-  with no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-pari/ returns 404. main has no
-  build-passagemath-pari.yml, and there is no package/passagemath-pari branch or pull request. The
-  wheel is compiled: cypari2 and the sage.libs.pari Cython extensions, linked against PARI/GP, which
-  is built from source. There is no CUDA, x86-only or proprietary path.
+  Port 2026-12-30. The triage holds: PyPI latest is still 10.8.17, with no riscv64 wheel,
+  pypi.riseproject.dev/simple/passagemath-pari/ is 404, and there was no package/passagemath-pari
+  branch or pull request. main declares 10.8.12-10.8.17. The port builds 10.8.17 only.
 
-  Source: passagemath monorepo https://github.com/passagemath/passagemath, pkgs/sagemath-pari at tag
-  passagemath-10.8.17. License GPL-2.0-or-later (pyproject.toml.m4 at the tag). Build system:
-  setuptools with a sage_setup() setup.py, sage_setup(['sagemath-pari'], spkgs=['pari', 'gsl',
-  'givaro']). passagemath-conf (sdist-only build requirement) builds those spkgs into SAGE_LOCAL.
-  The split also ships a repair_wheel.py, the cypari2/, autogen/ and PARIKernel/ trees and
-  known-test-failures.json. It has the same shape as the ported passagemath-flint/-modules/-gsl.
-  Start from build-passagemath-flint.yml (source: pypi-sdist, patches: true, before-all,
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple plus PIP_PREFER_BINARY=true restated in
-  cibw-environment-linux, licence patches, and a gpl_sources job that collects the gsl, PARI and
-  givaro tarballs and the passagemath-conf sdist).
+  The local package/passagemath-pari commit adds build-passagemath-pari.yml, which is
+  build-passagemath-flint.yml plus the repair step of build-passagemath-gap.yml. sage_setup() makes
+  the pari, gsl and givaro spkgs. SAGE_CONF_TARGETS="base flint ntl gp2c xeus_gp" builds the FLINT
+  and NTL that the p-adic and GF(2^n) extensions link, and the gp2c and xeus-gp programs that
+  repair_wheel.py tars into sage_wheels/bin. Without them, its tar fails. zeromq, xeus, xeus-zmq,
+  cppzmq and nlohmann_json build as dependencies of xeus_gp. On manylinux,
+  LDFLAGS=-Wl,-Ttext-segment=0x200000 is set for the bundled programs (gotcha 595), and
+  repair_wheel.py's passagemath-conf is pinned (gotcha 721). The same three patches are in
+  patches/passagemath-pari/<v>/ for every declared version:
+  - 0001 and 0002 add the licence texts (GPL-2 for the package, and the 20 bundled libraries).
+  - 0003 declares passagemath-ntl as a build requirement and spells out the cimports of
+    sage/libs/ntl/decl.pxi. Without it, a build from the sdist fails in cythonize with
+    "'sage/libs/ntl/decl.pxi' not found": the include path is only SAGE_ROOT/src and '.'.
+    Upstream builds from the monorepo, where that file exists. This reproduces on x86_64.
+  The post-build step asserts the wheel tag, the extension modules, gp/gp2c/xeus-gp, the vendored
+  libraries and an exact licence set. Every vendored library must map to a licence file.
 
-  Dependency audit for 10.8.17 on RISE, for every target cp311-cp314 and cp314t, manylinux and musllinux:
-  - Build requirements: passagemath-modules, -flint and -categories 10.8.17 are published for all 10
-    targets. passagemath-setup, -environment and -conf are pure Python or sdist-only helpers. mpmath,
-    pkgconfig and cython are fine.
-  - cysignals: RISE has 1.12.5 for cp311-cp313 and 1.12.6/1.13.x for cp312-cp314t. That covers the
-    >=1.12.6 pin on 3.14.
-  - memory_allocator<0.2: RISE has 0.1.4 for cp311/cp312 only. Upstream 0.1.4 has no cp313+ wheel on
-    any architecture, so it builds from its sdist on 3.13/3.14 everywhere. The ported -categories
-    and -modules builds have the same pin and went green on cp313-cp314t. This is not a blocker,
-    but expect a small sdist build in those rows.
-  - Runtime: cysignals, memory_allocator, passagemath-environment, passagemath-categories and
-    conway-polynomials (py3-none-any) are all available. The extras (passagemath-pari-*data) are
-    data packages and out of scope.
-  - Test extra: passagemath-repl 10.8.17 is py3-none-any.
+  Local validation:
+  - riscv64: manylinux_2_39_riscv64 cp312 under QEMU, running the workflow's before-all, environment,
+    pip wheel and repair steps directly in that image, 17:19-19:19 UTC. The 120-minute budget
+    ran out inside NTL: before-all and GSL took 21 min, then configure and base passed, FLINT 3.6.0
+    built in 73 min, gf2x in 8 min, and NTL was still building at the stop. No riscv64 wheel
+    was built locally, and that run predates patch 0003. Image: quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+    the image that cibuildwheel uses (qemu-riscv64 binfmt flags POCF). The porting container
+    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+    was pulled and checked, but not used for the build.
+  - x86_64 rehearsal: the same steps in manylinux_2_34_x86_64, with patches 0001-0003, built
+    every spkg. The wheel, repair_wheel.py and auditwheel worked; auditwheel needed
+    --disable-isa-ext-check, which is an x86_64_v2 issue only. The result has the same 55
+    extensions as upstream's wheel. The post-build checks passed. The vendored libraries were
+    crypto, flint, gf2x, givaro, gmp(xx), gsl(cblas), mpfr, ntl, pari-gmp-tls, readline, tinfo,
+    uuid, xeus, xeus-zmq and zmq. The workflow's test command passed: the cypari2 and gp checks,
+    then 54 doctest files with 4189 tests and 0 failures in 14 s.
+  - sage/rings/factorint_pari.pyx is left out of the doctests. Its interrupted factor(2^1000-1)
+    misses the expected "cypari2 leaked" RuntimeWarning with upstream's own PyPI x86_64 wheel too.
+  - Also checked: the GPL-sources downloads and sha256 checks of the 7 spkg tarballs, YAML parsing,
+    check_port_pr_scope.sh, check_patch.py and check_no_ai_attribution.sh.
 
-  Testing: upstream tests with sage -t doctests in passagemath's CI (tox.ini in the split). A
-  reasonable wheel test is importing cypari2 and sage.libs.pari, then running a small pari
-  computation, plus the doctests with passagemath-repl if they work.
+  Left to CI: the riscv64 build of the whole matrix (expect about 3 h per row, since FLINT, PARI,
+  NTL and givaro build from source in each row), and the musllinux rows. On musllinux, Alpine's
+  zeromq-dev is used, so libsodium may be vendored; LICENSE.libsodium is already shipped. Also
+  left to CI: gp under the 0x200000 text base on manylinux, and cp314t.
 
-  Risks: PARI/GP and givaro are built from source per interpreter row unless the build-once pattern
-  of the siblings is reused, so expect long riscv64 jobs. givaro is C++ and may need the same
-  toolchain care as -flint/-modules. cp314t is declared by upstream, so check that the free-threaded
-  build of cypari2 works. Licence texts for PARI, gsl and givaro are not in the sdist and need a
-  licence patch, as in patches/passagemath-flint/10.8.17/. This package gates passagemath-singular,
-  -schemes, -eclib and others.
+  For the backfill of 10.8.12-10.8.16 after the merge: 0003 makes them build-require
+  passagemath-ntl ~= <v>.0, and RISE has passagemath-ntl only for 10.8.17. Those builds would
+  source-build passagemath-ntl in the build environment, or need its older versions declared.
+
+  Next: the orchestrator dispatches the build of 10.8.17 on the pull request. On a red row,
+  reproduce that row locally, starting with the failing spkg log under
+  ~/.sage/sage-10.8.17-Linux-riscv64/logs/pkgs.
