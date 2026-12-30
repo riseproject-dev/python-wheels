@@ -12,8 +12,8 @@
 State files:
 
 - **Needs you:** 4 needs-maintainer
-- **Moving:** 185 backfilling, 9 triaged, 8 porting
-- **Waiting:** 128 blocked, 109 blocked-on-dependency
+- **Moving:** 185 backfilling, 9 triaged, 8 porting, 1 queued
+- **Waiting:** 128 blocked, 108 blocked-on-dependency
 - **Closed:** 348 parked, 237 no-gap, 18 not-applicable
 
 </details>
@@ -54,7 +54,7 @@ State files:
 | [earshot:1.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/earshot/1.2.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eigenpy:3.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.5.1.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52621741657) |  |  |  |
 | [elixcee:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/elixcee/1.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eth-event/1.4.10.yaml) | backfilling | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52640722940) |  |  |  |
+| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eth-event/1.4.10.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52640722940) |  |  |  |
 | [eventio:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eventio/2.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [evtx:0.19.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/evtx/0.19.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [fbuild:2.5.61](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/fbuild/2.5.61.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -78,10 +78,10 @@ State files:
 | [keeper-pam-webrtc-rs:2.2.14](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/keeper-pam-webrtc-rs/2.2.14.yaml) | backfilling |  |  |  |  | build waits for room |
 | [kyrax:1.0.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/kyrax/1.0.7.yaml) | backfilling |  |  |  |  | build waits for room |
 | [lcm:1.5.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lcm/1.5.3.yaml) | backfilling |  |  |  |  | build waits for room |
-| [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libcrocoddyl/3.2.1.1.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52641221386) |  |  |  |
+| [libcrocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libcrocoddyl/3.2.1.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52641221386) |  |  |  |
 | [libsql-experimental:0.0.55](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libsql-experimental/0.0.55.yaml) | backfilling |  |  |  |  | build waits for room |
 | [libucx-cu12:1.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/libucx-cu12/1.22.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling | 10 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52641226091) |  |  |  |
+| [lrcalc:2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lrcalc/2.1.yaml) | backfilling | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52641226091) |  |  |  |
 | [lsst-sphgeom:30.2026.5100](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/lsst-sphgeom/30.2026.5100.yaml) | backfilling |  |  |  |  | build waits for room |
 | [matrix-synapse:1.167.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/matrix-synapse/1.167.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [mavsdk:4.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mavsdk/4.7.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -142,7 +142,7 @@ State files:
 | [protoc-gen-connect-python:0.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/protoc-gen-connect-python/0.9.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pupil-apriltags:1.0.4.post11](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pupil-apriltags/1.0.4.post11.yaml) | backfilling |  |  |  |  | build waits for room |
 | [py-svg-hush:0.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/py-svg-hush/0.4.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pyarrow:23.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/23.0.1.yaml) | backfilling |  |  |  |  | build waits for room |
+| [pyarrow:23.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyarrow/23.0.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52646468795) |  |  | build dispatched |
 | [pyavd-utils:0.0.15](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyavd-utils/0.0.15.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pybamm/26.12.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pybedtools:0.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pybedtools/0.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -228,7 +228,10 @@ State files:
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
+| [cmeel-automake](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/cmeel-automake.yaml) | queued |  |  |  |  | triage worker launched |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
+| [opengeode-core](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/opengeode-core.yaml) |  |  |  |  |  | waits for the build to end: opengeode-core: declare v20.10.4 |
+| [packingsolver](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/packingsolver.yaml) |  |  |  |  |  | pushed: packingsolver: declare v0.1.1531 |

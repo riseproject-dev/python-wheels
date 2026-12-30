@@ -1,5 +1,5 @@
 status: backfilling
-run: null
+run: 52646468795
 notes: |
   Backfill worker 2026-12-30, repair of run 52576963373 (attempt 1, the
   first build with the Cython <3.3 cap of b280a785a). databricks-sql-kernel
