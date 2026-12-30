@@ -12,8 +12,8 @@
 State files:
 
 - **Needs you:** 6 needs-maintainer
-- **Moving:** 180 backfilling, 8 porting, 4 triaged
-- **Waiting:** 133 blocked, 95 blocked-on-dependency
+- **Moving:** 179 backfilling, 8 porting, 4 triaged
+- **Waiting:** 133 blocked, 96 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
 </details>
@@ -197,7 +197,6 @@ State files:
 | [tower:0.3.75](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/tower/0.3.75.yaml) | backfilling |  |  |  |  | build waits for room |
 | [transformations:2026.12.6](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/transformations/2026.12.6.yaml) | backfilling |  |  |  |  | build waits for room |
 | [typecode-libmagic:5.39.210531](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/typecode-libmagic/5.39.210531.yaml) | backfilling |  |  |  |  | build waits for room |
-| [usearch:2.26.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/usearch/2.26.4.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52744232422) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52747887580) |  |  |
 | [vesin-torch:0.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/vesin-torch/0.7.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [vina:1.2.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/vina/1.2.7.yaml) | backfilling |  |  |  |  | build waits for room |
 | [warp-lang:1.14.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/warp-lang/1.14.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52732449933) |  |  |  |
