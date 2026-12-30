@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 10.8.17
 notes: |
   Gap: PyPI latest is 10.8.17 (requires-python <3.15,>=3.11). Upstream ships
