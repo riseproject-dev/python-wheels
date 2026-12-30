@@ -1,36 +1,54 @@
-status: queued
-worker: 52699781271
+status: triaged
+version: 1.3.1
 notes: |
-  Triaged 2026-12-28. Genuine gap: cmeel-mpc 1.3.1 (latest on PyPI, build 2,
-  tag v1.3.1.c2 of https://github.com/cmake-wheel/cmeel-mpc) ships only
-  py3-none wheels for manylinux_2_28 x86_64/aarch64, musllinux_1_1 x86_64 and
-  macOS, with no sdist and no riscv64 wheel. Each wheel holds a compiled
-  libmpc.so.3.3.1 (GNU MPC). Nothing on pypi.riseproject.dev, no PR, and no
-  workflow on main. License at the tag: LGPL-3.0-or-later (pyproject.toml).
+  Triaged 2026-12-30. Genuine gap: cmeel-mpc 1.3.1 (latest on PyPI, build 2,
+  annotated tag v1.3.1.c2 of https://github.com/cmake-wheel/cmeel-mpc, commit
+  b2d49c8c) ships only py3-none wheels for manylinux_2_28 x86_64/aarch64,
+  musllinux_1_1 x86_64 and macOS, no sdist and no riscv64 wheel. Each wheel
+  holds a compiled libmpc.so (GNU MPC). Nothing on pypi.riseproject.dev, no
+  pull request, no workflow on main.
 
-  Build: cmeel backend (cmeel.build). CMakeLists.txt (CMake >= 3.20) runs
-  ExternalProject on the GNU mpc-1.3.1 tarball:
-  ./configure --with-gmp=<GMP_PREFIX> --with-mpfr=<MPFR_PREFIX>, then make,
-  make check and make install. pkg-config finds gmp and mpfr from the
-  installed cmeel-gmp and cmeel-mpfr wheels. Upstream release recipe:
-  .github/workflows/release.yml. Runtime requires_dist is only cmeel, which
-  is pure.
+  License: LGPL-3.0-or-later, from pyproject.toml at the tag (the repo has no
+  LICENSE file; GNU MPC itself is LGPL-3.0-or-later).
 
-  build-system.requires at the tag:
-  ["cmeel-gmp", "cmeel-mpfr", "cmeel-texinfo", "cmeel[build]"].
-  - cmeel-gmp 6.3.0: on RISE, built by main. Available.
-  - cmeel-mpfr 4.2.2: no riscv64 wheel on PyPI or RISE. It is a hard
-    dependency (libmpfr headers and lib for --with-mpfr). Its own triage is
-    queued, and its earlier notes say it waits for cmeel-automake and
-    cmeel-texinfo.
-  - cmeel-texinfo 7.1: no riscv64 wheel on PyPI or RISE (queued; cycle with
-    cmeel-gettext and cmeel-help2man). The MPC tarball probably ships a
-    prebuilt doc/mpc.info, so makeinfo may not be needed and the requirement
-    could be patched out. Not listed in blocked_on for that reason; check it
-    at the next triage once cmeel-mpfr is available.
+  Build: cmeel backend (build-backend = "cmeel.build"), [tool.cmeel]
+  py3-none = true, build-number = 2, run-tests = false. One wheel per
+  platform, no interpreter dependence (gotcha 487). CMakeLists.txt
+  (CMake >= 3.20) finds gmp and mpfr with pkg-config, then ExternalProject
+  downloads https://ftpmirror.gnu.org/gnu/mpc/mpc-1.3.1.tar.gz and runs
+  ./configure --with-gmp=<GMP_PREFIX> --with-mpfr=<MPFR_PREFIX>, make,
+  make check (TEST_COMMAND, with LD_LIBRARY_PATH=<GMP_PREFIX>/lib) and
+  make install, then removes libmpc.la. LDFLAGS sets an $ORIGIN/../lib rpath.
+  Upstream recipe: .github/workflows/release.yml, which runs
+  `python -m cmeel docker -Ui quay.io/pypa/<image>_<arch>` for
+  manylinux_2_28 and musllinux_1_1. Follow build-cmeel-mpfr.yml and
+  build-cmeel-gmp.yml on main as the closest siblings (same autotools
+  ExternalProject shape, CIBW_REPAIR_WHEEL_COMMAND "").
 
-  Changes this status: a riscv64 cmeel-mpfr wheel on RISE. Then triage again
-  and decide whether cmeel-texinfo has to be available or can be dropped from
-  build-system.requires.
+  Dependencies. Runtime requires_dist: cmeel only (pure).
+  build-system.requires: cmeel-gmp, cmeel-mpfr, cmeel-texinfo, cmeel[build].
+  All have manylinux riscv64 wheels on RISE today:
+  cmeel_gmp-6.3.0-0-py3-none-manylinux_2_39_riscv64.whl,
+  cmeel_mpfr-4.2.2-0-py3-none-manylinux_2_39_riscv64.whl,
+  cmeel_texinfo-7.1-0-py3-none-manylinux_2_39_riscv64.whl. The gmp and mpfr
+  wheels install lib/libgmp.so, lib/libmpfr.so and lib/pkgconfig/*.pc under
+  cmeel.prefix (lib, not lib64), so pkg-config discovery should work. Needs
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true for the build resolver.
 
-  Unblocked by the orchestrator: cmeel-mpfr now available.
+  Tests: upstream runs only `make check` of GNU MPC during the build; there is
+  no separate wheel test. A smoke test can ctypes-load
+  cmeel.prefix/lib/libmpc.so (check lib vs lib64, gotcha 493) and call
+  mpc_get_version.
+
+  Risks:
+  - Targets from check_versions.py are 3.11:manylinux and 3.11:musllinux
+    (upstream ships musllinux_1_1 x86_64). cmeel-gmp and cmeel-mpfr have no
+    musllinux riscv64 wheel on PyPI or RISE (their package files declare
+    manylinux only), so the musllinux row has no gmp/mpfr to build against.
+    The port worker has to resolve this (build them inside the musllinux job,
+    or ask the maintainer about the musllinux target).
+  - make check needs libmpfr at run time; upstream only puts GMP_PREFIX/lib on
+    LD_LIBRARY_PATH and relies on MPFR's rpath. Watch for a loader failure.
+  - The tarball is fetched from ftpmirror.gnu.org at build time; mirror
+    flakes are possible.
