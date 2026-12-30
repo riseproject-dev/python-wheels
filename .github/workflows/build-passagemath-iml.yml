@@ -1,0 +1,190 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-iml is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-iml, tagged passagemath-<version>.
+name: Build passagemath-iml wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-iml.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-iml.yml'
+      - 'docs/packages/passagemath-iml.yaml'
+      - 'patches/passagemath-iml/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-iml
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-iml ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # setup.py makes the iml spkg that passagemath-conf pins, against gmp and
+    # openblas from the image, and requires flint through pkg-config, as
+    # upstream's sage-local provides them. SAGE_CONF_TARGETS has
+    # passagemath-conf build its flint pin, and its toolchain target writes
+    # the cblas.pc of the system openblas, without which libiml is not
+    # linked to it. passagemath-conf opens its lock file in ~/.sage before
+    # creating it. The test runs upstream's doctests on the modules its
+    # known-test-failures.json records as passing; they skip every IML test
+    # when the extension does not load, so the test imports it first. No
+    # pyzmq wheel exists for musllinux riscv64, so the test extra builds it
+    # against Alpine's zeromq.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-iml
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 360
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            so_files = [n for n in names if n.endswith(".so") and n.startswith("sage/")]
+            assert [n.split(".")[0] for n in so_files] == ["sage/matrix/matrix_integer_iml"], (whl, so_files)
+            libs = {n.rsplit("/", 1)[1].split("-")[0] for n in names if n.startswith("passagemath_iml.libs/")} - {""}
+            assert {"libiml", "libflint", "libgmp"} <= libs, (whl, libs)
+            assert any(lib.startswith("libopenblas") for lib in libs), (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.iml", "LICENSE.flint", "LICENSE.gmp", "LICENSE.mpfr", "LICENSE.openblas"}, (whl, licences)
+            print(whl, "ok", sorted(libs))
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache cmake ninja-build gmp-dev mpfr-dev openblas-dev zeromq-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False cmake ninja-build gmp-devel mpfr-devel openblas-devel
+        fi
+      cibw-environment-linux: >
+        SAGE_CONF_TARGETS="base toolchain flint"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-extras: test
+      cibw-test-command: >
+        python -c 'from sage.features.sagemath import sage__libs__iml; sage__libs__iml().require()' &&
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_modules --probe all
+        sage/matrix/matrix_integer_iml.pyx sage/matrix/matrix_integer_dense_saturation.py
+        sage/modules/free_module_integer.py
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-iml ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_IML_VERSION: ${{ matrix.version }}
+
+    # auditwheel vendors IML (GPL), FLINT, gmp and mpfr (LGPL), and the GCC
+    # runtime. passagemath-conf carries the pins and patches of the spkgs it
+    # builds.
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp mpfr
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources conf
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          python3 - <<'EOF'
+          import hashlib, json, os, re, urllib.request
+          version = os.environ["PASSAGEMATH_IML_VERSION"]
+          with urllib.request.urlopen("https://pypi.org/pypi/passagemath-conf/json") as response:
+              releases = json.load(response)["releases"]
+          pattern = re.compile(re.escape(version) + r"(?:\.post(\d+)|\.(\d+))?")
+          matches = [(tuple(int(g or 0) for g in m.groups()), r) for r in releases if (m := pattern.fullmatch(r)) and releases[r]]
+          release = max(matches)[1]
+          sdist = next(f for f in releases[release] if f["packagetype"] == "sdist")
+          path, _ = urllib.request.urlretrieve(sdist["url"], "gpl-sources/" + sdist["filename"])
+          with open(path, "rb") as stream:
+              assert hashlib.sha256(stream.read()).hexdigest() == sdist["digests"]["sha256"], path
+          print("passagemath-conf", release, sdist["filename"])
+          EOF
+          tar xzf gpl-sources/passagemath_conf-*.tar.gz -C conf --strip-components=1
+          for spkg in iml flint; do
+            pkgs="conf/sage_root/build/pkgs/$spkg"
+            version=$(head -n1 "$pkgs/package-version.txt" | sed 's/\.p[0-9]*$//')
+            tarball=$(sed -n 's/^tarball=//p' "$pkgs/checksums.ini" | sed "s/VERSION/$version/")
+            sha256=$(sed -n 's/^sha256=//p' "$pkgs/checksums.ini")
+            curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/$tarball" "https://github.com/passagemath/passagemath/releases/download/passagemath-${PASSAGEMATH_IML_VERSION}/$tarball"
+            echo "$sha256  gpl-sources/$tarball" | sha256sum -c -
+          done
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-iml-${{ env.PASSAGEMATH_IML_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish passagemath-iml ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-iml
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-iml-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gmp, mpfr, IML and FLINT
