@@ -1,55 +1,40 @@
 status: porting
 version: 4.2.2
-worker: 52674972673
+run: null
 notes: |
-  Triaged 2026-12-30. Genuine gap: cmeel-mpfr 4.2.2 (latest on PyPI, the
-  only 4.2.2 build is .c0, tag v4.2.2.c0) ships py3-none wheels for
-  manylinux_2_28 x86_64/aarch64 and macOS only, plus an sdist. Each wheel
-  holds a real compiled cmeel.prefix/lib/libmpfr.so.6.2.2 (+ libmpfr.a,
-  mpfr.h, mpfr.pc, mpfr.info), DT_NEEDED libgmp.so.10, RPATH $ORIGIN/../lib.
-  Nothing on pypi.riseproject.dev, no build-cmeel-mpfr.yml on main, no
-  package/cmeel-mpfr pull request in any state. Upstream active (pushed
-  2026-11-16), not archived.
+  Port of 4.2.2 (latest on PyPI, tag v4.2.2.c0) committed on
+  package/cmeel-mpfr: .github/workflows/build-cmeel-mpfr.yml only, no
+  patches, docs/packages/cmeel-mpfr.yaml unchanged. No pull request existed
+  before this run; the last step opens the draft.
 
-  Source: https://github.com/cmake-wheel/cmeel-mpfr at tag v4.2.2.c0.
-  License LGPL-3.0-or-later (pyproject.toml license and wheel
-  License-Expression; MPFR's own COPYING.LESSER ships in the wheel under
-  cmeel.prefix/share/doc/mpfr). requires-python >= 3.10; one py3-none
-  target, 3.11:manylinux.
+  Workflow mirrors upstream release.yml and build-cmeel-automake.yml: one
+  py3-none row per setup-matrix row (today 3.11:manylinux, cp311),
+  _build-cibuildwheel.yml with CMEEL_LOG_LEVEL=DEBUG plus
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true (cmeel-gmp, cmeel-automake, cmeel-texinfo come
+  from RISE), repair "cp {wheel} {dest_dir}" (upstream disables repair).
+  No gpl_sources job: nothing from the image is vendored. Test job
+  installs cmeel + upstream DEPS from RISE with uv on the row's
+  interpreter, checks wheel contents (libmpfr.so.6, libmpfr.a, mpfr.pc,
+  mpfr.h, COPYING.LESSER), loads libmpfr via ctypes and checks
+  mpfr_get_version, then compiles and runs MPFR's bundled examples
+  version.c and sample.c against the installed prefix.
 
-  Build: build-backend "cmeel"; CMakeLists.txt runs ExternalProject on
-  https://www.mpfr.org/mpfr-current/mpfr-4.2.2.tar.xz (SHA256 b67ba038...)
-  with ./configure --prefix --with-gmp=$CMEEL_AVAILABLE_PREFIX,
-  LDFLAGS=-Wl,-rpath,'$ORIGIN/../lib', make, make check (via TEST_COMMAND
-  with LD_LIBRARY_PATH=$CMEEL_AVAILABLE_PREFIX/lib), make install, then
-  removes libmpfr.la. Upstream recipe: .github/workflows/release.yml, cibuildwheel
-  with CIBW_BUILD cp313-*, CIBW_SKIP "*-musllinux* *i686", manylinux_2_28
-  images, CIBW_REPAIR_WHEEL_COMMAND "" (no auditwheel), CMEEL_LOG_LEVEL=DEBUG.
-  Mirror build-cmeel-gmp.yml (same family, _build-cibuildwheel.yml).
+  Local validation 2026-12-30 under QEMU:
+  - Build: quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+    cp311 pip wheel with the workflow's environment, ~20 min. Build deps
+    resolved to RISE riscv64 wheels (cmeel-gmp 6.3.0, cmeel-automake 1.18,
+    cmeel-texinfo 7.1, cmake 4.5.2). MPFR make check: 198 total, 196 pass,
+    2 skip, 0 fail. Wheel cmeel_mpfr-4.2.2-0-py3-none-manylinux_2_39_riscv64.whl
+    (tag set by cmeel), libmpfr.so.6.2.2 RISC-V, NEEDED libgmp.so.10,
+    RPATH $ORIGIN/../lib, same layout as upstream x86_64 wheel.
+  - Test: ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:e6639e0e49c168507c9de11612585453c81d3a96402d6c8609ba028c5850e8ba,
+    the verify_wheels steps on CPython 3.11.18, all pass (~80 s).
+  Left to CI: the real cibuildwheel run and the test job on the runners.
 
-  Dependency audit:
-  - build-system.requires = cmeel-automake, cmeel-gmp, cmeel-texinfo,
-    cmeel[build]. All have riscv64 wheels now: cmeel-gmp 6.3.0,
-    cmeel-automake 1.18 and cmeel-texinfo 7.1 on RISE (built on main);
-    cmeel 0.62.0 is py3-none-any; cmeel[build] needs cmake (4.5.2 riscv64
-    manylinux wheel on PyPI), git-archive-all, packaging, wheel (pure).
-    Build and test environments need PIP_EXTRA_INDEX_URL=
-    https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
-    Note cmeel-texinfo on PyPI resolves 7.1 macOS-only upstream; on riscv64
-    the RISE 7.1 wheel is what resolves.
-  - Runtime Requires-Dist is only cmeel, although libmpfr.so needs
-    libgmp.so.10 from cmeel-gmp; that is upstream's metadata, keep it.
+  Risk: the source URL uses mpfr-current/; once MPFR releases past 4.2.2
+  that tarball moves to https://www.mpfr.org/mpfr-4.2.2/ and the build
+  would need a URL patch.
 
-  Test: upstream's test-wheel job only runs `pip install cmeel $DEPS` and
-  installs the wheel from a local simple503 index; the real check is MPFR's
-  `make check` during the build ([tool.cmeel] run-tests = false only skips
-  the cmeel ctest step, ExternalProject TEST_COMMAND still runs make check).
-
-  Risks:
-  - The source URL uses mpfr-current/; if MPFR releases a newer version the
-    4.2.2 tarball moves to https://www.mpfr.org/mpfr-4.2.2/ and the build
-    breaks (a patch to the URL would then be needed).
-  - make check under riscv64 hardware should be fine but may be slow.
-  - The wheel bundles LGPL MPFR built against LGPL GMP; check whether the
-    gpl_sources job pattern used by the other cmeel ports applies.
-  - Downstream cmeel-mpc waits on this package.
+  Next: orchestrator dispatches the build of 4.2.2 on the PR branch; a
+  repair worker acts only if that build or a check is red.
