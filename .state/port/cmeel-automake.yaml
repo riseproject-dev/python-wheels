@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- cmeel-autoconf
+status: queued
 notes: |
   Triaged 2026-12-28. Latest PyPI release: cmeel-automake 1.18 (sdist plus
   cmeel_automake-1.18-0-py3-none-{manylinux_2_28_x86_64,manylinux_2_28_aarch64,
@@ -44,3 +42,5 @@ notes: |
   Risk: the scripts embed build-time /tmp paths (upstream's wheels do too);
   a smoke test should run automake --version and aclocal --version from the
   installed wheel.
+
+  Unblocked by the orchestrator: cmeel-autoconf now available.
