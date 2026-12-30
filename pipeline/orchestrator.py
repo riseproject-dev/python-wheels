@@ -740,25 +740,25 @@ def awaited_versions(entries, pending, taken):
 
     A `blocked_on` entry names such a version exactly, and a build can finish
     it. `pending` is the one of `tracked_versions`. `taken` holds the
-    packages that get no new version, and the versions that have a state
-    file. A package gets one version: the one that comes first in `entries`,
-    which lists the ports before the versions. The result maps a (package, version) pair to the sorted names of the state
-    files that wait for it.
+    packages whose files the orchestrator leaves alone, and the versions that
+    have a state file. Every other version that is waited for gets a file,
+    whatever else its package has in flight: what waits for it would wait
+    for ever behind a version that is itself blocked. The result maps a
+    (package, version) pair to the sorted names of the state files that wait
+    for it.
     """
-    waiting = {}
+    filed = {}
     for blocked, item, _ in named(entries):
         name, version = requirement(item)
         pkg = build_package(name)
-        if version and pending.get(pkg, {}).get(version):
-            waiting.setdefault(pkg, {}).setdefault(version, set()).add(blocked)
-    filed = {}
-    for pkg, versions in waiting.items():
-        if pkg in taken or any((pkg, version) in taken for version in versions):
-            continue
-        # A dict keeps the order of `entries`.
-        version = next(iter(versions))
-        filed[pkg, version] = sorted(versions[version])
-    return filed
+        if (
+            version
+            and pending.get(pkg, {}).get(version)
+            and pkg not in taken
+            and (pkg, version) not in taken
+        ):
+            filed.setdefault((pkg, version), set()).add(blocked)
+    return {key: sorted(blocked) for key, blocked in filed.items()}
 
 
 def awaited_packages(entries, declared, known):
@@ -1218,11 +1218,11 @@ def tick(push):
         ]
         # A pending version that a blocked package waits for gets a state
         # file too, so that its build is dispatched with the versions that
-        # have one, and before the ones that block nothing. A package still
-        # has one version in flight at a time.
+        # have one, and before the ones that block nothing. It gets one
+        # whatever other version of its package is in flight: only a worker
+        # or a pull request holds the package.
         taken = (
-            {pkg for (pkg, _), entry in backfills.items() if entry["status"] in HOLDING}
-            | set(backfills)
+            set(backfills)
             | set(workers)
             | unread
             | {build_package(pkg) for pkg in prs}
@@ -1310,8 +1310,11 @@ def tick(push):
             return tier, dashboard_order(pkg), list(pending[pkg]).index(version)
 
         # 6. Launch workers
+        # A package has one worker at a time, and can have several versions
+        # in flight: the others wait for the next tick.
         for key in fixes:
-            launch(*key)
+            if not busy(key[0]):
+                launch(*key)
         for pkg in repairs:
             launch(pkg)
         # A port is in flight with a running port worker, with an open pull
@@ -1397,13 +1400,20 @@ def tick(push):
             | {build_package(pkg) for pkg in prs}
         )
         # A version that main has to declare gets the worker that declares
-        # it. It has no riscv64 job until main declares it.
+        # it, whatever the riscv64 jobs and whatever other version of its
+        # package is in flight: the worker queues no job, and what waits for
+        # the version would wait for ever behind a version that is itself
+        # blocked. A package has one worker at a time, and its file is left
+        # alone while the bot has a pull request open for it or a build of it
+        # runs on main, which publishes into that file.
+        with_pr = {build_package(pkg) for pkg in prs}
         for key in sorted(wanted, key=lambda key: (dashboard_order(key[0]), key[1])):
-            if total >= MAX_JOBS:
-                break
-            # One version per package at a time, and none next to a build
-            # dispatched by hand.
-            if key in backfills or key[0] in held or build_active(key[0]):
+            if (
+                key in backfills
+                or key[0] in with_pr
+                or busy(key[0])
+                or build_active(key[0])
+            ):
                 continue
             held.add(key[0])
             save(key, {"status": "backfilling"})

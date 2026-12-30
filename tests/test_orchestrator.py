@@ -208,14 +208,17 @@ def test_awaited_versions():
         "free": {"1.0": 2},
     }
     taken = {"held", ("filed", "1.0")}
-    # One version per package, the first that is named. Nothing for a version
-    # that is published or not declared, for a name alone, for a package that
-    # is held, for a version that has a file, or for a file that is not blocked.
+    # Every version that is named, whatever else its package has in flight.
+    # Nothing for a version that is published or not declared, for a name
+    # alone, for a package that is held, for a version that has a file, or
+    # for a file that is not blocked.
     assert orchestrator.awaited_versions(entries, pending, taken) == {
-        ("dep", "2.0"): ["port"]
+        ("dep", "2.0"): ["port"],
+        ("dep", "1.0"): ["pkg 3.0", "port"],
     }
-    assert orchestrator.awaited_versions(entries[1:], pending, taken) == {
-        ("dep", "1.0"): ["pkg 3.0"]
+    # The file of another version of the package does not hold a version back.
+    assert orchestrator.awaited_versions(entries, pending, taken | {("dep", "2.0")}) == {
+        ("dep", "1.0"): ["pkg 3.0", "port"]
     }
 
 

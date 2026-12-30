@@ -360,11 +360,11 @@ A backfill builds and publishes one pending version of a package that is on
   with `run: null`: a `blocked_on` entry of a `blocked-on-dependency` file
   names it exactly, and a build can finish it. It is then dispatched with
   the versions that have a state file, ahead of the ones that block nothing,
-  and no longer waits behind them as a new pending version. A package still
-  has one version in flight: nothing is written while it has a version that
-  is `backfilling`, `needs-maintainer` or `blocked-on-dependency`, a running
-  worker or an open pull request of the bot. When several of its versions
-  are waited for, it gets the one of a port first.
+  and no longer waits behind them as a new pending version. It gets its
+  file whatever other version of its package is in flight, and so does every
+  version of the package that is waited for: what waits would wait for ever
+  behind a version that is itself blocked. Nothing is written while the
+  package has a running worker or an open pull request of the bot.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
   dispatches nothing. When it judges the failed run a runner flake, it
@@ -386,7 +386,12 @@ A backfill builds and publishes one pending version of a package that is on
 - One version per package is in flight at a time. A package with a version in
   `needs-maintainer` or `blocked-on-dependency`, a running worker, an open
   pull request of the bot or a build run active on `main` gets no new version
-  started.
+  started. A version that a blocked package waits for is the exception: it
+  is started next to the others, whether it is pending or to declare. Its
+  build still waits for the end of a build run of the package that is active
+  on `main`.
+- A package has one worker at a time. When several of its versions want one,
+  the others get theirs on a later tick.
 - A build repair is one `<pkg>: fix build` commit that goes straight to `main`,
   with no pull request. The session leaves it as a local commit. The final
   step of the worker run (`python -m pipeline record --version`) pushes it only
@@ -424,9 +429,10 @@ maintainer: a tick declares the later ones by itself.
 - A version is to declare while such an entry names it, no `docs/packages/`
   file of its package declares it, and the entry is not available to the
   package that waits: see "Available dependencies".
-- The tick starts it under the same limit as a pending version, one version
-  per package at a time, and not while a build
-  run of the package is active on `main`. It writes
+- The tick starts it whatever the riscv64 jobs, and whatever other version
+  of its package is in flight: its worker queues no job. It does not start
+  it while the package has a running worker or an open pull request of the
+  bot, or while a build run of the package is active on `main`. It writes
   `.state/backfill/<pkg>/<version>.yaml` with `backfilling` and launches a
   backfill worker.
 - The session adds the version to the package file, with its target slots and
