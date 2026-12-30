@@ -1,59 +1,41 @@
 status: porting
 version: 7.0.0
-worker: 52828253199
+run: null
 notes: |
-  Gap: kerykeion 7.0.0 (latest on PyPI, released 2026-12-30) is the first
-  release with a compiled core. It ships cp312-abi3 wheels for manylinux_2_28
-  x86_64/aarch64, macOS and Windows, plus an sdist, and has no riscv64 wheel.
-  6.x was pure Python. Nothing is on pypi.riseproject.dev, and there is no
-  package/kerykeion PR or branch. Upstream is active and not archived.
+  Gap holds: kerykeion 7.0.0 (still the latest on PyPI) ships cp312-abi3
+  wheels for x86_64/aarch64/macOS/Windows only; nothing on pypi.riseproject.dev.
+  The setup matrix has one row: cp312, wheel-tag cp312-abi3, manylinux.
 
-  Build: maturin (>=1.15,<2; upstream pins maturin==1.16.0), PyO3 =0.29.3 with
-  abi3-py312, so one wheel per platform (target 3.12-abi3:manylinux; the matrix
-  has one row). The Rust workspace is the root crate kerykeion-core plus
-  crates/python (the cdylib kerykeion._native, python-source "python").
-  rust-toolchain.toml pins channel 1.98.1, and riscv64gc-unknown-linux-gnu has
-  host tools for it. Cargo.lock has 188 crates and no C build except
-  ring 0.17.14 (through ureq/rustls), which supports riscv64. There is no
-  vendored C/C++, no Swiss Ephemeris C source (libephemeris-core =2.1.0 is a
-  pure-Rust engine with bundled data), and no x86 SIMD gate. The release
-  profile uses lto "thin" and codegen-units 1, and the x86_64 .so is about
-  47 MB, so expect a long riscv64 compile. Upstream builds with
-  CARGO_BUILD_JOBS=2 and a 12 GiB RSS cap.
+  Port: package/kerykeion adds .github/workflows/build-kerykeion.yml, which
+  mirrors upstream's beta-wheels.yml + .github/scripts/build-beta-wheels.sh at
+  v7.0.0. It runs in quay.io/pypa/manylinux_2_39_riscv64: rustup from
+  sh.rustup.rs (upstream's pinned rustup-init checksums are x86_64/aarch64
+  only), the toolchain from rust-toolchain.toml (1.98.1), maturin==1.16.0 and
+  psutil==7.2.2 (RISE cp311-abi3 wheel), tools/checks/engine_policy.py, then
+  `maturin build --release --locked -j 2 --compatibility manylinux_2_39` for
+  "." and for "cli", under upstream's 12 GiB RSS limit with
+  CARGO_BUILD_JOBS=2. Only the kerykeion wheel is uploaded; the kerykeion-cli
+  wheel is needed by upstream's verify_wheel_install.py and is not published.
+  A step checks the wheel name against matrix.wheel-tag, that it ships
+  kerykeion/_native.abi3.so, and that its .dist-info/licenses set equals the
+  upstream manylinux_2_28_x86_64 wheel's. Tests are upstream's: engine_policy
+  on the wheels, cli_package_contents, uv venv + install + `uv pip check`,
+  then verify_wheel_install.py --wheel-contracts, on cp312 only (abi3 row).
+  No patches. No GPL job: nothing from the system is vendored.
 
-  Upstream recipe (tag v7.0.0): .github/workflows/beta-wheels.yml runs
-  .github/scripts/build-beta-wheels.sh inside the pinned
-  quay.io/pypa/manylinux_2_28 image. The script installs rustup, the toolchain
-  from rust-toolchain.toml and maturin==1.16.0, runs
-  `python tools/checks/engine_policy.py`, then runs
-  `maturin build --release --locked -j 2 --compatibility manylinux_2_28` for
-  "." and for "cli". The cli wheel is the separate distribution kerykeion-cli
-  (the optional extra `cli`). It is not a runtime dependency of kerykeion, and
-  it is out of scope for this port: build only the root project. Upstream
-  builds from a git checkout. The sdist is self-contained (Cargo.lock,
-  crates/, src/, assets/).
+  Local run (2026-12-30), image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU (binfmt flags POCF), with the workflow's own build script: rustup
+  installed 1.98.1 riscv64gc host toolchain, maturin/psutil wheels resolved,
+  engine_policy passed ("Verified 188 locked packages"), --locked accepted,
+  maturin found cp312 and abi3-py3.12, and all 146 crates compiled up to the
+  final kerykeion-python cdylib (thin LTO, codegen-units 1). The 120-minute
+  budget ran out during that last compile (~50 min in it), so no wheel was
+  produced locally; the wheel checks, the CLI build and the tests are left to
+  CI. The porting image
+  (ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26)
+  was pulled but not needed. timeout-minutes is 600 given the QEMU timing.
 
-  Tests upstream runs on the wheels: `python tools/checks/engine_policy.py
-  dist/*.whl`, then, for Python 3.12, 3.13 and 3.14 in fresh uv venvs,
-  `uv pip install dist/*.whl`, `uv pip check`, and
-  `python tools/run_resource_limited.py --rss-limit-mib 12288 --
-  <venv python> -I tools/checks/verify_wheel_install.py --wheel-contracts
-  --out target/results-<ver>`, with TZ=UTC and PYTHONUTF8=1. The tools/
-  scripts are in the git checkout, not in the sdist. The dev group
-  (numpy>=2,<3, psutil>=7.2.2, pytest>=8) is for the pytest suite.
-
-  Dependencies: pydantic 2.14.4 (py3-none-any) -> pydantic-core 2.50.5, which
-  ships manylinux_2_31_riscv64 wheels for cp312-cp314 on PyPI.
-  simple-ascii-tables, typing-extensions, annotated-types and
-  typing-inspection are py3-none-any. Build: maturin has a
-  py3-none-manylinux_2_31_riscv64 wheel on PyPI. Test: psutil 7.2.2 cp311-abi3
-  and numpy 2.5.5 cp312-cp314 riscv64 are on pypi.riseproject.dev (numpy 2.6.0
-  has no riscv64 wheel yet), so pass the RISE index with prefer-binary.
-
-  License: AGPL-3.0-only (LICENSE at v7.0.0 is the GNU AGPL v3, and pyproject
-  has license = "AGPL-3.0-only"). The wheel bundles many third-party notices
-  through license-files (assets/licenses/**, including the rust/ crate
-  licenses, SwissEphemeris-LICENSE.txt and CPython/OpenSSL notices). maturin
-  includes them, so check that the riscv64 wheel keeps the same
-  .dist-info/licenses set. The upstream wheel also carries a CycloneDX SBOM in
-  .dist-info/sboms/.
+  Next: the orchestrator dispatches the build on the PR branch. On a red
+  run, look first at the maturin manylinux_2_39 audit, an OOM (SIGABRT/RSS
+  limit) in the cdylib link, and the CLI build.
