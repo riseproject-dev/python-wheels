@@ -1,4 +1,0 @@
-status: queued
-notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - mpy-cross==1.29.0.post2, for openbricks
