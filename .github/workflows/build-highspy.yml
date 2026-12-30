@@ -70,8 +70,8 @@ jobs:
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Restates upstream's own environment table, which this replaces.
-      cibw-environment-linux: "VCPKG_ROOT= VCPKG_INSTALLATION_ROOT= PIP_ONLY_BINARY=numpy"
-      cibw-test-command: "python -c \"import importlib.metadata as m; got={str(p).split('.dist-info/licenses/', 1)[1] for p in m.files('highspy') if '.dist-info/licenses/' in str(p)}; want={'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'extern/pdqsort/license.txt', 'extern/zstr/LICENSE', 'highs/io/filereaderlp/LICENSE'}; assert got == want, got\" && pytest {project}/highspy/tests"
+      cibw-environment-linux: "VCPKG_ROOT= VCPKG_INSTALLATION_ROOT= PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy"
+      cibw-test-command: "python -c \"import importlib.metadata as m; got={str(p).split('.dist-info/licenses/', 1)[1] for p in m.files('highspy') if '.dist-info/licenses/' in str(p)}; want={'LICENSE.txt', 'THIRD_PARTY_NOTICES.md', 'extern/pdqsort/license.txt', 'extern/zstr/LICENSE', 'highs/io/filereaderlp/LICENSE'}; assert got == want, got\" && pytest {project}/highspy/highspy/tests"
 
   verify_wheels:
     name: Test highspy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
