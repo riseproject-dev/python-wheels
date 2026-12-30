@@ -1,17 +1,21 @@
 status: backfilling
-run: 52720998735
-worker: 52724673871
+run: null
 notes: |
-  Run 52709503846 (attempt 1): build_wheel green; all five test jobs
-  cancelled at timeout-minutes 30 in "Test wheel". grpcio-tools 1.86.1 has
-  no riscv64 wheel (PyPI or RISE; RISE has cp312 up to 1.85.0), and
-  `uv run --with grpcio-tools` ignores UV_ONLY_BINARY, so it compiled
-  grpcio-tools and grpcio from source.
-  Fix commit "protoc-gen-connect-python: fix build" (first for this
-  problem) adds `--no-build` to that `uv run`, so uv picks a release with a
-  riscv64 wheel. Checked in porting image
+  Run 52720998735 (attempt 1) tested the first fix (f68a7a0b2, `--no-build`
+  on the grpcio-tools `uv run` of Test wheel): build_wheel and all five
+  test jobs are green, so that problem is solved. Only the publish job
+  failed, in `pipeline publish --validate-only`: the wheel
+  ...-py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64.whl "does not
+  identify one Linux platform family" (pipeline/publish.py
+  python_version_from_wheel).
+  Fix commit "protoc-gen-connect-python: fix build" changes the patch to
+  tag the riscv64 wheel manylinux_2_31_riscv64 alone (the package declares
+  only manylinux targets) and the verify step's expected filename.
+  Checked locally: build_wheel steps on x86_64 (goreleaser 2.20.7, uv
+  0.10.11) produce ...-py3-none-manylinux_2_31_riscv64.whl and the verify
+  script passes; `pipeline publish --validate-only` with the run's
+  BUILD_MATRIX validates the wheel set; Test wheel on CPython 3.11 in
+  porting image
   sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-  under QEMU with the run's wheel artifact on CPython 3.11: the Test wheel
-  script passed in 1m11s with no diff.
-  Next: the rebuild on main tests the fix. If it fails with a resolution
-  error, pin grpcio-tools to a version that RISE has a cp312 wheel for.
+  under QEMU exits 0 with no diff (1m20s).
+  Next: the rebuild on main tests the fix; it should publish.
