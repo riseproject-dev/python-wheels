@@ -1,0 +1,158 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-spral/blob/v2025.09.18.c2/.github/workflows/release.yml
+name: Build cmeel-spral wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-spral.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-spral.yml'
+      - 'docs/packages/cmeel-spral.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-spral
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-spral ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "cmeel-spral"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/cmeel-spral"
+      ref: ''
+      artifact-tag: "py3-none-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      # The tag zero-pads the month and day that the wheel version drops (v2025.09.18.c2).
+      # Upstream's wheels ship no licence text; install SPRAL's LICENCE.
+      pre-build: |-
+        IFS='.' read -r year month day <<< '${{ matrix.version }}'
+        printf -v ref 'v%s.%02d.%02d.c2' "$year" "$month" "$day"
+        git fetch -q --no-tags --depth=1 origin "refs/tags/$ref"
+        git checkout -q --detach FETCH_HEAD
+        sed -i '/^install(FILES "README.md" DESTINATION "share\/cmeel-\${NAME}\/")$/a install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}/LICENCE" DESTINATION "share/cmeel-${NAME}/")' CMakeLists.txt
+        grep -n LICENCE CMakeLists.txt
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # cmeel-gklib, cmeel-hwloc, cmeel-metis and cmeel-openblas have no riscv64 wheel on public PyPI;
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so repeat the index here.
+      cibw-environment-linux: >-
+        CMEEL_LOG_LEVEL=DEBUG
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # Upstream disables the repair with an empty value, which this reusable workflow drops.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+
+  verify_wheels:
+    name: Test cmeel-spral ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      CMEEL_SPRAL_VERSION: ${{ matrix.version }}
+      DEPS: cmeel-autoconf cmeel-gklib cmeel-hwloc cmeel-metis cmeel-openblas meson ninja
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      UV_INDEX_STRATEGY: unsafe-best-match
+      UV_PREFER_BINARY: "true"
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cmeel-spral-${{ env.CMEEL_SPRAL_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          for name in (
+              "cmeel.prefix/lib/libspral.so",
+              "cmeel.prefix/bin/spral_ssids",
+              "cmeel.prefix/include/spral.h",
+              "cmeel.prefix/modules/spral_ssids.mod",
+              "cmeel.prefix/examples/C/ssidss_c",
+              "cmeel.prefix/examples/Fortran/ssidss",
+              "cmeel.prefix/share/cmeel-spral/LICENCE",
+          ):
+              assert name in names, (name, names)
+          EOF
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install deps and wheel
+        run: |
+          uv pip install cmeel $DEPS
+          uv pip install --no-index --find-links wheelhouse cmeel-spral
+          uv pip list
+
+      # SSIDS fails without OpenMP cancellation, and SPRAL asks for thread binding.
+      - name: Run the SPRAL examples
+        env:
+          OMP_CANCELLATION: "TRUE"
+          OMP_PROC_BIND: "TRUE"
+        run: |
+          prefix="$(python -c 'import sysconfig; print(sysconfig.get_paths()["platlib"])')/cmeel.prefix"
+          export LD_LIBRARY_PATH="$prefix/lib"
+          ldd "$prefix/lib/libspral.so"
+          for example in C/ssidss_c Fortran/ssidss C/lsmrs_c Fortran/lsmrs C/auction_syms_c Fortran/random_matrixs; do
+            "$prefix/examples/$example"
+          done
+
+  publish:
+    name: Publish cmeel-spral ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-spral
+      version: ${{ matrix.version }}
