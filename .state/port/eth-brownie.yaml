@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.22.2
 notes: |
   Triage 2026-12-30. PyPI latest eth-brownie 1.22.2 (Requires-Python
