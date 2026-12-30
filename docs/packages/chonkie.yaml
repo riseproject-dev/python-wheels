@@ -3,5 +3,9 @@ source-code: https://github.com/feyninc/chonkie
 license: MIT
 versions:
 - version: 2.0.0
+  tag: chonkie-v2.0.0-20261230190944
   files:
   - python: 3.11-abi3:manylinux
+    filename: chonkie-2.0.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ad34af851957ca08731b1c672aeb7e51b368664d92d791aa68705231b6f30615
+    requires-python: '>=3.11'
