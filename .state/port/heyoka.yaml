@@ -1,6 +1,6 @@
 status: porting
 version: 7.15.0
-run: null
+run: 52837743300
 notes: |
   Checked 2026-12-30. heyoka 7.15.0 is still the latest release on PyPI, with no riscv64 wheel on PyPI or pypi.riseproject.dev. Draft PR #6676 is open on package/heyoka, with no comments or reviews. The package file also declares 7.13.1 through 7.14.1 as pending. They have no patches/heyoka/<version>/ directories yet, so a backfill has to copy both patches (the heyoka C++ one goes to the heyoka/ subdirectory, and must match the heyoka C++ release that tools/gha_manylinux.sh pins for that version).
   Build run 52767087787 on 77119a373: setup, build_heyoka (83 min, with the libheyoka.so LTO link fixed by PIC) and gpl_sources were green. All six build_wheels jobs built and checked their wheel, then failed the test step after 20-30 min. Every integrator, cfunc and model test failed with `JIT session error: Symbols not found: [ __adddf3, __muldf3, ... ]`. Cause: inside the container on the riscv64 runners, LLVM's detectHost() reads no feature, because the riscv_hwprobe syscall fails there. The JIT then emits soft-float code with the lp64 ABI. libroadrunner hit the same thing (see build-libroadrunner.yml).
