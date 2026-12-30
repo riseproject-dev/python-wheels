@@ -1,59 +1,51 @@
 status: porting
 version: 10.8.17
-worker: 52795882274
+run: null
 notes: |
-  Gap: PyPI latest is 10.8.17 (requires-python <3.15,>=3.11). Upstream ships
-  cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 on x86_64
-  and aarch64, plus macOS, and no riscv64 wheel. The sdist is the only Linux
-  fallback, and it compiles a Cython extension against the IML C library.
-  pypi.riseproject.dev has no passagemath-iml. main has no
-  build-passagemath-iml.yml, and no package/passagemath-iml branch or pull
-  request exists. The package file declares 10.8.17 with 10 targets: 3.11-3.14
-  and 3.14t, manylinux and musllinux.
+  Port of 10.8.17 (PyPI latest is still 10.8.17). The package file on main
+  also declares 10.8.12-10.8.16; patches/passagemath-iml/ has the same two
+  licence patches for all six versions, checked to apply to each sdist.
+  Commit "passagemath-iml: add riscv64 build workflow" on package/passagemath-iml
+  adds build-passagemath-iml.yml and the patches. No pull request existed
+  before this run.
 
-  Earlier blocker cleared: passagemath-flint 10.8.17 is published on main (tag
-  passagemath-flint-v10.8.17-20261230161425, all 10 targets in the GitHub
-  release). When this triage ran, https://pypi.riseproject.dev/simple/passagemath-flint/
-  still answered 404 because the website had not been rebuilt yet. Check that
-  the index lists the 10.8.17 wheels before the first build, or the build will
-  try to compile flint from source.
+  Build shape: pypi-sdist via _build-cibuildwheel.yml, setup matrix rows
+  (cp311-cp314, cp314t; manylinux and musllinux). before-all installs
+  cmake, ninja, gmp, mpfr and openblas (and zeromq on Alpine for pyzmq).
+  SAGE_CONF_TARGETS="base toolchain flint": passagemath-conf builds its
+  FLINT 3.6.0 pin (setup.py requires flint through pkg-config and the
+  passagemath-flint wheel ships no headers), and its toolchain target
+  writes blas/cblas/lapack.pc for the system openblas. Without toolchain,
+  setup.py's iml-ensure builds IML with no deps, so libiml is not linked
+  to openblas: the wheel imports fail with "cblas_dswap: symbol not found"
+  and sage-runtests silently runs 0 of the 32 IML doctests. The test
+  command therefore requires the sage.libs.iml feature before the doctests
+  (sage/matrix/matrix_integer_iml.pyx, matrix_integer_dense_saturation.py,
+  sage/modules/free_module_integer.py, all passing in upstream's
+  known-test-failures.json). post-build asserts the tag, the single
+  extension, libiml/libflint/libgmp/libopenblas vendored and the licence set.
+  gpl_sources: gcc, gmp, mpfr SRPMs plus the passagemath-conf sdist and the
+  iml-1.0.4p2 and flint-3.6.0 tarballs from the passagemath release.
 
-  Dependencies, all at ~=10.8.17.0 where pinned:
-  - Build and runtime: passagemath-flint, passagemath-categories and
-    passagemath-modules have riscv64 wheels on RISE for cp311-cp314 and cp314t,
-    on manylinux and musllinux. cysignals: 1.12.5 for cp311, 1.12.6 for
-    cp312-cp314t, on both platforms. The requirement is >=1.11.2,!=1.12.0, plus
-    >=1.12.6 on 3.14.
-  - passagemath-environment, passagemath-setup, passagemath-repl (test extra)
-    and pkgconfig have py3-none-any wheels. passagemath-conf is sdist only, and
-    the sibling ports on main already build it in the build environment.
-    Cython is >=3.1.0,<3.4.0.
+  Local validation:
+  - riscv64, porting container
+    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+    (linux/riscv64), cibuildwheel 4.2.0 through the Docker socket,
+    cp312-manylinux_riscv64 on manylinux_2_39: 17:03-18:22 UTC, 79 min
+    (FLINT alone 62 min). The run used the first config ("base flint"),
+    with the cblas.pc symlinks added by hand before iml-ensure, which is
+    what the toolchain target writes. Wheel
+    manylinux_2_38_riscv64.manylinux_2_39_riscv64 vendors libiml (NEEDED
+    libopenblas), libflint, libgmp, libmpfr, libopenblas 0.3.29 and
+    libgfortran. Doctests: 32 + 44 + 13 passed.
+  - x86_64 rehearsal of the committed config, cp312-musllinux_x86_64,
+    patched sdist: 10 min, 89 doctests passed, post-build assertions pass,
+    same vendored set as upstream's musllinux wheel.
+  Left to CI: the other rows, musllinux riscv64, the gpl_sources job.
 
-  Source and license: monorepo github.com/passagemath/passagemath, tag
-  passagemath-10.8.17 (commit 2c6d0455354cc91fee3d5886967eb81e46bb530f),
-  distribution under pkgs/sagemath-iml (pyproject.toml.m4, setup.py). The
-  license is GPL-2.0-or-later, from m4/pyproject_toml_metadata.m4 at the tag
-  and the sdist pyproject.toml. The IML spkg (build/pkgs/iml) is GPLv2+, from
-  the tarball iml-VERSION.tar.bz2, and depends on $(MP_LIBRARY) $(BLAS) |
-  pkgconf. The GPL sources job applies: IML, GMP, the BLAS that is vendored,
-  and the musllinux GCC runtime.
+  Dependencies on RISE for 10.8.17, all 10 targets: passagemath-flint,
+  -modules and -categories. cysignals comes from RISE (musllinux) and PyPI.
 
-  Build handoff: setup.py calls sage_setup(['sagemath-iml'],
-  required_modules=('flint',), spkgs=['iml']), so passagemath-conf's
-  make("iml-ensure") builds IML during the build (gotcha 716). The single
-  extension, sage/matrix/matrix_integer_iml.pyx, cimports sage.libs.flint
-  (fmpz, fmpz_mat), sage.libs.gmp, sage.matrix.matrix_integer_dense
-  (passagemath-modules), sage.rings.integer and cysignals. So the flint and
-  modules headers and .pxd files come from their installed RISE wheels.
-  Follow build-passagemath-flint.yml for the GMP and openblas packages from
-  the image, SAGE_CONF_TARGETS, PIP_EXTRA_INDEX_URL plus PIP_PREFER_BINARY,
-  the ~/.sage lock directory and the gpl_sources job. Upstream builds its
-  wheels with cibuildwheel from .github/workflows in the monorepo. Test like
-  the siblings with upstream's doctests on the installed wheel, with the test
-  extra (passagemath-repl), and consult pkgs/sagemath-iml/known-test-failures.json.
-
-  Risks: IML is linked against a CBLAS. Make sure passagemath-conf accepts
-  the system openblas on both manylinux and musllinux, rather than building
-  one from source. Check with auditwheel which libraries end up vendored
-  (libiml, BLAS, libgmp), and that libflint resolves to the copy the
-  passagemath-flint wheel ships rather than being vendored a second time.
+  Next: the orchestrator dispatches the build of 10.8.17 on the branch.
+  When a job is red, check it for a missing cblas.pc or an unexpected
+  vendored library first.
