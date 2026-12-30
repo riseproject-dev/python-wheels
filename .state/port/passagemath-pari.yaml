@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-modules
-- passagemath-flint
+status: queued
 notes: |
   Triage 2026-12-27. PyPI latest 10.8.17: sdist plus cp311-cp314 and cp314t wheels
   for manylinux_2_28 and musllinux x86_64/aarch64 and macOS only; no riscv64 wheel.
@@ -27,3 +24,5 @@ notes: |
   Condition to change: once passagemath-modules and passagemath-flint are built and
   published on RISE, re-triage. Then write docs/packages/passagemath-pari.yaml with
   version 10.8.17 or later and targets from check_versions.py --python-targets.
+
+  Unblocked by the orchestrator: passagemath-modules, passagemath-flint now available.
