@@ -15436,7 +15436,7 @@
   },"2205": {
     "doc": "highspy",
     "title": "highspy",
-    "content": "Source code: https://github.com/ERGO-Code/HiGHS . Select version: 1.15.1 (latest) pip install highspy --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: highspy-v1.15.1-20260902125649 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/highspy/1.15.1 . ",
+    "content": "Source code: https://github.com/ERGO-Code/HiGHS . Select version: 1.15.1 (latest) pip install highspy --index-url https://pypi.riseproject.dev/simple/ . License: MIT . Download files: highspy-v1.15.1-20261230082335 . Patch applied for this version: https://github.com/riseproject-dev/python-wheels/tree/main/patches/highspy/1.15.1 . ",
     "url": "/project/highspy/#highspy",
     
     "relUrl": "/project/highspy/#highspy"
