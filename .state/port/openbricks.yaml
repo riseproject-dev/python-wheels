@@ -1,7 +1,5 @@
-status: blocked-on-dependency
+status: triaged
 version: 4.36.0
-blocked_on:
-- mujoco==3.12.0
 notes: |
   Port worker 2026-12-30, version 4.36.0 (still the latest on PyPI). No branch
   or pull request exists; triage holds (no riscv64 wheel on PyPI or RISE).
@@ -138,3 +136,5 @@ notes: |
         matrix: ${{ needs.setup.outputs.matrix }}
         package: openbricks
         version: ${{ matrix.version }}
+
+  Unblocked by the orchestrator: mujoco==3.12.0 now available.
