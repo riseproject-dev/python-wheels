@@ -1,0 +1,147 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-groups is split out of the passagemath/passagemath monorepo at
+# pkgs/sagemath-groups, tagged passagemath-<version>. Upstream builds it with
+# cibuildwheel from the sdist against a sage-local prefix that holds the FLINT
+# and GAP of build/pkgs; this builds the same FLINT and GAP sources in the
+# container instead.
+name: Build passagemath-groups wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-groups.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-groups.yml'
+      - 'docs/packages/passagemath-groups.yaml'
+      - 'patches/passagemath-groups/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-groups
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-groups ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # setup.py requires the flint pkg-config module, and the Cython code
+    # includes the FLINT and GAP headers that the passagemath-flint and
+    # passagemath-gap pxd files declare; neither wheel ships headers. The
+    # extensions call no FLINT, GAP or GMP function, so FLINT is configured
+    # for its headers and flint.pc only, and --as-needed keeps the libgap and
+    # libgmp that the pxd files list out of the wheel: at runtime they come
+    # from passagemath-gap, as one shared copy.
+    # The doctests are upstream's tox command, run on this distribution's own
+    # files against its known-test-failures.json.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-groups
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - ${{ matrix.wheel-tag }} $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        assert len(wheels) == 1, wheels
+        for whl in wheels:
+            # A free-threaded wheel is tagged cp314-cp314t.
+            assert f"-{tag.removesuffix('t')}-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
+            names = zipfile.ZipFile(whl).namelist()
+            so_files = [n for n in names if n.endswith(".so")]
+            for module in ("sage/geometry/palp_normal_form.", "sage/groups/semimonomial_transformations/semimonomial_transformation."):
+                assert any(n.startswith(module) for n in so_files), (whl, module)
+            assert not any(n.startswith("passagemath_groups.libs/") for n in names), whl
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE"}, (whl, licences)
+            print(whl, "ok", so_files)
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        if command -v apk >/dev/null; then
+        apk add --no-cache curl gmp-dev mpfr-dev mpc1-dev readline-dev zlib-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False gmp-devel mpfr-devel libmpc-devel readline-devel zlib-devel
+        fi
+        tag=https://raw.githubusercontent.com/passagemath/passagemath/passagemath-${{ matrix.version }}
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/known-test-failures.json "$tag/pkgs/sagemath-groups/known-test-failures.json"
+        for spkg in flint gap; do
+        version=$(curl -fsSL --retry 5 --retry-all-errors "$tag/build/pkgs/$spkg/package-version.txt" | sed 's/\.p[0-9]*$//')
+        curl -fsSL --retry 5 --retry-all-errors -o "/tmp/$spkg.ini" "$tag/build/pkgs/$spkg/checksums.ini"
+        url=$(sed -n 's/^upstream_url=//p' "/tmp/$spkg.ini" | sed "s/VERSION/$version/g")
+        curl -fsSL --retry 5 --retry-all-errors -o "/tmp/$spkg.tar.gz" "$url"
+        echo "$(sed -n 's/^sha256=//p' "/tmp/$spkg.ini")  /tmp/$spkg.tar.gz" | sha256sum -c -
+        mkdir "/tmp/$spkg"
+        tar xzf "/tmp/$spkg.tar.gz" -C "/tmp/$spkg" --strip-components=1 --exclude='*/pkg/*'
+        rm "/tmp/$spkg.tar.gz"
+        done
+        cd /tmp/flint
+        ./configure --prefix=/usr/local
+        mkdir -p /usr/local/include/flint /usr/local/lib/pkgconfig
+        cp src/*.h /usr/local/include/flint
+        cp flint.pc /usr/local/lib/pkgconfig
+        cd /tmp/gap
+        ./configure --prefix=/usr/local
+        make -j"$(nproc)" install-headers install-libgap
+        ldconfig || true
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH
+        LDFLAGS=-Wl,--as-needed
+      cibw-test-extras: test
+      cibw-test-command: >
+        python -c "import sage.all__sagemath_groups" &&
+        files=$(python -c "import importlib.metadata as m; print(' '.join(str(f) for f in m.files('passagemath-groups') if str(f).startswith('sage/') and str(f).endswith(('.py', '.pyx'))))") &&
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_groups
+        --baseline-stats-path=/tmp/known-test-failures.json $files
+
+  publish:
+    name: Publish passagemath-groups ${{ matrix.version }}
+    needs: [setup, linux]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-groups
+      version: ${{ matrix.version }}
