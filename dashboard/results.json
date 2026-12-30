@@ -14425,6 +14425,14 @@
    "rise_registry": true
   },
   {
+   "downloads": 98665,
+   "name": "kerykeion",
+   "css_class": "warning",
+   "icon": "\u2717",
+   "riscv64_wheel": false,
+   "rise_registry": false
+  },
+  {
    "downloads": 98554,
    "name": "tensorfs",
    "css_class": "rise",
@@ -17577,5 +17585,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Wednesday, 30 December 2026, 18:04:49 UTC"
+ "last_update": "Wednesday, 30 December 2026, 18:19:07 UTC"
 }
