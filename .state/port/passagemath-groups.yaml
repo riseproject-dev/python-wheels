@@ -1,35 +1,28 @@
 status: porting
 version: 10.8.17
-run: 52804063731
-worker: 52818522710
+run: null
 notes: |
-  Port of 10.8.17 (PyPI latest is still 10.8.17). Branch package/passagemath-groups
-  has one commit: .github/workflows/build-passagemath-groups.yml plus the licence
-  patch 0001-add-the-package-s-own-licence-file.patch for every declared version
-  (10.8.12-10.8.17; it applies to each sdist). No pull request existed before this run.
-  Recipe: PyPI sdist through _build-cibuildwheel.yml. The sdist ships no licence text,
-  so the patch adds one. setup.py requires the flint pkg-config module, and the
-  Cython code includes the FLINT and GAP headers. Neither the passagemath-flint wheel
-  nor the passagemath-gap wheel ships headers. before-all reads the flint and gap pins
-  of build/pkgs at tag passagemath-<version> (flint 3.6.0, or 3.5.0 for 10.8.12; gap
-  4.16.1), checks their sha256, configures FLINT for its headers and flint.pc only,
-  and builds and installs libgap and the GAP headers. The extensions call no FLINT,
-  GAP or GMP symbol (upstream's x86_64 wheel only overlinks libgap and libgmp).
-  LDFLAGS=-Wl,--as-needed leaves only libc NEEDED, so nothing is vendored, the wheel
-  needs no gpl_sources job, and at runtime libgap comes from passagemath-gap.
-  Test: upstream's tox command, sage-runtests --baseline-stats-path with
-  known-test-failures.json of the tag, run on this distribution's own .py/.pyx files.
-  The test extra passagemath-repl installs from wheels.
-  Local run (porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-  cibuildwheel 4.2.0, manylinux_2_39_riscv64 under QEMU): the cp312-manylinux build
-  succeeded end to end in 36 min. All build deps resolved as RISE riscv64 wheels.
-  The wheel is tagged manylinux_2_31.manylinux_2_39, holds both extensions and
-  LICENSE, and has no .libs. The post-build check passed. 1077 doctests ran in 30
-  files. The only failures are in finitely_presented_named.py (timed out under
-  QEMU) and fqf_orthogonal.py, which the baseline already marks as failed, so the
-  test command succeeded.
-  For musllinux, only the busybox/GNU tar --exclude, sed and sha256sum steps were
-  checked locally. The musllinux and cp314t legs are left to CI.
-  Next: the orchestrator dispatches the build of 10.8.17 on the PR branch.
-  If a leg fails, check the musllinux GAP configure first.
+  Port of 10.8.17, which is still the PyPI latest. PR #6682 is open, and
+  package/passagemath-groups is at 4de79571a plus one new local commit.
+  Build run 52804063731 (attempt 1, on 4de79571a): eight legs are green, built
+  and tested (cp311-cp314, manylinux and musllinux). Both cp314t legs built
+  their wheel, and upstream's sage-runtests passed with only the baseline
+  failures (finitely_presented_named.py timed out, fqf_orthogonal.py). They
+  then failed only in the post-build check: it asserted -cp314t-cp314t-, but a
+  free-threaded wheel is tagged cp314-cp314t. The fix asserts
+  -<tag without t>-<tag>-.
+  Reproduced on the host, where the post-build step runs: python3 3.12 ran the
+  old and the new check on the cp311-manylinux and cp314-musllinux artifacts of
+  run 52804063731, and on a copy of the cp314 wheel renamed to
+  cp314-cp314t-musllinux_1_2. The old check fails on the cp314t name exactly
+  as in CI. The new one passes all three and still rejects a cp314-cp314 wheel
+  in a cp314t job. The porting image was not needed: the build and test steps
+  already passed in CI and are unchanged. An earlier local cp312-manylinux build
+  used ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
+  Recipe (unchanged): PyPI sdist through _build-cibuildwheel.yml. before-all
+  builds the FLINT headers, flint.pc, libgap and the GAP headers from the
+  pinned build/pkgs sources of the tag, with sha256 checks. LDFLAGS=-Wl,--as-needed
+  leaves only libc NEEDED, so nothing is vendored. A licence patch is applied to
+  every declared version.
+  Next: the orchestrator dispatches the build of 10.8.17 on the new head. Every
+  leg is expected green.
