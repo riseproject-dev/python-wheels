@@ -1,4 +1,5 @@
 status: backfilling
+run: 52866104616
 notes: |
   python-exclude was removed from build-ldpc.yml on 2026-12-28: it excluded cp311 because stim and
   pymatching, both hard runtime dependencies, have riscv64 wheels for cp312,
