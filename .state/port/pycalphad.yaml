@@ -1,5 +1,6 @@
 status: porting
 version: 0.13.0
+worker: 52750653334
 notes: |
   Triaged 2026-12-29 against pycalphad 0.13.0 (latest on PyPI). Re-triage after the symengine blocker cleared.
 
