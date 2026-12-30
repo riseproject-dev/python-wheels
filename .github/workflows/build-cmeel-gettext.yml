@@ -1,0 +1,149 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-gettext/blob/v0.22.4.c1/.github/workflows/release.yml
+name: Build cmeel-gettext wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-gettext.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-gettext.yml'
+      - 'docs/packages/cmeel-gettext.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-gettext
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-gettext ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: cmeel-gettext
+      version: ${{ matrix.version }}
+      repository: cmake-wheel/cmeel-gettext
+      ref: v${{ matrix.version }}.c1
+      artifact-tag: py3-none-${{ matrix.platform }}_riscv64
+      timeout-minutes: 240
+      checkout-submodules: 'true'
+      patches: true
+      pre-build: |-
+        cat > riscv64-smoke-test.sh <<'SH'
+        set -eux
+        prefix=$(python -c "import sysconfig; print(sysconfig.get_path('platlib') + '/cmeel.prefix')")
+        for name in COPYING COPYING.LIB COPYING.libxml; do
+          test -f "$prefix/share/cmeel-gettext/$name"
+        done
+        work=$(mktemp -d)
+        cd "$work"
+        gettext --version
+        msgfmt --version
+        cat > hello.c <<'C'
+        #include <libintl.h>
+        #include <stdio.h>
+        #define _(s) gettext (s)
+        int main (void) { puts (_("Hello, riscv64!")); return 0; }
+        C
+        xgettext --keyword=_ --from-code=UTF-8 -o hello.pot hello.c
+        grep -q '^msgid "Hello, riscv64!"' hello.pot
+        cat > fr.po <<'PO'
+        msgid ""
+        msgstr ""
+        "Project-Id-Version: hello 1.0\n"
+        "PO-Revision-Date: 2026-01-01 00:00+0000\n"
+        "Last-Translator: riscv64 <riscv64@example.org>\n"
+        "Language-Team: French\n"
+        "Language: fr\n"
+        "MIME-Version: 1.0\n"
+        "Content-Type: text/plain; charset=UTF-8\n"
+        "Content-Transfer-Encoding: 8bit\n"
+        "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+        msgid "Hello, riscv64!"
+        msgstr "Bonjour, riscv64 !"
+        PO
+        msgmerge -q -o merged.po fr.po hello.pot
+        grep -q '^msgstr "Bonjour, riscv64 !"' merged.po
+        mkdir -p locale/fr/LC_MESSAGES
+        msgfmt -c --statistics -o locale/fr/LC_MESSAGES/hello.mo merged.po
+        msgunfmt locale/fr/LC_MESSAGES/hello.mo | grep -q 'Bonjour, riscv64 !'
+        msgcat --use-first merged.po fr.po | msguniq | grep -q 'Bonjour, riscv64 !'
+        test "$(X=riscv64 envsubst '$X' <<< 'arch=$X')" = 'arch=riscv64'
+        test "$(ngettext file files 2)" = files
+        SH
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
+      # cmeel-automake has no riscv64 wheel on public PyPI; CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so repeat the index here.
+      cibw-environment-linux: >-
+        CMEEL_LOG_LEVEL=DEBUG
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # Upstream disables the repair with an empty value, which this reusable workflow drops.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+      cibw-test-command: bash {package}/riscv64-smoke-test.sh
+      post-build: |-
+        python3 - ../wheelhouse/*.whl "${{ matrix.platform }}" <<'PY'
+        import re, subprocess, sys, tempfile, zipfile
+        wheel, platform = sys.argv[1:]
+        assert re.search(rf"-py3-none-{platform}_\d+_\d+_riscv64\.whl$", wheel), wheel
+        with zipfile.ZipFile(wheel) as zf:
+            names = set(zf.namelist())
+            for name in ("COPYING", "COPYING.LIB", "COPYING.libxml"):
+                assert f"cmeel.prefix/share/cmeel-gettext/{name}" in names, name
+            assert "GNU GENERAL PUBLIC LICENSE" in zf.read("cmeel.prefix/share/cmeel-gettext/COPYING").decode()
+            assert "GNU LESSER GENERAL PUBLIC LICENSE" in zf.read("cmeel.prefix/share/cmeel-gettext/COPYING.LIB").decode()
+            for name in ("bin/msgfmt", "bin/xgettext", "bin/msgmerge", "bin/envsubst",
+                         "lib/libgettextpo.so.0", "lib/libasprintf.so.0", "lib/libtextstyle.so.0"):
+                data = zf.read(f"cmeel.prefix/{name}")
+                with tempfile.NamedTemporaryFile() as f:
+                    f.write(data)
+                    f.flush()
+                    out = subprocess.run(["readelf", "-h", f.name], check=True, capture_output=True, text=True).stdout
+                assert "RISC-V" in out, (name, out)
+        PY
+
+  publish:
+    name: Publish cmeel-gettext ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-gettext
+      version: ${{ matrix.version }}
