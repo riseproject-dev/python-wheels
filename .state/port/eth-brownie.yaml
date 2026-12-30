@@ -1,4 +1,5 @@
 status: queued
+worker: 52646963927
 notes: |
   Live check 2026-12-28: PyPI latest eth-brownie 1.22.2 (MIT, Requires-Python
   >=3.10,<4). The upstream wheels are per-interpreter cp310-cp314 and cp314t
