@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [eth-event:1.4.10](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/eth-event.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [accesscontrol:7.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/accesscontrol/7.9.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -107,7 +106,7 @@ State files:
 | [openbabel:3.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openbabel/3.2.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opencolorio:2.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opencolorio/2.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opendp:0.17.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opendp/0.17.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [opengeode-core:20.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opengeode-core/20.10.2.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52604544384) |  |  |  |
+| [opengeode-core:20.10.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opengeode-core/20.10.2.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52604544384) |  |  |  |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openrsxl/0.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [openslide-bin:4.0.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openslide-bin/4.0.1.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [openvino:2026.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openvino/2026.5.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52528366057) |  |  |  |
@@ -210,7 +209,7 @@ State files:
 | [bpy:5.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/bpy.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52462193781) |  | [#6599](https://github.com/riseproject-dev/python-wheels/pull/6599) |  |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/datagrunt.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52638603626) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52644306449) | [#6650](https://github.com/riseproject-dev/python-wheels/pull/6650) |  |
 | [louvain:0.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/louvain.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52634187301) |  |  |
-| [passagemath-plantri:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | porting |  | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52647016251) |  | [#6656](https://github.com/riseproject-dev/python-wheels/pull/6656) | build dispatched |
+| [passagemath-plantri:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plantri.yaml) | porting | 6 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52647016251) |  | [#6656](https://github.com/riseproject-dev/python-wheels/pull/6656) |  |
 | [passagemath-rubiks:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-rubiks.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52642693058) |  |  |
 | [passagemath-sympow:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-sympow.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52643131957) |  |  |
 | [perspective-python:5.13.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/perspective-python.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52640296511) |  | [#6651](https://github.com/riseproject-dev/python-wheels/pull/6651) |  |
@@ -229,7 +228,7 @@ State files:
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | triaged |  |  |  |  |  |
 | [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | triaged |  |  |  |  |  |
 | [zfpy:1.0.1.post0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/zfpy.yaml) | triaged |  |  |  |  |  |
-| [eth-brownie](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | queued |  |  |  |  | triage worker launched |
+| [eth-brownie](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/eth-brownie.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52646963927) |  |  |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
