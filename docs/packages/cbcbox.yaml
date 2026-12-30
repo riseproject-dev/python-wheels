@@ -39,3 +39,6 @@ versions:
 - version: '2.938'
   files:
   - python: 3.11:manylinux
+- version: '2.939'
+  files:
+  - python: 3.11:manylinux
