@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- eth-event==1.4.10
-- faster-hexbytes==1.3.8
+status: queued
 notes: |
   Live check 2026-12-28: PyPI latest eth-brownie 1.22.2 (MIT, Requires-Python
   >=3.10,<4). The upstream wheels are per-interpreter cp310-cp314 and cp314t
@@ -39,3 +36,5 @@ notes: |
   audited yet. Audit it when the package is triaged again.
   Condition to change: eth-event 1.4.10 and faster-hexbytes 1.3.8 have
   riscv64 wheels, and then the orchestrator re-queues the package for triage.
+
+  Unblocked by the orchestrator: eth-event==1.4.10, faster-hexbytes==1.3.8 now available.
