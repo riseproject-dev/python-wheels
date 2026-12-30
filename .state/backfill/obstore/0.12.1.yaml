@@ -1,25 +1,26 @@
 status: backfilling
-run: 52755057968
-worker: 52768647413
+run: null
 notes: |
-  Run 52743980715 (attempt 1): both build_wheels jobs (cp311-abi3 job
-  163244193273, cp314t job 163244193306) compiled, repaired and abi3-audited
-  their wheels in about 50 minutes, then failed in the cibuildwheel test phase on
-  `pip install pytest pytest-asyncio docker minio requests arro3-core`:
-  "No matching distribution found for arro3-core". arro3-core has riscv64
-  wheels only on pypi.riseproject.dev. _build-cibuildwheel.yml sets
-  PIP_EXTRA_INDEX_URL in CIBW_ENVIRONMENT, but obstore's own
-  cibw-environment-linux overrides it, so the index was dropped when the
-  workflow moved to the reusable builder (0.12.0 built before that move).
-  Fix commit "obstore: fix build" (first fix for this problem) adds
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ back to
-  cibw-environment-linux.
-  Local check, under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
-  a pip --dry-run of the test requirements with PIP_ONLY_BINARY=arro3-core
-  reproduced the error for both cp311 and cp314t without the index, and
-  both resolved with it (arro3-core 0.8.1 cp311-abi3, 0.9.1 cp314t). It took
-  about 4 minutes. The wheel was not rebuilt locally: the runner has 4 cores and
-  the Rust build is too long under emulation. The pytest suite of 0.12.1 has
-  not run yet.
-  Next: the orchestrator dispatches the build. If the run fails, look at the
-  pytest results first.
+  Run 52755057968 (attempt 1) tested the first fix (6679f206b, the
+  PIP_EXTRA_INDEX_URL fix for arro3-core). That fix worked: both build_wheels
+  jobs (cp311-abi3 job 163281698378, cp314t job 163281698439) built and
+  repaired their wheels and installed the test requirements, arro3-core
+  included. Then pytest failed with "ERROR: file or directory not found:
+  tests". This is a different problem. _build-cibuildwheel.yml prefixes
+  cibw-test-sources with the checkout directory, so the tests are copied to
+  obstore/tests of the test cwd.
+  Fix commit "obstore: fix build" (first fix for this problem): the test
+  command runs `cd obstore` before pytest. It also deselects
+  tests/test_get.py::test_get_version and tests/test_head.py::test_head_version,
+  which are new in 0.12.1 and need a minio container started through Docker,
+  like the tests that are already deselected.
+  Local check: 0.12.1 cp311-abi3 and cp314t wheels were cross-compiled with
+  maturin --zig on the host, only to test them (3 minutes). The test phase ran
+  under QEMU in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  with the cibuildwheel layout (test_cwd/obstore/tests). The old command
+  reproduced the CI error. The workflow's new command gave 397 passed,
+  9 deselected on cp311 and on cp314t, about 9 minutes per run.
+  Porting image digest: sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5.
+  Next: the orchestrator dispatches the build. If the run fails, read the
+  pytest output of the test phase first.
