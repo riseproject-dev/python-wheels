@@ -1,3 +1,24 @@
 status: backfilling
-run: 52743980715
-worker: 52753178773
+run: null
+notes: |
+  Run 52743980715 (attempt 1): both build_wheels jobs (cp311-abi3 job
+  163244193273, cp314t job 163244193306) compiled, repaired and abi3-audited
+  their wheels in about 50 minutes, then failed in the cibuildwheel test phase on
+  `pip install pytest pytest-asyncio docker minio requests arro3-core`:
+  "No matching distribution found for arro3-core". arro3-core has riscv64
+  wheels only on pypi.riseproject.dev. _build-cibuildwheel.yml sets
+  PIP_EXTRA_INDEX_URL in CIBW_ENVIRONMENT, but obstore's own
+  cibw-environment-linux overrides it, so the index was dropped when the
+  workflow moved to the reusable builder (0.12.0 built before that move).
+  Fix commit "obstore: fix build" (first fix for this problem) adds
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple/ back to
+  cibw-environment-linux.
+  Local check, under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  a pip --dry-run of the test requirements with PIP_ONLY_BINARY=arro3-core
+  reproduced the error for both cp311 and cp314t without the index, and
+  both resolved with it (arro3-core 0.8.1 cp311-abi3, 0.9.1 cp314t). It took
+  about 4 minutes. The wheel was not rebuilt locally: the runner has 4 cores and
+  the Rust build is too long under emulation. The pytest suite of 0.12.1 has
+  not run yet.
+  Next: the orchestrator dispatches the build. If the run fails, look at the
+  pytest results first.
