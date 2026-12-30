@@ -273,7 +273,9 @@ A port adds a package that `main` does not build. It has three stages.
   yet, and a backfill has none.
 - `queued` means that no triage worker has handled the package yet. A package
   with no file was never touched: it is queued too, in the order of the
-  dashboard. `triaged` means that its package file is on `main` and that it
+  dashboard. So is a package that a `blocked_on` entry names, that `main`
+  does not build, that has no state file and that is not available to what
+  waits for it, even when the dashboard does not list it. `triaged` means that its package file is on `main` and that it
   waits for a place. The orchestrator sets `porting` when it launches the
   first port worker for the package, and commits it before the worker starts.
   A package that is `triaged` or `porting` with no package file on `main`
@@ -354,6 +356,15 @@ A backfill builds and publishes one pending version of a package that is on
   has no backfill state file, no running worker and no open pull request of
   the bot. That version is dispatched with the versions that have a state
   file, before the new pending versions of the packages that are available.
+- A pending version that a blocked package waits for gets a state file too,
+  with `run: null`: a `blocked_on` entry of a `blocked-on-dependency` file
+  names it exactly, and a build can finish it. It is then dispatched with
+  the versions that have a state file, ahead of the ones that block nothing,
+  and no longer waits behind them as a new pending version. A package still
+  has one version in flight: nothing is written while it has a version that
+  is `backfilling`, `needs-maintainer` or `blocked-on-dependency`, a running
+  worker or an open pull request of the bot. When several of its versions
+  are waited for, it gets the one of a port first.
 - The orchestrator queues every backfill build and every rerun. A backfill
   worker queues no riscv64 job: it pushes nothing, reruns nothing and
   dispatches nothing. When it judges the failed run a runner flake, it

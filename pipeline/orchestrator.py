@@ -27,7 +27,10 @@ version of a port that was just merged is backfilled at once, and so is the
 newest version of a package that main builds and that has no published version
 yet. A version that a
 blocked package waits for, and that main does not declare, is backfilled too:
-a worker session declares it first.
+a worker session declares it first. One that main declares and that is
+pending gets a state file, so that its build comes before the versions that
+block nothing. A package that a blocked package waits for, and that main does
+not build, is triaged whether the dashboard lists it or not.
 
 Every build is dispatched by a tick, and only while fewer than MAX_JOBS riscv64
 jobs of the repository are queued or in progress, as GitHub lists them. A build
@@ -717,6 +720,66 @@ def wanted_versions(entries, declared):
     return {key: sorted(blocked) for key, blocked in wanted.items()}
 
 
+def named(entries):
+    """What the `blocked-on-dependency` files wait for, one item per `blocked_on` entry.
+
+    `entries` is the list that `wanted_versions` takes. An item holds the name
+    of the file that waits, its `blocked_on` entry and the (interpreter,
+    platform) pairs of its build.
+    """
+    return [
+        (blocked, item, needs)
+        for blocked, entry, needs in entries
+        if entry.get("status") == "blocked-on-dependency"
+        for item in entry.get("blocked_on") or []
+    ]
+
+
+def awaited_versions(entries, pending, taken):
+    """The pending versions that a blocked package waits for and that get a state file.
+
+    A `blocked_on` entry names such a version exactly, and a build can finish
+    it. `pending` is the one of `tracked_versions`. `taken` holds the
+    packages that get no new version, and the versions that have a state
+    file. A package gets one version: the one that comes first in `entries`,
+    which lists the ports before the versions. The result maps a (package, version) pair to the sorted names of the state
+    files that wait for it.
+    """
+    waiting = {}
+    for blocked, item, _ in named(entries):
+        name, version = requirement(item)
+        pkg = build_package(name)
+        if version and pending.get(pkg, {}).get(version):
+            waiting.setdefault(pkg, {}).setdefault(version, set()).add(blocked)
+    filed = {}
+    for pkg, versions in waiting.items():
+        if pkg in taken or any((pkg, version) in taken for version in versions):
+            continue
+        # A dict keeps the order of `entries`.
+        version = next(iter(versions))
+        filed[pkg, version] = sorted(versions[version])
+    return filed
+
+
+def awaited_packages(entries, declared, known):
+    """The packages that a blocked package waits for and that no one has looked at.
+
+    A `blocked_on` entry names such a package, with or without a version. It
+    is not available to what waits, main does not build it, and it has no
+    port state file: `known` holds the packages that have one. Nothing else
+    would have it triaged when the dashboard does not list it.
+    """
+    return {
+        name
+        for _, item, needs in named(entries)
+        for name in [requirement(item)[0]]
+        if name not in known
+        and name not in declared
+        and is_port(name)
+        and not available(item, declared, needs)
+    }
+
+
 def launch_worker(pkg, version=None, triage=False):
     """Dispatch a worker: the triage or the port of pkg, or the repair of one of its versions.
 
@@ -1142,21 +1205,32 @@ def tick(push):
             if first is not None:
                 actions[pkg, first] = "first version of the package"
                 save((pkg, first), {"status": "backfilling", "run": None})
-        wanted.update(
-            wanted_versions(
-                [
-                    *(
-                        (pkg, entry, interpreters(pkg, entry.get("version")))
-                        for pkg, entry in ports.items()
-                    ),
-                    *(
-                        (" ".join(key), entry, interpreters(*key))
-                        for key, entry in backfills.items()
-                    ),
-                ],
-                declared,
-            )
+        # What each state file waits for, the ports first.
+        waits = [
+            *(
+                (pkg, entry, interpreters(pkg, entry.get("version")))
+                for pkg, entry in ports.items()
+            ),
+            *(
+                (" ".join(key), entry, interpreters(*key))
+                for key, entry in backfills.items()
+            ),
+        ]
+        # A pending version that a blocked package waits for gets a state
+        # file too, so that its build is dispatched with the versions that
+        # have one, and before the ones that block nothing. A package still
+        # has one version in flight at a time.
+        taken = (
+            {pkg for (pkg, _), entry in backfills.items() if entry["status"] in HOLDING}
+            | set(backfills)
+            | set(workers)
+            | unread
+            | {build_package(pkg) for pkg in prs}
         )
+        for key, blocked in awaited_versions(waits, pending, taken).items():
+            actions[key] = f"{', '.join(blocked)} waits for it"
+            save(key, {"status": "backfilling", "run": None})
+        wanted.update(wanted_versions(waits, declared))
         for key, entry in list(backfills.items()):
             if key[0] not in workers and key[0] not in unread and key not in published:
                 follow(key, entry)
@@ -1300,9 +1374,13 @@ def tick(push):
             and not package["rise_registry"]
             and package["css_class"] != "pure-py"
         ]
-        candidates = {pkg for pkg in ports if status(pkg) == "queued"} | {
-            pkg for pkg in uncovered if pkg not in ports
-        }
+        # So is a package that a blocked package waits for, whether the
+        # dashboard lists it or not.
+        candidates = (
+            {pkg for pkg in ports if status(pkg) == "queued"}
+            | {pkg for pkg in uncovered if pkg not in ports}
+            | awaited_packages(waits, declared, ports)
+        )
         triages = sum(run["workflow"] == TRIAGE_WORKFLOW for run in workers.values())
         for pkg in sorted(candidates, key=port_order):
             if triages >= MAX_TRIAGES:

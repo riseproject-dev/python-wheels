@@ -186,3 +186,50 @@ def test_interpreters_of_a_version_to_declare(tmp_path, monkeypatch):
     finally:
         orchestrator.matrix.cache_clear()
         orchestrator.declarable.cache_clear()
+
+
+def blocked(*items):
+    return {"status": "blocked-on-dependency", "blocked_on": list(items)}
+
+
+def test_awaited_versions():
+    entries = [
+        ("port", blocked("dep==2.0", "dep==1.0", "other==1.0", "free"), frozenset()),
+        ("pkg 3.0", blocked("dep==1.0", "held==1.0", "filed==1.0"), frozenset()),
+        ("moving", {"status": "porting", "blocked_on": ["quiet==1.0"]}, frozenset()),
+    ]
+    pending = {
+        # The jobs of each pending version: none when no build can finish it.
+        "dep": {"2.0": 4, "1.0": 4},
+        "other": {"1.0": 0},
+        "held": {"1.0": 2},
+        "filed": {"1.0": 2, "0.9": 2},
+        "quiet": {"1.0": 2},
+        "free": {"1.0": 2},
+    }
+    taken = {"held", ("filed", "1.0")}
+    # One version per package, the first that is named. Nothing for a version
+    # that is published or not declared, for a name alone, for a package that
+    # is held, for a version that has a file, or for a file that is not blocked.
+    assert orchestrator.awaited_versions(entries, pending, taken) == {
+        ("dep", "2.0"): ["port"]
+    }
+    assert orchestrator.awaited_versions(entries[1:], pending, taken) == {
+        ("dep", "1.0"): ["pkg 3.0"]
+    }
+
+
+def test_awaited_packages(registries, monkeypatch):
+    monkeypatch.setattr(orchestrator, "is_port", lambda name: name != "built")
+    entries = [
+        ("port", blocked("New_Dep==1.0", "known", "tracked", "built"), frozenset()),
+        ("moving", {"status": "porting", "blocked_on": ["quiet"]}, frozenset()),
+    ]
+    declared = {"tracked": {"1.0": True}}
+    # The name is normalized. A package that has a state file, that main
+    # builds or declares, or that a file that is not blocked names, is left out.
+    assert orchestrator.awaited_packages(entries, declared, {"known"}) == {"new-dep"}
+    # So is one that is available.
+    registries["pypi"] = ["shipped-1.0-py3-none-any.whl"]
+    entries = [("port", blocked("shipped==1.0"), frozenset())]
+    assert orchestrator.awaited_packages(entries, declared, set()) == set()
