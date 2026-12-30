@@ -1,43 +1,42 @@
 status: porting
 version: 1.4.0
-worker: 52763142351
+run: null
 notes: |
-  Triaged 2026-12-30. Live PyPI latest kaldi-hmm-gmm 1.4.0 (requires-python >=3.8).
-  Nothing on main (no workflow, no PR on package/kaldi-hmm-gmm); pypi.riseproject.dev
-  has no kaldi-hmm-gmm. Genuine gap: compiled pybind11 extension
-  (kaldi_hmm_gmm/lib/_kaldi_hmm_gmm.cpython-3xx-*.so plus a static
-  libkaldi-native-fbank-core.a and headers in the wheel). Upstream ships cp38-cp315
-  manylinux2014 x86_64/aarch64, macOS, Windows, Android; no riscv64, no musllinux.
-  Targets from check_versions.py: 3.11-3.15 manylinux (5 rows).
+  Port of 1.4.0 (live PyPI latest is 1.4.0; the package file also declares
+  1.2.0-1.3.10, which are built on main after the merge). No PR or
+  package/kaldi-hmm-gmm branch existed before this run; RISE has no
+  kaldi-hmm-gmm wheel; upstream ships no riscv64 wheel.
 
-  Source: https://github.com/csukuangfj/kaldi-hmm-gmm, tag v1.4.0 (e554201). License:
-  Apache-2.0 (LICENSE at the tag is the Apache 2.0 text, with Kaldi legal notices).
-  Build: setup.py + cmake/cmake_extension.py driving CMakeLists.txt (KHG_VERSION 1.4.0).
-  CMake FetchContent downloads pybind11, eigen 5.0.1 (gitlab), kaldi-native-io,
-  kaldifst v1.9.2, kaldi-decoder v0.6.5, kaldi-native-fbank, googletest. setup.py
-  already passes -DBUILD_SHARED_LIBS=OFF -DKHG_ENABLE_TESTS=OFF -DKHG_BUILD_PYTHON=ON;
-  extra flags via KHG_CMAKE_ARGS / KHG_MAKE_ARGS.
-  No x86/ARM intrinsics, BLAS or MKL in the tree. Upstream wheel recipe:
-  .github/workflows/build-wheels-linux.yaml (cibuildwheel v4.3.2, CIBW_BUILD
-  cp3xx-*, skip musllinux, manylinux2014 image) and build-wheels-aarch64.yaml.
-  Mirror the sibling ports by the same author already on main: build-kaldilm.yml,
-  build-kaldifst.yml, build-kaldi-decoder.yml, build-kaldi-native-fbank.yml.
-  Wheel test upstream (.github/workflows/test-pip-install.yaml): install the wheel,
-  then `cd tools && python3 -c "import kaldi_hmm_gmm as khg; print(khg.__file__)"`
-  and `python3 ./smoke_test.py`. ctest in linux.yaml is the C++/CMake-tree test.
+  Commit on package/kaldi-hmm-gmm: build-kaldi-hmm-gmm.yml (modelled on
+  build-kaldi-decoder.yml, the _build-cibuildwheel.yml checkout of
+  csukuangfj/kaldi-hmm-gmm v<version>, setup matrix cp311-cp315 manylinux)
+  and patches/kaldi-hmm-gmm/1.4.0/0001 adding LICENSE.eigen,
+  LICENSE.openfst, LICENSE.pybind11 and LICENSE.kissfft (texts reused from
+  the kaldi-decoder 0.6.5 and kaldi-native-fbank patches; same Eigen 5.0.1,
+  pybind11 3.0.0, kaldifst 1.9.2 and kissfft sources). The upstream PyPI
+  aarch64 wheel ships only LICENSE. The test runs the import check, a
+  dist-info licence assertion, tools/smoke_test.py and pytest on
+  kaldi-hmm-gmm/kaldi-hmm-gmm/python/tests (the {project} path is written
+  with the package prefix because the upstream subdirectory has the
+  package's name), with PYTHONPATH=tools, pytest numpy kaldi-decoder, and
+  the RISE index with prefer-binary.
 
-  Runtime Requires-Dist: kaldialign, kaldifst>=1.9.0, numpy, kaldilm.
-  - kaldifst 1.9.2: RISE cp311-cp315 manylinux riscv64. Available.
-  - kaldilm 1.15.5: RISE cp311-cp315 manylinux riscv64. Available.
-  - numpy: RISE has cp311-cp315 manylinux riscv64 (2.5.5). Available.
-  - kaldialign 0.12.0: RISE cp311-cp314 manylinux riscv64 only. Upstream ships
-    no cp315 wheel on any arch (only cp310-cp314 plus sdist, requires-python >=3.10),
-    so this is not a riscv64-specific gap. Risk for the 3.15 row: the test install
-    builds kaldialign from its sdist (small pybind11 extension) unless a maintainer
-    adds `python: 3.15:manylinux` to docs/packages/kaldialign.yaml for 0.12.0 and
-    it is built. Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
-    PIP_PREFER_BINARY=true so the other rows take the RISE wheels and 3.15 falls
-    back to source.
-  tools/smoke_test.py imports only kaldi_hmm_gmm (plus stdlib), so the wheel test
-  needs no extra packages. The repo requirements.txt (graphviz, kaldi_native_io,
-  kaldi-native-fbank, soundfile, ...) is for the CMake-tree tests and examples only.
+  Local run (porting image linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
+  QEMU binfmt flags POCF): pip wheel of the patched v1.4.0 on Ubuntu
+  CPython 3.12 took 59 min and gave the linux_riscv64 .so plus the four
+  licences. Installing it with an up-to-date pip resolved numpy 2.5.5,
+  kaldifst 1.9.2, kaldilm 1.15.5, kaldialign 0.12.0 and kaldi-decoder 0.6.5
+  as RISE wheels. The workflow's test commands passed: 68 passed, 2 skipped
+  (graphviz without dot). I left the cibuildwheel/auditwheel repair and the
+  cp311/cp313/cp314/cp315 rows to CI.
+
+  Known risk on the cp315 row: kaldialign 0.12.0 has no cp315 wheel on any
+  architecture (upstream ships cp310-cp314). docs/packages/kaldialign.yaml
+  has no 3.15 target, so the cp315 test install builds it from its sdist
+  (cmake has a PyPI riscv64 wheel, pybind11 is pure Python). If that fails
+  in CI, a maintainer should add `python: 3.15:manylinux` to kaldialign
+  0.12.0, and the port should become blocked-on-dependency on
+  kaldialign==0.12.0.
+
+  Next action: the orchestrator dispatches the 1.4.0 build on the PR branch.
