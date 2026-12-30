@@ -1,6 +1,6 @@
 status: porting
 version: 3.2.1.1
-run: null
+run: 52835038810
 notes: |
   Port of crocoddyl 3.2.1.1 (PyPI latest on 2026-12-30). Package file on main declares it with
   3.11-3.14 manylinux. No riscv64 wheel on PyPI, none on pypi.riseproject.dev; no earlier branch or
