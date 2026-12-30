@@ -101,9 +101,25 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 1.4.0
+  tag: kaldi-hmm-gmm-v1.4.0-20261230184811
   files:
   - python: 3.11:manylinux
+    filename: kaldi_hmm_gmm-1.4.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 28be94ef542ee83be2d1789e3c22ee30a7a62165abdbd5150338640b2aded73c
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: kaldi_hmm_gmm-1.4.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 00427af2069507c945865208dba19b9220ec99c9789a7c634bdb8a2733c3352d
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: kaldi_hmm_gmm-1.4.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 902586052ec82ecb65ea6cc43c97390590bdc374675a8fe36184bd8fb3ad712c
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: kaldi_hmm_gmm-1.4.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: d86efb597cc73637720e37ea51ef3eaf3d2e37854f19eb9d6aa2273262eb490d
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: kaldi_hmm_gmm-1.4.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: a893b201e31d2d38898eb0ac1b25aca00c62224a130821ba2d869c4d4031b016
+    requires-python: '>=3.8'
