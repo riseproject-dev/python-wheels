@@ -58,8 +58,8 @@ jobs:
       patches: true
 
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      cibw-environment-linux: "PIP_ONLY_BINARY=:all:"
-      cibw-test-requires: "cirq-core pytest"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=:all:"
+      cibw-test-requires: "cirq-core<1.8 pytest"
       cibw-test-command: "pytest {project}/src {project}/glue/cirq && stim help"
 
   publish:
