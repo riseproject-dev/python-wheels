@@ -1,29 +1,46 @@
-status: queued
-worker: 52793545628
+status: triaged
+version: 10.8.17
 notes: |
-  Triage 2026-12-27. PyPI latest 10.8.17: sdist plus cp311-cp314 and cp314t wheels
-  for manylinux_2_28 and musllinux x86_64/aarch64 and macOS only; no riscv64 wheel.
-  pypi.riseproject.dev/simple/passagemath-pari/ returns 404; no build workflow on
-  main, no package/passagemath-pari branch. Real gap: compiled cypari2 and sage.libs.pari
-  extensions that bundle PARI/GP built from source. License GPL-2.0-or-later
-  (sdist pyproject.toml).
-  Source: passagemath monorepo, https://github.com/passagemath/passagemath
-  (pkgs/sagemath-pari), same split-sdist recipe as the ported passagemath-bliss and
-  passagemath-categories workflows. setup.py calls sage_setup with spkgs pari, gsl, givaro.
-  Blockers, from the 10.8.17 sdist pyproject.toml:
-  - [build-system] requires passagemath-modules~=10.8.17.0 and passagemath-flint~=10.8.17.0.
-    Neither is on RISE: modules is blocked-on-dependency; flint is blocked on
-    passagemath-ntl and passagemath-modules.
-  - Already available: passagemath-categories, cysignals and memory-allocator (ported, with
-    build workflows on main). passagemath-environment, -conf and -setup are pure
-    Python on PyPI (environment is py3-none-any); conway-polynomials 0.10 is py3-none-any.
-  - gsl (passagemath-gsl) and givaro (via linbox/spkg) are spkg inputs, so confirm they
-    are not needed as wheels when the port starts.
-  Runtime dependencies are cysignals, memory_allocator, passagemath-environment,
-  passagemath-categories and conway-polynomials, all available. Optional extras
-  (passagemath-pari-*data) are data wheels and out of scope.
-  Condition to change: once passagemath-modules and passagemath-flint are built and
-  published on RISE, re-triage. Then write docs/packages/passagemath-pari.yaml with
-  version 10.8.17 or later and targets from check_versions.py --python-targets.
+  Triage 2026-12-30. Genuine gap. PyPI latest is 10.8.17 (requires-python >=3.11,<3.15): an sdist
+  plus cp311-cp314 and cp314t wheels for manylinux_2_28 and musllinux_1_2 x86_64/aarch64 and macOS,
+  with no riscv64 wheel. pypi.riseproject.dev/simple/passagemath-pari/ returns 404. main has no
+  build-passagemath-pari.yml, and there is no package/passagemath-pari branch or pull request. The
+  wheel is compiled: cypari2 and the sage.libs.pari Cython extensions, linked against PARI/GP, which
+  is built from source. There is no CUDA, x86-only or proprietary path.
 
-  Unblocked by the orchestrator: passagemath-modules, passagemath-flint now available.
+  Source: passagemath monorepo https://github.com/passagemath/passagemath, pkgs/sagemath-pari at tag
+  passagemath-10.8.17. License GPL-2.0-or-later (pyproject.toml.m4 at the tag). Build system:
+  setuptools with a sage_setup() setup.py, sage_setup(['sagemath-pari'], spkgs=['pari', 'gsl',
+  'givaro']). passagemath-conf (sdist-only build requirement) builds those spkgs into SAGE_LOCAL.
+  The split also ships a repair_wheel.py, the cypari2/, autogen/ and PARIKernel/ trees and
+  known-test-failures.json. It has the same shape as the ported passagemath-flint/-modules/-gsl.
+  Start from build-passagemath-flint.yml (source: pypi-sdist, patches: true, before-all,
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple plus PIP_PREFER_BINARY=true restated in
+  cibw-environment-linux, licence patches, and a gpl_sources job that collects the gsl, PARI and
+  givaro tarballs and the passagemath-conf sdist).
+
+  Dependency audit for 10.8.17 on RISE, for every target cp311-cp314 and cp314t, manylinux and musllinux:
+  - Build requirements: passagemath-modules, -flint and -categories 10.8.17 are published for all 10
+    targets. passagemath-setup, -environment and -conf are pure Python or sdist-only helpers. mpmath,
+    pkgconfig and cython are fine.
+  - cysignals: RISE has 1.12.5 for cp311-cp313 and 1.12.6/1.13.x for cp312-cp314t. That covers the
+    >=1.12.6 pin on 3.14.
+  - memory_allocator<0.2: RISE has 0.1.4 for cp311/cp312 only. Upstream 0.1.4 has no cp313+ wheel on
+    any architecture, so it builds from its sdist on 3.13/3.14 everywhere. The ported -categories
+    and -modules builds have the same pin and went green on cp313-cp314t. This is not a blocker,
+    but expect a small sdist build in those rows.
+  - Runtime: cysignals, memory_allocator, passagemath-environment, passagemath-categories and
+    conway-polynomials (py3-none-any) are all available. The extras (passagemath-pari-*data) are
+    data packages and out of scope.
+  - Test extra: passagemath-repl 10.8.17 is py3-none-any.
+
+  Testing: upstream tests with sage -t doctests in passagemath's CI (tox.ini in the split). A
+  reasonable wheel test is importing cypari2 and sage.libs.pari, then running a small pari
+  computation, plus the doctests with passagemath-repl if they work.
+
+  Risks: PARI/GP and givaro are built from source per interpreter row unless the build-once pattern
+  of the siblings is reused, so expect long riscv64 jobs. givaro is C++ and may need the same
+  toolchain care as -flint/-modules. cp314t is declared by upstream, so check that the free-threaded
+  build of cypari2 works. Licence texts for PARI, gsl and givaro are not in the sdist and need a
+  licence patch, as in patches/passagemath-flint/10.8.17/. This package gates passagemath-singular,
+  -schemes, -eclib and others.
