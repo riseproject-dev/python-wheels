@@ -48,6 +48,9 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
+    # SYMPOW's armd.sh cleans the data files that gp writes with
+    # grep -v '^\?', which BusyBox grep reads as matching every line, so
+    # musllinux needs GNU grep or every datafiles/*.txt is left empty.
     # passagemath-conf 10.8.17 opens its lock file in ~/.sage before it
     # creates that directory, so the build fails in a fresh container.
     # Upstream's own repair-wheel-command pip installs passagemath-conf
@@ -70,7 +73,10 @@ jobs:
         assert len(wheels) == 1, wheels
         for whl in wheels:
             assert f"-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
-            names = zipfile.ZipFile(whl).namelist()
+            zf = zipfile.ZipFile(whl)
+            names = zf.namelist()
+            data = [i for i in zf.infolist() if i.filename.startswith("sage_wheels/share/sympow/datafiles/") and i.filename.endswith(".txt")]
+            assert data and all(i.file_size > 100 for i in data), [(i.filename, i.file_size) for i in data if i.file_size <= 100]
             assert any(n.startswith("sage/libs/sympow.") and n.endswith(".so") for n in names), whl
             for n in ("bin/sympow", "libexec/sympow/new_data", "share/sympow/datafiles/param_data"):
                 assert f"sage_wheels/{n}" in names, (whl, n)
@@ -82,7 +88,7 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-before-all-linux: >
         if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
-        else apk add gmp-dev mpfr-dev mpc1-dev; fi &&
+        else apk add gmp-dev mpfr-dev mpc1-dev grep; fi &&
         mkdir -p "$HOME/.sage"
       cibw-environment-linux: >
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
