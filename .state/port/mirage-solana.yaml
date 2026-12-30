@@ -1,9 +1,9 @@
-status: blocked-on-dependency
-blocked_on:
-- solders==0.26.0
+status: queued
 notes: |
   Re-triaged 2026-12-28. Live PyPI 0.1.0 (only release), requires-python >=3.12, MIT. No workflow or package file on main, /simple/mirage-solana/ 404.
   Gap: maturin/pyo3 0.20.3 extension mirage._rust_core; upstream wheels are cp310-cp313 manylinux_2_34 x86_64 only, plus a complete sdist (Rust sources, tests, LICENSE). The repository named in the metadata, https://github.com/miragesolana/mirage-sdk, answers 404 (private or removed), so source-code and license must be checked in the sdist at port time.
   Blocker (still current): solders. Runtime deps resolve on riscv64 only through anchorpy 0.21.0 (latest), which pins construct-typing<0.6 and so needs solana 0.36.x, which needs solders >=0.23,<0.27. The only riscv64 solders wheel is 0.29.0 cp310-abi3 on pypi.riseproject.dev (none on PyPI). uv pip compile for riscv64-unknown-linux, cp312, with the RISE index and binary-only solders/anchorpy-core/pyheck/based58/pynacl/cryptography/pydantic-core fails solely on solders (>=0.23,<0.27 has no usable wheel). anchorpy-core 0.2.0, pyheck 0.1.5 and based58 0.1.1 have RISE riscv64 abi3 wheels; borsh-construct and jsonalias are pure.
   Unblock: solders 0.26.0 (upstream cp37-abi3, so 3.11-abi3 under the floor) declared in docs/packages/solders.yaml and built; or an anchorpy release that accepts solana/solders >=0.28. Then re-triage and write the package file.
   When porting: pyo3 0.20.3 officially stops at cp312, so verify the cp313 leg; build from the sdist since the GitHub repository is not reachable.
+
+  Unblocked by the orchestrator: solders==0.26.0 now available.
