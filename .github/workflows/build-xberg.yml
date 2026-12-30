@@ -1,0 +1,250 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `python-wheels` and `python-wheels-musl` jobs of
+# https://github.com/xberg-io/xberg/blob/v1.5.5/.github/workflows/publish.yaml
+# and the `build-libheif` step of
+# https://github.com/xberg-io/actions/blob/v1/build-python-wheels/action.yml
+name: Build xberg wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/xberg.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-xberg.yml'
+      - 'docs/packages/xberg.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: xberg
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build xberg ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: xberg
+      version: ${{ matrix.version }}
+      repository: xberg-io/xberg
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 1440
+      pre-build: |-
+        cat > riscv64-before-all.sh <<'EOF'
+        set -euxo pipefail
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+        if command -v apk >/dev/null; then
+          # Upstream's musl image takes the toolchain and ONNX Runtime from Alpine edge.
+          apk add --no-cache cmake make pkgconf perl linux-headers patchelf
+          apk add --no-cache --upgrade gcc g++ libstdc++ libstdc++-dev onnxruntime-dev \
+            --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community \
+            --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main
+          mkdir -p /opt/msort/lib
+          cp -P /usr/lib/libonnxruntime.so* /opt/msort/lib/
+        else
+          # nasm and numactl serve only x86 assembly and x265, which upstream's release gate keeps out.
+          dnf install -y cmake gcc-c++
+          # Microsoft publishes no linux-riscv64 ONNX Runtime archive; take the library from our riscv64 wheel.
+          ort_version=1.31.0
+          /opt/python/cp312-cp312/bin/python -m pip download --no-deps --only-binary :all: \
+            --python-version 3.12 --platform manylinux_2_39_riscv64 \
+            --index-url https://pypi.riseproject.dev/simple/ "onnxruntime==${ort_version}" -d /tmp/ort-wheel
+          mkdir -p /opt/msort/lib
+          /opt/python/cp312-cp312/bin/python - /tmp/ort-wheel/onnxruntime-*.whl /opt/msort/lib <<'PY'
+        import sys, zipfile
+        whl, lib = sys.argv[1:]
+        with zipfile.ZipFile(whl) as z:
+            (name,) = [n for n in z.namelist() if n.startswith("onnxruntime/capi/libonnxruntime.so.")]
+            with open(f"{lib}/{name.rsplit('/', 1)[1]}", "wb") as out:
+                out.write(z.read(name))
+        PY
+          ln -sf "libonnxruntime.so.${ort_version}" /opt/msort/lib/libonnxruntime.so.1
+          ln -sf "libonnxruntime.so.${ort_version}" /opt/msort/lib/libonnxruntime.so
+        fi
+        work=$(mktemp -d)
+        build_native() {
+          local name="$1" version="$2" url="$3" sha256="$4"; shift 4
+          curl -fsSL -o "$work/$name.tar.gz" "$url"
+          printf '%s  %s\n' "$sha256" "$work/$name.tar.gz" | sha256sum -c -
+          tar -xzf "$work/$name.tar.gz" -C "$work"
+          cmake -S "$work/$name-$version" -B "$work/$name-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_LIBDIR=lib "$@"
+          cmake --build "$work/$name-build" -j"$(nproc)"
+          cmake --install "$work/$name-build"
+        }
+        build_native libde265 1.1.3 https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz 554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905 -DBUILD_SHARED_LIBS=ON -DENABLE_SDL=OFF
+        build_native libaom 3.15.2 https://storage.googleapis.com/aom-releases/libaom-3.15.2.tar.gz 67bb54b245f33ed98600e08269e6139986e48114e14042474ddd8885801dfddc -DBUILD_SHARED_LIBS=ON -DENABLE_APPS=OFF -DENABLE_EXAMPLES=OFF -DENABLE_TESTS=OFF -DENABLE_DOCS=OFF -DENABLE_TOOLS=OFF
+        export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+        build_native libheif 1.23.7 https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475 -DWITH_EXAMPLES=OFF -DWITH_GDK_PIXBUF=OFF -DBUILD_TESTING=OFF -DWITH_X265=OFF
+        rm -rf "$work"
+        ldconfig /usr/local/lib 2>/dev/null || ldconfig || true
+        test "$(pkg-config --modversion libheif)" = 1.23.7
+        test "$(pkg-config --modversion libde265)" = 1.1.3
+        test "$(pkg-config --modversion aom)" = 3.15.2
+        EOF
+      cibw-package-dir: packages/python
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-build-frontend: build
+      # Upstream's musl Alpine image builds the codecs from Alpine packages; building
+      # the same pinned tarballs as its manylinux leg links them into libheif instead
+      # of leaving them as plugins that no wheel repair picks up.
+      cibw-before-all-linux: bash {project}/riscv64-before-all.sh
+      # manylinux takes thin LTO, as upstream's ARM64 legs do; musllinux keeps upstream's fat LTO,
+      # because the musl-hosted rustc segfaulted on the final cdylib under thin LTO.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        ORT_STRATEGY=system ORT_LIB_LOCATION=/opt/msort/lib ORT_SKIP_DOWNLOAD=1 ORT_PREFER_DYNAMIC_LINK=1
+        LD_LIBRARY_PATH=/opt/msort/lib:/usr/local/lib PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+        ${{ matrix.platform == 'musllinux' && 'RUSTFLAGS="-C target-feature=-crt-static"' || 'CARGO_PROFILE_RELEASE_LTO=thin' }}
+      cibw-test-requires: pytest typing_extensions
+      cibw-test-sources: >-
+        scripts/ci packages/python/tests
+        fixtures/images/test_hello_world.png
+        fixtures/repros/label-scan-over-image-budget/label-scan-two-pages.pdf
+      cibw-test-command: >-
+        python xberg/scripts/ci/smoke_test_python_wheel.py xberg/scripts/ci/fixtures/musl-python-smoke.pdf "XBERG MUSL SMOKE 490"
+        && pytest -v xberg/packages/python/tests
+      post-build: |-
+        python3 scripts/ci/package-notices.py inject --format wheel --expected-count 1 ../wheelhouse/*.whl
+        # Alpine's ONNX Runtime closure, which the musllinux repair vendors, carries no licence text.
+        if [ "${{ matrix.platform }}" = musllinux ]; then
+        python3 - ../wheelhouse/*.whl <<'PY'
+        import base64, hashlib, sys, urllib.request, zipfile
+
+        whl = sys.argv[1]
+        sources = {
+            "libabsl_": ("abseil", "https://raw.githubusercontent.com/abseil/abseil-cpp/master/LICENSE"),
+            "libprotobuf": ("protobuf", "https://raw.githubusercontent.com/protocolbuffers/protobuf/main/LICENSE"),
+            "libre2": ("re2", "https://raw.githubusercontent.com/google/re2/main/LICENSE"),
+        }
+        with zipfile.ZipFile(whl) as z:
+            entries = [(i, z.read(i)) for i in z.infolist()]
+        names = [i.filename for i, _ in entries]
+        libs = [n.split("/", 1)[1] for n in names if n.startswith("xberg.libs/")]
+        dist = next(n.split("/")[0] for n in names if n.endswith(".dist-info/METADATA"))
+        extra = {}
+        for prefix, (name, url) in sources.items():
+            if any(lib.startswith(prefix) for lib in libs):
+                with urllib.request.urlopen(url, timeout=60) as response:
+                    extra[f"LICENSE.{name}"] = response.read()
+        assert len(extra) == len(sources), (sorted(extra), libs)
+
+
+        def record_line(name, data):
+            digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+            return f"{name},sha256={digest},{len(data)}"
+
+
+        files = []
+        for info, data in entries:
+            if info.filename == f"{dist}/METADATA":
+                head, sep, body = data.decode().partition("\n\n")
+                head += "".join(f"\nLicense-File: {name}" for name in extra)
+                data = (head + sep + body).encode()
+            files.append((info, data))
+        files[-1:-1] = [(zipfile.ZipInfo(f"{dist}/licenses/{name}", (1980, 1, 1, 0, 0, 0)), data) for name, data in extra.items()]
+        lines = [record_line(info.filename, data) for info, data in files if info.filename != f"{dist}/RECORD"]
+        lines.append(f"{dist}/RECORD,,")
+        with zipfile.ZipFile(whl, "w", zipfile.ZIP_DEFLATED) as z:
+            for info, data in files:
+                if info.filename == f"{dist}/RECORD":
+                    data = ("\n".join(lines) + "\n").encode()
+                info.compress_type = zipfile.ZIP_DEFLATED
+                z.writestr(info, data)
+        print(whl, sorted(extra))
+        PY
+        fi
+        python3 - ${{ matrix.wheel-tag }}-${{ matrix.platform == 'musllinux' && 'musllinux_1_2' || 'manylinux_2_39' }}_riscv64 ../wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+
+        tag, whl = sys.argv[1:]
+        assert whl.endswith(f"-{tag}.whl"), (whl, tag)
+        names = zipfile.ZipFile(whl).namelist()
+        assert "xberg/_xberg.abi3.so" in names, names
+        libs = sorted(n.split("/", 1)[1] for n in names if n.startswith("xberg.libs/") and n != "xberg.libs/")
+        print("\n".join(libs))
+        for lib in ("libonnxruntime", "libheif", "libde265", "libaom"):
+            assert any(n.startswith(lib) for n in libs), (lib, libs)
+        assert not any("x265" in n for n in names), names
+        licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+        assert {"LICENSE", "THIRD_PARTY_LICENSES.md"} <= licences, licences
+        print(whl, sorted(licences))
+        EOF
+
+  # libheif and libde265 are LGPL-3.0-or-later and ship in the wheel as shared libraries.
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect LGPL sources for xberg ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the pinned libheif, libde265 and libaom releases
+        run: |
+          mkdir sources
+          cd sources
+          while read -r sha256 url; do
+            curl -fsSL -O "${url}"
+            echo "${sha256}  ${url##*/}" | sha256sum -c -
+          done <<'EOF'
+          554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905 https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz
+          67bb54b245f33ed98600e08269e6139986e48114e14042474ddd8885801dfddc https://storage.googleapis.com/aom-releases/libaom-3.15.2.tar.gz
+          f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475 https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz
+          EOF
+          cd ..
+          tar -cf gpl-sources.tar -C sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: xberg-${{ matrix.version }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish xberg ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: xberg
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: xberg-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: libheif, libde265, libaom
