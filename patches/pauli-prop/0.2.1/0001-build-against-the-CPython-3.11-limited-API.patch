@@ -1,0 +1,24 @@
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.10 compatibility]
+
+Build the extension against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so the extension is compiled
+against the CPython 3.10 limited API, and the wheel is named cp310-abi3.
+RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise
+installation on older interpreters. Select pyo3's abi3-py311 feature to
+compile against the 3.11 limited API; maturin names the wheel cp311-abi3
+to match.
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 5c838ac..8bbc5d0 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -11,7 +11,7 @@ crate-type = ["cdylib"]
+ rand = "0.9"
+ rand_distr = "0.5"
+ numpy = "0.26"
+-pyo3 = { version = "0.26", features = ["abi3-py310", "macros", "extension-module"] }
++pyo3 = { version = "0.26", features = ["abi3-py311", "macros", "extension-module"] }
+ num-complex = "0.4"
+ rustc-hash = "2.1"
+ hashbrown = "0.15"
