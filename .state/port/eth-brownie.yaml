@@ -1,6 +1,6 @@
 status: porting
 version: 1.22.2
-run: null
+run: 52684691511
 notes: |
   Port worker 2026-12-30. PyPI latest is still 1.22.2; no riscv64 wheel
   upstream, pypi.riseproject.dev/simple/eth-brownie/ is 404, no pull request
