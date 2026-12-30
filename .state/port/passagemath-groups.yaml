@@ -1,4 +1,5 @@
 status: queued
+worker: 52789724505
 notes: |
   RE-TRIAGED 2026-12-28 against the latest PyPI release 10.8.17 (sdist
   pyproject.toml; source https://github.com/passagemath/passagemath, license
