@@ -1,6 +1,6 @@
 status: porting
 version: 8.9.0
-run: null
+run: 52702792981
 notes: |-
   Port of 8.9.0 (still the latest on PyPI on 2026-12-30), draft PR #6663 on package/opengeode-io. The branch adds .github/workflows/build-opengeode-io.yml and patches/opengeode-io/8.9.0/opengeode/0001-zlib-build-zlib-ng-without-RVV.patch.
 
