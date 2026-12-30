@@ -1,3 +1,19 @@
 status: backfilling
 run: 52640324021
-worker: 52691027334
+rerun: true
+notes: |
+  Run 52640324021 (attempt 1) built cp311, cp313 and cp314 green in 42-45 min
+  each. Job 162900376803 (cp312, runner riscv-runner-ci-qij22ywz2) was cancelled
+  at its 360-minute limit, but it was not slow. It got as far as the
+  others: its last line, at 00:37:50, is the g++ command that compiles
+  shared/CosNotifyChannelAdminDynSK.o in src/services/mklib/dynstublib. Then
+  the log is silent for 5h18m, until the cancel at 05:56:10. cp311 compiled
+  that same file in 14 s, at 00:37:12, and finished at 00:38. That part of
+  omniORB (the COS stub libraries) is built the same way for every Python,
+  so a hang on one of the four jobs is not deterministic. This is a stalled
+  runner or compiler, not a timeout of a slow build. Raising timeout-minutes
+  from 360 to 720 would only let a hang hold the runner longer, so the
+  workflow is unchanged.
+  Next: rerun the failed cp312 job. If it stalls or times out again on the same
+  step, treat it as deterministic: reproduce the cp312 build in the porting
+  container, and consider CMEEL_JOBS or a per-file timeout, before raising the limit.
