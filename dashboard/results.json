@@ -7043,10 +7043,10 @@
   {
    "downloads": 550693,
    "name": "indexed-zstd",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 550637,
@@ -17569,5 +17569,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Wednesday, 30 December 2026, 10:02:23 UTC"
+ "last_update": "Wednesday, 30 December 2026, 10:10:53 UTC"
 }
