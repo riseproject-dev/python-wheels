@@ -56,15 +56,9 @@ jobs:
       timeout-minutes: 180
       # The pinned eth-event, faster-eth-abi, faster-eth-utils and faster-hexbytes build and runtime requirements have riscv64 wheels only on the RISE index.
       cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
-      cibw-test-groups: test
-      cibw-test-sources: tests pytest_patched.py
-      # Upstream runs the whole suite through tox against anvil/ganache and downloaded solc/vyper binaries, none of
-      # which exist for riscv64; run the tests that need neither. The import assert catches a pure-Python wheel.
-      cibw-test-command: >-
-        python -c "import brownie._config as m; assert m.__file__.endswith('.so'), m.__file__"
-        && cd eth-brownie
-        && python pytest_patched.py -p no:pytest-brownie tests/convert tests/utils tests/test_expansion.py
-        --ignore tests/convert/test_return_value.py
+      # No test command, as in upstream's release.yaml, which only builds. cibuildwheel would install the wheel to
+      # test it, and its Requires-Dist are the 83 exact pins of upstream's lock file: psutil==5.9.8 has no
+      # free-threaded wheel on any platform and pydantic-core==2.46.4 has no musllinux riscv64 wheel.
 
   publish:
     name: Publish eth-brownie ${{ matrix.version }}
