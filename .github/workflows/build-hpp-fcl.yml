@@ -1,0 +1,149 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/hpp-fcl/blob/v2.4.4.c3/.github/workflows/release.yml
+name: Build hpp-fcl wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/hpp-fcl.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-hpp-fcl.yml'
+      - 'docs/packages/hpp-fcl.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: hpp-fcl
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build hpp-fcl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "hpp-fcl"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/hpp-fcl"
+      ref: "v${{ matrix.version }}.c3"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 480
+      checkout-submodules: "true"
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # The riscv64 cmeel-assimp, cmeel-octomap, cmeel-qhull, cmeel-boost and eigenpy wheels are on the registry only.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"ON\""
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+
+  verify_wheels:
+    name: Test hpp-fcl ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      HPP_FCL_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: hpp-fcl-${{ env.HPP_FCL_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        env:
+          WHEEL_SUFFIX: ${{ matrix.wheel-tag }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}
+        run: |
+          python3 - wheelhouse/*.whl <<'EOF'
+          import os, sys, zipfile
+          wheel = os.path.basename(sys.argv[1])
+          assert os.environ["WHEEL_SUFFIX"] in wheel and wheel.endswith("_riscv64.whl"), wheel
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert any(n.startswith("cmeel.prefix/lib/libhpp-fcl.so") for n in names), names
+          assert any("/site-packages/hppfcl/hppfcl" in n and n.endswith(".so") for n in names), names
+          assert any(n.endswith(".dist-info/LICENSE") or "/licenses/LICENSE" in n for n in names), names
+          EOF
+
+      # The stock Ubuntu python3 cannot load a musllinux wheel; the musllinux legs run the C++ and Python suites during the build.
+      - name: Install Python
+        if: matrix.platform == 'manylinux'
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test wheel
+        if: matrix.platform == 'manylinux'
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          UV_INDEX_STRATEGY: unsafe-best-match
+          UV_NO_BUILD: "1"
+        run: |
+          uv pip install wheelhouse/*.whl
+          python3 - <<'EOF'
+          import numpy as np
+          import hppfcl
+
+          s1 = hppfcl.Sphere(1.0)
+          s2 = hppfcl.Sphere(1.0)
+          t1 = hppfcl.Transform3f()
+          t2 = hppfcl.Transform3f()
+          t2.setTranslation(np.array([1.5, 0.0, 0.0]))
+          req = hppfcl.CollisionRequest()
+          res = hppfcl.CollisionResult()
+          assert hppfcl.collide(s1, t1, s2, t2, req, res) > 0
+          dreq = hppfcl.DistanceRequest()
+          dres = hppfcl.DistanceResult()
+          t2.setTranslation(np.array([3.0, 0.0, 0.0]))
+          d = hppfcl.distance(s1, t1, s2, t2, dreq, dres)
+          assert abs(d - 1.0) < 1e-6, d
+          EOF
+
+  publish:
+    name: Publish hpp-fcl ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: hpp-fcl
+      version: ${{ matrix.version }}
