@@ -1,35 +1,23 @@
 status: porting
 version: 0.3.10
 run: 52771836593
-worker: 52806852517
+rerun: true
 notes: |
-  Port of 0.3.10 (still the latest on PyPI, 2026-10-08), no riscv64 wheel on PyPI or
-  pypi.riseproject.dev. Branch package/pyfvs: one commit with build-pyfvs.yml and two patches
-  under patches/pyfvs/0.3.10/. No pull request existed before this run.
+  PR #6678 (draft, head 5f5f0b5, one commit: build-pyfvs.yml plus patches/pyfvs/0.3.10/0001
+  ship-fvs-license and 0002 declare-six). 0.3.10 is still the latest on PyPI; no riscv64 wheel
+  on PyPI or pypi.riseproject.dev. No comments or reviews on the PR; PR checks green.
 
-  Workflow: _build-cibuildwheel.yml on the forest-modeling/PyFVS v0.3.10 checkout with
-  submodules (fvs), build frontend `build` as upstream, matrix from setup (cp311-cp314
-  manylinux). No before-build: manylinux_2_39_riscv64 ships gfortran 14.4.1, and build
-  isolation installs meson/meson-python/numpy/ninja (numpy from RISE via PIP_PREFER_BINARY).
-  SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYFVS because the patches dirty the tagged tree (meson's
-  project version runs `python -m setuptools_scm`; verified it yields 0.3.10). Test command is
-  upstream's `pytest {project}/tests`, set explicitly so it is re-rooted at the checkout
-  subdirectory. gpl_sources job (gcc) because auditwheel grafts libgfortran. Timeout 720 min.
-  Patches: 0001 switches license to "MIT AND LicenseRef-Public-Domain" with license-files
-  LICENSE + fvs/license.txt (meson-python ships no licence file otherwise); 0002 adds `six` to
-  dependencies: pyfvs.keywords imports six, which python-dateutil 4.0 no longer pulls in, so
-  without it every test fails at import (upstream's own wheels have the same bug).
+  Build run 52771836593 (workflow_dispatch on 5f5f0b5, attempt 1): cp311, cp312 and cp313
+  built all 13 variants and passed upstream's tests (about 1h35-1h55 per job, well inside the
+  720-minute timeout); gpl_sources green. cp314 failed after ~1 min in the cibuildwheel step,
+  before any build: `docker version` -> "Cannot connect to the Docker daemon at
+  unix:///var/run/docker.sock", "docker is too old or is not working properly". That is a
+  runner fault, not a workflow defect, so nothing was committed or reproduced locally and
+  rerun: true asks for the failed job to be rerun. If cp314 fails the same way again on a
+  later attempt, check the runner; if it fails in the build or tests, repair it with a local
+  reproduction in the porting image.
 
-  Local (porting image ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  driving cibuildwheel 4.2.0 against quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU, 4 cores): the full 13-variant build is ~8774 ninja steps; it reached 201/8774 in
-  30 min, so it was stopped. Instead built cp312 with the local-only setting
-  -Dfvsvariants=pn (694 steps, ~15 min build), auditwheel repair, then upstream's tests:
-  10 passed. Wheel checked: cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64,
-  fvspn.cpython-312-riscv64-linux-gnu.so, pyfvs.libs/libgfortran, licenses/LICENSE and
-  licenses/fvs/license.txt, Requires-Dist six. About 75 min of the local budget used.
-  check_riscv64_deps.py: all build and test deps resolve to riscv64 wheels for cp311-cp314.
-
-  Left to CI: the other 12 variants, cp311/cp313/cp314, and the full 13-variant test
-  parametrization. Watch the job duration against the 720-minute timeout and any FP-sensitive
-  regression comparisons in tests/test_variants.py / test_fvs_fmsc.py for other variants.
+  Earlier local validation (porting image ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+  manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8):
+  cp312 with only the pn variant built, auditwheel-repaired, and passed 10 upstream tests.
+  The PR description was checked against the template and left as it is.
