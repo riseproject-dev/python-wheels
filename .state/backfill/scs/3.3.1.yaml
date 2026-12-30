@@ -1,6 +1,5 @@
 status: backfilling
 run: 52698639202
-rerun: true
 notes: |
   Wanted for cvxpy 1.9.3, which is blocked-on-dependency on scs==3.3.1: cvxpy
   requires scs>=3.2.4.post1, which has riscv64 wheels for cp312, cp313 and cp314
