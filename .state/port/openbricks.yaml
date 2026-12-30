@@ -1,42 +1,72 @@
-status: queued
-worker: 52786056765
+status: triaged
+version: 4.36.0
 notes: |
-  Triaged 2026-12-28 against openbricks 4.36.0 (latest on PyPI).
+  Triaged 2026-12-30 against openbricks 4.36.0 (latest on PyPI).
 
-  Gap: PyPI ships cp39-cp314 wheels for manylinux x86_64, macOS universal2 and
-  win_amd64 only, plus an sdist. There is no riscv64 wheel, and
-  pypi.riseproject.dev/simple/openbricks/ returns 404. main has no package file
-  and no build-openbricks.yml. No package/openbricks pull request exists.
-  Source: https://github.com/1e0ng/openbricks. The PyPI distribution is the
-  host-side CLI and MuJoCo sim built from tools/openbricks/ in that monorepo,
-  not the firmware library at the repo root. Its only compiled piece, the
-  openbricks_sim._native C extension built through a setup.py Extension, is
-  portable C: no SIMD, no inline asm, and no endianness-dependent code among
-  its sources. requires_python is >=3.9. PyPI declares the license as MIT.
+  Gap: PyPI ships cp39-cp314 wheels for manylinux x86_64
+  (manylinux1/_2_5/_2_28), macOS universal2 and win_amd64 only, plus an
+  sdist. There is no riscv64 wheel, pypi.riseproject.dev/simple/openbricks/
+  returns 404, main has no build-openbricks.yml and no package/openbricks
+  branch or pull request exists. check_versions.py --python-targets gives
+  3.11-3.14 manylinux, and no musllinux because upstream skips it.
 
-  Blocker: the hard runtime dependencies (not an extra) include an exact pin,
-  mpy-cross==1.29.0.post2. openbricks_dev/mpycompile.py imports mpy_cross.
-  mpy-cross 1.29.0.post2 (its latest version) ships wheels for manylinux1
-  x86_64/i686, manylinux2014 aarch64/armv7l, macOS universal2 and win32/amd64.
-  No release of mpy-cross has a riscv64 wheel or an sdist, and RISE has no
-  mpy-cross. pip install openbricks therefore cannot resolve on riscv64, even
-  with our own openbricks wheel. The other runtime deps (bleak, pyserial,
-  esptool, mpremote, cryptography) are not the blocker. Re-audit them,
-  together with the sim extra (mujoco, numpy), when the package is triaged
-  again.
+  Source and license: https://github.com/1e0ng/openbricks is a monorepo. The
+  PyPI distribution is built from tools/openbricks/, not from the firmware at
+  the root. The release tag is cli/v4.36.0, which upstream's ci.yaml
+  publish-openbricks job keys on (refs/tags/cli/v*). v4.36.0 is the firmware
+  tag and points at the same commit 8a116230ee34. Root LICENSE is MIT
+  ("The openbricks contributors"), and pyproject has license = {text = "MIT"}.
 
-  Correction to the earlier notes: mpy-cross can be built from source. The
-  upstream repo is https://gitlab.com/alelec/mpy_cross, and it has tags v1.28.0
-  and v1.29.0. It is a setuptools setup.py with a micropython git submodule, and
-  .gitlab-ci.yml builds per-platform binaries and wheels tagged
-  py2.py3-none-<platform> (PLATFORM_TAG, RE_RELEASE=N gives the .postN
-  suffix). A port of mpy-cross from that git tag would therefore be a native
-  linux riscv64 build of MicroPython's mpy-cross C tool, packaged with
-  PLATFORM_TAG=manylinux_*_riscv64. It is a separate port of its own.
+  Build system: setuptools (pyproject.toml plus setup.py). setup.py builds a
+  single Extension, openbricks_sim._native, from
+  native/openbricks_sim_native.c and six native/_shared/*_core.c files. It
+  copies those files from ../../native/user_c_modules/openbricks and the
+  firmware package from ../../openbricks at build time, so the build needs a
+  full repo checkout, or the sdist that MANIFEST.in bundles. The
+  native/micropython submodule is not needed. setup.py also requires the
+  committed openbricks_dev/_docs/offline-docs.zip, which is present at the
+  tag. The C is portable, with no SIMD, inline asm or arch code.
+  Upstream recipe (.github/workflows/ci.yaml at cli/v4.36.0): the
+  build-openbricks-sdist job runs python -m build --sdist in tools/openbricks.
+  The build-openbricks-wheels job runs pypa/cibuildwheel@v4.2.1 with
+  package-dir tools/openbricks, and reads [tool.cibuildwheel] in
+  tools/openbricks/pyproject.toml: build cp39-cp314, skip musllinux, i686
+  and win32. The cibuildwheel test-command is:
+    python -c "from openbricks_sim import _native; assert hasattr(_native, \"TrapezoidalProfile\"); import openbricks.parameters; print(_native.__file__)"
+  The fuller host suite (openbricks-host job) runs
+  pip install -e ".[sim,dev]", then
+  python -m unittest discover -s tests -t . in tools/openbricks, plus
+  openbricks --help and openbricks sim preview --headless smoke tests.
 
-  This changes when mpy-cross 1.29.0.post2 (or whatever exact version
-  openbricks pins then) has a riscv64 wheel on PyPI or on pypi.riseproject.dev.
-  Then triage again: re-check the pin at the latest openbricks release, and
-  verify the source-code URL and the license at its release tag.
+  Dependency audit (all targets are cp311-cp314 manylinux riscv64):
+  - mpy-cross==1.29.0.post2 is an exact hard pin and was the previous
+    blocker. RISE now builds and publishes it: release
+    mpy-cross-v1.29.0.post2-20261230155529 has
+    mpy_cross-1.29.0.post2-py2.py3-none-manylinux_2_39_riscv64.whl, and
+    docs/packages/mpy-cross.yaml has the tag. The simple index still returned
+    404 just after the publish, until the site regenerated. Check that it is
+    listed before the first build.
+  - cryptography: RISE has cp311-abi3 manylinux riscv64 (51.0.1). cffi: RISE
+    has cp311-cp314 manylinux riscv64 (2.1.1).
+  - bleak is py3-none-any. On Linux it needs dbus-fast, which PyPI ships for
+    riscv64 (cp311-cp314 manylinux_2_31).
+  - pyserial, mpremote (platformdirs), reedsolo, intelhex, rich-click, click,
+    esp-pylib and rich are py3-none-any. esptool 5.7.0 is sdist-only on PyPI,
+    a pure Python build that works on every arch.
+  - The dev extra needs pyyaml. PyPI has only the 6.0.5 sdist, RISE has
+    6.0.4 wheels, and the sdist falls back to pure Python anyway.
+  - The sim extra (test only) needs mujoco>=3.2,<3.13. RISE has mujoco 3.11.0
+    for cp311-cp314 and 3.12.0 for cp312-cp314. mujoco 3.11/3.12 pull in
+    glfw (a PyPI sdist only) and pyopengl (pure). numpy is on RISE.
 
-  Unblocked by the orchestrator: mpy-cross==1.29.0.post2 now available.
+  Risks for the port worker:
+  - Use PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+    PIP_PREFER_BINARY=true in the test environment, for mpy-cross,
+    cryptography and cffi. The cibuildwheel test-command installs the
+    wheel's runtime deps, which include the mpy-cross pin.
+  - The build input must come from the repo checkout at cli/v<version>
+    (package-dir tools/openbricks), or from an sdist built there. The
+    version is read from openbricks_dev.__version__.
+  - Running the [sim] test suite on riscv64 pulls mujoco and glfw, which
+    may need a source build. The cibuildwheel test-command alone needs no
+    sim extra.
