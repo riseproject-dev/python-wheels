@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 4.3.1
 notes: |
   Triaged 2026-12-30. Genuine gap: cmeel-omniorbpy 4.3.1 (the only release on
