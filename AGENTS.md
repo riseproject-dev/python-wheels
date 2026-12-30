@@ -411,8 +411,8 @@ builds it. It is how a version from before 2026-09-15 is declared without a
 maintainer: a tick declares the later ones by itself.
 
 - A version is to declare while such an entry names it, no `docs/packages/`
-  file of its package declares it, and neither PyPI nor the RISE registry has
-  a riscv64 wheel of it.
+  file of its package declares it, and the entry is not available to the
+  package that waits: see "Available dependencies".
 - The tick starts it under the same limit as a pending version, one version
   per package at a time, and not while a build
   run of the package is active on `main`. It writes
@@ -436,6 +436,35 @@ maintainer: a tick declares the later ones by itself.
   version is to declare, so that it is not started again on every tick. A
   `blocked-on-dependency` file returns to `backfilling`, and gets a worker,
   once its own `blocked_on` entries are available.
+
+#### Available dependencies
+
+A `blocked-on-dependency` file is cleared once every `blocked_on` entry is
+available. An entry is a PyPI name, with an optional `==version`.
+
+- A version that `main` declares is not available while it is pending.
+- Otherwise the entry is checked against the riscv64 wheels of PyPI and of
+  the RISE registry: of that version, or, for a name alone, of the latest
+  PyPI release and of any RISE release.
+- A release is not enough: every interpreter that the build of the waiting
+  version runs on must have a wheel that it installs. They are the rows of
+  the setup matrix of that version, as `docs/packages/<pkg>.yaml` on `main`
+  gives them: the `version` of a port, or the version of a backfill. A
+  dependency with manylinux wheels only is not available to a build with a
+  musllinux job, and one with no `cp314t` wheel is not available to a
+  free-threaded job.
+- An ABI3 wheel serves its own CPython release and the later ones, and no
+  free-threaded interpreter.
+- A `py3-none-any` wheel serves every interpreter and needs no port: an entry
+  that has one is available. A `py3-none-manylinux` or `py3-none-musllinux`
+  wheel is built for one architecture: the dependency must have a riscv64
+  one for each platform of the build.
+- When `main` does not declare the version that waits, no interpreter is
+  known: one riscv64 or `py3-none-any` wheel is enough, and so is a version
+  that `main` declares and that is not pending.
+- A dependency that is published and lacks an interpreter is never added by
+  a tick: a maintainer adds the target to its package file. A version that
+  `main` does not declare is declared: see "Versions to declare".
 
 ### New versions, yanked versions and deprecations
 
@@ -468,10 +497,10 @@ A tick also follows what PyPI changed for every package that has a
   only version of the file. A published entry stays. So a version that
   upstream ships for every target is never built here, and holds no
   deprecation back.
-- Once upstream ships every target of its latest release, the package gets no
-  new version. It is deprecated even when the file declares that release,
-  because upstream uploaded its riscv64 wheels after RISE built it. The
-  versions before it that the file declares are still built first.
+- Once upstream ships every target of its latest release, that release is
+  not declared. The package is deprecated even when the file declares that
+  release, because upstream uploaded its riscv64 wheels after RISE built it.
+  The versions before it that the file declares are still built first.
 - Each change is one commit for one package, which goes straight to `main`,
   with no pull request: `<pkg>: declare <versions>`, `<pkg>: mark <versions>
   yanked upstream`, `<pkg>: drop the targets that upstream ships` or
