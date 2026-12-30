@@ -1,3 +1,31 @@
 status: backfilling
-run: 52845129500
-worker: 52861095614
+run: null
+notes: |
+  Run 52845129500 (attempt 1), job 163588637282 "Build arro3-core 0.9.1
+  cp314t-manylinux_riscv64": the wheel built and repaired (~30 min), then
+  the test install "pip install pytest numpy" failed: "No matching
+  distribution found for numpy". Cause: #4999 (migration to
+  _build-cibuildwheel.yml) dropped PIP_EXTRA_INDEX_URL from
+  CIBW_ENVIRONMENT_LINUX; cibw-environment-linux replaces the reusable
+  workflow's CIBW_ENVIRONMENT, and cibuildwheel 4.2.0 derives the test venv
+  environment from the build one, so with PIP_ONLY_BINARY=numpy pip saw no
+  riscv64 numpy. Every run since the migration built nothing until this one.
+  Fix (local commit "arro3-core: fix build", first fix for this problem):
+  add PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux.
+  Local check under QEMU in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (same digest as CI): the install fails without the index, as in CI, and
+  gets numpy-2.5.5 cp314t from RISE with it. The published 0.9.1 cp314t
+  wheel then passes the workflow's test command: 27 passed. The Rust build
+  itself was not rerun locally. It succeeded in CI.
+  Next worker, watch for this: the matrix has `version` plus two `include`
+  entries that set `tag`. The cp314t entry overwrites the cp311-abi3 one,
+  so GitHub makes only one job, cp314t. The run above had only that job.
+  The cp314t wheel of 0.9.1 is already published, and the empty slots
+  (3.11-abi3 manylinux and musllinux, 3.14t musllinux, 3.15t manylinux and
+  musllinux) have no job in the workflow. So a green run can still leave
+  0.9.1 pending, and the publish of an already published cp314t file may
+  fail. If it does, the matrix needs a `tag` axis (or the setup matrix)
+  so that the abi3 job runs, and musllinux and 3.15t need a decision:
+  rustup ships no riscv64 musl toolchain.
