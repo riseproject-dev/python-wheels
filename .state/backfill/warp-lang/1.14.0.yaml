@@ -1,23 +1,26 @@
 status: backfilling
-run: 52628655062
-worker: 52729730015
+run: null
 notes: |
-  Declaration of 1.14.0, which envpool waits for (.state/port/envpool.yaml,
-  blocked_on warp-lang==1.14.0). Local commit "warp-lang: add version 1.14.0":
-  check_versions.py --declare added the entry (target 3.11:manylinux, py3-none).
-  No earlier version was declared, so patches/warp-lang/1.14.0/ started from
-  1.16.0's: 0001-0003 copied unchanged (apply cleanly to v1.14.0), 0004
-  (WARP_TEST_SUITE_TIMEOUT) refreshed for the changed context of
-  unittest_parallel.py, 0005 (tile-OOB timeout) dropped because
-  test_tile_oob.py does not exist in 1.14.0. 1.18.0's 0006/0007 are not needed
-  (no cpu_fiber.cpp, no run_python_subprocess). No workflow change: same
-  build_lib.py flags, setup.py -P/-M, LLVM 21.1.0 as 1.16.0.
-  Local check on quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU (binfmt POCF), running the workflow's build step: warp.so built
-  (RISC-V, double-float ABI, -Werror), LLVM 21.1.0 configured for RISCV;NVPTX
-  and its 3517-step compile started, then stopped after 34 min. The LLVM
-  compile took 12-13.5 h on native runners for 1.17.0/1.18.0, so warp-clang.so,
-  the wheel, the smoke test and the suite are first exercised by the build run.
-  Next: the orchestrator dispatches the build; if it fails, repair from its log.
-  Patch 0002 (clang.cpp) and the test-suite runtime are the parts not checked
-  locally.
+  Declared for envpool (.state/port/envpool.yaml, blocked_on
+  warp-lang==1.14.0) by "warp-lang: add version 1.14.0" (f11a77dcf).
+  Run 52628655062, attempt 1, job 162861268031 ("Build warp-lang 1.14.0
+  py3-none-manylinux_riscv64"), failed after 11 h 35 min. LLVM 21.1.0 built,
+  then warp-clang.so failed to compile:
+  clang.cpp:114 "too many arguments to function getHostCPUFeatures()".
+  v1.14.0's clang.cpp uses the pre-LLVM-19 API, but its build_llvm.py builds
+  21.1.0. Deterministic, and the first fix for it.
+  Fix (local commit "warp-lang: fix build"): patches/warp-lang/1.14.0/0005,
+  the clang.cpp part of upstream NVIDIA/warp@309c6147 (Backport, in v1.16.0).
+  It also fixes the LLVM 21 use-after-free of the diagnostic printer, which
+  1.14.0 has as well. Workflow unchanged.
+  Local check on
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU (binfmt POCF): patches 0001-0005 apply with git apply on v1.14.0.
+  The failing g++ command line (-Werror -O3) was run on clang.cpp and crt.cpp
+  against the include/ tree of the LLVM-21.1.0-Linux-X64 release, which stood
+  in for the 12 h source build. Without 0005 the CI error reproduces. With it,
+  both compile (about 1.5 min each).
+  Not checked locally: linking warp-clang.so, the wheel, the JIT smoke test,
+  the test suite, and the runtime of patch 0002 and patch 0004.
+  Next: the orchestrator dispatches the build again. If it fails, repair from
+  its log. Expect about 12 h for the LLVM compile alone.
