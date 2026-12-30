@@ -1,0 +1,182 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/cmake-wheel/cmeel-automake/blob/v1.18.c0/.github/workflows/release.yml
+name: Build cmeel-automake wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/cmeel-automake.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-cmeel-automake.yml'
+      - 'docs/packages/cmeel-automake.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: cmeel-automake
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build cmeel-automake ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "cmeel-automake"
+      version: "${{ matrix.version }}"
+      repository: "cmake-wheel/cmeel-automake"
+      ref: "v${{ matrix.version }}.c0"
+      artifact-tag: "py3-none-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      checkout-submodules: "true"
+      # Upstream's wheels ship no licence text; install GNU Automake's COPYING.
+      pre-build: |-
+        sed -i '/^install(FILES "README.md" DESTINATION "share\/cmeel-\${NAME}\/")$/a install(FILES "${CMAKE_CURRENT_BINARY_DIR}/${NAME}-prefix/src/${NAME}/COPYING" DESTINATION "share/cmeel-${NAME}/")' CMakeLists.txt
+        grep -n COPYING CMakeLists.txt
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # cmeel-autoconf and cmeel-m4 have no riscv64 wheel on public PyPI;
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT, so repeat the index here.
+      cibw-environment-linux: >-
+        CMEEL_LOG_LEVEL=DEBUG
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      # Upstream disables the repair with an empty value, which this reusable workflow drops; auditwheel rejects a wheel with no ELF file.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
+
+  verify_wheels:
+    name: Test cmeel-automake ${{ matrix.version }} py3-none-${{ matrix.platform }}_riscv64
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      CMEEL_AUTOMAKE_VERSION: ${{ matrix.version }}
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      UV_INDEX_STRATEGY: unsafe-best-match
+      UV_PREFER_BINARY: "true"
+    steps:
+      - name: Download wheels
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: cmeel-automake-${{ env.CMEEL_AUTOMAKE_VERSION }}-py3-none-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - name: Check wheel contents
+        run: |
+          python3 - wheelhouse/*.whl "$CMEEL_AUTOMAKE_VERSION" <<'EOF'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          api = ".".join(sys.argv[2].split(".")[:2])
+          for name in ("aclocal", "automake", f"aclocal-{api}", f"automake-{api}"):
+              assert f"cmeel.prefix/bin/{name}" in names, names
+          assert f"cmeel.prefix/share/automake-{api}/Automake/Config.pm" in names, names
+          assert f"cmeel.prefix/share/automake-{api}/am/program.am" in names, names
+          assert f"cmeel.prefix/share/aclocal-{api}/init.m4" in names, names
+          assert "cmeel.prefix/share/cmeel-automake/COPYING" in names, names
+          EOF
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Install deps and wheel
+        run: |
+          uv pip install cmeel cmeel-autoconf cmeel-m4
+          uv pip install --no-index --find-links wheelhouse cmeel-automake
+          uv pip list
+
+      # The scripts default to the /tmp paths of the build tree, as upstream's wheels do.
+      - name: Generate and build an Automake project
+        run: |
+          api="$(echo "$CMEEL_AUTOMAKE_VERSION" | cut -d. -f1,2)"
+          prefix="$(python -c 'import sysconfig; print(sysconfig.get_paths()["platlib"])')/cmeel.prefix"
+          export M4="$prefix/bin/m4"
+          export AC_MACRODIR="$prefix/share/autoconf"
+          export autom4te_perllibdir="$prefix/share/autoconf"
+          export AUTOM4TE="$prefix/bin/autom4te"
+          export AUTOCONF="$prefix/bin/autoconf"
+          export trailer_m4="$prefix/share/autoconf/autoconf/trailer.m4"
+          export PERL5LIB="$prefix/share/automake-$api"
+          export AUTOMAKE_LIBDIR="$prefix/share/automake-$api"
+          export ACLOCAL_AUTOMAKE_DIR="$prefix/share/aclocal-$api"
+          sed "s|args: --prepend-include '[^']*'|args: --prepend-include '$AC_MACRODIR'|g" "$AC_MACRODIR/autom4te.cfg" > "$RUNNER_TEMP/autom4te.cfg"
+          export AUTOM4TE_CFG="$RUNNER_TEMP/autom4te.cfg"
+          automake --version
+          aclocal --version
+          mkdir demo && cd demo
+          cat > configure.ac <<'EOF'
+          AC_INIT([demo], [1.0])
+          AM_INIT_AUTOMAKE([foreign -Wall -Werror])
+          AC_PROG_CC
+          AC_CONFIG_FILES([Makefile])
+          AC_OUTPUT
+          EOF
+          cat > Makefile.am <<'EOF'
+          bin_PROGRAMS = hello
+          hello_SOURCES = hello.c
+          EXTRA_DIST = run.sh
+          TESTS = run.sh
+          EOF
+          printf '#include <stdio.h>\nint main(void) { puts("hello automake"); return 0; }\n' > hello.c
+          printf '#!/bin/sh\n./hello | grep -q "hello automake"\n' > run.sh
+          chmod +x run.sh
+          mkdir system-acdir
+          aclocal --system-acdir=system-acdir
+          autoconf
+          automake --add-missing --copy
+          ./configure
+          make
+          make check
+          ./hello
+          make distcheck
+
+  publish:
+    name: Publish cmeel-automake ${{ matrix.version }}
+    needs: [setup, build_wheels, verify_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: cmeel-automake
+      version: ${{ matrix.version }}
