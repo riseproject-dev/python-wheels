@@ -3,14 +3,45 @@ source-code: https://github.com/iamdefinitelyahuman/eth-event
 license: MIT
 versions:
 - version: 1.4.10
+  tag: eth-event-v1.4.10-20261230003316
   files:
   - python: 3.11:manylinux
+    filename: eth_event-1.4.10-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0fd580c4147e912bbc61b50a357035484f045e1e2dc487b277ce6875356a58a5
+    requires-python: '>=3.10,<4'
   - python: 3.11:musllinux
+    filename: eth_event-1.4.10-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 7241031d579d87858d820a107929b61699b88a9f6c31ef7b4b88ee4fb6d80108
+    requires-python: '>=3.10,<4'
   - python: 3.12:manylinux
+    filename: eth_event-1.4.10-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 013a67bb0148ef4479481966e95ff8f6e172acb563352eee91bb04dad51d1108
+    requires-python: '>=3.10,<4'
   - python: 3.12:musllinux
+    filename: eth_event-1.4.10-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: f9ab916b774def1d6c324e979824caa03aa1979d4ed61ec890773176cb18dc2f
+    requires-python: '>=3.10,<4'
   - python: 3.13:manylinux
+    filename: eth_event-1.4.10-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: aa53f970d9a53d9c07a3be22d32674c8a04e14edc6592126d20110960ee561b6
+    requires-python: '>=3.10,<4'
   - python: 3.13:musllinux
+    filename: eth_event-1.4.10-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 6f1202994e9763d1b2b349b3848da8e570326d4adba1cc76b2e585bde097ff5b
+    requires-python: '>=3.10,<4'
   - python: 3.14:manylinux
+    filename: eth_event-1.4.10-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 131153bfc7f5970b52a97007ae03fc9408ce95e63331d690d99b23097266e3cd
+    requires-python: '>=3.10,<4'
   - python: 3.14:musllinux
+    filename: eth_event-1.4.10-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: de0128302bf08b39f6c5091c139259830624958841548dd8a271b6009d97eb12
+    requires-python: '>=3.10,<4'
   - python: 3.14t:manylinux
+    filename: eth_event-1.4.10-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bbe780a68e469ca2e29e6cb4357607446830ca371c41a2e6a04de588694cb57b
+    requires-python: '>=3.10,<4'
   - python: 3.14t:musllinux
+    filename: eth_event-1.4.10-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 95faca02cc495ca7caa3ffc69634b8e2edd6f6c67936127b8ed240ea50c441bd
+    requires-python: '>=3.10,<4'
