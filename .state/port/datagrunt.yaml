@@ -1,6 +1,6 @@
 status: porting
 version: 5.8.2
-run: null
+run: 52674588102
 notes: |
   Port of 5.8.2 (triage version; PyPI latest is also 5.8.2). PR #6650.
   Older versions in the package file are backfilled on main after the merge.
