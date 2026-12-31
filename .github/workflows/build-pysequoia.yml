@@ -55,12 +55,18 @@ jobs:
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 120
-      # The riscv64 musl-hosted rustc can segfault or hang (gotchas 636 and 639): 0.1.37 run
-      # 52903097711 had 2 of 7 musllinux legs silent in rustc until the timeout.
+      # The riscv64 musl-hosted rustc can hang (gotchas 636 and 639): 0.1.37 runs 52903097711
+      # and 52920705395 had 2 of 7, then 5 of 7, musllinux legs silent in rustc until the
+      # timeout, while the healthy legs took about 35 minutes. Alpine's rustc (1.87) is older
+      # than the lock needs (keccak 0.2.3 wants 1.89), so musllinux keeps rustup's toolchain
+      # and compiles with one codegen unit, as build-sentencex.yml does. 16 is cargo's release
+      # default, so the manylinux legs stay as they were.
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${{ matrix.platform == 'musllinux' && '1' || '16' }}
       cibw-test-requires: "pytest"
       cibw-test-sources: "tests"
       cibw-test-command: >
