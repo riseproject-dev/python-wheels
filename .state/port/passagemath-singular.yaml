@@ -1,40 +1,52 @@
 status: porting
 version: 10.8.17
-run: 52930009082
-worker: 52959116374
+run: null
 notes: |
-  Port of 10.8.17 (PyPI latest 10.8.17, no riscv64 wheel; no RISE release,
-  no earlier branch or pull request). Triage holds: every build and runtime
-  dependency has RISE riscv64 wheels for all 10 targets (passagemath-pari,
-  -ntl, -flint, -modules, -categories, -objects 10.8.17; cysignals 1.12.5/
-  1.12.6; memory_allocator 0.1.4 for 3.11/3.12, built from its sdist for
-  3.13+ as upstream does on every arch).
+  Port of 10.8.17 (PyPI latest is still 10.8.17). PR #6698, draft, no
+  review feedback. Every RISE dependency wheel is available for the 10
+  targets (passagemath-pari, -ntl, -flint, -modules, -categories, -objects
+  10.8.17; cysignals; memory_allocator).
 
-  Commit on package/passagemath-singular: build-passagemath-singular.yml
-  (pypi-sdist, setup matrix, 360-minute timeout) and two patches for
-  10.8.17 (own LICENSE; licence texts of Singular, cddlib, FLINT, NTL,
-  gf2x, MPFR, GMP, readline, ncurses). sage_setup makes singular-ensure,
-  which builds cddlib, gf2x, flint, ntl and Singular 4.4.1p5;
-  SAGE_CONF_TARGETS="base givaro" supplies givaro.pc (setup.py requires
-  it; sage.libs.singular includes its headers), gsl 2.9 is built into
-  /usr/local as in the pari/flint siblings, gmp/mpfr/readline/ncurses come
-  from the image. Repair pins passagemath-conf (gotcha 721); manylinux
-  LDFLAGS -Ttext-segment for the bundled Singular programs (gotcha 595).
-  Test: bundled Singular, a libsingular smoke test, then sage-runtests on
-  the 18 modules of this distribution that upstream's
-  known-test-failures.json records as passing. Singular's
-  build-aux/config.guess (2024-07-27) knows riscv64.
+  Build 52930009082 on e6dce82ec failed all 10 targets the same way, 1.5-2 h
+  in: cddlib, gf2x, ntl, flint and Singular 4.4.1p5 all built, then
+  cythonize stopped on "'sage/libs/ntl/decl.pxi' not found". singular.pyx
+  includes that file. sage_setup's include path is
+  sage_include_directories(use_sources=True) = SAGE_SRC, and
+  passagemath-conf's sage.config gives SAGE_ROOT = ~/.sage/sage-*, whose src
+  has no library. A cimport also searches sys.path, but an include does not.
+  Fix: patch 0003 (setup.py ext_modules(), which runs after the spkgs and
+  before cythonize) appends sage_include_directories(use_sources=False),
+  i.e. the build env's site-packages.
 
-  Local run (05:50-07:50 UTC, the 120-minute budget): cibuildwheel 4.2.0
-  under QEMU with the workflow's env, cp312-manylinux_riscv64, image
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  (the workflow's own image, not the porting container, since cibuildwheel
-  needs Docker). before-all and gsl passed (~25 min), the build env
-  resolved from RISE wheels, passagemath-conf built givaro; cddlib (5.5
-  min), gf2x (19 min) and ntl (26 min) installed; flint was about 3350 of
-  9577 compiles in, with no error, when the budget ran out. Singular,
-  the Cython build, repair and tests are left to CI.
+  Doctests: function.pyx (needs info: KeyError 'groebner'), ring.pyx
+  (GF(2^160) modulus differs: no Conway polynomial in the test env) and
+  multi_polynomial_libsingular.pyx (alarm in factor) also fail on upstream's
+  own x86_64 wheel with only the test extra installed. So they run against a
+  --baseline-stats-path file written in the test command, as upstream's tox
+  does. INFOPATH would fix function.pyx but makes a doctest in
+  multi_polynomial_libsingular hang in Singular's interactive help. The smoke
+  test builds the GF(2^160) Singular ring outside the baseline.
 
-  Next: if CI is red, read the singular spkg log
-  (logs/pkgs/singular-4.4.1p5.log) or the post-build assertion; the
-  vendored library set and licence set are asserted per platform.
+  Local validation (11:55-12:50 UTC), not under QEMU: cythonize is pure
+  Python and independent of the architecture, and the spkg chain alone took
+  70 min on the riscv64 runners (the previous worker's QEMU run did not get
+  through flint in 2 h). So I reproduced the failing step natively on
+  x86_64. First, cythonize of singular.pyx in a venv with the same build
+  dependencies (Cython 3.3.2) fails with SAGE_ROOT set and passes with the
+  patch. Then cibuildwheel 4.2.0 ran the workflow's settings on
+  cp312-manylinux_x86_64, image
+  quay.io/pypa/manylinux_2_34_x86_64@sha256:59316b52fd303a1951028e7c5ae8f32b489a974ee8dac4091320d9ee1274457e
+  (crb enabled; the repair needed auditwheel --disable-isa-ext-check,
+  x86-only). All 20 modules cythonized and compiled, and the repair and the
+  Singular and libsingular smoke tests passed. 15 of 18 doctest modules
+  passed; the 3 above failed. The new test command exits 0 on upstream's
+  x86_64 wheel. The porting container was not used.
+
+  Watch on riscv64: locally, ring.pyx segfaulted in NTL
+  (FFTFwd_trunc via polynomial_zz_pex) at the GF(2^160) example, because
+  passagemath-modules' code bound to our vendored libntl-6ba469d5, a
+  different build from upstream's x86 passagemath-ntl libntl-ca105382
+  (upstream vendors the identical ca105382 in both wheels). On riscv64 both
+  come from the same passagemath-conf recipe and image. If the smoke test's
+  GF(2^160) line segfaults in CI, the vendored NTL of this wheel and of
+  passagemath-ntl's RISE wheel differ: compare their configs/hashes.
