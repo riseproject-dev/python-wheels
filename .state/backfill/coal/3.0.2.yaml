@@ -1,4 +1,5 @@
 status: backfilling
+worker: 53054795550
 notes: |
   Declaration of coal 3.0.2, wanted by .state/backfill/pin/3.8.0.yaml (pin 3.8.0 needs
   cmeel-boost ~= 1.89.0 and coal >= 3.0.2, < 4; coal 3.0.3 needs cmeel-boost ~= 1.90.0).
