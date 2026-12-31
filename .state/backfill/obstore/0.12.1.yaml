@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-run: null
-blocked_on:
-- arro3-core==0.9.1
+status: backfilling
 notes: |
   Run 52789117832 (attempt 1) tested d311ad305 (cd obstore before pytest).
   That fix worked: both manylinux build jobs (cp311-abi3 163397739820,
@@ -36,3 +33,5 @@ notes: |
   dispatches the build of obstore 0.12.1 with the fixed workflow. If a
   musllinux leg hangs in the final _obstore rustc (gotcha 636), rerun it
   once.
+
+  Unblocked by the orchestrator: arro3-core==0.9.1 now available.
