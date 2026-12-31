@@ -240,6 +240,7 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
 - version: 0.42.0
+  patched: true
   files:
   - python: 3.12-abi3:manylinux
 - version: 0.42.1
