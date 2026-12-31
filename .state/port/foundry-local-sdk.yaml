@@ -1,5 +1,6 @@
 status: porting
 version: 2.5.0
+worker: 52895688827
 notes: |
   Triaged 2026-12-31. Latest PyPI 2.5.0 (requires-python >=3.11,<3.15). main has no build-foundry-local-sdk.yml, there is no package/foundry-local-sdk PR in any state, and pypi.riseproject.dev has nothing for it (404).
   Gap: 2.5.0 ships only cp311-abi3 wheels for macosx arm64, manylinux_2_28 x86_64, manylinux_2_34 aarch64, win_amd64 and win_arm64. There is no riscv64 wheel and no sdist. The wheel is compiled: foundry_local_sdk/_native/_cffi_bindings.abi3.so (cffi shim) and _native/linux-x64/libfoundry_local.so (NEEDED libonnxruntime-genai.so and libonnxruntime.so.1). The library is built from the open C++ code in microsoft/Foundry-Local sdk_v2/cpp at tag v2.5.0. Target: 3.11-abi3:manylinux, one matrix row.
