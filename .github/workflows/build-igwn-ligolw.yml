@@ -54,13 +54,17 @@ jobs:
       source: pypi-sdist
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      # numpy has no riscv64 wheel on public PyPI.
-      cibw-environment-linux: PIP_ONLY_BINARY=numpy
+      # numpy has no riscv64 wheel on public PyPI. CIBW_ENVIRONMENT_LINUX
+      # replaces the reusable workflow's CIBW_ENVIRONMENT, so the RISE index
+      # has to be passed again here.
+      cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy
       cibw-test-requires: pytest pytest-benchmark pytest-doctestplus
       cibw-test-sources: test
       # test_dtt needs lalsuite's LIGOTimeGPS type, which has no riscv64
       # build anywhere; the rest of the suite (and the tokenizer C
-      # extension it covers) needs no optional dependency.
+      # extension it covers) needs no optional dependency. pytest-snapshot is
+      # left out: test_no_ilwdchar runs igwn_ligolw_no_ilwdchar, which
+      # imports lal too, and skips itself without pytest-snapshot.
       cibw-test-command: pytest test --deselect test/test_array.py::test_dtt
 
   publish:
