@@ -61,17 +61,26 @@ jobs:
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_ONLY_BINARY=numpy,scipy,matplotlib
       cibw-test-environment: MPLBACKEND=Agg PYTHONUNBUFFERED=1
+      # cython, filelock, setuptools and platformdirs are the runtime_compilation extra; 5.4.0
+      # compiles string coefficients only when platformdirs gives it a cache directory.
       cibw-test-requires: >-
         pytest pytest-rerunfailures pytest-timeout ipython loky!=3.5.0 tqdm mpmath
-        setuptools cython filelock matplotlib
+        setuptools cython filelock platformdirs matplotlib
+      # From 5.4.0 the tests live in the top-level tests/ of the source tree, not in the wheel,
+      # and the pytest markers in pyproject.toml; upstream copies both (CIBW_TEST_SOURCES in
+      # https://github.com/qutip/qutip/blob/v5.4.0/.github/workflows/tests.yml). 5.3.x ships qutip/tests.
+      # _build-cibuildwheel.yml prefixes the sources with qutip/, so they land in qutip/ of the test cwd.
+      cibw-test-sources: ${{ !startsWith(matrix.version, '5.3.') && 'tests pyproject.toml' || '' }}
       # Coverage and --fail-slow dropped: the former feeds Coveralls, the latter's 300 s cap is tuned for x86 runners.
       # cp313 hung silently at 54% twice; the thread-method timeout dumps every stack and exits (gotcha 565).
       cibw-test-command: >-
+        if [ -d qutip/tests ]; then cd qutip && TESTS=tests;
+        else TESTS="$(python -c 'import os, qutip; print(os.path.dirname(qutip.__file__))')/tests"; fi &&
         python -c "import qutip; qutip.about()" &&
         python -m pytest -Werror --strict-config --strict-markers
         --timeout=900 --timeout-method=thread
         --durations=0 --durations-min=1.0 --verbosity=1 --color=yes
-        "$(python -c 'import os, qutip; print(os.path.dirname(qutip.__file__))')/tests"
+        "$TESTS"
       timeout-minutes: 360
 
   publish:
