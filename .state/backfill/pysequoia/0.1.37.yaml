@@ -1,6 +1,5 @@
 status: backfilling
 run: 52966545594
-rerun: true
 notes: |
   Run 52966545594 (attempt 1) tested 78c31b627 "pysequoia: fix build"
   (musllinux with CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1). That fix worked: all
