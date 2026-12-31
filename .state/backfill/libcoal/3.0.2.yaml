@@ -1,29 +1,28 @@
 status: backfilling
-run: 52865508579
-worker: 52871625579
+run: null
 notes: |
-  Declared libcoal 3.0.2 (2026-12-30) in the local commit "libcoal: add version 3.0.2",
-  written by `check_versions.py --declare --version 3.0.2 libcoal`: one py3-none target,
-  3.11:manylinux. No patches exist for libcoal, and the workflow is unchanged.
-  Wanted by .state/backfill/libpinocchio/3.8.0.yaml: libpinocchio 3.8.0 requires
-  cmeel-boost ~= 1.89.0 and libcoal >= 3.0.2, < 4, and libcoal 3.0.3 requires
-  cmeel-boost ~= 1.90.0, so it resolves libcoal 3.0.2.
+  Run 52865508579 (attempt 1), job "Build libcoal 3.0.2 py3-none-manylinux_riscv64"
+  (163657734407), failed after 15 min while installing the build requirements: pip found
+  no riscv64 wheel of cmeel-octomap, built the 1.10.0 sdist, and its test_color_tree
+  failed (3431!=1034). This is deterministic, not a flake.
+  Cause: cibw-environment-linux (CIBW_ENVIRONMENT_LINUX) replaces the CIBW_ENVIRONMENT
+  of _build-cibuildwheel.yml, so PIP_EXTRA_INDEX_URL never reached the build. The 3.0.3
+  build (run 42625204635) predates the move to the reusable workflow and passed the index
+  itself.
+  Fix (first one for this problem), local commit "libcoal: fix build": add
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to cibw-environment-linux.
 
-  Local check under QEMU (binfmt POCF):
-  - pip wheel of a v3.0.2.c0 checkout with submodules, cp312, with the workflow's
-    environment (CMEEL_JOBS=4 instead of 1) in
-    quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8.
-    The build got the cmeel-boost 1.89.0 cp312 and numpy 2.3.4 riscv64 wheels from RISE.
-    The compile took about 1h30. ctest passed 30 of 33. coal-collision and
-    coal-broadphase_collision_1/2 hit ctest's 1500 s default timeout under emulation,
-    and passed when rerun with --timeout 14400 (1399 s, 966 s, 1033 s; 268 s, 289 s and
-    301 s natively for 3.0.3). The ctest timeout is not expected to matter on the
-    riscv64 runners.
-  - The verify job's steps, unchanged, passed in
-    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-    on the wheel packed from that build tree. The pip install ends with cmeel-boost 1.89.0,
-    even though the step first installs cmeel-boost~=1.90.0.
+  Local check under QEMU (binfmt POCF) in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  - pip --dry-run of the build requirements, cp312: no riscv64 wheel without the
+    index. With it, all resolve to RISE wheels (cmeel-octomap 1.10.0-5, cmeel-boost
+    1.89.0 cp312, cmeel-assimp 6.0.5, cmeel-qhull 8.0.2.1).
+  - python -m build --wheel of v3.0.2.c0 (with submodules) with the fixed environment
+    (CMEEL_JOBS=4, CMEEL_TEST_JOBS=4, CTEST_TEST_TIMEOUT=14400 for emulation): ctest
+    passed 33/33 and the wheel libcoal-3.0.2-0-py3-none-manylinux_2_39_riscv64.whl was
+    built in 1h51. The verify job's wheel contents check passed on it.
 
-  The 3.0.3 build took 3h on the runner (run 42625204635), under its 720-minute limit.
-  Next: the orchestrator dispatches the build of 3.0.2. Once it is published,
-  libpinocchio 3.8.0 can be declared (see its notes).
+  Declared 2026-12-30 for libpinocchio 3.8.0 (.state/backfill/libpinocchio/3.8.0.yaml),
+  which needs cmeel-boost ~= 1.89.0 and libcoal >= 3.0.2, < 4.
+  Next: the orchestrator dispatches the build of 3.0.2 on main. If it fails on the
+  same problem, check the build environment in the log for PIP_EXTRA_INDEX_URL.
