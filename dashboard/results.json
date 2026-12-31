@@ -10307,10 +10307,10 @@
   {
    "downloads": 202235,
    "name": "panda3d",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 202116,
@@ -17585,5 +17585,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Thursday, 31 December 2026, 08:37:32 UTC"
+ "last_update": "Thursday, 31 December 2026, 08:44:12 UTC"
 }
