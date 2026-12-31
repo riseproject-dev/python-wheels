@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.17.2
 notes: |
   Genuine riscv64 gap. PyPI 0.17.2 (latest, 2026-12-28 check) ships only cp310-abi3
