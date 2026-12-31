@@ -1,13 +1,13 @@
 ## Pipeline
 
 **77.9 %** of packages ported\
-**12.22 %** of declared versions published
+**12.21 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1712 of 2198 packages ported
-- 1501 of 12288 declared versions published
-- 10769 versions of 1638 packages pending, which would queue 46603 riscv64 jobs
+- 1501 of 12291 declared versions published
+- 10772 versions of 1638 packages pending, which would queue 46617 riscv64 jobs
 
 State files:
 
@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [igwn-segments:2.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/igwn-segments.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-linbox:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-linbox.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52926701732) |  | [#6697](https://github.com/riseproject-dev/python-wheels/pull/6697) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
@@ -158,6 +157,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [ai-parrot](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ai-parrot.yaml) |  |  |  |  |  | pushed: ai-parrot: declare v3.1.5 |
-| [dagnet](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/dagnet.yaml) |  |  |  |  |  | pushed: dagnet: declare v0.44.0 |
-| [pykcs11](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pykcs11.yaml) |  |  |  |  |  | pushed: pykcs11: declare v1.6.1 |
