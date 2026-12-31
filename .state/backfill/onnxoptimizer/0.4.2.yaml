@@ -1,10 +1,18 @@
 status: backfilling
-run: 52880874635
-worker: 52898181625
+run: null
 notes: |
-  python-exclude was removed from build-onnxoptimizer.yml on 2026-12-28: it listed cp39 and cp310
-  only, which the CPython 3.11 floor already drops, so the matrix is unchanged.
-  Pending: 3.11:manylinux. The newest onnx with a cp311 riscv64 wheel is 1.21.0:
-  the 3.11 slots of onnx 1.22.0 to 1.23.2 are still pending. If the cp311 test
-  leg cannot install onnx, the dependency to wait for is the 3.11 slot of the
-  newest onnx.
+  Run 52880874635 (attempt 1): both build jobs, cp311-manylinux (job
+  163709110082) and cp312-manylinux (job 163709110169), were cancelled at
+  the default 60-minute timeout-minutes of _build-cibuildwheel.yml, still
+  compiling the vendored protobuf (88%, linking protoc). No build error.
+  Fix commit "onnxoptimizer: fix build" raises timeout-minutes of the
+  build_wheels job from 60 to 120 (next rung: 180). Only the YAML was
+  validated; no local build for a timeout raise.
+  Earlier: python-exclude was removed from build-onnxoptimizer.yml on
+  2026-12-28 (it listed only cp39/cp310, below the floor).
+  Pending: 3.11:manylinux. The newest onnx with a cp311 riscv64 wheel is
+  1.21.0; the 3.11 slots of onnx 1.22.0 to 1.23.2 are still pending. If the
+  cp311 test leg cannot install onnx, the dependency to wait for is the 3.11
+  slot of the newest onnx.
+  Next: the orchestrator dispatches 0.4.2 again; check that both jobs finish
+  within 120 minutes.
