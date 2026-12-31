@@ -93,9 +93,25 @@ versions:
   - python: 3.14:manylinux
   - python: 3.14t:manylinux
 - version: 1.32.0
+  tag: onnxruntime-v1.32.0-20261231025901
   files:
   - python: 3.11:manylinux
+    filename: onnxruntime-1.32.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: cbddfdcedf19d2ac4bae4524fb27d8575adc088b5fcf056a1c7fc4e90cf25a79
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: onnxruntime-1.32.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: baf4ee9c92e36e5e78e6e63358a0c35519200c60efcc633d9272aa5f680467ee
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: onnxruntime-1.32.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 1b1568ede6cb895330a939cf33aad0084cdac32592f01c8a313930b088cab40f
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: onnxruntime-1.32.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 693cb719df6b8eca314a7db83056c6186b3392e285b11273fc70da4b19c7ddb2
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: onnxruntime-1.32.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: a082f44d8c3427063cd44e04b64abdaf068976285a61a3b03eb19637fd870de1
+    requires-python: '>=3.11'
