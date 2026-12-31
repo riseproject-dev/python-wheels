@@ -53,6 +53,7 @@ jobs:
     env:
       AUTOSAR_DATA_VERSION: ${{ matrix.version }}
       UV_PYTHON_PREFERENCE: only-managed
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
 
     steps:
       - name: Checkout autosar-data-py v${{ env.AUTOSAR_DATA_VERSION }}
@@ -72,11 +73,35 @@ jobs:
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-gnu
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
           args: --release --out dist -i ${{ steps.interp.outputs.value }}
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
+
+      - name: Check wheel tag
+        run: |
+          python3 - dist/*.whl <<'EOF2'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          tag = "${{ matrix.python }}"
+          expected = f"-{tag.removesuffix('t')}-{tag}-${{ matrix.platform }}_"
+          assert expected in wheels[0], (expected, wheels[0])
+          EOF2
+
+      - name: Test wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src "$IMAGE" sh -euc '
+            ${{ steps.interp.outputs.value }} -m venv /venv
+            /venv/bin/python -m pip install --no-index --find-links dist autosar-data
+            /venv/bin/python -m pip install pytest
+            /venv/bin/python -c "import autosar_data._autosar_data as m; assert m.__file__.endswith(\".so\"), m.__file__; print(\"Import successful\")"
+            /venv/bin/python -m pytest -p no:cacheprovider test'
 
       - name: Install Python
+        if: matrix.platform == 'manylinux'
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           python-version: ${{ steps.interp.outputs.value }}
@@ -84,15 +109,18 @@ jobs:
           enable-cache: false
 
       - name: Install autosar-data
+        if: matrix.platform == 'manylinux'
         run: |
           uv pip install autosar-data --no-index --find-links dist --force-reinstall
           uv pip install pytest
 
       - name: Test import
+        if: matrix.platform == 'manylinux'
         run: |
           python -c "import autosar_data._autosar_data as m; assert m.__file__.endswith('.so'), m.__file__; print('Import successful')"
 
       - name: Run test suite
+        if: matrix.platform == 'manylinux'
         run: pytest test
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
