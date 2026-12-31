@@ -9,8 +9,21 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 5.4.0
+  tag: qutip-v5.4.0-20261231131823
   files:
   - python: 3.12:manylinux
+    filename: qutip-5.4.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6711a16701dc94bad14aebce42f9716665705743e6a25125de482ca90099a832
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
+    filename: qutip-5.4.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6657620789ec2c1bbd995b41469018c46c543b89a218f6e3bf2eef60c8c93c7e
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
+    filename: qutip-5.4.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 7c60d486091ec7f29ceded20040f04354b3e946d4ec22713db4d249a26439a3d
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: qutip-5.4.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 191822c7b874223515eb02823118700de6c0f3676f5e27772cd018ef13c9a3c1
+    requires-python: '>=3.12'
