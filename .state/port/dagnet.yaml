@@ -1,5 +1,6 @@
 status: porting
 version: 0.42.0
+worker: 52920645136
 notes: |
   Gap: dagnet 0.42.0 (latest on PyPI) ships cp312-abi3 wheels for
   manylinux_2_28 x86_64/aarch64, macOS arm64 and win_amd64, plus an sdist.
