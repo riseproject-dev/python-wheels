@@ -123,8 +123,12 @@ versions:
   files:
   - python: 3.12-abi3:manylinux
 - version: 0.27.0
+  tag: dagnet-v0.27.0-20261231153947
   files:
   - python: 3.12-abi3:manylinux
+    filename: dagnet-0.27.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: 937830ccec0496e1f4e5a140999c7c63e7b1b09a702a9ccdef8b217903bb6ddf
+    requires-python: '>=3.12'
 - version: 0.27.1
   files:
   - python: 3.12-abi3:manylinux
