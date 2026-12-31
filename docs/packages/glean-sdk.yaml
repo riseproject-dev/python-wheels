@@ -35,5 +35,10 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 72.1.1
+  tag: glean-sdk-v72.1.1-20261231235025
   files:
   - python: 3.11:manylinux
+    filename: glean_sdk-72.1.1-py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 70fdd64564c86e5fc7d4f1a94ba4bdbf979f88ff89fd4d0f55d3182e5c0f852f
+    platform: manylinux
+    requires-python: '>=3.9'
