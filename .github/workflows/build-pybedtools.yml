@@ -53,7 +53,7 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
-      cibw-before-build: "pip install 'cython>3.0' setuptools && python setup.py cythonize"
+      cibw-before-build: "cd {package} && pip install 'cython>3.0' setuptools && python setup.py cythonize"
       cibw-test-requires: numpy pysam
       cibw-test-command: >-
         python -c "import pybedtools; from pybedtools.cbedtools import create_interval_from_list; iv = create_interval_from_list(['chr1', '1', '100']); assert str(iv).startswith('chr1'), iv; print('ok')"
