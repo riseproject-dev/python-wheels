@@ -1,20 +1,21 @@
 status: backfilling
 run: 53029739436
-worker: 53035003130
+rerun: true
 notes: |
-  Run 53015766902 (attempt 1): all 10 wheel jobs built and repaired the
-  wheel, then failed the test step with "ERROR: file or directory not
-  found: tests" (pytest exit 4); e.g. job 164156610843 (cp311 manylinux)
-  and job 164156610725 (cp311 musllinux). Cause: _build-cibuildwheel.yml
-  stages test-sources under the checkout dir, so the suite sits at
-  cyseq/tests in the test cwd. The workflow has never had a green
-  dispatched build, and 0.1.3 is unpublished for the same reason.
-  Fix (local commit "cyseq: fix build"): cibw-test-command
-  "pytest -vvs cyseq/tests". This is the first fix attempt for this problem.
-  Local check: cibuildwheel 4.2.0 cp311-manylinux_riscv64 in
-  porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-  under QEMU. The old command exited 4 with the same error, and the new
-  command gave 1 passed (rootdir cyseq, configfile pyproject.toml). It took
-  about 4 minutes.
-  Next: a tick dispatches the build of 0.1.4 on main. If the test step
-  still fails, check where test_cwd puts the staged sources in that log.
+  Run 53029739436 (attempt 1) tested fix bfb13e1a7 ("cyseq: fix build",
+  cibw-test-command "pytest -vvs cyseq/tests"). The fix works: 9 of 10
+  wheel jobs succeeded, tests included. The only failed job is 164203054757
+  (cp314 manylinux). It built and repaired
+  cyseq-0.1.4-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+  and passed its test (1 passed). The cibuildwheel step ended with
+  outcome=success. Then the runner died during actions/upload-artifact with
+  "Fatal glibc error: pthread_mutex_lock.c:94 (___pthread_mutex_lock):
+  assertion failed: mutex->__data.__owner == 0". That is the runner-process
+  crash that gotcha 458 describes, not a build error. Judged a runner flake,
+  so rerun: true. Rerunning the failed job should publish 0.1.4.
+  Earlier history: run 53015766902 failed every test step with "file or
+  directory not found: tests". Fix bfb13e1a7 corrected the path, and it was
+  checked locally in
+  porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
+  Next: if the rerun fails the same job again in a build or test step, treat
+  it as deterministic and read that job's log.
