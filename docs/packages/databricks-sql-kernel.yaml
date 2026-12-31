@@ -18,5 +18,9 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 1.7.0
+  tag: databricks-sql-kernel-v1.7.0-20261231210545
   files:
   - python: 3.11-abi3:manylinux
+    filename: databricks_sql_kernel-1.7.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 55c8bd5c18b9149c8921df6e8c844589163bb8169786411b15097734a80d9c41
+    requires-python: '>=3.9'
