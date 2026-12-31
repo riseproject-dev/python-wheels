@@ -307,11 +307,33 @@ versions:
     requires-python: '>=3.8'
   - python: 3.14t:musllinux
 - version: 27.3.0
+  tag: pyzmq-v27.3.0-20261231162915
   files:
   - python: 3.11:manylinux
+    filename: pyzmq-27.3.0-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1c7f73fdb8369c3c352df1bda8acc704bd8914aeac4029aa0319564d3531d5b9
+    requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: pyzmq-27.3.0-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 214a4d31c3aa06c6c9119923670a559ee54550d0325554a9636baf2d7aa3401a
+    requires-python: '>=3.9'
   - python: 3.12-abi3:musllinux
+    filename: pyzmq-27.3.0-cp312-abi3-musllinux_1_2_riscv64.whl
+    sha256: 58cedd570c24b613ee8614739eaec54922b3ccb01a4e283f9e98254915d2e9b6
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: pyzmq-27.3.0-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6ce404da886ccd197979346008c4cfd01727edceb00d33bd61a5df68be609a56
+    requires-python: '>=3.9'
   - python: 3.14t:musllinux
+    filename: pyzmq-27.3.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 97c9600e5056dddf996536261bfa539a1202eb2de50841c19f36f28f326b5709
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: pyzmq-27.3.0-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: cdf3cd75194b0c3e3d7a9245cd31490b096598a0bad9cddc967f7f33c1973061
+    requires-python: '>=3.9'
   - python: 3.15t:musllinux
+    filename: pyzmq-27.3.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 24bf4b0079f4aa39b20399aa256b8abe75336833865f0783d2a1b404378f7e3f
+    requires-python: '>=3.9'
