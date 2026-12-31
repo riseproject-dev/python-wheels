@@ -11,9 +11,28 @@ versions:
   - python: 3.15:manylinux
 - version: 4.4.0
   patched: true
+  tag: wxpython-v4.4.0-20261231162204
   files:
   - python: 3.11:manylinux
+    filename: wxpython-4.4.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 9b5230b4a5f0a4a9148b6c8a42e79c88bc5b520dc93b271d6f5651117d79f75c
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: wxpython-4.4.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: cc74f2ab0044f77f2a3d735c28b4aab055eeed93daba4caba89475ea2f73a7db
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: wxpython-4.4.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: ed0a714a53d1033b9a36591555b2e9ca65bf5e4090ebd6940444476bf9fe1d29
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: wxpython-4.4.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 8062d2cd726a824e38dfffcec51c26605467bbb6c5e39d17f5c22a5a9beb2e2d
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: wxpython-4.4.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: b3be914c29f1231276dc662b46800ec8a35bafe76132d01cf275b0bddd716dc3
+    requires-python: '>=3.11'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: jbigkit and the other Ubuntu libraries bundled in the wheel
