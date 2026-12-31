@@ -1,3 +1,38 @@
 status: backfilling
-run: 52918209884
-worker: 52955566988
+run: null
+notes: |
+  Run 52918209884 (attempt 1): build_graphblas green, all 14 build_wheels
+  jobs red, for four deterministic causes. No version of the package was
+  ever published; this is the first repair (no earlier fix build commit).
+  - musllinux (7 jobs): auditwheel "required library libgraphblas.so.10
+    could not be located". The only SDK was built in the manylinux image
+    and packed all of /usr/local, which also replaced the musllinux git
+    (wheels came out as 0.0.1).
+  - manylinux: version 10.5.3.0+0.g022f3949.dirty (setuptools-git-versioning
+    sees the patches and staged files, gotcha 683).
+  - manylinux cp312/cp313/cp314t: test_vararg assert 0.0 == 0.375
+    (riscv64 passes variadic doubles in integer registers).
+  - manylinux cp311/cp314/cp315/cp315t: SIGSEGV in
+    test_serialize_nthreads_default, in GOMP_loop_nonmonotonic_dynamic_start
+    called from GB_serialize_array._omp_fn.0 (gotcha 166, #617).
+  Fix commit "suitesparse-graphblas: fix build": build_graphblas runs per
+  version x platform with docker run in the platform's own image, installs
+  into /opt/graphblas and packs only that; patched files skip-worktree and
+  staged files in .git/info/exclude, the version is asserted; patch 0002
+  (riscv64 vararg branch) and 0003 (suitesparse.sh rewrites the 179
+  dynamic/guided OpenMP schedules of GraphBLAS to static) added to all four
+  declared versions; deps from pypi.riseproject.dev with PIP_PREFER_BINARY;
+  gpl_sources job for the vendored libgomp.
+  Local check under QEMU, cibuildwheel 4.2.0, manylinux_2_39_riscv64
+  sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  musllinux_1_2_riscv64
+  sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
+  cp313-manylinux against the run's SDK, wheel 10.5.3.0, 526 passed in
+  16 min, test_vararg fails as in CI without patch 0002; musllinux SDK
+  built with the new commands in 34 min (SUITESPARSE_FASTEST_BUILD=1 to
+  fit locally) and no dynamic/guided GOMP imports; cp313-musllinux wheel
+  10.5.3.0 repaired, 526 passed in 10 min. The segfault itself does not
+  reproduce under QEMU, so patch 0003 is first tested by the next run.
+  Next: if the next run still segfaults inside libgomp, read the backtrace
+  (gotcha 115/167) before another schedule change; a full (non-fastest)
+  GraphBLAS build per platform took 1h47 on the runner, within its 480 min.
