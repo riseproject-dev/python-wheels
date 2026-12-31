@@ -3,9 +3,30 @@ source-code: https://github.com/felt/tippecanoe
 license: BSD-3-Clause
 versions:
 - version: 2.72.0
+  tag: tippecanoe-v2.72.0-20261231230245
   files:
   - python: 3.11:manylinux
+    filename: tippecanoe-2.72.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: c26dc90fd82604f20723671b48208c97f808466dbcb4d9ce1ea5d30208c187dc
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
+    filename: tippecanoe-2.72.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: c26dc90fd82604f20723671b48208c97f808466dbcb4d9ce1ea5d30208c187dc
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.13:manylinux
+    filename: tippecanoe-2.72.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: c26dc90fd82604f20723671b48208c97f808466dbcb4d9ce1ea5d30208c187dc
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.14:manylinux
+    filename: tippecanoe-2.72.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: c26dc90fd82604f20723671b48208c97f808466dbcb4d9ce1ea5d30208c187dc
+    platform: manylinux
+    requires-python: '>=3.7'
   - python: 3.15:manylinux
+    filename: tippecanoe-2.72.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: c26dc90fd82604f20723671b48208c97f808466dbcb4d9ce1ea5d30208c187dc
+    platform: manylinux
+    requires-python: '>=3.7'
