@@ -148,8 +148,11 @@ jobs:
           ls -1 pytket/LICENSE.*
           deactivate
 
+          # One wheel per target of docs/packages/pytket.yaml: cp311, and
+          # cp312, which pytket builds as its cp312-abi3 wheel. Nothing below
+          # the RISE CPython 3.11 floor: the publish job refuses such a wheel.
           mkdir -p /work/wheelhouse
-          for PY_TAG in cp310-cp310 cp311-cp311 cp312-cp312; do
+          for PY_TAG in cp311-cp311 cp312-cp312; do
             PYBIN="/opt/python/${PY_TAG}/bin"
             "${PYBIN}/python" -m venv "/tmp/env-${PY_TAG}"
             . "/tmp/env-${PY_TAG}/bin/activate"
