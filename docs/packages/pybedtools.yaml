@@ -3,12 +3,29 @@ source-code: https://github.com/daler/pybedtools
 license: MIT
 versions:
 - version: 0.12.1
+  tag: pybedtools-v0.12.1-20261231185929
   files:
   - python: 3.11:manylinux
+    filename: pybedtools-0.12.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 501ff5b40bfae9761f2b57939530a90d852e42ca3f0f2396a5f5881a1a86dcf2
   - python: 3.11:musllinux
+    filename: pybedtools-0.12.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: bb6926be420e838e07fb97b4c2a5f376b50d2174106add6700194c74f741eedf
   - python: 3.12:manylinux
+    filename: pybedtools-0.12.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 3d1129c7237c1f81037f82c9812c95233bd2030112756e2dc3d5c7daf96d1aa3
   - python: 3.12:musllinux
+    filename: pybedtools-0.12.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: e11fd932d7bd665c9535460b883ca579507ea193d8b8d842736cbf978f274d64
   - python: 3.13:manylinux
+    filename: pybedtools-0.12.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: d62c3db674db1f97e36f1b124b2122e7555f73fc571deb32fc4814b2d07f2c6e
   - python: 3.13:musllinux
+    filename: pybedtools-0.12.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 1ccc8571c292b2775381efa057180117e2c1a54bca02c1020a1fd0db82051898
   - python: 3.14:manylinux
+    filename: pybedtools-0.12.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: d57d4302d4a478ab2acc596fafa4689b371f55ae719d2cb60eb3101e9f2fc813
   - python: 3.14:musllinux
+    filename: pybedtools-0.12.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: ef376651b6df973fe2a72c4d86da82848505af7970c6ac2f5c91d170c8af6089
