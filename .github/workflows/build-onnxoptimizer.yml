@@ -53,6 +53,9 @@ jobs:
       ref: v${{ matrix.version }}
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       checkout-submodules: recursive
+      # The vendored protobuf and onnx static builds outlast the default 60
+      # minutes on the riscv64 runners.
+      timeout-minutes: 120
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # The riscv64 manylinux image's own cmake (3.31.8) already satisfies
       # CMakeLists.txt's cmake_minimum_required(3.22); upstream's
