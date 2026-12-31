@@ -1,32 +1,24 @@
 status: backfilling
 run: 52989341935
-worker: 53028514775
+rerun: true
 notes: |
-  Run 52989341935 (attempt 1, main cc586b3f, first test of a0ee5748a
-  "cloudcheck: fix build", musllinux rows built in musllinux_1_2 with the
-  musl-hosted rustc 1.100.0): 7 of 10 build jobs green, including the
-  cp312/cp313/cp314 musllinux legs (wheel check and tests passed), so the
-  earlier musllinux tag fix works. The three red legs all died inside the
-  single `rustc --crate-name reqwest` of reqwest 0.13.5, which the green
-  legs compile in about 90 s:
-  - cp311-musllinux (job 164067953640) and cp315-musllinux (job
-    164067953561): silent hang in reqwest from about 16:13-16:20 until the
-    180-minute job timeout cancelled them at 18:39/18:42. The whole job
-    takes about 40 min on the green legs, so this is a wedge, not a slow
-    build. Raising timeout-minutes would only hold the runner longer.
-  - cp314-manylinux (job 164067953608): glibc rustc aborted after 18 s in
-    reqwest with "corrupted double-linked list" (signal 6). That is a glibc
-    heap check, not an OOM (no "memory allocation failed", no SIGKILL).
-  These are the intermittent rustc shapes of gotchas 636 and 639 (a musl
-  rustc hang inside one crate, an occasional glibc heap-check abort on the
-  same tree). Both gotchas say to rerun once before changing anything. Run
-  52959665346 built all 10 legs green with the same lock. Judged a runner
-  or rustc flake: rerun: true, no fix commit, no local check, because
-  a single green QEMU build would prove nothing about an intermittent
-  failure.
-  Next: if the rerun hangs or crashes again in the same reqwest compile on
-  musllinux, it is no longer a flake. Follow gotcha 639: try thin LTO or
-  CARGO_BUILD_JOBS on glibc, look for a deadlock in the musl rustc, and
-  if musl keeps wedging, ask a maintainer whether to drop the musllinux
-  targets. Dropping targets needs a maintainer: a worker cannot remove
-  them. Then set needs-maintainer.
+  Run 52989341935, attempt 2 (main cc586b3f, rerun of the failed jobs of
+  attempt 1). 9 of 10 build jobs are green, including cp311-musllinux and
+  cp314-manylinux. Both had failed in attempt 1 inside the reqwest compile:
+  a musl rustc hang and a glibc "corrupted double-linked list" abort. Both
+  passed this time, which supports the earlier verdict that those were
+  intermittent rustc or runner flakes (gotchas 636/639). cp315-musllinux also
+  hung in reqwest in attempt 1, but that is not why it failed this time.
+  The one red job is cp315-musllinux (job 164176319174). It failed about 5
+  minutes in, in the before-script-linux of "Build wheel", before any
+  compile started: `curl -fsSL https://www.gnu.org/licenses/gpl-3.0.txt`
+  died with "curl: (35) Recv failure: Connection reset by peer" (docker
+  exit code 35), right after `cargo fetch` finished. This is a network
+  download failure, not a build defect, so I judged it a runner flake. I
+  made no fix commit and ran no local check.
+  Next: if the rerun fails the gnu.org download again, harden that fetch
+  with `curl --retry 5 --retry-all-errors` in build-cloudcheck.yml (a
+  cloudcheck: fix build commit). If it hangs or crashes in the reqwest
+  compile again, follow the plan in gotcha 639: try CARGO_BUILD_JOBS or thin
+  LTO, and look for a musl rustc deadlock. Do not drop targets: that needs a
+  maintainer, so set needs-maintainer instead.
