@@ -1,33 +1,40 @@
-status: backfilling
-run: 52900923021
-worker: 52923123345
+status: blocked-on-dependency
+run: null
+blocked_on:
+- pyerfa==2.0.1.5
 notes: |
-  Run 52845457871 (attempt 1) tested the first fix 0ed3c353e (registry
-  index in cibw-environment-linux). The numpy problem is solved: the build
-  job (163589664528) passed in 3 h 22 min, its in-container tests included.
-  Job 163725503108 (Test astropy 8.0.3 cp311-abi3-manylinux_riscv64) then
-  failed the wheel contents check: the artifact held
-  astropy-8.0.3-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl,
-  and the build made one non-abi3 wheel per interpreter.
-  Cause, a different one: EXTENSION_HELPERS_PY_LIMITED_API=cp311 was a
-  workflow-level env of build-astropy.yml. Since the move to
-  _build-cibuildwheel.yml (d4225b571) the build runs in a reusable workflow,
-  which a caller's env does not reach, so pyproject.toml's environment-pass
-  had nothing to forward and extension-helpers built without the limited API.
+  Run 52900923021 (attempt 1) tested the second fix a9d87d024 (limited
+  API in cibw-environment-linux). It works: the build job 163775344718
+  passed in 2 h 42 min, its in-container tests included, and the Test job
+  163845211508 passed on the cp311-abi3 manylinux wheel. The publish job
+  163845866969 then refused the release: "release is incomplete; no wheel
+  was built for: 3.11-abi3:musllinux".
+  Cause, a new one: docs/packages/astropy.yaml declares a
+  3.11-abi3:musllinux slot for every version, and build-astropy.yml
+  hard-coded a manylinux build over a version-only matrix, so no job built
+  musllinux.
   Fix (the local "astropy: fix build" commit, the first for this problem):
-  EXTENSION_HELPERS_PY_LIMITED_API=cp311 moved into cibw-environment-linux,
-  and the unused workflow-level env removed.
-  Local check under QEMU, cibuildwheel 4.2.0, quay.io/pypa/manylinux_2_39_riscv64
-  @sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
-  cp311 only, tests skipped: the old environment gives the cp311-cp311 wheel
-  that the contents check rejects (17 min). The fixed one gives
-  astropy-8.0.3-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-  with 18 .abi3.so files, and the contents check passes (15 min). The wheel
-  installs on CPython 3.11.18 and 3.14.11, and an import plus smoke test of
-  units, wcs, time and the io.ascii C reader passes.
-  The full upstream test command was not run locally on the abi3 wheel.
-  build-reproject.yml has the same workflow-level env pattern, which is not
-  this package's file.
-  Next: the orchestrator dispatches the build of 8.0.3 on main. If it fails,
-  read the cibuildwheel test output of the build job. With an abi3 wheel,
-  cp312-cp314 re-test the cp311 wheel.
+  the build and test jobs take the include matrix of setup, and use its
+  wheel-tag, platform and python in the cibuildwheel selector,
+  EXTENSION_HELPERS_PY_LIMITED_API, the job names and the artifact names,
+  as build-astropy-healpix.yml does. The contents check asserts the tag
+  and the platform of its row.
+  Local check under QEMU, cibuildwheel 4.2.0, quay.io/pypa/musllinux_1_2_riscv64
+  @sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb,
+  cp311 only, tests skipped: astropy-8.0.3-cp311-abi3-musllinux_1_2_riscv64.whl
+  in 20 min, with 18 .abi3.so files, and the contents check passes. With pyerfa
+  built from its sdist (9 min), the wheel installs on CPython 3.11, and
+  units, time, wcs and the io.ascii fast reader work. The porting-agent image
+  was not used: cibuildwheel runs in the musllinux image itself.
+  Blocker: pyerfa, a runtime and test requirement, has no musllinux riscv64
+  wheel, neither on PyPI (2.0.1.5 is the latest) nor on pypi.riseproject.dev.
+  There, only the cp39-abi3 manylinux wheel exists. `pip install
+  --only-binary :all:` of the musllinux wheel fails with "No matching
+  distribution found for pyerfa>=2.0.1.3". docs/packages/pyerfa.yaml
+  declares 2.0.1.5 with pending 3.11-abi3:manylinux and 3.11-abi3:musllinux
+  slots, so the entry is available once that version is published.
+  Next: once pyerfa 2.0.1.5 is published, the orchestrator dispatches 8.0.3.
+  With the fix on main, the build has a manylinux and a musllinux job. Upstream
+  skips its tests on musllinux_x86_64 only, because they hang there. If the
+  musllinux test run hangs or times out on riscv64, read the cibuildwheel test
+  output of that job.
