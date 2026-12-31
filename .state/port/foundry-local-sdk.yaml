@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- onnxruntime==1.32.0
-- onnxruntime-genai-core==0.20.0
+status: queued
 notes: |
   Checked 2026-12-28. Latest PyPI 2.5.0 (requires-python >=3.11,<3.15). main has no build-foundry-local-sdk.yml and no package file, there is no foundry-local-sdk PR, and pypi.riseproject.dev has nothing for it (404). There is a real gap: 2.5.0 ships only cp311-abi3 wheels for macosx arm64, manylinux_2_28 x86_64, manylinux_2_34 aarch64, win_amd64 and win_arm64. There is no riscv64 wheel and no sdist.
   The wheel holds compiled code: foundry_local_sdk/_native/_cffi_bindings.abi3.so (cffi shim) and _native/linux-x64/libfoundry_local.so (25 MB). readelf shows NEEDED libonnxruntime-genai.so and libonnxruntime.so.1. Its RUNPATH points at sdk_v2/cpp/build/..., so the library is built from the open C++ code in microsoft/Foundry-Local sdk_v2/cpp at tag v2.5.0 (CMake + vcpkg), packaged by sdk_v2/python/_build_backend. The SDK part is MIT: the "FOUNDRY LOCAL SDK" section of the top-level LICENSE at v2.5.0, plus pyproject license = "MIT" and LICENSE.txt in the wheel. The same LICENSE file also has separate CLI terms, which do not apply to the SDK.
@@ -10,3 +7,5 @@ notes: |
   (2) onnxruntime-genai-core 0.20.0: docs/packages/onnxruntime-genai-core.yaml is on main and .state/port/onnxruntime-genai-core.yaml is porting. No riscv64 wheel exists anywhere yet. Main risk: the sibling onnxruntime-genai port is parked because the C++ build ran out of memory (PR #3088).
   This changes once both entries are published, and the package is then triaged again.
   Notes for the port: set ORT_HOME to the riscv64 onnxruntime wheel's capi/ plus the upstream headers, and point it at the GenAI lib/headers (cpp/cmake/FindOnnxRuntime.cmake and FindOnnxRuntimeGenAI.cmake; without that they FetchContent NuGets that have no riscv64 build). Use vcpkg's community riscv64-linux triplet, because cpp/triplets has only x64/arm64. On riscv64, lib_loader._platform_subdir() and the CMake files fall into the linux-x64 else-branch. Either keep that directory name or patch both sides. Declare 3.11-abi3 (upstream ABI3 floor is cp311).
+
+  Unblocked by the orchestrator: onnxruntime==1.32.0, onnxruntime-genai-core==0.20.0 now available.
