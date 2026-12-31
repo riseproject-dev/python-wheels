@@ -1,6 +1,7 @@
 status: porting
 version: 0.24.2
 run: 52900436783
+worker: 52911900423
 notes: |
   2026-12-31: first port commit on package/vineyard (build-vineyard.yml, two
   patches, patched: true on 0.24.2). Waiting for the orchestrator to dispatch
