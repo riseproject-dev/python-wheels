@@ -1,22 +1,21 @@
 status: backfilling
 run: 53052437899
-worker: 53057432227
+rerun: true
 notes: |
-  Run 53038544504 (attempt 1) tested the first "igwn-ligolw: fix build"
-  (94363d80a, RISE index in cibw-environment-linux): that fix worked, every
-  job installed numpy and pyyaml from pypi.riseproject.dev. All 14 jobs then
-  failed in the test step with "ERROR: file or directory not found: test"
-  (pytest exit 4). _build-cibuildwheel.yml prefixes relative test sources with
-  the package dir, so cibuildwheel stages the suite at
-  <test cwd>/igwn-ligolw/test. A different problem from the first fix.
-  Fix (second "igwn-ligolw: fix build" commit): cibw-test-sources
-  "test pyproject.toml" and cibw-test-command
-  "cd igwn-ligolw && pytest test --deselect test/test_array.py::test_dtt".
-  The 2.1.1 sdist has the same test/ and pyproject.toml layout.
-  Local check in porting-agent/ubuntu-24.04-riscv (linux/riscv64
-  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571),
-  CPython 3.12 under QEMU, about 6 min: with the tests staged as cibuildwheel
-  stages them, the old command gave the CI error; the new one gave 6 passed,
-  2 skipped, 1 deselected. test_dtt and test_no_ilwdchar need lalsuite
-  (`lal`), which has no riscv64 build.
-  Next: if the new build fails, read it as the test of this fix.
+  Run 53052437899 (attempt 1) tested the second "igwn-ligolw: fix build"
+  (4ceceef28: cibw-test-sources "test pyproject.toml", test command
+  "cd igwn-ligolw && pytest test --deselect test/test_array.py::test_dtt").
+  That fix worked: 13 of 14 jobs built and passed their tests, cp314t,
+  cp315t and every other musllinux job included.
+  The one failed job, cp314-musllinux_riscv64 (job 164277968635), failed
+  after 50 s with no build: cibuildwheel's "docker version" got "Cannot
+  connect to the Docker daemon at unix:///var/run/docker.sock" on
+  riscv-runner-40, so
+  cibuildwheel exited 7 before it started the container. This is a broken
+  runner, not the package, so it is marked a runner flake for a rerun of
+  the failed job. No file changed.
+  Earlier fixes: 94363d80a (RISE index in cibw-environment-linux, tested by
+  run 53038544504, worked) and 4ceceef28 (test staging, tested by this run,
+  worked).
+  Next: if the rerun of cp314-musllinux fails again in the same way, the
+  runner pool has a problem. Otherwise read its log as a new problem.
