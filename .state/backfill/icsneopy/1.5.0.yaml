@@ -1,3 +1,33 @@
 status: backfilling
-run: 52918432764
-worker: 52924968158
+run: null
+notes: |
+  Run 52918432764 (attempt 1): all 7 build jobs failed in "Prepare for
+  cibuildwheel" after ~30 s: "sed: can't read ci/bootstrap-libpcap.sh".
+  libicsneo 1.5.0 moved device I/O to platform/servd.cpp and dropped
+  libpcap and libredxx (script and FetchContent removed upstream).
+
+  Fix commit "icsneopy: fix build" (first fix for this problem):
+  - pre-build fetches the libpcap/libredxx licences and before-all runs
+    the libpcap bootstrap only when ci/bootstrap-libpcap.sh exists (1.4.1);
+    wheel check expects those two licences only below 1.5;
+  - SKBUILD_CMAKE_DEFINE value quoted in cibw-environment-linux:
+    cibuildwheel 4.2.0 rejected it ("Unsupported bash construct:
+    'assignment'"), a latent defect the run never reached;
+  - before-all does "cd {package}" first: it runs in /project, so the
+    relative ci/ path and PCAP_ROOT were wrong for 1.4.1.
+  Upstream 1.5.0 wheels enable LIBICSNEO_ENABLE_BOOTLOADER, which needs a
+  prebuilt closed libicsbl (x86_64/aarch64 only); it is off by default
+  and stays off for riscv64.
+
+  Local check, porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5
+  (linux/riscv64), QEMU binfmt flags POCF: old pre-build reproduces the
+  error, new one passes on 1.5.0 and 1.4.1; cibuildwheel 4.2.0 with the
+  workflow's CIBW values on quay.io/pypa/manylinux_2_39_riscv64 built,
+  repaired and tested cp312-manylinux_riscv64 for 1.5.0 in ~1 h (protobuf
+  bootstrap dominates), "Check wheel contents" passes; 1.4.1 before-all
+  installs libpcap.a under PCAP_ROOT.
+
+  Next: the orchestrator dispatches 1.5.0 on main. If it fails, read the
+  build_wheels log past "Prepare for cibuildwheel". 1.4.1 is also pending
+  and has never been built by the reusable workflow.
