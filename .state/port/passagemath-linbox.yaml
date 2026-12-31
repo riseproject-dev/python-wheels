@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 10.8.17
 notes: |
   Triaged 2026-12-31 against PyPI latest 10.8.17: sdist plus cp311-cp314 and
