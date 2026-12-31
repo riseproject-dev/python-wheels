@@ -1,3 +1,20 @@
 status: backfilling
-run: 52973525839
-worker: 52973929396
+run: null
+notes: |
+  Run 52973525839 (attempt 1), job 164015391746 "Build dagnet 0.27.0
+  cp312-abi3-manylinux_riscv64" failed in "Apply patches" after 30 s:
+  git apply found no patches/dagnet/0.27.0/*.patch. The port added the
+  licence patch (LICENSE.dbus, LICENSE.zstd in license-files) for 0.42.0
+  only. Deterministic; no earlier "dagnet: fix build" commit.
+  Fix (local commit "dagnet: fix build"): the 0.42.0 patch refreshed per
+  version for the 70 unpublished versions 0.6.0..0.42.2 (all have the same
+  pyproject, libdbus-sys and zstd-sys, ui/ and test_wheel.py); each checked
+  with git apply --check on its tag. Versions before 0.6.0 have no zstd-sys
+  and got no patch: they will need their own patch when they come up.
+  Local check in porting-agent image
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571:
+  patch applies on v0.27.0, cargo fetch --locked and the licence copies
+  pass; maturin 1.16.0 sdist of the patched tree lists all three
+  License-File entries. The full wheel build was not run to the end under
+  QEMU (1h40 natively). Next: the dispatched build of 0.27.0 on main; if
+  it fails past "Apply patches", repair from that log.
