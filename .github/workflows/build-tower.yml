@@ -53,6 +53,7 @@ jobs:
       UV_PYTHON_PREFERENCE: only-managed
       UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
       UV_INDEX_STRATEGY: unsafe-best-match
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
 
     steps:
       - name: Checkout tower-cli v${{ env.TOWER_VERSION }}
@@ -69,22 +70,55 @@ jobs:
           v="${{ matrix.python }}"
           v="${v#cp}"
           echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
+          echo "tag=cp${v}-cp${v}" >> "$GITHUB_OUTPUT"
 
+      # Upstream pins Rust 1.88 in rust-toolchain.toml, and rustup publishes no 1.88 host
+      # rustc for riscv64gc-unknown-linux-musl, so the musllinux image cannot install it.
+      # The musllinux build uses the stable toolchain instead; manylinux keeps the pin.
+      - name: Use stable Rust on musllinux
+        if: matrix.platform == 'musllinux'
+        run: rm rust-toolchain.toml
+
+      # Upstream's musllinux jobs build for the musl target in the musllinux_1_2 image, with no
+      # before-script; its manylinux jobs install the OpenSSL headers first.
       - name: Build wheels
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-gnu
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
           args: --release --locked --out dist -i ${{ steps.interp.outputs.value }}
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
           before-script-linux: |
-            if command -v yum &> /dev/null; then
+            if command -v apk &> /dev/null; then
+                :
+            elif command -v yum &> /dev/null; then
                 yum update -y && yum install -y perl-core openssl openssl-devel pkgconfig libatomic
             else
                 sudo apt update -y
                 sudo apt-get install -y libssl-dev openssl pkg-config
             fi
 
+      - name: Check wheel
+        run: |
+          ls -l dist
+          wheel="$(ls dist/*.whl)"
+          case "$wheel" in
+            *-${{ steps.interp.outputs.tag }}-${{ matrix.platform }}_*_riscv64.whl) ;;
+            *) echo "unexpected wheel name: $wheel"; exit 1 ;;
+          esac
+
+      - name: Test wheel
+        if: matrix.platform == 'musllinux'
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" "$IMAGE" sh -ec "
+            /opt/python/${{ steps.interp.outputs.tag }}/bin/python -m venv /venv
+            /venv/bin/pip install --only-binary :all: --extra-index-url $UV_EXTRA_INDEX_URL --find-links /dist tower==${TOWER_VERSION}
+            /venv/bin/tower --help
+            /venv/bin/python -m tower --help"
+
       - name: Install Python
+        if: matrix.platform == 'manylinux'
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           python-version: ${{ steps.interp.outputs.value }}
@@ -92,6 +126,7 @@ jobs:
           enable-cache: false
 
       - name: Test wheel
+        if: matrix.platform == 'manylinux'
         run: |
           set -ex
           uv pip install --only-binary ':all:' --find-links dist "tower==${TOWER_VERSION}"
