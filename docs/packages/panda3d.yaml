@@ -13,9 +13,23 @@ versions:
     DC-file checker), so the wheel ships neither. ODE physics and Cg shader support
     are dropped (no riscv64 package for either), matching how upstream's own Linux
     wheels already drop Bullet for the same reason.
+  tag: panda3d-v1.10.16-20261231083606
   files:
   - python: 3.11:manylinux
+    filename: panda3d-1.10.16-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 41da70fb7d15da14791ec99bf5f6f96344091bd11491522ff3a34231b0f51427
   - python: 3.12:manylinux
+    filename: panda3d-1.10.16-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: f5af583e2c142489b30f550cdf11b66a0d4041e541f8f71bd9376230f15833ec
   - python: 3.13:manylinux
+    filename: panda3d-1.10.16-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: bef38accb58111cb71c7c9e623647d819dcf5cee8811201102105533f2687e45
   - python: 3.14:manylinux
+    filename: panda3d-1.10.16-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: a8b43c2180fd8fb540a09ca25aa3e6ef908e2ebe54518bfc2bbe9c39a8f69f2e
   - python: 3.14t:manylinux
+    filename: panda3d-1.10.16-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 24fe3803aab1cb7fe5b59cdcc2b04dac59cc2370f3c517840d62e331fa83dc92
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc and freetype
