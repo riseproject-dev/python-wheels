@@ -1,3 +1,19 @@
 status: backfilling
-run: 52973757488
-worker: 53054778987
+run: null
+notes: |
+  Run 52973757488 (attempt 1): jobs 164015926109 (cp311) and 164015926060
+  (cp312), manylinux, built and repaired the wheel (build step about 8h15m
+  and 9h15m, under the 720-minute limit), then failed the test step with
+  "ERROR: file or directory not found: tests" (pytest exit code 4).
+  Cause: _build-cibuildwheel.yml prefixes test-sources with hydride/, so
+  the suite is staged at test_cwd/hydride/tests. Same cause and fix as
+  igwn-segments (1945688e4) and cyseq (bfb13e1a7).
+  Fix (first hydride fix build): cibw-test-command is now
+  "pytest hydride/tests --durations=50".
+  Check: native x86_64 only, since the build does not fit a QEMU run.
+  Upstream v1.2.3 with both patches applying, tests staged as cibuildwheel
+  does, PyPI hydride 1.2.3 with biotite 1.6.0: old command exits 4, new
+  command 1327 passed. Porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
+  Next: the new build on main tests it. If the riscv64 tests fail, read
+  that test log. Each build job takes about 8 to 9 hours.
