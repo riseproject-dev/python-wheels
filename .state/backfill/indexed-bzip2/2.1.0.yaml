@@ -1,37 +1,26 @@
 status: backfilling
 run: 52901955685
-worker: 52917352362
+rerun: true
 notes: |
-  Run 52867434710 (attempt 1) tested the first fix, ecd3f9958 (patches 0001 and
-  0002 refreshed for 2.1.0, licence verify step for 2.x). That fix worked: the
-  patches applied and every wheel built and was repaired. Then 15 of the 16
-  jobs failed in cibuildwheel's test step, "pip install numpy" ->
-  "versions: none" (for example job 163664256983, cp312-manylinux). The 16th
-  job, 163664256819 (cp311-musllinux), failed earlier, because the Docker
-  daemon of its runner was not running. That was a runner flake.
+  Run 52901955685 (attempt 1) tested the second fix, 631cf69b4
+  (PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple added to
+  cibw-environment-linux). That fix worked: 15 of the 16 build jobs, tests
+  included, succeeded, among them cp314t-manylinux, cp314t-musllinux and
+  cp315t-musllinux, which earlier lacked numpy.
 
-  Cause: when the workflow moved to _build-cibuildwheel.yml (d4225b571), its
-  cibw-environment-linux lost PIP_EXTRA_INDEX_URL. CIBW_ENVIRONMENT_LINUX
-  replaces the CIBW_ENVIRONMENT of the reusable workflow, which holds the RISE
-  index, so the test step had no RISE index. This is a new problem, not the
-  same one that ecd3f9958 fixed.
+  The one failed job, 163778727901 (cp315t-manylinux), failed after 1.5
+  minutes, before any build. cibuildwheel's "docker version" said "Cannot
+  connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker
+  daemon running?" The runner's Docker daemon was down, and that is a runner
+  flake. The same thing happened to job 163664256819 of run 52867434710.
+  Test and Publish were skipped because of it.
 
-  Fix commit "indexed-bzip2: fix build" (second fix for 2.1.0):
-  cibw-environment-linux is now
-  "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,cython".
+  Earlier fixes: ecd3f9958 (patches 0001/0002 refreshed for 2.1.0, licence
+  verify step for 2.x), tested by run 52867434710. 631cf69b4 (RISE index in
+  the cibuildwheel environment), tested by run 52901955685. Both work. 2.0.0
+  and 2.0.1 get the 631cf69b4 fix through the shared workflow, but they also
+  need the patch 0001 refresh described in ecd3f9958.
 
-  Local check under QEMU, in the images of the failed jobs:
-  manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  and musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb.
-  - Reproduced: without the index, numpy is not found for cp312, cp314t and
-    cp315t. With the index it installs (numpy 2.5.5).
-  - cp312 manylinux: v2.1.0 with the patches, pip wheel, auditwheel repair,
-    then numpy from the RISE index and
-    CI=true python3 -X dev -u src/tests/testPythonWrappers.py. The tests
-    passed, and the whole run took 42 minutes.
-
-  For later workers: the same fix serves 2.0.0 and 2.0.1, because it is in the
-  shared workflow. Those versions also need the patch 0001 refresh described in
-  ecd3f9958.
-
-  Next: the orchestrator dispatches a new build. If it fails, read its log.
+  Next: the orchestrator reruns the failed job of run 52901955685. If
+  cp315t-manylinux then fails at a real build or test step, read its log. That
+  would be a deterministic failure, not this flake.
