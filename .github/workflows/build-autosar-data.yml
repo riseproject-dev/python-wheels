@@ -44,7 +44,7 @@ jobs:
     if: needs.setup.outputs.versions != '[]'
     name: Build autosar-data ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
