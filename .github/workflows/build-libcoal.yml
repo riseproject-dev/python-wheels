@@ -58,8 +58,11 @@ jobs:
       # has-sitelib = false: the wheel holds no Python extension, so one
       # py3-none wheel covers every interpreter.
       cibw-build: "cp312-manylinux_riscv64"
+      # cibw-environment-linux replaces the builder's CIBW_ENVIRONMENT, so it has to
+      # carry the registry index itself: without it the cmeel-* build requirements
+      # (cmeel-octomap, cmeel-boost, ...) resolve to PyPI sdists.
       # numpy's newest release has no riscv64 wheel; the registry's must win over its sdist.
-      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"ON\" PIP_ONLY_BINARY=numpy"
+      cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"ON\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy"
       # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
       cibw-repair-wheel-command: ''
 
