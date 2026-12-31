@@ -4,6 +4,11 @@ license: Apache-2.0
 versions:
 - version: 0.24.2
   patched: true
+  tag: vineyard-v0.24.2-20261231104105
   files:
   - python: 3.11:manylinux
+    filename: vineyard-0.24.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: e926d3c88e913a12abd0b6c3dd01ec63b4de5ab97d83a3226be0056160a20e03
   - python: 3.12:manylinux
+    filename: vineyard-0.24.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 2d6ed1b99485c8b3fdb79b31e3387d1da92322918741cbc4ebd04d001ae6ef3d
