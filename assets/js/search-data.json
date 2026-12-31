@@ -6126,7 +6126,7 @@
   },"875": {
     "doc": "pyerfa",
     "title": "pyerfa",
-    "content": "Source code: https://github.com/liberfa/pyerfa . Select version: 2.0.1.5 (latest) pip install pyerfa --index-url https://pypi.riseproject.dev/simple/ . License: BSD 3-Clause License . Download files: pyerfa-v2.0.1.5-20260906112631 . ",
+    "content": "Source code: https://github.com/liberfa/pyerfa . Select version: 2.0.1.5 (latest) pip install pyerfa --index-url https://pypi.riseproject.dev/simple/ . License: BSD 3-Clause License . Download files: pyerfa-v2.0.1.5-20261231110031 . ",
     "url": "/project/pyerfa/#pyerfa",
     
     "relUrl": "/project/pyerfa/#pyerfa"
