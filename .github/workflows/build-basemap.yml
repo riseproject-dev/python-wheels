@@ -68,7 +68,10 @@ jobs:
       cibw-build-frontend: "pip; args: --no-build-isolation"
       # GEOS 3.6.5's cmake_minimum_required is below the image's CMake 4 floor, and
       # run_before_all.py's cmake call takes no extra flags (gotcha 257).
-      cibw-environment-linux: "CMAKE_POLICY_VERSION_MINIMUM=3.5 GEOS_VERSION=3.6.5 GEOS_DIR=/project/extern GEOS_NJOBS=4 LD_LIBRARY_PATH=/project/extern/lib PIP_PREFER_BINARY=1 PYTHONUNBUFFERED=1"
+      # cibw-environment-linux replaces the reusable workflow's CIBW_ENVIRONMENT, so
+      # it has to carry the RISE index itself: the test install takes matplotlib and
+      # pyproj as binaries only, and PyPI has no riscv64 wheels of either.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple CMAKE_POLICY_VERSION_MINIMUM=3.5 GEOS_VERSION=3.6.5 GEOS_DIR=/project/extern GEOS_NJOBS=4 LD_LIBRARY_PATH=/project/extern/lib PIP_PREFER_BINARY=1 PYTHONUNBUFFERED=1"
       cibw-test-extras: "test"
       # basemap_data_hires (~90MB) is only needed for the "h"/"f" resolutions, which
       # no test in test/ exercises; skip it to save download time on every job.
