@@ -1,6 +1,5 @@
 status: backfilling
 run: 52909615861
-rerun: true
 notes: |
   Run 52909615861 (attempt 1) is the first CI test of 152a220a0 (test
   sources from the source tree, platformdirs in the test requirements). That
