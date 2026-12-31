@@ -1,29 +1,31 @@
 status: backfilling
-run: 52889720646
-worker: 52921138738
+run: null
 notes: |
-  Run 52865508579 (attempt 1), job "Build libcoal 3.0.2 py3-none-manylinux_riscv64"
-  (163657734407), failed after 15 min while installing the build requirements: pip found
-  no riscv64 wheel of cmeel-octomap, built the 1.10.0 sdist, and its test_color_tree
-  failed (3431!=1034). This is deterministic, not a flake.
-  Cause: cibw-environment-linux (CIBW_ENVIRONMENT_LINUX) replaces the CIBW_ENVIRONMENT
-  of _build-cibuildwheel.yml, so PIP_EXTRA_INDEX_URL never reached the build. The 3.0.3
-  build (run 42625204635) predates the move to the reusable workflow and passed the index
-  itself.
-  Fix (first one for this problem), local commit "libcoal: fix build": add
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to cibw-environment-linux.
+  Run 52889720646 (attempt 1), job "Build libcoal 3.0.2 py3-none-manylinux_riscv64"
+  (163738600898), ran 3h: the build requirements now came from the RISE index (the
+  PIP_EXTRA_INDEX_URL fix of 2e80c5034 worked), the wheel compiled and ctest passed, then
+  the repair step failed: auditwheel repair raised "required library
+  libboost_serialization.so.1.89.0 could not be located". Deterministic, a new problem.
+  Cause: cibw-repair-wheel-command: '' was meant to turn the repair off (as
+  CIBW_REPAIR_WHEEL_COMMAND: "" did before the move to _build-cibuildwheel.yml), but that
+  workflow writes no variable for an empty input, so cibuildwheel ran its default
+  auditwheel repair, which cannot see the libraries of the cmeel-* dependency wheels.
+  Fix (first one for this problem), local commit "libcoal: fix build":
+  cibw-repair-wheel-command: "cp {wheel} {dest_dir}", as cmeel-assimp and other cmeel
+  workflows do.
 
-  Local check under QEMU (binfmt POCF) in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
-  - pip --dry-run of the build requirements, cp312: no riscv64 wheel without the
-    index. With it, all resolve to RISE wheels (cmeel-octomap 1.10.0-5, cmeel-boost
-    1.89.0 cp312, cmeel-assimp 6.0.5, cmeel-qhull 8.0.2.1).
-  - python -m build --wheel of v3.0.2.c0 (with submodules) with the fixed environment
-    (CMEEL_JOBS=4, CMEEL_TEST_JOBS=4, CTEST_TEST_TIMEOUT=14400 for emulation): ctest
-    passed 33/33 and the wheel libcoal-3.0.2-0-py3-none-manylinux_2_39_riscv64.whl was
-    built in 1h51. The verify job's wheel contents check passed on it.
+  Local check:
+  - The CIBW_* writer step of _build-cibuildwheel.yml, on the host: '' writes nothing,
+    the new value writes CIBW_REPAIR_WHEEL_COMMAND.
+  - Under QEMU (binfmt POCF) in
+    quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+    on the published 3.0.3 wheel (same layout), 2.5 min: auditwheel repair fails the same
+    way (libassimp.so.6 not located); the cp command copies it and the verify job's
+    contents check passes. The full 3.0.2 build was already checked locally by the
+    previous worker (1h51, ctest 33/33).
 
-  Declared 2026-12-30 for libpinocchio 3.8.0 (.state/backfill/libpinocchio/3.8.0.yaml),
-  which needs cmeel-boost ~= 1.89.0 and libcoal >= 3.0.2, < 4.
-  Next: the orchestrator dispatches the build of 3.0.2 on main. If it fails on the
-  same problem, check the build environment in the log for PIP_EXTRA_INDEX_URL.
+  Other cmeel workflows also pass cibw-repair-wheel-command: '' and have the same latent
+  problem (cmeel-boost, cmeel-octomap, cmeel-qhull, ...): outside this package's files.
+  Declared 2026-12-30 for libpinocchio 3.8.0 (.state/backfill/libpinocchio/3.8.0.yaml).
+  Next: the orchestrator dispatches the build of 3.0.2 on main. If it fails, check that the
+  "Repairing wheel" step runs cp, not auditwheel.
