@@ -1,5 +1,6 @@
 status: porting
 version: 1.3.0
+worker: 52984425419
 notes: |
   2026-12-29. Draft PR #6582 (head 72ca08b62), version 1.3.0 (PyPI latest is 1.4.0, which also pins warp-lang==1.14.0 and needs envpool-assets-mjlab 0.6.x). No review comments on the PR.
 
