@@ -1,27 +1,48 @@
-status: backfilling
+status: needs-maintainer
 run: 52934276580
-worker: 52969531367
 notes: |
-  Run 52905032044 (attempt 1, on a67db62d5 "py-svg-hush: fix build"): the
-  pytest path fix worked, and 7 of the 8 jobs of 0.4.0 built and passed their
-  tests. The cp314t-musllinux job 163788787495 (runner
-  riscv-runner-ci-gdweiwt5d) was stopped at timeout-minutes 120. Its log has no
-  output after "Compiling svg-hush v0.9.5" at 05:42:24, and that crate compiled
-  in about 80 s in the other jobs. In run 52877060808 the same job stopped at
-  the same point at the 60-minute limit, on runner riscv-runner-ci-mxzzc7g8u.
-  Local check: it did not hang. cibuildwheel 4.2.0 with the CI environment built
-  cp314t-musllinux_riscv64 under qemu-riscv64 (binfmt flags POCF), in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
-  with rustc 1.101.0, the same image and toolchain as CI. Cargo took 7m 51s,
-  the wheel took 12 minutes, and the import check and 3 tests passed. Porting
-  image linux/riscv64 digest
-  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
-  An earlier note gave sha256:b59031a1..., which is the image's attestation
-  manifest, not the riscv64 image.
-  Fix commit "py-svg-hush: fix build": timeout-minutes goes from 120 to 180
-  (timeout ladder). Earlier fixes: a67db62d5 (pytest path, which worked, and
-  timeout 60 to 120).
-  Next: read the cp314t-musllinux job of the next run. If it stalls again after
-  "Compiling svg-hush", the stall is on the riscv64 runners only, since QEMU
-  builds it. Try CARGO_BUILD_JOBS=2 in cibw-environment-linux, or ask a
-  maintainer, rather than climbing the ladder further.
+  Run 52934276580 (attempt 1, on 405ad57a7 "py-svg-hush: fix build", timeout
+  180): 7 of the 8 jobs of 0.4.0 built and passed their tests, including
+  cp314t-musllinux, which had hung in the two runs before. The
+  cp315t-musllinux job 163884521286 (runner riscv-runner-ci-tt43z13sh) was
+  cancelled at its 180-minute limit. Its last output is "Compiling svg-hush
+  v0.9.5" at 10:08:23, then nothing until 13:00:28. In the green musllinux
+  jobs the build from that line to "Finished" takes about 1 to 1.5 minutes.
+
+  This is a hang, not a slow build. The record of the free-threaded
+  musllinux jobs on the riscv64 runners:
+  - run 52877060808 (limit 60): cp314t-musllinux hung at the same line.
+  - run 52905032044 (limit 120): cp314t-musllinux hung at the same line,
+    cp315t-musllinux green.
+  - run 52934276580 (limit 180): cp315t-musllinux hung at the same line,
+    cp314t-musllinux green.
+  No non-free-threaded musllinux job and no manylinux job has hung. At the hang
+  point both rustc of svg-hush and rustc of pyo3 (compiled with
+  Py_GIL_DISABLED in a free-threaded job) can still be running, so the
+  likely cause is pyo3 or svg-hush hanging intermittently in the musl host rustc
+  1.101.0 (stable-riscv64gc-unknown-linux-musl) for free-threaded targets. The
+  previous worker built cp314t-musllinux under QEMU without a hang (cargo 7m 51s),
+  so the hang cannot be reproduced locally, and I made no local run in this
+  iteration.
+
+  Raising the limit to 360 would follow the timeout ladder. It would not fix
+  a hang, and each hang would hold a riscv64 runner for six hours. A
+  workaround such as CARGO_BUILD_JOBS=1/2 or CARGO_PROFILE_RELEASE_CODEGEN_UNITS
+  in cibw-environment-linux is a guess that cannot be validated before CI. So
+  I made no commit.
+
+  Question for the maintainer, with the consequence of each option:
+  (a) Rerun the failed job of run 52934276580 (gh run rerun 52934276580
+      --failed). The other 7 jobs are green, so if it passes, that run
+      publishes 0.4.0. About half of the free-threaded musllinux attempts so far
+      have hung, so it may take more than one try. Set this file back to
+      backfilling with rerun: true to have the orchestrator do it (attempts
+      left: 3).
+  (b) Try a workaround (fewer cargo/rustc threads) in
+      build-py-svg-hush.yml: set backfilling with run: null and say which one
+      in notes. The next worker or maintainer commits it, and a full new run
+      tests it.
+  (c) Raise timeout-minutes to 360 (next rung). This probably repeats the
+      hang at a higher cost.
+  The two earlier fixes: a67db62d5 (pytest path, which worked, and timeout 60
+  to 120) and 405ad57a7 (timeout 120 to 180).
