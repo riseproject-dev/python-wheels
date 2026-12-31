@@ -52,7 +52,17 @@ versions:
     requires-python: '>=3.11'
   - python: 3.15t:manylinux
 - version: 1.6.7
+  tag: cftime-v1.6.7-20261231060752
   files:
   - python: 3.11-abi3:manylinux
+    filename: cftime-1.6.7-cp311-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: ea5f767085c15661f99b0b162be31acf1b2d1c3a1af57f000917b4c1346c6023
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: cftime-1.6.7-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a02b1287d190d3cde2b763e4eb3665223eb22197db95954193bd6c717b7023af
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: cftime-1.6.7-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a91c29df7e06960326eddb53c0c4d2b12429f20ad9636f0a790a771ab56ae772
+    requires-python: '>=3.11'
