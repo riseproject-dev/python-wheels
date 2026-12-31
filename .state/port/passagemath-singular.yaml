@@ -1,7 +1,6 @@
 status: porting
 version: 10.8.17
 run: 53034869698
-rerun: true
 notes: |
   Port of 10.8.17 (PyPI latest is still 10.8.17). PR #6698, draft, no
   review feedback. Every RISE dependency wheel is available for the 10

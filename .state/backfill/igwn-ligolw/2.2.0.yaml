@@ -1,6 +1,5 @@
 status: backfilling
 run: 53052437899
-rerun: true
 notes: |
   Run 53052437899 (attempt 1) tested the second "igwn-ligolw: fix build"
   (4ceceef28: cibw-test-sources "test pyproject.toml", test command
