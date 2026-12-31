@@ -81,7 +81,9 @@ jobs:
           curl -fsSLo dist.zip "https://github.com/bazelbuild/bazel/releases/download/${BAZEL_VERSION}/bazel-${BAZEL_VERSION}-dist.zip"
           unzip -q dist.zip
 
-          EXTRA_BAZEL_ARGS="--tool_java_runtime_version=local_jdk" bash ./compile.sh
+          # The persistent Javac multiplex worker aborts under this image's glibc
+          # ("pthread_mutex_lock.c: assertion failed: mutex->__data.__owner == 0").
+          EXTRA_BAZEL_ARGS="--tool_java_runtime_version=local_jdk --strategy=Javac=standalone" bash ./compile.sh
           install -m 0755 output/bazel /work/bazel-bin/bazel
           SCRIPT
 
