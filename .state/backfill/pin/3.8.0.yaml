@@ -1,28 +1,41 @@
-status: backfilling
-worker: 53010748716
+status: blocked-on-dependency
+blocked_on:
+- coal==3.0.2
+- eigenpy==3.12.0
 notes: |
   Declaration of pin 3.8.0, wanted by .state/port/placo.yaml (placo 0.9.26 to 0.10.2
   build-require pin[build]==3.8.0). docs/packages/pin.yaml on main declares only 4.1.0.
-  Nothing was declared and no commit was made (2026-12-30), because the requirements of
-  pin 3.8.0 have no riscv64 wheels for its targets. Upstream ships cp39 to cp314
-  manylinux_2_28 for x86_64/aarch64, so the declaration would give 3.11 to 3.14 manylinux.
+  Nothing was declared and no commit was made (2026-12-31). The orchestrator's unblock
+  (cmeel-boost 1.89.0, libpinocchio 3.8.0, coal 3.0.3 now available) does not resolve.
 
-  Requirements, from pyproject.toml at tag v3.8.0.c0 of cmake-wheel/pinocchio and the
-  PyPI metadata (build and runtime both):
-  - cmeel-boost ~= 1.89.0: PyPI has only 1.89.0 in that range, with no riscv64 wheel.
-    pypi.riseproject.dev has 1.83.0, 1.87.0.1 and 1.90.0 only. main builds cmeel-boost
-    but does not declare 1.89.0.
-  - libpinocchio == 3.8.0: no riscv64 wheel on PyPI; RISE has only 4.1.0. main builds
-    libpinocchio but does not declare 3.8.0. libpinocchio 3.8.0 itself requires
-    cmeel-boost~=1.89.0, libcoal>=3.0.2,<4 and cmeel-urdfdom>=4.
-  - coal >= 3.0.2, < 4: coal 3.0.3 has RISE wheels for cp312 to cp314; its cp311 manylinux
-    target is declared on main and still pending (.state/backfill/coal/3.0.3.yaml).
-  - cmeel-urdfdom >= 4 (6.0.0 py3-none-manylinux on RISE), libcoal 3.0.3, scipy,
-    example-robot-data: available.
+  `check_versions.py --declare --version 3.8.0 pin` accepted the version and gave
+  3.11, 3.12, 3.13 and 3.14 manylinux, with no patches to copy. That change was reverted.
 
-  Next: once cmeel-boost 1.89.0, libpinocchio 3.8.0 and coal 3.0.3 cp311 are published,
-  run `check_versions.py --declare --version 3.8.0 pin` (no patches exist for pin),
-  build the cp311 row locally with the workflow's steps (ref v3.8.0.c0), and commit
-  "pin: add version 3.8.0".
+  Why blocked: pin 3.8.0 (pyproject.toml at v3.8.0.c0 of cmake-wheel/pinocchio, build and
+  runtime) pins cmeel-boost ~= 1.89.0 and coal >= 3.0.2, < 4. coal 3.0.3 and libcoal 3.0.3
+  require cmeel-boost ~= 1.90.0, and eigenpy 3.13.0 requires cmeel-boost ~= 1.90.0. So only
+  coal 3.0.2 (cmeel-boost ~= 1.89.0, libcoal == 3.0.2, eigenpy >= 3.12, < 4) and eigenpy
+  3.12.0 (cmeel-boost ~= 1.89.0) can go with it. Neither has a riscv64 wheel on PyPI or on
+  pypi.riseproject.dev (RISE: coal 3.0.3 only; eigenpy 3.5.1 and 3.13.0 only). main builds
+  both packages (build-coal.yml declares 3.0.3; build-eigenpy.yml declares 3.5.1 and 3.13.0),
+  so both versions are to declare. Upstream ships them as cp39 to cp314 manylinux_2_28
+  x86_64/aarch64, so pin needs cp311 to cp314 manylinux riscv64 wheels of each.
+  Already available for that set: libcoal 3.0.2, cmeel-boost 1.89.0 (cp311-cp314 manylinux),
+  libpinocchio 3.8.0, cmeel-urdfdom 6.0.0, cmeel-assimp 6.0.5, cmeel-octomap, cmeel-qhull
+  8.0.2.1, example-robot-data (py3-none-any), numpy 2.3.
 
-  Unblocked by the orchestrator: cmeel-boost==1.89.0, libpinocchio==3.8.0, coal==3.0.3 now available.
+  Evidence (2026-12-31): porting container
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  ran cibuildwheel 4.2.0 for cp311-manylinux_riscv64 with the workflow's environment, in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420.
+  After about 15 minutes the isolated build env had backtracked and was compiling eigenpy from
+  its sdist, so it was stopped. In the same container, `pip install --dry-run --only-binary :all:
+  --extra-index-url https://pypi.riseproject.dev/simple/` of the build requirements failed with
+  ResolutionImpossible: libpinocchio 3.8.0 needs cmeel-boost~=1.89.0, coal 3.0.3 needs
+  cmeel-boost~=1.90.0.
+
+  Next, once coal 3.0.2 and eigenpy 3.12.0 have cp311 to cp314 manylinux riscv64 wheels: run
+  `check_versions.py --declare --version 3.8.0 pin`, build the cp311 row locally with the
+  workflow's steps (ref v3.8.0.c0 exists; the repo has no submodules), and commit
+  "pin: add version 3.8.0". On the last green run (52755330211), a pin 4.1.0 build row took
+  about 3.5 to 4 hours on the riscv64 runners with CMEEL_JOBS=1.
