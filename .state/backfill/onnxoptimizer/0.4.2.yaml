@@ -1,5 +1,6 @@
 status: backfilling
 run: 52880874635
+worker: 52898181625
 notes: |
   python-exclude was removed from build-onnxoptimizer.yml on 2026-12-28: it listed cp39 and cp310
   only, which the CPython 3.11 floor already drops, so the matrix is unchanged.
