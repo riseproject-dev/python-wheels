@@ -74,8 +74,12 @@ jobs:
       # CIBW_ENVIRONMENT_LINUX replaces the CIBW_ENVIRONMENT that carries it.
       cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple CFLAGS=-march=rv64gc PIP_ONLY_BINARY=numpy,scipy"
       cibw-test-requires: "pytest psutil"
+      # _build-cibuildwheel.yml checks the source out into nmslib/ and
+      # prefixes relative test sources with it, so the suite is staged at
+      # nmslib/python_bindings/tests under cibuildwheel's test cwd; the test
+      # command is not rewritten and has to name that path itself.
       cibw-test-sources: "python_bindings/tests"
-      cibw-test-command: "python -m pytest -q -ra python_bindings/tests"
+      cibw-test-command: "python -m pytest -q -ra nmslib/python_bindings/tests"
 
   verify_wheels:
     name: Test nmslib ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
