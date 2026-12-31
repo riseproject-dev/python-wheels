@@ -25,5 +25,9 @@ versions:
   - python: 3.11-abi3:manylinux
 - version: 2.5.0
   patched: true
+  tag: foundry-local-sdk-v2.5.0-20261231160806
   files:
   - python: 3.11-abi3:manylinux
+    filename: foundry_local_sdk-2.5.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: ee68d48bfd36059a6d4b5fb60651537fbdc6560eedc0015c9c87bab8cb8b0b48
+    requires-python: <3.15,>=3.11
