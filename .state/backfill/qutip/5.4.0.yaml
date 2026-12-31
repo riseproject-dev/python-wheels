@@ -1,35 +1,30 @@
 status: backfilling
 run: 52909615861
-worker: 52933184724
+rerun: true
 notes: |
-  Run 52853795221 (attempt 1) tested the first fix, e0ea31cc6 (RISE index in
-  cibw-environment-linux). That fix worked: all four wheels (cp312-cp315
-  manylinux) built. Every job then failed the test step with "file or
-  directory not found: .../site-packages/qutip/tests": from 5.4.0 the tests
-  are in the top-level tests/ of the source tree, not in the wheel, and the
-  pytest markers are in pyproject.toml. This is a new problem, not a repeat
-  of the first one.
-  Fix (local commit "qutip: fix build", first attempt on this problem):
-  - cibw-test-sources "tests pyproject.toml" for every version but 5.3.x, as
-    upstream's v5.4.0 tests.yml does. _build-cibuildwheel.yml prefixes the
-    paths with qutip/, so the test command cds into qutip/ when qutip/tests
-    exists, and otherwise runs the in-wheel tests as before (5.3.1).
-  - platformdirs added to cibw-test-requires (upstream's runtime_compilation
-    extra). Without it 5.4.0 leaves settings.tmproot unset and compiles no
-    string coefficients, and test_CoeffOptions, test_advance_use and
-    test_coefficient_parallel[loky_pmap] failed locally.
-  Local check under QEMU, cibuildwheel 4.2.0, cp312, on
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
-  with the CI layout (source in qutip/): the wheel built in about 30 min, and
-  pytest read pyproject.toml and collected 23430 items. With the committed
-  config it ran 18422 items, up to 78% in tests/solver/heom, with 18312
-  passed, 104 skipped, 6 xfailed and no failure. It was stopped after 2 h 20
-  min of tests, at the runner's time limit. The other 22% were not run
-  locally. An earlier run without platformdirs timed out (900 s) at
-  test_bofin_solvers.py::test_underdamped_pure_dephasing_model_underdamped_bath
-  while a second build shared the CPU. The same test passed when run alone.
-  Porting image digest
-  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
-  Next: the orchestrator's new build is the first CI run of this fix. If it
-  fails, look first at the tests after tests/solver/heom (not run locally)
-  and at per-test timeouts in the HEOM tests.
+  Run 52909615861 (attempt 1) is the first CI test of 152a220a0 (test
+  sources from the source tree, platformdirs in the test requirements). That
+  fix worked: cp312, cp313 and cp314 manylinux built and passed the full test
+  suite (about 2.5 h of tests each). Only job 163803749220 (cp315) failed:
+  pytest-timeout (900 s, thread) fired in
+  tests/solver/heom/test_bofin_solvers.py::TestHEOMSolver::test_underdamped_pure_dephasing_model_underdamped_bath,
+  with the main thread inside scipy's SuperLU gssv (spsolve in
+  HEOMSolver.steady_state). The run() part of the test took 9.6 s there, as on
+  the other jobs. On the green jobs the whole test took 49 s (cp313), 66 s
+  (cp312) and 117 s (cp314). Every job used numpy 2.5.5 and scipy 1.18.1
+  manylinux_2_39_riscv64 wheels from upstream PyPI, and scipy-openblas.
+  Local check: on quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU, with no patches, I built qutip v5.4.0 for cp315 (pip wheel, 29 min)
+  and ran that test and its TestHEOMSolverWithEnv twin with the CI's
+  pytest options and test requirements, from qutip/ with tests/ and
+  pyproject.toml copied in. Both passed, in 334 s each even under emulation.
+  The cp315 build and scipy's solver do not hang, and nothing in the log
+  explains the stall. I judged it a runner flake, with the same test
+  load-sensitive: an earlier local run timed out on it while a second build
+  shared the CPU. I committed no fix.
+  Next: the orchestrator reruns the failed cp315 job. If the same test stalls
+  again on cp315 (a deterministic failure on rerun), likely causes are
+  OpenBLAS thread oversubscription with processes left over from earlier
+  tests (e.g. loky workers) or a slow runner. Try OPENBLAS_NUM_THREADS=1 in
+  cibw-test-environment, or a larger --timeout, before anything else. Do not
+  skip the test.
