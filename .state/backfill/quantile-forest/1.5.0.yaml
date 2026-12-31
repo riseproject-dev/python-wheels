@@ -1,3 +1,25 @@
 status: backfilling
-run: 53014701152
-worker: 53021659050
+run: null
+notes: |
+  Run 53014701152 (attempt 1): all five build jobs (cp311-cp315 manylinux)
+  failed in "Building wheel" after about 4 minutes: pip found no numpy>=1.23
+  ("from versions: none") for the isolated build environment.
+  Cause: cibw-environment-linux sets CIBW_ENVIRONMENT_LINUX, which replaces
+  CIBW_ENVIRONMENT (gotcha 107), so PIP_EXTRA_INDEX_URL was lost. With
+  PIP_ONLY_BINARY=numpy, pip saw only PyPI, which has no riscv64 numpy.
+  Fix: the local commit "quantile-forest: fix build" adds
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux. This is the first fix for this problem.
+  Local check with cibuildwheel 4.2.0 under QEMU, image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420,
+  for cp311: the old environment gave the same error. The new one built and
+  repaired the wheel (375 s), with the .so files and LICENSE that
+  verify_wheels expects. The upstream tests on it: 809 passed, 4 skipped, in
+  41 min. The porting image (linux/riscv64
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5) was
+  not needed: the check used the manylinux image of the CI job.
+  numpy, scipy and scikit-learn have RISE riscv64 manylinux wheels for
+  cp311-cp315. Version 1.4.2 has the same workflow and is pending too, so the
+  same fix serves it.
+  Next: the orchestrator dispatches 1.5.0 on main. If a job fails again on
+  something else, read that run.
