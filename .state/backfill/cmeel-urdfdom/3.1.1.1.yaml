@@ -1,2 +1,37 @@
-status: backfilling
-worker: 52890541457
+status: blocked-on-dependency
+blocked_on:
+- cmeel-console-bridge
+- cmeel-tinyxml
+notes: |
+  cmeel-urdfdom 3.1.1.1 is a version to declare. pin 2.7.0 waits for it
+  (.state/backfill/pin/2.7.0.yaml: cmeel-urdfdom[build] >= 3.1.1.1, < 4). Nothing was declared
+  and no commit was made (2026-12-31).
+
+  `check_versions.py --declare --version 3.1.1.1 cmeel-urdfdom` accepted the version and gave it
+  two targets, 3.11:manylinux and 3.11:musllinux. Upstream ships 3.1.1.1 as py3-none
+  manylinux_2_28 (x86_64, aarch64) and musllinux_1_1 (x86_64). No patches exist for the package.
+  The change was reverted because the musllinux target cannot be built yet.
+
+  Requirements, from pyproject.toml at v3.1.1.1.c0, the only build tag. Build: cmeel-console-bridge,
+  cmeel-tinyxml (tinyxml, not tinyxml2), cmeel-urdfdom-headers, cmeel[build]. Runtime:
+  cmeel-console-bridge, cmeel-tinyxml. None of them is pinned.
+  - cmeel-urdfdom-headers and cmeel have py3-none-any wheels on PyPI. They are available.
+  - cmeel-console-bridge: RISE has only cmeel_console_bridge-1.0.2.3-0-py3-none-manylinux_2_39_riscv64.whl.
+    PyPI has no riscv64 wheel. docs/packages/cmeel-console-bridge.yaml declares manylinux targets only.
+  - cmeel-tinyxml: RISE has only cmeel_tinyxml-2.6.2.3-0-py3-none-manylinux_2_39_riscv64.whl.
+    PyPI has no riscv64 wheel. docs/packages/cmeel-tinyxml.yaml declares manylinux targets only.
+  This is the same block as .state/backfill/cmeel-urdfdom/4.0.1.yaml on cmeel-console-bridge.
+
+  The orchestrator adds no target. A maintainer has two options:
+  1. Add a musllinux target to docs/packages/cmeel-console-bridge.yaml and docs/packages/cmeel-tinyxml.yaml.
+     Their workflows then need a musllinux leg. The orchestrator returns this file to backfilling
+     once both have riscv64 musllinux wheels.
+  2. Park this version (status: parked). pin 2.7.0 then needs another decision: it also wants
+     musllinux targets and is blocked on hpp-fcl 2.4.4 for musllinux.
+
+  For the worker that declares it: build ref v3.1.1.1.c0, which matches the workflow's hard-coded
+  .c0. verify_wheels hard-codes liburdfdom_*.so.6.0.0, so check the sonames that 3.1.1 installs.
+  The Test wheel step installs cmeel-tinyxml2, but 3.1.1.1 needs cmeel-tinyxml. build_wheels builds
+  manylinux only (cibw-build cp312-manylinux_riscv64). A musllinux slot needs a matrix over
+  needs.setup.outputs.matrix and cibw-musllinux-riscv64-image, as build-cmeel-hwloc.yml does.
+  No local build was run: the blocker is the missing dependency wheels.
