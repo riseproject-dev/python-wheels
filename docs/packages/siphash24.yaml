@@ -25,24 +25,33 @@ versions:
     requires-python: '>=3.7'
 - version: '1.9'
   patched: true
-  tag: siphash24-v1.9-20260919012325
+  tag: siphash24-v1.9-20261231095339
   files:
   - python: 3.11:manylinux
+    filename: siphash24-1.9-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 263467465554a8c12b040e04fc466f0aa0dcbc57f1739600ad5ea84da48ae19b
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
     filename: siphash24-1.9-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: aad229c1541d1cc31c456ad4deb9e17d7a3339a8b3022f8dbf835e081a43d0d5
+    sha256: 407fa856f3e192ab44d6a76ce89eaca8f2bc30f57975fd9351aa74aed4326b85
     requires-python: '>=3.7'
   - python: 3.13:manylinux
     filename: siphash24-1.9-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 14a565f058c9d87e61024a2d02eaf87cb5608f01fe2b37767f861651885f89df
+    sha256: db380d741242fbf69c6b88137844e032e5e573c4f87cb0c19ec5a82ba5c47dbe
     requires-python: '>=3.7'
   - python: 3.14:manylinux
     filename: siphash24-1.9-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 618143b59abc9ef4f69cba0de0ffd8a00035e8b92059c7c49ac6a8fae9acd961
+    sha256: 7af08f55b7ede5d051afe6ccf6d6e77984388b81df010948d9ba7039824f67b9
     requires-python: '>=3.7'
   - python: 3.14t:manylinux
     filename: siphash24-1.9-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 4577b468c23a257b60978ef06fdf89bfd6a912b81a377f92007275759278b37b
+    sha256: 2fc7b5e7cc3881edbfe2a9cdd2f6179a09e9aa3307029d6e191ee8783a75d3ce
     requires-python: '>=3.7'
   - python: 3.15:manylinux
+    filename: siphash24-1.9-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3b36832910f3c6955dbdf0b377858d7f279d0dd4977a5c44c944a8c209b2cc9d
+    requires-python: '>=3.7'
   - python: 3.15t:manylinux
+    filename: siphash24-1.9-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3e88eb5833ef62fd883421340ae094dac2e529a13d5bfcf00757c4b5018d0968
+    requires-python: '>=3.7'
