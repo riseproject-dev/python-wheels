@@ -166,7 +166,12 @@ jobs:
       # NETCDF_PLUGIN_DIR is upstream's [[tool.cibuildwheel.overrides]] value
       # for Linux, which this variable replaces wholesale. The tag is fetched
       # shallow, so setuptools_scm cannot describe the version.
-      cibw-environment-linux: "NETCDF_PLUGIN_DIR=/usr/local/hdf5/lib/plugin/ SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NETCDF4=${{ matrix.version }} CURL_VERSION=8.14.1 LIBAEC_VERSION=1.1.4 BLOSC_VERSION=1.21.6 HDF5_VERSION=2.2.0 NETCDF_VERSION=4.10.1 PIP_ONLY_BINARY=numpy,cftime"
+      # CIBW_ENVIRONMENT_LINUX also replaces CIBW_ENVIRONMENT, which carries
+      # the RISE index, and upstream's global environment table, which carries
+      # NETCDF4_LIMITED_API=1: both are restated here. setup.py applies the
+      # limited API to the non-free-threaded build only, so the cp311 build
+      # gives the cp311-abi3 wheel and cp314t/cp315t stay version-specific.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple NETCDF4_LIMITED_API=1 NETCDF_PLUGIN_DIR=/usr/local/hdf5/lib/plugin/ SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NETCDF4=${{ matrix.version }} CURL_VERSION=8.14.1 LIBAEC_VERSION=1.1.4 BLOSC_VERSION=1.21.6 HDF5_VERSION=2.2.0 NETCDF_VERSION=4.10.1 PIP_ONLY_BINARY=numpy,cftime"
       # test_dap reads live OPeNDAP servers, which answer with a malformed
       # DDS often enough to be useless as a wheel test (it fails on aarch64
       # too). NO_NET is upstream's own switch for it.
