@@ -1,41 +1,4 @@
-status: porting
-version: 3.2.1.1
-run: 52835038810
+status: queued
 notes: |
-  Port of crocoddyl 3.2.1.1 (PyPI latest on 2026-12-30). Package file on main declares it with
-  3.11-3.14 manylinux. No riscv64 wheel on PyPI, none on pypi.riseproject.dev; no earlier branch or
-  pull request existed. One commit on package/crocoddyl adds .github/workflows/build-crocoddyl.yml
-  only (no patches, package file untouched).
-
-  Workflow: mirrors cmake-wheel/crocoddyl v3.2.1.1.c0 release.yml in the pin/libcrocoddyl shape.
-  Setup matrix rows (cp311-cp314 manylinux), cibw-build ${python}-${platform}_riscv64. Environment is
-  upstream's (CMEEL_JOBS=1, CMEEL_RUN_TESTS=false, BUILD_WITH_MULTITHREADS=ON) plus
-  -DBUILD_BENCHMARK=OFF (as in build-libcrocoddyl.yml) and the RISE index with PIP_PREFER_BINARY.
-  Repair is `cp {wheel} {dest_dir}` (upstream disables repair; the bindings carry RUNPATH
-  $ORIGIN/../../../../lib into the cmeel prefix, like the x86_64 wheel). timeout-minutes 1440.
-  The test job checks the wheel tag, both libcrocoddyl_pywrap_{float32,float64} riscv64 .so files,
-  __init__.py and LICENSE, then installs the wheel plus scipy with uv (RISE index, no source builds)
-  and runs upstream's 10 Python binding tests from unittest/bindings at the tag (states, actuations,
-  actions, shooting, solvers, costs, contacts, impulses, squashing, copy). Each test script exits
-  non-zero on failure.
-
-  Dependency checks (check_riscv64_deps.py, cp311-cp314): every build requirement (cmeel-boost
-  ~=1.90.0, cmeel[build], example-robot-data-loaders[build], ipykernel, libcrocoddyl==3.2.1.1,
-  matplotlib, nbconvert, nbformat, scipy) and every test requirement resolves to a riscv64 wheel.
-  With prefer-binary, pip takes nbconvert 7.18.0, which needs turbohtml>=1.16.1; RISE has turbohtml
-  1.15.4 only, so the build environment source-builds turbohtml 1.19.0 (about 10 minutes under
-  QEMU, it succeeded). It slows the build and goes away once a turbohtml backfill reaches 1.16.1 or
-  later.
-
-  Local run (2026-12-30, 120-minute budget spent): quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU, cp312, `pip wheel` of the tag with the workflow's environment (CMEEL_JOBS=4 locally).
-  Build requirements installed, CMake configure succeeded (libcrocoddyl, pin, eigenpy, coal, boost
-  and OpenMP all found from the RISE wheels), and the bindings compile reached 64% (132 objects of
-  both scalar libraries) with no error before the budget ran out. The link, the wheel and the tests
-  were not reached locally; CI does them. The porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  was pulled but not used, because the test step was not reached.
-
-  Next: the orchestrator dispatches build-crocoddyl.yml on the branch. Expect a long compile per
-  interpreter on the riscv64 runners (libcrocoddyl alone took about 3.5 hours). If a test fails
-  at import with undefined omp_* symbols, link libgomp explicitly as build-pin.yml does.
+  Queued by the orchestrator. A blocked package waits for it:
+  - crocoddyl==2.0.2, for cmeel-mim-solvers
