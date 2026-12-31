@@ -41,26 +41,34 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
+    name: Build tetgen ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build tetgen ${{ matrix.version }} manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "tetgen"
       version: "${{ matrix.version }}"
       repository: "pyvista/tetgen"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "manylinux_riscv64"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 120
       # Every test imports pyvista, whose vtk dependency has riscv64 wheels for cp312+ only.
       cibw-test-skip: "cp310-* cp311-*"
+      # Upstream's `pytest {project}/tests` with {project} rewritten to the checkout (gotcha 5).
+      cibw-test-command: "pytest {project}/tests -vv"
       cibw-test-environment: "PIP_ONLY_BINARY=numpy,vtk,pymeshfix,matplotlib,pillow,contourpy,kiwisolver,fonttools"
-      cibw-build: ''
+      # One interpreter per job, from the setup matrix: upstream's `build` also lists cp310.
+      # With `wheel.py-api = "cp312"`, cp312 builds the cp312-abi3 wheel.
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's repair command runs tools/audit_wheel.sh by a path relative to the
+      # project root, which is not the working directory here (gotcha 217); cibuildwheel's
+      # own audit-command still runs abi3audit on the abi3 wheel.
+      cibw-repair-wheel-command-linux: "auditwheel repair -w {dest_dir} {wheel}"
 
   verify_wheels:
-    name: Test tetgen ${{ matrix.version }} manylinux_riscv64
+    name: Test tetgen ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -68,14 +76,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       TETGEN_VERSION: ${{ matrix.version }}
     steps:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: tetgen-${{ env.TETGEN_VERSION }}-manylinux_riscv64
+          name: tetgen-${{ env.TETGEN_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
       - name: Check the extension and license made it into the wheel
