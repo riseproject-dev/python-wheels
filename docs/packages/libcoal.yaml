@@ -3,8 +3,13 @@ source-code: https://github.com/cmake-wheel/libcoal.git
 license: BSD-3-Clause
 versions:
 - version: 3.0.2
+  tag: libcoal-v3.0.2-20261231115904
   files:
   - python: 3.11:manylinux
+    filename: libcoal-3.0.2-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 1130c4205ab722b14c0ea4151dbf1e1bdd6d6d0266dfd77100ea31fe25d920c6
+    platform: manylinux
+    requires-python: '>=3.10'
 - version: 3.0.3
   tag: libcoal-v3.0.3-20261109163236
   files:
