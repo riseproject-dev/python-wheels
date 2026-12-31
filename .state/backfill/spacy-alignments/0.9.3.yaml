@@ -1,5 +1,6 @@
 status: backfilling
 run: 53034188035
+worker: 53052020991
 notes: |
   Run 53021736479 (attempt 1, the first with the cp314 and cp315 legs, after
   python-exclude was removed on 2026-12-28) built every leg but two:
