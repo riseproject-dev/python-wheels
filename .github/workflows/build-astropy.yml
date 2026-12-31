@@ -31,11 +31,6 @@ concurrency:
 permissions:
   contents: read  # to fetch code (actions/checkout)
 
-env:
-  # Upstream's wheel job sets this; pyproject.toml's environment-pass forwards it
-  # into the container, where extension-helpers turns it into an abi3 build.
-  EXTENSION_HELPERS_PY_LIMITED_API: 'cp311'
-
 jobs:
   setup:
     uses: $/.github/workflows/_setup.yml
@@ -66,8 +61,9 @@ jobs:
       # it for riscv64; only-binary keeps a newer PyPI release from winning the
       # resolution and then compiling from sdist. CIBW_ENVIRONMENT_LINUX
       # replaces the CIBW_ENVIRONMENT of _build-cibuildwheel.yml, so the
-      # registry index has to be repeated here.
-      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ASTROPY=${{ matrix.version }}"
+      # registry index has to be repeated here, and so does upstream's
+      # EXTENSION_HELPERS_PY_LIMITED_API, as no workflow env reaches it.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy EXTENSION_HELPERS_PY_LIMITED_API=cp311 SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ASTROPY=${{ matrix.version }}"
       cibw-test-extras: "test"
       cibw-test-command: "pytest -Wdefault --astropy-header -m \"not hypothesis\" -k \"not test_data_out_of_range and not test_set_locale and not TestQuantityTyping\" --strict-markers --pyargs astropy"
 
