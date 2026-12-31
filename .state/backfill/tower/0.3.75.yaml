@@ -1,41 +1,25 @@
 status: backfilling
 run: 52996943619
-worker: 53028872482
+rerun: true
 notes: |
-  Run 52910805604 attempt 2 (the rerun of the flaked cp313-musllinux job):
-  all six build jobs were green, but publish job 163990743240 failed in
-  "Validate complete wheel set": "release is incomplete; no wheel was built
-  for: 3.12:musllinux, 3.13:musllinux, 3.14:musllinux". The cause is a
-  deterministic workflow defect. build-tower.yml ignored matrix.platform, so
-  every musllinux leg built riscv64gc-unknown-linux-gnu in manylinux_2_39.
-  The artifact tower-0.3.75-cp312-musllinux_riscv64 contains
-  tower-0.3.75-cp312-cp312-manylinux_2_39_riscv64.whl. 0.3.72 has the same
-  musllinux slots and would have failed the same way.
+  Run 52996943619 (attempt 1) tested fix cfd54159d ("tower: fix build": the
+  musllinux legs build riscv64gc-unknown-linux-musl in musllinux_1_2 with
+  stable Rust). Five of six build jobs were green, including
+  cp313-musllinux (164093440832) and cp314-musllinux (164093440849), so the
+  musl fix works: they compiled, linked, passed "Check wheel" and the
+  musllinux test.
 
-  Fix (local commit "tower: fix build"): the musllinux legs now build for
-  riscv64gc-unknown-linux-musl with manylinux: musllinux_1_2 in
-  quay.io/pypa/musllinux_1_2_riscv64, as upstream's musllinux job does. They
-  remove upstream's rust-toolchain.toml (channel 1.88, which has no riscv64
-  musl host rustc or cargo) and so build with stable. The manylinux legs are
-  unchanged. A new "Check wheel" step fails a leg whose wheel tag does not
-  match its row. The musllinux wheel is tested in the musllinux image with
-  pip, using pydantic-core musllinux riscv64 wheels from pypi.riseproject.dev.
+  Only cp312-musllinux (job 164093440963, runner riscv-runner-ci-ms9nxvpuf)
+  failed. It died 68 min into "Build wheels". The step never got a
+  conclusion, no later step ran, and GitHub keeps no log for the job (the
+  logs endpoint returns BlobNotFound). Its one annotation is a crash of the
+  runner agent, not of the build: "Fatal glibc error:
+  pthread_mutex_lock.c:130 (___pthread_mutex_lock): assertion failed:
+  mutex->__data.__owner == 0". This is a runner flake, so rerun: true asks
+  the orchestrator to rerun the failed job. Publish was skipped because of
+  that job.
 
-  Local check under QEMU, in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:051365c6288890d13da3c4eb3b77a3bbe3e84f39de406b19e80cb075e1af7ca2:
-  stable rustc 1.101.0 (musl host) and maturin 1.17.3 build --release --locked
-  -i python3.13 --target riscv64gc-unknown-linux-musl. In 3 h 5 min it
-  compiled 372 of 376 crates with no error, and 188 of the about 1800
-  libduckdb-sys C++ sources. It was stopped there because the rest of DuckDB
-  would take about 20 more hours under emulation. No wheel was produced
-  locally, so the link and the musllinux test are first exercised in CI. The
-  native legs take about 160 min of cargo, most of it spent in DuckDB.
-
-  Next: the orchestrator dispatches a new build. If a musllinux leg fails,
-  read its log first:
-  - in tower-duckdb/libduckdb-sys C++ or at the link: a musl or toolchain
-    issue;
-  - at the "Check wheel" tag check: maturin or auditwheel tagging;
-  - at pip install in the musllinux test: a dependency without a musllinux
-    riscv64 wheel, which makes the version blocked-on-dependency.
-  If the musl rustc segfaults or hangs, see gotchas 636 and 639: rerun once.
+  Next: if the rerun of cp312-musllinux fails again, read its log. Its
+  sibling musllinux legs show the workflow is sound, so suspect the cp312
+  interpreter or the dependencies in the musllinux test. If the rerun is
+  green, publish validates the complete wheel set.
