@@ -1,8 +1,28 @@
 status: backfilling
-run: 52917731744
-worker: 52922220110
+run: null
 notes: |
-  python-exclude was removed from build-dipy.yml on 2026-12-28: it excluded cp311 because h5py had no
-  cp311 riscv64 wheel. h5py 3.16.0 now has cp311 manylinux and musllinux wheels
-  on pypi.riseproject.dev.
-  Pending: 3.11:manylinux. The build of 1.12.1 now has a cp311 leg.
+  Run 52917731744 (attempt 1): all four legs (cp311-cp314 manylinux, e.g. job
+  163830329160) failed in before_build with "Could not find a version that
+  satisfies the requirement numpy>=2.0.0rc1 (from versions: none)", retried 5x.
+  Cause: cibuildwheel's resolved environment held only PIP_ONLY_BINARY. The
+  workflow's cibw-environment-linux becomes CIBW_ENVIRONMENT_LINUX, which
+  replaces the CIBW_ENVIRONMENT of _build-cibuildwheel.yml carrying
+  PIP_EXTRA_INDEX_URL, so pip saw PyPI alone (no riscv64 numpy) and
+  binary-only numpy had no fallback. Not a registry outage: the RISE index
+  serves cp311-cp314 riscv64 numpy wheels.
+  Fix (local "dipy: fix build" commit): add
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux, as 91 other build workflows do (gotcha 124).
+  First fix for this problem.
+  Local check: cibuildwheel 4.2.0 on x86_64 under QEMU (binfmt flags POCF),
+  image of the failed job quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (not the porting image, ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
+  @sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
+  since cibuildwheel runs in the manylinux image), tag 1.12.1, cp311, the
+  workflow's own CIBW_* values. before_build passed (254 s, numpy 2.4.3 and
+  scipy 1.17.1 from the RISE index), the wheel built (1838 s), auditwheel wrote
+  dipy-1.12.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl,
+  import works, and the first 18 of 1354 tests passed before the run was
+  stopped after 3 h 20 min of emulated tests.
+  Next: the orchestrator rebuilds 1.12.1 on main. If a leg fails in the test
+  step, that failure is new and was not reached in CI before.
