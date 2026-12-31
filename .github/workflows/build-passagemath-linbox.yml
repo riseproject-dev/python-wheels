@@ -1,0 +1,215 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-linbox is split out of the passagemath/passagemath monorepo
+# at pkgs/sagemath-linbox, tagged passagemath-<version>.
+name: Build passagemath-linbox wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-linbox.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-linbox.yml'
+      - 'docs/packages/passagemath-linbox.yaml'
+      - 'patches/passagemath-linbox/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-linbox
+      version: ${{ inputs.version }}
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-linbox ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # setup.py makes the linbox spkg that passagemath-conf pins, and with it
+    # the givaro, fflas_ffpack, iml, flint, ntl and gf2x spkgs it depends on,
+    # against gmp, mpfr and openblas from the image, as upstream's sage-local
+    # provides them. Upstream configures its sage-local with
+    # --enable-fat-binary and builds LinBox with LINBOX_CONFIGURE=--without-ntl.
+    # The toolchain target of passagemath-conf writes the cblas.pc of the
+    # system openblas, which fflas-ffpack links. gsl is built from
+    # build/pkgs/gsl's pin on both libcs, as in build-passagemath-flint.yml;
+    # passagemath-conf accepts a system gsl only next to a system openblas.
+    # passagemath-conf opens its lock file in ~/.sage before creating it.
+    # The test imports every extension, then runs upstream's doctests on the
+    # LinBox modules and on the matrix and vector modules of its dependencies
+    # that call into LinBox, which known-test-failures.json records as
+    # passing. No pyzmq wheel exists for musllinux riscv64, so the test extra
+    # builds it against Alpine's zeromq.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-linbox
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      timeout-minutes: 360
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        expected = {
+            "sage/geometry/integral_points_integer_dense", "sage/libs/linbox/linbox_flint_interface",
+            "sage/matrix/matrix_cyclo_linbox", "sage/matrix/matrix_integer_linbox",
+            "sage/matrix/matrix_integer_sparse_linbox", "sage/matrix/matrix_modn_dense_double",
+            "sage/matrix/matrix_modn_dense_float", "sage/matrix/matrix_modn_sparse_linbox",
+            "sage/matrix/matrix_rational_linbox", "sage/matrix/matrix_rational_sparse_linbox",
+        }
+        for whl in sys.argv[1:]:
+            assert "-${{ matrix.wheel-tag }}-" in whl, whl
+            names = zipfile.ZipFile(whl).namelist()
+            so_files = {n.split(".")[0] for n in names if n.endswith(".so") and n.startswith("sage/")}
+            assert so_files == expected, (whl, sorted(so_files))
+            libs = {n.rsplit("/", 1)[1].split("-")[0] for n in names if n.startswith("passagemath_linbox.libs/")} - {""}
+            assert {"libgivaro", "libfflas", "libffpack", "liblinbox", "libiml", "libflint", "libgmp", "libgmpxx", "libmpfr"} <= libs, (whl, libs)
+            assert any(lib.startswith("libopenblas") for lib in libs), (whl, libs)
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.givaro", "LICENSE.fflas-ffpack", "LICENSE.linbox", "LICENSE.iml", "LICENSE.flint", "LICENSE.gmp", "LICENSE.mpfr", "LICENSE.openblas"}, (whl, licences)
+            print(whl, "ok", sorted(libs))
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: |-
+        set -euo pipefail
+        mkdir -p "$HOME/.sage"
+        if command -v apk >/dev/null; then
+        apk add --no-cache curl cmake ninja-build gmp-dev mpfr-dev openblas-dev zeromq-dev
+        else
+        dnf install -y --setopt=install_weak_deps=False cmake ninja-build gmp-devel mpfr-devel openblas-devel
+        fi
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/gsl.tar.gz https://ftp.gnu.org/gnu/gsl/gsl-2.9.tar.gz
+        echo "9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e  /tmp/gsl.tar.gz" | sha256sum -c -
+        tar xzf /tmp/gsl.tar.gz -C /tmp
+        cd /tmp/gsl-2.9
+        ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static
+        make -j"$(nproc)"
+        make install
+        ldconfig || true
+      cibw-environment-linux: >
+        SAGE_CONF_TARGETS="base toolchain"
+        SAGE_CONF_CONFIGURE_ARGS=--enable-fat-binary
+        LINBOX_CONFIGURE=--without-ntl
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+        PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH
+        LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+      cibw-test-extras: test
+      cibw-test-command: >
+        python -c 'import importlib; [importlib.import_module(m) for m in ("sage.geometry.integral_points_integer_dense", "sage.libs.linbox.linbox_flint_interface", "sage.matrix.matrix_cyclo_linbox", "sage.matrix.matrix_integer_linbox", "sage.matrix.matrix_integer_sparse_linbox", "sage.matrix.matrix_modn_dense_double", "sage.matrix.matrix_modn_dense_float", "sage.matrix.matrix_modn_sparse_linbox", "sage.matrix.matrix_rational_linbox", "sage.matrix.matrix_rational_sparse_linbox")]' &&
+        cd "$(python -c 'from sage.env import SAGE_LIB; print(SAGE_LIB)')" &&
+        sage-runtests -p --force-lib --initial --environment=sage.all__sagemath_modules --probe all
+        sage/matrix/matrix_modn_dense_float.pyx sage/geometry/integral_points.pxi
+        sage/matrix/matrix_integer_dense.pyx sage/matrix/matrix_integer_sparse.pyx
+        sage/matrix/matrix_rational_dense.pyx sage/matrix/matrix_rational_sparse.pyx
+        sage/modules/vector_modn_dense.pyx
+
+  gpl_sources:
+    name: Collect GPL sources for passagemath-linbox ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    runs-on: ubuntu-24.04-riscv
+    env:
+      PASSAGEMATH_LINBOX_VERSION: ${{ matrix.version }}
+
+    # auditwheel vendors IML (GPL), fflas-ffpack, LinBox, FLINT, gmp and mpfr
+    # (LGPL), and the GCC runtime. passagemath-conf carries the pins and
+    # patches of the spkgs it builds.
+    steps:
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./actions/collect-gpl-sources
+        with:
+          image: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          packages: gcc gmp mpfr
+          output: rpm-gpl-sources.tar
+
+      - name: Combine GPL sources into one archive
+        run: |
+          set -euo pipefail
+          mkdir gpl-sources conf
+          tar xf rpm-gpl-sources.tar -C gpl-sources
+          python3 - <<'EOF'
+          import hashlib, json, os, re, urllib.request
+          version = os.environ["PASSAGEMATH_LINBOX_VERSION"]
+          with urllib.request.urlopen("https://pypi.org/pypi/passagemath-conf/json") as response:
+              releases = json.load(response)["releases"]
+          pattern = re.compile(re.escape(version) + r"(?:\.post(\d+)|\.(\d+))?")
+          matches = [(tuple(int(g or 0) for g in m.groups()), r) for r in releases if (m := pattern.fullmatch(r)) and releases[r]]
+          release = max(matches)[1]
+          sdist = next(f for f in releases[release] if f["packagetype"] == "sdist")
+          path, _ = urllib.request.urlretrieve(sdist["url"], "gpl-sources/" + sdist["filename"])
+          with open(path, "rb") as stream:
+              assert hashlib.sha256(stream.read()).hexdigest() == sdist["digests"]["sha256"], path
+          print("passagemath-conf", release, sdist["filename"])
+          EOF
+          tar xzf gpl-sources/passagemath_conf-*.tar.gz -C conf --strip-components=1
+          for spkg in givaro fflas_ffpack linbox iml flint; do
+            pkgs="conf/sage_root/build/pkgs/$spkg"
+            version=$(head -n1 "$pkgs/package-version.txt" | sed 's/\.p[0-9]*$//')
+            tarball=$(sed -n 's/^tarball=//p' "$pkgs/checksums.ini" | sed "s/VERSION/$version/")
+            sha256=$(sed -n 's/^sha256=//p' "$pkgs/checksums.ini")
+            curl -fsSL --retry 5 --retry-all-errors -o "gpl-sources/$tarball" "https://github.com/passagemath/passagemath/releases/download/passagemath-${PASSAGEMATH_LINBOX_VERSION}/$tarball"
+            echo "$sha256  gpl-sources/$tarball" | sha256sum -c -
+          done
+          tar cf gpl-sources.tar -C gpl-sources .
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-linbox-${{ env.PASSAGEMATH_LINBOX_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  publish:
+    name: Publish passagemath-linbox ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-linbox
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-linbox-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc, gmp, mpfr, fflas-ffpack, LinBox, IML and FLINT
