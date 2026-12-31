@@ -1,6 +1,6 @@
 status: porting
 version: 2.5.0
-run: null
+run: 52911949218
 notes: |
   Port written 2026-12-31 on local package/foundry-local-sdk; no PR existed before this run. PyPI latest is still 2.5.0. main also declares 2.1.0-2.4.1, which have no patches/ directory yet: they are later backfill work. This port builds 2.5.0 only.
   Workflow (build-foundry-local-sdk.yml): one job per setup-matrix row (2.5.0 has one row, cp311-abi3 manylinux). It runs upstream's recipe in quay.io/pypa/manylinux_2_39_riscv64: build.py --configure --build RelWithDebInfo with vcpkg (pinned to a602f2aac26f, which builds vcpkg-tool from source on riscv64) and the elf- ctest checks. It then stages libfoundry_local.so, foundry-local-host and foundry-local-runtime.json in _native/linux-x64/ (lib_loader maps riscv64 there, as upstream intends), stamps the version, runs python -m build and auditwheel repair --plat manylinux_2_39_riscv64 with upstream's excludes. After that it checks the payload and tests on the runner: uv venv on matrix.python-version, then pytest test/ -v --override-ini=pythonpath= as upstream does. Model-dependent tests skip because no models are cached. ORT_HOME is the RISE onnxruntime 1.32.0 cp311 wheel's capi/libonnxruntime.so plus the v1.32.0 release headers. ORT_GENAI_HOME is the RISE onnxruntime-genai-core 0.20.0 lib plus the v0.20.0 src/ headers. Both versions are read from sdk_v2/deps_versions.json. The vcpkg binary cache is kept with actions/cache.
