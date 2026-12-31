@@ -1,23 +1,32 @@
 status: backfilling
 run: 52989341935
-worker: 53020011892
+rerun: true
 notes: |
-  Run 52959665346 (attempt 1): all 10 build jobs green, publish job
-  164005179667 failed with "release is incomplete; no wheel was built for:
-  3.11:musllinux ... 3.15:musllinux". Cause: build-cloudcheck.yml ignored
-  matrix.platform (target riscv64gc-unknown-linux-gnu, manylinux '2_39'
-  for every row), so the musllinux jobs uploaded manylinux_2_39 wheels.
-  Deterministic, first fix for this problem.
-  Fix commit "cloudcheck: fix build": musllinux rows build for
-  riscv64gc-unknown-linux-musl with manylinux musllinux_1_2 in
-  quay.io/pypa/musllinux_1_2_riscv64 (apk perl make musl-dev for vendored
-  OpenSSL, as upstream's scripts/wheel-container-setup.sh), the wheel check
-  asserts the platform tag, and musllinux wheels are tested in that image
-  with pydantic-core from pypi.riseproject.dev (it has cp311-cp315t
-  musllinux riscv64 wheels; PyPI has manylinux only).
-  Local check under QEMU, musllinux_1_2_riscv64@sha256:051365c6288890d13da3c4eb3b77a3bbe3e84f39de406b19e80cb075e1af7ca2:
-  cp311 musllinux wheel built in 70 min with toolchain 1.100.0 musl host,
-  wheel check passed, test_cloudcheck.py 16 passed. The same workflow fix
-  also covers the musllinux rows of the pending 11.1.0 and 11.2.0.
-  Next: the orchestrator dispatches 11.2.1 on main; if a musllinux leg
-  fails, read its Build wheel / Test wheel (musllinux) step.
+  Run 52989341935 (attempt 1, main cc586b3f, first test of a0ee5748a
+  "cloudcheck: fix build", musllinux rows built in musllinux_1_2 with the
+  musl-hosted rustc 1.100.0): 7 of 10 build jobs green, including the
+  cp312/cp313/cp314 musllinux legs (wheel check and tests passed), so the
+  earlier musllinux tag fix works. The three red legs all died inside the
+  single `rustc --crate-name reqwest` of reqwest 0.13.5, which the green
+  legs compile in about 90 s:
+  - cp311-musllinux (job 164067953640) and cp315-musllinux (job
+    164067953561): silent hang in reqwest from about 16:13-16:20 until the
+    180-minute job timeout cancelled them at 18:39/18:42. The whole job
+    takes about 40 min on the green legs, so this is a wedge, not a slow
+    build. Raising timeout-minutes would only hold the runner longer.
+  - cp314-manylinux (job 164067953608): glibc rustc aborted after 18 s in
+    reqwest with "corrupted double-linked list" (signal 6). That is a glibc
+    heap check, not an OOM (no "memory allocation failed", no SIGKILL).
+  These are the intermittent rustc shapes of gotchas 636 and 639 (a musl
+  rustc hang inside one crate, an occasional glibc heap-check abort on the
+  same tree). Both gotchas say to rerun once before changing anything. Run
+  52959665346 built all 10 legs green with the same lock. Judged a runner
+  or rustc flake: rerun: true, no fix commit, no local check, because
+  a single green QEMU build would prove nothing about an intermittent
+  failure.
+  Next: if the rerun hangs or crashes again in the same reqwest compile on
+  musllinux, it is no longer a flake. Follow gotcha 639: try thin LTO or
+  CARGO_BUILD_JOBS on glibc, look for a deadlock in the musl rustc, and
+  if musl keeps wedging, ask a maintainer whether to drop the musllinux
+  targets. Dropping targets needs a maintainer: a worker cannot remove
+  them. Then set needs-maintainer.
