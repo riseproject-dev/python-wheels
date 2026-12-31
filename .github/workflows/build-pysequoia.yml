@@ -54,10 +54,9 @@ jobs:
       repository: "wiktor-k/pysequoia"
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 90
-      # musllinux is dropped: the riscv64 musl-hosted rustc segfaulted (SIGSEGV) in 2 of 2
-      # musl legs, on different crates (p521, sequoia-openpgp); the glibc-hosted one is
-      # reliable (gotcha 639).
+      timeout-minutes: 120
+      # The riscv64 musl-hosted rustc can segfault or hang (gotchas 636 and 639): 0.1.37 run
+      # 52903097711 had 2 of 7 musllinux legs silent in rustc until the timeout.
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
