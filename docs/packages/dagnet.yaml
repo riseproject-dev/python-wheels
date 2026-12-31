@@ -3,5 +3,6 @@ source-code: https://github.com/sqlstack-io/dagnet
 license: Apache-2.0
 versions:
 - version: 0.42.0
+  patched: true
   files:
   - python: 3.12-abi3:manylinux
