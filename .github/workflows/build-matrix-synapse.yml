@@ -62,13 +62,21 @@ jobs:
       cibw-build: "cp311-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64 cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
       cibw-before-all: "sh {package}/.ci/before_build_wheel.sh"
-      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
+      # CIBW_ENVIRONMENT_LINUX replaces the CIBW_ENVIRONMENT of the reusable
+      # workflow, so the RISE index (cryptography, pillow, zope.interface
+      # wheels) is passed here too. Prefer-binary picks the newest release
+      # that has a riscv64 wheel (pyyaml, ijson) over a newer sdist.
+      cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
       # cryptography, bcrypt, ijson and zope.interface have riscv64 wheels
       # from cp312 only.
       cibw-test-skip: "cp311-* *musl*"
       cibw-test-extras: "test"
+      # cibuildwheel stages the sources at test_cwd/matrix-synapse/tests
+      # (paths stay relative to the python-wheels root), so trial runs from
+      # there to import the tests package. Only tests/ is staged, so the
+      # synapse package comes from the installed wheel.
       cibw-test-sources: "tests"
-      cibw-test-command: "python -c 'from synapse.synapse_rust import sum_as_string; print(sum_as_string(1, 2))' && python -m twisted.trial -j2 tests.test_rust tests.synapse_rust tests.push tests.events tests.api tests.storage.test_event_federation tests.storage.test_redaction tests.handlers.test_deactivate_account tests.rest.client.test_rendezvous tests.rest.client.test_msc4388_rendezvous"
+      cibw-test-command: "python -c 'from synapse.synapse_rust import sum_as_string; print(sum_as_string(1, 2))' && cd matrix-synapse && python -m twisted.trial -j2 tests.test_rust tests.synapse_rust tests.push tests.events tests.api tests.storage.test_event_federation tests.storage.test_redaction tests.handlers.test_deactivate_account tests.rest.client.test_rendezvous tests.rest.client.test_msc4388_rendezvous"
 
   verify_wheels:
     name: Test matrix-synapse ${{ matrix.version }} cp311-abi3-${{ matrix.platform }}_riscv64
