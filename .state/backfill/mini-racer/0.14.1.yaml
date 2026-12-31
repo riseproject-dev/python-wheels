@@ -1,3 +1,37 @@
 status: backfilling
-run: 52678961421
-worker: 52930991800
+run: null
+notes: |
+  Run 52678961421 (attempt 1): build_dll green in 27h36m. build_wheel job
+  163867070450 failed in "Test wheel": SIGILL in tests/test_babel.py.
+  Run 38850630598 (testing 94206e50c, patch 0014) failed the same way, so
+  0014 (no runtime ISA probe) was not the cause. 0014 is kept: it only
+  turns V/Zba/Zbb/Zbs off at runtime.
+
+  Cause: two V8 14.4 riscv64 bugs that put Zba and V instructions into
+  the mksnapshot builtins of libmini_racer.so, and so need Zba and V on
+  the CPU:
+  - TryEmitShxadd tests IsSupported(ZBA) the wrong way round. Fixed in
+    V8 fbe9cf850625; backported as patch 0015.
+  - DeoptimizationEntry copies the simd registers with no
+    supports_wasm_simd_128 check. Fixed in V8 dcc7dd028f4e; backported as
+    patch 0016.
+  The same commit also fixes what fails once the SIGILL is gone:
+  - 0002: wheel tag linux_riscv64 (packaging 26).
+  - 0017: Symbol hash abort in test_symbol (frontend UB).
+  - 0018: skips test_sandbox on riscv64 (V8 has no sandbox there).
+  - Test loop: cp314-cp314t path, and cp311 to cp315 tested.
+
+  Local check, on the CI DLL artifact under QEMU in
+  quay.io/pypa/manylinux_2_39_riscv64
+  sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  - SIGILL reproduced with QEMU_CPU=rv64 and Zba/V off. gdb puts it at
+    Builtins_DeoptimizationEntry_Eager+896.
+  - DLL with 0016's jump binary-patched in, Zba on, V off: 77 passed and
+    2 skipped on cp311 to cp315 and cp314t, test_symbol deselected.
+  - The wheel tag is now manylinux_2_39_riscv64.
+  - 0017 compiles against the V8 14.4 headers.
+  - Not tested here: a rebuilt DLL with 0015 and 0017 (28h build).
+
+  Next: if the new run fails again with SIGILL, check `x/i $pc` on the
+  QEMU gdb stub (QEMU_GDB) and look for another V8 riscv64 fix on main.
+  If test_symbol still aborts, check 0017.
