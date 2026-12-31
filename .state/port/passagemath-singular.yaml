@@ -1,46 +1,33 @@
 status: porting
 version: 10.8.17
-run: 53009711164
-worker: 53034110619
+run: null
 notes: |
   Port of 10.8.17 (PyPI latest is still 10.8.17). PR #6698, draft, no
   review feedback. Every RISE dependency wheel is available for the 10
   targets.
 
-  Build 52969691074 on a7423b669: cythonize and compile now pass on all
-  10 targets (patch 0003 worked), about 2 h per job. Two defects, both
-  fixed in 8284e5c38:
-  - manylinux (5 jobs): the smoke test segfaulted in NTL's
-    ToFFTRep_trunc, called from passagemath-ntl's polynomial_zz_pex
-    through our vendored libntl-736b4e24. passagemath-ntl and -flint
-    vendor libntl-8cd73767. libSingular is dlopened RTLD_GLOBAL, so two
-    NTL copies with separate global state mix. Upstream avoids this with
-    byte-identical NTL builds, so the soname matches and ld.so loads one
-    copy. The only difference was LDFLAGS=-Wl,-Ttext-segment=0x200000,
-    which also moves the base of shared libraries: passagemath-pari's
-    manylinux wheel, which uses it, also has libntl-736b4e24, while musl
-    (no LDFLAGS) shares libntl-9febd618 across ntl, flint and pari, and
-    our musl wheels passed the smoke test. Fix: a GCC specs file
-    (%{!shared:%{!r:-Ttext-segment=0x200000}}) written in before-all and
-    passed as LDFLAGS=-specs=... on manylinux. Singular's libtool 2.5.4
-    passes -specs=* through.
-  - musllinux (5 jobs): wheels built, and Singular plus all 18 doctest
-    modules ran (15 pass, 3 baselined as before). The post-build check
-    then failed: auditwheel names the libs libSingular-4.4.1-<hash>.so,
-    and the check expected libSingular-4. The check now strips the
-    version suffix.
+  Build 53009711164 on fe22583d7 (about 2 h 30 min per job): all 5
+  musllinux jobs green, wheels uploaded. The specs-file fix worked: on all
+  5 manylinux jobs the smoke test, GF(2^160) ring included, printed
+  "singular ok" and the doctests ran against the baseline
+  (multi_polynomial_libsingular times out, baselined). Each manylinux job
+  then failed in the post-build library check only:
+  AssertionError (..., {'libncurses'}). AlmaLinux links Singular against
+  the narrow libncurses.so.6 too, which auditwheel grafts; the musl wheels
+  have libncursesw instead. The commit on top of fe22583d7 maps libncurses
+  to the ncurses licence, whose LICENSE.ncurses the wheel already carries
+  (the licence-file assertion passed).
 
-  Local validation (16:35-17:40 UTC), image
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
-  under QEMU (the build image, needed for byte-identical libs; the porting
-  container was not used): toy test that the specs file leaves -shared
-  output byte-identical and links executables at 0x200000. Then
-  passagemath-conf 10.8.17 with SAGE_CONF_TARGETS="base ntl" and the new
-  LDFLAGS built libntl.so.45.0.0 with sha256 prefix 8cd73767, exactly
-  passagemath-ntl's (ntl 33 min). gf2x differs under QEMU (9686e887 vs
-  b33ff905), most likely CPU detection; gf2x has no global state. The
-  full wheel and its tests were left to CI.
+  Local validation: extracted the post-build script from the workflow,
+  ran the old and new version on a manylinux-named copy of the cp312
+  musllinux wheel of that run with libncurses-*.so.6.4 and
+  libtinfo-*.so.6.4 in passagemath_singular.libs/: old reproduces the
+  exact AssertionError, new passes; the real musl wheel still passes. No
+  container was needed: the failing step runs on the host. The wheel
+  build itself was not rerun locally (2.5 h native per job).
 
-  If the manylinux GF(2^160) line still segfaults, compare the libntl hash
-  in the repair log with passagemath-ntl's current manylinux wheel: an
-  image update can change both builds, and they must be redone together.
+  If manylinux still fails, read the library list that the check prints
+  on the musl jobs and the assertion on manylinux. If the GF(2^160) line
+  segfaults again, compare the libntl hash in the repair log with
+  passagemath-ntl's current manylinux wheel: both NTL builds must stay
+  byte-identical (LDFLAGS=-specs=ttext-segment.specs on manylinux only).
