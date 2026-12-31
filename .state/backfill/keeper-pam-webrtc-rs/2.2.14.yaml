@@ -1,3 +1,37 @@
 status: backfilling
-run: 53003663544
-worker: 53007487615
+run: null
+notes: |
+  Run 53003663544 (attempt 1), job 164115990476 failed after 40 s in
+  "Prepare for cibuildwheel": `git apply` of the 2.2.14 patches, copied from
+  2.2.2, failed. The 2.2.14 sdist no longer has the private guacr* crates, so
+  the guacr-database patch has nothing to remove, and the Cargo.toml context
+  of the abi3 patch moved. The workflow also built only cp39-abi3 manylinux,
+  below the 3.11 floor, while the package file declares 3.11-abi3 manylinux
+  and musllinux. It had not built anything since the move to
+  _build-cibuildwheel.yml.
+
+  Fix commit "keeper-pam-webrtc-rs: fix build" (first fix for this problem):
+  - patches/keeper-pam-webrtc-rs/2.2.14: dropped the guacr-database patch,
+    kept the licence patch (now 0001), and replaced the abi3-py39 retag with
+    0002-abi3-cp311-floor.patch (pyo3 abi3-py311).
+  - The workflow builds the setup matrix rows (cp311-abi3 manylinux and
+    musllinux) from source: pypi-sdist with patches: true. The verify job
+    checks the wheel tag per row.
+
+  Local check, Docker + QEMU (binfmt flags POCF). In the porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv (linux/riscv64
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5),
+  the old patches fail with the CI errors and the new ones apply. Then
+  cibuildwheel 4.2.0 ran with the workflow's inputs, about 2 h per target
+  under emulation:
+  - cp311-manylinux (manylinux_2_39_riscv64@sha256:007f0400...) gave
+    cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl.
+  - cp311-musllinux (musllinux_1_2_riscv64@sha256:aaf12357...) gave
+    cp311-abi3-musllinux_1_2_riscv64.whl.
+  For both, abi3audit reports baseline 3.11, the 2 smoke tests passed, and
+  the verify job's check passed.
+
+  Next: the orchestrator dispatches the build on main. The timeout stays at
+  120 min (2.2.2 built in 68 min on the riscv64 runners). The patches of the
+  other pending versions (2.2.2 to 2.2.13) are still the 2.2.2 copies with
+  the abi3-py39 retag. Each needs the same refresh when its build fails.
