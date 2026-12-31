@@ -1,3 +1,22 @@
 status: backfilling
-run: 53024825601
-worker: 53033462420
+run: null
+notes: |
+  Run 53024825601 (attempt 1): all 14 build jobs compiled the wheel, then
+  failed in the cibuildwheel test install with "No matching distribution
+  found for numpy". Cause: cibw-environment-linux set only
+  PIP_ONLY_BINARY=numpy, and CIBW_ENVIRONMENT_LINUX replaces the
+  PIP_EXTRA_INDEX_URL of _build-cibuildwheel.yml's CIBW_ENVIRONMENT, so pip
+  never saw pypi.riseproject.dev. The earlier green runs of this workflow
+  built no wheel (empty matrix), so this was the first real test.
+  Fix (first "igwn-ligolw: fix build" commit): add
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux. RISE has numpy and pyyaml for every declared
+  target, cp314t and cp315t included.
+  Local check in porting-agent/ubuntu-24.04-riscv (linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571),
+  CPython 3.12 under QEMU, about 6-8 min per run: the CI error reproduced
+  without the index; with it, the wheel installed and
+  `pytest test --deselect test/test_array.py::test_dtt` gave 6 passed.
+  test_no_ilwdchar needs lalsuite (`lal`) and skips without
+  pytest-snapshot, which stays out of the test requirements.
+  Next: if the new build fails, read it as the test of this fix.
