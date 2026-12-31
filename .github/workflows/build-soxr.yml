@@ -39,22 +39,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build soxr ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build soxr ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          # pyproject sets wheel.py-api = "cp312", so one abi3 wheel serves every
-          # non-free-threaded interpreter from 3.12 on. It is built on cp312 --
-          # the oldest interpreter its tag claims -- and re-tested on the newer
-          # ones. cp313t is absent from the riscv64 manylinux image.
-          - tag: cp312-abi3
-            build: >-
-              cp312-manylinux_riscv64 cp313-manylinux_riscv64
-              cp314-manylinux_riscv64
-          - tag: cp314t
-            build: cp314t-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: soxr
@@ -63,10 +52,14 @@ jobs:
       # history lets setuptools-scm derive the version from the tag.
       repository: dofuuz/python-soxr
       ref: v${{ matrix.version }}
-      artifact-tag: ${{ matrix.tag }}-manylinux_riscv64
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
       checkout-submodules: recursive
       checkout-fetch-depth: 0
-      cibw-build: ${{ matrix.build }}
+      # The abi3 wheel (wheel.py-api = "cp312") is built on its floor interpreter
+      # and re-tested on the newer ones.
+      cibw-build: "${{ matrix['abi3-floor'] && format('{0}-{1}_riscv64 cp313-{1}_riscv64 cp314-{1}_riscv64', matrix.python, matrix.platform) || format('{0}-{1}_riscv64', matrix.python, matrix.platform) }}"
+      # The checkout is in the soxr/ package dir, so upstream's {project}/tests misses it.
+      cibw-test-command: pytest --durations=5 {package}/tests
       # numpy has no riscv64 wheel on public PyPI; keep pip on our registry's copy.
       cibw-test-environment: PIP_ONLY_BINARY=numpy
       timeout-minutes: 120
