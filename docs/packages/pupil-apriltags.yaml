@@ -3,7 +3,17 @@ source-code: https://github.com/pupil-labs/apriltags
 license: MIT
 versions:
 - version: 1.0.4.post11
+  tag: pupil-apriltags-v1.0.4.post11-20261231073220
   files:
   - python: 3.11:manylinux
+    filename: pupil_apriltags-1.0.4.post11-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6a90ec6799b5d63e163052448b48a8fc36781539db24e8f608a50173091279ae
+    requires-python: '>=3.6'
   - python: 3.12:manylinux
+    filename: pupil_apriltags-1.0.4.post11-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a9750b80b99a8accfb17070a75f6243c7abeb0c826d6d1da0ad3a4e279369c45
+    requires-python: '>=3.6'
   - python: 3.13:manylinux
+    filename: pupil_apriltags-1.0.4.post11-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 293868ed421e3ab0508b0fead0cf5562c5df68bec34b8e53f1735ffd4ae5bd8b
+    requires-python: '>=3.6'
