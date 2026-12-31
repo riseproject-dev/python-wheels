@@ -28,29 +28,53 @@ versions:
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
 - version: 1.10.0
-  tag: pywavelets-v1.10.0-20260923205411
+  tag: pywavelets-v1.10.0-20261231162947
   files:
   - python: 3.12:manylinux
     filename: pywavelets-1.10.0-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 49ddc225923c1fdca493e209c3b6367c2c6012bf7bd4e4b74721ab8b8d0d7bc4
+    sha256: 5ba853013b2f5728b227b88b4d238db32361ac94d64ffda677370a0b7236d1e7
     requires-python: '>=3.12'
   - python: 3.12:musllinux
+    filename: pywavelets-1.10.0-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 580c0c558022d3d8309dded5231484db476183af25e4319a41d268f5210974cd
+    requires-python: '>=3.12'
   - python: 3.13:manylinux
     filename: pywavelets-1.10.0-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: fb735cd4bc67a944da0dc81815fa102728b80c7f95e708aa249d8b3bedeaaeef
+    sha256: 3c31a6308fb0ca086a46358f3d20d132e56ebf4c32a99d1e29cd68460007c806
     requires-python: '>=3.12'
   - python: 3.13:musllinux
+    filename: pywavelets-1.10.0-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a4c1135d45d93d5a5c1b54d402439e08b8209ef7ae804634d134f37661f1e5fc
+    requires-python: '>=3.12'
   - python: 3.14:manylinux
     filename: pywavelets-1.10.0-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 51c8dc871ff11b8b6e90fc23c0f159abd91e93b5ae6bc2c7adaec34a2902fe4e
+    sha256: 97508b270e3a800e6c5eff13d7557ec1b3cd493d36b4bfb26626fb00fd390d3e
     requires-python: '>=3.12'
   - python: 3.14:musllinux
+    filename: pywavelets-1.10.0-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: e0b252b90f42ccd072abf28e71e8775e3b23f0988937226a2d3248d75e29e59c
+    requires-python: '>=3.12'
   - python: 3.14t:manylinux
     filename: pywavelets-1.10.0-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 97794ba362406730216f0b0e8923a1ba63622bd1220b2f88b8e671fddf9b698d
+    sha256: d3f1278ae7da42b1b9b617e3707f1e3af9fda6531f70301feb43fdec658e7179
     requires-python: '>=3.12'
   - python: 3.14t:musllinux
+    filename: pywavelets-1.10.0-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 90a2eabf3d55a7b8ff3e3424c4b264cf6b7a7a92ae754a685ba0f251aea05094
+    requires-python: '>=3.12'
   - python: 3.15:manylinux
+    filename: pywavelets-1.10.0-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b1b6337db2752acf613f47df7b3959f1d1c76871f620134ad24568aacf416122
+    requires-python: '>=3.12'
   - python: 3.15:musllinux
+    filename: pywavelets-1.10.0-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: c28bfb80e260be3d9f5ca8ae598ac92c24a1936e6573446d8bfe23e52996f24d
+    requires-python: '>=3.12'
   - python: 3.15t:manylinux
+    filename: pywavelets-1.10.0-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6b00d4d636d45fc88493e39abb6447eb9c763d951aeba86fa7ee1a2f851391ec
+    requires-python: '>=3.12'
   - python: 3.15t:musllinux
+    filename: pywavelets-1.10.0-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: e0b14642752de33c4b2cae51e3ee6d71935177ac06741b77f121f4cd465475d3
+    requires-python: '>=3.12'
