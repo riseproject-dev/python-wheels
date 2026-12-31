@@ -29,7 +29,7 @@ State files:
 | [aliyun-log-fastpb:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/aliyun-log-fastpb/0.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [argus-redact:0.8.24](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/argus-redact/0.8.24.yaml) | backfilling |  |  |  |  | build waits for room |
 | [arize-phoenix-sqlean:0.2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/arize-phoenix-sqlean/0.2.3.yaml) | backfilling |  |  |  |  | build waits for room |
-| [arro3-core:0.9.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/arro3-core/0.9.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52863897814) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52873629804) |  |  |
+| [arro3-core:0.9.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/arro3-core/0.9.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [astropy:8.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/astropy/8.0.3.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52845457871) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52887974482) |  |  |
 | [attoworld:2026.2.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/attoworld/2026.2.10.yaml) | backfilling |  |  |  |  | build waits for room |
 | [autosar-data:0.18.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/autosar-data/0.18.1.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -205,3 +205,5 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
+| [ai-edge-litert](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/ai-edge-litert.yaml) |  |  |  |  |  | pushed: ai-edge-litert: declare v2.5.1 |
+| [docvortex](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/docvortex.yaml) |  |  |  |  |  | pushed: docvortex: declare v0.11.5 |
