@@ -47,6 +47,13 @@ versions:
   - python: 3.11-abi3:manylinux
   - python: 3.11-abi3:musllinux
 - version: 1.167.1
+  tag: matrix-synapse-v1.167.1-20261231210833
   files:
   - python: 3.11-abi3:manylinux
+    filename: matrix_synapse-1.167.1-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5ba178ba2e022dc25b37985b9110d96ff9aa2b3eba19a33394d3b00ffce3df40
+    requires-python: '>=3.11.0, <4.0.0'
   - python: 3.11-abi3:musllinux
+    filename: matrix_synapse-1.167.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: c13efecd7eed735939f4b53c3b54f690c30f2f7942d5bc962e6d66e998f07f4f
+    requires-python: '>=3.11.0, <4.0.0'
