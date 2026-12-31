@@ -97,10 +97,14 @@ jobs:
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest protobuf"
+      # _build-cibuildwheel.yml checks the project out under
+      # aliyun-log-fastpb/ and prefixes relative test sources with it, so
+      # cibuildwheel stages the suite at aliyun-log-fastpb/tests in the
+      # test cwd (gotcha 36).
       cibw-test-sources: "tests"
       cibw-test-command: >
         python -c "import aliyun_log_fastpb.aliyun_log_fastpb as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest -v tests
+        python -m pytest -v aliyun-log-fastpb/tests
 
   publish:
     name: Publish aliyun-log-fastpb ${{ matrix.version }}
