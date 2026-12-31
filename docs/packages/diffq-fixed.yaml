@@ -3,6 +3,13 @@ source-code: https://github.com/JackismyShephard/diffq
 license: Creative Commons Attribution-NonCommercial 4.0 International
 versions:
 - version: 0.2.4
+  tag: diffq-fixed-v0.2.4-20261231213934
   files:
   - python: 3.11:manylinux
+    filename: diffq_fixed-0.2.4-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a51d9f4c36ac7d95803becf7a816d8f0e82963e37c6f4c6d0fd66382d56e8dae
+    requires-python: '>=3.7.0'
   - python: 3.12:manylinux
+    filename: diffq_fixed-0.2.4-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 0b9b5d77c4659b66ee3f1ec19eb8e7eaf2c900b8d7de57475d25f2e733706904
+    requires-python: '>=3.7.0'
