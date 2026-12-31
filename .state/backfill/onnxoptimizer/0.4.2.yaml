@@ -1,5 +1,6 @@
 status: backfilling
 run: 52910006064
+worker: 52929946628
 notes: |
   Run 52880874635 (attempt 1): both build jobs, cp311-manylinux (job
   163709110082) and cp312-manylinux (job 163709110169), were cancelled at
