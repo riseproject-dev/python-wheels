@@ -1,8 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- cmeel-boost==1.89.0
-- libpinocchio==3.8.0
-- coal==3.0.3
+status: backfilling
 notes: |
   Declaration of pin 3.8.0, wanted by .state/port/placo.yaml (placo 0.9.26 to 0.10.2
   build-require pin[build]==3.8.0). docs/packages/pin.yaml on main declares only 4.1.0.
@@ -27,3 +23,5 @@ notes: |
   run `check_versions.py --declare --version 3.8.0 pin` (no patches exist for pin),
   build the cp311 row locally with the workflow's steps (ref v3.8.0.c0), and commit
   "pin: add version 3.8.0".
+
+  Unblocked by the orchestrator: cmeel-boost==1.89.0, libpinocchio==3.8.0, coal==3.0.3 now available.
