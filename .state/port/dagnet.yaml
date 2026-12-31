@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.42.0
 notes: |
   Gap: dagnet 0.42.0 (latest on PyPI) ships cp312-abi3 wheels for
