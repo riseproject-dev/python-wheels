@@ -101,7 +101,7 @@ jobs:
             licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
             expected = {"LICENSE"} | {"LICENSE." + name for name in ("singular", "flint", "ntl", "gf2x", "cddlib", "mpfr", "gmp", "readline", "ncurses")}
             assert licences == expected, (whl, sorted(licences ^ expected))
-            licence_of = {"libSingular": "singular", "libpolys": "singular", "libfactory": "singular", "libomalloc": "singular", "libsingular_resources": "singular", "libflint": "flint", "libntl": "ntl", "libgf2x": "gf2x", "libcddgmp": "cddlib", "libmpfr": "mpfr", "libgmp": "gmp", "libgmpxx": "gmp", "libreadline": "readline", "libtinfo": "ncurses", "libtinfow": "ncurses", "libncursesw": "ncurses", "libgcc_s": None, "libstdc++": None}
+            licence_of = {"libSingular": "singular", "libpolys": "singular", "libfactory": "singular", "libomalloc": "singular", "libsingular_resources": "singular", "libflint": "flint", "libntl": "ntl", "libgf2x": "gf2x", "libcddgmp": "cddlib", "libmpfr": "mpfr", "libgmp": "gmp", "libgmpxx": "gmp", "libreadline": "readline", "libtinfo": "ncurses", "libtinfow": "ncurses", "libncurses": "ncurses", "libncursesw": "ncurses", "libgcc_s": None, "libstdc++": None}
             unknown = {lib for lib in libs if licence_of.get(lib, "") == ""}
             assert not unknown, (whl, unknown)
             print(whl, "ok", len(so_files), "extensions", sorted(libs))
