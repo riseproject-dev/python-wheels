@@ -22,22 +22,22 @@ Upstream-Status: To upstream [race in the test exposed by slow hardware, not ris
 ---
  glean-core/python/tests/test_glean.py | 13 +++++++------
  1 file changed, 7 insertions(+), 6 deletions(-)
-
 diff --git a/glean-core/python/tests/test_glean.py b/glean-core/python/tests/test_glean.py
+index f9d92e1..04125a9 100644
 --- a/glean-core/python/tests/test_glean.py
 +++ b/glean-core/python/tests/test_glean.py
-@@ -32,6 +32,7 @@ from glean.metrics import (
+@@ -30,6 +30,7 @@ from glean.metrics import (
      StringMetricType,
  )
  from glean.net import PingUploadWorker
 +from glean._process_dispatcher import ProcessDispatcher
+ from glean import testing
  from glean.testing import _RecordingUploader
  from glean._uniffi import glean_set_test_mode
-
-@@ -850,9 +851,9 @@ def test_client_activity_api(tmpdir, monkeypatch, helpers):
+@@ -844,9 +845,9 @@ def test_client_activity_api(tmpdir, monkeypatch, helpers):
      # It's an empty ping.
      assert "metrics" not in payload
-
+ 
 -    # The upload process is fast, but not fast enough to communicate its status.
 -    # We give it just a blink of an eye to wind down.
 -    time.sleep(0.1)
@@ -46,11 +46,11 @@ diff --git a/glean-core/python/tests/test_glean.py b/glean-core/python/tests/tes
 +    ProcessDispatcher._wait_for_last_process()
      # Making it inactive
      Glean.handle_client_inactive()
-
-@@ -861,9 +862,9 @@ def test_client_activity_api(tmpdir, monkeypatch, helpers):
+ 
+@@ -855,9 +856,9 @@ def test_client_activity_api(tmpdir, monkeypatch, helpers):
      assert payload["ping_info"]["reason"] == "inactive"
      assert "glean.baseline.duration" in payload["metrics"]["timespan"]
-
+ 
 -    # The upload process is fast, but not fast enough to communicate its status.
 -    # We give it just a blink of an eye to wind down.
 -    time.sleep(0.1)
@@ -59,4 +59,4 @@ diff --git a/glean-core/python/tests/test_glean.py b/glean-core/python/tests/tes
 +    ProcessDispatcher._wait_for_last_process()
      # Once more active
      Glean.handle_client_active()
-
+ 
