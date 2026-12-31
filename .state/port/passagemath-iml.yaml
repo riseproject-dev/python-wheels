@@ -1,52 +1,34 @@
 status: porting
 version: 10.8.17
 run: 52815158820
-worker: 52873157130
+rerun: true
 notes: |
-  Port of 10.8.17 (PyPI latest is still 10.8.17). The package file on main
-  also declares 10.8.12-10.8.16; patches/passagemath-iml/ has the same two
-  licence patches for all six versions, checked to apply to each sdist.
-  Commit "passagemath-iml: add riscv64 build workflow" on package/passagemath-iml
-  adds build-passagemath-iml.yml and the patches. No pull request existed
-  before this run.
+  PR #6683 (draft), head 36bde10f4 "passagemath-iml: add riscv64 build
+  workflow", based on 08065c42f. PyPI latest is still 10.8.17. No
+  maintainer comments or reviews; PR checks green.
 
-  Build shape: pypi-sdist via _build-cibuildwheel.yml, setup matrix rows
-  (cp311-cp314, cp314t; manylinux and musllinux). before-all installs
-  cmake, ninja, gmp, mpfr and openblas (and zeromq on Alpine for pyzmq).
-  SAGE_CONF_TARGETS="base toolchain flint": passagemath-conf builds its
-  FLINT 3.6.0 pin (setup.py requires flint through pkg-config and the
-  passagemath-flint wheel ships no headers), and its toolchain target
-  writes blas/cblas/lapack.pc for the system openblas. Without toolchain,
-  setup.py's iml-ensure builds IML with no deps, so libiml is not linked
-  to openblas: the wheel imports fail with "cblas_dswap: symbol not found"
-  and sage-runtests silently runs 0 of the 32 IML doctests. The test
-  command therefore requires the sage.libs.iml feature before the doctests
-  (sage/matrix/matrix_integer_iml.pyx, matrix_integer_dense_saturation.py,
-  sage/modules/free_module_integer.py, all passing in upstream's
-  known-test-failures.json). post-build asserts the tag, the single
-  extension, libiml/libflint/libgmp/libopenblas vendored and the licence set.
-  gpl_sources: gcc, gmp, mpfr SRPMs plus the passagemath-conf sdist and the
-  iml-1.0.4p2 and flint-3.6.0 tarballs from the passagemath release.
+  Build run 52815158820 (workflow_dispatch, attempt 1, 10.8.17): 9 of 10
+  rows green in 44-75 min (all manylinux and musllinux rows, cp314t
+  included), the GPL sources job green. Only cp312-manylinux_riscv64
+  (job 163486765975, runner riscv-runner-ci-cjqivwwko) did not finish:
+  its "Build wheels" step stayed in_progress from 18:41 to the 6h job limit
+  (annotation "The job has exceeded the maximum execution time of
+  6h0m0s"), the run ended cancelled and the job log is BlobNotFound. This
+  is the dead or stalled runner shape of gotcha 458. The identical
+  configuration passed on every sibling row, and this same row built and
+  passed its 89 doctests locally in 79 min (porting container
+  ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571).
+  Judged a runner flake: no commit, rerun requested. Not reproduced
+  locally this iteration: the job ran at least 5 hours.
 
-  Local validation:
-  - riscv64, porting container
-    ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-    (linux/riscv64), cibuildwheel 4.2.0 through the Docker socket,
-    cp312-manylinux_riscv64 on manylinux_2_39: 17:03-18:22 UTC, 79 min
-    (FLINT alone 62 min). The run used the first config ("base flint"),
-    with the cblas.pc symlinks added by hand before iml-ensure, which is
-    what the toolchain target writes. Wheel
-    manylinux_2_38_riscv64.manylinux_2_39_riscv64 vendors libiml (NEEDED
-    libopenblas), libflint, libgmp, libmpfr, libopenblas 0.3.29 and
-    libgfortran. Doctests: 32 + 44 + 13 passed.
-  - x86_64 rehearsal of the committed config, cp312-musllinux_x86_64,
-    patched sdist: 10 min, 89 doctests passed, post-build assertions pass,
-    same vendored set as upstream's musllinux wheel.
-  Left to CI: the other rows, musllinux riscv64, the gpl_sources job.
+  Build shape, for reference: pypi-sdist via _build-cibuildwheel.yml,
+  setup matrix rows (cp311-cp314, cp314t; manylinux and musllinux),
+  SAGE_CONF_TARGETS="base toolchain flint" so libiml links openblas (without
+  toolchain the imports fail on cblas_dswap and the doctests silently run
+  0 tests); post-build asserts the tag, the extension, the vendored libs
+  and the licence set.
 
-  Dependencies on RISE for 10.8.17, all 10 targets: passagemath-flint,
-  -modules and -categories. cysignals comes from RISE (musllinux) and PyPI.
-
-  Next: the orchestrator dispatches the build of 10.8.17 on the branch.
-  When a job is red, check it for a missing cblas.pc or an unexpected
-  vendored library first.
+  Next: when the rerun (attempt 2) of cp312-manylinux hangs or fails again
+  the same way, treat it as deterministic: compare its log, if any, with
+  a green manylinux row (FLINT build, sage-runtests), and consider a
+  doctest hang specific to cp312 on manylinux.
