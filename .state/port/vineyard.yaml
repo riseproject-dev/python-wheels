@@ -1,5 +1,6 @@
 status: porting
 version: 0.24.2
+worker: 52878516453
 notes: |
   Rechecked 2026-12-29. Every runtime dependency now has a riscv64 wheel, so
   the port can go ahead. The targets are cp311 and cp312 manylinux.
