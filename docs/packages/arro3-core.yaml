@@ -46,14 +46,29 @@ versions:
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
 - version: 0.9.1
-  tag: arro3-core-v0.9.1-20261017021756
+  tag: arro3-core-v0.9.1-20261231045943
   files:
   - python: 3.11-abi3:manylinux
+    filename: arro3_core-0.9.1-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a5d35e4a328063879381169c0e40eaeaaa572992614762cc43aab9174b52464c
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: arro3_core-0.9.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 257d9a6628d9b30757f60357cd74002c5baf2533bc115f05ad257f143e1db042
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
     filename: arro3_core-0.9.1-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 61b7c53611e05758383b097b242b0b3e02d68aa8a29539a80a3095be3d35f025
+    sha256: 6538a7fc1fcb93091ba8d5e0e704f99eceeb5f4ad0fd81daed6fec1ffbbb9753
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: arro3_core-0.9.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: f98d0adce2341b996676b50b4f6c2f95704b9a92344022f51ee9bb7313c3a47f
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: arro3_core-0.9.1-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c309752253fb4174b69b7177040c35d6e7d4534e5c38a87efa22b38f528819eb
+    requires-python: '>=3.11'
   - python: 3.15t:musllinux
+    filename: arro3_core-0.9.1-cp315-cp315t-musllinux_1_2_riscv64.whl
+    sha256: 8d04970ff60b2688d8d1ddead356efa87e1cde55e89d406be4d931f0b9d36f8a
+    requires-python: '>=3.11'
