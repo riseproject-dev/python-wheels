@@ -1,42 +1,25 @@
 status: backfilling
-worker: 52963871304
+run: null
 notes: |
-  Declaration of libpinocchio 3.8.0, wanted by .state/backfill/pin/3.8.0.yaml (pin 3.8.0
-  requires libpinocchio==3.8.0; pin is wanted by the placo port). docs/packages/libpinocchio.yaml
-  on main declares only 4.1.0. Nothing was declared and no commit was made (2026-12-30).
+  Declared libpinocchio 3.8.0 (2026-12-31) in the local commit "libpinocchio: add version
+  3.8.0". pin 3.8.0 waits for it (.state/backfill/pin/3.8.0.yaml).
+  check_versions.py --declare gave one target, 3.11:manylinux. No patches exist.
 
-  cmeel-boost 1.89.0 is now published on RISE (cp311 to cp314 manylinux_2_39_riscv64).
-  The remaining blocker is libcoal:
-  - libpinocchio 3.8.0 (pyproject.toml at v3.8.0.c0) requires cmeel-boost ~= 1.89.0 and
-    libcoal >= 3.0.2, < 4, at build time and at run time.
-  - libcoal 3.0.3, the only riscv64 libcoal wheel (RISE, py3-none manylinux_2_39_riscv64),
-    requires cmeel-boost ~= 1.90.0. So pip resolves libcoal 3.0.2, which requires
-    cmeel-boost ~= 1.89.0 and has wheels only for manylinux_2_28 x86_64/aarch64 and macOS.
-    Neither PyPI nor RISE has a riscv64 wheel of it. main builds libcoal but declares only
-    3.0.3, so the orchestrator should have libcoal 3.0.2 declared and built.
-  - The verify job installs libcoal with --only-binary :all:, so it cannot pass without
-    that wheel. The build job would compile libcoal 3.0.2 from source inside the build.
-  Evidence: a local build of the wheel (pip wheel of a v3.8.0.c0 checkout with submodules,
-  cp312, PIP_EXTRA_INDEX_URL=RISE, CMEEL_LOG_LEVEL=DEBUG) in
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU (binfmt flags POCF) downloaded the libcoal-3.0.3 riscv64 wheel, backtracked to
-  libcoal-3.0.2.tar.gz and started compiling it. The build was stopped there.
-  Porting container for reference:
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
+  Workflow change in the same commit: cibw-environment-linux is now
+  "CMEEL_LOG_LEVEL=DEBUG PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  PIP_PREFER_BINARY=true". cibuildwheel replaces CIBW_ENVIRONMENT with
+  CIBW_ENVIRONMENT_LINUX (no merge), so the RISE index of _build-cibuildwheel.yml did not
+  reach this build, and cmeel-boost 1.89.0 and libcoal 3.0.2 are sdist-only on PyPI.
 
-  Other requirements: cmeel-urdfdom 6.0.0, cmeel-assimp 6.0.5, cmeel-octomap 1.10.0,
-  cmeel-qhull 8.0.2.1, cmeel-eigen, scipy 1.18.1 and cmeel all resolve to riscv64 or
-  py3-none-any wheels. cmeel-boost 1.89.0 pins numpy < 2.4: without PIP_PREFER_BINARY pip
-  builds the numpy 2.3.5 sdist, while RISE has numpy 2.3.4 cp312 riscv64 wheels.
+  Local check, under QEMU (binfmt POCF):
+  - build: quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+    python3.12 -m build --wheel of v3.8.0.c0 with submodules and the workflow's environment.
+    Build deps came from wheels (cmeel-boost 1.89.0, libcoal 3.0.2, cmeel-urdfdom 6.0.0,
+    scipy 1.18.1). libpinocchio-3.8.0-0-py3-none-manylinux_2_39_riscv64.whl built in 69 min.
+  - verify: ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+    the verify job's steps passed (wheel contents, --only-binary install with cmeel-boost
+    1.89.0 / libcoal 3.0.2 / numpy 2.3.4, ctypes load of libpinocchio_default.so).
 
-  Next, once libcoal 3.0.2 is published:
-  1. run `check_versions.py --declare --version 3.8.0 libpinocchio`. A trial gave one
-     target, 3.11:manylinux, and no patches exist.
-  2. add PIP_PREFER_BINARY=true to cibw-environment-linux in build-libpinocchio.yml, so
-     that numpy 2.3.4 is installed from the RISE wheel.
-  3. build the wheel locally as above, run the verify job's checks, and commit
-     "libpinocchio: add version 3.8.0".
-  Related for pin 3.8.0: coal 3.0.3 also requires cmeel-boost ~= 1.90.0, so pin 3.8.0
-  probably needs coal 3.0.2 rather than coal 3.0.3.
-
-  Unblocked by the orchestrator: libcoal==3.0.2 now available.
+  Next: the orchestrator dispatches build-libpinocchio.yml for 3.8.0 on main. The last
+  green 4.1.0 build job took 81 min on the riscv64 runners (timeout-minutes 240).
+  A red run gets a repair worker.
