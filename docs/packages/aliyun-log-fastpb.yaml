@@ -3,6 +3,13 @@ source-code: https://github.com/aliyun/aliyun-log-python-fastpb
 license: MIT
 versions:
 - version: 0.3.0
+  tag: aliyun-log-fastpb-v0.3.0-20261231154024
   files:
   - python: 3.11-abi3:manylinux
+    filename: aliyun_log_fastpb-0.3.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d8f50d60e0d22e213870fc8bd5bd7dfaa69dead8aa9bebde31568b9e4521bd19
+    requires-python: '>=3.7'
   - python: 3.11-abi3:musllinux
+    filename: aliyun_log_fastpb-0.3.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: f8260e6f547584ab8d3ea8f00ee82c9c721823bc3b59ced27b59e98a3c857e3a
+    requires-python: '>=3.7'
