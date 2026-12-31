@@ -100,40 +100,52 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build opendp ${{ matrix.version }} manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build opendp ${{ matrix.version }} ${{ matrix.platform }}_riscv64
     # The polars-ffi feature pulls in polars (features=["full"]) plus
-    # polars-python; the riscv64 cargo build alone was still compiling those
-    # 3h54m in when a 240-minute limit cancelled it (twice). Generous margin
-    # as for other heavy Rust/polars ports (gotcha 365, polars-lts-cpu).
-    # One cp3xx-abi3 wheel (setup.cfg's [bdist_wheel] py_limited_api, since the
-    # cdylib has no CPython linkage at all - see the file header); cibuildwheel
-    # builds it once and reuses it across the other selectors. manylinux only:
-    # 'cp3xx-*' also selects musllinux, whose Alpine image has no dnf for
-    # CIBW_BEFORE_ALL_LINUX, and would rerun the whole multi-hour cargo
-    # build for an artifact this workflow never uploads.
+    # polars-python; the riscv64 cargo build alone takes over five hours
+    # (gotcha 365, polars-lts-cpu).
+    # One cp311-abi3 wheel per platform (setup.cfg's [bdist_wheel]
+    # py_limited_api, since the cdylib has no CPython linkage at all - see the
+    # file header); cibuildwheel builds it once and reuses it across the other
+    # selectors.
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: opendp
       version: ${{ matrix.version }}
       source: artifact-sdist
       source-artifact: opendp-${{ matrix.version }}-sdist
-      artifact-tag: manylinux_riscv64
+      artifact-tag: ${{ matrix.platform }}_riscv64
       timeout-minutes: 1440
-      cibw-build: cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64
-      # No Rust in the manylinux image; default features pull in a vendored
+      cibw-build: cp312-${{ matrix.platform }}_riscv64 cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64
+      # No Rust in the cibuildwheel images; default features pull in a vendored
       # OpenSSL build (openssl-src), which needs perl + a C compiler, and
-      # riscv64's atomics need libatomic explicitly (same packages upstream's
-      # own CIBW_BEFORE_BUILD_LINUX installs for this exact reason).
+      # riscv64's atomics need libatomic explicitly (the packages upstream's
+      # own CIBW_BEFORE_BUILD_LINUX installs, per image, for this reason).
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --profile minimal -y &&
-        dnf install -y perl-core openssl-devel pkgconfig libatomic
+        ${{ matrix.platform == 'manylinux' && 'dnf install -y perl-core openssl-devel pkgconfig libatomic' || 'apk add perl openssl-dev pkgconf libatomic' }}
       cibw-environment-linux: PATH="$PATH:$HOME/.cargo/bin"
       cibw-test-command: python -c "import opendp"
 
+  gpl_sources:
+    name: Collect GPL sources for opendp ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: opendp
+      version: ${{ matrix.version }}
+      # auditwheel's musllinux policy does not allowlist libgcc_s, so the musl wheel vendors it.
+      packages: gcc
+
   publish:
     name: Publish opendp ${{ matrix.version }}
-    needs: [setup, build_sdist, build_wheels]
+    needs: [setup, build_sdist, build_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -149,3 +161,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: opendp
       version: ${{ matrix.version }}
+      gpl-sources-artifact: opendp-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
