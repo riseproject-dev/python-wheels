@@ -1,20 +1,25 @@
 status: backfilling
-run: 52964990945
-worker: 52982439950
+run: null
 notes: |
-  Run 52949777572 (attempt 1): all 14 build jobs green; publish job
-  163963456385 failed with "release is incomplete; no wheel was built for"
-  every musllinux target. Cause: the build step hard-coded the gnu target
-  and manylinux 2_39, so the musllinux rows built manylinux_2_39 wheels
-  (0.17.0 has never published for the same reason).
-  Fix (local "autosar-data: fix build" commit, first fix for this problem):
-  musllinux rows use target riscv64gc-unknown-linux-musl, manylinux:
-  musllinux_1_2 and container quay.io/pypa/musllinux_1_2_riscv64 (the
-  build-best-driver.yml pattern), a wheel tag check, and the import check
-  plus pytest test run inside the musllinux image. Manylinux steps unchanged.
-  Validated under QEMU in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
-  cp311 musllinux wheel built in 24 min (rustc 1.101.0 musl host), the new
-  steps run verbatim passed (tag check, import, 272 tests).
-  Next: the orchestrator's rebuild of 0.18.1 on main. If a musl leg hangs or
-  segfaults in rustc, see gotcha 639.
+  Run 52964990945 (attempt 1, the first build with the musllinux fix
+  216805c9e): 12 of 14 build jobs green. 5 of 7 musllinux legs passed,
+  in 25 to 28 min each. Two musl legs failed:
+  - 163987084804 cp315t-musllinux was cancelled at timeout-minutes 90. It
+    printed nothing after "Compiling autosar-data-abstraction" at 13:10,
+    so it hung in rustc (the wedge of gotcha 636).
+  - 163987084833 cp311-musllinux: rustc exited with a bare SIGSEGV after
+    16 min in the final py-autosar-data cdylib compile (the musl-host shape
+    of gotcha 639). The same target built under QEMU before, as the musl fix
+    recorded, so this does not look deterministic.
+  The publish job was skipped.
+  Fix (local "autosar-data: fix build" commit): raise the build_wheels
+  timeout-minutes one rung, 90 -> 120, as the timeout rule says. Only the
+  workflow YAML was checked locally. The rebuild also retries cp311-musllinux.
+  The 0.17.0 musl targets get the same workflow.
+  Next: the orchestrator rebuilds 0.18.1 on main. If musl legs segfault or
+  hang in rustc again while manylinux stays green, this is gotcha 639: the
+  musl-hosted riscv64 rustc is unreliable for this crate. Rerun once
+  (rerun: true). If a musl leg fails again after that, set needs-maintainer.
+  Dropping the musllinux targets is the maintainer's decision. The
+  alternative is to cross-compile the musl target with the glibc-hosted
+  rustc.
