@@ -3,7 +3,17 @@ source-code: https://github.com/tursodatabase/libsql-python
 license: MIT
 versions:
 - version: 0.0.55
+  tag: libsql-experimental-v0.0.55-20261231142011
   files:
   - python: 3.11:manylinux
+    filename: libsql_experimental-0.0.55-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: be69a21d6a508add2c6c96e78dcf837ec703548d4e25c775973f69c231c84b8d
+    requires-python: '>=3.7'
   - python: 3.12:manylinux
+    filename: libsql_experimental-0.0.55-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: cda4a8fbc33876f7219f7e9164eac9b4f32c23871b2ced46dc76c5c27833de41
+    requires-python: '>=3.7'
   - python: 3.13:manylinux
+    filename: libsql_experimental-0.0.55-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 4b9c8660f997d276292082dff91ee71596da5056dc4aa943ba524dfb2f20685f
+    requires-python: '>=3.7'
