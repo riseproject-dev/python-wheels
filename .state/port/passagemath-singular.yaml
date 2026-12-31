@@ -1,5 +1,6 @@
 status: porting
 version: 10.8.17
+worker: 52910331354
 notes: |
   Triaged 2026-12-31 against PyPI latest 10.8.17 (requires-python >=3.11,<3.15):
   sdist plus cp311-cp314 and cp314t wheels for manylinux_2_28 x86_64/aarch64,
