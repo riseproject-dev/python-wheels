@@ -70,7 +70,9 @@ jobs:
       # those paths are left to skip rather than installed. onnxruntime does
       # have a riscv64 wheel on our registry, but only from cp312 (matrix.onnxruntime).
       cibw-test-requires: pytest pytest-xdist ${{ case(matrix.python == 'cp311', '', matrix.python == 'cp312', 'onnxruntime', '') }}
-      cibw-test-command: pytest {project}/onnxoptimizer/test/
+      # The checkout sits in the onnxoptimizer/ subdirectory of {project}, so
+      # upstream's {project}/onnxoptimizer/test is {package}/onnxoptimizer/test here.
+      cibw-test-command: pytest {package}/onnxoptimizer/test/
       # cibw-environment-linux replaces the PIP_EXTRA_INDEX_URL that
       # _build-cibuildwheel.yml sets in CIBW_ENVIRONMENT (gotcha 107), so the
       # test venv saw PyPI only and built onnx, numpy and ml_dtypes from their
