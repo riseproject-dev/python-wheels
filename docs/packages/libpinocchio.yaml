@@ -3,8 +3,13 @@ source-code: https://github.com/cmake-wheel/libpinocchio.git
 license: BSD-3-Clause
 versions:
 - version: 3.8.0
+  tag: libpinocchio-v3.8.0-20261231172901
   files:
   - python: 3.11:manylinux
+    filename: libpinocchio-3.8.0-0-py3-none-manylinux_2_39_riscv64.whl
+    sha256: 1f95978308d4860437588caa86f43ad4e7e65fe88a78fa38464f18fac90d828f
+    platform: manylinux
+    requires-python: '>=3.10'
 - version: 4.1.0
   tag: libpinocchio-v4.1.0-20261113023602
   files:
