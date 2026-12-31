@@ -12,8 +12,8 @@
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 166 backfilling, 8 porting, 1 queued
-- **Waiting:** 133 blocked, 88 blocked-on-dependency
+- **Moving:** 165 backfilling, 8 porting, 1 triaged
+- **Waiting:** 133 blocked, 89 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
 </details>
@@ -42,7 +42,6 @@ State files:
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-gperf/3.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-libdrm/2.4.118.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-toppra:0.6.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-toppra/0.6.8.yaml) | backfilling |  |  |  |  | build waits for room |
-| [cmeel-urdfdom:3.1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-urdfdom/3.1.1.1.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52890541457) |  |  |
 | [cocoindex:1.4.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cocoindex/1.4.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [convertertools:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/convertertools/1.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cosmos-xenna:0.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cosmos-xenna/0.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -92,7 +91,7 @@ State files:
 | [modern-colorthief:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/modern-colorthief/0.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [momwire:0.107.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/momwire/0.107.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [moonshine-voice:0.1.6](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/moonshine-voice/0.1.6.yaml) | backfilling |  |  |  |  | build waits for room |
-| [mujoco-studio:4.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mujoco-studio/4.1.0.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52853556001) |  |  |  |
+| [mujoco-studio:4.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/mujoco-studio/4.1.0.yaml) | backfilling | 5 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52853556001) |  |  |  |
 | [navconfig:3.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/navconfig/3.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [networkit:11.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/networkit/11.3.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52881097922) |  |  |  |
 | [nle:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/nle/1.3.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -201,7 +200,7 @@ State files:
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-lcalc:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-lcalc.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462604577) |  | [#6633](https://github.com/riseproject-dev/python-wheels/pull/6633) |  |
 | [placo:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/placo.yaml) | blocked-on-dependency |  |  |  | [#6623](https://github.com/riseproject-dev/python-wheels/pull/6623) |  |
-| [foundry-local-sdk](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/foundry-local-sdk.yaml) | queued |  |  | [triage](https://github.com/riseproject-dev/python-wheels/actions/runs/52890546534) |  |  |
+| [foundry-local-sdk:2.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/foundry-local-sdk.yaml) | triaged |  |  |  |  | pushed: foundry-local-sdk: declare 7 versions |
 | [baml-bridge:0.28.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/baml-bridge.yaml) | blocked |  |  |  | [#6580](https://github.com/riseproject-dev/python-wheels/pull/6580) |  |
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
