@@ -56,7 +56,10 @@ jobs:
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-test-requires: pytest
       cibw-test-sources: tests pyproject.toml
-      cibw-test-command: pytest -vvs tests
+      # The reusable workflow checks the source out into cyseq/ and stages
+      # test-sources at that relative path inside cibuildwheel's empty test
+      # cwd, so the staged suite is cyseq/tests (gotchas 36 and 104).
+      cibw-test-command: pytest -vvs cyseq/tests
       timeout-minutes: 60
 
   publish:
