@@ -1,25 +1,20 @@
 status: backfilling
 run: 52999046373
-worker: 53005873486
+rerun: true
 notes: |
-  Run 52980914608 (attempt 1): jobs cp312 (164039700224) and cp314t
-  (164039700283) failed while setting up the build environment, after about
-  3 minutes: "numpy>2.1 (from versions: none)". Deterministic, not a flake.
-  Cause: since d4225b571 the RISE index is in the shared CIBW_ENVIRONMENT of
-  _build-cibuildwheel.yml. This workflow's cibw-environment-linux
-  (CIBW_ENVIRONMENT_LINUX) replaces it on Linux, so PIP_EXTRA_INDEX_URL was
-  lost, and PIP_ONLY_BINARY=numpy left pip nothing to install. No
-  transformations build had run since that migration.
-  Fix, the first "transformations: fix build" commit: add
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
-  cibw-environment-linux. Also add the cp315t matrix row: upstream
-  2026.12.6 builds cp315t, the package file declares 3.15t, and the old
-  matrix could never fill that slot. numpy 2.5.x has cp315t riscv64 wheels
-  on the RISE index.
-  Local check: cibuildwheel 4.2.0 under QEMU with the workflow's env,
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420.
-  The cp312 row (cp312-abi3 wheel, abi3audit, tests on cp312/313/314),
-  cp314t and cp315t all built, and 46 tests passed on each interpreter
-  (7.5 + 4 + 4 minutes).
-  Next: the orchestrator dispatches a new build. 2026.8.8 is pending too,
-  and the same fix serves it.
+  Run 52999046373 (attempt 1, head c09f91581, after the fix 82c449ce6):
+  cp312 (164100471609) and cp315t (164100471599) built and passed. Only
+  cp314t (164100471600) failed, 50 seconds after it started on
+  riscv-runner-31 (riscv-runner-ci-y1ce0ix9t): cibuildwheel's
+  "docker version" got "Cannot connect to the Docker daemon at
+  unix:///var/run/docker.sock", and cibuildwheel exited 7 ("docker is too
+  old or is not working properly") before any build step. The Docker daemon
+  on the runner was down, which makes this a runner flake and not a build
+  defect. Publish was skipped.
+  Earlier fix: 82c449ce6 "transformations: fix build" added
+  PIP_EXTRA_INDEX_URL to cibw-environment-linux (numpy>2.1 was not found
+  from the RISE index) and added the cp315t row. This run confirms it: the
+  numpy resolution error is gone.
+  Next: the orchestrator reruns the failed cp314t job. If it fails the same
+  way again, look at the runner image or the cp314t job, not the package.
+  2026.8.8 is pending too, and the same fix serves it.
