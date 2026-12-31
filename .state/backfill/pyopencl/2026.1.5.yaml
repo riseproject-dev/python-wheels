@@ -1,3 +1,31 @@
-status: backfilling
-run: 52913795586
-worker: 52918149432
+status: blocked-on-dependency
+run: null
+blocked_on:
+- siphash24==1.9
+notes: |
+  Run 52913795586 (attempt 1): all 14 build jobs failed in upstream's
+  before-build `pip install numpy` ("No matching distribution found for
+  numpy"). Cause: cibw-environment-linux (CIBW_ENVIRONMENT_LINUX) replaces
+  CIBW_ENVIRONMENT, so the registry PIP_EXTRA_INDEX_URL was lost when the
+  workflow moved to _build-cibuildwheel.yml. The local commit
+  "pyopencl: fix build" repeats the index in cibw-environment-linux. This is
+  the first fix for this problem.
+
+  Local check under QEMU, cibuildwheel 4.2.0 with the workflow's CIBW_*
+  values, quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+  cp312-manylinux passes build, repair, test and the contents check (572 s).
+  cp311-manylinux builds and repairs, then the test install fails:
+  pytools>=2025.1.6 needs siphash24>=1.6, and PIP_ONLY_BINARY=siphash24 finds
+  no riscv64 wheel for it.
+
+  Blocker: pypi.riseproject.dev has siphash24 1.9 only for cp312, cp313, cp314
+  and cp314t manylinux. PyPI has no riscv64 wheel for siphash24. pyopencl
+  2026.1.5 also needs it for cp311, cp315 and cp315t manylinux, and for every
+  musllinux target (cp311 to cp315t).
+  - docs/packages/siphash24.yaml declares 1.9 with empty 3.11, 3.15 and 3.15t
+    manylinux slots, so a siphash24 1.9 build covers those.
+  - That file has no musllinux targets. A maintainer has to add the
+    3.11-3.15t musllinux slots to siphash24 1.9. Until then this entry stays
+    unavailable for the musllinux jobs.
+  Next action: once siphash24 1.9 has riscv64 wheels for every target above,
+  this version returns to backfilling and gets a new build with the fix.
