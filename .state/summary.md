@@ -1,11 +1,11 @@
 ## Pipeline
 
-**77.4 %** of packages ported\
+**77.5 %** of packages ported\
 **12.11 %** of declared versions published
 
 <details><summary>Details</summary>
 
-- 1702 of 2198 packages ported
+- 1703 of 2198 packages ported
 - 1486 of 12271 declared versions published
 - 10767 versions of 1643 packages pending, which would queue 46651 riscv64 jobs
 
