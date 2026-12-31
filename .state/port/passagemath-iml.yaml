@@ -1,7 +1,6 @@
 status: porting
 version: 10.8.17
 run: 52815158820
-rerun: true
 notes: |
   PR #6683 (draft), head 36bde10f4 "passagemath-iml: add riscv64 build
   workflow", based on 08065c42f. PyPI latest is still 10.8.17. No
