@@ -24,5 +24,9 @@ versions:
     sha256: 128f5e13132ce6bf3840b18fcd7a32c114054d5c155964095c081aab677c5355
     requires-python: '>=3.8'
 - version: 1.6.0
+  tag: drjit-v1.6.0-20261231061838
   files:
   - python: 3.11-abi3:manylinux
+    filename: drjit-1.6.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 7ad63b2214d7b27cf64b497980de66b5957dafa711276fca3d280a5572361d12
+    requires-python: '>=3.10'
