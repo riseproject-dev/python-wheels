@@ -9,9 +9,25 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 1.5.0
+  tag: quantile-forest-v1.5.0-20261231211051
   files:
   - python: 3.11:manylinux
+    filename: quantile_forest-1.5.0-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 911789ef3c69eaf55bfe43d3aeed70c6745a17619190503df01758196a816f94
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: quantile_forest-1.5.0-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 160474015623f7bed50c8fce4510b64257fed5e0013fc90ac04658a8e1541bb7
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: quantile_forest-1.5.0-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 07eabfa2cec1947a012bd15d6d22b1a5db14b968294f60531a36250a6440c712
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: quantile_forest-1.5.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6d32324a0bcdf017415af7c90180efc125fe98d0d420a3c99e0da077cb5d596f
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: quantile_forest-1.5.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1297d53709de0c8c918439c27cffd5935de9b16e11d4033e0a1655862faf00e3
+    requires-python: '>=3.11'
