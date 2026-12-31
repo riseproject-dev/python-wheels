@@ -1,0 +1,91 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `wheels-linux` job of
+# https://github.com/Qiskit/qiskit-mitigation/blob/0.3.0/.github/workflows/wheels-build.yml
+name: Build qiskit-mitigation wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/qiskit-mitigation.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-qiskit-mitigation.yml'
+      - 'docs/packages/qiskit-mitigation.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: qiskit-mitigation
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build qiskit-mitigation ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: "qiskit-mitigation"
+      version: "${{ matrix.version }}"
+      repository: "Qiskit/qiskit-mitigation"
+      ref: "${{ matrix.version }}"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Replaces the [tool.cibuildwheel.linux] environment; qiskit, qiskit-aer, pauli-prop, rustworkx, numpy and scipy have riscv64 wheels only on our registry.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        CARGO_NET_GIT_FETCH_WITH_CLI="true"
+        RUSTUP_TOOLCHAIN="stable"
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-test-sources: test
+      cibw-test-command: >
+        python -c "import qiskit_mitigation.slc._accelerate as m, importlib.metadata as md;
+        assert m.__file__.endswith('.abi3.so'), m.__file__;
+        assert any(str(p).endswith('LICENSE.txt') for p in md.files('qiskit-mitigation'))" &&
+        python -m pytest -p no:doctest qiskit-mitigation/test
+      post-build: >
+        ls ../wheelhouse/qiskit_mitigation-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_*riscv64.whl
+
+  publish:
+    name: Publish qiskit-mitigation ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: qiskit-mitigation
+      version: ${{ matrix.version }}
