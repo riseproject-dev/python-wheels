@@ -71,13 +71,33 @@ jobs:
           echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
 
       - name: Build wheel
+        if: matrix.platform == 'manylinux'
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          target: riscv64gc-unknown-linux-gnu
           args: --release --out dist -i ${{ steps.interp.outputs.value }}
-          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
-          # The action maps no musllinux image for a riscv64 host.
+          manylinux: '2_39'
           container: ${{ env.IMAGE }}
+
+      # The musl-hosted riscv64 rustc segfaults or hangs on the final
+      # py-autosar-data cdylib compile (gotcha 639), while the glibc-hosted
+      # rustc builds it reliably. So the musllinux wheel is built in the
+      # manylinux image with the glibc-hosted rustc, and zig links it against
+      # musl. It is tested in the musllinux image below.
+      - name: Build wheel (musllinux)
+        if: matrix.platform == 'musllinux'
+        env:
+          INTERP: ${{ steps.interp.outputs.value }}
+        run: |
+          docker run --rm -e INTERP -v "$PWD:/io" -w /io quay.io/pypa/manylinux_2_39_riscv64 bash -euo pipefail -c '
+            curl --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --target riscv64gc-unknown-linux-musl
+            export PATH="$HOME/.cargo/bin:$PATH"
+            rustc -vV
+            python3.12 -m venv /tmp/tools
+            /tmp/tools/bin/pip install "maturin>=1.2,<2.0" ziglang
+            export PATH="/tmp/tools/bin:$PATH"
+            maturin --version
+            maturin build --release --out dist -i "$INTERP" --target riscv64gc-unknown-linux-musl --compatibility musllinux_1_2 --zig'
 
       - name: Check wheel tag
         run: |
