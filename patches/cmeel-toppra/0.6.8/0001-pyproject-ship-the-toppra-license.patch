@@ -1,0 +1,19 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] pyproject: ship the license of toppra in the wheel
+
+The wheel holds libtoppra, built from the toppra submodule, whose MIT notice
+names its own copyright holder. cmeel copies only the wrapper's LICENSE by
+default, so list both files.
+
+Upstream-Status: To upstream [cmeel-toppra's own wheels omit the toppra notice; submission pending]
+---
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -18,6 +18,7 @@ dependencies = [
+ ]
+ description = "Time-Optimal Path Parameterization"
+ license = "MIT"
++license-files = ["LICENSE", "toppra/LICENSE"]
+ name = "cmeel-toppra"
+ version = "0.6.8"
+ 
