@@ -55,7 +55,7 @@ jobs:
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 120
+      timeout-minutes: 180
       # py-svg-hush ships no [tool.cibuildwheel], so the Rust toolchain
       # its maturin backend needs is installed in-container here.
       cibw-before-all-linux: >
