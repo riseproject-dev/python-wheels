@@ -55,6 +55,7 @@ jobs:
       ref: "v${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      timeout-minutes: 120
       # py-svg-hush ships no [tool.cibuildwheel], so the Rust toolchain
       # its maturin backend needs is installed in-container here.
       cibw-before-all-linux: >
@@ -65,9 +66,11 @@ jobs:
       # maturin auto-generates a py_svg_hush/__init__.py shim ("from
       # .py_svg_hush import *") around the compiled py_svg_hush.py_svg_hush
       # submodule, so that's the .so to check (gotcha 314).
+      # The reusable workflow stages test-sources under the checkout dir,
+      # so the suite sits at py-svg-hush/tests in the test cwd (gotcha 36).
       cibw-test-command: >
         python -c "import py_svg_hush.py_svg_hush as m; assert m.__file__.endswith('.so'), m.__file__" &&
-        python -m pytest -v tests
+        python -m pytest -v py-svg-hush/tests
 
   publish:
     name: Publish py-svg-hush ${{ matrix.version }}
