@@ -1,3 +1,22 @@
 status: backfilling
-run: 53023158377
-worker: 53029282571
+run: null
+notes: |
+  Run 53023158377 (attempt 1): both build jobs (cp311 164181161120, cp312
+  164181161311) built and repaired the wheel, then failed to install it for
+  testing: "No matching distribution found for numpy". cibw-environment-linux
+  (CIBW_ENVIRONMENT_LINUX) replaces the shared CIBW_ENVIRONMENT, so
+  PIP_EXTRA_INDEX_URL was lost and pip only saw PyPI, which has no riscv64
+  numpy or torch wheel. This is the first build of 0.2.4 since the move to
+  _build-cibuildwheel.yml.
+  Fix (local commit "diffq-fixed: fix build"): add
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux. The test command also assumed the old layout. The
+  tests are now staged as diffq-fixed/diffq/tests, so "mv diffq" failed, and
+  they are now copied from that path instead.
+  Local check: cibuildwheel 4.2.0 on the host, cp311-manylinux_riscv64 under
+  QEMU with quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420.
+  The numpy error reproduced without the index. With the fix the build
+  passed, and pytest gave 29 passed, 1 deselected (19 minutes under
+  emulation). cp312 was not run locally.
+  Next: the orchestrator dispatches 0.2.4 on main. If it fails again, read the
+  cp312 job first.
