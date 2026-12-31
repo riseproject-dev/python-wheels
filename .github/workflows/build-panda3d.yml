@@ -54,8 +54,20 @@ jobs:
 
     env:
       PANDA3D_VERSION: ${{ matrix.version }}
+      SETUP_MATRIX: ${{ needs.setup.outputs.matrix }}
 
     steps:
+      - name: Interpreters of the central setup matrix
+        run: |
+          # makepanda builds the engine once, then loops the interpreters; take them
+          # from the setup matrix, which applies the CPython floor, instead of a
+          # hard-coded list (a cp310 wheel made the publish job refuse the set).
+          pydirs=$(jq -r --arg v "$PANDA3D_VERSION" \
+            '[.[] | select(.version == $v) | .python | "\(rtrimstr("t"))-\(.)"] | join(" ")' \
+            <<<"$SETUP_MATRIX")
+          test -n "$pydirs"
+          echo "PYTHON_DIRS=$pydirs" >> "$GITHUB_ENV"
+
       - name: Checkout panda3d v${{ env.PANDA3D_VERSION }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -79,6 +91,7 @@ jobs:
             -v "$(pwd):/work" \
             -w /work \
             -e PANDA3D_VERSION \
+            -e PYTHON_DIRS \
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT'
           set -eux
@@ -111,11 +124,9 @@ jobs:
           # PIE, matching build-pygraphviz.yml/build-perf-analyzer.yml.
           export LDFLAGS="-Wl,-Ttext-segment=0x200000"
 
-          # setup's matrix (every RISCV64_PYTHONS-supported target in
-          # docs/packages/panda3d.yaml bar cp39) includes cp310/cp311; the publish job's
-          # completeness check requires a wheel for every matrix entry, so they must be
-          # built here too.
-          for pydir in cp310-cp310 cp311-cp311 cp312-cp312 cp313-cp313 cp314-cp314 cp314-cp314t; do
+          # The publish job requires a wheel for every row of the setup matrix and
+          # refuses any other, so build exactly its interpreters.
+          for pydir in ${PYTHON_DIRS}; do
             PY="/opt/python/${pydir}/bin/python3"
             "${PY}" makepanda/makepanda.py --everything --no-eigen --wheel \
               --python-incdir="/opt/python/${pydir}/include" \
@@ -126,7 +137,7 @@ jobs:
             whl=$(ls panda3d-*.whl)
             mv "${whl}" wheelhouse/
 
-            # cp310/cp311's venv seeds pip from ensurepip's bundled wheel (23.0.1/24.0),
+            # cp311's venv seeds pip from ensurepip's bundled wheel (24.0),
             # which vendors packaging 21.3 and recognizes no manylinux_*_riscv64 tag at
             # all (gotcha 640), so it rejects our own correctly tagged wheel with "is not
             # a supported wheel on this platform". cp312+ bundle a newer pip and are
