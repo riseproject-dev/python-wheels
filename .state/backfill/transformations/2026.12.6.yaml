@@ -1,6 +1,5 @@
 status: backfilling
 run: 52999046373
-rerun: true
 notes: |
   Run 52999046373 (attempt 1, head c09f91581, after the fix 82c449ce6):
   cp312 (164100471609) and cp315t (164100471599) built and passed. Only
