@@ -1,5 +1,6 @@
 status: backfilling
 run: 52865508579
+worker: 52871625579
 notes: |
   Declared libcoal 3.0.2 (2026-12-30) in the local commit "libcoal: add version 3.0.2",
   written by `check_versions.py --declare --version 3.0.2 libcoal`: one py3-none target,

@@ -1,5 +1,6 @@
 status: porting
 version: 0.17.2
+worker: 52871630571
 notes: |
   Genuine riscv64 gap. PyPI 0.17.2 (latest, 2026-12-28 check) ships only cp310-abi3
   wheels for macosx_14_0_arm64, manylinux2014_x86_64 and win_amd64, plus an sdist. No
