@@ -72,7 +72,8 @@ jobs:
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-package-dir: "python/indexed_bzip2"
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,cython"
+      # Replaces CIBW_ENVIRONMENT, so it has to carry the RISE index itself.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,cython"
       cibw-test-requires: "numpy"
       cibw-test-environment: "CI=true"
       # testGIL.py only tests rapidgzip, which has no riscv64 wheel.
