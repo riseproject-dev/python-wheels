@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.5.0
 notes: |
   Triaged 2026-12-31. Latest PyPI 2.5.0 (requires-python >=3.11,<3.15). main has no build-foundry-local-sdk.yml, there is no package/foundry-local-sdk PR in any state, and pypi.riseproject.dev has nothing for it (404).
