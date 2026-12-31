@@ -16,9 +16,20 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 5.22.0
+  tag: python-libsbml-v5.22.0-20261231022038
   files:
   - python: 3.11:manylinux
+    filename: python_libsbml-5.22.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: b12dc2cd060f1b9ba2249a90a9de5f0160bc4462ad489f055f4e7ba87c18e656
   - python: 3.12:manylinux
+    filename: python_libsbml-5.22.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: a5883263741894f9a217e99b484b5fe59c35dec958d2ac41bced4ce07df7abdd
   - python: 3.13:manylinux
+    filename: python_libsbml-5.22.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 57f516a075a43f71a6d168071ae4bac7f83fe26ab6685f65752ead852bed9f24
   - python: 3.14:manylinux
+    filename: python_libsbml-5.22.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: cf0a6aba1751b7590c6e0d39bc869b9e78bb43abb7aa25c03fb23d9c2aadbe3c
   - python: 3.15:manylinux
+    filename: python_libsbml-5.22.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 16e5fe27cfb4edcdbb3da01aeebec657f6358dc9888cc4f6b3afff6b9af00295
