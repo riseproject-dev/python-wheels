@@ -69,8 +69,10 @@ jobs:
       # arch flag (the same override upstream's own build_linux_wheels/
       # deploy.sh passes per target arch: -march=armv8-a for aarch64,
       # -msse2 for x86_64) - rv64gc is this repo's portable riscv64
-      # baseline. numpy and scipy have no riscv64 wheels on public PyPI.
-      cibw-environment-linux: "CFLAGS=-march=rv64gc PIP_ONLY_BINARY=numpy,scipy"
+      # baseline. numpy and scipy have no riscv64 wheels on public PyPI:
+      # they come from the RISE index, which has to be named here because
+      # CIBW_ENVIRONMENT_LINUX replaces the CIBW_ENVIRONMENT that carries it.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple CFLAGS=-march=rv64gc PIP_ONLY_BINARY=numpy,scipy"
       cibw-test-requires: "pytest psutil"
       cibw-test-sources: "python_bindings/tests"
       cibw-test-command: "python -m pytest -q -ra python_bindings/tests"
