@@ -57,19 +57,23 @@ jobs:
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # diffq.bitpack is a plain Cython extension (no torch/CUDA headers at
       # build time); torch is only a runtime import, needed for the tests.
-      cibw-environment-linux: "PIP_ONLY_BINARY=Cython,numpy,torch"
+      # CIBW_ENVIRONMENT_LINUX replaces the shared CIBW_ENVIRONMENT (gotcha 331),
+      # so it has to carry the RISE index itself: numpy and torch have no
+      # riscv64 wheel on PyPI.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=Cython,numpy,torch"
       cibw-test-sources: diffq/tests
       cibw-test-requires: pytest torch
-      # diffq/tests lives inside the diffq package itself, so staging it
-      # alone leaves a diffq/ dir with no __init__.py in the test cwd, which
-      # pytest's rootdir insertion turns into a namespace package shadowing
-      # the installed wheel. Rebuild diffq/ from the installed wheel's own
-      # tree, then lay the tests back on top of it, before testing.
+      # diffq/tests lives inside the diffq package itself, and the reusable
+      # workflow stages it as diffq-fixed/diffq/tests in the test cwd (the
+      # checkout directory is kept). Running it there leaves a diffq/ dir with
+      # no __init__.py, which pytest's rootdir insertion turns into a namespace
+      # package shadowing the installed wheel. Rebuild diffq/ from the
+      # installed wheel's own tree, then lay the tests on top of it, before
+      # testing.
       # test_torchscript_export needs torchvision, which we don't carry.
       cibw-test-command: >-
-        mv diffq diffq-tests-only &&
         python -c "import diffq, os, shutil; shutil.copytree(os.path.dirname(diffq.__file__), 'diffq')" &&
-        cp -a diffq-tests-only/tests diffq/tests &&
+        cp -a diffq-fixed/diffq/tests diffq/tests &&
         python -m pytest -v diffq/tests --deselect diffq/tests/test_diffq.py::TestDiffQ::test_torchscript_export
       timeout-minutes: 30
 
