@@ -15,8 +15,21 @@ versions:
     sha256: e65999123d70d611f06da34c0eb8ba98fda984f54a36cf773d72752e891617c5
     requires-python: '>=3.9'
 - version: 1.2.0
+  tag: soxr-v1.2.0-20261231054913
   files:
   - python: 3.11:manylinux
+    filename: soxr-1.2.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: edc87befca1b18b895ba4bfdc9fae040bb5fa29bb09176c7c2ad442b8b32f47d
+    requires-python: '>=3.9'
   - python: 3.12-abi3:manylinux
+    filename: soxr-1.2.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: efc434f8bae6e4cddc147402a911ccc79d7ac682793ac9ec30c372d4ccffeb83
+    requires-python: '>=3.9'
   - python: 3.14t:manylinux
+    filename: soxr-1.2.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: e0f4ee4dd0caed1b88f642ecd44707db9eb0f8745a8b91bcb5f01c773572b14e
+    requires-python: '>=3.9'
   - python: 3.15t:manylinux
+    filename: soxr-1.2.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: c6bf275df1a011bb949bbce608607c4697020c0858888274af618b9ddbcb14e3
+    requires-python: '>=3.9'
