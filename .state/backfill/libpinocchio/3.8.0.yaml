@@ -1,5 +1,6 @@
 status: backfilling
 run: 52976382760
+worker: 52987149574
 notes: |
   Declared libpinocchio 3.8.0 (2026-12-31) in the local commit "libpinocchio: add version
   3.8.0". pin 3.8.0 waits for it (.state/backfill/pin/3.8.0.yaml).
