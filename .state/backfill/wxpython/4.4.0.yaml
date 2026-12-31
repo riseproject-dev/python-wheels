@@ -1,6 +1,5 @@
 status: backfilling
 run: 52917517989
-rerun: true
 notes: |
   Run 52917517989 (attempt 1): only job 163830157856, "Build wxpython 4.4.0
   cp311-manylinux_riscv64", failed, after about 4h of build, in the test step
