@@ -1,3 +1,19 @@
 status: backfilling
-run: 52949777572
-worker: 52958146369
+run: null
+notes: |
+  Run 52949777572 (attempt 1): all 14 build jobs green; publish job
+  163963456385 failed with "release is incomplete; no wheel was built for"
+  every musllinux target. Cause: the build step hard-coded the gnu target
+  and manylinux 2_39, so the musllinux rows built manylinux_2_39 wheels
+  (0.17.0 has never published for the same reason).
+  Fix (local "autosar-data: fix build" commit, first fix for this problem):
+  musllinux rows use target riscv64gc-unknown-linux-musl, manylinux:
+  musllinux_1_2 and container quay.io/pypa/musllinux_1_2_riscv64 (the
+  build-best-driver.yml pattern), a wheel tag check, and the import check
+  plus pytest test run inside the musllinux image. Manylinux steps unchanged.
+  Validated under QEMU in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
+  cp311 musllinux wheel built in 24 min (rustc 1.101.0 musl host), the new
+  steps run verbatim passed (tag check, import, 272 tests).
+  Next: the orchestrator's rebuild of 0.18.1 on main. If a musl leg hangs or
+  segfaults in rustc, see gotcha 639.
