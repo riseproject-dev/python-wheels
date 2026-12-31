@@ -58,8 +58,11 @@ jobs:
       # py3-none wheel covers every interpreter.
       cibw-build: "cp312-manylinux_riscv64"
       cibw-environment-linux: "CMEEL_LOG_LEVEL=DEBUG PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
-      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
-      cibw-repair-wheel-command: ''
+      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself,
+      # and libcoal.so comes from the libcoal wheel at run time. auditwheel
+      # cannot locate it, so copy the wheel as is. An empty value would be
+      # dropped by _build-cibuildwheel.yml and leave the default auditwheel.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
 
   verify_wheels:
     name: Test libpinocchio ${{ matrix.version }} manylinux_riscv64
