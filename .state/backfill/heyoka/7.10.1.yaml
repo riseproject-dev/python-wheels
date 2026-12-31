@@ -1,2 +1,18 @@
-status: backfilling
-worker: 52934200285
+status: blocked
+notes: |
+  Checked 2026-12-31. Version to declare for pykep (.state/port/pykep.yaml is
+  blocked-on-dependency on heyoka==7.10.1, an exact pin in pykep 3.1.0).
+  docs/packages/heyoka.yaml does not declare 7.10.1 (it starts at 7.13.1).
+  `ci_scripts/check_versions.py --declare --version 7.10.1 heyoka` refuses it:
+    [X] heyoka: PyPI has no release 7.10.1
+  https://pypi.org/pypi/heyoka/7.10.1/json returns 404, and the PyPI simple
+  index of heyoka starts at 7.11.0: the release was removed from PyPI. The git
+  tag v7.10.1 still exists upstream (bluescarni/heyoka.py, commit
+  09d3581b771d7c093911d10e8c09365008dba993), but the declaration flow only
+  declares releases that PyPI has. Nothing was declared and no commit was made.
+  Even a RISE wheel of 7.10.1 would not make pykep 3.1.0 installable from PyPI
+  on other architectures; pykep itself cannot install on any platform today.
+  What changes this: PyPI publishes heyoka 7.10.1 again, or a maintainer
+  decides to declare it by hand from the v7.10.1 tag. Better: a newer pykep
+  release that drops or relaxes the heyoka==7.10.1 pin, after which pykep's
+  blocked_on entry should be changed and this file deleted.
