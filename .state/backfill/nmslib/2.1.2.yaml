@@ -1,3 +1,21 @@
 status: backfilling
-run: 52999455633
-worker: 53006278624
+run: null
+notes: |
+  Run 52999455633 (attempt 1): all five build jobs (cp311, cp312, cp313,
+  cp314, cp314t manylinux) failed in about 4 minutes while installing the
+  build dependencies: "No matching distribution found for numpy>=1.10.0".
+  Cause: cibw-environment-linux sets CIBW_ENVIRONMENT_LINUX, which replaces
+  the CIBW_ENVIRONMENT of _build-cibuildwheel.yml that carries
+  PIP_EXTRA_INDEX_URL, so the RISE index (riscv64 numpy and scipy) was never
+  used. First fix for this problem: the "nmslib: fix build" commit adds
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux.
+  Local check under QEMU in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  (same digest as CI): reproduced the error for cp311 without the index;
+  with it the cp311 wheel built, was repaired to manylinux_2_39_riscv64 and
+  passed python_bindings/tests (39 passed, 4 skipped, 25 min in all).
+  cp314t build dependencies (numpy 2.5.5, scipy 1.18.1) resolve from the
+  index.
+  Next: the orchestrator dispatches the build of 2.1.2 on main; if it fails,
+  read the new run.
