@@ -59,7 +59,7 @@ jobs:
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       cibw-test-requires: pytest
       cibw-test-sources: test
-      cibw-test-command: pytest test
+      cibw-test-command: pytest igwn-segments/test
 
   publish:
     name: Publish igwn-segments ${{ matrix.version }}
