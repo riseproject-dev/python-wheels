@@ -45,33 +45,34 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build pyerfa ${{ matrix.version }} cp39-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build pyerfa ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "pyerfa"
       version: "${{ matrix.version }}"
       repository: "liberfa/pyerfa"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "cp39-abi3-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 90
       checkout-submodules: "true"
-      # setup.py's bdist_wheel_abi3 always tags the wheel cp39-abi3
-      # regardless of the interpreter that builds it (gotcha 34); numpy
-      # (a build and runtime requirement) has no riscv64 wheel for
-      # cp39/cp310 on our registry, so cp311 is the oldest we can build
-      # on. cibuildwheel builds there once and reuses+retests it on
-      # cp312-cp314 via find_compatible_wheel.
-      cibw-build: "cp311-manylinux_riscv64 cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64"
+      # setup.py's bdist_wheel_abi3 forces one fixed abi3 tag (gotcha 34);
+      # patches/pyerfa/<version> moves it and Py_LIMITED_API from 3.9 to
+      # 3.11. cibuildwheel builds on the oldest interpreter of the tag
+      # (gotcha 96) and reuses+retests that wheel on the later ones.
+      patches: true
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64 cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64"
+      cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       # numpy is a build and a runtime requirement, and only our registry
       # has it for riscv64; only-binary keeps a newer PyPI release from
-      # winning the resolution and then compiling from sdist.
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYERFA=${{ matrix.version }}"
+      # winning the resolution and then compiling from sdist. This value
+      # replaces CIBW_ENVIRONMENT, so it carries the registry index too.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYERFA=${{ matrix.version }}"
       cibw-test-extras: "test"
       cibw-test-command: "pytest --pyargs erfa"
 
   verify_wheels:
-    name: Test pyerfa ${{ matrix.version }} cp39-abi3-manylinux_riscv64
+    name: Test pyerfa ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -79,22 +80,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
-      PYERFA_VERSION: ${{ matrix.version }}
+      ARTIFACT: pyerfa-${{ matrix.version }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      WHEEL_TAG: ${{ matrix.wheel-tag }}
+      PLATFORM: ${{ matrix.platform }}
     steps:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: pyerfa-${{ env.PYERFA_VERSION }}-cp39-abi3-manylinux_riscv64
+          name: ${{ env.ARTIFACT }}
           path: wheelhouse
 
       - name: Check wheel contents
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
+          import os, sys, zipfile
           path = sys.argv[1]
-          assert "-cp39-abi3-" in path, path
+          assert len(sys.argv) == 2, sys.argv[1:]
+          name = os.path.basename(path)
+          assert f"-{os.environ['WHEEL_TAG']}-" in name, name
+          assert f"{os.environ['PLATFORM']}_" in name, name
           names = zipfile.ZipFile(path).namelist()
           exts = [n for n in names if n.endswith(".abi3.so")]
           assert exts == ["erfa/ufunc.abi3.so"], exts
@@ -107,6 +113,7 @@ jobs:
               if n.endswith("LICENSE.rst") and ".dist-info/" in n
           ]
           assert licences, names
+          print(name, "ok")
           EOF
 
   publish:

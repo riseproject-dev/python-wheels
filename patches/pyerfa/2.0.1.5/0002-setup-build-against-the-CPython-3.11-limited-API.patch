@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH] setup: build against the CPython 3.11 limited API
+
+Upstream 2.0.1.5 compiles its extension against the CPython 3.9 limited
+API and forces the cp39-abi3 tag. RISE supports CPython 3.11 and newer,
+so this wheel must not promise installation on CPython 3.9 or 3.10:
+define Py_LIMITED_API as 3.11 and tag the wheel cp311-abi3. Upstream
+main has since moved to the 3.12 limited API, after the 2.0.1.5 release.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise CPython 3.9 compatibility]
+
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+diff --git a/setup.py b/setup.py
+index 7c3a590..075fe22 100644
+--- a/setup.py
++++ b/setup.py
+@@ -36,8 +36,8 @@ class bdist_wheel_abi3(bdist_wheel):
+         python, abi, plat = super().get_tag()
+ 
+         if USE_PY_LIMITED_API and python.startswith("cp"):
+-            # on CPython, our wheels are abi3 and compatible back to 3.9
+-            return "cp39", "abi3", plat
++            # on CPython, our wheels are abi3 and compatible back to 3.11
++            return "cp311", "abi3", plat
+ 
+         return python, abi, plat
+ 
+@@ -165,7 +165,7 @@ def get_extensions():
+             raise RuntimeError('missing "configure" script in "liberfa/erfa"')
+ 
+     if USE_PY_LIMITED_API:
+-        define_macros.append(("Py_LIMITED_API", "0x30900f0"))
++        define_macros.append(("Py_LIMITED_API", "0x30b00f0"))
+ 
+     erfa_ext = NumpyExtension(
+         name="erfa.ufunc",
