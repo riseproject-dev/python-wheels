@@ -1,3 +1,30 @@
 status: backfilling
-run: 52978809836
-worker: 52980837591
+run: null
+notes: |
+  Run 52978809836 (attempt 1): all four build jobs failed at checkout,
+  because github.com/AdityaVishwakarmaIN/kyrax is gone (404 to git and the
+  API, and the account no longer lists it). Run 44158629224 of 2026-11-17
+  failed the same way. No fork, mirror or Software Heritage copy exists, and
+  aiveratech/Kyrax is an unrelated project.
+  Fix commit "kyrax: fix build":
+  - the build fetches the PyPI sdist (sha256 checked against PyPI) and
+    applies patches/kyrax/1.0.7/ (gotcha 156);
+  - the sdist has no tests, so pytest is replaced by an openpyxl -> kyrax
+    round trip into pandas, polars and pyarrow; the test install takes
+    polars-runtime-32 as binary only, because RISE has 2.1.0 and PyPI's
+    polars 2.2.0 pins 2.2.0;
+  - the floor: the workflow built cp310-abi3, while the setup matrix wants
+    cp311-abi3. A patch moves pyo3 to abi3-py311, the leg builds with
+    python3.11, and the wheel check asserts the tag.
+  Local check under QEMU: in manylinux_2_39_riscv64
+  (sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420),
+  the fetch step and a maturin build took 62 min and gave
+  kyrax-1.0.7-cp311-abi3-manylinux_2_39_riscv64.whl. In porting-agent
+  ubuntu-24.04-riscv (linux/riscv64
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5),
+  the manylinux check, import and round-trip steps passed on CPython 3.12.
+  Not checked locally: cp314t and the musllinux legs, which passed in PR run
+  42509414389 with the same build step.
+  Next: once the orchestrator's build on main is done, check all four legs
+  and the publish. If cp314t fails, look at the abi3-py311 feature under a
+  free-threaded interpreter first.
