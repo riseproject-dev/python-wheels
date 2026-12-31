@@ -1,43 +1,58 @@
 status: porting
 version: 0.24.2
-worker: 52878516453
+run: null
 notes: |
-  Rechecked 2026-12-29. Every runtime dependency now has a riscv64 wheel, so
-  the port can go ahead. The targets are cp311 and cp312 manylinux.
+  2026-12-31: first port commit on package/vineyard (build-vineyard.yml, two
+  patches, patched: true on 0.24.2). Waiting for the orchestrator to dispatch
+  the build of the pull request.
 
-  Gap: PyPI vineyard 0.24.2 (latest) ships only manylinux2014 x86_64/aarch64
-  wheels for cp36-cp312, with no sdist. pypi.riseproject.dev/simple/vineyard/
-  returns 404. main has no build-vineyard.yml, and no pull request exists on
-  package/vineyard. The port has to build from the git tag v0.24.2 of
-  https://github.com/v6d-io/v6d (not archived). License: Apache-2.0 (LICENSE
-  at the tag).
+  Gap (rechecked): PyPI vineyard 0.24.2 is still the latest, with
+  manylinux2014 x86_64/aarch64 wheels only and no sdist;
+  pypi.riseproject.dev/simple/vineyard/ is 404. Targets: cp311, cp312
+  manylinux. Built from the v6d tag v0.24.2 with submodules.
 
-  Runtime deps of the 0.24.2 wheel (unconditional Requires-Dist), all on RISE
-  for cp311 and cp312:
-  - vineyard-bdist==0.24.2: built here (build-vineyard-bdist.yml). The
-    py3-none-manylinux_2_39_riscv64 wheel is on RISE.
-  - etcd-distro: built here, the 3.5.1 riscv64 wheel is on RISE.
-  - pyarrow: 26.0.1 cp311 and cp312 manylinux/musllinux wheels are on RISE.
-  - numpy (2.4.3), pandas (3.1.2), pyyaml (6.0.4), psutil (7.2.2 cp311-abi3):
-    on RISE.
-  - argcomplete, click, makefun, sortedcontainers, treelib, setuptools: pure
-    Python. lazy-import is sdist-only and pure Python.
-  The build and test resolvers need PIP_EXTRA_INDEX_URL=
-  https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true.
+  Workflow shape: build_deps (one job per version, manylinux_2_39 container)
+  builds static glog 0.5.0, gflags 2.2.2 and Arrow 11.0.0 with upstream's
+  Dockerfile.manylinux1 flags into /opt/vineyard-deps, and uploads it as a
+  tarball. build_wheels (setup matrix) extracts it at the same path, runs
+  upstream's cmake flags from Dockerfile.manylinux1-wheel, builds
+  vineyard_client_python, runs setup.py bdist_wheel and auditwheel repair
+  (no policy override needed, nothing grafted), and asserts tag, _C .so and
+  the licence files. test_wheels runs upstream's python/vineyard/{core,data,
+  shared_memory} pytest suites on the installed wheel against vineyardd from
+  vineyard-bdist (--meta=local, --size=8Gi, rpc port 9600), with
+  setuptools<81 because vineyard.deploy imports pkg_resources.
 
-  Upstream's wheel recipe (docker/pypa/Dockerfile.manylinux1-wheel) builds
-  only the vineyard_client_python and vineyard_llm_python targets, with
-  BUILD_VINEYARD_SERVER/IO/GRAPH=OFF. It needs a minimal static Apache Arrow
-  C++ (docker/pypa/Dockerfile.manylinux1: CSV/filesystem/IPC, no
-  Parquet/S3/gRPC), glog and gflags built from source, and the vendored
-  pybind11, mimalloc and libcuckoo submodules (checkout with submodules). The
-  sources have no x86 intrinsics. USE_LIBUNWIND is soft-optional. Boost,
-  etcd-cpp-apiv3 and the redis libraries are needed only by the server build,
-  which vineyard-bdist covers.
+  Patches:
+  - 0001 backports pybind11 a18c10f (#4805): with CMake >= 3.27, v6d forces
+    FindPython mode and the vendored pybind11 2.11.0.dev1 requires libpython,
+    which manylinux lacks. Upstream pins CMake 3.25; no riscv64 CMake wheel
+    below 3.27 exists.
+  - 0002 fixes src/common/util/typename.h: GCC 14 prints "const std::string"
+    in __PRETTY_FUNCTION__, so the fixed-offset slice yields
+    " T = vineyard::Blob", the object factory never matches, and
+    Client.get() returns a bare vineyard._C.Object (test_bytes, the dataframe
+    and arrow resolver tests all failed locally for this reason). Checked
+    natively: patched GCC 14 names are byte-identical to unpatched GCC 10
+    (upstream's compiler); GCC 10 and Clang 18 are unchanged. Still unfixed
+    on v6d main.
 
-  Risks: building Arrow C++ from source makes the job long; the Arrow C++
-  version should match what upstream's Dockerfile pins, not the pyarrow
-  runtime version. Upstream classifiers stop at 3.12; the cp312 wheel exists
-  upstream, so both targets are real. A smoke test can import vineyard and
-  start a local vineyardd from vineyard-bdist (upstream's python tests need a
-  running server and etcd).
+  Local run (porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+  build image quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  QEMU binfmt flags POCF): deps 45 min, cp312 wheel 20 min (with 0001 only),
+  then the suites: 185 collected. Before 0002, test_bytes and most resolver
+  tests failed as above. The 120-minute budget ran out before a rebuild with
+  0002, so the patched wheel is left to CI. The test-dependency resolution
+  for cp311 and cp312 picks only riscv64 wheels from RISE.
+
+  For the next worker:
+  - test_memory_trim fails under QEMU only: qemu-user ignores
+    madvise(MADV_REMOVE), so /proc/meminfo Shmem never drops. It stays in the
+    suite; on a real runner a failure there is real.
+  - test_remote_blob_create_and_get_large_object (240 MB over RPC) took over
+    25 minutes under QEMU and failed. That was before 0002, so its cause is
+    unconfirmed. If it or other RPC tests still fail with 0002, check whether
+    vineyardd in vineyard-bdist (also built with GCC 14, no typename patch)
+    has the same type_name<T>() defect on the server side.
+  - test_wheels has timeout-minutes 180 for the RPC tests.
