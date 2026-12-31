@@ -54,7 +54,9 @@ jobs:
       artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       timeout-minutes: 120
       # cibuildwheel 4.2.0 rejects upstream's removed `cpython-freethreading` enable group (gotcha 184).
+      # Only 27.1.0 and older carry that patch: upstream dropped the group in 27.2.0.
       patches: true
+      patches-required: false
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       cibw-musllinux-riscv64-image: quay.io/pypa/musllinux_1_2_riscv64
       # cibuildwheel 4.x copies the whole checkout to /project and runs before-all there, not in the package directory,
