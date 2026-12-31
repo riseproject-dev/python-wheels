@@ -1,0 +1,598 @@
+From eab24a863818c0a41a2c8cb10c85c02bde5dd26d Mon Sep 17 00:00:00 2001
+From: Eric Shi <ershi@nvidia.com>
+Date: Wed, 24 Jun 2026 22:45:42 -0700
+Subject: [PATCH] Remove Python fastcall support
+
+Upstream-Status: Backport [https://github.com/NVIDIA/warp/commit/6084058871adf5193bb9e737ed699bbb0c5d3545]
+
+v1.14.0 compiles warp/native/fastcall.cpp into warp.so against the Python.h
+of the build interpreter (cp312) with Py_LIMITED_API=0x030a0000. The
+limited API of a regular CPython does not match the object layout of a
+free-threaded one, and importing the wheel under cp314t and calling
+wp.float16 conversions crashes with a segmentation fault. Upstream removed
+the fast-call path in v1.16.0, so that warp.so has no Python C API
+dependency and loads under regular and free-threaded CPython alike.
+
+The CHANGELOG.md hunk is left out, and so are the root CMakeLists.txt and
+tools/cmake/WarpDependencies.cmake hunks, which v1.14.0 does not have.
+---
+ asv/benchmarks/fastcall.py                    | 77 ----------------
+ build_lib.py                                  |  1 -
+ docs/user_guide/installation.rst              |  1 -
+ warp/_src/build_dll.py                        | 57 ++----------
+ warp/_src/context.py                          | 23 -----
+ .../cpp/02_apic_visualization/CMakeLists.txt  | 11 ---
+ .../cpp/02_apic_visualization/Makefile        |  4 +-
+ .../03_apic_visualization_cpu/CMakeLists.txt  | 11 ---
+ .../cpp/03_apic_visualization_cpu/Makefile    |  4 +-
+ warp/native/fastcall.cpp                      | 75 ----------------
+ warp/native/warp.map                          |  1 -
+ warp/tests/test_fastcall.py                   | 89 -------------------
+ warp/tests/unittest_suites.py                 |  3 -
+ 13 files changed, 8 insertions(+), 349 deletions(-)
+ delete mode 100644 asv/benchmarks/fastcall.py
+ delete mode 100644 warp/native/fastcall.cpp
+ delete mode 100644 warp/tests/test_fastcall.py
+
+diff --git a/asv/benchmarks/fastcall.py b/asv/benchmarks/fastcall.py
+deleted file mode 100644
+index 1f0a56b6..00000000
+--- a/asv/benchmarks/fastcall.py
++++ /dev/null
+@@ -1,77 +0,0 @@
+-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+-# SPDX-License-Identifier: Apache-2.0
+-#
+-# Licensed under the Apache License, Version 2.0 (the "License");
+-# you may not use this file except in compliance with the License.
+-# You may obtain a copy of the License at
+-#
+-# http://www.apache.org/licenses/LICENSE-2.0
+-#
+-# Unless required by applicable law or agreed to in writing, software
+-# distributed under the License is distributed on an "AS IS" BASIS,
+-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-# See the License for the specific language governing permissions and
+-# limitations under the License.
+-
+-import warp as wp
+-
+-
+-class HalfFloatConversion:
+-    """Benchmark half-float conversion via METH_FASTCALL and ctypes paths."""
+-
+-    # Short fastcall loops can hide scheduler noise in millisecond-scale
+-    # samples. Keep those samples near 0.05-0.10 ms and compensate with more
+-    # ASV repeats. The single-conversion ctypes benchmarks still use larger
+-    # inner loops; only the round-trip ctypes benchmark uses a shorter loop
+-    # because it performs two ctypes calls per iteration.
+-    repeat = 300
+-    number = 1
+-    warmup_time = 0.1
+-    min_run_count = 10
+-
+-    def setup(self):
+-        wp.init()
+-        self.core = wp._src.context.runtime.core
+-        # On older revisions without fastcall, core.ctypes doesn't exist.
+-        # Fall back to core itself so the ctypes benchmarks measure the baseline.
+-        self.ctypes = self.core.ctypes if hasattr(self.core, "ctypes") else self.core
+-
+-    def time_float_to_half_bits_fastcall(self):
+-        fn = self.core.wp_float_to_half_bits
+-        for _ in range(2_000):
+-            fn(1.0)
+-
+-    def time_float_to_half_bits_ctypes(self):
+-        fn = self.ctypes.wp_float_to_half_bits
+-        for _ in range(5_000):
+-            fn(1.0)
+-
+-    def time_half_bits_to_float_fastcall(self):
+-        fn = self.core.wp_half_bits_to_float
+-        for _ in range(2_000):
+-            fn(0x3C00)
+-
+-    def time_half_bits_to_float_ctypes(self):
+-        fn = self.ctypes.wp_half_bits_to_float
+-        for _ in range(5_000):
+-            fn(0x3C00)
+-
+-    def time_round_trip_fastcall(self):
+-        to_half = self.core.wp_float_to_half_bits
+-        to_float = self.core.wp_half_bits_to_float
+-        for _ in range(2_000):
+-            to_float(to_half(1.0))
+-
+-    def time_round_trip_ctypes(self):
+-        to_half = self.ctypes.wp_float_to_half_bits
+-        to_float = self.ctypes.wp_half_bits_to_float
+-        for _ in range(100):
+-            to_float(to_half(1.0))
+-
+-
+-# Longer samples make this short benchmark less sensitive to CPU state shifts.
+-HalfFloatConversion.time_float_to_half_bits_fastcall.number = 10
+-HalfFloatConversion.time_float_to_half_bits_fastcall.repeat = 2_000
+-HalfFloatConversion.time_half_bits_to_float_fastcall.repeat = 2_000
+-HalfFloatConversion.time_round_trip_fastcall.repeat = 2_000
+-HalfFloatConversion.time_round_trip_ctypes.repeat = 20_000
+diff --git a/build_lib.py b/build_lib.py
+index ce9af1ce..08ed14dd 100644
+--- a/build_lib.py
++++ b/build_lib.py
+@@ -514,7 +514,6 @@ def main(argv: list[str] | None = None) -> int:
+             "native/texture.cpp",
+             "native/mathdx.cpp",
+             "native/coloring.cpp",
+-            "native/fastcall.cpp",
+         ]
+         warp_cpp_paths = [os.path.join(build_path, cpp) for cpp in cpp_sources]
+ 
+diff --git a/docs/user_guide/installation.rst b/docs/user_guide/installation.rst
+index 9d38a75c..511b3193 100644
+--- a/docs/user_guide/installation.rst
++++ b/docs/user_guide/installation.rst
+@@ -152,7 +152,6 @@ For developers who want to build the library themselves the following tools are
+ 
+ * (Windows) Microsoft Visual Studio, minimum version 2019
+ * (Linux) GCC, minimum version 9.4
+-* (Linux) Python development headers, e.g. ``libpython3-dev`` (v3.10+)
+ * `CUDA Toolkit <https://developer.nvidia.com/cuda-toolkit>`_, minimum version 12.0
+ * `Git Large File Storage <https://git-lfs.com>`_
+ 
+diff --git a/warp/_src/build_dll.py b/warp/_src/build_dll.py
+index 51dfd86d..68b458dc 100644
+--- a/warp/_src/build_dll.py
++++ b/warp/_src/build_dll.py
+@@ -12,7 +12,6 @@ import re
+ import shutil
+ import subprocess
+ import sys
+-import sysconfig
+ import time
+ 
+ from warp._src.utils import ScopedTimer
+@@ -521,14 +520,6 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+ 
+     native_dir = os.path.join(warp_home, "native")
+ 
+-    # Validate Python development headers for fastcall.cpp
+-    python_include_dir = sysconfig.get_path("include")
+-    if not python_include_dir or not os.path.isfile(os.path.join(python_include_dir, "Python.h")):
+-        raise RuntimeError(
+-            f"Python development headers not found (looked in {python_include_dir}).\n"
+-            f"Install the Python development package, e.g.: `sudo apt install libpython{sys.version_info.major}.{sys.version_info.minor}-dev`"
+-        )
+-
+     if cu_paths:
+         # check CUDA Toolkit version
+         ctk_version = get_cuda_toolkit_version(cuda_home)
+@@ -648,8 +639,6 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+                 extra_flags = ""
+                 if "clang/clang.cpp" in cpp_path.replace("\\", "/"):
+                     extra_flags = " /wd4624"  # suppress C4624: destructor was implicitly defined as deleted
+-                if "fastcall.cpp" in cpp_path:
+-                    extra_flags += f' /I"{python_include_dir}" /DPy_LIMITED_API=0x030a0000'  # Python 3.10
+                 cpp_cmd = f'"{args.host_compiler}" {cpp_flags}{extra_flags} -c "{cpp_path}" /Fo"{cpp_out}"'
+                 cpp_cmds.append(cpp_cmd)
+ 
+@@ -712,12 +701,6 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+                 elapsed = (time.perf_counter_ns() - wall_clock) / 1000000.0
+                 print(f"build took {elapsed:.2f} ms ({args.jobs:d} workers)")
+ 
+-        # Python stable ABI library for fastcall.cpp. /DELAYLOAD defers loading
+-        # python3.dll until a Python C API function is actually called -- without
+-        # it, warp.dll cannot be LoadLibrary'd from non-Python C++ hosts.
+-        python_libs_dir = os.path.join(sys.base_prefix, "libs")
+-        linkopts.append(f'python3.lib /LIBPATH:"{python_libs_dir}" /DELAYLOAD:python3.dll delayimp.lib')
+-
+         with ScopedTimer("link", active=args.verbose):
+             link_cmd = f'"{host_linker}" {" ".join(linkopts + libs)} /out:"{dll_path}"'
+             run_cmd(link_cmd)
+@@ -771,8 +754,6 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+                 cpp_out = cpp_path + _obj_tag + ".o"
+                 ld_inputs.append(quote(cpp_out))
+                 extra_flags = ""
+-                if "fastcall.cpp" in cpp_path:
+-                    extra_flags = f' -I"{python_include_dir}" -DPy_LIMITED_API=0x030a0000'  # Python 3.10
+                 cpp_cmd = f'{cpp_compiler} {cpp_flags}{extra_flags} -c "{cpp_path}" -o "{cpp_out}"'
+                 cpp_cmds.append(cpp_cmd)
+ 
+@@ -840,12 +821,10 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+                 elapsed = (time.perf_counter_ns() - wall_clock) / 1000000.0
+                 print(f"build took {elapsed:.2f} ms ({args.jobs:d} workers)")
+ 
+-        # Python C API function symbols from fastcall.cpp are left unresolved at link
+-        # time and resolved lazily on first call by the interpreter. A post-link nm/readelf
+-        # check (below) verifies no eagerly-resolved data symbols remain.
+         if sys.platform == "darwin":
+-            # macOS linker rejects undefined symbols by default; this is the standard
+-            # convention for Python extensions (used by CPython, pybind11).
++            # macOS linker rejects undefined symbols by default. Permit dynamic
++            # lookup here, then validate below so unexpected unresolved symbols
++            # produce a consistent diagnostic across platforms.
+             opt_undefined = "-Wl,-undefined,dynamic_lookup"
+             opt_exclude_libs = ""
+             opt_static_runtime = ""
+@@ -863,7 +842,6 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+             link_cmd = f"{cpp_compiler} {version} -shared -Wl,-rpath,'{origin}' {opt_static_runtime} {opt_undefined} {opt_exclude_libs}{sanitize_ld} -o '{dll_path}' {' '.join(ld_inputs + libs)}"
+             run_cmd(link_cmd)
+ 
+-            # Verify that only Python C API symbols are truly undefined.
+             # Platform-specific paths collect all undefined symbol names.
+             undefined = []
+             if sys.platform == "darwin":
+@@ -881,7 +859,7 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+             else:
+                 # readelf --dyn-syms lists dynamic symbols with type info. Symbols
+                 # from linked dependencies (glibc, libm) have type FUNC or OBJECT,
+-                # while truly undefined symbols (e.g. Python C API) have type NOTYPE.
++                # while truly undefined symbols have type NOTYPE.
+                 # Format: "  54: 0...0  0 NOTYPE  GLOBAL DEFAULT  UND PyFloat_FromDouble"
+                 readelf_output = subprocess.check_output(["readelf", "-W", "--dyn-syms", dll_path])
+                 for line in readelf_output.decode().splitlines():
+@@ -892,31 +870,8 @@ def build_dll_for_arch(args, dll_path, cpp_paths, cu_paths, arch, libs: list[str
+                     if sym_bind == "GLOBAL" and sym_ndx == "UND" and sym_type == "NOTYPE":
+                         undefined.append(sym_name)
+ 
+-            unexpected = [sym for sym in undefined if not sym.startswith(("Py", "_Py"))]
+-            if unexpected:
+-                raise RuntimeError("Unexpected undefined symbols in " + dll_path + ":\n" + "\n".join(unexpected))
+-
+-            # Forbid eagerly-resolved Python data symbol references. Function imports
+-            # go through PLT/GOT (R_*_JUMP_SLOT) and are lazily bound; data imports use
+-            # R_*_GLOB_DAT and are resolved at load time, which would break dlopen()
+-            # from non-Python C++ hosts.
+-            if sys.platform != "darwin":
+-                relocs_output = subprocess.check_output(["readelf", "-r", "--wide", dll_path])
+-                eager_py_data = []
+-                for line in relocs_output.decode().splitlines():
+-                    fields = line.split()
+-                    if len(fields) < 5 or "GLOB_DAT" not in fields[2]:
+-                        continue
+-                    sym_name = fields[4]
+-                    if sym_name.startswith(("Py", "_Py")):
+-                        eager_py_data.append(sym_name)
+-                if eager_py_data:
+-                    raise RuntimeError(
+-                        "Eagerly-resolved Python data symbols in "
+-                        + dll_path
+-                        + " (would break loading from non-Python hosts):\n"
+-                        + "\n".join(eager_py_data)
+-                    )
++            if undefined:
++                raise RuntimeError("Unexpected undefined symbols in " + dll_path + ":\n" + "\n".join(undefined))
+ 
+             # Strip symbols to reduce the binary size
+             if mode == "release":
+diff --git a/warp/_src/context.py b/warp/_src/context.py
+index 5192129a..2f23e5a2 100644
+--- a/warp/_src/context.py
++++ b/warp/_src/context.py
+@@ -10,9 +10,7 @@ import enum
+ import functools
+ import hashlib
+ import importlib
+-import importlib.machinery
+ import importlib.metadata
+-import importlib.util
+ import inspect
+ import io
+ import itertools
+@@ -5958,27 +5956,6 @@ class Runtime:
+                 getattr(self.core, name).argtypes = []
+                 getattr(self.core, name).restype = restype
+ 
+-        # Load the METH_FASTCALL module from the same native library and override
+-        # the ctypes bindings on self.core with faster versions. If the module fails
+-        # to load, the ctypes versions remain in place as a fallback. This must happen
+-        # after the ctypes argtypes/restype setup above, since the override replaces
+-        # ctypes function objects with plain Python callables that lack those attributes.
+-        self.fastcall = None
+-        try:
+-            loader = importlib.machinery.ExtensionFileLoader("_warp_fastcall", warp_lib)
+-            spec = importlib.util.spec_from_file_location("_warp_fastcall", warp_lib, loader=loader)
+-            fastcall = importlib.util.module_from_spec(spec)
+-            spec.loader.exec_module(fastcall)
+-            self.fastcall = fastcall
+-            self.core.ctypes = types.SimpleNamespace()
+-            for name in dir(fastcall):
+-                if name.startswith("wp_"):
+-                    # Save the original ctypes function before overriding, for testing.
+-                    setattr(self.core.ctypes, name, getattr(self.core, name))
+-                    setattr(self.core, name, getattr(fastcall, name))
+-        except Exception as e:
+-            log_warning(f"Failed to load _warp_fastcall module: {e}. Falling back to ctypes.")
+-
+         # Initialize with version verification
+         error = self.core.wp_init(warp.config.version.encode("utf-8"))
+ 
+diff --git a/warp/examples/cpp/02_apic_visualization/CMakeLists.txt b/warp/examples/cpp/02_apic_visualization/CMakeLists.txt
+index b44cb3a5..46b88099 100644
+--- a/warp/examples/cpp/02_apic_visualization/CMakeLists.txt
++++ b/warp/examples/cpp/02_apic_visualization/CMakeLists.txt
+@@ -142,17 +142,6 @@ target_link_libraries(02_apic_visualization
+     warp::runtime
+ )
+ 
+-# warp.so contains lazily-resolved Python C API function references that
+-# are deferred to runtime by -Wl,-z,lazy in the warp.so build, so non-Python
+-# C++ hosts can dlopen the library. The static linker still tries to resolve
+-# them at link time; tell it to defer unresolved shared-lib symbols to
+-# runtime instead. The smoke path never calls these symbols.
+-# Remove once `nm -D --undefined-only warp/bin/warp.so | grep Py` is empty.
+-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+-    target_link_options(02_apic_visualization PRIVATE
+-        "LINKER:--unresolved-symbols=ignore-in-shared-libs")
+-endif()
+-
+ # On Windows, copy the warp DLL to the output directory
+ if(WIN32)
+     get_filename_component(WARP_LIB_DIR "${WARP_LIB}" DIRECTORY)
+diff --git a/warp/examples/cpp/02_apic_visualization/Makefile b/warp/examples/cpp/02_apic_visualization/Makefile
+index 2d109e7c..fa7e80f0 100644
+--- a/warp/examples/cpp/02_apic_visualization/Makefile
++++ b/warp/examples/cpp/02_apic_visualization/Makefile
+@@ -63,10 +63,8 @@ NVCC_FLAGS := -std=c++17 \
+ # Platform-specific linker flags
+ # nvcc requires -Xlinker (or -Xcompiler) to forward flags to the host linker;
+ # bare -Wl,... is rejected as an unknown nvcc option.
+-# The trailing --unresolved-symbols flag tolerates Py* references in
+-# warp.so; see CMakeLists.txt for full rationale.
+ ifeq ($(UNAME_S),Linux)
+-    LDFLAGS := -lcuda -lcudart -lGL -lglfw -L$(WARP_LIB) -l:warp.so -Xlinker -rpath -Xlinker $(WARP_LIB) -Xlinker --unresolved-symbols=ignore-in-shared-libs
++    LDFLAGS := -lcuda -lcudart -lGL -lglfw -L$(WARP_LIB) -l:warp.so -Xlinker -rpath -Xlinker $(WARP_LIB)
+ else ifeq ($(UNAME_S),Darwin)
+     $(error macOS is not supported - CUDA not available on macOS)
+ else
+diff --git a/warp/examples/cpp/03_apic_visualization_cpu/CMakeLists.txt b/warp/examples/cpp/03_apic_visualization_cpu/CMakeLists.txt
+index 701dd411..9a4c4179 100644
+--- a/warp/examples/cpp/03_apic_visualization_cpu/CMakeLists.txt
++++ b/warp/examples/cpp/03_apic_visualization_cpu/CMakeLists.txt
+@@ -111,17 +111,6 @@ target_link_libraries(03_apic_visualization_cpu
+     warp::runtime
+ )
+ 
+-# warp.so contains lazily-resolved Python C API function references that
+-# are deferred to runtime by -Wl,-z,lazy in the warp.so build, so non-Python
+-# C++ hosts can dlopen the library. The static linker still tries to resolve
+-# them at link time; tell it to defer unresolved shared-lib symbols to
+-# runtime instead. The smoke path never calls these symbols.
+-# Remove once `nm -D --undefined-only warp/bin/warp.so | grep Py` is empty.
+-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+-    target_link_options(03_apic_visualization_cpu PRIVATE
+-        "LINKER:--unresolved-symbols=ignore-in-shared-libs")
+-endif()
+-
+ # On Windows, copy the warp DLLs to the output directory
+ if(WIN32)
+     get_filename_component(WARP_LIB_DIR "${WARP_LIB}" DIRECTORY)
+diff --git a/warp/examples/cpp/03_apic_visualization_cpu/Makefile b/warp/examples/cpp/03_apic_visualization_cpu/Makefile
+index 1b9c6b09..0857ccc5 100644
+--- a/warp/examples/cpp/03_apic_visualization_cpu/Makefile
++++ b/warp/examples/cpp/03_apic_visualization_cpu/Makefile
+@@ -57,10 +57,8 @@ CXX_FLAGS := -std=c++17 \
+              -Wall
+ 
+ # Platform-specific linker flags
+-# The trailing --unresolved-symbols flag tolerates Py* references in
+-# warp.so; see CMakeLists.txt for full rationale.
+ ifeq ($(UNAME_S),Linux)
+-    LDFLAGS := -ldl -lGL -lglfw -L$(WARP_LIB) -l:warp.so -Wl,-rpath,$(WARP_LIB) -Wl,--unresolved-symbols=ignore-in-shared-libs
++    LDFLAGS := -ldl -lGL -lglfw -L$(WARP_LIB) -l:warp.so -Wl,-rpath,$(WARP_LIB)
+ else ifeq ($(UNAME_S),Darwin)
+     LDFLAGS := -ldl -framework OpenGL -lglfw -L$(WARP_LIB) -lwarp -Wl,-rpath,$(WARP_LIB)
+ else
+diff --git a/warp/native/fastcall.cpp b/warp/native/fastcall.cpp
+deleted file mode 100644
+index ec2b974a..00000000
+--- a/warp/native/fastcall.cpp
++++ /dev/null
+@@ -1,75 +0,0 @@
+-// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+-// SPDX-License-Identifier: Apache-2.0
+-
+-// METH_FASTCALL wrappers for performance-critical native functions.
+-// Embedded in warp.dll and loaded as a Python extension module via importlib.
+-#include "warp.h"
+-
+-#include <Python.h>
+-
+-// Cached at PyInit time instead of using PyExc_TypeError directly. PyExc_TypeError
+-// is a data import; data symbols are eagerly resolved by the OS loader on every
+-// platform, which prevents warp.dll/so/dylib from being loaded by non-Python C++
+-// hosts. Looking it up via PyImport_AddModule + PyObject_GetAttrString uses only
+-// function imports, which are lazily bound and never resolved unless Python is
+-// actually present in the process.
+-static PyObject* g_python_type_error = nullptr;
+-
+-static PyObject* fastcall_float_to_half_bits(PyObject* self, PyObject* const* args, Py_ssize_t nargs)
+-{
+-    if (nargs != 1) {
+-        PyErr_SetString(g_python_type_error, "float_to_half_bits() takes exactly 1 argument");
+-        return nullptr;
+-    }
+-
+-    double value = PyFloat_AsDouble(args[0]);
+-    if (value == -1.0 && PyErr_Occurred())
+-        return nullptr;
+-
+-    uint16_t bits = wp_float_to_half_bits(static_cast<float>(value));
+-    return PyLong_FromUnsignedLong(bits);
+-}
+-
+-static PyObject* fastcall_half_bits_to_float(PyObject* self, PyObject* const* args, Py_ssize_t nargs)
+-{
+-    if (nargs != 1) {
+-        PyErr_SetString(g_python_type_error, "half_bits_to_float() takes exactly 1 argument");
+-        return nullptr;
+-    }
+-
+-    unsigned long bits = PyLong_AsUnsignedLongMask(args[0]);
+-    if (PyErr_Occurred())
+-        return nullptr;
+-
+-    float value = wp_half_bits_to_float(static_cast<uint16_t>(bits));
+-    return PyFloat_FromDouble(static_cast<double>(value));
+-}
+-
+-// Method names use the wp_ prefix to match the ctypes bindings on runtime.core.
+-// At init time, these override the ctypes versions so all call sites use the
+-// faster path transparently. If the module fails to load, the ctypes versions
+-// remain in place as a fallback.
+-static PyMethodDef fastcall_methods[] = {
+-    { "wp_float_to_half_bits", reinterpret_cast<PyCFunction>(fastcall_float_to_half_bits), METH_FASTCALL,
+-      "Convert a float to float16 bit pattern" },
+-    { "wp_half_bits_to_float", reinterpret_cast<PyCFunction>(fastcall_half_bits_to_float), METH_FASTCALL,
+-      "Convert a float16 bit pattern to float" },
+-    { nullptr, nullptr, 0, nullptr },
+-};
+-
+-static PyModuleDef fastcall_module = {
+-    PyModuleDef_HEAD_INIT, "_warp_fastcall", "Warp METH_FASTCALL native bindings", -1, fastcall_methods,
+-};
+-
+-extern "C" WP_API PyObject* PyInit__warp_fastcall()
+-{
+-    PyObject* builtins = PyImport_AddModule("builtins");
+-    if (!builtins)
+-        return nullptr;
+-
+-    g_python_type_error = PyObject_GetAttrString(builtins, "TypeError");
+-    if (!g_python_type_error)
+-        return nullptr;
+-
+-    return PyModule_Create(&fastcall_module);
+-}
+diff --git a/warp/native/warp.map b/warp/native/warp.map
+index 38f796f8..3f0e0ead 100644
+--- a/warp/native/warp.map
++++ b/warp/native/warp.map
+@@ -2,7 +2,6 @@
+   global:
+     # Symbols to be exported
+     wp_*;
+-    PyInit__warp_fastcall;
+   local:
+     # Hide all other symbols by default
+     *;
+diff --git a/warp/tests/test_fastcall.py b/warp/tests/test_fastcall.py
+deleted file mode 100644
+index 541403e8..00000000
+--- a/warp/tests/test_fastcall.py
++++ /dev/null
+@@ -1,89 +0,0 @@
+-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+-# SPDX-License-Identifier: Apache-2.0
+-
+-import types
+-import unittest
+-
+-import warp as wp
+-
+-wp.init()
+-
+-
+-class TestFastcallAvailable(unittest.TestCase):
+-    """Verify the _warp_fastcall module loaded successfully.
+-
+-    The fastcall module is expected to be available on all supported platforms.
+-    A ctypes fallback exists for unusual setups, but a failure here should be
+-    investigated -- it likely indicates a build or packaging issue.
+-    """
+-
+-    def test_module_loads(self):
+-        self.assertIsNotNone(wp._src.context.runtime.fastcall, "_warp_fastcall module failed to load")
+-
+-
+-# Skip remaining tests if the module didn't load -- a ctypes fallback keeps
+-# Warp functional, but these tests exercise the fastcall path specifically.
+-@unittest.skipIf(wp._src.context.runtime.fastcall is None, "_warp_fastcall not available")
+-class TestFastcall(unittest.TestCase):
+-    """Tests for the _warp_fastcall METH_FASTCALL extension module.
+-
+-    These tests verify the call chain (importlib loading, METH_FASTCALL dispatch,
+-    argument marshalling, return value wrapping) and that the fastcall methods
+-    override the ctypes ones on runtime.core. The underlying native functions
+-    are already exercised by test_fp16, test_types, test_scalar_ops, etc.
+-    """
+-
+-    def test_core_methods_are_overridden(self):
+-        """Verify that runtime.core.wp_* methods are the fastcall versions, not ctypes."""
+-        core = wp._src.context.runtime.core
+-        # Fastcall methods are builtin_function_or_method, ctypes ones are _FuncPtr instances.
+-        self.assertIsInstance(core.wp_float_to_half_bits, types.BuiltinFunctionType)
+-        self.assertIsInstance(core.wp_half_bits_to_float, types.BuiltinFunctionType)
+-
+-    def test_float_to_half_bits(self):
+-        result = wp._src.context.runtime.core.wp_float_to_half_bits(1.0)
+-        self.assertIsInstance(result, int)
+-        self.assertEqual(result, 0x3C00)
+-
+-    def test_half_bits_to_float(self):
+-        result = wp._src.context.runtime.core.wp_half_bits_to_float(0x3C00)
+-        self.assertIsInstance(result, float)
+-        self.assertEqual(result, 1.0)
+-
+-    def test_round_trip(self):
+-        core = wp._src.context.runtime.core
+-        bits = core.wp_float_to_half_bits(1.0)
+-        self.assertEqual(core.wp_half_bits_to_float(bits), 1.0)
+-
+-    def test_consistency_with_ctypes(self):
+-        """Verify all METH_FASTCALL results match the original ctypes path."""
+-        core = wp._src.context.runtime.core
+-        for v in [0.0, 1.0, -1.0, 3.14]:
+-            bits = core.wp_float_to_half_bits(v)
+-            self.assertEqual(bits, core.ctypes.wp_float_to_half_bits(v))
+-            self.assertEqual(core.wp_half_bits_to_float(bits), core.ctypes.wp_half_bits_to_float(bits))
+-
+-    def test_wrong_arg_count(self):
+-        core = wp._src.context.runtime.core
+-        with self.assertRaises(TypeError):
+-            core.wp_float_to_half_bits()
+-        with self.assertRaises(TypeError):
+-            core.wp_float_to_half_bits(1.0, 2.0)
+-        with self.assertRaises(TypeError):
+-            core.wp_half_bits_to_float()
+-
+-    def test_wrong_arg_type(self):
+-        core = wp._src.context.runtime.core
+-        with self.assertRaises(TypeError):
+-            core.wp_float_to_half_bits("not a float")
+-
+-    def test_vec3h_construction(self):
+-        """Verify the fastcall path works through the public API (wp.vec3h)."""
+-        v = wp.vec3h(1.0, 2.0, 3.0)
+-        self.assertEqual(float(v[0]), 1.0)
+-        self.assertEqual(float(v[1]), 2.0)
+-        self.assertEqual(float(v[2]), 3.0)
+-
+-
+-if __name__ == "__main__":
+-    unittest.main(verbosity=2)
+diff --git a/warp/tests/unittest_suites.py b/warp/tests/unittest_suites.py
+index 9ba1eea3..56afe602 100644
+--- a/warp/tests/unittest_suites.py
++++ b/warp/tests/unittest_suites.py
+@@ -164,7 +164,6 @@ def default_suite(test_loader: unittest.TestLoader = unittest.defaultTestLoader)
+     from warp.tests.test_fabricarray import TestFabricArray
+     from warp.tests.test_factory_style_array_annotations import TestFactoryStyleArrayAnnotations
+     from warp.tests.test_fast_math import TestFastMath
+-    from warp.tests.test_fastcall import TestFastcall, TestFastcallAvailable
+     from warp.tests.test_fp16 import TestFp16
+     from warp.tests.test_func import TestFunc
+     from warp.tests.test_future_annotations import TestFutureAnnotations
+@@ -290,8 +289,6 @@ def default_suite(test_loader: unittest.TestLoader = unittest.defaultTestLoader)
+         TestFactoryStyleArrayAnnotations,
+         TestFabricArray,
+         TestFastMath,
+-        TestFastcall,
+-        TestFastcallAvailable,
+         TestFemDiffusionExamples,
+         TestFemExamples,
+         TestFemField,
+-- 
+2.56.1
+
