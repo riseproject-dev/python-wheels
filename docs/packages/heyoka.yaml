@@ -33,10 +33,32 @@ versions:
   - python: 3.15t:manylinux
 - version: 7.15.0
   patched: true
+  tag: heyoka-v7.15.0-20261231084600
   files:
   - python: 3.12:manylinux
+    filename: heyoka-7.15.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: dc0b6526a1bff9071ef3ed2346e216a3c47868dda89cafa7b836a44998966729
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: heyoka-7.15.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: b4256a6b959bfccdadfc90513ecbae53d88092615f38f6697ccb28d27b71527f
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: heyoka-7.15.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 0b233e0793264f6ce490ab058de37ff9b19c2e204440f80e214112ef6a7c08c2
+    requires-python: '>=3.10'
   - python: 3.14t:manylinux
+    filename: heyoka-7.15.0-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 78d2170547dea057f93d46a4ebb2f30d38d36a41aea9064d4299bceb562ebd1a
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: heyoka-7.15.0-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 196966c398e8419e603384fbb558cd959e2c6d8432d52c16f6a00a33be8b58b6
+    requires-python: '>=3.10'
   - python: 3.15t:manylinux
+    filename: heyoka-7.15.0-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 7ff90e15c72cf9527f8485d4293ddb5ad78648c648d1038683fa8f539f9aa747
+    requires-python: '>=3.10'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gmp, mpfr
