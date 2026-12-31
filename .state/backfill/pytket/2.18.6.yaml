@@ -1,3 +1,24 @@
 status: backfilling
-run: 52880516938
-worker: 52897598748
+run: null
+notes: |
+  Run 52880516938 (attempt 1), job 163708003679 "Build pytket 2.18.6
+  manylinux_riscv64": the runner died 2h04m into "Build wheels" with
+  "Fatal glibc error: pthread_mutex_lock.c:130 (___pthread_mutex_lock):
+  assertion failed: mutex->__data.__owner == 0". GitHub kept no job log,
+  so this is a runner flake, not a build error.
+  A rerun would still have failed: the build loop also made a cp310 wheel,
+  and `pipeline publish --validate-only` refuses it as below the CPython
+  3.11 floor. The only earlier green build, of 2.18.1 (run 41914983114),
+  made cp310, cp311 and cp312-abi3 wheels.
+  Fix (local commit "pytket: fix build"): the loop builds only cp311-cp311
+  and cp312-cp312, which give the targets 3.11 and 3.12-abi3.
+  Checked: publish validation on the 2.18.1 artifact wheels with the
+  2.18.1 setup matrix fails with the cp310 wheel and passes without it.
+  The image quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  has both interpreters. Docker and QEMU (binfmt flags POCF) work. No
+  local tket build was run: a native build takes about 3h20m. The
+  porting image is ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
+  This is the first fix for this problem.
+  Next: the new build on main should publish cp311 and cp312-abi3. If the
+  runner dies again in "Build wheels" with no log, look at memory: the job
+  uses 10 GB of swap for tket's boost/eigen units.
