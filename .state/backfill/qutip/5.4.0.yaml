@@ -1,22 +1,34 @@
 status: backfilling
-run: 52853795221
-worker: 52870508389
+run: null
 notes: |
-  Run 52724417866 (attempt 1): all four build jobs (cp312-cp315 manylinux)
-  failed while installing the build requirements: no scipy>=1.13 wheel
-  ("from versions: none"). Cause: cibw-environment-linux sets
-  CIBW_ENVIRONMENT_LINUX, which replaces the CIBW_ENVIRONMENT of
-  _build-cibuildwheel.yml that carries PIP_EXTRA_INDEX_URL, so pip saw only
-  PyPI. qutip 5.4.0 builds with meson-python and needs scipy at build time.
-  Fix (local commit "qutip: fix build", first attempt on this problem): add
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
-  cibw-environment-linux, next to PIP_ONLY_BINARY=numpy,scipy,matplotlib.
-  Local check under QEMU, cibuildwheel 4.2.0 on
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
-  cp312, tests skipped: build deps resolved (scipy 1.18.1, numpy 2.5.5) and
-  the wheel built in 40 minutes; installed with matplotlib from the RISE
-  index, qutip.about() and a mesolve smoke test passed. Porting image
-  digest sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
-  The full pytest suite was not run locally.
-  Next: the orchestrator's new build is the first CI run of the fix. If it
-  fails, check the test step (5.4.0 test suite under -Werror) first.
+  Run 52853795221 (attempt 1) tested the first fix, e0ea31cc6 (RISE index in
+  cibw-environment-linux). That fix worked: all four wheels (cp312-cp315
+  manylinux) built. Every job then failed the test step with "file or
+  directory not found: .../site-packages/qutip/tests": from 5.4.0 the tests
+  are in the top-level tests/ of the source tree, not in the wheel, and the
+  pytest markers are in pyproject.toml. This is a new problem, not a repeat
+  of the first one.
+  Fix (local commit "qutip: fix build", first attempt on this problem):
+  - cibw-test-sources "tests pyproject.toml" for every version but 5.3.x, as
+    upstream's v5.4.0 tests.yml does. _build-cibuildwheel.yml prefixes the
+    paths with qutip/, so the test command cds into qutip/ when qutip/tests
+    exists, and otherwise runs the in-wheel tests as before (5.3.1).
+  - platformdirs added to cibw-test-requires (upstream's runtime_compilation
+    extra). Without it 5.4.0 leaves settings.tmproot unset and compiles no
+    string coefficients, and test_CoeffOptions, test_advance_use and
+    test_coefficient_parallel[loky_pmap] failed locally.
+  Local check under QEMU, cibuildwheel 4.2.0, cp312, on
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
+  with the CI layout (source in qutip/): the wheel built in about 30 min, and
+  pytest read pyproject.toml and collected 23430 items. With the committed
+  config it ran 18422 items, up to 78% in tests/solver/heom, with 18312
+  passed, 104 skipped, 6 xfailed and no failure. It was stopped after 2 h 20
+  min of tests, at the runner's time limit. The other 22% were not run
+  locally. An earlier run without platformdirs timed out (900 s) at
+  test_bofin_solvers.py::test_underdamped_pure_dephasing_model_underdamped_bath
+  while a second build shared the CPU. The same test passed when run alone.
+  Porting image digest
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
+  Next: the orchestrator's new build is the first CI run of this fix. If it
+  fails, look first at the tests after tests/solver/heom (not run locally)
+  and at per-test timeouts in the HEOM tests.
