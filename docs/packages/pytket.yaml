@@ -23,6 +23,13 @@ versions:
   - python: 3.11:manylinux
   - python: 3.12-abi3:manylinux
 - version: 2.18.6
+  tag: pytket-v2.18.6-20261231124855
   files:
   - python: 3.11:manylinux
+    filename: pytket-2.18.6-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 7cbf1201fcb831a54405f5a3c75bf3746874931cf44cbebf7e6f34d79b0b0279
+    requires-python: '>=3.10'
   - python: 3.12-abi3:manylinux
+    filename: pytket-2.18.6-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: c580f1163ead72bd82bf1c9b103ebf9d33d5dcb1a33bff6b945160ab0b71afd7
+    requires-python: '>=3.10'
