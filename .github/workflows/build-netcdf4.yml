@@ -176,6 +176,16 @@ jobs:
       # DDS often enough to be useless as a wheel test (it fails on aarch64
       # too). NO_NET is upstream's own switch for it.
       cibw-test-environment: "NO_NET=1"
+      # Upstream's [tool.cibuildwheel] test-sources and test-command, restated:
+      # cibuildwheel resolves test-sources against its cwd, the workspace root,
+      # where the checkout is the netcdf4/ subdirectory. The reusable workflow
+      # prefixes this input with it, while the pyproject value is left as
+      # written and not found. The sources keep that prefix in test_cwd, so
+      # pytest runs from netcdf4/ there.
+      cibw-test-sources: "test pyproject.toml"
+      cibw-test-command: >-
+        python -c "import netCDF4; print(f'netCDF4 v{netCDF4.__version__}')" &&
+        cd netcdf4 && pytest -s -rxs -v test
 
   verify_wheels:
     name: Test netCDF4 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
