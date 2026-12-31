@@ -1,0 +1,30 @@
+From 2f89fa4c67afb492a4b17b9bbfbc5f6af2924234 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 07:13:05 +0000
+Subject: [PATCH] pyproject.toml: ship the licences of the vendored libdbus and
+ zstd
+
+The extension compiles libdbus (the vendored feature of keyring, through
+dbus-secret-service and libdbus-sys) and zstd (zstd-sys) into
+dagnet/_native.abi3.so, but the wheel carries only dagnet's own LICENSE.
+List the two licence texts, which the build copies from the cargo registry
+to the project root, so that they land in dist-info/licenses.
+
+Upstream-Status: Inappropriate [licence text for a dependency fetched at build time, not part of the upstream sdist]
+---
+ pyproject.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 96fb1431..d8cd9708 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -8,7 +8,7 @@ dynamic = ["version"]
+ requires-python = ">=3.12"
+ dependencies = ["filelock>=3.16,<4", "obstore>=0.12.1,<0.13", "pathspec>=0.12.1,<2", "zstandard>=0.23,<1", "pydantic-settings>=2,<3", "uuid6>=2024.7.10"]
+ license = "Apache-2.0"
+-license-files = ["LICENSE"]
++license-files = ["LICENSE", "LICENSE.dbus", "LICENSE.zstd"]
+ readme = "README.md"
+ 
+ [project.scripts]
