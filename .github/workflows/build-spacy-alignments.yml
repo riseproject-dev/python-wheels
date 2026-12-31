@@ -89,7 +89,16 @@ jobs:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
           CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
           CIBW_BEFORE_ALL_LINUX: curl -sSf https://sh.rustup.rs | sh -s -- -y
-          CIBW_ENVIRONMENT_LINUX: "PATH=$HOME/.cargo/bin:$PATH"
+          # The musl-hosted riscv64 rustc hung in `rustc --crate-name pyo3` on
+          # one musllinux leg of each of runs 53021736479 (cp312, 53 min) and
+          # 53034188035 (cp315, 113 min), while the other legs compiled that
+          # crate in about a minute (gotchas 636 and 639). One codegen unit
+          # runs LLVM in a single thread for each crate on musllinux, as in
+          # build-sentencex.yml. 16 is cargo's release default, so the
+          # manylinux legs stay as they were.
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH=$HOME/.cargo/bin:$PATH
+            CARGO_PROFILE_RELEASE_CODEGEN_UNITS=${{ matrix.platform == 'musllinux' && '1' || '16' }}
           # Upstream leaves cibuildwheel's test-command empty and runs the suite from
           # tests.yml instead; that is the pytest line below.
           CIBW_TEST_REQUIRES: pytest hypothesis>=5.3.1,<7.0.0
