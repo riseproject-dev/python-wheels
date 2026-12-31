@@ -1,0 +1,162 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/llnl/zfpy-wheels/blob/bae4b6ab9453a50484234496d5f61104a748cea9/.github/workflows/wheels.yml
+name: Build zfpy wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/zfpy.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-zfpy.yml'
+      - 'docs/packages/zfpy.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: zfpy
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build zfpy ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: zfpy
+      version: ${{ matrix.version }}
+      repository: da-wad/zfp
+      ref: ${{ matrix.version }}
+      artifact-tag: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      pre-build: |-
+        grep -qx '    version="${{ matrix.version }}",' setup.py
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-before-build-linux: >-
+        cd {package};
+        pip install numpy cython scikit-build cmake;
+        PYTHON_INCLUDE=$(python -c 'from sysconfig import get_paths; print(get_paths()["include"])');
+        PYTHON_LIB=$(python -c 'import sysconfig; print(sysconfig.get_config_var("LIBDIR"))');
+        mkdir build;
+        cd build;
+        cmake .. -DBUILD_ZFPY=ON -DBUILD_TESTING=OFF -DPYTHON_LIBRARY=$PYTHON_LIB -DPYTHON_INCLUDE_DIR=$PYTHON_INCLUDE;
+        make;
+        cd ..;
+        cp build/lib*/libzfp* /usr/local/lib;
+      cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true"
+      cibw-test-requires: numpy packaging
+      # Upstream's ctest test_numpy needs the CMake-built test_utils module; build it against the same libzfp.
+      cibw-before-test: |-
+        pip install numpy cython setuptools
+        cat > /tmp/zfpy-test-utils-setup.py <<'PY'
+        import os
+        import numpy
+        from Cython.Build import cythonize
+        from setuptools import Extension, setup
+        root = os.environ["ZFP_ROOT"]
+        utils = os.path.join(root, "tests", "utils")
+        lib = os.path.join(root, "build", "lib64")
+        setup(
+            name="zfpy-test-utils",
+            script_args=["build_ext", "--build-lib", "/tmp/zfpy-test-utils", "--build-temp", "/tmp/zfpy-test-utils-build"],
+            ext_modules=cythonize(
+                [
+                    Extension(
+                        "test_utils",
+                        sources=[os.path.join(root, "tests", "python", "test_utils.pyx")]
+                        + [
+                            os.path.join(utils, name)
+                            for name in (
+                                "genSmoothRandNums.c",
+                                "rand64.c",
+                                "fixedpoint96.c",
+                                "stridedOperations.c",
+                                "zfpCompressionParams.c",
+                                "zfpChecksums.c",
+                                "zfpHash.c",
+                            )
+                        ],
+                        define_macros=[("NPY_NO_DEPRECATED_API", "NPY_1_7_API_VERSION")],
+                        include_dirs=[
+                            os.path.join(root, "include"),
+                            os.path.join(root, "python"),
+                            os.path.join(root, "tests", "python"),
+                            os.path.join(root, "tests"),
+                            utils,
+                            root,
+                            numpy.get_include(),
+                        ],
+                        libraries=["zfp", "m"],
+                        library_dirs=[lib],
+                        runtime_library_dirs=[lib],
+                    )
+                ],
+                include_path=[os.path.join(root, "python")],
+                language_level=3,
+            ),
+        )
+        PY
+        ZFP_ROOT={package} python /tmp/zfpy-test-utils-setup.py
+      cibw-test-command: >-
+        cd {package}/tests/python &&
+        PYTHONPATH=/tmp/zfpy-test-utils python test_numpy.py
+
+  gpl_sources:
+    name: Collect GPL sources for zfpy ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: zfpy
+      version: ${{ matrix.version }}
+      # zfp builds with OpenMP, so auditwheel vendors the image's libgomp into zfpy.libs/.
+      packages: gcc
+
+  publish:
+    name: Publish zfpy ${{ matrix.version }}
+    needs: [setup, build_wheels, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: zfpy
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: zfpy-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
