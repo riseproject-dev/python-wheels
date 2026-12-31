@@ -41,25 +41,11 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build arro3-core ${{ matrix.version }} ${{ matrix.tag }}-manylinux_riscv64
+    name: Build arro3-core ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        include:
-          # Upstream builds one abi3 wheel with `-i 3.11 --features abi3-py311`
-          # plus per-interpreter wheels for the free-threaded builds. cp313t is
-          # dropped: the riscv64 manylinux image ships no cp313t.
-          - tag: cp311-abi3
-            # Built on cp311 -- the oldest interpreter the abi3 tag claims --
-            # and re-tested on the newer ones via find_compatible_wheel.
-            build: >-
-              cp311-manylinux_riscv64 cp312-manylinux_riscv64
-              cp313-manylinux_riscv64 cp314-manylinux_riscv64
-            features: --features abi3-py311 --features extension-module
-          - tag: cp314t
-            build: cp314t-manylinux_riscv64
-            features: --features extension-module
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
 
     # maturin globs LICEN[CS]E* relative to the pyproject directory, which
     # in this monorepo is arro3-core/ -- so upstream's published wheels
@@ -74,7 +60,7 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "kylebarron/arro3"
       ref: "py-v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.tag }}-manylinux_riscv64"
+      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 360
       pre-build: |-
         cp LICENSE_MIT LICENSE_APACHE arro3-core/
@@ -271,23 +257,26 @@ jobs:
             assert licenses == ["LICENSE_APACHE", "LICENSE_MIT"], licenses
         EOF
       cibw-package-dir: "arro3-core"
-      # musllinux is dropped: rustup.rs ships no riscv64 musl toolchain.
-      cibw-build: "${{ matrix.build }}"
+      # Upstream builds the abi3 wheel with `-i 3.11 --features abi3-py311`;
+      # it is built on cp311 and tested on the newer interpreters too.
+      cibw-build: "${{ matrix['abi3-floor'] && format('{0}-{1}_riscv64 cp312-{1}_riscv64 cp313-{1}_riscv64 cp314-{1}_riscv64', matrix.python, matrix.platform) || format('{0}-{1}_riscv64', matrix.python, matrix.platform) }}"
       # arro3 ships no [tool.cibuildwheel], so the Rust toolchain its
       # maturin backend needs is installed in-container here.
       cibw-before-all-linux: >
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
       cibw-environment-linux: >
         PATH="$PATH:$HOME/.cargo/bin"
-        MATURIN_PEP517_ARGS="${{ matrix.features }}"
+        MATURIN_PEP517_ARGS="${{ matrix['abi3-floor'] && '--features abi3-py311 --features extension-module' || '--features extension-module' }}"
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
       # Without it pip prefers PyPI's newer numpy, which has no riscv64
       # wheel, and source-builds it in the container.
       cibw-test-environment: "PIP_ONLY_BINARY=numpy"
       cibw-test-requires: "pytest numpy"
       cibw-test-sources: "tests"
+      # cibuildwheel copies the test sources to arro3-core/tests in its
+      # test directory, as they sit in the checkout.
       cibw-test-command: >
-        python -m pytest -v
+        cd arro3-core && python -m pytest -v
         tests/test_riscv64_smoke.py
         tests/core/test_array_reader.py
         tests/core/test_record_batch_reader.py
