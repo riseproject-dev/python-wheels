@@ -1,39 +1,30 @@
 status: porting
 version: 0.3.0
-worker: 52870513382
+run: null
 notes: |
-  Genuine gap: qiskit-mitigation 0.3.0 (latest on PyPI, 2026-12-14) is the
-  first release with a native extension, a Rust/PyO3 cdylib
-  (qiskit_mitigation.slc._accelerate, pyo3 0.29 feature abi3-py311) built
-  with maturin (build-backend "maturin" in pyproject.toml). PyPI has
-  cp311-abi3 wheels for manylinux_2_28 x86_64/aarch64, macOS and Windows,
-  plus an sdist; no riscv64 wheel on PyPI or pypi.riseproject.dev. 0.1.x and
-  0.2.0 were py3-none-any. requires-python >=3.11. No pull request on
-  package/qiskit-mitigation. Target: 3.11-abi3:manylinux (one matrix row).
-  Source https://github.com/Qiskit/qiskit-mitigation, tag 0.3.0; Apache-2.0
-  (LICENSE.txt at the tag, license = "Apache-2.0" in Cargo.toml).
+  Workflow committed on package/qiskit-mitigation (one commit, workflow
+  only, no patches: Cargo.toml already enables pyo3 abi3-py311). Follows
+  upstream's wheels-linux job (wheels-build.yml, cibuildwheel) and keeps
+  the [tool.cibuildwheel] table of pyproject.toml: test-extras test,
+  test-sources test, auditwheel + `pipx run abi3audit --strict`. Overrides
+  only the Linux environment (adds PIP_EXTRA_INDEX_URL/PIP_PREFER_BINARY for
+  the RISE registry) and the test command (asserts the .abi3.so and
+  LICENSE.txt are in the wheel, then upstream's
+  `python -m pytest -p no:doctest test`). Matrix: one cp311-abi3 manylinux
+  row from the setup matrix.
 
-  Runtime dependencies, all available for riscv64 cp311 manylinux:
-  pauli-prop 0.2.1 (built here, cp311-abi3 on RISE; the earlier blocker),
-  qiskit (RISE 2.6.1 cp310-abi3; requirement >=2.3,!=2.6.0,<3),
-  qiskit-aer>=0.17.1 via pauli-prop (RISE 0.18.4 cp311-cp315), rustworkx
-  (RISE 0.18.1 cp310-abi3), numpy, scipy, matplotlib (+contourpy,
-  kiwisolver, pillow), samplomatic 0.22.0 (pure; needs pybase64 - PyPI
-  riscv64 - and meteorjson - RISE 3.13.0 cp311), psutil (RISE cp311-abi3).
-  plotly, narwhals, pylatexenc are pure Python.
+  Local validation (2026-12-31): cibuildwheel 4.2.0 (the version that
+  _build-cibuildwheel.yml pins) on the x86_64 runner with
+  CIBW_ARCHS_LINUX=riscv64 under QEMU (binfmt flags POCF), image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
+  with the workflow's environment and test command. The cargo release
+  build took 6m46s. The wheel is
+  qiskit_mitigation-0.3.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl,
+  and abi3audit reports a 3.11 baseline with no non-abi3 symbols. The full
+  suite passed: 1399 passed in 22 min, 40 min end to end. The test resolver
+  installed only wheels and backtracked to qiskit-ibm-runtime 0.52.0, because
+  0.53.0 pins qiskit-mitigation==0.1.1. The porting-agent image was not used:
+  cibuildwheel drives the manylinux riscv64 image itself.
 
-  Upstream recipe: cibuildwheel 4.3.5 (.github/workflows/wheels-build.yml,
-  called from release.yml) with [tool.cibuildwheel] in pyproject.toml:
-  build cp3??-*, skip cp315 and musllinux, manylinux_2_28 images, Rust via
-  rustup in before-all, PATH includes $HOME/.cargo/bin,
-  RUSTUP_TOOLCHAIN=stable, repair with auditwheel plus
-  `pipx run abi3audit --strict --report`, test-extras ["test"],
-  test-sources ["test"], test-command
-  `python -m pytest -p no:doctest test`. The single cp311-abi3 wheel is
-  tested under every supported Python.
-
-  Risks: the test extra needs qiskit-ibm-runtime>=0.51.0 (pure), whose
-  latest 0.53.0 pins qiskit-mitigation==0.1.1, so pip must backtrack to an
-  older runtime release (0.51/0.52); qiskit-ibm-runtime pulls pydantic-core
-  (PyPI riscv64 cp311 wheels) and ibm-platform-services. Verify abi3audit
-  runs on riscv64 (pipx) or install it with pip.
+  PyPI latest is still 0.3.0. Next: the orchestrator dispatches the build of
+  0.3.0 on the pull request branch. If it fails, repair from that run.
