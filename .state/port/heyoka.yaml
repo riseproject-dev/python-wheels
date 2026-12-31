@@ -1,4 +1,0 @@
-status: queued
-notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - heyoka==7.10.1, for pykep
