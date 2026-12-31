@@ -59,13 +59,16 @@ jobs:
       # has to be passed again here.
       cibw-environment-linux: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy
       cibw-test-requires: pytest pytest-benchmark pytest-doctestplus
-      cibw-test-sources: test
+      # cibuildwheel copies the sources to <test cwd>/igwn-ligolw/, the path
+      # they have under the checkout. pyproject.toml carries upstream's
+      # pytest configuration (doctest_plus).
+      cibw-test-sources: test pyproject.toml
       # test_dtt needs lalsuite's LIGOTimeGPS type, which has no riscv64
       # build anywhere; the rest of the suite (and the tokenizer C
       # extension it covers) needs no optional dependency. pytest-snapshot is
       # left out: test_no_ilwdchar runs igwn_ligolw_no_ilwdchar, which
       # imports lal too, and skips itself without pytest-snapshot.
-      cibw-test-command: pytest test --deselect test/test_array.py::test_dtt
+      cibw-test-command: cd igwn-ligolw && pytest test --deselect test/test_array.py::test_dtt
 
   publish:
     name: Publish igwn-ligolw ${{ matrix.version }}
