@@ -69,15 +69,21 @@ jobs:
           export "$pw_key"
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # cibuildwheel runs from the workspace with package-dir `pysam`, so the `{project}`
+      # paths of upstream's [tool.cibuildwheel] (pyproject.toml) would miss the checkout:
+      # restate before-build and test-command here, where `{project}` is rewritten to
+      # `{project}/pysam` by _build-cibuildwheel.yml.
       # No libcurl-devel in the build image (as build-pybigwig.yml), so htslib configures
       # without remote-URL support; pysam's own tests self-skip on HAVE_LIBCURL for that.
-      # samtools/bcftools aren't packaged for riscv64 on EPEL, so fall back to upstream's
-      # own devtools/emulate-tools.py, already used for the same gap on musllinux.
+      # samtools/bcftools aren't packaged for riscv64 on EPEL, and not at all on musllinux,
+      # so fall back to upstream's own devtools/emulate-tools.py, as upstream does for musl.
       cibw-before-all-linux: |-
-        dnf -y install zlib-devel bzip2-devel xz-devel && ( (dnf -y install epel-release && dnf -y install samtools bcftools htslib-tools) ||
+        if command -v dnf >/dev/null; then dnf -y install zlib-devel bzip2-devel xz-devel; else apk add zlib-dev bzip2-dev xz-dev; fi && ( (command -v dnf >/dev/null && dnf -y install epel-release && dnf -y install samtools bcftools htslib-tools) ||
         for tool in samtools bcftools bgzip tabix; do
         ln -sf {project}/devtools/emulate-tools.py /usr/local/bin/$tool
         done )
+      cibw-before-build: "make -C {project}/htslib distclean"
+      cibw-test-command: "pytest {project}/tests"
   verify_wheels:
     name: Test pysam ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
