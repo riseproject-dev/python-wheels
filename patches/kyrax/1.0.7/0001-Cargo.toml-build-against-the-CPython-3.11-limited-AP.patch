@@ -1,0 +1,35 @@
+From ecd55fa266aae8861de80f5b337c84252d48b8f4 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:27:39 +0000
+Subject: [PATCH] Cargo.toml: build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE publishes no wheel below CPython 3.11]
+
+RISE's distribution floor is CPython 3.11, so the riscv64 wheel must not
+claim cp310-abi3. Compile against the 3.11 limited API (pyo3 abi3-py311)
+so the wheel is genuinely cp311-abi3 rather than renamed. pyo3 still
+disables abi3 for a free-threaded interpreter, so the cp314t wheel is
+unaffected.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ Cargo.toml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index 41418c8..28a5bcf 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -41,7 +41,7 @@ polars-core = { version = ">=0.53", features = [
+     "dtype-datetime",
+     "dtype-duration",
+ ], optional = true }
+-pyo3 = { version = "^0.28", features = ["abi3-py310"], optional = true }
++pyo3 = { version = "^0.28", features = ["abi3-py311"], optional = true }
+ pyo3-arrow = { version = "^0.18", default-features = false, optional = true }
+ pyo3-log = { version = "^0.13.3", optional = true }
+ # turbo fast-path (src/turbo/)
+-- 
+2.56.1
+

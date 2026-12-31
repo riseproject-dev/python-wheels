@@ -3,6 +3,9 @@
 ---
 # This workflow is based on the `check-wheel-build`/`test` jobs of
 # https://github.com/AdityaVishwakarmaIN/kyrax/blob/v1.0.7/.github/workflows/CI.yml
+# That repository is gone (404) and no archive or fork of it exists, so the
+# released PyPI sdist is the closest thing to upstream (gotcha 156). It ships
+# no tests, so the wheel gets a round trip through openpyxl instead.
 name: Build kyrax wheels (riscv64)
 
 on:
@@ -47,22 +50,22 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        # Cargo.toml's pyo3 dependency carries abi3-py310 unconditionally
-        # (gotcha 181), so one abi3 wheel serves every GIL-ful interpreter;
-        # pyo3 disables abi3 under Py_GIL_DISABLED, giving the free-threaded
-        # build its own wheel, same shape as build-pgpq.yml.
-        tag: [cp310-abi3, cp314t]
+        # Cargo.toml's pyo3 dependency carries abi3 unconditionally (gotcha
+        # 181), patched up to abi3-py311 for the CPython floor, so one abi3
+        # wheel serves every GIL-ful interpreter; pyo3 disables abi3 under
+        # Py_GIL_DISABLED, giving the free-threaded build its own wheel, same
+        # shape as build-pgpq.yml.
+        tag: [cp311-abi3, cp314t]
         platform: [manylinux, musllinux]
         include:
-          # Every test module imports pandas or polars, directly or through
-          # the shared python/tests/utils.py, and our registry has neither
-          # for cp314t riscv64 yet (polars-runtime-32 is abi3-only), so the
-          # free-threaded wheel only gets the import smoke test, same as
-          # build-fastexcel.yml's CIBW_TEST_SKIP. The abi3 wheel runs the
-          # suite on cp312, our pyarrow/pandas floor. Neither exists for
-          # musllinux riscv64 at all, so musl wheels get the smoke test only.
-          - tag: cp310-abi3
-            interp: python3.10
+          # The round trip reads into pandas, polars and pyarrow, and our
+          # registry has none of them for cp314t riscv64 yet (polars-runtime-32
+          # is abi3-only), so the free-threaded wheel only gets the import
+          # smoke test, same as build-fastexcel.yml's CIBW_TEST_SKIP. The abi3
+          # wheel runs it on cp312, our pyarrow/pandas floor. None of them
+          # exists for musllinux riscv64, so musl wheels get the smoke test.
+          - tag: cp311-abi3
+            interp: python3.11
             test-interp: python3.12
             run-tests: true
           - tag: cp314t
@@ -79,12 +82,26 @@ jobs:
       UV_ONLY_BINARY: pandas,pyarrow,pillow,numpy
 
     steps:
-      - name: Checkout kyrax v${{ env.KYRAX_VERSION }}
+      - name: Checkout python-wheels
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          repository: AdityaVishwakarmaIN/kyrax
-          ref: v${{ env.KYRAX_VERSION }}
+          path: python-wheels
+          sparse-checkout: patches/kyrax
           persist-credentials: false
+
+      - name: Fetch the kyrax ${{ env.KYRAX_VERSION }} sdist
+        run: |
+          set -euo pipefail
+          read -r url sha256 < <(curl -sSfL "https://pypi.org/pypi/kyrax/${KYRAX_VERSION}/json" \
+            | python3 -c 'import json,sys; u=next(u for u in json.load(sys.stdin)["urls"] if u["packagetype"] == "sdist"); print(u["url"], u["digests"]["sha256"])')
+          curl -sSfL -o "${RUNNER_TEMP}/kyrax.tar.gz" "$url"
+          echo "${sha256}  ${RUNNER_TEMP}/kyrax.tar.gz" | sha256sum -c -
+          tar xzf "${RUNNER_TEMP}/kyrax.tar.gz" --strip-components=1
+          grep -qx "version = \"${KYRAX_VERSION}\"" Cargo.toml
+          for p in python-wheels/patches/kyrax/"${KYRAX_VERSION}"/*.patch; do
+            [ -e "$p" ] || continue
+            patch -p1 --forward < "$p"
+          done
 
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
@@ -96,12 +113,16 @@ jobs:
           container: ${{ env.IMAGE }}
 
       - name: Check the wheel ships the extension
+        env:
+          WHEEL_TAG: ${{ matrix.tag }}
         run: |
           set -euo pipefail
           python3 - dist/*.whl <<'EOF'
           import os, sys, zipfile
           whl = sys.argv[1]
-          assert os.path.basename(whl).startswith(f"kyrax-{os.environ['KYRAX_VERSION']}-"), whl
+          name = os.path.basename(whl)
+          assert name.startswith(f"kyrax-{os.environ['KYRAX_VERSION']}-"), whl
+          assert f"-{os.environ['WHEEL_TAG']}-" in name, whl
           sos = [n for n in zipfile.ZipFile(whl).namelist() if n.endswith(".so")]
           assert any(n.startswith("kyrax/_kyrax") for n in sos), sos
           print(whl, "->", sos)
@@ -131,20 +152,54 @@ jobs:
       - name: Run tests
         if: matrix.run-tests && matrix.platform == 'manylinux'
         run: |
-          # `uv pip install` doesn't read UV_ONLY_BINARY (unlike UV_EXTRA_INDEX_URL/
-          # UV_INDEX_STRATEGY, it has no [env:] binding), so the env-only setting
-          # above is a no-op here: pillow's unbounded ">=9.0" resolved to PyPI's
-          # newest sdist-only release and tried to build from source. Pass
-          # --only-binary on the CLI, which does work, so it backtracks to our
-          # registry's latest wheel-backed release instead.
-          uv pip install --only-binary pandas,pyarrow,pillow,numpy 'pytest>=7.1.3' 'pytest-mock>=3.1' 'pandas>=1.4.4' 'pyarrow>=8.0.0' 'polars>=1' 'openpyxl>=3.1.2,<4' 'xlrd>=2.0.1,<3' 'pillow>=9.0'
-          # python/tests/__init__.py (but no python/__init__.py) makes pytest's default
-          # prepend import mode put `python/` on sys.path[0] (gotcha 25): `import kyrax`
-          # then resolves to the checkout's uncompiled python/kyrax source tree instead
-          # of the wheel just installed into site-packages, so `kyrax._kyrax` 404s even
-          # though the wheel (checked above) ships it. --import-mode=importlib imports
-          # test modules without that sys.path insertion.
-          pytest --import-mode=importlib python/tests --ignore=python/tests/benchmarks -q
+          set -euo pipefail
+          # `uv pip install` doesn't read UV_ONLY_BINARY (it has no [env:]
+          # binding), so pass --only-binary on the CLI: it backtracks to our
+          # registry's latest wheel-backed release instead of a PyPI sdist.
+          uv pip install --only-binary pandas,pyarrow,pillow,numpy,polars-runtime-32 'pandas>=1.4.4' 'pyarrow>=8.0.0' 'polars>=1' 'openpyxl>=3.1.2,<4'
+          mkdir -p "${RUNNER_TEMP}/kyrax-test"
+          cat > "${RUNNER_TEMP}/kyrax-test/roundtrip.py" <<'EOF'
+          import datetime as dt
+          import sys
+          from pathlib import Path
+
+          import kyrax
+          import openpyxl
+
+          path = Path(sys.argv[1]) / "roundtrip.xlsx"
+          wb = openpyxl.Workbook()
+          ws = wb.active
+          ws.title = "first"
+          ws.append(["id", "name", "score", "when"])
+          rows = [(i, f"row {i}", i * 1.5, dt.datetime(2026, 1, 1 + i)) for i in range(1, 21)]
+          for row in rows:
+              ws.append(row)
+          wb.create_sheet("second").append(["only"])
+          wb.save(path)
+
+          reader = kyrax.read_excel(path)
+          assert reader.sheet_names == ["first", "second"], reader.sheet_names
+          sheet = reader.load_sheet(0)
+          assert (sheet.width, sheet.height) == (4, 20), (sheet.width, sheet.height)
+
+          df = sheet.to_pandas()
+          assert list(df.columns) == ["id", "name", "score", "when"], df.columns
+          assert df["id"].tolist() == [r[0] for r in rows], df["id"].tolist()
+          assert df["name"].tolist() == [r[1] for r in rows], df["name"].tolist()
+          assert df["score"].tolist() == [r[2] for r in rows], df["score"].tolist()
+          assert [t.to_pydatetime() for t in df["when"]] == [r[3] for r in rows], df["when"]
+
+          pl_df = kyrax.read_excel(path.read_bytes()).load_sheet_by_name("first").to_polars()
+          assert pl_df.shape == (20, 4), pl_df.shape
+          assert pl_df["name"].to_list() == [r[1] for r in rows]
+
+          batch = reader.load_sheet("first", n_rows=5).to_arrow()
+          assert batch.num_rows == 5, batch.num_rows
+          assert batch.column("score").to_pylist() == [r[2] for r in rows[:5]]
+          print("round trip OK:", kyrax._kyrax.__file__)
+          EOF
+          cd "${RUNNER_TEMP}/kyrax-test"
+          python3 roundtrip.py "${RUNNER_TEMP}/kyrax-test"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
