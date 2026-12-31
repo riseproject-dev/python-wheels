@@ -57,7 +57,12 @@ jobs:
     # has passagemath-conf build givaro, and gsl is built from build/pkgs/gsl's
     # pin, as in build-passagemath-pari.yml. The Singular executables that
     # repair_wheel.py bundles link non-PIE at riscv64's 0x10000 on manylinux
-    # and would SIGSEGV after auditwheel's patchelf (gotcha 595).
+    # and would SIGSEGV after auditwheel's patchelf (gotcha 595). A specs file
+    # raises the base of executables only: -Ttext-segment in LDFLAGS also
+    # moves the shared libraries, so the vendored NTL differs from
+    # passagemath-ntl's, and once libSingular is loaded RTLD_GLOBAL the two
+    # copies mix and polynomial_zz_pex segfaults. Upstream vendors the same
+    # build of NTL in both wheels.
     # repair_wheel.py's passagemath-conf is pinned to the build's release
     # (gotcha 721). passagemath-conf opens its lock file in ~/.sage before
     # creating it. sage_setup's Cython include path is SAGE_SRC, which
@@ -91,12 +96,12 @@ jobs:
                 assert any(n.startswith(module) for n in so_files), (whl, module)
             for data in ("sage_wheels/bin/Singular", "sage_wheels/lib/singular/MOD/gfanlib.so", "sage_wheels/share/singular/LIB/standard.lib", "sage_wheels/share/factory/gftables/961"):
                 assert data in names, (whl, data)
-            libs = {re.sub(r"-[0-9a-f]{8}(?=[.-])", "", n.rsplit("/", 1)[1]).split(".so")[0] for n in names if n.startswith("passagemath_singular.libs/")} - {""}
-            assert {"libSingular-4", "libpolys-4", "libfactory-4", "libomalloc-0", "libsingular_resources-4", "libflint", "libntl", "libgf2x", "libcddgmp", "libmpfr", "libgmp"} <= libs, (whl, libs)
+            libs = {re.sub(r"-[0-9][0-9.]*$", "", re.sub(r"-[0-9a-f]{8}(?=[.-])", "", n.rsplit("/", 1)[1]).split(".so")[0]) for n in names if n.startswith("passagemath_singular.libs/")} - {""}
+            assert {"libSingular", "libpolys", "libfactory", "libomalloc", "libsingular_resources", "libflint", "libntl", "libgf2x", "libcddgmp", "libmpfr", "libgmp"} <= libs, (whl, libs)
             licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
             expected = {"LICENSE"} | {"LICENSE." + name for name in ("singular", "flint", "ntl", "gf2x", "cddlib", "mpfr", "gmp", "readline", "ncurses")}
             assert licences == expected, (whl, sorted(licences ^ expected))
-            licence_of = {"libSingular-4": "singular", "libpolys-4": "singular", "libfactory-4": "singular", "libomalloc-0": "singular", "libsingular_resources-4": "singular", "libflint": "flint", "libntl": "ntl", "libgf2x": "gf2x", "libcddgmp": "cddlib", "libmpfr": "mpfr", "libgmp": "gmp", "libgmpxx": "gmp", "libreadline": "readline", "libtinfo": "ncurses", "libtinfow": "ncurses", "libncursesw": "ncurses", "libgcc_s": None, "libstdc++": None}
+            licence_of = {"libSingular": "singular", "libpolys": "singular", "libfactory": "singular", "libomalloc": "singular", "libsingular_resources": "singular", "libflint": "flint", "libntl": "ntl", "libgf2x": "gf2x", "libcddgmp": "cddlib", "libmpfr": "mpfr", "libgmp": "gmp", "libgmpxx": "gmp", "libreadline": "readline", "libtinfo": "ncurses", "libtinfow": "ncurses", "libncursesw": "ncurses", "libgcc_s": None, "libstdc++": None}
             unknown = {lib for lib in libs if licence_of.get(lib, "") == ""}
             assert not unknown, (whl, unknown)
             print(whl, "ok", len(so_files), "extensions", sorted(libs))
@@ -111,6 +116,7 @@ jobs:
         else
         dnf install -y --setopt=install_weak_deps=False cmake ninja-build gmp-devel mpfr-devel libmpc-devel openblas-devel readline-devel ncurses-devel
         fi
+        printf '*link:\n+ %%{!shared:%%{!r:-Ttext-segment=0x200000}}\n\n' > /usr/local/lib/ttext-segment.specs
         curl -fsSL --retry 5 --retry-all-errors -o /tmp/gsl.tar.gz https://ftp.gnu.org/gnu/gsl/gsl-2.9.tar.gz
         echo "9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e  /tmp/gsl.tar.gz" | sha256sum -c -
         tar xzf /tmp/gsl.tar.gz -C /tmp
@@ -125,7 +131,7 @@ jobs:
         PIP_PREFER_BINARY=true
         PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:$PKG_CONFIG_PATH
         LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
-        LDFLAGS="${{ matrix.platform == 'manylinux' && '-Wl,-Ttext-segment=0x200000' || '' }}"
+        LDFLAGS="${{ matrix.platform == 'manylinux' && '-specs=/usr/local/lib/ttext-segment.specs' || '' }}"
       cibw-repair-wheel-command-linux: >
         python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
         python3 {project}/repair_wheel.py {wheel} &&
