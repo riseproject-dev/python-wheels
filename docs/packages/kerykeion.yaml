@@ -3,5 +3,9 @@ source-code: https://github.com/g-battaglia/kerykeion
 license: AGPL-3.0-only
 versions:
 - version: 7.0.0
+  tag: kerykeion-v7.0.0-20261231234118
   files:
   - python: 3.12-abi3:manylinux
+    filename: kerykeion-7.0.0-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: 06db56924ed033a36daad251bcc6c5639c1f496450b13d03ff261f58421eb2d5
+    requires-python: '>=3.12'
