@@ -1,6 +1,5 @@
 status: backfilling
 run: 52901146196
-rerun: true
 notes: |
   Run 52901146196 (attempt 1, main 2321a1ce, after the "ldpc: fix build"
   commit 9a55d7bb that prefixes the test command with `cd ldpc &&`): the
