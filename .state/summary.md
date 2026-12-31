@@ -1,13 +1,13 @@
 ## Pipeline
 
 **77.5 %** of packages ported\
-**12.12 %** of declared versions published
+**12.11 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1704 of 2198 packages ported
-- 1487 of 12271 declared versions published
-- 10766 versions of 1643 packages pending, which would queue 46637 riscv64 jobs
+- 1487 of 12275 declared versions published
+- 10770 versions of 1643 packages pending, which would queue 46644 riscv64 jobs
 
 State files:
 
@@ -123,7 +123,7 @@ State files:
 | [pykvfinder:0.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pykvfinder/0.9.7.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pymgclient:1.6.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pymgclient/1.6.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pymupdf-lite:2.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pymupdf-lite/2.3.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pysam:0.24.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pysam/0.24.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52977341150) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52981138121) |  |  |
+| [pysam:0.24.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pysam/0.24.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyside6:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6/6.12.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyside6-addons:6.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-addons/6.12.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyside6-qtads:5.1.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyside6-qtads/5.1.1.1.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -169,6 +169,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [headroom-ai](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/headroom-ai.yaml) |  |  |  |  |  | pushed: headroom-ai: declare v0.47.0 |
-| [navigator-auth](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/navigator-auth.yaml) |  |  |  |  |  | pushed: navigator-auth: declare v1.1.4 |
-| [packingsolver](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/packingsolver.yaml) |  |  |  |  |  | pushed: packingsolver: declare v0.1.1549, v0.1.1550 |
