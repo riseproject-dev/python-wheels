@@ -3,6 +3,13 @@ source-code: https://github.com/aimhubio/aim
 license: Apache-2.0
 versions:
 - version: 3.29.1
+  tag: aim-v3.29.1-20261231075951
   files:
   - python: 3.11:manylinux
+    filename: aim-3.29.1-cp311-cp311-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 11fafc3e792af97f1c4bcde4d60b29d5f642348d0e0308683efa144bfdfebf7f
+    requires-python: '>=3.7.0'
   - python: 3.12:manylinux
+    filename: aim-3.29.1-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 3132d14ccf853564b6f00cb3810381c920f71b7f640d0481406c60e1692d5a91
+    requires-python: '>=3.7.0'
