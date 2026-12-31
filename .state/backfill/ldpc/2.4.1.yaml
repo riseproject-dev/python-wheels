@@ -1,11 +1,20 @@
 status: backfilling
-run: 52866104616
-worker: 52878261070
+run: null
 notes: |
-  python-exclude was removed from build-ldpc.yml on 2026-12-28: it excluded cp311 because stim and
-  pymatching, both hard runtime dependencies, have riscv64 wheels for cp312,
-  cp313 and cp314 only.
-  Pending: 3.11:manylinux. The 3.11 slots of stim 1.16.0 and pymatching 2.4.0
-  are being backfilled. Build once both are published.
-
-  Unblocked by the orchestrator: stim==1.16.0, pymatching==2.4.0 now available.
+  Run 52866104616 (attempt 1): all four jobs (cp311..cp314 manylinux) built
+  the wheel and then failed the test step with "ERROR: file or directory not
+  found: python_test" (pytest exit 4). The cause is that _build-cibuildwheel.yml
+  rewrites cibw-test-sources to ldpc/python_test, which is staged at
+  test_cwd/ldpc/python_test, while the test command ran `pytest python_test`
+  from test_cwd. This is the first build of ldpc through the reusable workflow:
+  earlier green runs built nothing.
+  The fix (the first "ldpc: fix build" commit) prefixes the test command with `cd ldpc &&`.
+  Local check: porting-agent ubuntu-24.04-riscv, linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
+  under QEMU. I installed the published cp312 wheel in a 3.12 venv with the
+  RISE extra index and staged python_test of d3429964 the way cibuildwheel
+  does. The old command reproduced the error (exit 4). The new command gave
+  126 passed, 2 deselected in 7m44s. cp311 was not built locally because it
+  is the same test step.
+  Next: the orchestrator dispatches the build of 2.4.1 on main. 3.11:manylinux
+  is the only unpublished slot, but the matrix also rebuilds cp312-cp314.
