@@ -1,0 +1,49 @@
+From 31e7de3346fdcf145ee88e46a9e9fbb61906ede4 Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Use the static OpenMP schedule in GraphBLAS on riscv64
+
+Upstream-Status: Inappropriate [works around a libgomp defect on the riscv64 runners, riseproject-dev/python-wheels#617]
+
+libgomp's dynamic and guided work-share schedules fault on the riscv64
+machines these wheels are built and tested on, while the static
+schedule is clean (see patches/lightgbm/4.7.0/0002-*). The wheels
+segfault inside GOMP_loop_nonmonotonic_dynamic_start, called from
+GB_serialize_array's `schedule(dynamic,1)` loop, in
+tests/test_io.py::test_serialize_nthreads_default.
+
+GraphBLAS asks for a dynamic or guided schedule in 179 parallel loops,
+spread over most of its sources, and any of them can hit the same fault.
+suitesparse.sh now rewrites every one of them to schedule(static) right
+after it unpacks the GraphBLAS sources, and stops if one is left. It
+costs load balancing on loops whose tasks differ in cost. Revert once
+the runners' toolchain is fixed.
+---
+ suitesparse.sh | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/suitesparse.sh b/suitesparse.sh
+index 3a4842b..263c52b 100755
+--- a/suitesparse.sh
++++ b/suitesparse.sh
+@@ -101,6 +101,16 @@ rm -rf "GraphBLAS-${VERSION}"
+ curl -L "https://github.com/DrTimothyAldenDavis/GraphBLAS/archive/refs/tags/v${VERSION}.tar.gz" | tar xzf -
+ cd "GraphBLAS-${VERSION}/build" || exit
+ 
++# libgomp's dynamic and guided schedules fault on the riscv64 runners
++# (riseproject-dev/python-wheels#617), so every loop uses the static schedule.
++grep -rlE 'schedule *\( *(dynamic|guided)' .. | while IFS= read -r f; do
++    sed -i -E 's/schedule *\( *(dynamic|guided) *(,[^)]*)?\)/schedule(static)/g' "$f" || exit 1
++done || exit 1
++if grep -rqE 'schedule *\( *(dynamic|guided)' ..; then
++    echo "suitesparse.sh: a dynamic or guided OpenMP schedule is left"
++    exit 1
++fi
++
+ # Disable optimizing some rarely-used types for significantly faster builds and significantly smaller wheel size.
+ # Also the build with all types enabled sometimes stalls on GitHub Actions. Probably due to exceeded resource limits.
+ # These can still be used, they'll just have reduced performance (AFAIK similar to UDTs).
+-- 
+2.56.1
+

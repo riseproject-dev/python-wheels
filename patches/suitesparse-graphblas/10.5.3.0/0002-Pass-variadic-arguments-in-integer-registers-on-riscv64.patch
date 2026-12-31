@@ -1,0 +1,58 @@
+From 86da07e8c4d313e57e359a34707b69df4830728b Mon Sep 17 00:00:00 2001
+From: "riseproject-dev[bot]"
+ <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Pass variadic arguments in integer registers on riscv64
+
+Upstream-Status: To upstream [not submitted from this automated repair run; needs a pull request against GraphBLAS/python-suitesparse-graphblas]
+
+The riscv64 LP64D calling convention passes variadic floating-point
+arguments in integer registers. The double that `vararg()` passes as-is
+to a variadic GraphBLAS function arrives in a floating-point register
+instead, so GraphBLAS reads another value: on the riscv64 runners
+`GxB_Matrix_Option_set(A, GxB_HYPER_SWITCH, vararg(0.375))` sets 0.0
+and `tests/test_package.py::test_vararg` fails with
+`assert 0.0 == 0.375`.
+
+The reinterpretation that osx-arm64 and ppc64le already use, a double
+passed as the int64 of its bits behind a `char *`, puts it in the
+integer register that riscv64 reads, so riscv64 now takes that branch.
+---
+ suitesparse_graphblas/__init__.py | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/suitesparse_graphblas/__init__.py b/suitesparse_graphblas/__init__.py
+index 97de0fc..b7dc132 100644
+--- a/suitesparse_graphblas/__init__.py
++++ b/suitesparse_graphblas/__init__.py
+@@ -43,6 +43,7 @@ except ImportError as exc:  # pragma: no cover (an import that fails)
+ 
+ _is_osx_arm64 = platform.machine() == "arm64"
+ _is_ppc64le = platform.machine() == "ppc64le"
++_is_riscv64 = platform.machine() == "riscv64"
+ _c_float = ffi.typeof("float")
+ _c_double = ffi.typeof("double")
+ 
+@@ -69,7 +70,7 @@ libgraphblas_version = (
+ # It is strongly recommended to use the non-variadic version of functions to be
+ # compatible with the most number of architectures. For example, you should use
+ # GxB_Matrix_Option_get_INT32 instead of GxB_Matrix_Option_get.
+-if _is_osx_arm64 or _is_ppc64le:
++if _is_osx_arm64 or _is_ppc64le or _is_riscv64:
+ 
+     def vararg(val):
+         # Interpret float as int32 and double as int64
+@@ -85,6 +86,10 @@ if _is_osx_arm64 or _is_ppc64le:
+         # https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms
+         #
+         # The same fix *may* work for ppc64le
++        #
++        # On riscv64 (LP64D), variadic floating-point arguments are passed in integer
++        # registers, but the double that cffi passes here arrives in a floating-point
++        # register, where GraphBLAS does not read it.
+         return ffi.cast("char *", val)
+ 
+ else:
+-- 
+2.56.1
+

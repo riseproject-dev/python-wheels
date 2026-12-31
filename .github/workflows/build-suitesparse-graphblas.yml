@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: MIT
 ---
 # This workflow is based on: https://github.com/GraphBLAS/python-suitesparse-graphblas/blob/main/.github/workflows/wheels.yml
-# Upstream's Linux x86_64 job builds SuiteSparse:GraphBLAS from source in
-# cibuildwheel's before-all (suitesparse.sh) for every interpreter leg. That C
-# library does not depend on the Python version, so it is built once here and
-# shared via an artifact, matching build-pycolmap.yml's SDK-caching shape.
+# Upstream's Linux jobs build SuiteSparse:GraphBLAS from source in cibuildwheel's
+# before-all (suitesparse.sh) for every interpreter leg, in the manylinux and the
+# musllinux images. That C library does not depend on the Python version, so it is
+# built once per platform here and shared via an artifact, matching
+# build-pycolmap.yml's SDK-caching shape.
 name: Build suitesparse-graphblas wheels (riscv64)
 
 on:
@@ -36,6 +37,7 @@ permissions:
 
 env:
   MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  MUSLLINUX_RISCV64_IMAGE: quay.io/pypa/musllinux_1_2_riscv64
 
 jobs:
   setup:
@@ -47,17 +49,14 @@ jobs:
   build_graphblas:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build GraphBLAS ${{ matrix.version }} manylinux_riscv64
+    name: Build GraphBLAS ${{ matrix.version }} ${{ matrix.platform }}_riscv64
     runs-on: ubuntu-24.04-riscv
     timeout-minutes: 480
-    container:
-      # The env context is not available in jobs.<id>.container, so the image
-      # is spelled out here (keep in sync with MANYLINUX_RISCV64_IMAGE).
-      image: quay.io/pypa/manylinux_2_39_riscv64
     strategy:
       fail-fast: false
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        platform: [manylinux, musllinux]
 
     env:
       SSGB_VERSION: ${{ matrix.version }}
@@ -70,15 +69,35 @@ jobs:
           ref: ${{ env.SSGB_VERSION }}
           persist-credentials: false
 
-      - name: Build and install GraphBLAS
-        run: bash suitesparse.sh refs/tags/${{ env.SSGB_VERSION }}
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
 
-      - name: Pack the GraphBLAS SDK
-        run: tar -C /usr/local -czf graphblas-sdk.tar.gz .
+      - name: Patch python-suitesparse-graphblas
+        run: git apply python-wheels/patches/suitesparse-graphblas/${{ env.SSGB_VERSION }}/*.patch
+
+      - name: Build and install GraphBLAS
+        env:
+          IMAGE: ${{ matrix.platform == 'musllinux' && env.MUSLLINUX_RISCV64_IMAGE || env.MANYLINUX_RISCV64_IMAGE }}
+        run: |
+          for i in 1 2 3; do
+            docker pull "$IMAGE" && break
+            sleep 30
+          done
+          docker run --rm -v "$PWD:/project" -e HOST_IDS="$(id -u):$(id -g)" \
+            -e SSGB_VERSION -e GRAPHBLAS_PREFIX=/opt/graphblas "$IMAGE" \
+            bash -c 'set -e
+                     cp -a /project /build && cd /build
+                     bash suitesparse.sh "refs/tags/$SSGB_VERSION"
+                     tar -C /opt/graphblas -czf /project/graphblas-sdk.tar.gz .
+                     chown "$HOST_IDS" /project/graphblas-sdk.tar.gz'
+          tar -tzf graphblas-sdk.tar.gz
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
         with:
-          name: suitesparse-graphblas-${{ env.SSGB_VERSION }}-sdk
+          name: suitesparse-graphblas-${{ env.SSGB_VERSION }}-${{ matrix.platform }}-sdk
           path: graphblas-sdk.tar.gz
           if-no-files-found: error
 
@@ -111,13 +130,19 @@ jobs:
           path: python-wheels
           persist-credentials: false
 
+      # setuptools-git-versioning reads `git status`: hide the patched and staged
+      # files so the wheel keeps the tag's version.
       - name: Patch python-suitesparse-graphblas
-        run: git apply python-wheels/patches/suitesparse-graphblas/${{ env.SSGB_VERSION }}/*.patch
+        run: |
+          git apply python-wheels/patches/suitesparse-graphblas/${{ env.SSGB_VERSION }}/*.patch
+          git diff --name-only -z | xargs -0 git update-index --skip-worktree
+          printf '%s\n' /python-wheels/ /graphblas-sdk.tar.gz /LICENSE.graphblas >> .git/info/exclude
+          test -z "$(git status --porcelain)"
 
       - name: Download the GraphBLAS SDK
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: suitesparse-graphblas-${{ env.SSGB_VERSION }}-sdk
+          name: suitesparse-graphblas-${{ env.SSGB_VERSION }}-${{ matrix.platform }}-sdk
 
       - name: Build wheels
         uses: pypa/cibuildwheel@1828c10ab37f080699c7b81cea34097c684a7074  # v4.2.0
@@ -126,6 +151,8 @@ jobs:
           only: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
         env:
           CIBW_MANYLINUX_RISCV64_IMAGE: ${{ env.MANYLINUX_RISCV64_IMAGE }}
+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ env.MUSLLINUX_RISCV64_IMAGE }}
+          CIBW_ENVIRONMENT_LINUX: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
           CIBW_BEFORE_ALL_LINUX: >-
             tar -C /usr/local -xzf {project}/graphblas-sdk.tar.gz &&
             curl -fsSL -o {project}/LICENSE.graphblas "https://raw.githubusercontent.com/DrTimothyAldenDavis/GraphBLAS/v$(cat {project}/GB_VERSION.txt)/LICENSE"
@@ -135,11 +162,12 @@ jobs:
             python -m pytest --pyargs suitesparse_graphblas -s -k test_print_jit_config &&
             python -m pytest -v -W error --pyargs suitesparse_graphblas
 
-      - name: Check the wheel ships the GraphBLAS licence
+      - name: Check the wheel's version and GraphBLAS licence
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
+          import os, sys, zipfile
           for whl in sys.argv[1:]:
+              assert os.path.basename(whl).startswith("suitesparse_graphblas-${{ env.SSGB_VERSION }}-"), whl
               names = zipfile.ZipFile(whl).namelist()
               licences = {n.rsplit("/", 1)[1]
                           for n in names if ".dist-info/licenses/" in n} - {""}
@@ -153,9 +181,23 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
+  gpl_sources:
+    name: Collect GPL sources for suitesparse-graphblas ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: suitesparse-graphblas
+      version: ${{ matrix.version }}
+      packages: gcc
+
   publish:
     name: Publish suitesparse-graphblas ${{ matrix.version }}
-    needs: [setup, build_wheels]
+    needs: [setup, build_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -171,3 +213,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: suitesparse-graphblas
       version: ${{ matrix.version }}
+      gpl-sources-artifact: suitesparse-graphblas-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
