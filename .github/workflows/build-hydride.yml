@@ -63,7 +63,7 @@ jobs:
       cibw-dependency-versions: "pinned"
       cibw-test-extras: "test"
       cibw-test-sources: "tests"
-      cibw-test-command: "pytest tests --durations=50"
+      cibw-test-command: "pytest hydride/tests --durations=50"
 
   publish:
     name: Publish hydride ${{ matrix.version }}
