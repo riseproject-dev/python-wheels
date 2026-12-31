@@ -1,3 +1,26 @@
 status: backfilling
-run: 52913785721
-worker: 52917356123
+run: null
+notes: |
+  Run 52913785721 (attempt 1): both build jobs (163817332700 musllinux,
+  163817332730 manylinux) failed in before_all with exit 127,
+  "sh: .ci/before_build_wheel.sh: No such file or directory".
+  Cause: upstream's pyproject before-all uses a path relative to the
+  package, while cibuildwheel runs it from /project (the python-wheels
+  root), with the checkout at /project/matrix-synapse (gotcha 5).
+  Fix (commit "matrix-synapse: fix build", the first of its kind):
+  cibw-before-all "sh {package}/.ci/before_build_wheel.sh". It also moves
+  the abi3 build from cp310 to cp311. Upstream 1.165.0+ requires
+  >=3.11 with pyo3 abi3-py311, and the package file declares 3.11-abi3.
+  The artifact tag and job names become cp311-abi3 and the test skip
+  becomes cp311-*. Tests still run on cp312-cp314 manylinux.
+  Local check: host cibuildwheel 4.2.0, CIBW_ARCHS=riscv64 under QEMU,
+  in manylinux_2_39_riscv64 sha256:41197d59628c...
+  The porting image @sha256:a97d431e99ea... has no docker CLI.
+  Without the fix it reproduced exit 127. With the fix, before_all
+  passed and the cp311-abi3 manylinux wheel built in 43 min, with
+  abi3audit --strict and the verify_wheels content check passing.
+  Not run locally: musllinux and the cp312+ test suite.
+  Next: the orchestrator dispatches 1.167.1 on main.
+  Versions 1.161.0-1.164.2 use pyo3 abi3-py310 upstream and would emit
+  cp310-abi3 wheels. They need a patch to abi3-py311 when their turn
+  comes.
