@@ -106,8 +106,10 @@ jobs:
           import sys, zipfile
           path = sys.argv[1]
           names = zipfile.ZipFile(path).namelist()
+          # 3.10.0 is one stable-ABI wheel, whose extensions are *.abi3.so.
           variants = {n.split("/")[1].split(".")[0] for n in names
-                      if n.startswith("mitsuba/") and n.count("/") == 1 and ".cpython-" in n}
+                      if n.startswith("mitsuba/") and n.count("/") == 1
+                      and (".cpython-" in n or n.endswith(".abi3.so"))}
           assert {"scalar_rgb", "scalar_spectral", "scalar_spectral_polarized"} <= variants, variants
           licences = {n.split(".dist-info/licenses/", 1)[1] for n in names
                       if ".dist-info/licenses/" in n and not n.endswith("/")}
