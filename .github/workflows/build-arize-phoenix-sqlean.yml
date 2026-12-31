@@ -67,7 +67,8 @@ jobs:
       # tests/extensions.py imports setup.py (for SQLEAN_VERSION), which
       # imports setuptools; the test venv doesn't have it otherwise.
       cibw-test-requires: setuptools
-      cibw-test-command: cd packages/phoenix-sqlean && python -m tests
+      # Test sources are copied under <package>/ in the test directory.
+      cibw-test-command: cd arize-phoenix-sqlean/packages/phoenix-sqlean && python -m tests
       timeout-minutes: 30
 
   publish:
