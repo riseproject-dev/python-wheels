@@ -290,12 +290,13 @@ jobs:
           activate-environment: true
           enable-cache: false
 
-      # vineyard.deploy imports pkg_resources, which setuptools 81 removed.
+      # vineyard.deploy imports pkg_resources, which setuptools 81 removed; the
+      # dataframe resolver of 0.24.2 predates the default string dtype of pandas 3.
       - name: Install the wheel and the test requirements
         run: |
           set -eux
           uv pip install --only-binary pyarrow,numpy,pandas,psutil,pyyaml wheelhouse/*.whl \
-            'setuptools<81' 'pytest<8.0.0' pytest-benchmark pytest-cases pytest-datafiles pytest-timeout
+            'setuptools<81' 'pandas<3' 'pytest<8.0.0' pytest-benchmark pytest-cases pytest-datafiles pytest-timeout
           uv pip list
 
       - name: Run upstream's python tests against a local vineyardd
@@ -315,7 +316,20 @@ jobs:
             sleep 1
           done
           [ -S "$SOCK" ]
-          python -m pytest -s -vvv --exitfirst --durations=0 \
+          # The test compares 240 MB memoryviews of formats b and B element by element in
+          # CPython (11 s on x86_64), which upstream's 600 s per-test default does not cover here.
+          mkdir -p "$RUNNER_TEMP/pytest-plugins"
+          cat > "$RUNNER_TEMP/pytest-plugins/riscv64_timeouts.py" <<'PY'
+          import pytest
+
+
+          @pytest.hookimpl(tryfirst=True)
+          def pytest_collection_modifyitems(items):
+              for item in items:
+                  if item.originalname == "test_remote_blob_create_and_get_large_object":
+                      item.add_marker(pytest.mark.timeout(3600))
+          PY
+          PYTHONPATH="$RUNNER_TEMP/pytest-plugins" python -m pytest -p riscv64_timeouts -s -vvv --exitfirst --durations=0 \
             "$VINEYARD_DIR/core" "$VINEYARD_DIR/data" "$VINEYARD_DIR/shared_memory" \
             --vineyard-ipc-socket="$SOCK" --vineyard-endpoint=localhost:9600
 
