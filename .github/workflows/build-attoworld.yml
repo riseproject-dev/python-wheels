@@ -51,6 +51,7 @@ jobs:
     env:
       ATTOWORLD_VERSION: ${{ matrix.version }}
       UV_PYTHON_PREFERENCE: only-managed
+      IMAGE: ${{ matrix.platform == 'manylinux' && 'quay.io/pypa/manylinux_2_39_riscv64' || 'quay.io/pypa/musllinux_1_2_riscv64' }}
 
     steps:
       - name: Checkout attoworld v${{ env.ATTOWORLD_VERSION }}
@@ -70,13 +71,27 @@ jobs:
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-gnu
+          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
           args: --release --out dist -i ${{ steps.interp.outputs.value }}
-          manylinux: '2_39'
+          manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
+          # The action maps no musllinux image for a riscv64 host.
+          container: ${{ env.IMAGE }}
 
+      - name: Check wheel tag
+        run: |
+          python3 - dist/*.whl <<'EOF2'
+          import sys
+          wheels = sys.argv[1:]
+          assert len(wheels) == 1, wheels
+          tag = "${{ matrix.python }}"
+          expected = f"-{tag.removesuffix('t')}-{tag}-${{ matrix.platform }}_"
+          assert expected in wheels[0], (expected, wheels[0])
+          EOF2
+
+      # Upstream tests the manylinux x86_64 wheel only.
       # pandas, imported by attoworld/__init__.py, has no free-threaded riscv64 wheel on any index.
       - name: Install Python
-        if: matrix.python != 'cp314t'
+        if: matrix.platform == 'manylinux' && matrix.python != 'cp314t'
         uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
         with:
           python-version: ${{ steps.interp.outputs.value }}
@@ -84,7 +99,7 @@ jobs:
           enable-cache: false
 
       - name: pytest
-        if: matrix.python != 'cp314t'
+        if: matrix.platform == 'manylinux' && matrix.python != 'cp314t'
         env:
           UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
           UV_INDEX_STRATEGY: unsafe-best-match
@@ -98,9 +113,24 @@ jobs:
           path: dist/*.whl
           if-no-files-found: error
 
+  # The musllinux wheel vendors libgcc_s.
+  gpl_sources:
+    name: Collect GPL sources for attoworld ${{ matrix.version }}
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    uses: $/.github/workflows/_collect-gpl-sources.yml
+    with:
+      package: attoworld
+      version: ${{ matrix.version }}
+      packages: gcc
+
   publish:
     name: Publish attoworld ${{ matrix.version }}
-    needs: [setup, build_wheels]
+    needs: [setup, build_wheels, gpl_sources]
     if: needs.setup.outputs.versions != '[]'
     strategy:
       fail-fast: false
@@ -116,3 +146,5 @@ jobs:
       matrix: ${{ needs.setup.outputs.matrix }}
       package: attoworld
       version: ${{ matrix.version }}
+      gpl-sources-artifact: attoworld-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: gcc
