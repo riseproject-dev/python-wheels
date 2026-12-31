@@ -148,6 +148,14 @@ jobs:
           ls -1 pytket/LICENSE.*
           deactivate
 
+          # pytket's CMakeLists.txt builds with -Werror. On riscv64, GCC 14
+          # at -O3 reports a false -Wmaybe-uninitialized in nanobind 3.1.0's
+          # src/common.cpp (obj_vectorcall_ex) for the limited-API build
+          # only, so the cp312-abi3 wheel fails while cp311 builds. Keep that
+          # one warning a warning for the `conan create .` that setup.py runs.
+          echo 'tools.build:cxxflags=["-Wno-error=maybe-uninitialized"]' \
+            >> /root/.conan2/global.conf
+
           # One wheel per target of docs/packages/pytket.yaml: cp311, and
           # cp312, which pytket builds as its cp312-abi3 wheel. Nothing below
           # the RISE CPython 3.11 floor: the publish job refuses such a wheel.
