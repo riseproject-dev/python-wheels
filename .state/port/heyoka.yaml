@@ -1,6 +1,6 @@
 status: porting
 version: 7.15.0
-run: null
+run: 52885255677
 notes: |
   Checked 2026-12-31. heyoka 7.15.0 is still the latest release on PyPI, with no riscv64 wheel on PyPI or pypi.riseproject.dev. Draft PR #6676 is open on package/heyoka, with no comments or reviews. The package file also declares 7.13.1 through 7.14.1 as pending. They have no patches/heyoka/<version>/ directories yet, so a backfill has to copy both patches (the heyoka C++ one goes to the heyoka/ subdirectory, and must match the heyoka C++ release that tools/gha_manylinux.sh pins for that version).
   Build run 52837743300 on ffc67571e (the RV64GC/lp64d JIT patch): setup, build_heyoka, gpl_sources and the cp312, cp313, cp314 and cp315 build_wheels jobs, test step included, were green, so the JIT fix works on the runners. cp314t and cp315t built a correct wheel (heyoka-7.15.0-cp314-cp314t-manylinux_2_39_riscv64.whl) and then failed the workflow's own tag assertion, which expected cp314t-cp314t. A free-threaded wheel has the interpreter tag cp314 and the ABI tag cp314t.
