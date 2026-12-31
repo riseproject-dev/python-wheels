@@ -46,8 +46,21 @@ versions:
     requires-python: '>=3.11'
   - python: 3.14t:musllinux
 - version: 0.12.1
+  tag: obstore-v0.12.1-20261231065955
   files:
   - python: 3.11-abi3:manylinux
+    filename: obstore-0.12.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: c399476f47356680b11a0fc42a0679f7b68c1eadca06a2327b2f054aea86a3b3
+    requires-python: '>=3.11'
   - python: 3.11-abi3:musllinux
+    filename: obstore-0.12.1-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: ef6816641bebb6dd4eca6c06909c23d9eff5edd06a5e95093626b020e1514f39
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: obstore-0.12.1-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: fcf2e3eacdfa515c4fdc6d866e8c00d1cbab0d2f34aeab473a13de3f294b2c56
+    requires-python: '>=3.11'
   - python: 3.14t:musllinux
+    filename: obstore-0.12.1-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 98940b5eac5a945bad0aabedf6ef2a2c61920ab52cf82c057784a8e1484a2895
+    requires-python: '>=3.11'
