@@ -43,3 +43,12 @@ versions:
     filename: lmdb-3.0.0-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
     sha256: 45e9e61a0abc6cd3b1b66bc59511cdc7f927b18dd119d9e6aa6826d4ce8c0366
     requires-python: '>=3.9'
+- version: 3.0.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.14t:manylinux
+  - python: 3.15:manylinux
+  - python: 3.15t:manylinux
