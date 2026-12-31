@@ -1,3 +1,23 @@
 status: backfilling
-run: 53023148432
-worker: 53032707733
+run: null
+notes: |
+  Run 53023148432 (attempt 1): the three build jobs (cp311, cp312, cp313
+  manylinux) built and repaired the wheel, then failed at the cibuildwheel
+  test install: no matplotlib<3.11 wheel found ("from versions: none").
+  Cause: cibw-environment-linux replaces the reusable workflow's
+  CIBW_ENVIRONMENT, which carries PIP_EXTRA_INDEX_URL for
+  pypi.riseproject.dev. Without it, PIP_ONLY_BINARY=matplotlib,pyproj
+  leaves nothing: PyPI has no riscv64 wheel of either. The RISE index has
+  matplotlib 3.10.x and pyproj 3.7.2 for cp311-cp313.
+  Fix (local commit "basemap: fix build", the first one for basemap):
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple added to
+  cibw-environment-linux of build-basemap.yml. numpy for before-build now
+  also comes as a RISE wheel instead of a 17-minute sdist build.
+  Local check: porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU, cibuildwheel 4.2.0 for cp311-manylinux_riscv64 with the
+  workflow's settings in quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420:
+  wheel built, test install resolved, 43 tests passed (26 minutes). The
+  same wheel without the RISE index reproduces the CI error.
+  Next: the orchestrator dispatches 2.0.0 on main. If cp312/cp313 fail,
+  read their test logs; cp311 is validated.
