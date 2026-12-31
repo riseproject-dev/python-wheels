@@ -241,7 +241,7 @@ jobs:
           CMAKE_PREFIX_PATH="$P" "$PY" -m pip wheel . -v --no-deps -w dist
           LD_LIBRARY_PATH="$P/lib" auditwheel repair dist/heyoka-*.whl -w /output
           wheel=$(ls /output/heyoka-*.whl)
-          [[ "$wheel" == *-"${WHEEL_TAG%%-*}"-"${WHEEL_TAG%%-*}"-manylinux_*_riscv64.whl ]]
+          [[ "$wheel" == *-"${PYTHON_TAG%t}"-"$PYTHON_TAG"-manylinux_*_riscv64.whl ]]
           unzip -l "$wheel" | grep -E "heyoka/_core\.cpython-${PYTHON_TAG#cp}-riscv64-linux-gnu\.so$"
           unzip -l "$wheel" | grep -E 'heyoka\.libs/libheyoka-'
           unzip -l "$wheel" | grep -E 'dist-info/licenses/LICENSE\.llvm$'
