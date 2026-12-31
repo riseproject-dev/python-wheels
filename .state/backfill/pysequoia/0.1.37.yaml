@@ -1,22 +1,21 @@
 status: backfilling
-run: 52903097711
-worker: 52919487854
+run: null
 notes: |
-  Run 52876839720 (attempt 1): all 14 build jobs, manylinux and musllinux,
-  built the wheel (about 25 min each) and then failed in the cibuildwheel
-  test with pytest rc 4, "ERROR: file or directory not found: tests".
-  _build-cibuildwheel.yml prefixes test-sources with the checkout directory,
-  so the tests are staged at pysequoia/tests in test_cwd. This was the first
-  fix for this problem.
-  Fix (local commit "pysequoia: fix build"): the test command runs
-  python -m pytest -v pysequoia/tests, as build-citiespy.yml does. The
-  fixtures are found from __file__.
-  Local check: cibuildwheel 4.2.0, cp311-manylinux_riscv64 under QEMU,
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8.
-  The old command reproduced rc 4. The new command passed: 182 passed,
-  1 skipped, about 1 h in total. The porting image linux/riscv64
-  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-  was not needed for this cibuildwheel run.
-  Next: the orchestrator dispatches 0.1.37 again. If a musllinux job fails,
-  check for the musl rustc SIGSEGV that the comment in the workflow
-  describes (gotcha 639). That comment is stale: musllinux is declared.
+  Run 52903097711 (attempt 1, conclusion cancelled) tested the first fix,
+  d11ab8ee2 "pysequoia: fix build" (pytest path pysequoia/tests): 12 of 14
+  legs built and passed (182 passed, 1 skipped), so the test-path problem
+  is fixed.
+  The two red legs, cp314t-musllinux (job 163782458549) and cp312-musllinux
+  (job 163782458558), were cancelled at timeout-minutes 90 in "Build wheels",
+  silent inside rustc: 59 min on the pysequoia crate in the first, 40+ min
+  after "Compiling once_cell" in the second. In the musllinux legs that passed,
+  once_cell takes about 8 min, the pysequoia crate about 2.5 min, and the
+  whole job 30-45 min. That is the musl-hosted rustc wedge of gotchas 636 and
+  639, which a rerun usually clears.
+  Fix (local commit "pysequoia: fix build"): timeout-minutes 90 -> 120 (one
+  rung), and the stale "musllinux is dropped" comment replaced. Timeout raise:
+  no local build; the workflow YAML was validated.
+  Next: if musllinux legs hang again on the new run, judge it a runner/musl
+  rustc flake and rerun (gotcha 636), rather than raising the timeout further.
+  If they keep hanging or segfault after a rerun, ask a maintainer:
+  gotcha 639 drops musllinux, which a backfill may not do.
