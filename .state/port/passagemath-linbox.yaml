@@ -1,63 +1,47 @@
 status: porting
 version: 10.8.17
-worker: 52904749159
+run: null
 notes: |
-  Triaged 2026-12-31 against PyPI latest 10.8.17: sdist plus cp311-cp314 and
-  cp314t wheels for manylinux_2_28 x86_64/aarch64, musllinux_1_2 x86_64/aarch64
-  and macOS; no riscv64 wheel on PyPI, pypi.riseproject.dev/simple/passagemath-linbox/
-  is 404, no build-passagemath-linbox.yml on main and no package/passagemath-linbox
-  pull request. Genuine gap: the wheel holds 10 compiled Cython extensions
-  (sage/matrix/matrix_*_linbox, matrix_modn_dense_{double,float},
-  sage/libs/linbox/linbox_flint_interface, sage/geometry/integral_points_integer_dense)
-  and vendors libgivaro, libfflas, libffpack, liblinbox, libflint, libiml, libgmp,
-  libgmpxx, libmpfr, libopenblas, libgfortran, libquadmath in passagemath_linbox.libs/.
+  Port of 10.8.17 (PyPI latest on 2026-12-31): no riscv64 wheel on PyPI,
+  pypi.riseproject.dev/simple/passagemath-linbox/ 404, no package branch or
+  pull request before this worker. Commit on package/passagemath-linbox adds
+  build-passagemath-linbox.yml (modelled on build-passagemath-iml.yml and
+  upstream's dist.yml) and patches/passagemath-linbox/10.8.17/: 0001 the
+  package's GPL-2.0 LICENSE (same as iml's), 0002 LICENSE.givaro (COPYRIGHT +
+  CeCILL-B en text of givaro 4.2.2), LICENSE.fflas-ffpack and LICENSE.linbox
+  (COPYING.LESSER of fflas-ffpack 2.5.0 / LinBox 1.7.1), plus iml's
+  flint/gmp/iml/mpfr/openblas texts.
 
-  Source: passagemath/passagemath monorepo, pkgs/sagemath-linbox, tag
-  passagemath-10.8.17. License GPL-2.0-or-later (pyproject_toml_metadata.m4 of the
-  monorepo, as for the other passagemath splits); vendored Givaro is CeCILL-B,
-  fflas-ffpack and LinBox LGPL-2.1+, GSL GPL-3.0+ (COPYING.txt at the tag). The
-  sdist ships no LICENSE file: copy the pattern of patches/passagemath-iml/10.8.17
-  (root LICENSE plus one LICENSE.<lib> per vendored library) and add a gpl_sources
-  job (gcc gmp mpfr rpms, plus the linbox/givaro/fflas_ffpack/flint/iml spkg
-  tarballs pinned by passagemath-conf).
+  Build: pypi-sdist, setup.py makes linbox-ensure/gsl-ensure through
+  passagemath-conf, which builds givaro, fflas_ffpack, iml, flint, ntl, gf2x
+  and linbox from its pins. Environment mirrors upstream:
+  SAGE_CONF_CONFIGURE_ARGS=--enable-fat-binary, LINBOX_CONFIGURE=--without-ntl;
+  SAGE_CONF_TARGETS="base toolchain" (cblas.pc); gsl 2.9 into /usr/local as
+  in build-passagemath-flint.yml; openblas/gmp/mpfr/cmake/ninja from distro.
+  post-build asserts the 10 extensions, the vendored libgivaro, libfflas,
+  libffpack, liblinbox, libiml, libflint, libgmp(xx), libmpfr, libopenblas
+  and the 9 licence files. Tests: import all 10 extensions, then
+  sage-runtests on matrix_modn_dense_float.pyx, integral_points.pxi,
+  matrix_integer_dense, matrix_integer_sparse, matrix_rational_dense,
+  matrix_rational_sparse, vector_modn_dense (passing in upstream's
+  known-test-failures.json). gpl_sources: gcc gmp mpfr rpms + givaro,
+  fflas_ffpack, linbox, iml, flint spkg tarballs (givaro, fflas_ffpack and
+  linbox sha256-verified
+  locally from the passagemath-10.8.17 release assets).
 
-  Build: setuptools + Cython via sage_setup (setup.py:
-  required_modules fflas-ffpack, flint, givaro, gsl, linbox, cblas, zlib;
-  spkgs linbox and gsl). Build requires: setuptools>=77, passagemath-conf,
-  -setup, -environment, -categories, -flint, -modules ~=10.8.17.0,
-  cython>=3.1,<3.4, cysignals, memory_allocator<0.2, numpy>=2.1, pkgconfig.
-  Follow build-passagemath-iml.yml (source: pypi-sdist, SAGE_CONF_TARGETS
-  with passagemath-conf building the spkgs it pins, openblas/gmp/mpfr from the
-  image, PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
-  PIP_PREFER_BINARY=true in cibw-environment-linux); here the conf targets
-  must also cover the spkgs linbox 1.7.1.p1 depends on at the tag
-  (build/pkgs/linbox/dependencies: gmp ntl givaro mpfr iml flint fflas_ffpack;
-  fflas_ffpack 2.5.0 needs givaro gsl blas; givaro 4.2.2), and gsl-devel /
-  gsl-dev may be needed in before-all. Upstream's wheel vendors no libntl, so
-  check how ntl is consumed before building it.
+  Local run (cibuildwheel 4.2.0 in the porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  under QEMU, cp312-manylinux_riscv64, manylinux_2_39 image): 120-minute
+  budget spent (05:08-07:08). It got through before-all (gsl), build-dep
+  resolution (all wheels: passagemath-flint/-modules/-categories 10.8.17,
+  numpy 2.5.5, cysignals 1.12.6, memory-allocator 0.1.4 from RISE),
+  passagemath-conf configure (system gsl accepted), and installed iml, gf2x,
+  givaro and ntl spkgs; fflas-ffpack configured against system openblas
+  with no arch-native flags and was in `make autotune`, flint ~1330 objects
+  in, no errors. linbox, the Cython extensions, auditwheel and tests were
+  not reached: left to CI. Under QEMU givaro took 9.5 min, ntl 56 min.
 
-  Dependency audit (all 10 targets: 3.11-3.14 and 3.14t, manylinux and musllinux):
-  - passagemath-flint, -modules, -categories, -iml, -m4ri-m4rie 10.8.17: RISE
-    riscv64 wheels for every target.
-  - passagemath-environment, -setup, -repl: py3-none-any; passagemath-conf: sdist only
-    on every arch.
-  - numpy: RISE 2.5.5 for every target. cysignals: RISE 1.12.5/1.12.6/1.13.x cover
-    every target (>=1.12.6 needed on 3.14). cython, pkgconfig: py3-none-any.
-  - memory_allocator<0.2: RISE has 0.1.4 for 3.11/3.12 only; upstream 0.1.4 has
-    no cp313+ wheel on any arch (no aarch64 at all), so 3.13/3.14/3.14t build it
-    from its small Cython sdist as everywhere else (same as passagemath-highs).
-
-  Test: upstream tox.ini runs sage-runtests -p --force-lib --initial
-  --environment=sage.all__sagemath_modules --probe all
-  --baseline-stats-path=known-test-failures.json; the test extra pulls
-  passagemath-repl and passagemath-modules. Mirror build-passagemath-iml.yml:
-  require the sage.features linbox feature first, then run the doctests of
-  sage/matrix/matrix_*linbox* and matrix_modn_dense_* modules that
-  known-test-failures.json records as passing. pyzmq has no musllinux riscv64
-  wheel: build it against Alpine zeromq-dev as the iml port does.
-
-  Risks: LinBox/fflas-ffpack are heavy C++ template builds (long timeouts, as
-  iml uses 360 min); fflas-ffpack's SIMD detection is x86/ARM-centric but has a
-  generic path; givaro/linbox autotools configure may need a current
-  config.guess for riscv64; the openblas used by fflas-ffpack must be the image's.
-  Downstream passagemath-eclib waits on this port.
+  Next: the orchestrator dispatches the build on the PR branch. If red,
+  check first: fflas-ffpack autotune duration vs the 360-min timeout,
+  libntl/libgsl unexpectedly vendored (would need LICENSE.ntl/.gsl), and
+  whether every doctest file listed is installed by the test extra.
