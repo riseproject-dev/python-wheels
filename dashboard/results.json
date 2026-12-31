@@ -8859,10 +8859,10 @@
   {
    "downloads": 294365,
    "name": "indexed-bzip2",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 293819,
@@ -12395,10 +12395,10 @@
   {
    "downloads": 135969,
    "name": "typecode-libmagic",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 135820,
@@ -17585,5 +17585,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Thursday, 31 December 2026, 13:38:59 UTC"
+ "last_update": "Thursday, 31 December 2026, 13:46:54 UTC"
 }
