@@ -1,6 +1,7 @@
 status: porting
 version: 0.3.0
 run: 52876817634
+worker: 52880452222
 notes: |
   Workflow committed on package/qiskit-mitigation (one commit, workflow
   only, no patches: Cargo.toml already enables pyo3 abi3-py311). Follows
