@@ -1,33 +1,26 @@
 status: backfilling
-run: 52984955096
-worker: 53024503850
+run: null
 notes: |
-  Run 52949761172 (attempt 1): musllinux build job 163936389360 passed.
-  Manylinux job 163936389450 built the cp311-abi3 wheel, then failed in
-  the cp312 test step. pip installed the [test] extra from PyPI only and
-  built cryptography, pillow, pyyaml, ijson, pynacl and zope.interface
-  from sdists. The cryptography build (openssl-sys) and the pillow build
-  failed.
-  Cause 1: cibw-environment-linux (CIBW_ENVIRONMENT_LINUX) replaces the
-  reusable workflow's CIBW_ENVIRONMENT. The resolved environment was
-  PATH only, so PIP_EXTRA_INDEX_URL was lost.
-  Cause 2 (latent, found locally): test-sources are staged at
-  test_cwd/matrix-synapse/tests, so twisted.trial found none of the 10
-  test modules.
-  Fix (second "matrix-synapse: fix build" commit; the first, 6db8b283b,
-  fixed the before_all path and was tested by this run): add
-  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
-  PIP_PREFER_BINARY=true to cibw-environment-linux, and
-  "cd matrix-synapse &&" before trial in the test command.
-  Local check: host cibuildwheel 4.2.0, CIBW_BUILD=cp312-manylinux_riscv64,
-  under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee6...
-  With both fixes, the wheel built and abi3audit --strict passed. The
-  [test] install took riscv64 wheels; bcrypt 5.1.0 has none anywhere and
-  built from sdist. Trial result: 460 tests, PASSED (skips=26). 85 min.
-  Not run locally: musllinux (no tests) and cp313/cp314.
-  Next: the orchestrator dispatches 1.167.1 on main. If cp314 fails on
-  pynacl (RISE has only 1.5.0 cp312/cp313 and 1.6.x cp38/cp314t wheels),
-  look at the pynacl source build first.
+  Run 52984955096 (attempt 1, cancelled): this run tested fix cbe751e42,
+  which set PIP_EXTRA_INDEX_URL and PIP_PREFER_BINARY in
+  cibw-environment-linux and added "cd matrix-synapse &&" before trial.
+  The manylinux build job 164053210890 passed, including the cp312-cp314
+  trial tests, in 65 minutes, so that fix works.
+  The musllinux build job 164053210887 was stopped at its timeout-minutes
+  of 240. Its last log line was the compile of the base64 crate at 15:43,
+  followed by 3.5 hours with no output. In run 52949761172 the same
+  musllinux job finished its cargo build 5 minutes after that crate, and
+  the whole job took 28 minutes. The source, the image and the steps were
+  the same, so the build most likely hung in the final synapse crate
+  compile or link.
+  Fix (third "matrix-synapse: fix build" commit; earlier ones are
+  6db8b283b and cbe751e42): raise the build job's timeout-minutes input
+  from 240 to 360. This is a timeout raise, so there was no local check;
+  the workflow YAML parses.
+  Next: if musllinux times out again, after 360 minutes, treat it as a
+  deterministic hang. Do not raise the limit again. Reproduce the cargo
+  build in quay.io/pypa/musllinux_1_2_riscv64 under QEMU and look at
+  rustc memory, LTO and codegen-units.
   Versions 1.161.0-1.164.2 use pyo3 abi3-py310 upstream and would emit
   cp310-abi3 wheels. They need a patch to abi3-py311 when their turn
   comes.
