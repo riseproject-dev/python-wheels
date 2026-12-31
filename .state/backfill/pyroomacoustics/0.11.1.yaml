@@ -1,3 +1,56 @@
-status: backfilling
-run: 52876844633
-worker: 52882107475
+status: blocked-on-dependency
+run: null
+blocked_on:
+- netcdf4==1.7.6
+- cftime==1.6.7
+- soxr==1.2.0
+notes: |
+  Run 52876844633 (attempt 1): every build job (cp311-cp315 manylinux) failed
+  in "Building wheel" with `numpy>=1.21 ... from versions: none`. Cause: the
+  workflow's `cibw-environment-linux` replaces the `CIBW_ENVIRONMENT` of
+  _build-cibuildwheel.yml, which carries
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple. As a result,
+  PIP_ONLY_BINARY=numpy,... found no riscv64 numpy. This is the first real
+  build of the package since the move to the reusable workflow. Earlier green
+  runs were push/PR runs that built nothing. 0.10.1 and 0.11.0 have the same
+  workflow and will need the same fix.
+
+  Fix (local commit "pyroomacoustics: fix build", pushed by the last step):
+  1. Prepend PIP_EXTRA_INDEX_URL to cibw-environment-linux, as 83 other
+     build-*.yml do.
+  2. Refresh patches/pyroomacoustics/0.11.1/0001-*.patch. Since 0.11.0,
+     upstream pyproject.toml has PEP 639 `license-files = ["LICENSE"]`, which
+     turns off setuptools' default LICEN[CS]E* glob that the patch relied on.
+     The wheel then shipped only LICENSE, and verify_wheels would have failed.
+     The patch now also lists the four LICENSE.<dep> files in license-files.
+     0.11.0 has the same pyproject and the same old patch, and needs the same
+     refresh when it is backfilled. 0.10.1 still uses the glob.
+
+  Local check: cibuildwheel 4.2.0 on the host with CIBW_ARCHS=riscv64 in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU (binfmt flags POCF), from LCAV/pyroomacoustics v0.11.1 with the
+  0.11.1 patch applied. The old env reproduced the numpy error for cp311.
+  With the fix, cp311 and cp312 built and repaired
+  pyroomacoustics-0.11.1-cp3XX-cp3XX-manylinux_2_39_riscv64.whl (~10 min each).
+  The test install then failed (see Blocker below). cp314 built and its tests
+  passed: 751 passed, 1 skipped, 2 deselected in 1:18 under QEMU. Its wheel
+  failed the verify_wheels licence check ({'LICENSE'} only). After the patch
+  refresh, a fresh v0.11.1 clone with the patch applied built cp314 again,
+  and the wheel passed the workflow's contents check (build_rir and libroom
+  .so files, all 5 licences).
+
+  Blocker: the test requirements (cibw-test-requires: python-sofa soxr, and
+  python-sofa -> netcdf4 -> cftime, all PIP_ONLY_BINARY) have no installable
+  riscv64 wheel on PyPI or RISE for these targets (pip download
+  --only-binary per interpreter):
+    - netcdf4: missing for cp311, cp312, cp313, cp315. RISE has only 1.7.4
+      cp314/cp314t. docs/packages/netcdf4.yaml declares 1.7.6 with
+      3.11-abi3, which covers all of them.
+    - cftime: missing for cp311 and cp315. docs/packages/cftime.yaml declares
+      1.6.7 with 3.11-abi3.
+    - soxr: missing for cp311 (RISE has cp312-abi3 and cp314t only).
+      docs/packages/soxr.yaml declares 1.2.0 with 3.11 and 3.12-abi3.
+  All other test deps (numpy, scipy, matplotlib, pillow, contourpy,
+  kiwisolver, fonttools) resolve for cp311-cp315.
+  Next: once the three entries are published, rerun the build of 0.11.1 on
+  main. The build step is fixed. Only the tests were waiting.
