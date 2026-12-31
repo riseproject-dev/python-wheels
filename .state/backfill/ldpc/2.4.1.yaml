@@ -1,21 +1,18 @@
 status: backfilling
 run: 52901146196
-worker: 52908160454
+rerun: true
 notes: |
-  Run 52866104616 (attempt 1): all four jobs (cp311..cp314 manylinux) built
-  the wheel and then failed the test step with "ERROR: file or directory not
-  found: python_test" (pytest exit 4). The cause is that _build-cibuildwheel.yml
-  rewrites cibw-test-sources to ldpc/python_test, which is staged at
-  test_cwd/ldpc/python_test, while the test command ran `pytest python_test`
-  from test_cwd. This is the first build of ldpc through the reusable workflow:
-  earlier green runs built nothing.
-  The fix (the first "ldpc: fix build" commit) prefixes the test command with `cd ldpc &&`.
-  Local check: porting-agent ubuntu-24.04-riscv, linux/riscv64
-  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571,
-  under QEMU. I installed the published cp312 wheel in a 3.12 venv with the
-  RISE extra index and staged python_test of d3429964 the way cibuildwheel
-  does. The old command reproduced the error (exit 4). The new command gave
-  126 passed, 2 deselected in 7m44s. cp311 was not built locally because it
-  is the same test step.
-  Next: the orchestrator dispatches the build of 2.4.1 on main. 3.11:manylinux
-  is the only unpublished slot, but the matrix also rebuilds cp312-cp314.
+  Run 52901146196 (attempt 1, main 2321a1ce, after the "ldpc: fix build"
+  commit 9a55d7bb that prefixes the test command with `cd ldpc &&`): the
+  cp311, cp312 and cp313 manylinux jobs built the wheel and passed the test
+  step (cp311: 126 passed, 2 deselected), so that fix works.
+  The cp314 job 163776191869 (runner riscv-runner-ci-3srgnvast) failed after
+  about one minute in the cibuildwheel step, before any build: "Cannot
+  connect to the Docker daemon at unix:///var/run/docker.sock" and
+  "cibuildwheel: Build failed because docker is too old or is not working
+  properly" (exit 7). That is a runner fault, not a defect of the workflow;
+  publish was skipped because of it.
+  Next: the orchestrator reruns the failed jobs of run 52901146196. If cp314
+  fails the same Docker way again on another runner, report it to the runner
+  maintainers rather than change the workflow. 3.11:manylinux is the only
+  unpublished slot of 2.4.1.
