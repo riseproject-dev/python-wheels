@@ -57,7 +57,8 @@ jobs:
       checkout-submodules: "true"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # numpy and siphash24 (via pytools) only have riscv64 wheels on our registry.
-      cibw-environment-linux: "PIP_ONLY_BINARY=numpy,siphash24"
+      # CIBW_ENVIRONMENT_LINUX replaces the registry index of CIBW_ENVIRONMENT: repeat it.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,siphash24"
       # Upstream runs no Linux tests (no OpenCL device in CI); smoke-test the import instead.
       cibw-test-command: "python -c \"import pyopencl, pyopencl._cl; assert pyopencl.VERSION_TEXT == '${{ matrix.version }}', pyopencl.VERSION_TEXT\""
 
