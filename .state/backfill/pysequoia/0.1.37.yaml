@@ -1,27 +1,22 @@
 status: backfilling
 run: 52966545594
-worker: 52977063790
+rerun: true
 notes: |
-  Run 52920705395 (attempt 1, cancelled) tested c173e42dd "pysequoia: fix build"
-  (timeout 90 -> 120). Every manylinux leg passed. Of the musllinux legs,
-  cp312 and cp314t passed in about 35 min, and cp311, cp313, cp314, cp315
-  and cp315t (jobs 163840001867, 163840001953, 163840002122, 163840001826,
-  163840002398) went silent in "Build wheels" after "Compiling once_cell",
-  during the sequoia-openpgp and pysequoia crates, until the 120-min limit.
-  Run 52903097711 had 2 of 7 musl legs hang the same way at 90 min. This is
-  the musl-hosted rustc wedge of gotchas 636 and 639, not slowness, so a
-  longer limit does not help. The earlier fix d11ab8ee2 (pytest path) is good.
-  Fix (local commit "pysequoia: fix build"): musllinux compiles with
-  CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 and manylinux keeps 16, which is the
-  sentencex fix efee1ad8e that got all 7 of its musl legs published. Alpine's
-  rustc (libcst/tokenizers approach) is 1.87 in the image and too old for the
-  lock: keccak 0.2.3 needs 1.89.
-  Local check: cibuildwheel 4.2.0, cp312-musllinux, under QEMU in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
-  with rustc 1.101.0. Two clean builds finished cargo in about 58 min each
-  with no hang. The wheel was tagged musllinux_1_2_riscv64, and pytest gave
-  182 passed, 1 skipped. QEMU never showed the wedge.
-  Next: if musl legs still hang with one codegen unit, this is the second
-  failed fix for the wedge. A rerun is reasonable once, and then a
-  maintainer decides: gotcha 639 drops musllinux, which a backfill may not
-  do. If healthy musl legs get close to 120 min, raise the timeout one rung.
+  Run 52966545594 (attempt 1) tested 78c31b627 "pysequoia: fix build"
+  (musllinux with CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1). That fix worked: all
+  7 musllinux legs passed in 34-38 min with no rustc hang, and 6 of the 7
+  manylinux legs passed in 28-33 min. The one failure is cp313-manylinux
+  (job 163992034935): 4 min into "Build wheels", the glibc-hosted rustc 1.101.0
+  aborted with "free(): corrupted unsorted chunks" (SIGABRT) while it compiled
+  the small proc-macro2 crate. This is heap corruption that glibc detected, not
+  an allocation failure (gotcha 228). The same leg, with the same toolchain and
+  the same sources, passed in run 52920705395, and every other leg of this run
+  built the same crate. Neither the log nor the code explains the crash, so
+  it is treated as a runner flake: rerun: true reruns only the failed leg and
+  then publishes.
+  Earlier fixes: d11ab8ee2 (pytest path), c173e42dd (timeout 90 -> 120),
+  78c31b627 (one codegen unit on musl). All three are good.
+  Next: if cp313-manylinux fails the same way on the rerun, the crash is
+  deterministic for that leg. Reproduce it in
+  quay.io/pypa/manylinux_2_39_riscv64 under QEMU, and try CARGO_BUILD_JOBS=2
+  or a pinned rustc.
