@@ -4,24 +4,45 @@ license: MIT License
 versions:
 - version: 0.24.1
   patched: true
-  tag: pysam-v0.24.1-20260910125538
+  tag: pysam-v0.24.1-20261231172402
   files:
   - python: 3.11:manylinux
+    filename: pysam-0.24.1-cp311-cp311-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 85f423e8de6d71bedb7b8bdd3e8dff166606521634df59e157b3721b78932e07
+    requires-python: '>=3.9'
   - python: 3.11:musllinux
+    filename: pysam-0.24.1-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 008e1b211504f27632141c13f27be86c902c7a42e1a66d3406ba14d80a0b6298
+    requires-python: '>=3.9'
   - python: 3.12:manylinux
     filename: pysam-0.24.1-cp312-cp312-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: c6f9f6ebfddc922b748ad6101007f6740475057e09cd0780926a3588eb537e49
+    sha256: 2ee92a367c3e8125a96e995797ef7b85f814d399a5e5bdab7ee52dd1125f7072
     requires-python: '>=3.9'
   - python: 3.12:musllinux
+    filename: pysam-0.24.1-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: b5695b502775bd47a2dbf742c82a9942a5c0b718c40dca47ca0a48062dbe6ec9
+    requires-python: '>=3.9'
   - python: 3.13:manylinux
     filename: pysam-0.24.1-cp313-cp313-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: d616762362065ebed6876d3cc23f0e9548251333abafda40caea24f96b2fe5b0
+    sha256: 1eb4942439871aa1bc75e63ed71fab6c30d3e29d5a5857f4b276e750553efba5
     requires-python: '>=3.9'
   - python: 3.13:musllinux
+    filename: pysam-0.24.1-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 2055f06e8724b4d90c4bf8814f3ec5d97e56440098ba41744085fefb00ea328b
+    requires-python: '>=3.9'
   - python: 3.14:manylinux
     filename: pysam-0.24.1-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 21074081e7762e58fd3fd061b593ec5125edad781e043b438618813b0e2e7c49
+    sha256: 68174299d167c13feabbf2400558487cf1d10c47a528fa22b34f6901e2686f6c
     requires-python: '>=3.9'
   - python: 3.14:musllinux
+    filename: pysam-0.24.1-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: bf41200af53ae9a184468cec873842e52ca888b8606a90099a5ef5c630a62395
+    requires-python: '>=3.9'
   - python: 3.15:manylinux
+    filename: pysam-0.24.1-cp315-cp315-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6add27f3b37a4bd356ec2dd977f1c0145bcbcb44961c7b44134422b8d480c196
+    requires-python: '>=3.9'
   - python: 3.15:musllinux
+    filename: pysam-0.24.1-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: 27b0bc13aa027188161c426f4526a8bc42a3cef56ba0c6dcafae19887e7c1087
+    requires-python: '>=3.9'
