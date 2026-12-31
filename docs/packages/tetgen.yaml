@@ -3,6 +3,13 @@ source-code: https://github.com/pyvista/tetgen
 license: MIT
 versions:
 - version: 0.8.4
+  tag: tetgen-v0.8.4-20261231110811
   files:
   - python: 3.11:manylinux
+    filename: tetgen-0.8.4-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 5cb0328305b8d9a0b59da7803e413b665335c3809a3b7e631283b81978cae163
+    requires-python: '>=3.10'
   - python: 3.12-abi3:manylinux
+    filename: tetgen-0.8.4-cp312-abi3-manylinux_2_39_riscv64.whl
+    sha256: 8984eb4577244fcfec39f6a44ddddb7ecb48fc3ce211ffd6c5a61b363eef4557
+    requires-python: '>=3.10'
