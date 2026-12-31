@@ -1,3 +1,56 @@
-status: backfilling
-run: 52974011585
-worker: 52979535126
+status: blocked-on-dependency
+run: null
+blocked_on:
+- pywavelets==1.9.0
+- pywavelets==1.10.0
+- h5py==3.16.0
+- pyzmq==27.3.0
+- psutil==7.2.2
+notes: |
+  Run 52974011585 (attempt 1): 8 of 14 build jobs green; cp311, cp315 and
+  cp315t (manylinux and musllinux rows) failed in the pytest step, while
+  `uv pip install --only-binary :all:` resolved runtime dependencies.
+  The wheels themselves built. Deterministic, not a flake.
+  - cp311 (jobs 164016934198, 164016934123): pywavelets has no cp311 riscv64
+    wheel. 1.10.0 requires >=3.12, so cp311 needs pywavelets 1.9.0, whose
+    cp311 slots are pending on main.
+  - cp315 (164016934270, 164016934266): h5py 3.16.0 has no cp315 wheel.
+    pywavelets 1.10.0 cp315 is pending on main too (uv check below).
+  - cp315t (164016934143, 164016934396): h5py has no cp315t wheel. The
+    wheel-tag survey of PyPI and RISE also finds no cp315t riscv64 wheel for
+    pywavelets (1.10.0 slot pending), pyzmq (27.3.0 3.15t slot pending;
+    27.2/27.3 ship abi3 only) and psutil (abi3 and cp314t only).
+  The other compiled dependencies (numpy, scipy, pandas, matplotlib,
+  contourpy, kiwisolver, pillow, fonttools, pyyaml, msgspec, websockets) have
+  wheels for every tested row. A uv resolution for riscv64 with the RISE
+  index, dropping each missing package in turn, gave: 3.11 -> pywavelets only;
+  3.15 -> h5py, pywavelets.
+
+  Maintainer action needed for the entries that are published but lack a
+  target (the orchestrator adds no target):
+  - docs/packages/h5py.yaml 3.16.0 needs 3.15 and 3.15t targets (manylinux
+    and musllinux).
+  - docs/packages/psutil.yaml 7.2.2 needs 3.15t targets (manylinux and
+    musllinux) and 3.14t:musllinux. An abi3 wheel serves no free-threaded
+    interpreter.
+  pywavelets 1.9.0, 1.10.0 and pyzmq 27.3.0 are declared and pending on main:
+  they clear once their builds publish every slot.
+
+  Fix in this iteration (commit `attoworld: fix build`): the musllinux rows
+  built a manylinux_2_39 glibc wheel, the same filename as the manylinux row,
+  and tested it on the glibc runner. They now build in
+  quay.io/pypa/musllinux_1_2_riscv64 with the musl target. A tag check asserts
+  one wheel per row with the row's tag. pytest runs on manylinux rows only,
+  as upstream tests no musllinux wheel. A gpl_sources job covers the vendored
+  libgcc_s of the musl wheel. Checked locally under QEMU in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:051365c6288890d13da3c4eb3b77a3bbe3e84f39de406b19e80cb075e1af7ca2:
+  maturin build for cp312 musllinux gave
+  attoworld-2026.2.10-cp312-cp312-musllinux_1_2_riscv64.whl in about 10 min.
+  The musl rows are untested in CI so far: the next run is their first.
+  The cp314t rows still skip pytest, with a comment that pandas lacks a
+  free-threaded wheel. That is stale: pandas now has cp314t riscv64 wheels.
+  A later repair can enable that test.
+
+  Next: once every blocked_on entry is available, the orchestrator dispatches
+  a new build of this version. 2026.2.8 is pending too and has the same
+  dependencies.
