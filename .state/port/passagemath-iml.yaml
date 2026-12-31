@@ -1,33 +1,4 @@
-status: porting
-version: 10.8.17
-run: 52815158820
+status: queued
 notes: |
-  PR #6683 (draft), head 36bde10f4 "passagemath-iml: add riscv64 build
-  workflow", based on 08065c42f. PyPI latest is still 10.8.17. No
-  maintainer comments or reviews; PR checks green.
-
-  Build run 52815158820 (workflow_dispatch, attempt 1, 10.8.17): 9 of 10
-  rows green in 44-75 min (all manylinux and musllinux rows, cp314t
-  included), the GPL sources job green. Only cp312-manylinux_riscv64
-  (job 163486765975, runner riscv-runner-ci-cjqivwwko) did not finish:
-  its "Build wheels" step stayed in_progress from 18:41 to the 6h job limit
-  (annotation "The job has exceeded the maximum execution time of
-  6h0m0s"), the run ended cancelled and the job log is BlobNotFound. This
-  is the dead or stalled runner shape of gotcha 458. The identical
-  configuration passed on every sibling row, and this same row built and
-  passed its 89 doctests locally in 79 min (porting container
-  ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571).
-  Judged a runner flake: no commit, rerun requested. Not reproduced
-  locally this iteration: the job ran at least 5 hours.
-
-  Build shape, for reference: pypi-sdist via _build-cibuildwheel.yml,
-  setup matrix rows (cp311-cp314, cp314t; manylinux and musllinux),
-  SAGE_CONF_TARGETS="base toolchain flint" so libiml links openblas (without
-  toolchain the imports fail on cblas_dswap and the doctests silently run
-  0 tests); post-build asserts the tag, the extension, the vendored libs
-  and the licence set.
-
-  Next: when the rerun (attempt 2) of cp312-manylinux hangs or fails again
-  the same way, treat it as deterministic: compare its log, if any, with
-  a green manylinux row (FLINT build, sage-runtests), and consider a
-  doctest hang specific to cp312 on manylinux.
+  Queued by the orchestrator. A blocked package waits for it:
+  - passagemath-iml, for passagemath-linbox
