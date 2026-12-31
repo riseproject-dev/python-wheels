@@ -1,3 +1,14 @@
 status: backfilling
 run: 52900441959
-worker: 52901596480
+rerun: true
+notes: |
+  Run 52900441959 (attempt 1) failed in job 163773784324
+  (Build spikard 0.17.2 cp311-abi3-manylinux_riscv64, runner
+  riscv-runner-ci-ps6psuh8b) after 34 s, while the step "Checkout patches"
+  was running; no build step started. The job's only annotation is
+  "Fatal glibc error: pthread_mutex_lock.c:130 (___pthread_mutex_lock):
+  assertion failed: mutex->__data.__owner == 0", a crash of the runner
+  agent, and the job log was never uploaded (BlobNotFound). Nothing in the
+  workflow or patches is involved: judged a runner flake, rerun requested.
+  Next action: if the rerun fails the same way again, look at the log; if
+  it reaches the build, repair from that failure.
