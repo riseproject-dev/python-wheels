@@ -1,18 +1,18 @@
 ## Pipeline
 
 **78.3 %** of packages ported\
-**12.27 %** of declared versions published
+**12.28 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1722 of 2198 packages ported
-- 1510 of 12303 declared versions published
-- 10775 versions of 1635 packages pending, which would queue 46609 riscv64 jobs
+- 1511 of 12303 declared versions published
+- 10774 versions of 1634 packages pending, which would queue 46607 riscv64 jobs
 
 State files:
 
 - **Needs you:** 7 needs-maintainer
-- **Moving:** 114 backfilling, 3 porting
+- **Moving:** 113 backfilling, 3 porting
 - **Waiting:** 134 blocked, 85 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
@@ -20,6 +20,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
+| [diffq-fixed:0.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/diffq-fixed.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-linbox:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-linbox.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52926701732) |  | [#6697](https://github.com/riseproject-dev/python-wheels/pull/6697) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
@@ -41,7 +42,6 @@ State files:
 | [crocoddyl:3.2.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/crocoddyl/3.2.1.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cysimdjson:26.27](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cysimdjson/26.27.yaml) | backfilling |  |  |  |  | build waits for room |
 | [datagrunt:5.8.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/datagrunt/5.8.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [diffq-fixed:0.2.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/diffq-fixed/0.2.4.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/53038189789) |  |  |  |
 | [dipy:1.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dipy/1.12.1.yaml) | backfilling | 4 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53014925903) |  |  |  |
 | [drizzle:3.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/drizzle/3.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [dust-riven:0.1.11](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dust-riven/0.1.11.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -83,7 +83,7 @@ State files:
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openrsxl/0.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [openvino-genai:2026.5.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openvino-genai/2026.5.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [optimaru:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/optimaru/0.22.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [ouster-sdk:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ouster-sdk/2.0.0.yaml) | backfilling | 3 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53030565408) |  |  |  |
+| [ouster-sdk:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ouster-sdk/2.0.0.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53030565408) |  |  |  |
 | [oxbow:0.8.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/oxbow/0.8.4.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-benzene:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-benzene/10.8.17.yaml) | backfilling |  |  |  |  | build waits for room |
 | [passagemath-cddlib:10.8.13](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/passagemath-cddlib/10.8.13.yaml) | backfilling |  |  |  |  | build waits for room |
