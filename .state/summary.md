@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1684 of 2198 packages ported
-- 1457 of 12153 declared versions published
-- 10678 versions of 1650 packages pending, which would queue 46615 riscv64 jobs
+- 1457 of 12154 declared versions published
+- 10679 versions of 1650 packages pending, which would queue 46616 riscv64 jobs
 
 State files:
 
@@ -194,4 +194,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [metafile-render](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/metafile-render.yaml) |  |  |  |  |  | pushed: metafile-render: declare v1.0.0 |
