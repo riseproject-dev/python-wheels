@@ -3,9 +3,30 @@ source-code: https://github.com/getsentry/symbolic
 license: MIT
 versions:
 - version: 13.9.0
+  tag: symbolic-v13.9.0-20261231203211
   files:
   - python: 3.11:manylinux
+    filename: symbolic-13.9.0-py2.py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b8d757c81011443d6c4175148ceb6e39b4299654ab623389458ba4410c6048b
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.12:manylinux
+    filename: symbolic-13.9.0-py2.py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b8d757c81011443d6c4175148ceb6e39b4299654ab623389458ba4410c6048b
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.13:manylinux
+    filename: symbolic-13.9.0-py2.py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b8d757c81011443d6c4175148ceb6e39b4299654ab623389458ba4410c6048b
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.14:manylinux
+    filename: symbolic-13.9.0-py2.py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b8d757c81011443d6c4175148ceb6e39b4299654ab623389458ba4410c6048b
+    platform: manylinux
+    requires-python: '>=3.8'
   - python: 3.15:manylinux
+    filename: symbolic-13.9.0-py2.py3-none-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8b8d757c81011443d6c4175148ceb6e39b4299654ab623389458ba4410c6048b
+    platform: manylinux
+    requires-python: '>=3.8'
