@@ -63,8 +63,9 @@ jobs:
       # (cmeel-octomap, cmeel-boost, ...) resolve to PyPI sdists.
       # numpy's newest release has no riscv64 wheel; the registry's must win over its sdist.
       cibw-environment-linux: "CMEEL_LOG_LEVEL=\"DEBUG\" CMEEL_JOBS=\"1\" CMEEL_TEST_JOBS=\"1\" CMEEL_RUN_TESTS=\"ON\" PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy"
-      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself.
-      cibw-repair-wheel-command: ''
+      # cmeel installs into a shared prefix with an $ORIGIN RPATH it sets itself;
+      # an empty value is dropped by _build-cibuildwheel.yml and leaves auditwheel on.
+      cibw-repair-wheel-command: "cp {wheel} {dest_dir}"
 
   verify_wheels:
     name: Test libcoal ${{ matrix.version }} manylinux_riscv64
