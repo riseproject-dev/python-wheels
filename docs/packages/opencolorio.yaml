@@ -3,8 +3,17 @@ source-code: https://github.com/AcademySoftwareFoundation/OpenColorIO
 license: BSD-3-Clause
 versions:
 - version: 2.6.0
+  tag: opencolorio-v2.6.0-20261231074806
   files:
   - python: 3.11:manylinux
+    filename: opencolorio-2.6.0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 56dbeceaa5bb027a7efc40008d3e0dc7cfd576fa03a892dfa8e6f847667d955f
   - python: 3.12:manylinux
+    filename: opencolorio-2.6.0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: e7bdfd255605a70dc253a7c1df8f5af3b3fa6955edec6733ed3609d08819c8f0
   - python: 3.13:manylinux
+    filename: opencolorio-2.6.0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 04ad05893221f488f96d0faa5024801226fb1d5109b5adb0abc0dfb06e44883e
   - python: 3.14:manylinux
+    filename: opencolorio-2.6.0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: ac6b76561d91f30498c641765a1345a0826189be9de353d879fdbf2b6b06178a
