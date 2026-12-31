@@ -62,12 +62,14 @@ jobs:
         icspb=$(sed -n '/FetchContent_Declare(icspb/,/)/s/.*GIT_TAG *//p' CMakeLists.txt)
         protobuf=$(curl -fsSL --retry 5 "$gh/intrepidcs/icspb/$icspb/CMakeLists.txt" | sed -n 's/.*set(ICSPB_BOOTSTRAP_PROTOBUF_VERSION \([0-9.]*\)).*/\1/p')
         abseil=$(curl -fsSL --retry 5 "$gh/protocolbuffers/protobuf/v$protobuf/cmake/dependencies.cmake" | sed -n 's/^set(abseil-cpp-version "\(.*\)")$/\1/p')
-        libpcap=$(sed -n 's/^VERSION="\(.*\)"$/\1/p' ci/bootstrap-libpcap.sh)
         curl -fsSL --retry 5 "$gh/protocolbuffers/protobuf/v$protobuf/LICENSE" -o LICENSE.protobuf
         curl -fsSL --retry 5 "$gh/protocolbuffers/protobuf/v$protobuf/third_party/utf8_range/LICENSE" -o LICENSE.utf8_range
         curl -fsSL --retry 5 "$gh/abseil/abseil-cpp/$abseil/LICENSE" -o LICENSE.abseil-cpp
-        curl -fsSL --retry 5 "$gh/the-tcpdump-group/libpcap/libpcap-$libpcap/LICENSE" -o LICENSE.libpcap
-        curl -fsSL --retry 5 "$gh/Zeranoe/libredxx/$(tag libredxx CMakeLists.txt)/LICENSE" -o LICENSE.libredxx
+        if [ -f ci/bootstrap-libpcap.sh ]; then
+          libpcap=$(sed -n 's/^VERSION="\(.*\)"$/\1/p' ci/bootstrap-libpcap.sh)
+          curl -fsSL --retry 5 "$gh/the-tcpdump-group/libpcap/libpcap-$libpcap/LICENSE" -o LICENSE.libpcap
+          curl -fsSL --retry 5 "$gh/Zeranoe/libredxx/$(tag libredxx CMakeLists.txt)/LICENSE" -o LICENSE.libredxx
+        fi
         curl -fsSL --retry 5 "$gh/pybind/pybind11/$(tag pybind11 bindings/python/CMakeLists.txt)/LICENSE" -o LICENSE.pybind11
         cp third-party/fatfs/LICENSE.txt LICENSE.fatfs
         cp include/icsneo/third-party/concurrentqueue/LICENSE.md LICENSE.concurrentqueue
@@ -78,10 +80,10 @@ jobs:
           printf -v "$pw_key" '%s' "$pw_value"
           export "$pw_key"
         done < "$GITHUB_ENV"
-      cibw-environment-linux: "PCAP_ROOT=/project/libpcap/install SKBUILD_CMAKE_DEFINE=ICSPB_BOOTSTRAP_DIR=/project/icspb"
+      cibw-environment-linux: 'PCAP_ROOT=/project/libpcap/install SKBUILD_CMAKE_DEFINE="ICSPB_BOOTSTRAP_DIR=/project/icspb"'
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # ci/bootstrap-cibuildwheel.sh is this yum line plus Intrepid's internal CA, which only their private icspb mirror needs.
-      cibw-before-all: "yum install -y flex && sh ci/bootstrap-libpcap.sh"
+      cibw-before-all: "yum install -y flex && cd {package} && if [ -f ci/bootstrap-libpcap.sh ]; then sh ci/bootstrap-libpcap.sh; fi"
       cibw-test-command: "python -c \"import icsneopy; print(icsneopy.get_version()); assert icsneopy.get_supported_devices()\""
 
   verify_wheels:
@@ -115,10 +117,12 @@ jobs:
           assert "icsneopy/icsneopy.pyi" in names, names
           licences = {n.split(".dist-info/licenses/", 1)[1] for n in names
                       if ".dist-info/licenses/" in n and not n.endswith("/")}
-          assert licences == {"LICENSE", "LICENSE.abseil-cpp", "LICENSE.concurrentqueue",
-                              "LICENSE.fatfs", "LICENSE.libpcap", "LICENSE.libredxx",
-                              "LICENSE.protobuf", "LICENSE.pybind11",
-                              "LICENSE.readerwriterqueue", "LICENSE.utf8_range"}, licences
+          expected = {"LICENSE", "LICENSE.abseil-cpp", "LICENSE.concurrentqueue",
+                      "LICENSE.fatfs", "LICENSE.protobuf", "LICENSE.pybind11",
+                      "LICENSE.readerwriterqueue", "LICENSE.utf8_range"}
+          if tuple(map(int, os.environ['ICSNEOPY_VERSION'].split(".")[:2])) < (1, 5):
+              expected |= {"LICENSE.libpcap", "LICENSE.libredxx"}
+          assert licences == expected, licences
           EOF
 
   publish:
