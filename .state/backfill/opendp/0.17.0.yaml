@@ -1,3 +1,32 @@
 status: backfilling
-run: 52911966381
-worker: 52960385940
+run: null
+notes: |
+  Run 52911966381 (attempt 1): sdist and the manylinux job were green
+  (manylinux 5h31m, cargo alone 315 min; wheel
+  opendp-0.17.0-cp311-abi3-manylinux_2_39_riscv64.whl). Publish job
+  163970358539 failed: "release is incomplete; no wheel was built for:
+  3.11-abi3:musllinux". The package file declares a musllinux target for
+  0.16.0 and 0.17.0, but the workflow only built manylinux.
+
+  Fix (first "opendp: fix build" commit): build_wheels expands the setup
+  matrix (one job per platform, platform in the selectors, name and
+  artifact); CIBW_BEFORE_ALL_LINUX uses dnf on manylinux and
+  "apk add perl openssl-dev pkgconf libatomic" on musllinux, as upstream's
+  own CIBW_BEFORE_BUILD_LINUX does per image. A gpl_sources job (packages: gcc) was
+  added and wired into publish, because the musllinux wheel vendors
+  libgcc_s (upstream's musllinux x86_64 0.17.0 wheel ships
+  opendp.libs/libgcc_s-*.so.1; gotcha 409).
+
+  Local check under QEMU in
+  quay.io/pypa/musllinux_1_2_riscv64@sha256:27dfeedf33e6082ad1e7b979ff45af594daa59944c3b8dee984d4c4d355b2d80:
+  the musl before-all passed (59s, rustup stable 1.101.0 host
+  riscv64gc-unknown-linux-musl); a cdylib with openssl vendored
+  (openssl-src =300.3.1, opendp's pin) and -crt-static built in 24 min
+  and loads from python3.12. The full opendp build (over 5 h) was not run
+  locally. Porting image digest for reference:
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
+
+  Next: the build of 0.17.0 on main. The musllinux job is its first real
+  test (the polars and polars-python crates on musl riscv64 have never been
+  built here). If it fails, read that job's log; a timeout at 1440 min
+  goes to the next rung.
