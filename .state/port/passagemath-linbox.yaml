@@ -1,48 +1,53 @@
-status: porting
+status: needs-maintainer
 version: 10.8.17
 run: 52926701732
-worker: 52952787313
 notes: |
-  Port of 10.8.17 (PyPI latest on 2026-12-31): no riscv64 wheel on PyPI,
-  pypi.riseproject.dev/simple/passagemath-linbox/ 404, no package branch or
-  pull request before this worker. Commit on package/passagemath-linbox adds
-  build-passagemath-linbox.yml (modelled on build-passagemath-iml.yml and
-  upstream's dist.yml) and patches/passagemath-linbox/10.8.17/: 0001 the
-  package's GPL-2.0 LICENSE (same as iml's), 0002 LICENSE.givaro (COPYRIGHT +
-  CeCILL-B en text of givaro 4.2.2), LICENSE.fflas-ffpack and LICENSE.linbox
-  (COPYING.LESSER of fflas-ffpack 2.5.0 / LinBox 1.7.1), plus iml's
-  flint/gmp/iml/mpfr/openblas texts.
+  PR #6697 (draft, head ce8dd76), build run 52926701732 (attempt 1): every
+  manylinux job green (cp311, cp312, cp313, cp314, cp314t); every
+  musllinux job red, the same way in all 5. Build, auditwheel and the
+  extension imports pass. Then sage-runtests times out in
+  sage/matrix/matrix_integer_dense.pyx at line 4372,
+  `with ensure_interruptible_after(2, max_wait_after_interrupt=8):
+  A._solve_iml(B)` on 2000x2000 random ZZ matrices. The interrupt never
+  lands, and the file hits the 10-min doctest timeout (exit code 4). The
+  other 6 doctest files pass on musl. No commit this iteration; the
+  branch is unchanged.
 
-  Build: pypi-sdist, setup.py makes linbox-ensure/gsl-ensure through
-  passagemath-conf, which builds givaro, fflas_ffpack, iml, flint, ntl, gf2x
-  and linbox from its pins. Environment mirrors upstream:
-  SAGE_CONF_CONFIGURE_ARGS=--enable-fat-binary, LINBOX_CONFIGURE=--without-ntl;
-  SAGE_CONF_TARGETS="base toolchain" (cblas.pc); gsl 2.9 into /usr/local as
-  in build-passagemath-flint.yml; openblas/gmp/mpfr/cmake/ninja from distro.
-  post-build asserts the 10 extensions, the vendored libgivaro, libfflas,
-  libffpack, liblinbox, libiml, libflint, libgmp(xx), libmpfr, libopenblas
-  and the 9 licence files. Tests: import all 10 extensions, then
-  sage-runtests on matrix_modn_dense_float.pyx, integral_points.pxi,
-  matrix_integer_dense, matrix_integer_sparse, matrix_rational_dense,
-  matrix_rational_sparse, vector_modn_dense (passing in upstream's
-  known-test-failures.json). gpl_sources: gcc gmp mpfr rpms + givaro,
-  fflas_ffpack, linbox, iml, flint spkg tarballs (givaro, fflas_ffpack and
-  linbox sha256-verified
-  locally from the passagemath-10.8.17 release assets).
+  Checked locally under QEMU (images quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
+  and quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420):
+  - Vendored BLAS differs: the glibc wheel has Rocky's serial
+    libopenblas-r0 0.3.29; on musl, Alpine's openblas is threaded
+    (libopenblas_riscv64_genericp 0.3.28, as in RISE's passagemath-iml
+    musl wheel).
+  - musl with RISE's passagemath-iml/-flint/-modules 10.8.17 and no
+    linbox: the alarm interrupts _solve_iml after 2.0 s, and
+    matrix_integer_dense.pyx passes ("All tests passed", 49 s).
+  - IML solve times are the same on both libcs (n=200: 110 s musl,
+    81 s glibc under QEMU), so musl's IML is not hanging.
+  - The CI-built glibc linbox cp312 wheel: matrix_integer_dense.pyx
+    timed out with "interrupt failed" under QEMU with its own serial
+    OpenBLAS. It passed (62 s) with Rocky's threaded libopenblasp
+    swapped in. One trial each.
+  So the interrupt test is timing-sensitive. It is not tied to one
+  OpenBLAS build or to musl alone, and I found no fix I could validate.
+  A full local musl build of the wheel ran 4h30 (gsl, iml, gf2x, givaro,
+  ntl 51 min, flint 143 min). It was stopped at the 5.5 h limit, still
+  in fflas-ffpack `make autotune` (charpoly-LUK-ArithProg, over 90 CPU
+  min), so linbox and its tests were never reached locally. A local
+  musl reproduction does not fit in one worker run.
 
-  Local run (cibuildwheel 4.2.0 in the porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  under QEMU, cp312-manylinux_riscv64, manylinux_2_39 image): 120-minute
-  budget spent (05:08-07:08). It got through before-all (gsl), build-dep
-  resolution (all wheels: passagemath-flint/-modules/-categories 10.8.17,
-  numpy 2.5.5, cysignals 1.12.6, memory-allocator 0.1.4 from RISE),
-  passagemath-conf configure (system gsl accepted), and installed iml, gf2x,
-  givaro and ntl spkgs; fflas-ffpack configured against system openblas
-  with no arch-native flags and was in `make autotune`, flint ~1330 objects
-  in, no errors. linbox, the Cython extensions, auditwheel and tests were
-  not reached: left to CI. Under QEMU givaro took 9.5 min, ntl 56 min.
-
-  Next: the orchestrator dispatches the build on the PR branch. If red,
-  check first: fflas-ffpack autotune duration vs the 360-min timeout,
-  libntl/libgsl unexpectedly vendored (would need LICENSE.ntl/.gsl), and
-  whether every doctest file listed is installed by the test extra.
+  Question: how should the musllinux test handle this interruptibility
+  doctest?
+  (a) Keep the test set and have someone find the root cause (cysignals
+      alarm vs IML on musl, maybe timing) with a longer-lived riscv64
+      machine. The PR stays red until then.
+  (b) Drop sage/matrix/matrix_integer_dense.pyx from the doctest list,
+      or run it on manylinux only. That weakens the tests, which a
+      worker may not decide. It is passagemath-flint's module, which the
+      previous worker added because it calls into LinBox.
+      Its linbox doctests (`_det_linbox`, charpoly and minpoly with
+      algorithm=linbox, `_multiply_linbox`) would no longer run on musl.
+  (c) Something else, e.g. use upstream's tox recipe
+      (--baseline-stats-path known-test-failures.json) as the reference.
+  After the decision, set `porting` with the choice in these notes; a
+  worker then commits it and the orchestrator rebuilds the PR.
