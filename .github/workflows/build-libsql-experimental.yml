@@ -52,6 +52,7 @@ jobs:
 
     env:
       LIBSQL_EXPERIMENTAL_VERSION: ${{ matrix.version }}
+      SETUP_MATRIX: ${{ needs.setup.outputs.matrix }}
 
     steps:
       - name: Checkout libsql-python v${{ env.LIBSQL_EXPERIMENTAL_VERSION }}
@@ -61,6 +62,14 @@ jobs:
           ref: v${{ env.LIBSQL_EXPERIMENTAL_VERSION }}
           persist-credentials: false
 
+      - name: Determine target interpreters
+        id: interp
+        run: |
+          set -euo pipefail
+          interpreters=$(jq -r --arg v "$LIBSQL_EXPERIMENTAL_VERSION" '[.[] | select(.version == $v and .platform == "manylinux") | "python\(."python-version")"] | join(" ")' <<<"$SETUP_MATRIX")
+          test -n "$interpreters"
+          echo "value=$interpreters" >> "$GITHUB_OUTPUT"
+
       # libsql-ffi's bundled SQLite3MultipleCiphers CMakeLists adds `-msse4.2 -maes` on every
       # Linux CPU that is not ARM; libsql-ffi 0.9.10 runs cmake directly, which honours CC/CXX.
       # pyo3 0.19.2 predates CPython 3.14's Unicode layout and free-threading, so no cp314/cp314t.
@@ -68,7 +77,7 @@ jobs:
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
           target: riscv64gc-unknown-linux-gnu
-          args: --release --out dist -i python3.12 python3.13
+          args: --release --out dist -i ${{ steps.interp.outputs.value }}
           manylinux: '2_39'
           before-script-linux: |
             cat > /usr/local/bin/gcc-no-x86-flags <<'EOF'
