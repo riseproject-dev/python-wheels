@@ -1,0 +1,22 @@
+From: Ludovic Henry <git@ludovic.dev>
+Subject: [PATCH] cpp: add a riscv64-linux vcpkg triplet
+
+Same as the x64-linux and arm64-linux overlay triplets: static vcpkg
+libraries built with -fPIC so they link into libfoundry_local.so.
+Without it vcpkg falls back to its community riscv64-linux triplet.
+
+Upstream-Status: To upstream [upstream has no riscv64 build to carry it yet]
+---
+diff --git a/sdk_v2/cpp/triplets/riscv64-linux.cmake b/sdk_v2/cpp/triplets/riscv64-linux.cmake
+new file mode 100644
+index 0000000..712c1d4
+--- /dev/null
++++ b/sdk_v2/cpp/triplets/riscv64-linux.cmake
+@@ -0,0 +1,7 @@
++# Custom triplet that adds -fPIC so static vcpkg libraries can be linked
++# into the foundry_local shared library (libfoundry_local.so).
++set(VCPKG_TARGET_ARCHITECTURE riscv64)
++set(VCPKG_CRT_LINKAGE dynamic)
++set(VCPKG_LIBRARY_LINKAGE static)
++set(VCPKG_CMAKE_SYSTEM_NAME Linux)
++set(VCPKG_CMAKE_CONFIGURE_OPTIONS "-DCMAKE_POSITION_INDEPENDENT_CODE=ON")

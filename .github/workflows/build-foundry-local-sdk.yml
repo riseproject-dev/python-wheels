@@ -1,0 +1,249 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on: https://github.com/microsoft/Foundry-Local/blob/v2.5.0/.pipelines/templates/steps-build-linux.yml
+# https://github.com/microsoft/Foundry-Local/blob/v2.5.0/.pipelines/templates/steps-build-python.yml
+# and https://github.com/microsoft/Foundry-Local/blob/v2.5.0/.pipelines/templates/steps-test-python.yml
+name: Build foundry-local-sdk wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/foundry-local-sdk.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-foundry-local-sdk.yml'
+      - 'docs/packages/foundry-local-sdk.yaml'
+      - 'patches/foundry-local-sdk/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+  VCPKG_COMMIT: a602f2aac26f11ab0dad19d1f0e506d6fdfcaaa1
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: foundry-local-sdk
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build foundry-local-sdk ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 1440
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      FOUNDRY_LOCAL_SDK_VERSION: ${{ matrix.version }}
+      PYTHON_TAG: ${{ matrix.python }}
+
+    steps:
+      - name: Checkout Foundry-Local v${{ env.FOUNDRY_LOCAL_SDK_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: microsoft/Foundry-Local
+          ref: v${{ env.FOUNDRY_LOCAL_SDK_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/foundry-local-sdk/${{ env.FOUNDRY_LOCAL_SDK_VERSION }}/*.patch
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-foundry-local-sdk-${{ env.FOUNDRY_LOCAL_SDK_VERSION }}-${{ matrix.platform }}_riscv64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            vcpkg-foundry-local-sdk-${{ env.FOUNDRY_LOCAL_SDK_VERSION }}-${{ matrix.platform }}_riscv64-
+
+      - name: Write container script
+        run: |
+          mkdir -p "$RUNNER_TEMP/vcpkg-cache"
+          cat > riscv64-build.sh <<'EOF'
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y --setopt=install_weak_deps=False \
+            kernel-headers make perl-core perl-IPC-Cmd zip unzip curl tar git ninja-build pkgconf-pkg-config
+          git config --global --add safe.directory '*'
+
+          /opt/python/${PYTHON_TAG}-${PYTHON_TAG}/bin/python -m venv /opt/venv
+          export PATH=/opt/venv/bin:$PATH
+          export PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+          python -m pip install --upgrade "cmake==3.31.6"
+
+          ORT_VERSION=$(python -c 'import json; print(json.load(open("sdk_v2/deps_versions.json"))["onnxruntime"]["version"])')
+          GENAI_VERSION=$(python -c 'import json; print(json.load(open("sdk_v2/deps_versions.json"))["onnxruntime-genai"]["version"])')
+
+          # Upstream links the ORT and GenAI NuGets, which have no riscv64 build: link the riscv64 wheels that the SDK depends on.
+          python -m pip download --no-deps --only-binary=:all: -d /tmp/deps \
+            "onnxruntime==${ORT_VERSION}" "onnxruntime-genai-core==${GENAI_VERSION}"
+          mkdir -p /tmp/deps/ort /tmp/deps/genai /opt/ort_home/include /opt/ort_home/lib \
+            /opt/genai_home/src /opt/genai_home/build/Linux/RelWithDebInfo
+          unzip -q /tmp/deps/onnxruntime-*.whl -d /tmp/deps/ort
+          unzip -q /tmp/deps/onnxruntime_genai_core-*.whl -d /tmp/deps/genai
+          cp "/tmp/deps/ort/onnxruntime/capi/libonnxruntime.so.${ORT_VERSION}" /opt/ort_home/lib/
+          ln -sf "libonnxruntime.so.${ORT_VERSION}" /opt/ort_home/lib/libonnxruntime.so
+          curl -fsSL --retry 5 "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-aarch64-${ORT_VERSION}.tgz" \
+            | tar xz -C /opt/ort_home --wildcards --strip-components=1 \
+              "onnxruntime-linux-aarch64-${ORT_VERSION}/include/*.h" \
+              "onnxruntime-linux-aarch64-${ORT_VERSION}/include/*.inc"
+          cp /tmp/deps/genai/onnxruntime_genai_core/bin/libonnxruntime-genai.so /opt/genai_home/build/Linux/RelWithDebInfo/
+          for header in ort_genai.h ort_genai_c.h; do
+            curl -fsSL --retry 5 -o "/opt/genai_home/src/${header}" \
+              "https://raw.githubusercontent.com/microsoft/onnxruntime-genai/v${GENAI_VERSION}/src/${header}"
+          done
+
+          git clone https://github.com/microsoft/vcpkg.git /opt/vcpkg
+          git -C /opt/vcpkg checkout "${VCPKG_COMMIT}"
+          /opt/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          export VCPKG_ROOT=/opt/vcpkg
+
+          cd sdk_v2/cpp
+          python build.py --configure --build \
+            --config RelWithDebInfo \
+            --parallel 4 \
+            --cmake_path /opt/venv/bin/cmake \
+            --ctest_path /opt/venv/bin/ctest \
+            --ort_home /opt/ort_home \
+            --ort_genai_home /opt/genai_home \
+            --cmake_extra_defines \
+              "ORT_GENAI_VERSION=${GENAI_VERSION}" \
+              "FOUNDRY_LOCAL_PACKAGE_VERSION=${FOUNDRY_LOCAL_SDK_VERSION}" \
+              "FOUNDRY_LOCAL_REQUIRE_DEVICE_MEMORY_CAPACITY=ON" ||
+            { find /opt/vcpkg/buildtrees -name '*err.log' -exec echo '--- {} ---' \; -exec cat {} \; || true; exit 1; }
+          TF_BUILD=true ctest --test-dir build/Linux/RelWithDebInfo --build-config RelWithDebInfo \
+            --tests-regex "^elf-" --no-tests=error --output-on-failure
+
+          bin=build/Linux/RelWithDebInfo/bin
+          native=../python/src/foundry_local_sdk/_native/linux-x64
+          mkdir -p "$native"
+          cp -P "$bin/libfoundry_local.so" "$bin/foundry-local-host" "$bin/foundry-local-runtime.json" "$native/"
+          chmod u+x "$native/foundry-local-host"
+          mkdir -p ../python/ThirdPartyNotices
+          for copyright in build/Linux/RelWithDebInfo/vcpkg_installed/riscv64-linux/share/*/copyright; do
+            port=$(basename "$(dirname "$copyright")")
+            case "$port" in vcpkg-*|gtest|cpp-httplib) continue ;; esac
+            cp "$copyright" "../python/ThirdPartyNotices/${port}.txt"
+          done
+
+          cd ../python
+          sed -i -E "0,/^version = \"[^\"]*\"/s//version = \"${FOUNDRY_LOCAL_SDK_VERSION}\"/" pyproject.toml
+          grep -qx "version = \"${FOUNDRY_LOCAL_SDK_VERSION}\"" pyproject.toml
+          python -m pip install --upgrade build "auditwheel==6.8.1"
+          python -m build --wheel --outdir /tmp/raw-wheel
+          auditwheel repair /tmp/raw-wheel/*.whl \
+            --wheel-dir /work/wheelhouse \
+            --plat manylinux_2_39_riscv64 \
+            --exclude "libfoundry_local.so" \
+            --exclude "libonnxruntime.so*" \
+            --exclude "libonnxruntime-genai.so*"
+          auditwheel show /work/wheelhouse/*.whl
+          EOF
+
+      - name: Pull manylinux_riscv64 image
+        run: docker pull "${MANYLINUX_RISCV64_IMAGE}"
+
+      - name: Build the native runtime and the wheel
+        run: |
+          docker run --rm -v "$(pwd):/work" -w /work \
+            -v "$RUNNER_TEMP/vcpkg-cache:/vcpkg-cache" \
+            -e FOUNDRY_LOCAL_SDK_VERSION -e PYTHON_TAG -e VCPKG_COMMIT \
+            -e VCPKG_FORCE_SYSTEM_BINARIES=1 \
+            -e "VCPKG_BINARY_SOURCES=clear;files,/vcpkg-cache,readwrite" \
+            "${MANYLINUX_RISCV64_IMAGE}" bash /work/riscv64-build.sh
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        if: always()
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-foundry-local-sdk-${{ env.FOUNDRY_LOCAL_SDK_VERSION }}-${{ matrix.platform }}_riscv64-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Check the wheel tag and payload
+        run: |
+          python3 - "wheelhouse/foundry_local_sdk-${FOUNDRY_LOCAL_SDK_VERSION}-${{ matrix.wheel-tag }}-manylinux_2_39_riscv64.whl" <<'EOF'
+          import sys, zipfile
+          prefix = "foundry_local_sdk/_native/linux-x64/"
+          with zipfile.ZipFile(sys.argv[1]) as wheel:
+              names = wheel.namelist()
+              bundled_ort = [n for n in names if n.rsplit("/", 1)[-1].startswith("libonnxruntime")]
+              if bundled_ort:
+                  sys.exit(f"ORT libraries must come from the pip dependencies: {bundled_ort}")
+              for required in ("foundry_local_sdk/_native/_cffi_bindings.abi3.so", prefix + "libfoundry_local.so",
+                               prefix + "foundry-local-host", prefix + "foundry-local-runtime.json"):
+                  if required not in names:
+                      sys.exit(f"{required} not found in the wheel")
+              if not (wheel.getinfo(prefix + "foundry-local-host").external_attr >> 16) & 0o100:
+                  sys.exit("foundry-local-host is not executable")
+              notices = [n for n in names if "/licenses/ThirdPartyNotices/" in n]
+              for port in ("openssl", "curl", "azure-core-cpp", "libarchive", "oatpp", "cpp-client-telemetry"):
+                  if not any(n.endswith(f"/{port}.txt") for n in notices):
+                      sys.exit(f"the licence of {port} is not in the wheel")
+          print("OK")
+          EOF
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Test the wheel
+        env:
+          UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+          UV_INDEX_STRATEGY: unsafe-best-match
+          UV_PREFER_BINARY: '1'
+        run: |
+          uv pip install wheelhouse/*.whl pytest pytest-cov
+          python -c "import importlib.util; assert importlib.util.find_spec('onnxruntime'); assert importlib.util.find_spec('onnxruntime_genai_core')"
+          cd sdk_v2/python
+          python -m pytest test/ -v --override-ini=pythonpath=
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: foundry-local-sdk-${{ env.FOUNDRY_LOCAL_SDK_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish foundry-local-sdk ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: foundry-local-sdk
+      version: ${{ matrix.version }}
