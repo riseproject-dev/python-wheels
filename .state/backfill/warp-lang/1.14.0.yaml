@@ -1,27 +1,30 @@
 status: backfilling
-run: 52732449933
-worker: 52861612377
+run: null
 notes: |
   Declared for envpool (.state/port/envpool.yaml, blocked_on
   warp-lang==1.14.0) by "warp-lang: add version 1.14.0" (f11a77dcf).
-  Run 52628655062, attempt 1, job 162861268031 ("Build warp-lang 1.14.0
-  py3-none-manylinux_riscv64"), failed after 11 h 35 min. LLVM 21.1.0 built,
-  then warp-clang.so failed to compile:
-  clang.cpp:114 "too many arguments to function getHostCPUFeatures()".
-  v1.14.0's clang.cpp uses the pre-LLVM-19 API, but its build_llvm.py builds
-  21.1.0. Deterministic, and the first fix for it.
-  Fix (local commit "warp-lang: fix build"): patches/warp-lang/1.14.0/0005,
-  the clang.cpp part of upstream NVIDIA/warp@309c6147 (Backport, in v1.16.0).
-  It also fixes the LLVM 21 use-after-free of the diagnostic printer, which
-  1.14.0 has as well. Workflow unchanged.
+  Earlier fix: 58d61398c "warp-lang: fix build" (patch 0005, the LLVM 19-22
+  clang.cpp API backport of NVIDIA/warp@309c6147) fixed the warp-clang.so
+  compile error of run 52628655062. Run 52732449933 confirms it worked:
+  LLVM 21.1.0, warp-clang.so and the wheel built, and the JIT smoke test
+  passed on cp312, cp313 and cp314.
+  New failure, run 52732449933 attempt 1, job 163205269658 (12 h 42 min):
+  the smoke test segfaulted (exit 139) under cp314t. Cause: v1.14.0 builds
+  warp/native/fastcall.cpp into warp.so against the cp312 Python.h with
+  Py_LIMITED_API=0x030a0000, which does not match free-threaded CPython.
+  Upstream removed it in v1.16.0 (NVIDIA/warp@60840588, GH-1339).
+  Fix (local commit "warp-lang: fix build"): patches/warp-lang/1.14.0/0006,
+  backport of 60840588 without its CHANGELOG.md hunk and its root
+  CMakeLists.txt / tools/cmake hunks, which v1.14.0 does not have.
+  This is the first fix for this problem. Workflow unchanged.
   Local check on
   quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  under QEMU (binfmt POCF): patches 0001-0005 apply with git apply on v1.14.0.
-  The failing g++ command line (-Werror -O3) was run on clang.cpp and crt.cpp
-  against the include/ tree of the LLVM-21.1.0-Linux-X64 release, which stood
-  in for the 12 h source build. Without 0005 the CI error reproduces. With it,
-  both compile (about 1.5 min each).
-  Not checked locally: linking warp-clang.so, the wheel, the JIT smoke test,
-  the test suite, and the runtime of patch 0002 and patch 0004.
-  Next: the orchestrator dispatches the build again. If it fails, repair from
-  its log. Expect about 12 h for the LLVM compile alone.
+  under QEMU (binfmt POCF): 0001-0006 apply on v1.14.0. warp.so built with
+  build_lib.py --no-cuda --no-standalone (about 4 min) with and without
+  0006. A script that imports warp, runs wp.init() and converts wp.float16
+  values ran under cp312 and cp314t. Without 0006, warp.so has undefined Py*
+  symbols and cp314t segfaults (rc 139). With 0006, warp.so has no Py*
+  symbols and both pass. warp-clang.so, the full wheel and the test suite
+  were not run locally because of the 12 h LLVM build.
+  Next: the orchestrator dispatches the build again (about 12.5 h). If it
+  fails, repair from its log. The test_wheels job has not run yet for 1.14.0.
