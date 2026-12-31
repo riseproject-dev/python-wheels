@@ -39,5 +39,9 @@ versions:
     filename: tbb-2023.2.0-py2.py3-none-manylinux_2_39_riscv64.whl
     sha256: bffb9f28a7eb412518617bc0e91fc558b5b7361ecd376482d77e99d8a72eafb8
 - version: 2023.3.0
+  tag: tbb-v2023.3.0-20261231123454
   files:
   - python: 3.11:manylinux
+    filename: tbb-2023.3.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: 38e6f1ac484998aeb9e4955e4a0cccf4081fd8a5f8acdc21dba7b0c6cbe2e8b7
+    platform: manylinux
