@@ -1,9 +1,4 @@
-status: blocked-on-dependency
-run: null
-blocked_on:
-- netcdf4==1.7.6
-- cftime==1.6.7
-- soxr==1.2.0
+status: backfilling
 notes: |
   Run 52876844633 (attempt 1): every build job (cp311-cp315 manylinux) failed
   in "Building wheel" with `numpy>=1.21 ... from versions: none`. Cause: the
@@ -54,3 +49,5 @@ notes: |
   kiwisolver, fonttools) resolve for cp311-cp315.
   Next: once the three entries are published, rerun the build of 0.11.1 on
   main. The build step is fixed. Only the tests were waiting.
+
+  Unblocked by the orchestrator: netcdf4==1.7.6, cftime==1.6.7, soxr==1.2.0 now available.
