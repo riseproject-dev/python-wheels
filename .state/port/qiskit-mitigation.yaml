@@ -1,5 +1,6 @@
 status: porting
 version: 0.3.0
+worker: 52870513382
 notes: |
   Genuine gap: qiskit-mitigation 0.3.0 (latest on PyPI, 2026-12-14) is the
   first release with a native extension, a Rust/PyO3 cdylib
