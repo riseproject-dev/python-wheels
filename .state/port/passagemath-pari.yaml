@@ -1,5 +1,0 @@
-status: queued
-notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - passagemath-pari, for passagemath-singular
-  - passagemath-pari==10.8.17, for passagemath-standard-no-symbolics
