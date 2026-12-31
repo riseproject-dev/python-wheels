@@ -1,6 +1,5 @@
 status: backfilling
 run: 52900441959
-rerun: true
 notes: |
   Run 52900441959 (attempt 1) failed in job 163773784324
   (Build spikard 0.17.2 cp311-abi3-manylinux_riscv64, runner
