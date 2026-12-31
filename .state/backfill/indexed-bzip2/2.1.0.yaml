@@ -1,26 +1,35 @@
 status: backfilling
-run: 52901955685
-worker: 52931640041
+run: null
 notes: |
-  Run 52901955685 (attempt 1) tested the second fix, 631cf69b4
-  (PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple added to
-  cibw-environment-linux). That fix worked: 15 of the 16 build jobs, tests
-  included, succeeded, among them cp314t-manylinux, cp314t-musllinux and
-  cp315t-musllinux, which earlier lacked numpy.
+  Run 52901955685 attempt 2 (after the rerun of the cp315t-manylinux Docker
+  flake) built and tested every row. Then publish job 163874424637 failed:
+  "release is incomplete; no wheel was built for: 3.14-abi3:manylinux,
+  3.14-abi3:musllinux". That failure is deterministic. The abi3 rows used
+  matrix.python (cp314) for the job and artifact names, and never set
+  upstream's INDEXED_BZIP2_ABI3 switch. They rebuilt cp314-cp314 under the
+  artifact names of the cp314 rows, so only 14 artifacts existed.
 
-  The one failed job, 163778727901 (cp315t-manylinux), failed after 1.5
-  minutes, before any build. cibuildwheel's "docker version" said "Cannot
-  connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker
-  daemon running?" The runner's Docker daemon was down, and that is a runner
-  flake. The same thing happened to job 163664256819 of run 52867434710.
-  Test and Publish were skipped because of it.
+  Fix (third fix commit, "indexed-bzip2: fix build"): build and test jobs
+  are named after matrix.wheel-tag. The abi3 rows pass
+  INDEXED_BZIP2_ABI3=enable, as upstream's wheels.yml does. The test job
+  asserts that each wheel has the tag of its row. 2.0.0 and 2.0.1 use the
+  same switch in setup.py, so they get the fix too. They still need the
+  patch 0001 refresh described in ecd3f9958.
 
-  Earlier fixes: ecd3f9958 (patches 0001/0002 refreshed for 2.1.0, licence
-  verify step for 2.x), tested by run 52867434710. 631cf69b4 (RISE index in
-  the cibuildwheel environment), tested by run 52901955685. Both work. 2.0.0
-  and 2.0.1 get the 631cf69b4 fix through the shared workflow, but they also
-  need the patch 0001 refresh described in ecd3f9958.
+  Local check: porting image linux/riscv64
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
+  with cibuildwheel 4.2.0 and quay.io/pypa/manylinux_2_39_riscv64, built
+  cp314-manylinux_riscv64 with the abi3 switch. Output:
+  indexed_bzip2-2.1.0-cp314-abi3-manylinux_2_39_riscv64.whl. abi3audit
+  --strict found is_abi3 true with baseline 3.14. testPythonWrappers.py
+  passed (128 min under QEMU). The workflow's tag and licence checks also
+  passed. The musllinux abi3 row was not built locally. It uses the same
+  mechanism.
 
-  Next: the orchestrator reruns the failed job of run 52901955685. If
-  cp315t-manylinux then fails at a real build or test step, read its log. That
-  would be a deterministic failure, not this flake.
+  Earlier fixes: ecd3f9958 (patches refreshed, licence check for 2.x) and
+  631cf69b4 (RISE index in the cibuildwheel environment). Both worked in
+  run 52901955685.
+
+  Next: the orchestrator dispatches a new build. If a 3.14-abi3 row fails,
+  read its log. A tag check failure there means the switch did not reach
+  setup.py.
