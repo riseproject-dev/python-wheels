@@ -82,7 +82,10 @@ jobs:
       # (attribute access) raises ImportError on any install, any arch, right
       # after `import ldpc`; importlib.import_module resolves it by name
       # instead and proves the compiled extension regardless.
-      cibw-test-command: "python -c \"import ldpc, importlib; m = importlib.import_module('ldpc.bp_decoder._bp_decoder'); assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest python_test -q -k \"not test_one_errored_syndrome_bit and not test_long_rep_code\""
+      # The reusable workflow stages cibw-test-sources under the checkout's
+      # directory, so python_test lands at test_cwd/ldpc/python_test: cd there
+      # first. That directory holds no `ldpc` package, so the wheel is imported.
+      cibw-test-command: "cd ldpc && python -c \"import ldpc, importlib; m = importlib.import_module('ldpc.bp_decoder._bp_decoder'); assert m.__file__.endswith('.so'), m.__file__\" && python -m pytest python_test -q -k \"not test_one_errored_syndrome_bit and not test_long_rep_code\""
 
   publish:
     name: Publish ldpc ${{ matrix.version }}
