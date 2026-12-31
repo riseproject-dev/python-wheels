@@ -1793,6 +1793,14 @@
    "rise_registry": false
   },
   {
+   "downloads": 10675073,
+   "name": "deltalake",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
+   "riscv64_wheel": false,
+   "rise_registry": true
+  },
+  {
    "downloads": 10562533,
    "name": "firecrawl-anydoc",
    "css_class": "rise",
@@ -13155,10 +13163,10 @@
   {
    "downloads": 119330,
    "name": "persistence",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 119312,
@@ -17577,5 +17585,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Thursday, 31 December 2026, 17:37:37 UTC"
+ "last_update": "Thursday, 31 December 2026, 17:45:24 UTC"
 }
