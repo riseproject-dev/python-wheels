@@ -45,15 +45,17 @@ jobs:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         version: ${{ fromJSON(needs.setup.outputs.versions) }}
-        python: ["cp312", "cp314t"]
-        # Upstream's CIBW_BUILD ("cp312-* cp314t-*"): one cp312-abi3 wheel, built on
-        # its floor and retested on cp313/cp314 like upstream's 3.14 abi3 test step,
-        # plus a non-abi3 free-threaded wheel.
+        python: ["cp312", "cp314t", "cp315t"]
+        # Upstream's CIBW_BUILD ("cp312-* cp314t-* cp315t-*"): one cp312-abi3 wheel,
+        # built on its floor and retested on cp313/cp314 like upstream's 3.14 abi3
+        # test step, plus non-abi3 free-threaded wheels.
         include:
           - python: cp312
             build: cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64
           - python: cp314t
             build: cp314t-manylinux_riscv64
+          - python: cp315t
+            build: cp315t-manylinux_riscv64
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: transformations
@@ -64,8 +66,9 @@ jobs:
       cibw-build: ${{ matrix.build }}
       # numpy is a build and a runtime requirement, and only our registry has
       # it for riscv64; only-binary keeps a newer PyPI release from winning the
-      # resolution and then compiling from sdist.
-      cibw-environment-linux: "CG_LIMITED_API=1 PIP_ONLY_BINARY=numpy"
+      # resolution and then compiling from sdist. CIBW_ENVIRONMENT_LINUX replaces
+      # the shared CIBW_ENVIRONMENT, so the index is repeated here.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple CG_LIMITED_API=1 PIP_ONLY_BINARY=numpy"
       cibw-test-requires: numpy pytest
       cibw-test-command: python -m pytest --doctest-modules --pyargs transformations
       timeout-minutes: 60
