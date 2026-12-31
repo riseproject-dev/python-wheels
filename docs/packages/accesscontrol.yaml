@@ -30,9 +30,25 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: '7.9'
+  tag: accesscontrol-v7.9-20261231120138
   files:
   - python: 3.11:manylinux
+    filename: accesscontrol-7.9-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 4178d3e841aba451287df943c083b09aaf66f60ad52bed73d60a43e7bf832ac5
+    requires-python: '>=3.11'
   - python: 3.12:manylinux
+    filename: accesscontrol-7.9-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1b286d4fbb27a57691481cd128cb98169ec7400f21f6e5696dca7a5de4d79940
+    requires-python: '>=3.11'
   - python: 3.13:manylinux
+    filename: accesscontrol-7.9-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: d73f24fce2b70181b4ff871122756916be49c647d3437291d7f83c7decd90ef4
+    requires-python: '>=3.11'
   - python: 3.14:manylinux
+    filename: accesscontrol-7.9-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: b0b5b260c70a51ddafdc911ca5c4995d9485954ec5488bbc24e1d3962acd83a3
+    requires-python: '>=3.11'
   - python: 3.15:manylinux
+    filename: accesscontrol-7.9-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c91e68192e1af5546af38aea48e6f1125b8055e479d3eafb2b3e4319235cb00d
+    requires-python: '>=3.11'
