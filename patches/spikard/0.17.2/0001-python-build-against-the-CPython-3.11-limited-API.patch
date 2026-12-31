@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH] python: build against the CPython 3.11 limited API
+
+Upstream selects pyo3's abi3-py310 feature, so maturin emits a cp310-abi3
+wheel. RISE supports CPython 3.11 and newer, so its abi3 wheel must not
+promise installation on older CPython. Selecting abi3-py311 compiles the
+extension against the 3.11 limited API and makes maturin emit cp311-abi3.
+
+Upstream-Status: Inappropriate [RISE supports CPython 3.11 and newer, so its abi3 wheel must not promise older CPython compatibility]
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/crates/spikard-py/Cargo.toml b/crates/spikard-py/Cargo.toml
+index 6bdcba9..654ffbd 100644
+--- a/crates/spikard-py/Cargo.toml
++++ b/crates/spikard-py/Cargo.toml
+@@ -27,7 +27,7 @@ name = "_spikard"
+ crate-type = ["cdylib"]
+ 
+ [features]
+-extension-module = ["pyo3/extension-module", "pyo3/abi3-py310"]
++extension-module = ["pyo3/extension-module", "pyo3/abi3-py311"]
+ 
+ default = ["di"]
+ di = ["spikard/di"]
+diff --git a/packages/python/pyproject.toml b/packages/python/pyproject.toml
+index 15ce4c1..2249d71 100644
+--- a/packages/python/pyproject.toml
++++ b/packages/python/pyproject.toml
+@@ -38,9 +38,9 @@ dev = ["pyrefly>=1.3"]
+ profile = "release"
+ module-name = "spikard._spikard"
+ manifest-path = "../../crates/spikard-py/Cargo.toml"
+-# abi3-py310 produces a single wheel per platform that loads on Python 3.10+,
++# abi3-py311 produces a single wheel per platform that loads on Python 3.11+,
+ # avoiding a per-Python-version build matrix.
+-features = ["pyo3/extension-module", "pyo3/abi3-py310"]
++features = ["pyo3/extension-module", "pyo3/abi3-py311"]
+ python-packages = ["spikard"]
+ 
+ [tool.pyrefly]
+-- 
+2.43.0
