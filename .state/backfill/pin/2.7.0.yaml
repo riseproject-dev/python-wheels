@@ -1,2 +1,36 @@
-status: backfilling
-worker: 52890078096
+status: blocked-on-dependency
+blocked_on:
+- hpp-fcl==2.4.4
+- cmeel-urdfdom==3.1.1.1
+notes: |
+  Declaration of pin 2.7.0, wanted by .state/backfill/crocoddyl/2.0.2.yaml (crocoddyl 2.0.2,
+  for cmeel-mim-solvers, needs cmeel-boost ~= 1.83.0, and example-robot-data pulls pin; 2.7.0
+  is the newest pin on cmeel-boost ~= 1.83.0). docs/packages/pin.yaml on main declares only
+  4.1.0. Nothing was declared and no commit was made (2026-12-31).
+  `check_versions.py --declare --version 2.7.0 pin` accepted the version and would give
+  3.11:manylinux, 3.11:musllinux, 3.12:manylinux, 3.12:musllinux (upstream Linux wheels:
+  cp38-cp312 manylinux_2_28 x86_64/aarch64 and musllinux_1_1 x86_64). No patches exist for pin.
+  That change was reverted, because the requirements have no riscv64 wheels for those targets.
+
+  Requirements, from pyproject.toml at tags v2.7.0.c2 and v2.7.0.c4 of cmake-wheel/pinocchio
+  (build and runtime both): cmeel-boost ~= 1.83.0, cmeel-urdfdom[build] >= 3.1.1.1, < 4,
+  hpp-fcl[build] >= 2.3.4, < 4, cmeel[build].
+  - cmeel-boost 1.83.0: RISE has cp311/cp312 manylinux and musllinux. Available.
+  - hpp-fcl (latest in range 2.4.4): no riscv64 wheel on PyPI or RISE. Its port
+    (.state/port/hpp-fcl.yaml, PR #6669) is blocked-on-dependency: manylinux rows built green,
+    musllinux rows need musllinux targets of cmeel-assimp/octomap/qhull/zlib.
+  - cmeel-urdfdom (latest in range 3.1.1.1): no riscv64 wheel on PyPI; RISE has only 6.0.0.
+    main builds cmeel-urdfdom (build-cmeel-urdfdom.yml) but declares only 6.0.0, so 3.1.1.1
+    is to declare. Upstream ships it as py3-none manylinux_2_28 and musllinux_1_1 (x86_64),
+    so riscv64 manylinux and musllinux wheels are both needed.
+
+  Workflow note for whoever declares 2.7.0: build-pin.yml checks out ref v<version>.c0, and
+  cmake-wheel/pinocchio has no v2.7.0.c0 tag (only c1 to c4; PyPI Linux wheels carry build
+  number 2, tag v2.7.0.c2, latest is c4). The ref must become per-version (e.g. v2.7.0.c4 or
+  c2) or the checkout fails. The verify step's example-robot-data install should also be
+  checked against cmeel-boost ~= 1.83.0.
+
+  Next: once hpp-fcl 2.4.4 and cmeel-urdfdom 3.1.1.1 have cp311/cp312 manylinux and musllinux
+  riscv64 wheels, run `check_versions.py --declare --version 2.7.0 pin`, fix the workflow ref,
+  build the cp311 manylinux row locally with the workflow's steps, and commit
+  "pin: add version 2.7.0". No local build was run: the blocker is missing dependencies.
