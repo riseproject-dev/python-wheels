@@ -1,25 +1,27 @@
 status: backfilling
-run: 52908972997
-worker: 52929703808
+run: null
 notes: |
-  Run 52880516938 (attempt 1), job 163708003679 "Build pytket 2.18.6
-  manylinux_riscv64": the runner died 2h04m into "Build wheels" with
-  "Fatal glibc error: pthread_mutex_lock.c:130 (___pthread_mutex_lock):
-  assertion failed: mutex->__data.__owner == 0". GitHub kept no job log,
-  so this is a runner flake, not a build error.
-  A rerun would still have failed: the build loop also made a cp310 wheel,
-  and `pipeline publish --validate-only` refuses it as below the CPython
-  3.11 floor. The only earlier green build, of 2.18.1 (run 41914983114),
-  made cp310, cp311 and cp312-abi3 wheels.
-  Fix (local commit "pytket: fix build"): the loop builds only cp311-cp311
-  and cp312-cp312, which give the targets 3.11 and 3.12-abi3.
-  Checked: publish validation on the 2.18.1 artifact wheels with the
-  2.18.1 setup matrix fails with the cp310 wheel and passes without it.
-  The image quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
-  has both interpreters. Docker and QEMU (binfmt flags POCF) work. No
-  local tket build was run: a native build takes about 3h20m. The
-  porting image is ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
-  This is the first fix for this problem.
-  Next: the new build on main should publish cp311 and cp312-abi3. If the
-  runner dies again in "Build wheels" with no log, look at memory: the job
-  uses 10 GB of swap for tket's boost/eigen units.
+  Run 52908972997 (attempt 1), job 163801671704 "Build pytket 2.18.6
+  manylinux_riscv64", failed after 2h33m in "Build wheels". tket, the libs
+  and the cp311 wheel built; the cp312-abi3 wheel failed: pytket builds
+  with -Werror, and GCC 14.4.1 at -O3 on riscv64 reports a false
+  -Wmaybe-uninitialized in nanobind 3.1.0's src/common.cpp:290
+  (obj_vectorcall_ex), target nanobind-static-abi3 only. tket 2.18.6 moved
+  pytket from nanobind 2.13.0 to 3.1.0.
+  Fix (local commit "pytket: fix build"): the workflow appends
+  tools.build:cxxflags=["-Wno-error=maybe-uninitialized"] to
+  /root/.conan2/global.conf before the wheel loop.
+  Checked in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU (binfmt POCF), about 8 minutes: a CMake project with pytket's
+  flags and nanobind_add_module(STABLE_ABI NB_STATIC) on
+  nanobind/tci-3.1.0@tket/stable, cp312, fails with the same error without
+  the conf and builds nanobind-static-abi3 with it. No full pytket build
+  locally (tket alone takes over 2h natively). Porting image digest:
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
+  (not used: the workflow's own manylinux image reproduced the failure).
+  Earlier fix: 7fc85b730 "pytket: fix build" (cp310 dropped from the
+  loop, for the publish floor check), tested by this run, which got past
+  it to the cp312 build. This is the first fix for the -Werror problem.
+  Next: the new build on main should publish cp311 and cp312-abi3. If
+  pytket's own sources then hit another -Werror false positive under the
+  abi3 build, the same conf can take more -Wno-error= entries.
