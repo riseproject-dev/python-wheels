@@ -17,9 +17,25 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 0.11.1
+  tag: pyroomacoustics-v0.11.1-20261231114411
   files:
   - python: 3.11:manylinux
+    filename: pyroomacoustics-0.11.1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: c29b4d9d581564764d292ae04614ece49bfe1e549ce40cb3dfdcca8145961685
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: pyroomacoustics-0.11.1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: bdfdaad6c44a5bc5fd718361f1ab303fb76e936c625b9c68c97d3d4a85292739
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: pyroomacoustics-0.11.1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 627b7025aef970b5d92fa2aae98ba5efb5aefebea96d8d5418842e99695a1425
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: pyroomacoustics-0.11.1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 16b79bfcf1e656773621a056b1d703f2fe79600012208160c5a47476e6b71a62
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: pyroomacoustics-0.11.1-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: 90947dbc054be747319f11fcb8cde50b4ed0e2fe44226494ce731fe0477abfc0
+    requires-python: '>=3.10'
