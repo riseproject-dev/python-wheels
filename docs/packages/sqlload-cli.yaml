@@ -153,3 +153,6 @@ versions:
 - version: 0.125.1
   files:
   - python: 3.11:manylinux
+- version: 0.126.0
+  files:
+  - python: 3.11:manylinux
