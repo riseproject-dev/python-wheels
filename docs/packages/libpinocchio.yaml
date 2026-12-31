@@ -2,6 +2,9 @@ package-name: libpinocchio
 source-code: https://github.com/cmake-wheel/libpinocchio.git
 license: BSD-3-Clause
 versions:
+- version: 3.8.0
+  files:
+  - python: 3.11:manylinux
 - version: 4.1.0
   tag: libpinocchio-v4.1.0-20261113023602
   files:
