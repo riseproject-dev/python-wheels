@@ -6,9 +6,30 @@ license: LGPL-2.1-only AND blessing AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-
 versions:
 - version: 4.0.1.2
   patched: true
+  tag: openslide-bin-v4.0.1.2-20261231123946
   files:
   - python: 3.11:manylinux
+    filename: openslide_bin-4.0.1.2-py3-none-manylinux_2_38_riscv64.whl
+    sha256: d540705d172fbafb501c13dbd7daf182b2888f3fc2758fd2049f1e92cbedd5fd
+    platform: manylinux
+    requires-python: '>= 3.9'
   - python: 3.12:manylinux
+    filename: openslide_bin-4.0.1.2-py3-none-manylinux_2_38_riscv64.whl
+    sha256: d540705d172fbafb501c13dbd7daf182b2888f3fc2758fd2049f1e92cbedd5fd
+    platform: manylinux
+    requires-python: '>= 3.9'
   - python: 3.13:manylinux
+    filename: openslide_bin-4.0.1.2-py3-none-manylinux_2_38_riscv64.whl
+    sha256: d540705d172fbafb501c13dbd7daf182b2888f3fc2758fd2049f1e92cbedd5fd
+    platform: manylinux
+    requires-python: '>= 3.9'
   - python: 3.14:manylinux
+    filename: openslide_bin-4.0.1.2-py3-none-manylinux_2_38_riscv64.whl
+    sha256: d540705d172fbafb501c13dbd7daf182b2888f3fc2758fd2049f1e92cbedd5fd
+    platform: manylinux
+    requires-python: '>= 3.9'
   - python: 3.15:manylinux
+    filename: openslide_bin-4.0.1.2-py3-none-manylinux_2_38_riscv64.whl
+    sha256: d540705d172fbafb501c13dbd7daf182b2888f3fc2758fd2049f1e92cbedd5fd
+    platform: manylinux
+    requires-python: '>= 3.9'
