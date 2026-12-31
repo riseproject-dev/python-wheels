@@ -14414,7 +14414,7 @@
   },"2059": {
     "doc": "singlestoredb",
     "title": "singlestoredb",
-    "content": "Source code: https://github.com/singlestore-labs/singlestoredb-python . Select version: 1.18.2 (latest) pip install singlestoredb --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: singlestoredb-v1.18.2-20261109143200 . ",
+    "content": "Source code: https://github.com/singlestore-labs/singlestoredb-python . Select version: 1.18.2 (latest) pip install singlestoredb --index-url https://pypi.riseproject.dev/simple/ . License: Apache-2.0 . Download files: singlestoredb-v1.18.2-20261231004236 . ",
     "url": "/project/singlestoredb/#singlestoredb",
     
     "relUrl": "/project/singlestoredb/#singlestoredb"
