@@ -11,8 +11,8 @@
 
 State files:
 
-- **Needs you:** 5 needs-maintainer
-- **Moving:** 148 backfilling, 3 porting
+- **Needs you:** 6 needs-maintainer
+- **Moving:** 147 backfilling, 3 porting
 - **Waiting:** 134 blocked, 84 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
@@ -35,7 +35,7 @@ State files:
 | [chemfiles:0.10.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/chemfiles/0.10.4.yaml) | backfilling |  |  |  |  | build waits for room |
 | [chgnet:0.4.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/chgnet/0.4.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [clangd:22.1.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/clangd/22.1.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [cloudcheck:11.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cloudcheck/11.2.1.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52959665346) |  |  |  |
+| [cloudcheck:11.2.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cloudcheck/11.2.1.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52959665346) |  |  |  |
 | [cmeel-gperf:3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-gperf/3.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-libdrm:2.4.118](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-libdrm/2.4.118.yaml) | backfilling |  |  |  |  | build waits for room |
 | [cmeel-toppra:0.6.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cmeel-toppra/0.6.8.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -124,7 +124,6 @@ State files:
 | [pnnx:20261020](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pnnx/20261020.yaml) | backfilling |  |  |  |  | build waits for room |
 | [polyglot-sql-chio:0.13.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/polyglot-sql-chio/0.13.10.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pvapy/5.6.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [py-svg-hush:0.4.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/py-svg-hush/0.4.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52934276580) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52969531367) |  |  |
 | [pyavd-utils:0.0.15](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyavd-utils/0.0.15.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pybedtools:0.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pybedtools/0.12.1.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/52961174599) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/52967734396) |  |  |
 | [pycalphad:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pycalphad/0.13.0.yaml) | backfilling |  |  |  |  | build waits for room |
