@@ -3,5 +3,10 @@ source-code: https://github.com/moonshine-ai/moonshine
 license: MIT
 versions:
 - version: 0.1.6
+  tag: moonshine-voice-v0.1.6-20261231152306
   files:
   - python: 3.11:manylinux
+    filename: moonshine_voice-0.1.6-py3-none-manylinux_2_39_riscv64.whl
+    sha256: e503206224ed8968c0625bea40f4915b0d0de32991c78b9ad67cc5593bf29a11
+    platform: manylinux
+    requires-python: '>=3.8'
