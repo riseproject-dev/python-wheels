@@ -1,3 +1,21 @@
 status: backfilling
-run: 52981214435
-worker: 52988104000
+run: null
+notes: |
+  Run 52981214435 (attempt 1): all 14 build jobs (cp311-cp315t, manylinux and
+  musllinux) built and repaired their wheel, then failed in the cibuildwheel
+  test step with "ERROR: file or directory not found: test" (pytest exit 4).
+  Cause: _build-cibuildwheel.yml stages test-sources under
+  test_cwd/igwn-segments/, so the suite is at igwn-segments/test. First fix
+  for this problem: the local "igwn-segments: fix build" commit changes
+  cibw-test-command to "pytest igwn-segments/test".
+  Local check in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv
+  (linux/riscv64 sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
+  QEMU): cp312 wheel built from the PyPI sdist, test/ staged at
+  test_cwd/igwn-segments/test; "pytest test" reproduces the CI error,
+  "pytest igwn-segments/test" gives 78 passed, 1 skipped (lal) in 72 min
+  under emulation (50 s natively on x86_64; test_utils.py::test_vote is the
+  slowest test at 33 s natively).
+  Next: the orchestrator dispatches the build of 2.1.2. If a job hits the
+  60-minute default timeout in the test step, raise timeout-minutes one rung.
+  Version 2.1.1 is also unpublished and shares this workflow, so this fix
+  serves it too.
