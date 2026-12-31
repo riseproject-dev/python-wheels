@@ -75,8 +75,10 @@ jobs:
       cibw-before-build: "pip install setuptools pybind11"
       cibw-build-frontend: "pip; args: --no-build-isolation"
       cibw-test-requires: "pytest pytest-mock"
+      # The checkout lives in pyclothoids/, so _build-cibuildwheel.yml stages
+      # these sources as pyclothoids/tests in the test directory.
       cibw-test-sources: "tests"
-      cibw-test-command: "python -m pytest -v tests"
+      cibw-test-command: "python -m pytest -v pyclothoids/tests"
 
   verify_wheels:
     name: Test pyclothoids ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
