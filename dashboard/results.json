@@ -12019,10 +12019,10 @@
   {
    "downloads": 146166,
    "name": "tbb-devel",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 145429,
@@ -17585,5 +17585,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Thursday, 31 December 2026, 13:23:14 UTC"
+ "last_update": "Thursday, 31 December 2026, 13:30:23 UTC"
 }
