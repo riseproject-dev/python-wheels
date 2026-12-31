@@ -1,4 +1,4 @@
-From 124f035e73c11c8eba282f8ef0ab27262193eb0f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Ludovic Henry <git@ludovic.dev>
 Date: Wed, 14 Oct 2026 02:23:35 +0000
 Subject: [PATCH] ship the FetchContent dependencies' licences in the wheel
@@ -16,16 +16,17 @@ separate BSD notice (Willow Garage / Open Source Robotics Foundation)
 that Eigen/Geometry's AlignedBox::transform() carries and Eigen/Dense
 pulls in. nanoflann and pybind11 are BSD-licensed.
 
-Adding the texts at the project root as LICENSE.<dep> is enough on its
-own: setuptools' default LICEN[CS]E* glob picks them up next to the
-`license = { file = "LICENSE" }` table, so they land in the wheel's
-dist-info/licenses/ with no packaging change.
+The texts are added at the project root as LICENSE.<dep>. Since 0.11.0
+pyproject.toml lists `license-files = ["LICENSE"]` (PEP 639), which
+replaces setuptools' default LICEN[CS]E* glob, so the new files are
+named in license-files too, and land in the wheel's dist-info/licenses/.
 ---
  LICENSE.eigen-bsd  |  32 ++++
  LICENSE.eigen-mpl2 | 373 +++++++++++++++++++++++++++++++++++++++++++++
  LICENSE.nanoflann  |  29 ++++
  LICENSE.pybind11   |  29 ++++
- 4 files changed, 463 insertions(+)
+ pyproject.toml     |   2 +-
+ 5 files changed, 464 insertions(+), 1 deletion(-)
  create mode 100644 LICENSE.eigen-bsd
  create mode 100644 LICENSE.eigen-mpl2
  create mode 100644 LICENSE.nanoflann
@@ -518,6 +519,16 @@ index 0000000..e466b0d
 +
 +Please also refer to the file .github/CONTRIBUTING.md, which clarifies licensing of
 +external contributions to this project including patches, pull requests, etc.
--- 
-2.43.0
-
+diff --git a/pyproject.toml b/pyproject.toml
+index bb3f53b..6409e6a 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -13,7 +13,7 @@ maintainers = [
+     { name = "Robin Scheibler" }
+ ]
+ license = "MIT"
+-license-files = ["LICENSE"]
++license-files = ["LICENSE", "LICENSE.eigen-bsd", "LICENSE.eigen-mpl2", "LICENSE.nanoflann", "LICENSE.pybind11"]
+ keywords = ["room", "acoustics", "signal processing", "doa", "beamforming", "adaptive"]
+ classifiers = [
+     "Development Status :: 4 - Beta",

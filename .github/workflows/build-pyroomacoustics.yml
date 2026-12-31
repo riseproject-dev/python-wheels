@@ -69,7 +69,7 @@ jobs:
           export "$pw_key"
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      cibw-environment-linux: "PYROOMACOUSTICS_DATA_PATH={project}/pyroomacoustics/data/sofa SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYROOMACOUSTICS=${{ matrix.version }} PIP_ONLY_BINARY=numpy,scipy,matplotlib,pillow,netcdf4,cftime,soxr,cmake"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PYROOMACOUSTICS_DATA_PATH={project}/pyroomacoustics/data/sofa SETUPTOOLS_SCM_PRETEND_VERSION_FOR_PYROOMACOUSTICS=${{ matrix.version }} PIP_ONLY_BINARY=numpy,scipy,matplotlib,pillow,netcdf4,cftime,soxr,cmake"
       cibw-test-requires: "pytest numpy scipy matplotlib python-sofa soxr"
       # test_room_plot.py's no-walls plot tests call the removed np.row_stack under
       # NumPy 2 (room.py's get_bbox); upstream bug, reproduces on x86, unrelated to riscv64.
