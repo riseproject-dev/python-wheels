@@ -1,3 +1,27 @@
-status: backfilling
-run: 52877054689
-worker: 52882290754
+status: blocked-on-dependency
+run: null
+blocked_on:
+- drjit==1.6.0
+notes: |
+  Run 52877054689 (attempt 1), job 163696497914 (cp311-manylinux, the
+  3.11-abi3 target) failed after 2.5 minutes in its pre-build step: patch
+  0003 (licence-files) no longer applied to the 3.10.0 pyproject.toml.
+  The fix commit `mitsuba: fix build` of this run refreshes 0003 and adds
+  0004, which raises upstream's `wheel.py-api = "cp310"` to cp311 so that
+  nanobind split mode compiles with Py_LIMITED_API=0x030B0000 and the wheel
+  is a genuine cp311-abi3 wheel. All four patches apply cleanly to a
+  recursive v3.10.0 checkout in the porting container (linux/riscv64
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571).
+  No wheel was built locally.
+
+  Blocker: 3.10.0 pins drjit==1.6.0 in build-system.requires and in
+  dependencies. drjit 1.6.0 is declared in docs/packages/drjit.yaml
+  (3.11-abi3:manylinux) but is still pending, and neither PyPI nor
+  pypi.riseproject.dev has a riscv64 wheel of it (only 1.5.0). Its build
+  also has to raise drjit's cp310 abi3 floor to cp311, as 0004 does here.
+  nanobind-backend 1.0.0, the other new runtime dependency, already has
+  cp311-cp315 manylinux_2_39_riscv64 wheels on PyPI.
+
+  Next: once drjit 1.6.0 is published, the version returns to backfilling
+  and its build is the first CI test of 0003 and 0004. The verify job's
+  licence list was kept: 3.10.0 has the same vendored submodules.
