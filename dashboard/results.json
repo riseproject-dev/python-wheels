@@ -11347,10 +11347,10 @@
   {
    "downloads": 170076,
    "name": "tetgen",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 169721,
@@ -17585,5 +17585,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Thursday, 31 December 2026, 11:03:35 UTC"
+ "last_update": "Thursday, 31 December 2026, 11:11:00 UTC"
 }
