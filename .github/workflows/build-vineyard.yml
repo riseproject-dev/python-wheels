@@ -1,0 +1,353 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/v6d-io/v6d/blob/v0.24.2/.github/workflows/build-vineyardd-and-wheels-linux.yaml
+# https://github.com/v6d-io/v6d/blob/v0.24.2/docker/pypa/Dockerfile.manylinux1
+# https://github.com/v6d-io/v6d/blob/v0.24.2/docker/pypa/Dockerfile.manylinux1-wheel
+name: Build vineyard wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/vineyard.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-vineyard.yml'
+      - 'docs/packages/vineyard.yaml'
+      - 'patches/vineyard/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read
+
+env:
+  DEPS_PREFIX: /opt/vineyard-deps
+  # Arrow 11 and v6d's vendored submodules predate CMake 4's 3.5 policy floor.
+  CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: vineyard
+      version: ${{ inputs.version }}
+
+  build_deps:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build vineyard ${{ matrix.version }} native dependencies
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    env:
+      VINEYARD_VERSION: ${{ matrix.version }}
+      GLOG_VERSION: '0.5.0'
+      GFLAGS_VERSION: '2.2.2'
+      ARROW_VERSION: '11.0.0'
+    steps:
+      - name: Build static glog
+        run: |
+          set -eux
+          curl -fsSL -o glog.tar.gz "https://github.com/google/glog/archive/v${GLOG_VERSION}.tar.gz"
+          tar zxf glog.tar.gz
+          cmake -S "glog-${GLOG_VERSION}" -B glog-build \
+            -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX="${DEPS_PREFIX}" \
+            -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DWITH_GFLAGS=OFF \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+          cmake --build glog-build -j"$(nproc)" --target install
+          install -D -m 0644 "glog-${GLOG_VERSION}/COPYING" "${DEPS_PREFIX}/licenses/LICENSE.glog"
+
+      - name: Build static gflags
+        run: |
+          set -eux
+          curl -fsSL -o gflags.tar.gz "https://github.com/gflags/gflags/archive/v${GFLAGS_VERSION}.tar.gz"
+          tar zxf gflags.tar.gz
+          cmake -S "gflags-${GFLAGS_VERSION}" -B gflags-build \
+            -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX="${DEPS_PREFIX}" \
+            -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+          cmake --build gflags-build -j"$(nproc)" --target install
+          install -D -m 0644 "gflags-${GFLAGS_VERSION}/COPYING.txt" "${DEPS_PREFIX}/licenses/LICENSE.gflags"
+
+      # `-include cstdint`: Arrow 11 predates GCC 13 dropping <cstdint> from libstdc++'s transitive includes.
+      - name: Build static Apache Arrow
+        run: |
+          set -eux
+          curl -fsSL -o arrow.tar.gz "https://github.com/apache/arrow/archive/apache-arrow-${ARROW_VERSION}.tar.gz"
+          tar zxf arrow.tar.gz
+          cmake -S "arrow-apache-arrow-${ARROW_VERSION}/cpp" -B arrow-build \
+            -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_INSTALL_PREFIX="${DEPS_PREFIX}" \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+            -DCMAKE_CXX_FLAGS="-include cstdint" \
+            -DARROW_COMPUTE=ON \
+            -DARROW_SIMD_LEVEL=NONE \
+            -DARROW_RUNTIME_SIMD_LEVEL=NONE \
+            -DARROW_WITH_UTF8PROC=OFF \
+            -DARROW_CSV=ON \
+            -DARROW_CUDA=OFF \
+            -DARROW_DATASET=OFF \
+            -DARROW_FILESYSTEM=ON \
+            -DARROW_FLIGHT=OFF \
+            -DARROW_GANDIVA=OFF \
+            -DARROW_GANDIVA_JAVA=OFF \
+            -DARROW_HDFS=OFF \
+            -DARROW_HIVESERVER2=OFF \
+            -DARROW_JSON=OFF \
+            -DARROW_ORC=OFF \
+            -DARROW_PARQUET=OFF \
+            -DARROW_PLASMA=OFF \
+            -DARROW_PLASMA_JAVA_CLIENT=OFF \
+            -DARROW_PYTHON=OFF \
+            -DARROW_S3=OFF \
+            -DARROW_WITH_BROTLI=OFF \
+            -DARROW_WITH_BZ2=OFF \
+            -DARROW_WITH_GRPC=OFF \
+            -DARROW_WITH_LZ4=OFF \
+            -DARROW_WITH_RE2=OFF \
+            -DARROW_WITH_SNAPPY=OFF \
+            -DARROW_WITH_ZLIB=OFF \
+            -DARROW_WITH_ZSTD=OFF \
+            -DARROW_IPC=ON \
+            -DARROW_BUILD_BENCHMARKS=OFF \
+            -DARROW_BUILD_EXAMPLES=OFF \
+            -DARROW_BUILD_INTEGRATION=OFF \
+            -DARROW_BUILD_UTILITIES=OFF \
+            -DARROW_BUILD_TESTS=OFF \
+            -DARROW_ENABLE_TIMING_TESTS=OFF \
+            -DARROW_FUZZING=OFF \
+            -DARROW_USE_ASAN=OFF \
+            -DARROW_USE_TSAN=OFF \
+            -DARROW_USE_UBSAN=OFF \
+            -DARROW_JEMALLOC=OFF \
+            -DARROW_BUILD_SHARED=OFF \
+            -DARROW_BUILD_STATIC=ON
+          cmake --build arrow-build -j"$(nproc)" --target install
+          install -D -m 0644 "arrow-apache-arrow-${ARROW_VERSION}/LICENSE.txt" "${DEPS_PREFIX}/licenses/LICENSE.arrow"
+          install -D -m 0644 "arrow-apache-arrow-${ARROW_VERSION}/NOTICE.txt" "${DEPS_PREFIX}/licenses/NOTICE.arrow"
+
+      - run: tar -C / -czf vineyard-deps.tar.gz "${DEPS_PREFIX#/}"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: vineyard-${{ env.VINEYARD_VERSION }}-deps
+          path: vineyard-deps.tar.gz
+          if-no-files-found: error
+
+  build_wheels:
+    needs: [setup, build_deps]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build vineyard ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    container:
+      image: quay.io/pypa/manylinux_2_39_riscv64
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      VINEYARD_VERSION: ${{ matrix.version }}
+      PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      PIP_PREFER_BINARY: 'true'
+    steps:
+      - name: Checkout v6d v${{ env.VINEYARD_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: v6d-io/v6d
+          ref: v${{ env.VINEYARD_VERSION }}
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply python-wheels/patches/vineyard/${{ env.VINEYARD_VERSION }}/*.patch
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: vineyard-${{ env.VINEYARD_VERSION }}-deps
+
+      - run: tar -C / -xzf vineyard-deps.tar.gz && rm vineyard-deps.tar.gz
+
+      - name: Set up the build interpreter
+        run: |
+          set -eux
+          PY="/opt/python/${{ matrix.python }}-${{ matrix.python }}/bin/python"
+          "$PY" -m pip install -U pip setuptools wheel libclang parsec
+          echo "$(dirname "$PY")" >> "$GITHUB_PATH"
+          echo "PYTHON_BIN=$PY" >> "$GITHUB_ENV"
+
+      - name: Build the vineyard._C extension
+        run: |
+          set -eux
+          cmake -S . -B build \
+            -DCMAKE_PREFIX_PATH="${DEPS_PREFIX}" \
+            -DCMAKE_CXX_STANDARD=17 \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DBUILD_VINEYARD_SERVER=OFF \
+            -DBUILD_VINEYARD_CLIENT=ON \
+            -DBUILD_VINEYARD_BASIC=ON \
+            -DBUILD_VINEYARD_IO=OFF \
+            -DBUILD_VINEYARD_GRAPH=OFF \
+            -DBUILD_VINEYARD_HOSSEINMOEIN_DATAFRAME=OFF \
+            -DBUILD_VINEYARD_LLM_CACHE=ON \
+            -DBUILD_VINEYARD_MIGRATION=ON \
+            -DBUILD_VINEYARD_PYTHON_BINDINGS=ON \
+            -DBUILD_VINEYARD_PYPI_PACKAGES=ON \
+            -DBUILD_VINEYARD_TESTS=OFF \
+            -DBUILD_VINEYARD_TESTS_ALL=OFF \
+            -DBUILD_VINEYARD_COVERAGE=OFF \
+            -DBUILD_VINEYARD_PROFILING=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPYTHON_EXECUTABLE="${PYTHON_BIN}"
+          cmake --build build --target vineyard_client_python -j"$(nproc)"
+
+      - name: Build and repair the wheel
+        run: |
+          set -eux
+          for f in "${DEPS_PREFIX}"/licenses/*; do cp "$f" "./$(basename "$f")"; done
+          cp thirdparty/pybind11/LICENSE LICENSE.pybind11
+          cp thirdparty/mimalloc/LICENSE LICENSE.mimalloc
+          cp thirdparty/zstd/LICENSE LICENSE.zstd
+          cp thirdparty/libcuckoo/LICENSE LICENSE.libcuckoo
+          sed -n '/^Licensed under the MIT License/,/^\*\//p' thirdparty/nlohmann-json/single_include/nlohmann/json.hpp | sed '$d' > LICENSE.nlohmann-json
+          "${PYTHON_BIN}" setup.py bdist_wheel
+          auditwheel repair -w wheelhouse dist/*.whl
+          ls -l wheelhouse
+
+      - name: Verify the wheel
+        shell: python3 {0}
+        run: |
+          import glob, zipfile
+          wheels = glob.glob("wheelhouse/*.whl")
+          assert len(wheels) == 1, wheels
+          whl = wheels[0]
+          tag = "${{ matrix.wheel-tag }}"
+          name = whl.rsplit("/", 1)[-1]
+          assert name.startswith(f"vineyard-${{ matrix.version }}-{tag}-{tag}-${{ matrix.platform }}_"), name
+          assert name.endswith("_riscv64.whl"), name
+          names = zipfile.ZipFile(whl).namelist()
+          assert any(n.startswith("vineyard/_C.") and n.endswith("-riscv64-linux-gnu.so") for n in names), names
+          assert "vineyard/libvineyard_internal_registry.so" in names, names
+          licences = {n.rsplit("/", 1)[-1] for n in names if ".dist-info/licenses/" in n}
+          expected = {"LICENSE", "NOTICE.txt", "LICENSE.arrow", "NOTICE.arrow", "LICENSE.glog", "LICENSE.gflags",
+                      "LICENSE.pybind11", "LICENSE.mimalloc", "LICENSE.zstd", "LICENSE.libcuckoo", "LICENSE.nlohmann-json"}
+          assert expected <= licences, licences
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: vineyard-${{ env.VINEYARD_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  test_wheels:
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    name: Test vineyard ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      VINEYARD_VERSION: ${{ matrix.version }}
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+      UV_INDEX_STRATEGY: unsafe-best-match
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: vineyard-${{ env.VINEYARD_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse
+
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39  # v8.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      # vineyard.deploy imports pkg_resources, which setuptools 81 removed; the
+      # dataframe resolver of 0.24.2 predates the default string dtype of pandas 3.
+      - name: Install the wheel and the test requirements
+        run: |
+          set -eux
+          uv pip install --only-binary pyarrow,numpy,pandas,psutil,pyyaml wheelhouse/*.whl \
+            'setuptools<81' 'pandas<3' 'pytest<8.0.0' pytest-benchmark pytest-cases pytest-datafiles pytest-timeout
+          uv pip list
+
+      - name: Run upstream's python tests against a local vineyardd
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          python -c 'import vineyard, vineyard._C; print(vineyard.__version__, vineyard._C.__file__)'
+          VINEYARD_DIR="$(python -c 'import vineyard, os; print(os.path.dirname(vineyard.__file__))')"
+          SOCK="$RUNNER_TEMP/vineyard.sock"
+          "$VINEYARD_DIR/bdist/vineyardd" --meta=local --socket="$SOCK" --size=8Gi --rpc_socket_port=9600 \
+            > "$RUNNER_TEMP/vineyardd.log" 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true; tail -n 50 "$RUNNER_TEMP/vineyardd.log"' EXIT
+          for _ in $(seq 60); do
+            [ -S "$SOCK" ] && break
+            kill -0 "$PID"
+            sleep 1
+          done
+          [ -S "$SOCK" ]
+          # The test compares 240 MB memoryviews of formats b and B element by element in
+          # CPython (11 s on x86_64), which upstream's 600 s per-test default does not cover here.
+          mkdir -p "$RUNNER_TEMP/pytest-plugins"
+          cat > "$RUNNER_TEMP/pytest-plugins/riscv64_timeouts.py" <<'PY'
+          import pytest
+
+
+          @pytest.hookimpl(tryfirst=True)
+          def pytest_collection_modifyitems(items):
+              for item in items:
+                  if item.originalname == "test_remote_blob_create_and_get_large_object":
+                      item.add_marker(pytest.mark.timeout(3600))
+          PY
+          PYTHONPATH="$RUNNER_TEMP/pytest-plugins" python -m pytest -p riscv64_timeouts -s -vvv --exitfirst --durations=0 \
+            "$VINEYARD_DIR/core" "$VINEYARD_DIR/data" "$VINEYARD_DIR/shared_memory" \
+            --vineyard-ipc-socket="$SOCK" --vineyard-endpoint=localhost:9600
+
+  publish:
+    name: Publish vineyard ${{ matrix.version }}
+    needs: [setup, build_wheels, test_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: vineyard
+      version: ${{ matrix.version }}

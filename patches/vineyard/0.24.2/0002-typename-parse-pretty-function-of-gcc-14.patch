@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH] typename: parse the __PRETTY_FUNCTION__ of GCC 14
+
+Upstream-Status: To upstream [still parsed at a fixed offset on v6d main; not yet reported, the port worker cannot open upstream issues]
+
+__typename_from_function<T>() cuts the type out of __PRETTY_FUNCTION__ at
+the fixed length of "const string vineyard::detail::__typename_from_function()
+[with T = ". GCC 14 spells the return type "const std::string", five
+characters longer, so every name keeps the tail of the prefix:
+type_name<vineyard::Blob>() is " T = vineyard::Blob". The object factory
+then registers every type under such a name, never finds the
+"vineyard::Blob" that vineyardd records, and Client.get() returns a bare
+vineyard._C.Object: upstream's test_base.py::test_bytes fails with
+"memoryview: a bytes-like object is required, not 'vineyard._C.Object'".
+
+Upstream builds its wheels with GCC 10 (devtoolset-10), which this does not
+change; the manylinux_2_39 image has GCC 14. Locate "T = " and the end of
+the type instead. With GCC 14 the names are now byte-identical to those
+upstream's GCC 10 build produces, and GCC 10 and Clang 18 are unchanged.
+Reproduces on x86_64 with GCC 14.
+
+diff --git a/src/common/util/typename.h b/src/common/util/typename.h
+index 0ce712b..d22a7d8 100644
+--- a/src/common/util/typename.h
++++ b/src/common/util/typename.h
+@@ -81,10 +81,20 @@ inline const std::string typename_unpack_args() {
+ 
+ template <typename T>
+ inline const std::string __typename_from_function() {
++  // GCC 9 to 13 spell the return type "const string", GCC 14 and later
++  // "const std::string": locate "T = " and the end of the type instead of
++  // slicing at the fixed length of __TYPENAME_FROM_FUNCTION_PREFIX.
+   const std::string name = __THE_PRETTY_FUNCTION;
+-  return name.substr(__TYPENAME_FROM_FUNCTION_LEFT,
+-                     name.length() - (__TYPENAME_FROM_FUNCTION_LEFT - 1) -
+-                         sizeof(__TYPENAME_FROM_FUNCTION_SUFFIX));
++#if defined(__clang__)
++  static const std::string marker = "[T = ";
++  const auto begin = name.find(marker) + marker.size();
++  const auto end = name.rfind(']');
++#else
++  static const std::string marker = "[with T = ";
++  const auto begin = name.find(marker) + marker.size();
++  const auto end = name.rfind("; std::");
++#endif
++  return name.substr(begin, end - begin);
+ }
+ 
+ template <typename T>
