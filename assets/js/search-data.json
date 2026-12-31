@@ -17550,7 +17550,7 @@
   },"2507": {
     "doc": "obstore",
     "title": "obstore",
-    "content": "Source code: https://developmentseed.org/obstore . Select version: 0.12.0 (latest) 0.11.1 0.8.2 pip install obstore --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: obstore-v0.12.0-20261029014849 . pip install obstore==0.11.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: obstore-v0.11.1-20260904070542 . pip install obstore==0.8.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: obstore-v0.8.2-20261021174327 . ",
+    "content": "Source code: https://developmentseed.org/obstore . Select version: 0.12.1 (latest) 0.12.0 0.11.1 0.8.2 pip install obstore --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: obstore-v0.12.1-20261231065955 . pip install obstore==0.12.0 --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: obstore-v0.12.0-20261029014849 . pip install obstore==0.11.1 --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: obstore-v0.11.1-20260904070542 . pip install obstore==0.8.2 --index-url https://pypi.riseproject.dev/simple/ . License: MIT License . Download files: obstore-v0.8.2-20261021174327 . ",
     "url": "/project/obstore/#obstore",
     
     "relUrl": "/project/obstore/#obstore"
