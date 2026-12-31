@@ -70,8 +70,11 @@ jobs:
       cibw-before-all-linux: "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
       cibw-environment-linux: "PATH=\"$PATH:$HOME/.cargo/bin\""
       cibw-test-requires: "pytest pytest-localserver semver jsonschema MarkupSafe"
+      # _build-cibuildwheel.yml prefixes these with the checkout directory
+      # (glean-sdk/), and cibuildwheel copies them relative to the cwd, so the
+      # suite lands at glean-sdk/glean-core/python/tests in the test cwd.
       cibw-test-sources: "glean-core/python/tests glean.1.schema.json"
-      cibw-test-command: "python -c \"import glean._uniffi as m, os; so = os.path.join(os.path.dirname(m.__file__), 'libglean_ffi.so'); assert os.path.isfile(so), so\" && python -m pytest -v glean-core/python/tests"
+      cibw-test-command: "python -c \"import glean._uniffi as m, os; so = os.path.join(os.path.dirname(m.__file__), 'libglean_ffi.so'); assert os.path.isfile(so), so\" && python -m pytest -v glean-sdk/glean-core/python/tests"
 
   publish:
     name: Publish glean-sdk ${{ matrix.version }}
