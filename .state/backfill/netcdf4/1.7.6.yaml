@@ -1,3 +1,39 @@
-status: backfilling
-run: 52900695504
-worker: 52905844382
+status: blocked-on-dependency
+run: null
+blocked_on:
+- cftime==1.6.7
+notes: |
+  Run 52900695504 (attempt 1): all three build jobs (cp311, cp314t,
+  cp315t, manylinux) failed in "python -m build" while installing the
+  build requirements: numpy>=2.0.0 "from versions: none". Cause: the
+  migration to _build-cibuildwheel.yml (d4225b571) dropped
+  PIP_EXTRA_INDEX_URL from the netcdf4 environment, and
+  CIBW_ENVIRONMENT_LINUX replaces the CIBW_ENVIRONMENT that carries the
+  RISE index. The same override also dropped upstream's global
+  NETCDF4_LIMITED_API=1, without which cp311 builds no abi3 wheel.
+
+  Fix (first one for this problem): the local "netcdf4: fix build"
+  commit adds PIP_EXTRA_INDEX_URL and NETCDF4_LIMITED_API=1 to
+  cibw-environment-linux. Checked under QEMU:
+  - quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8:
+    without the index, pip reproduces the CI error on cp311, cp314t and
+    cp315t; with it, numpy, Cython, setuptools and setuptools_scm resolve
+    on all three (about 2 minutes).
+  - ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571:
+    wheel build of v1.7.6rel plus the patch, CPython 3.11, Ubuntu
+    libnetcdf-dev, NETCDF4_LIMITED_API=1: Py_LIMITED_API=0x30b00f0, tag
+    cp311-abi3 (about 20 minutes). The full cibuildwheel job, with the
+    from-source curl, HDF5 and netcdf-c, was not run locally.
+
+  Blocker: netCDF4 requires cftime at runtime, and the cibuildwheel test
+  step installs it with PIP_ONLY_BINARY=cftime. RISE and PyPI have no
+  riscv64 cftime wheel for cp311 (no abi3 has been published) or for
+  cp315t. Only cp314t (cftime 1.6.6.1) has one. In the manylinux image,
+  pip download cftime fails on cp311 and cp315t. cftime 1.6.7 is
+  declared on main with 3.11-abi3, 3.14t and 3.15t, and its backfill is
+  in flight. Once it is published, this version returns to backfilling,
+  and since the fix was pushed, the next build is the first CI test of
+  the fix.
+
+  Next action if the new build fails: read the cibuildwheel step of the
+  failed job. The fix touched only the environment.
