@@ -1,25 +1,75 @@
-status: queued
-worker: 52909752019
+status: triaged
+version: 10.8.17
 notes: |
-  Triage 2026-12-27. PyPI latest 10.8.17 (GPL-2.0-or-later, requires-python >=3.11,<3.15): sdist plus
-  cp311-cp314 and cp314t wheels for manylinux_2_28 x86_64/aarch64, musllinux and macOS only; no riscv64
-  wheel. pypi.riseproject.dev has no passagemath-singular; no build workflow or package/passagemath-singular
-  branch or PR. Real gap: compiled Cython/C++ extension (PySingular.cpp) that bundles Singular, built
-  with setuptools; sdist at 10.8.17 ships repair_wheel.py.
-  Build requires (10.8.17): setuptools>=77, pkgconfig, passagemath-conf, -setup, -environment, -categories,
-  -ntl, -flint, -modules, -pari (all ~=10.8.17.0), cython>=3.1,<3.4, cysignals, memory_allocator<0.2.
-  Runtime requires: passagemath-pari, -conf, -environment, -categories, -modules, -flint, cysignals,
-  memory_allocator, pexpect.
-  Registry audit today: passagemath-pari, -ntl, -flint, -modules, -conf, -setup, -environment are absent from
-  pypi.riseproject.dev (-conf/-setup/-environment are probably pure Python and resolvable from PyPI, not
-  checked in depth); passagemath-categories has only 10.8.13 and 10.8.16 (not 10.8.17); passagemath-objects
-  has 10.8.17. The four compiled ones (pari, ntl, flint, modules) are queued or blocked in
-  .state/port/ themselves.
-  Unblock: passagemath-pari, -ntl, -flint, -modules and -categories 10.8.17 published for riscv64 (cp311-cp314,
-  cp314t) on pypi.riseproject.dev. Then re-triage at the then-latest version and write the package file;
-  check musllinux availability of gmpy2-style dependencies and the Singular/FLINT/NTL system-library handling
-  (upstream repo https://github.com/passagemath/passagemath, pkgs/sagemath-singular). Upstream test: the
-  package tests via passagemath-repl (extra "test"). Siblings published here (combinat, graphs, bliss, ...)
-  are the workflow templates.
+  Triaged 2026-12-31 against PyPI latest 10.8.17 (requires-python >=3.11,<3.15):
+  sdist plus cp311-cp314 and cp314t wheels for manylinux_2_28 x86_64/aarch64,
+  musllinux_1_2 x86_64/aarch64 and macOS; no riscv64 wheel.
+  pypi.riseproject.dev/simple/passagemath-singular/ is 404, no
+  build-passagemath-singular.yml on main, no package/passagemath-singular branch
+  or pull request. Genuine gap: the wheel holds PySingular and 20 Cython
+  extensions (sage/libs/singular/*, sage/algebras/letterplace, fusion_rings,
+  quatalg, sage/matrix/matrix_mpolynomial_dense, sage/rings/polynomial
+  multi_polynomial_libsingular, ...), vendors libSingular, libpolys,
+  libfactory, libomalloc, libsingular_resources, libflint, libntl, libgf2x,
+  libcddgmp, libgmp, libmpfr, libreadline, libtinfow in
+  passagemath_singular.libs/, and ships the Singular/ESingular/TSingular
+  binaries plus share/factory gftables and lib/singular under sage_wheels/.
 
-  Unblocked by the orchestrator: passagemath-pari, passagemath-ntl, passagemath-flint, passagemath-modules, passagemath-categories==10.8.17 now available.
+  Source: passagemath/passagemath monorepo, pkgs/sagemath-singular, tag
+  passagemath-10.8.17 (cd2cf904). License GPL-2.0-or-later
+  (m4/pyproject_toml_metadata.m4 at the tag); Singular 4.4.1p5 itself is
+  "GPLv2 or GPLv3" (build/pkgs/singular/SPKG.rst). The sdist ships no LICENSE
+  file: follow patches/passagemath-modules/10.8.17 (add the package's own
+  licence file) plus LICENSE files of the vendored libraries, and add a
+  gpl_sources job (singular tarball pinned by build/pkgs/singular/checksums.ini,
+  sha256 bce5a40b..., and the flint/ntl/gf2x/cddlib/readline/gmp/mpfr sources).
+
+  Build: setuptools + Cython via sage_setup (setup.py: required_modules flint,
+  Singular, factory, givaro, gsl; spkgs=['singular']; PySingular extension
+  flags come from Singular's pkg-config after the spkg is built).
+  build/pkgs/singular/dependencies: gmp ntl flint readline mpfr cddlib;
+  spkg-install.in configures with --disable-omalloc under CIBUILDWHEEL and
+  --enable-gfanlib. repair-wheel-command (pyproject [tool.cibuildwheel.linux]):
+  pip install passagemath-conf auditwheel; python3 repair_wheel.py {wheel}
+  (tars SAGE_LOCAL bin/*Singular, lib/libexec/share singular, share/factory
+  into sage_wheels/ and drops the passagemath-conf Requires-Dist); auditwheel
+  repair. Upstream builds wheels with .github/workflows/dist.yml of the
+  monorepo (cibuildwheel). Template: build-passagemath-modules.yml /
+  build-passagemath-flint.yml / -ntl (source: pypi-sdist, SAGE_CONF_TARGETS
+  letting passagemath-conf build the pinned spkgs, gmp/mpfr/mpc/openblas from
+  the image, PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true in the cibuildwheel environment). givaro and gsl are
+  listed as required_modules: check whether passagemath-conf builds them or
+  whether gsl-devel/gsl-dev from the image is enough.
+
+  Build requires: setuptools>=77, pkgconfig, cython>=3.1,<3.4,
+  passagemath-conf, -setup, -environment, -categories, -ntl, -flint, -modules,
+  -pari (all ~=10.8.17.0), cysignals (>=1.12.6 on 3.14), memory_allocator<0.2.
+  Runtime: passagemath-pari, -conf, -environment, -categories, -modules, -flint
+  ~=10.8.17.0, cysignals, memory_allocator<0.2, pexpect>=4.8.0.
+
+  Dependency audit (all 10 targets: 3.11-3.14 and 3.14t, manylinux and musllinux):
+  - passagemath-pari, -ntl, -flint, -modules, -categories 10.8.17: RISE riscv64
+    wheels for every target (checked on pypi.riseproject.dev today).
+  - passagemath-setup, -environment, -repl 10.8.17, pexpect 4.9.0:
+    py3-none-any; passagemath-conf: sdist only on every arch.
+  - cysignals: RISE 1.12.5 (cp311-313), 1.12.6/1.13.x (cp312-314, cp314t)
+    cover every target. cython, pkgconfig: pure.
+  - memory_allocator<0.2: RISE has 0.1.4 for 3.11/3.12 only; upstream 0.1.4
+    has no cp313+ wheel on any arch, so 3.13/3.14/3.14t build it from its small
+    Cython sdist as on every other arch (same as passagemath-linbox/-highs and
+    the combinat backfill).
+
+  Test: upstream tox.ini runs sage-runtests -p --force-lib --initial
+  --environment=sage.all__sagemath_singular --probe all
+  --baseline-stats-path=known-test-failures.json --optional=sage --installed;
+  the test extra pulls passagemath-repl. Mirror the sibling workflows: check the
+  sage.features singular feature, then doctest sage/libs/singular and the
+  modules that known-test-failures.json records as passing.
+
+  Risks: Singular is a large autotools C++ build (factory, polys, kernel,
+  gfanlib) on top of flint/ntl; expect multi-hour jobs per target (use the
+  360-minute timeout of the heavy siblings). Singular's configure may need a
+  current config.guess for riscv64; the omalloc-disabled path relies on
+  xalloc. Downstream passagemath-schemes and -standard-no-symbolics wait on
+  this port.
