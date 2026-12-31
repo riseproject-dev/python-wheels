@@ -1,9 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- passagemath-flint
-- passagemath-modules
-- passagemath-m4ri-m4rie
-- passagemath-iml
+status: queued
 notes: |
   Triaged 2026-12-27 against PyPI latest 10.8.17 (sdist plus cp311-cp314 and
   cp314t wheels for manylinux_2_28 x86_64/aarch64, musllinux and macOS; no
@@ -30,3 +25,5 @@ notes: |
   again, write docs/packages/passagemath-linbox.yaml for 10.8.17 or the latest
   release and port following build-passagemath-rankwidth.yml. Recheck the
   wheel layout for the bundled native libraries at that time.
+
+  Unblocked by the orchestrator: passagemath-flint, passagemath-modules, passagemath-m4ri-m4rie, passagemath-iml now available.
