@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.3.0
 notes: |
   Genuine gap: qiskit-mitigation 0.3.0 (latest on PyPI, 2026-12-14) is the
