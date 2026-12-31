@@ -42,7 +42,7 @@ jobs:
   build_wheels:
     needs: [setup]
     if: needs.setup.outputs.versions != '[]'
-    name: Build indexed-bzip2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    name: Build indexed-bzip2 ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
@@ -54,7 +54,7 @@ jobs:
       version: "${{ matrix.version }}"
       repository: "mxmlnkn/indexed_bzip2"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 180
       checkout-submodules: "recursive"
       pre-build: |-
@@ -73,14 +73,14 @@ jobs:
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       cibw-package-dir: "python/indexed_bzip2"
       # Replaces CIBW_ENVIRONMENT, so it has to carry the RISE index itself.
-      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,cython"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy,cython${{ matrix['abi3-floor'] && ' INDEXED_BZIP2_ABI3=enable' || '' }}"
       cibw-test-requires: "numpy"
       cibw-test-environment: "CI=true"
       # testGIL.py only tests rapidgzip, which has no riscv64 wheel.
       cibw-test-command: "python3 -X dev -u {project}/src/tests/testPythonWrappers.py"
 
   verify_wheels:
-    name: Test indexed-bzip2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    name: Test indexed-bzip2 ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -95,8 +95,22 @@ jobs:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: indexed-bzip2-${{ env.INDEXED_BZIP2_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
+          name: indexed-bzip2-${{ env.INDEXED_BZIP2_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
+
+      - name: Check the wheel tag
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          ABI3: ${{ matrix['abi3-floor'] && 'true' || '' }}
+        run: |
+          expected="-${WHEEL_TAG%t}-${WHEEL_TAG}-"
+          [ -n "$ABI3" ] && expected="-${WHEEL_TAG}-"
+          for wheel in wheelhouse/*.whl; do
+            case "${wheel##*/}" in
+              *"$expected"*) ;;
+              *) echo "error: ${wheel##*/} does not carry $expected"; exit 1 ;;
+            esac
+          done
 
       - name: Check the wheel carries the licenses of the bundled sources
         run: |
