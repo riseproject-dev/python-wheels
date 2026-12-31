@@ -1,3 +1,22 @@
 status: backfilling
-run: 52877060808
-worker: 52895685011
+run: null
+notes: |
+  Run 52877060808 (attempt 1): 7 of 8 jobs of 0.4.0 failed in the test step
+  with "ERROR: file or directory not found: tests" (pytest exit 4), e.g. job
+  163696514600 (cp315-manylinux). _build-cibuildwheel.yml rewrites
+  test-sources to py-svg-hush/tests, and cibuildwheel stages it at that path
+  in the empty test cwd (gotcha 36), so "pytest -v tests" finds nothing.
+  The 8th job, 163696514727 (cp314t-musllinux), was stopped at the 60-minute
+  default timeout, with no output after "Compiling svg-hush" at 02:46; the
+  other jobs compiled in about 4 minutes.
+  Fix commit "py-svg-hush: fix build" (first fix for this problem): the test
+  command runs "pytest -v py-svg-hush/tests", and timeout-minutes goes from
+  60 to 120.
+  Local check: cibuildwheel 4.2.0 with the CI environment, cp314-manylinux_riscv64,
+  quay.io/pypa/manylinux_2_39_riscv64 under qemu-riscv64 (binfmt flags POCF),
+  9 minutes. The old pytest call exited 4 with the CI error; the import check
+  and the new call passed 3 tests. Porting image linux/riscv64 digest
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5.
+  Next: the run of the fix on main. If cp314t-musllinux stalls again in the
+  svg-hush compile, it is a deterministic hang of that target rather than a
+  slow build: read its log before raising the timeout again.
