@@ -21,6 +21,13 @@ versions:
     filename: eigenpy-3.5.1-0-cp312-cp312-musllinux_1_2_riscv64.whl
     sha256: 5d0fa1a49c0256dff78bbe1ca1af0a4f2551b9a91f64dfd764392020cf9a2873
     requires-python: '>= 3.8'
+- version: 3.12.0
+  patched: true
+  files:
+  - python: 3.11:manylinux
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
 - version: 3.13.0
   patched: true
   tag: eigenpy-v3.13.0-20261117175939
