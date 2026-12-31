@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-run: null
-blocked_on:
-- pysam==0.24.1
+status: backfilling
 notes: |
   Run 52961174599 (attempt 1): all eight jobs (e.g. job 163974264819,
   cp312-manylinux) failed in before_build with "python: can't open file
@@ -31,3 +28,5 @@ notes: |
 
   Next action: once pysam 0.24.1 is published for cp311 and musllinux,
   build this version again with the fix that is on main.
+
+  Unblocked by the orchestrator: pysam==0.24.1 now available.
