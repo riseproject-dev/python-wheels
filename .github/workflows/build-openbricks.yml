@@ -1,0 +1,97 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own wheel builder:
+#   https://github.com/1e0ng/openbricks/blob/cli/v4.36.0/.github/workflows/ci.yaml
+name: Build openbricks wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/openbricks.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-openbricks.yml'
+      - 'docs/packages/openbricks.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: openbricks
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build openbricks ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: openbricks
+      version: ${{ matrix.version }}
+      repository: 1e0ng/openbricks
+      ref: cli/v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 120
+      # The MIT licence sits at the monorepo root, outside the package directory.
+      pre-build: |-
+        grep -qx '__version__ = "${{ matrix.version }}"' tools/openbricks/openbricks_dev/__init__.py
+        cp LICENSE tools/openbricks/
+      cibw-package-dir: tools/openbricks
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-test-environment: PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true
+      cibw-test-extras: sim,dev
+      cibw-test-sources: tools/openbricks/tests tools/openbricks/examples tools/openbricks/pyproject.toml tools/openbricks/README.md tools/sim/assets examples
+      # Upstream's wheel test, then its host suite against the installed packages, staged beside
+      # the tests, which read their data from the package tree. The two ignored modules rebuild the
+      # sdist and the wheel from the checkout; the deselected test expects a 0444 file to be
+      # unwritable, which root in the build container is not held to.
+      cibw-test-command: |-
+        set -eu
+        python -c "from openbricks_sim import _native; assert hasattr(_native, \"TrapezoidalProfile\"); import openbricks.parameters; print(_native.__file__)"
+        cd openbricks/tools/openbricks
+        for module in openbricks openbricks_dev openbricks_sim; do cp -a "$(python -c "import $module, os; print(os.path.dirname($module.__file__))")" "$module"; done
+        ls openbricks_sim/_native.*.so
+        python -m pytest tests -p no:cacheprovider --ignore=tests/test_sdist_build.py --ignore=tests/test_wheel_bundles_worlds.py --deselect tests/test_hubcache.py::HubCacheTests::test_forget_on_a_read_only_file_is_silent
+        openbricks --help
+        openbricks sim --help
+        for world in empty wro-2026-elementary wro-2026-junior wro-2026-senior practice-zones; do openbricks sim preview --headless --duration 0.2 --world "$world"; done
+
+  publish:
+    name: Publish openbricks ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: openbricks
+      version: ${{ matrix.version }}
