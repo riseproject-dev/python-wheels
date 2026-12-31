@@ -54,7 +54,7 @@ jobs:
       repository: "dipy/dipy"
       ref: "${{ matrix.version }}"
       artifact-tag: "${{ matrix.python }}-manylinux_riscv64"
-      timeout-minutes: 360
+      timeout-minutes: 720
       checkout-fetch-depth: 0
 
       patches: true
