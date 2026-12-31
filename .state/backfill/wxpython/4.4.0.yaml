@@ -1,3 +1,20 @@
 status: backfilling
 run: 52917517989
-worker: 52958783347
+rerun: true
+notes: |
+  Run 52917517989 (attempt 1): only job 163830157856, "Build wxpython 4.4.0
+  cp311-manylinux_riscv64", failed, after about 4h of build, in the test step
+  (build_wxpy.py test under xvfb-run). 2029 passed, 1 failed:
+  unittests/test_filectrl.py::filectrl_Tests::test_filectrl5, where
+  fc.GetFilenames() returned [] instead of ['test_filectrl.py'] after
+  waitFor(300). It failed its 3 pytest reruns too, and xdist worker gw3 also
+  crashed and was replaced on test_filedlgcustomize1 (passed on rerun).
+  Judged a timing flake of the GTK file control on a loaded runner, not a
+  defect: the same code passed this test in the other four jobs of the run
+  (cp312 and cp314 needed one pytest rerun of it, cp313 and cp315 passed it
+  first time), and in the green port build 52463641295. No fix commit, no
+  local check (a 4h build does not reproduce a timing race under QEMU).
+  Next action: the orchestrator reruns the failed job. If test_filectrl5 fails
+  the same way again on cp311, treat it as deterministic: patch the test in
+  patches/wxpython/4.4.0/ to wait for the file list to populate instead of a
+  fixed 300 ms.
