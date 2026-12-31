@@ -44,31 +44,32 @@ jobs:
     strategy:
       fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
-    name: Build astropy ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: Build astropy ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     uses: $/.github/workflows/_build-cibuildwheel.yml
     with:
       package: "astropy"
       version: "${{ matrix.version }}"
       repository: "astropy/astropy"
       ref: "v${{ matrix.version }}"
-      artifact-tag: "cp311-abi3-manylinux_riscv64"
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
       timeout-minutes: 720
-      # One abi3 wheel, built on cp311 -- the oldest interpreter its tag
-      # claims -- and re-tested on the newer ones via find_compatible_wheel.
-      cibw-build: "cp311-manylinux_riscv64 cp312-manylinux_riscv64 cp313-manylinux_riscv64 cp314-manylinux_riscv64"
+      # One abi3 wheel per platform, built on its floor interpreter -- the
+      # oldest one its tag claims -- and re-tested on the newer ones via
+      # find_compatible_wheel.
+      cibw-build: "${{ format('{0}-{1}_riscv64 cp312-{1}_riscv64 cp313-{1}_riscv64 cp314-{1}_riscv64', matrix.python, matrix.platform) }}"
       # numpy is a build and a runtime requirement, and only our registry has
       # it for riscv64; only-binary keeps a newer PyPI release from winning the
       # resolution and then compiling from sdist. CIBW_ENVIRONMENT_LINUX
       # replaces the CIBW_ENVIRONMENT of _build-cibuildwheel.yml, so the
       # registry index has to be repeated here, and so does upstream's
       # EXTENSION_HELPERS_PY_LIMITED_API, as no workflow env reaches it.
-      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy EXTENSION_HELPERS_PY_LIMITED_API=cp311 SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ASTROPY=${{ matrix.version }}"
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_ONLY_BINARY=numpy EXTENSION_HELPERS_PY_LIMITED_API=${{ matrix.python }} SETUPTOOLS_SCM_PRETEND_VERSION_FOR_ASTROPY=${{ matrix.version }}"
       cibw-test-extras: "test"
       cibw-test-command: "pytest -Wdefault --astropy-header -m \"not hypothesis\" -k \"not test_data_out_of_range and not test_set_locale and not TestQuantityTyping\" --strict-markers --pyargs astropy"
 
   verify_wheels:
-    name: Test astropy ${{ matrix.version }} cp311-abi3-manylinux_riscv64
+    name: Test astropy ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
     needs: [setup, build_wheels]
     if: needs.setup.outputs.versions != '[]'
     runs-on: ubuntu-24.04-riscv
@@ -76,22 +77,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
     env:
       ASTROPY_VERSION: ${{ matrix.version }}
     steps:
       - name: Download wheels
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
         with:
-          name: astropy-${{ env.ASTROPY_VERSION }}-cp311-abi3-manylinux_riscv64
+          name: astropy-${{ env.ASTROPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
       - name: Check wheel contents
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PLATFORM: ${{ matrix.platform }}
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
-          path = sys.argv[1]
-          assert "-cp311-abi3-" in path, path
+          import os, sys, zipfile
+          path, = sys.argv[1:]
+          assert f"-{os.environ['WHEEL_TAG']}-{os.environ['PLATFORM']}_" in path, path
           names = zipfile.ZipFile(path).namelist()
           exts = [n for n in names if n.endswith(".abi3.so")]
           assert len(exts) == 18, exts
