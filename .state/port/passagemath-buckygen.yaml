@@ -1,13 +1,5 @@
-status: blocked-on-dependency
+status: porting
 version: 10.8.17
-run: 52410795116
-blocked_on:
-- passagemath-categories==10.8.12
-- passagemath-categories==10.8.14
-- passagemath-categories==10.8.15
-- passagemath-objects==10.8.12
-- passagemath-objects==10.8.14
-- passagemath-objects==10.8.15
 notes: |
   Draft PR #6627 (package/passagemath-buckygen, head 82e89ab36) holds the port:
   build-passagemath-buckygen.yml (shape of build-passagemath-palp.yml) plus a
@@ -51,3 +43,5 @@ notes: |
   every row green with the 60-minute timeout. Unchanged follow-up: once
   passagemath-graphs 10.8.17 is on RISE, upstream's doctest of
   sage/graphs/graph_generators.py can replace the smoke test.
+
+  Unblocked by the orchestrator: passagemath-categories==10.8.12, passagemath-categories==10.8.14, passagemath-categories==10.8.15, passagemath-objects==10.8.12, passagemath-objects==10.8.14, passagemath-objects==10.8.15 now available.
