@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1717 of 2198 packages ported
-- 1509 of 12299 declared versions published
-- 10772 versions of 1635 packages pending, which would queue 46606 riscv64 jobs
+- 1509 of 12300 declared versions published
+- 10773 versions of 1635 packages pending, which would queue 46620 riscv64 jobs
 
 State files:
 
@@ -20,7 +20,6 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [cyseq:0.1.4](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/cyseq.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-linbox:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-linbox.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52926701732) |  | [#6697](https://github.com/riseproject-dev/python-wheels/pull/6697) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
@@ -28,7 +27,7 @@ State files:
 | [akquant:0.4.39](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/akquant/0.4.39.yaml) | backfilling |  |  |  |  | build waits for room |
 | [argus-redact:0.8.24](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/argus-redact/0.8.24.yaml) | backfilling |  |  |  |  | build waits for room |
 | [astropy:8.0.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/astropy/8.0.3.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52955940319) |  |  |  |
-| [autosar-data:0.18.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/autosar-data/0.18.1.yaml) | backfilling | 3 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53033306200) |  |  |  |
+| [autosar-data:0.18.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/autosar-data/0.18.1.yaml) | backfilling | 2 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53033306200) |  |  |  |
 | [basemap:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/basemap/2.0.0.yaml) | backfilling |  | [run](https://github.com/riseproject-dev/python-wheels/actions/runs/53023148432) | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53032707733) |  |  |
 | [cf-units:3.3.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/cf-units/3.3.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [chemfiles:0.10.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/chemfiles/0.10.4.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -150,4 +149,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [fastnumbers](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/fastnumbers.yaml) |  |  |  |  |  | pushed: fastnumbers: declare v5.3.0 |
