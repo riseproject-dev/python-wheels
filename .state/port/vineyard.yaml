@@ -1,59 +1,41 @@
 status: porting
 version: 0.24.2
-run: 52900436783
-worker: 52911900423
+run: null
 notes: |
-  2026-12-31: first port commit on package/vineyard (build-vineyard.yml, two
-  patches, patched: true on 0.24.2). Waiting for the orchestrator to dispatch
-  the build of the pull request.
+  2026-12-31: repair of PR #6695 after build run 52900436783 (head b8a5f65):
+  setup, deps and both wheel builds green; both test jobs red after ~12 min.
+  New commit "vineyard: pin pandas<3 and extend the large RPC blob test
+  timeout" on package/vineyard. Waiting for the build of the new head.
 
-  Gap (rechecked): PyPI vineyard 0.24.2 is still the latest, with
-  manylinux2014 x86_64/aarch64 wheels only and no sdist;
-  pypi.riseproject.dev/simple/vineyard/ is 404. Targets: cp311, cp312
-  manylinux. Built from the v6d tag v0.24.2 with submodules.
-
-  Workflow shape: build_deps (one job per version, manylinux_2_39 container)
-  builds static glog 0.5.0, gflags 2.2.2 and Arrow 11.0.0 with upstream's
-  Dockerfile.manylinux1 flags into /opt/vineyard-deps, and uploads it as a
-  tarball. build_wheels (setup matrix) extracts it at the same path, runs
-  upstream's cmake flags from Dockerfile.manylinux1-wheel, builds
-  vineyard_client_python, runs setup.py bdist_wheel and auditwheel repair
-  (no policy override needed, nothing grafted), and asserts tag, _C .so and
-  the licence files. test_wheels runs upstream's python/vineyard/{core,data,
-  shared_memory} pytest suites on the installed wheel against vineyardd from
-  vineyard-bdist (--meta=local, --size=8Gi, rpc port 9600), with
-  setuptools<81 because vineyard.deploy imports pkg_resources.
-
-  Patches:
-  - 0001 backports pybind11 a18c10f (#4805): with CMake >= 3.27, v6d forces
-    FindPython mode and the vendored pybind11 2.11.0.dev1 requires libpython,
-    which manylinux lacks. Upstream pins CMake 3.25; no riscv64 CMake wheel
-    below 3.27 exists.
-  - 0002 fixes src/common/util/typename.h: GCC 14 prints "const std::string"
-    in __PRETTY_FUNCTION__, so the fixed-offset slice yields
-    " T = vineyard::Blob", the object factory never matches, and
-    Client.get() returns a bare vineyard._C.Object (test_bytes, the dataframe
-    and arrow resolver tests all failed locally for this reason). Checked
-    natively: patched GCC 14 names are byte-identical to unpatched GCC 10
-    (upstream's compiler); GCC 10 and Clang 18 are unchanged. Still unfixed
-    on v6d main.
+  Failures and fixes:
+  - cp311: test_pandas_dataframe_string failed with pandas 3.1.2
+    ('str' object has no attribute 'shape' in dataframe.py:509). vineyard
+    0.24.2 (Aug 2024) predates the default string dtype of pandas 3. Fix:
+    'pandas<3' in the test install; RISE has pandas 2.3.3 riscv64 wheels for
+    cp311 and cp312. Upstream's x86_64 wheel passes with pandas 2.3.3.
+  - cp312: test_remote_blob_create_and_get_large_object hit upstream's 600 s
+    per-test default (634 s; on cp311 it passed at 535 s). Profiled on x86_64
+    with upstream's own wheels: the RPC create/get takes 0.4 s, and each of
+    the two memoryview(remote_blob) == memoryview(payload) comparisons takes
+    10.8 s, because the blob's format is 'b' and the payload's is 'B', so
+    CPython unpacks 240 M elements one by one. Pure interpreter cost, not a
+    port defect. Fix: a pytest plugin written from a heredoc and loaded with
+    -p gives that one test timeout(3600) before upstream's conftest adds 600
+    to unmarked tests; every other test keeps 600 (checked with
+    --collect-only).
+  - The --exitfirst cp312 run stopped at that test, so the rest of core,
+    data and shared_memory on cp312, and shared_memory on cp311, have not run
+    on a runner yet.
 
   Local run (porting image
   ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-  build image quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
-  QEMU binfmt flags POCF): deps 45 min, cp312 wheel 20 min (with 0001 only),
-  then the suites: 185 collected. Before 0002, test_bytes and most resolver
-  tests failed as above. The 120-minute budget ran out before a rebuild with
-  0002, so the patched wheel is left to CI. The test-dependency resolution
-  for cp311 and cp312 picks only riscv64 wheels from RISE.
+  QEMU binfmt flags POCF) with the cp311 wheel of run 52900436783:
+  pandas 3.1.2 reproduced both test_pandas_dataframe_string failures;
+  with pandas 2.3.3 and the plugin, test_dataframe.py and the large-object
+  test: 42 passed in 30 min (the large-object test alone took 1767 s).
 
-  For the next worker:
-  - test_memory_trim fails under QEMU only: qemu-user ignores
-    madvise(MADV_REMOVE), so /proc/meminfo Shmem never drops. It stays in the
-    suite; on a real runner a failure there is real.
-  - test_remote_blob_create_and_get_large_object (240 MB over RPC) took over
-    25 minutes under QEMU and failed. That was before 0002, so its cause is
-    unconfirmed. If it or other RPC tests still fail with 0002, check whether
-    vineyardd in vineyard-bdist (also built with GCC 14, no typename patch)
-    has the same type_name<T>() defect on the server side.
-  - test_wheels has timeout-minutes 180 for the RPC tests.
+  From the earlier port (still valid): patches 0001 (pybind11 a18c10f
+  backport for CMake >= 3.27) and 0002 (GCC 14 __PRETTY_FUNCTION__ type
+  names). test_memory_trim fails under QEMU only (qemu-user ignores
+  MADV_REMOVE) and passed on the runner. Gap: PyPI vineyard 0.24.2 has
+  x86_64/aarch64 wheels only; pypi.riseproject.dev has none.
