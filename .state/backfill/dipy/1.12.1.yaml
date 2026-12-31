@@ -1,5 +1,6 @@
 status: backfilling
 run: 52917731744
+worker: 52922220110
 notes: |
   python-exclude was removed from build-dipy.yml on 2026-12-28: it excluded cp311 because h5py had no
   cp311 riscv64 wheel. h5py 3.16.0 now has cp311 manylinux and musllinux wheels
