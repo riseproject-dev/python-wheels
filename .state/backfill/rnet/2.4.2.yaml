@@ -1,3 +1,25 @@
 status: backfilling
-run: 52976388545
-worker: 52979938367
+run: null
+notes: |
+  Run 52976388545 (attempt 1) failed on all 8 legs, from a workflow defect,
+  not a flake. This is the first fix attempt for rnet. Fix commit
+  "rnet: fix build" (build-rnet.yml only):
+  - manylinux: before-build ran in /project (repo root), so it failed with
+    "could not find Cargo.toml". It now does `cd {package}` first.
+  - musllinux: before-all ran `dnf` on Alpine ("dnf: not found"). It now
+    uses `apk add --no-cache clang-dev git` when dnf is missing.
+  - Tests: the sources are staged under test_cwd/rnet/, so `pytest tests`
+    exited 4 (no tests found). The command now does `cd rnet` first. The
+    tests open README.md, LICENSE and Cargo.toml relative to the cwd.
+  - tests/redirect_test.py is ignored: httpbin.org answers 403 to
+    /redirect-to?url=https://google.com, from x86_64 curl too.
+  Local check: cibuildwheel 4.2.0 in porting-agent
+  ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU. cp313-manylinux and cp311-musllinux each built and repaired a
+  wheel (about 1h45 per leg under emulation, fat LTO). Both had 41 tests
+  passed and only the 4 redirect tests failed. The final test command,
+  including --ignore, gave 41 passed on the host on PyPI's x86_64 2.4.2
+  wheel. The fixed command was not rerun on riscv64.
+  Next: the orchestrator dispatches 2.4.2 on main. If that run is red, read
+  the test step first. Other tests depend on network services
+  (httpbin.org, self-signed.badssl.com).
