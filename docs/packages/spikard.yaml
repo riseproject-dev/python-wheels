@@ -3,5 +3,9 @@ source-code: https://github.com/Goldziher/spikard
 license: MIT
 versions:
 - version: 0.17.2
+  tag: spikard-v0.17.2-20261231061444
   files:
   - python: 3.11-abi3:manylinux
+    filename: spikard-0.17.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: fb72dd31122e50494dad23904e02fdb634fc24329d68f94b9700d9ed0e32853c
+    requires-python: '>=3.10'
