@@ -30,7 +30,17 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.15t:manylinux
 - version: 1.7.6
+  tag: netcdf4-v1.7.6-20261231095714
   files:
   - python: 3.11-abi3:manylinux
+    filename: netcdf4-1.7.6-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 89542146627faebaaa7afbfd3c29312ee783e13d21e2606c33e329435d8b5657
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: netcdf4-1.7.6-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: eb222f8fc8b17a2337b05d8596b1deb5b02b10512d21f69bc390a3c5110590c4
+    requires-python: '>=3.11'
   - python: 3.15t:manylinux
+    filename: netcdf4-1.7.6-cp315-cp315t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6e036c945779f723bc7c990f060e049716e4f49b625bc5b95e144f50f9a3cf4f
+    requires-python: '>=3.11'
