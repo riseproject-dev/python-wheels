@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1675 of 2198 packages ported
-- 1435 of 12080 declared versions published
-- 10627 versions of 1649 packages pending, which would queue 46416 riscv64 jobs
+- 1435 of 12081 declared versions published
+- 10628 versions of 1650 packages pending, which would queue 46421 riscv64 jobs
 
 State files:
 
@@ -196,7 +196,7 @@ State files:
 | [passagemath-iml:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-iml.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52815158820) |  | [#6683](https://github.com/riseproject-dev/python-wheels/pull/6683) |  |
 | [qiskit-mitigation:0.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/qiskit-mitigation.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52876817634) |  | [#6691](https://github.com/riseproject-dev/python-wheels/pull/6691) |  |
 | [spikard:0.17.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/spikard.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52871630571) |  |  |
-| [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | porting |  |  |  |  | worker launched |
+| [vineyard:0.24.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/vineyard.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/52878516453) |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52462202246) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [hpp-fcl:2.4.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hpp-fcl.yaml) | blocked-on-dependency |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52724390416) |  | [#6669](https://github.com/riseproject-dev/python-wheels/pull/6669) |  |
 | [passagemath-buckygen:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-buckygen.yaml) | blocked-on-dependency |  | [cancelled](https://github.com/riseproject-dev/python-wheels/actions/runs/52410795116) |  | [#6627](https://github.com/riseproject-dev/python-wheels/pull/6627) |  |
@@ -207,4 +207,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [pvapy:5.6.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pvapy.yaml) |  |  | [success](https://github.com/riseproject-dev/python-wheels/actions/runs/52854930728) |  | [#6670](https://github.com/riseproject-dev/python-wheels/pull/6670) | merged |
