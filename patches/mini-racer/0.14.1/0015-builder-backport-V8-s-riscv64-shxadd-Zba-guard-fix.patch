@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 08:32:34 +0000
+Subject: [PATCH] builder: backport V8's riscv64 shxadd Zba guard fix
+
+The riscv64 wheel still died with SIGILL on its first eval() after the
+ISA probe change (0014). Disassembling libmini_racer.so with the Zba
+encodings in mind finds 1187 sh1add/sh2add/sh3add instructions, all of
+them inside the embedded Builtins_* code that mksnapshot generated
+(Builtins_CreateDataProperty, Builtins_KeyedStoreIC_Megamorphic, ...),
+and none in the GCC-compiled C++, whose Tag_RISCV_arch is plain
+rv64gc. mksnapshot probes with cross_compile=true, so it sees no Zba.
+
+branch-heads/14.4's TryEmitShxadd() in
+src/compiler/backend/riscv/instruction-selector-riscv64.cc reads
+
+  if (CpuFeatures::IsSupported(ZBA)) return false;
+
+so TurboFan folds Add(a, x << n) into shNadd exactly when the target
+does not have Zba. Any riscv64 CPU without Zba then traps in the
+builtins. V8 main fixed the test in fbe9cf850625 ("[riscv] Fix
+incorrect code gen", https://chromium-review.googlesource.com/c/v8/v8/+/7484947);
+backport that one line.
+
+Upstream-Status: Backport [https://chromium-review.googlesource.com/c/v8/v8/+/7484947]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ builder/0003-riscv64-backport-shxadd-zba-guard.patch | 11 +++++++++++
+ builder/v8_build.py                                  |  6 ++++++
+ 2 files changed, 17 insertions(+)
+ create mode 100644 builder/0003-riscv64-backport-shxadd-zba-guard.patch
+
+diff --git a/builder/0003-riscv64-backport-shxadd-zba-guard.patch b/builder/0003-riscv64-backport-shxadd-zba-guard.patch
+new file mode 100644
+index 0000000..be6de87
+--- /dev/null
++++ b/builder/0003-riscv64-backport-shxadd-zba-guard.patch
+@@ -0,0 +1,11 @@
++--- src/compiler/backend/riscv/instruction-selector-riscv64.cc
+++++ src/compiler/backend/riscv/instruction-selector-riscv64.cc
++@@ -997,7 +997,7 @@
++ // Try to match Add(z, a, slli(x, y)) and emit shxadd(z, x, a) for it.
++ bool TryEmitShxadd(InstructionSelector* selector, OpIndex add, OpIndex lhs,
++                    OpIndex rhs) {
++-  if (CpuFeatures::IsSupported(ZBA)) return false;
+++  if (!CpuFeatures::IsSupported(ZBA)) return false;
++   const Operation& left_op = selector->Get(lhs);
++   if ((left_op.Is<Opmask::kWord64ShiftLeft>() &&
++        selector->CanCover(add, lhs))) {
+diff --git a/builder/v8_build.py b/builder/v8_build.py
+index 58b0c66..e6704d0 100644
+--- a/builder/v8_build.py
++++ b/builder/v8_build.py
+@@ -455,6 +455,12 @@ def build_v8(args: Args) -> None:
+         # far at all is kept.
+         apply_patch("0002-riscv64-disable-unreliable-isa-ext-probes.patch")
+ 
++        # Backport of V8 commit fbe9cf850625 ("[riscv] Fix incorrect code
++        # gen"): branch-heads/14.4's TryEmitShxadd tests IsSupported(ZBA) the
++        # wrong way round, so TurboFan emits the Zba sh1add/sh2add/sh3add
++        # exactly when the CPU lacks Zba, into the snapshot's builtins too:
++        apply_patch("0003-riscv64-backport-shxadd-zba-guard.patch")
++
+     build_dir = get_v8_path() / "out.gn" / "build"
+ 
+     run_build(build_dir, args)
+-- 
+2.56.1
+

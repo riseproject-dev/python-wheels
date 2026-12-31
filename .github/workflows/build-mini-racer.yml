@@ -153,7 +153,7 @@ jobs:
       # test it against each one the image ships, since uv has no riscv64 pythons to download.
       - name: Test wheel
         run: |
-          for py in /opt/python/cp312-cp312 /opt/python/cp313-cp313 /opt/python/cp314-cp314 /opt/python/cp314t-cp314t; do
+          for py in /opt/python/cp311-cp311 /opt/python/cp312-cp312 /opt/python/cp313-cp313 /opt/python/cp314-cp314 /opt/python/cp314-cp314t /opt/python/cp315-cp315; do
             "${py}/bin/pip" install dist/*.whl pytest
             "${py}/bin/python" -m pytest tests
             "${py}/bin/pip" uninstall -y mini-racer

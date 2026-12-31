@@ -13,18 +13,40 @@ riscv64 build cannot claim the same backward-compatible manylinux_2_27
 floor those get; it is only as portable as the glibc of the image it
 was built in, so report that instead.
 
+packaging 26 yields the bare linux_<arch> tag ahead of the manylinux
+ones from platform_tags(), so its first tag on a riscv64 manylinux
+image is linux_riscv64: the manylinux_ branch is never reached and the
+wheel comes out as py3-none-linux_riscv64, which names no manylinux or
+musllinux platform. Take the first manylinux or musllinux tag instead
+when the first one is linux_riscv64.
+
 Upstream-Status: To upstream [not yet submitted to bpcreech/PyMiniRacer]
 
 Signed-off-by: Ludovic Henry <git@ludovic.dev>
 ---
- setup.py | 6 ++++++
- 1 file changed, 6 insertions(+)
+ setup.py | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
 
 diff --git a/setup.py b/setup.py
-index 380195c..48df240 100644
+index 380195c..6169c55 100644
 --- a/setup.py
 +++ b/setup.py
-@@ -30,6 +30,12 @@ def _get_platform_tag() -> str:
+@@ -14,7 +14,13 @@ def _get_platform_tag() -> str:
+     """
+ 
+     # generally return the first, meaning the most-specific, platform tag:
+-    tag = next(platform_tags())
++    tags = list(platform_tags())
++    tag = tags[0]
++
++    # packaging>=26 yields the bare linux_<arch> tag ahead of the manylinux ones,
++    # which would skip the riscv64 case below and leave an unpublishable tag:
++    if tag == "linux_riscv64":
++        tag = next((t for t in tags if t.startswith(("manylinux_", "musllinux_"))), tag)
+ 
+     if tag.startswith("macosx_"):
+         # pip seems finicky about platform tags with larger macos versions, so just
+@@ -30,6 +36,12 @@ def _get_platform_tag() -> str:
          if tag.endswith("_aarch64"):
              return "manylinux_2_27_aarch64"
  
@@ -37,3 +59,6 @@ index 380195c..48df240 100644
          return "manylinux_2_27_x86_64"
  
      return tag
+-- 
+2.56.1
+

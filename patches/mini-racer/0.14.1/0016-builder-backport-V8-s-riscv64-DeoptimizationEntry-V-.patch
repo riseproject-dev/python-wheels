@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 09:06:03 +0000
+Subject: [PATCH] builder: backport V8's riscv64 DeoptimizationEntry V guard
+ fix
+
+With the Zba guard backported (previous patch), running the CI-built
+libmini_racer.so under QEMU with Zba on and V off still traps in
+test_babel, on the first deoptimization:
+
+  Thread 2 received signal SIGILL, Illegal instruction.
+  Builtins_DeoptimizationEntry_Eager+896: .insn 4, 0xc4087057  (vsetivli)
+
+branch-heads/14.4's Generate_DeoptimizationEntry() in
+src/builtins/riscv/builtins-riscv.cc saves the vector registers and
+restores them only when supports_wasm_simd_128 is set, but copies them
+into the FrameDescription unconditionally, so every deopt executes V
+instructions. V8 main added the same check around that copy in
+dcc7dd028f4e ("[riscv] Skip pop simd128 in DeoptimizationEntry",
+https://chromium-review.googlesource.com/c/v8/v8/+/7498990), whose
+commit message names this SIGILL. Backport it.
+
+Upstream-Status: Backport [https://chromium-review.googlesource.com/c/v8/v8/+/7498990]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ ...v64-backport-deopt-simd128-pop-guard.patch | 23 +++++++++++++++++++
+ builder/v8_build.py                           |  7 ++++++
+ 2 files changed, 30 insertions(+)
+ create mode 100644 builder/0004-riscv64-backport-deopt-simd128-pop-guard.patch
+
+diff --git a/builder/0004-riscv64-backport-deopt-simd128-pop-guard.patch b/builder/0004-riscv64-backport-deopt-simd128-pop-guard.patch
+new file mode 100644
+index 0000000..614db07
+--- /dev/null
++++ b/builder/0004-riscv64-backport-deopt-simd128-pop-guard.patch
+@@ -0,0 +1,23 @@
++--- src/builtins/riscv/builtins-riscv.cc
+++++ src/builtins/riscv/builtins-riscv.cc
++@@ -4928,6 +4928,12 @@
++     __ StoreDouble(ft0, MemOperand(a1, dst_offset));
++   }
++ 
+++  __ li(kScratchReg, ExternalReference::supports_wasm_simd_128_address());
+++  __ Lb(kScratchReg, MemOperand(kScratchReg, 0));
+++  // If != 0, then simd is available.
+++  Label done_pop_simd128;
+++  __ Branch(&done_pop_simd128, eq, kScratchReg, Operand(zero_reg),
+++            Label::Distance::kNear);
++   __ VU.set(16, E8, m1);
++   int simd128_regs_offset = FrameDescription::simd128_registers_offset();
++   for (int i = 0; i < config->num_allocatable_simd128_registers(); ++i) {
++@@ -4939,6 +4945,7 @@
++     __ addi(kScratchReg, a1, dst_offset);
++     __ vs(kSimd128ScratchReg, kScratchReg, 0, E8);
++   }
+++  __ bind(&done_pop_simd128);
++ 
++   // Remove the saved registers from the stack.
++   __ AddWord(sp, sp, Operand(kSavedRegistersAreaSize));
+diff --git a/builder/v8_build.py b/builder/v8_build.py
+index e6704d0..7adacc6 100644
+--- a/builder/v8_build.py
++++ b/builder/v8_build.py
+@@ -461,6 +461,13 @@ def build_v8(args: Args) -> None:
+         # exactly when the CPU lacks Zba, into the snapshot's builtins too:
+         apply_patch("0003-riscv64-backport-shxadd-zba-guard.patch")
+ 
++        # Backport of V8 commit dcc7dd028f4e ("[riscv] Skip pop simd128 in
++        # DeoptimizationEntry"): branch-heads/14.4 copies the vector
++        # registers into the FrameDescription on every deopt, without the
++        # supports_wasm_simd_128 check its save and restore loops have, and
++        # traps on the first deopt on a CPU without V:
++        apply_patch("0004-riscv64-backport-deopt-simd128-pop-guard.patch")
++
+     build_dir = get_v8_path() / "out.gn" / "build"
+ 
+     run_build(build_dir, args)
+-- 
+2.56.1
+

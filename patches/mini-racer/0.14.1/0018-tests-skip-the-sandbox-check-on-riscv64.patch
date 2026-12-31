@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 09:05:33 +0000
+Subject: [PATCH] tests: skip the sandbox check on riscv64
+
+test_sandbox asserts that V8 runs with its sandbox, which V8 only
+builds where pointer compression with a shared cage is enabled:
+gni/v8.gni turns that on by default for x64, arm64 and loong64 alone,
+and this port leaves V8's defaults alone on riscv64. 0012 already makes
+mr_v8_is_using_sandbox() report false when V8_ENABLE_SANDBOX is not
+defined, so on riscv64 the test fails by construction:
+
+  >       assert ctx.v8_is_using_sandbox()
+  E       AssertionError: assert False
+
+Skip it on riscv64, where there is no sandbox to check.
+
+Upstream-Status: Inappropriate [riscv64 builds of V8 have no sandbox; upstream ships no riscv64 wheel]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ tests/test_init.py | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/tests/test_init.py b/tests/test_init.py
+index 2f2377b..186b13a 100644
+--- a/tests/test_init.py
++++ b/tests/test_init.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from gc import collect
++from platform import machine
+ from re import match
+ from time import sleep, time
+ 
+@@ -42,6 +43,10 @@ def test_version() -> None:
+     assert match(r"^\d+\.\d+\.\d+\.\d+$", mr.v8_version) is not None
+ 
+ 
++@pytest.mark.skipif(
++    machine() == "riscv64",
++    reason="V8 builds no sandbox for riscv64: it needs pointer compression",
++)
+ def test_sandbox() -> None:
+     mr = MiniRacer()
+     ctx = mr._ctx  # noqa: SLF001
+-- 
+2.56.1
+

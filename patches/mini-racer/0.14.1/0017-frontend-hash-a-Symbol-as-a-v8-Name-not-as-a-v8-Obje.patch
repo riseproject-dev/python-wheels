@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 09:05:09 +0000
+Subject: [PATCH] frontend: hash a Symbol as a v8::Name, not as a v8::Object
+
+Once the riscv64 wheel stopped trapping on SIGILL, test_symbol in
+tests/test_objects.py and tests/test_types.py aborted the interpreter:
+
+  /usr/include/c++/14/bits/atomic_base.h:1619:
+  std::__atomic_ref<_Tp, true, false>::__atomic_ref(_Tp&)
+  [with _Tp = long int]: Assertion
+  '((uintptr_t)_M_ptr % required_alignment) == 0' failed.
+
+  #4 v8::base::Relaxed_Load<long>(long const*)
+  #5 v8::internal::JSReceiver::SetIdentityHash(int)
+  #6 v8::internal::JSReceiver::CreateIdentityHash(...)
+  #7 v8::Object::GetIdentityHash()
+  #8 MiniRacer::ObjectManipulator::GetIdentityHash(...)
+
+ObjectManipulator::GetIdentityHash() casts every value to v8::Object
+with an unchecked As<>() and calls v8::Object::GetIdentityHash(), which
+treats a Symbol as a JSReceiver and touches its properties-or-hash
+field, a field a Symbol does not have. With pointer compression, which
+V8 turns on by default on x64 and arm64 only, that offset happens to
+land on the Symbol's own 32-bit hash field. riscv64 has no pointer
+compression, so the 64-bit load falls on a misaligned address inside
+the Symbol.
+
+Hash a v8::Name (a Symbol, or a String) with v8::Name::GetIdentityHash(),
+the API V8 provides for it, and keep v8::Object::GetIdentityHash() for
+objects.
+
+Upstream-Status: To upstream [not yet submitted to bpcreech/PyMiniRacer; undefined behaviour on every architecture, only visible without pointer compression]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ src/v8_py_frontend/object_manipulator.cc | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/src/v8_py_frontend/object_manipulator.cc b/src/v8_py_frontend/object_manipulator.cc
+index 5cfcb62..ce2a426 100644
+--- a/src/v8_py_frontend/object_manipulator.cc
++++ b/src/v8_py_frontend/object_manipulator.cc
+@@ -28,6 +28,15 @@ auto ObjectManipulator::GetIdentityHash(v8::Isolate* isolate,
+ 
+   const v8::Local<v8::Value> local_obj_val =
+       obj_ptr->ToV8Value(isolate, local_context);
++
++  // A Symbol is a v8::Name, not a v8::Object: hashing it through
++  // v8::Object::GetIdentityHash() reads a JSReceiver field it does not have.
++  if (local_obj_val->IsName()) {
++    return val_factory_->New(
++        static_cast<int64_t>(local_obj_val.As<v8::Name>()->GetIdentityHash()),
++        type_integer);
++  }
++
+   const v8::Local<v8::Object> local_obj = local_obj_val.As<v8::Object>();
+ 
+   return val_factory_->New(static_cast<int64_t>(local_obj->GetIdentityHash()),
+-- 
+2.56.1
+
