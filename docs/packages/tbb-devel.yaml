@@ -13,5 +13,9 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 2023.3.0
+  tag: tbb-devel-v2023.3.0-20261231132216
   files:
   - python: 3.11:manylinux
+    filename: tbb_devel-2023.3.0-py2.py3-none-manylinux_2_39_riscv64.whl
+    sha256: 29d0d90ce42901859c90c59981da8dda9080b7fdf9da478c3ea9cfa8f3655775
+    platform: manylinux
