@@ -56,7 +56,7 @@ jobs:
       repository: "element-hq/synapse"
       ref: "v${{ matrix.version }}"
       artifact-tag: "cp311-abi3-${{ matrix.platform }}_riscv64"
-      timeout-minutes: 240
+      timeout-minutes: 360
       # pyo3's abi3 feature: built once on cp311, re-tested on the
       # newer interpreters. pp311 is dropped: PyPy has no riscv64 port.
       cibw-build: "cp311-${{ matrix.platform }}_riscv64 cp312-${{ matrix.platform }}_riscv64 cp313-${{ matrix.platform }}_riscv64 cp314-${{ matrix.platform }}_riscv64"
