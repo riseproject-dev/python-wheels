@@ -1,5 +1,6 @@
 status: porting
 version: 10.8.17
+worker: 52882111006
 notes: |
   Draft PR #6627 (package/passagemath-buckygen, head 82e89ab36) holds the port:
   build-passagemath-buckygen.yml (shape of build-passagemath-palp.yml) plus a
