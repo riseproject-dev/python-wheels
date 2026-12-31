@@ -438,3 +438,9 @@ versions:
 - version: 0.3.228
   files:
   - python: 3.12-abi3:manylinux
+- version: 0.3.229
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
+  - python: 3.15:manylinux
