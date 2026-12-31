@@ -1,18 +1,18 @@
 ## Pipeline
 
 **76.9 %** of packages ported\
-**11.98 %** of declared versions published
+**11.99 %** of declared versions published
 
 <details><summary>Details</summary>
 
 - 1690 of 2198 packages ported
-- 1469 of 12257 declared versions published
-- 10770 versions of 1647 packages pending, which would queue 46704 riscv64 jobs
+- 1470 of 12257 declared versions published
+- 10769 versions of 1646 packages pending, which would queue 46701 riscv64 jobs
 
 State files:
 
 - **Needs you:** 5 needs-maintainer
-- **Moving:** 151 backfilling, 3 porting
+- **Moving:** 150 backfilling, 3 porting
 - **Waiting:** 134 blocked, 85 blocked-on-dependency
 - **Closed:** 348 parked, 239 no-gap, 18 not-applicable
 
@@ -20,7 +20,7 @@ State files:
 
 | Package:Version | Status | Jobs | Build | Worker | Pull Request | This tick |
 | --- | --- | --- | --- | --- | --- | --- |
-| [tbb:2023.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/tbb.yaml) |  |  |  |  |  | no longer pending, state file deleted |
+| [pycifrw:5.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/pycifrw.yaml) |  |  |  |  |  | no longer pending, state file deleted |
 | [hol-guard:3.63.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/hol-guard.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52374534452) |  | [#6600](https://github.com/riseproject-dev/python-wheels/pull/6600) |  |
 | [passagemath-plot:10.8.17](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/passagemath-plot.yaml) | needs-maintainer |  |  |  | [#6636](https://github.com/riseproject-dev/python-wheels/pull/6636) |  |
 | [xberg:1.5.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/xberg.yaml) | needs-maintainer |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/52468285537) |  | [#6620](https://github.com/riseproject-dev/python-wheels/pull/6620) |  |
@@ -100,7 +100,7 @@ State files:
 | [openbricks:4.36.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openbricks/4.36.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [opendp:0.17.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/opendp/0.17.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [openrsxl:0.5.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openrsxl/0.5.1.yaml) | backfilling |  |  |  |  | build waits for room |
-| [openslide-bin:4.0.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openslide-bin/4.0.1.2.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52958512402) |  |  |  |
+| [openslide-bin:4.0.1.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openslide-bin/4.0.1.2.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52958512402) |  |  |  |
 | [openvino-genai:2026.5.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/openvino-genai/2026.5.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [optimaru:0.22.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/optimaru/0.22.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [ouster-sdk:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/ouster-sdk/2.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -131,7 +131,6 @@ State files:
 | [pybamm:26.12.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pybamm/26.12.1.0.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/52958872775) |  |  |  |
 | [pybedtools:0.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pybedtools/0.12.1.yaml) | backfilling | 5 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/52961174599) |  |  |  |
 | [pycalphad:0.13.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pycalphad/0.13.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [pycifrw:5.0.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pycifrw/5.0.1.yaml) | backfilling | 0 | [pending](https://github.com/riseproject-dev/python-wheels/actions/runs/52958877145) |  |  |  |
 | [pydivsufsort:0.0.23](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pydivsufsort/0.0.23.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pyfvs:0.3.10](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pyfvs/0.3.10.yaml) | backfilling |  |  |  |  | build waits for room |
 | [pykvfinder:0.9.7](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/pykvfinder/0.9.7.yaml) | backfilling |  |  |  |  | build waits for room |
