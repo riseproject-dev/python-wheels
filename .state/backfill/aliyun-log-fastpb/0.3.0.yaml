@@ -1,20 +1,28 @@
 status: backfilling
-run: 52978799657
-worker: 52982205318
+run: null
 notes: |
-  Run 52958260147 (attempt 1): both build jobs (cp311-abi3 job 163964609836,
-  cp314t job 163964609818) built and repaired the wheel, then failed the
-  test command: pytest exit 4, "file or directory not found: tests".
-  Cause: _build-cibuildwheel.yml (since the 2026-11-20 migration) prefixes
-  relative CIBW_TEST_SOURCES with the package dir, so the suite is staged at
-  aliyun-log-fastpb/tests in the test cwd.
-  Fix (local commit "aliyun-log-fastpb: fix build", first fix for this
-  problem): run `python -m pytest -v aliyun-log-fastpb/tests`.
+  Run 52978799657 (attempt 1): both build jobs went green, including the
+  earlier test-path fix 3509abd62, but the publish job (164042853488)
+  failed validation with "built wheels have undeclared python targets:
+  3.14t:manylinux". The workflow hard-coded a cp311-abi3 and a cp314t
+  manylinux leg and dropped musllinux. docs/packages/aliyun-log-fastpb.yaml
+  declares 3.11-abi3:manylinux and 3.11-abi3:musllinux since e763b804c.
+  This is the first fix for this problem.
+  Fix (local commit "aliyun-log-fastpb: fix build"): build_wheels uses
+  include: fromJSON(needs.setup.outputs.matrix), so there is one cp311-abi3
+  leg per declared platform. cibw-build is
+  ${{ matrix.python }}-${{ matrix.platform }}_riscv64, and post-build
+  asserts the wheel tag and platform. The cp314t leg is gone because it is
+  not declared. musllinux builds because rustup ships a riscv64 musl host
+  toolchain (gotcha 636).
   Local check in porting image linux/riscv64
   sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
-  under QEMU (about 80 min, most of it compiling maturin from source):
-  maturin build of 0.3.0 with its patch gave a cp311-abi3 wheel; on
-  CPython 3.12 the old command reproduced exit 4 and the new one passed
-  50 tests. cp314t was not run locally.
-  Next: the orchestrator builds the version again. If it fails, read the
-  new run; the build steps before the tests were green in 52958260147.
+  under QEMU: cibuildwheel 4.2.0 with cp311-musllinux_riscv64 and the
+  workflow's own CIBW settings built
+  aliyun_log_fastpb-0.3.0-cp311-abi3-musllinux_1_2_riscv64.whl in 11 min.
+  abi3audit --strict gave a 3.11 baseline, and all 50 tests passed. The
+  publish --validate-only step with the setup matrix reproduced the error
+  on the old wheel set and accepted the manylinux and musllinux pair.
+  Next: the orchestrator builds the version again. If the musllinux leg
+  hangs in rustc, gotcha 636 says to rerun it once before treating it as
+  a real failure.
