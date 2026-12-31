@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/g-battaglia/kerykeion/blob/v7.0.0/.github/workflows/beta-wheels.yml
+# https://github.com/g-battaglia/kerykeion/blob/v7.0.0/.github/scripts/build-beta-wheels.sh
+name: Build kerykeion wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/kerykeion.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-kerykeion.yml'
+      - 'docs/packages/kerykeion.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: kerykeion
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build kerykeion ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 600
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    env:
+      KERYKEION_VERSION: ${{ matrix.version }}
+      IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+      CARGO_BUILD_JOBS: '2'
+      RUST_TEST_THREADS: '2'
+      TZ: UTC
+      PYTHONUTF8: '1'
+      UV_PYTHON_PREFERENCE: only-managed
+      UV_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple
+      UV_INDEX_STRATEGY: unsafe-best-match
+      UV_PREFER_BINARY: 'true'
+    steps:
+      - name: Checkout kerykeion v${{ env.KERYKEION_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: g-battaglia/kerykeion
+          ref: v${{ env.KERYKEION_VERSION }}
+          persist-credentials: false
+
+      - name: Build the library and CLI wheels
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+        run: |
+          cat > "$RUNNER_TEMP/build.sh" <<'EOF'
+          set -euo pipefail
+          export PATH="/opt/python/$PYTHON_TAG-$PYTHON_TAG/bin:$HOME/.cargo/bin:$PATH"
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path
+          python -m pip install --only-binary=:all: --extra-index-url https://pypi.riseproject.dev/simple maturin==1.16.0 psutil==7.2.2
+          rust_toolchain=$(python -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')
+          rustup toolchain install "$rust_toolchain" --profile minimal
+          export RUSTUP_TOOLCHAIN="$rust_toolchain"
+          rustc -Vv
+          python tools/checks/engine_policy.py
+          for project in . cli; do
+            (
+              cd "$project"
+              root=.
+              if [[ "$project" == cli ]]; then root=..; fi
+              python "$root/tools/run_resource_limited.py" --rss-limit-mib 12288 -- \
+                maturin build --release --locked -j 2 --compatibility manylinux_2_39 --out "$root/dist"
+            )
+          done
+          chown -R "$HOST_UID:$HOST_GID" dist
+          EOF
+          docker run --rm --volume "$GITHUB_WORKSPACE:/project" --volume "$RUNNER_TEMP/build.sh:/build.sh:ro" --workdir /project \
+            --env PYTHON_TAG --env CARGO_BUILD_JOBS --env RUST_TEST_THREADS --env CARGO_TARGET_DIR=/tmp/target \
+            --env HOST_UID="$(id -u)" --env HOST_GID="$(id -g)" \
+            "$IMAGE" bash /build.sh
+          ls -l dist
+
+      - name: Check the wheel tag, extension and licenses
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os, urllib.request, zipfile
+          version, tag = os.environ["KERYKEION_VERSION"], os.environ["WHEEL_TAG"]
+          wheels = glob.glob(f"dist/kerykeion-{version}-{tag}-manylinux_*_riscv64.whl")
+          assert len(wheels) == 1, sorted(os.listdir("dist"))
+          names = zipfile.ZipFile(wheels[0]).namelist()
+          assert "kerykeion/_native.abi3.so" in names, [n for n in names if n.endswith(".so")]
+          licenses = {n.split(".dist-info/", 1)[1] for n in names if ".dist-info/licenses/" in n}
+          with urllib.request.urlopen(f"https://pypi.org/pypi/kerykeion/{version}/json") as r:
+              files = json.load(r)["urls"]
+          url = next(f["url"] for f in files if f["filename"].endswith("manylinux_2_28_x86_64.whl"))
+          urllib.request.urlretrieve(url, os.path.join(os.environ["RUNNER_TEMP"], "upstream.whl"))
+          upstream = {n.split(".dist-info/", 1)[1] for n in zipfile.ZipFile(os.path.join(os.environ["RUNNER_TEMP"], "upstream.whl")).namelist() if ".dist-info/licenses/" in n}
+          assert licenses == upstream, sorted(licenses ^ upstream)
+          print(wheels[0], f"ships the extension and {len(licenses)} license files")
+          EOF
+
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d  # v10.0.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          enable-cache: false
+
+      - name: Verify the two wheels in a clean Python environment
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          uv pip install psutil==7.2.2
+          python tools/checks/engine_policy.py dist/*.whl
+          python tools/checks/cli_package_contents.py --wheel dist/kerykeion_cli-*.whl
+          prefix="$RUNNER_TEMP/installed-$PYTHON_VERSION"
+          uv venv --python "$PYTHON_VERSION" "$prefix"
+          interpreter="$prefix/bin/python"
+          uv pip install --python "$interpreter" dist/*.whl
+          uv pip check --python "$interpreter"
+          python tools/run_resource_limited.py --rss-limit-mib 12288 -- \
+            "$interpreter" -I tools/checks/verify_wheel_install.py --wheel-contracts --out "target/results-$PYTHON_VERSION"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: kerykeion-${{ env.KERYKEION_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: dist/kerykeion-*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish kerykeion ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: kerykeion
+      version: ${{ matrix.version }}
