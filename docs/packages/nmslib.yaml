@@ -3,9 +3,23 @@ source-code: https://github.com/nmslib/nmslib
 license: Apache-2.0
 versions:
 - version: 2.1.2
+  tag: nmslib-v2.1.2-20261231211132
   files:
   - python: 3.11:manylinux
+    filename: nmslib-2.1.2-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: db81b0d5405a2fb672a97c520699b24528ed067cb32d2c412091a7aa212ac94e
   - python: 3.12:manylinux
+    filename: nmslib-2.1.2-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 12d30a008de1a50ffff4b1fc86d88c197aaa23efd9e177a9f6d9705e6a387ceb
   - python: 3.13:manylinux
+    filename: nmslib-2.1.2-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: e0f9bc0adbb69d8bd63c3d95e4064301ebe6627f819f16d2c794c18d8436e7f6
   - python: 3.14:manylinux
+    filename: nmslib-2.1.2-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: db249b4de5caa78066abdca723c570da29fe7078274dec42b4f7a60e17137a3d
   - python: 3.14t:manylinux
+    filename: nmslib-2.1.2-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: d9307b6ae7e854a473beeb7bfa6bddbeb8c2393cc1e749cec29757aea82d750d
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
