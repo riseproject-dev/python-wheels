@@ -1,53 +1,45 @@
 status: porting
 version: 10.8.17
-run: 52969691074
-worker: 52999242185
+run: null
 notes: |
   Port of 10.8.17 (PyPI latest is still 10.8.17). PR #6698, draft, no
   review feedback. Every RISE dependency wheel is available for the 10
-  targets (passagemath-pari, -ntl, -flint, -modules, -categories, -objects
-  10.8.17; cysignals; memory_allocator).
+  targets.
 
-  Build 52930009082 on e6dce82ec failed all 10 targets the same way, 1.5-2 h
-  in: cddlib, gf2x, ntl, flint and Singular 4.4.1p5 all built, then
-  cythonize stopped on "'sage/libs/ntl/decl.pxi' not found". singular.pyx
-  includes that file. sage_setup's include path is
-  sage_include_directories(use_sources=True) = SAGE_SRC, and
-  passagemath-conf's sage.config gives SAGE_ROOT = ~/.sage/sage-*, whose src
-  has no library. A cimport also searches sys.path, but an include does not.
-  Fix: patch 0003 (setup.py ext_modules(), which runs after the spkgs and
-  before cythonize) appends sage_include_directories(use_sources=False),
-  i.e. the build env's site-packages.
+  Build 52969691074 on a7423b669: cythonize and compile now pass on all
+  10 targets (patch 0003 worked), about 2 h per job. Two defects, both
+  fixed in 8284e5c38:
+  - manylinux (5 jobs): the smoke test segfaulted in NTL's
+    ToFFTRep_trunc, called from passagemath-ntl's polynomial_zz_pex
+    through our vendored libntl-736b4e24. passagemath-ntl and -flint
+    vendor libntl-8cd73767. libSingular is dlopened RTLD_GLOBAL, so two
+    NTL copies with separate global state mix. Upstream avoids this with
+    byte-identical NTL builds, so the soname matches and ld.so loads one
+    copy. The only difference was LDFLAGS=-Wl,-Ttext-segment=0x200000,
+    which also moves the base of shared libraries: passagemath-pari's
+    manylinux wheel, which uses it, also has libntl-736b4e24, while musl
+    (no LDFLAGS) shares libntl-9febd618 across ntl, flint and pari, and
+    our musl wheels passed the smoke test. Fix: a GCC specs file
+    (%{!shared:%{!r:-Ttext-segment=0x200000}}) written in before-all and
+    passed as LDFLAGS=-specs=... on manylinux. Singular's libtool 2.5.4
+    passes -specs=* through.
+  - musllinux (5 jobs): wheels built, and Singular plus all 18 doctest
+    modules ran (15 pass, 3 baselined as before). The post-build check
+    then failed: auditwheel names the libs libSingular-4.4.1-<hash>.so,
+    and the check expected libSingular-4. The check now strips the
+    version suffix.
 
-  Doctests: function.pyx (needs info: KeyError 'groebner'), ring.pyx
-  (GF(2^160) modulus differs: no Conway polynomial in the test env) and
-  multi_polynomial_libsingular.pyx (alarm in factor) also fail on upstream's
-  own x86_64 wheel with only the test extra installed. So they run against a
-  --baseline-stats-path file written in the test command, as upstream's tox
-  does. INFOPATH would fix function.pyx but makes a doctest in
-  multi_polynomial_libsingular hang in Singular's interactive help. The smoke
-  test builds the GF(2^160) Singular ring outside the baseline.
+  Local validation (16:35-17:40 UTC), image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  under QEMU (the build image, needed for byte-identical libs; the porting
+  container was not used): toy test that the specs file leaves -shared
+  output byte-identical and links executables at 0x200000. Then
+  passagemath-conf 10.8.17 with SAGE_CONF_TARGETS="base ntl" and the new
+  LDFLAGS built libntl.so.45.0.0 with sha256 prefix 8cd73767, exactly
+  passagemath-ntl's (ntl 33 min). gf2x differs under QEMU (9686e887 vs
+  b33ff905), most likely CPU detection; gf2x has no global state. The
+  full wheel and its tests were left to CI.
 
-  Local validation (11:55-12:50 UTC), not under QEMU: cythonize is pure
-  Python and independent of the architecture, and the spkg chain alone took
-  70 min on the riscv64 runners (the previous worker's QEMU run did not get
-  through flint in 2 h). So I reproduced the failing step natively on
-  x86_64. First, cythonize of singular.pyx in a venv with the same build
-  dependencies (Cython 3.3.2) fails with SAGE_ROOT set and passes with the
-  patch. Then cibuildwheel 4.2.0 ran the workflow's settings on
-  cp312-manylinux_x86_64, image
-  quay.io/pypa/manylinux_2_34_x86_64@sha256:59316b52fd303a1951028e7c5ae8f32b489a974ee8dac4091320d9ee1274457e
-  (crb enabled; the repair needed auditwheel --disable-isa-ext-check,
-  x86-only). All 20 modules cythonized and compiled, and the repair and the
-  Singular and libsingular smoke tests passed. 15 of 18 doctest modules
-  passed; the 3 above failed. The new test command exits 0 on upstream's
-  x86_64 wheel. The porting container was not used.
-
-  Watch on riscv64: locally, ring.pyx segfaulted in NTL
-  (FFTFwd_trunc via polynomial_zz_pex) at the GF(2^160) example, because
-  passagemath-modules' code bound to our vendored libntl-6ba469d5, a
-  different build from upstream's x86 passagemath-ntl libntl-ca105382
-  (upstream vendors the identical ca105382 in both wheels). On riscv64 both
-  come from the same passagemath-conf recipe and image. If the smoke test's
-  GF(2^160) line segfaults in CI, the vendored NTL of this wheel and of
-  passagemath-ntl's RISE wheel differ: compare their configs/hashes.
+  If the manylinux GF(2^160) line still segfaults, compare the libntl hash
+  in the repair log with passagemath-ntl's current manylinux wheel: an
+  image update can change both builds, and they must be redone together.
