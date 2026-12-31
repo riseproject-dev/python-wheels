@@ -174,9 +174,8 @@ index 95fce72..05a2b76 100644
 +vhacdx==0.0.10
  viser==1.0.27
 -wandb==0.22.3
--warp-lang==1.14.0 ; sys_platform != 'darwin'
 +wandb==0.28.2
-+warp-lang==1.16.0 ; sys_platform != 'darwin'
+ warp-lang==1.14.0 ; sys_platform != 'darwin'
  warp-lang==1.14.0 ; sys_platform == 'darwin'
 -wcwidth==0.2.14
 +wcwidth==0.9.6
