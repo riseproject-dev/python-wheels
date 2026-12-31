@@ -1,2 +1,34 @@
-status: backfilling
-worker: 52889477526
+status: blocked-on-dependency
+blocked_on:
+- pin==2.7.0
+- hpp-fcl==2.4.4
+notes: |
+  Declaration of crocoddyl 2.0.2, wanted by .state/port/cmeel-mim-solvers.yaml
+  (cmeel-mim-solvers 0.0.4 needs crocoddyl with cmeel-boost ~= 1.83.0, which only 2.0.2 has).
+  docs/packages/crocoddyl.yaml on main declares only 3.2.1.1. Nothing was declared and no
+  commit was made (2026-12-31). `check_versions.py --declare --version 2.0.2 crocoddyl`
+  accepted the version and would give 3.11:manylinux and 3.12:manylinux (upstream Linux
+  wheels are cp38-cp312 manylinux_2_28 x86_64/aarch64). That change was reverted, because
+  the build requirements have no riscv64 wheels for those targets.
+
+  Requirements, from pyproject.toml at tag v2.0.2.c3 of cmake-wheel/crocoddyl and PyPI metadata:
+  - build: cmeel-boost ~= 1.83.0, cmeel[build], example-robot-data[build], scipy;
+    runtime: cmeel-boost ~= 1.83.0, example-robot-data.
+  - cmeel-boost 1.83.0: published on RISE for cp311/cp312 manylinux. Available.
+  - example-robot-data (4.0.9/4.1.0, pyXY-none-any, no port needed) requires pin and
+    pin[build]. The newest pin that fits cmeel-boost ~= 1.83.0 is 2.7.0 (pin 3.x needs
+    cmeel-boost ~= 1.87). pin 2.7.0 has no riscv64 wheel on PyPI; RISE has only pin 4.1.0;
+    main builds pin but does not declare 2.7.0, so the orchestrator should have it declared.
+  - pin 2.7.0 requires hpp-fcl >= 2.3.4, < 4. hpp-fcl 2.4.4 has no riscv64 wheel anywhere;
+    its port (.state/port/hpp-fcl.yaml, PR #6669) is blocked-on-dependency on musllinux
+    cmeel-assimp/octomap/qhull/zlib targets. Its manylinux cp311/cp312 rows built green.
+    hpp-fcl 2.4.4 also needs eigenpy >= 3.1, < 4 (eigenpy 3.5.1 published on RISE).
+
+  Next, once pin 2.7.0 and hpp-fcl 2.4.4 have cp311/cp312 manylinux riscv64 wheels:
+  run `check_versions.py --declare --version 2.0.2 crocoddyl` (no patches exist for
+  crocoddyl). Note that the PyPI Linux wheels of 2.0.2 carry build number 3 and come from
+  tag v2.0.2.c3 ([tool.cmeel] build-number = 3); build-crocoddyl.yml checks out
+  v<version>.c0, which for 2.0.2 is an older packaging commit (97d94d50 vs 07873a22).
+  Decide whether the workflow ref has to become per-version before building. Then build
+  the cp311 row locally with the workflow's steps and commit "crocoddyl: add version 2.0.2".
+  No local build was run this iteration: the blocker is missing dependencies.
