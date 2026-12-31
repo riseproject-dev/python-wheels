@@ -47,6 +47,13 @@ versions:
   - python: 3.11-abi3:manylinux
   - python: 3.14t:manylinux
 - version: 1.4.1
+  tag: cocoindex-v1.4.1-20261231140541
   files:
   - python: 3.11-abi3:manylinux
+    filename: cocoindex-1.4.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 11698fcb553a5164aba51169b5fba0934c5b1c126d6ba1be9e3a6d058c11c375
+    requires-python: '>=3.11'
   - python: 3.14t:manylinux
+    filename: cocoindex-1.4.1-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 4d96ccb94a48eb8cb7104e78b4f24789989d54bf5e0ba74ffbb791a73a766bba
+    requires-python: '>=3.11'
