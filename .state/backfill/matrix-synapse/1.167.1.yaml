@@ -1,27 +1,32 @@
 status: backfilling
-run: 52949761172
-worker: 52958778506
+run: null
 notes: |
-  Run 52913785721 (attempt 1): both build jobs (163817332700 musllinux,
-  163817332730 manylinux) failed in before_all with exit 127,
-  "sh: .ci/before_build_wheel.sh: No such file or directory".
-  Cause: upstream's pyproject before-all uses a path relative to the
-  package, while cibuildwheel runs it from /project (the python-wheels
-  root), with the checkout at /project/matrix-synapse (gotcha 5).
-  Fix (commit "matrix-synapse: fix build", the first of its kind):
-  cibw-before-all "sh {package}/.ci/before_build_wheel.sh". It also moves
-  the abi3 build from cp310 to cp311. Upstream 1.165.0+ requires
-  >=3.11 with pyo3 abi3-py311, and the package file declares 3.11-abi3.
-  The artifact tag and job names become cp311-abi3 and the test skip
-  becomes cp311-*. Tests still run on cp312-cp314 manylinux.
-  Local check: host cibuildwheel 4.2.0, CIBW_ARCHS=riscv64 under QEMU,
-  in manylinux_2_39_riscv64 sha256:41197d59628c...
-  The porting image @sha256:a97d431e99ea... has no docker CLI.
-  Without the fix it reproduced exit 127. With the fix, before_all
-  passed and the cp311-abi3 manylinux wheel built in 43 min, with
-  abi3audit --strict and the verify_wheels content check passing.
-  Not run locally: musllinux and the cp312+ test suite.
-  Next: the orchestrator dispatches 1.167.1 on main.
+  Run 52949761172 (attempt 1): musllinux build job 163936389360 passed.
+  Manylinux job 163936389450 built the cp311-abi3 wheel, then failed in
+  the cp312 test step. pip installed the [test] extra from PyPI only and
+  built cryptography, pillow, pyyaml, ijson, pynacl and zope.interface
+  from sdists. The cryptography build (openssl-sys) and the pillow build
+  failed.
+  Cause 1: cibw-environment-linux (CIBW_ENVIRONMENT_LINUX) replaces the
+  reusable workflow's CIBW_ENVIRONMENT. The resolved environment was
+  PATH only, so PIP_EXTRA_INDEX_URL was lost.
+  Cause 2 (latent, found locally): test-sources are staged at
+  test_cwd/matrix-synapse/tests, so twisted.trial found none of the 10
+  test modules.
+  Fix (second "matrix-synapse: fix build" commit; the first, 6db8b283b,
+  fixed the before_all path and was tested by this run): add
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+  PIP_PREFER_BINARY=true to cibw-environment-linux, and
+  "cd matrix-synapse &&" before trial in the test command.
+  Local check: host cibuildwheel 4.2.0, CIBW_BUILD=cp312-manylinux_riscv64,
+  under QEMU in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee6...
+  With both fixes, the wheel built and abi3audit --strict passed. The
+  [test] install took riscv64 wheels; bcrypt 5.1.0 has none anywhere and
+  built from sdist. Trial result: 460 tests, PASSED (skips=26). 85 min.
+  Not run locally: musllinux (no tests) and cp313/cp314.
+  Next: the orchestrator dispatches 1.167.1 on main. If cp314 fails on
+  pynacl (RISE has only 1.5.0 cp312/cp313 and 1.6.x cp38/cp314t wheels),
+  look at the pynacl source build first.
   Versions 1.161.0-1.164.2 use pyo3 abi3-py310 upstream and would emit
   cp310-abi3 wheels. They need a patch to abi3-py311 when their turn
   comes.
