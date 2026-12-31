@@ -4,9 +4,25 @@ license: Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND ISC AND (BSD-3-Clause 
   GPL-1.0-or-later)
 versions:
 - version: 5.39.210531
+  tag: typecode-libmagic-v5.39.210531-20261231133554
   files:
   - python: 3.11:manylinux
+    filename: typecode_libmagic-5.39.210531-py3-none-manylinux_2_39_riscv64.whl
+    sha256: d668492e4e29bc6eaf8a452d69db22b94bfc1344619eb35261217d66cd9a5ce3
+    platform: manylinux
   - python: 3.12:manylinux
+    filename: typecode_libmagic-5.39.210531-py3-none-manylinux_2_39_riscv64.whl
+    sha256: d668492e4e29bc6eaf8a452d69db22b94bfc1344619eb35261217d66cd9a5ce3
+    platform: manylinux
   - python: 3.13:manylinux
+    filename: typecode_libmagic-5.39.210531-py3-none-manylinux_2_39_riscv64.whl
+    sha256: d668492e4e29bc6eaf8a452d69db22b94bfc1344619eb35261217d66cd9a5ce3
+    platform: manylinux
   - python: 3.14:manylinux
+    filename: typecode_libmagic-5.39.210531-py3-none-manylinux_2_39_riscv64.whl
+    sha256: d668492e4e29bc6eaf8a452d69db22b94bfc1344619eb35261217d66cd9a5ce3
+    platform: manylinux
   - python: 3.15:manylinux
+    filename: typecode_libmagic-5.39.210531-py3-none-manylinux_2_39_riscv64.whl
+    sha256: d668492e4e29bc6eaf8a452d69db22b94bfc1344619eb35261217d66cd9a5ce3
+    platform: manylinux
