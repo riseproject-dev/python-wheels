@@ -1,26 +1,28 @@
 status: backfilling
-run: 52976382760
-worker: 52987149574
+run: null
 notes: |
-  Declared libpinocchio 3.8.0 (2026-12-31) in the local commit "libpinocchio: add version
-  3.8.0". pin 3.8.0 waits for it (.state/backfill/pin/3.8.0.yaml).
-  check_versions.py --declare gave one target, 3.11:manylinux. No patches exist.
+  Run 52976382760 (attempt 1), job 164024699201 "Build libpinocchio 3.8.0
+  py3-none-manylinux_riscv64": the wheel built in 51 min, then cibuildwheel's
+  default "auditwheel repair" failed with "required library libcoal.so could not
+  be located". The workflow's cibw-repair-wheel-command: '' never reached
+  cibuildwheel: _build-cibuildwheel.yml writes only non-empty CIBW_* values.
+  (4.1.0 was built before the move to the reusable workflow.)
 
-  Workflow change in the same commit: cibw-environment-linux is now
-  "CMEEL_LOG_LEVEL=DEBUG PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
-  PIP_PREFER_BINARY=true". cibuildwheel replaces CIBW_ENVIRONMENT with
-  CIBW_ENVIRONMENT_LINUX (no merge), so the RISE index of _build-cibuildwheel.yml did not
-  reach this build, and cmeel-boost 1.89.0 and libcoal 3.0.2 are sdist-only on PyPI.
+  Fix (local commit "libpinocchio: fix build", the first fix for this problem):
+  cibw-repair-wheel-command is "cp {wheel} {dest_dir}", as in the other cmeel
+  workflows (gotcha 487). The earlier commit edcf5a7b9 "libpinocchio: add version
+  3.8.0" declared the version and gave the build the RISE index, which worked:
+  the build deps installed as wheels in CI.
 
   Local check, under QEMU (binfmt POCF):
-  - build: quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
-    python3.12 -m build --wheel of v3.8.0.c0 with submodules and the workflow's environment.
-    Build deps came from wheels (cmeel-boost 1.89.0, libcoal 3.0.2, cmeel-urdfdom 6.0.0,
-    scipy 1.18.1). libpinocchio-3.8.0-0-py3-none-manylinux_2_39_riscv64.whl built in 69 min.
-  - verify: ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-    the verify job's steps passed (wheel contents, --only-binary install with cmeel-boost
-    1.89.0 / libcoal 3.0.2 / numpy 2.3.4, ctypes load of libpinocchio_default.so).
+  - cibuildwheel 4.2.0 with the job's CIBW_* environment and the new repair
+    command, v3.8.0.c0 with submodules, quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420:
+    the build took 60 min, the repair step passed, and the result was
+    libpinocchio-3.8.0-0-py3-none-manylinux_2_39_riscv64.whl.
+  - ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26:
+    the verify job's steps passed (wheel contents, --only-binary install with
+    libcoal 3.0.2 / cmeel-boost 1.89.0, ctypes load of libpinocchio_default.so).
 
-  Next: the orchestrator dispatches build-libpinocchio.yml for 3.8.0 on main. The last
-  green 4.1.0 build job took 81 min on the riscv64 runners (timeout-minutes 240).
+  Next: the orchestrator dispatches build-libpinocchio.yml for 3.8.0 on main.
+  pin 3.8.0 waits for this version (.state/backfill/pin/3.8.0.yaml).
   A red run gets a repair worker.
