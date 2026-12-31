@@ -1,3 +1,22 @@
 status: backfilling
-run: 52959665346
-worker: 52971098750
+run: null
+notes: |
+  Run 52959665346 (attempt 1): all 10 build jobs green, publish job
+  164005179667 failed with "release is incomplete; no wheel was built for:
+  3.11:musllinux ... 3.15:musllinux". Cause: build-cloudcheck.yml ignored
+  matrix.platform (target riscv64gc-unknown-linux-gnu, manylinux '2_39'
+  for every row), so the musllinux jobs uploaded manylinux_2_39 wheels.
+  Deterministic, first fix for this problem.
+  Fix commit "cloudcheck: fix build": musllinux rows build for
+  riscv64gc-unknown-linux-musl with manylinux musllinux_1_2 in
+  quay.io/pypa/musllinux_1_2_riscv64 (apk perl make musl-dev for vendored
+  OpenSSL, as upstream's scripts/wheel-container-setup.sh), the wheel check
+  asserts the platform tag, and musllinux wheels are tested in that image
+  with pydantic-core from pypi.riseproject.dev (it has cp311-cp315t
+  musllinux riscv64 wheels; PyPI has manylinux only).
+  Local check under QEMU, musllinux_1_2_riscv64@sha256:051365c6288890d13da3c4eb3b77a3bbe3e84f39de406b19e80cb075e1af7ca2:
+  cp311 musllinux wheel built in 70 min with toolchain 1.100.0 musl host,
+  wheel check passed, test_cloudcheck.py 16 passed. The same workflow fix
+  also covers the musllinux rows of the pending 11.1.0 and 11.2.0.
+  Next: the orchestrator dispatches 11.2.1 on main; if a musllinux leg
+  fails, read its Build wheel / Test wheel (musllinux) step.
