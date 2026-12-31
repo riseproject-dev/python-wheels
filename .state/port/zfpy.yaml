@@ -1,5 +1,6 @@
 status: porting
 version: 1.0.1.post0
+worker: 52881309139
 notes: |
   Triaged 2026-12-28. Genuine gap: zfpy 1.0.1.post0 (latest on PyPI, uploaded 2026-11-03) ships cp311-cp315 wheels for manylinux x86_64/aarch64, macOS and win_amd64, plus an sdist, and no riscv64 wheel. pypi.riseproject.dev/simple/zfpy/ answers 404. No build-zfpy.yml on main and no package/zfpy pull request in any state. The extension is real compiled code: zfpy.cpython-*.so (Cython over the LLNL zfp C compressor), with zfpy.libs/libzfp-*.so.1 and libgomp bundled by auditwheel (OpenMP on by default).
 
