@@ -11,5 +11,9 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 3.10.0
+  tag: mitsuba-v3.10.0-20261231112751
   files:
   - python: 3.11-abi3:manylinux
+    filename: mitsuba-3.10.0-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: c27fd48247d4151635b06f7504f14c84a9edb34b174ee4340e93df41c4ad6e46
+    requires-python: '>=3.10'
