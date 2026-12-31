@@ -1013,3 +1013,7 @@ versions:
   files:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
+- version: 1.10.32.0
+  files:
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
