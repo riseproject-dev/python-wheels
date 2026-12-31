@@ -1,31 +1,28 @@
 status: porting
 version: 0.3.0
-run: 52876817634
-worker: 52880452222
+run: null
 notes: |
-  Workflow committed on package/qiskit-mitigation (one commit, workflow
-  only, no patches: Cargo.toml already enables pyo3 abi3-py311). Follows
-  upstream's wheels-linux job (wheels-build.yml, cibuildwheel) and keeps
-  the [tool.cibuildwheel] table of pyproject.toml: test-extras test,
-  test-sources test, auditwheel + `pipx run abi3audit --strict`. Overrides
-  only the Linux environment (adds PIP_EXTRA_INDEX_URL/PIP_PREFER_BINARY for
-  the RISE registry) and the test command (asserts the .abi3.so and
-  LICENSE.txt are in the wheel, then upstream's
-  `python -m pytest -p no:doctest test`). Matrix: one cp311-abi3 manylinux
-  row from the setup matrix.
+  Repair of build run 52876817634 (head aa24f41): the cp311-abi3
+  manylinux job built and repaired the wheel, installed the test extras,
+  then failed with "cibuildwheel: Test source test does not exist."
+  Upstream's [tool.cibuildwheel] test-sources = ["test"] resolves against
+  cibuildwheel's cwd (the python-wheels workspace root, gotchas 104/156),
+  while _build-cibuildwheel.yml checks upstream out in qiskit-mitigation/
+  and only rewrites a CIBW_TEST_SOURCES it is given. Fix (one new commit
+  on package/qiskit-mitigation): cibw-test-sources: test, which the shared
+  workflow turns into qiskit-mitigation/test, and pytest runs
+  qiskit-mitigation/test (same pattern as build-blake3.yml).
 
-  Local validation (2026-12-31): cibuildwheel 4.2.0 (the version that
-  _build-cibuildwheel.yml pins) on the x86_64 runner with
-  CIBW_ARCHS_LINUX=riscv64 under QEMU (binfmt flags POCF), image
-  quay.io/pypa/manylinux_2_39_riscv64@sha256:41197d59628c256b0fde14a5dd5bb306e17665c515a8385e43cc72c1da1d7866,
-  with the workflow's environment and test command. The cargo release
-  build took 6m46s. The wheel is
+  Local validation (2026-12-31): cibuildwheel 4.2.0 on the x86_64 runner
+  under QEMU (binfmt flags POCF), image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8,
+  run from the parent of a qiskit-mitigation/ checkout of tag 0.3.0 with
+  the workflow's environment, as CI lays it out. The old config reproduced
+  the CI error in 23 min. The fixed config produced
   qiskit_mitigation-0.3.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl,
-  and abi3audit reports a 3.11 baseline with no non-abi3 symbols. The full
-  suite passed: 1399 passed in 22 min, 40 min end to end. The test resolver
-  installed only wheels and backtracked to qiskit-ibm-runtime 0.52.0, because
-  0.53.0 pins qiskit-mitigation==0.1.1. The porting-agent image was not used:
-  cibuildwheel drives the manylinux riscv64 image itself.
+  abi3audit --strict reports a 3.11 baseline with no non-abi3 symbols, and
+  the full suite passed: 1399 passed in 27 min, 48 min end to end. No PR
+  feedback; description unchanged.
 
-  PyPI latest is still 0.3.0. Next: the orchestrator dispatches the build of
-  0.3.0 on the pull request branch. If it fails, repair from that run.
+  PyPI latest is still 0.3.0. Next: the orchestrator dispatches the build
+  of 0.3.0 on the new head commit. If it fails, repair from that run.
