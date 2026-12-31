@@ -1,19 +1,29 @@
 status: backfilling
-run: 52910006064
-worker: 52929946628
+run: null
 notes: |
-  Run 52880874635 (attempt 1): both build jobs, cp311-manylinux (job
-  163709110082) and cp312-manylinux (job 163709110169), were cancelled at
-  the default 60-minute timeout-minutes of _build-cibuildwheel.yml, still
-  compiling the vendored protobuf (88%, linking protoc). No build error.
-  Fix commit "onnxoptimizer: fix build" raises timeout-minutes of the
-  build_wheels job from 60 to 120 (next rung: 180). Only the YAML was
-  validated; no local build for a timeout raise.
-  Earlier: python-exclude was removed from build-onnxoptimizer.yml on
-  2026-12-28 (it listed only cp39/cp310, below the floor).
-  Pending: 3.11:manylinux. The newest onnx with a cp311 riscv64 wheel is
-  1.21.0; the 3.11 slots of onnx 1.22.0 to 1.23.2 are still pending. If the
-  cp311 test leg cannot install onnx, the dependency to wait for is the 3.11
-  slot of the newest onnx.
-  Next: the orchestrator dispatches 0.4.2 again; check that both jobs finish
-  within 120 minutes.
+  Run 52910006064 (attempt 1): both jobs, cp312-manylinux (163805078930)
+  and cp311-manylinux (163805078957), were cancelled at the 120-minute
+  timeout-minutes. The compile finished at about 66 minutes (07:21). The
+  test step then built onnx 1.24.0, numpy 2.6.0 and ml_dtypes 0.7.0 from
+  PyPI sdists for 53 minutes. Cause: cibw-environment-linux (CMAKE_ARGS)
+  replaces the PIP_EXTRA_INDEX_URL of CIBW_ENVIRONMENT (gotcha 107), so
+  the test venv saw PyPI only. A timeout raise would not have fixed this.
+  Fix commit "onnxoptimizer: fix build" sets cibw-test-environment to
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=1
+  (gotcha 354). The build environment is unchanged and timeout-minutes
+  stays 120.
+  Local check under QEMU, quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  (porting container linux/riscv64 sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5
+  has no CPython 3.11):
+  - cp311: the test requirements resolve to registry wheels only (onnx
+    1.21.0, numpy 2.4.3, ml_dtypes 0.7.0).
+  - cp312: the published 0.4.2 cp312-abi3 wheel plus pytest, pytest-xdist
+    and onnxruntime 1.32.0 install from wheels in 2.5 min. Upstream's
+    v0.4.2 tests give 149 passed, 5 skipped, 6 xfailed in 6.5 min.
+  Earlier fix: 22c160762 raised timeout-minutes from 60 to 120 after run
+  52880874635 timed out while compiling. Run 52910006064 then compiled
+  the wheel within the limit and failed in the test step.
+  Pending: 3.11:manylinux (the cp312 job rebuilds the published 3.12-abi3
+  slot as well).
+  Next: the orchestrator dispatches 0.4.2 again. Check that both test
+  steps install only wheels and that the jobs finish within 120 minutes.
