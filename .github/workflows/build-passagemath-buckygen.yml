@@ -1,0 +1,174 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# passagemath-buckygen is split out of the passagemath/passagemath monorepo at
+# pkgs/sagemath-buckygen, tagged passagemath-<version>. Upstream builds it with
+# cibuildwheel from the package directory: setup.py's sage_setup(spkgs=['buckygen'])
+# runs passagemath-conf's `make buckygen-ensure`, and the repair-wheel-command of
+# its pyproject.toml copies the buckygen program into sage_wheels/bin.
+name: Build passagemath-buckygen wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/passagemath-buckygen.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-passagemath-buckygen.yml'
+      - 'docs/packages/passagemath-buckygen.yaml'
+      - 'patches/passagemath-buckygen/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: passagemath-buckygen
+      version: ${{ inputs.version }}
+
+  gpl_sources:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Collect GPL sources for passagemath-buckygen ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    env:
+      PASSAGEMATH_BUCKYGEN_VERSION: ${{ matrix.version }}
+
+    steps:
+      # passagemath-conf carries build/pkgs/buckygen (its version, checksum
+      # and spkg-install.in); the tarball itself is only on the Sage mirrors.
+      - name: Fetch passagemath-conf sdist and the buckygen source it pins
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF'
+          import hashlib, json, os, tarfile, urllib.request
+          version = os.environ["PASSAGEMATH_BUCKYGEN_VERSION"]
+          with urllib.request.urlopen(f"https://pypi.org/pypi/passagemath-conf/{version}/json") as r:
+              sdist, = [u for u in json.load(r)["urls"] if u["packagetype"] == "sdist"]
+          data = urllib.request.urlopen(sdist["url"]).read()
+          assert hashlib.sha256(data).hexdigest() == sdist["digests"]["sha256"], sdist["filename"]
+          open(sdist["filename"], "wb").write(data)
+          print(sdist["filename"], "ok")
+          with tarfile.open(sdist["filename"]) as tar:
+              def read(name):
+                  member, = [m for m in tar.getmembers() if m.name.endswith(f"/build/pkgs/buckygen/{name}")]
+                  return tar.extractfile(member).read().decode()
+              spkg = read("package-version.txt").strip()
+              checksums = dict(line.split("=", 1) for line in read("checksums.ini").split())
+          tarball = checksums["tarball"].replace("VERSION", spkg)
+          data = urllib.request.urlopen(f"https://mirrors.mit.edu/sage/spkg/upstream/buckygen/{tarball}").read()
+          assert hashlib.sha256(data).hexdigest() == checksums["sha256"], tarball
+          open(tarball, "wb").write(data)
+          print(tarball, "ok")
+          EOF
+
+      - run: tar cf gpl-sources.tar buckygen-*.zip passagemath_conf-*.tar.gz
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: passagemath-buckygen-${{ env.PASSAGEMATH_BUCKYGEN_VERSION }}-gpl-sources
+          path: gpl-sources.tar
+          if-no-files-found: error
+
+  linux:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build passagemath-buckygen ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    # passagemath-conf 10.8.17 opens its lock file in ~/.sage before it
+    # creates that directory, so the build fails in a fresh container.
+    # Upstream's own repair-wheel-command pip installs passagemath-conf
+    # unpinned; pin it to the release the build step used, as
+    # build-passagemath-cddlib.yml does.
+    # Upstream's doctests of sage.graphs.graph_generators need the test extras
+    # passagemath-graphs and -repl of the same release, not built for riscv64
+    # yet, and `import passagemath_buckygen` needs passagemath-graphs; the test
+    # imports sage.libs.buckygen alone and checks the bundled program
+    # against the fullerene counts those doctests assert.
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: passagemath-buckygen
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      patches: true
+      post-build: |-
+        python3 - ${{ matrix.wheel-tag }} $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF'
+        import sys, zipfile
+        tag, wheels = sys.argv[1], sys.argv[2:]
+        assert len(wheels) == 1, wheels
+        for whl in wheels:
+            assert f"-{tag}-" in whl.rsplit("/", 1)[1], (whl, tag)
+            names = zipfile.ZipFile(whl).namelist()
+            assert any(n.startswith("sage/libs/buckygen") and n.endswith(".so") for n in names), whl
+            assert "sage_wheels/bin/buckygen" in names, whl
+            licences = {n.rsplit("/", 1)[1] for n in names if ".dist-info/licenses/" in n} - {""}
+            assert licences == {"LICENSE", "LICENSE.buckygen"}, (whl, licences)
+            print(whl, "ok")
+        EOF
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        if command -v dnf; then dnf install -y gmp-devel mpfr-devel libmpc-devel;
+        else apk add gmp-dev mpfr-dev mpc1-dev; fi &&
+        mkdir -p "$HOME/.sage"
+      cibw-environment-linux: >
+        PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+        PIP_PREFER_BINARY=true
+      cibw-repair-wheel-command-linux: >
+        python3 -m pip install "passagemath-conf~=${{ matrix.version }}.0" auditwheel &&
+        python3 {project}/repair_wheel.py {wheel} &&
+        auditwheel repair -w {dest_dir} {wheel}
+      cibw-test-command: >
+        python -c "import sage.libs.buckygen; print(sage.libs.buckygen.__file__)" &&
+        bin=$(python -c "import sysconfig; print(sysconfig.get_path('platlib'))")/sage_wheels/bin &&
+        cd "$(mktemp -d)" &&
+        for c in 20,1,0 28,2,0 30,3,0 40,40,0 60,1812,1 70,8149,1 80,31924,7; do
+        IFS=, && set -- $c && unset IFS && v=$(($1 / 2 + 2)) &&
+        "$bin/buckygen" -u $v 2>&1 | grep -x "$2 fullerenes generated; cpu=.*" &&
+        "$bin/buckygen" -uI $v 2>&1 | grep -x "$3 fullerenes generated; cpu=.*" || exit 1; done &&
+        "$bin/buckygen" -d 32 c60.pc 2>&1 | grep -x "1812 fullerenes written to c60.pc; cpu=.*" &&
+        head -c 15 c60.pc | grep -x '>>planar_code<<'
+
+  publish:
+    name: Publish passagemath-buckygen ${{ matrix.version }}
+    needs: [setup, linux, gpl_sources]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: passagemath-buckygen
+      version: ${{ matrix.version }}
+      gpl-sources-artifact: passagemath-buckygen-${{ matrix.version }}-gpl-sources
+      gpl-sources-description: buckygen
