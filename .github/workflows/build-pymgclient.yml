@@ -76,14 +76,15 @@ jobs:
       # OpenSSL dynamically instead (PYMGCLIENT_STATIC_OPENSSL=0, setup.py's own
       # escape for this) and let auditwheel vendor it, same as build-ssh2-python.yml.
       cibw-before-all-linux: "dnf -y install openssl-devel && cp /usr/share/licenses/openssl-libs/LICENSE.txt {project}/LICENSE.openssl"
-      cibw-environment-linux: "PYMGCLIENT_STATIC_OPENSSL=0"
+      # CIBW_ENVIRONMENT_LINUX replaces the RISE index of CIBW_ENVIRONMENT, which the cryptography wheel of pyopenssl comes from.
+      cibw-environment-linux: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PYMGCLIENT_STATIC_OPENSSL=0"
       cibw-test-requires: "pytest pyopenssl networkx tzdata"
       # The rest of test/ needs a live Memgraph server (upstream runs it as a
       # Docker sidecar); these three don't, and still exercise the real
       # extension: arg validation, a refused-connection TransientError, and the
       # exception hierarchy.
       cibw-test-sources: "test"
-      cibw-test-command: "python -c \"import importlib.metadata as m; f = sorted(p.name for p in m.files('pymgclient') if '.dist-info/licenses/' in str(p)); assert f == ['LICENSE', 'LICENSE.openssl'], f\" && python -m pytest test/test_connection.py::test_connect_args_validation test/test_connection.py::test_connection_refused_is_transient test/test_connection.py::test_transient_error_hierarchy"
+      cibw-test-command: "python -c \"import importlib.metadata as m; f = sorted(p.name for p in m.files('pymgclient') if '.dist-info/licenses/' in str(p)); assert f == ['LICENSE', 'LICENSE.openssl'], f\" && python -m pytest pymgclient/test/test_connection.py::test_connect_args_validation pymgclient/test/test_connection.py::test_connection_refused_is_transient pymgclient/test/test_connection.py::test_transient_error_hierarchy"
 
   verify_wheels:
     name: Test pymgclient ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
@@ -104,11 +105,15 @@ jobs:
           name: pymgclient-${{ env.PYMGCLIENT_VERSION }}-${{ matrix.python }}-${{ matrix.platform }}_riscv64
           path: wheelhouse
 
-      - name: Check the extension and OpenSSL made it into the wheel
+      - name: Check the wheel tag, the extension and OpenSSL
+        env:
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
         run: |
           python3 - wheelhouse/*.whl <<'EOF'
-          import sys, zipfile
+          import os, sys, zipfile
+          assert sys.argv[1:], "no wheel"
           for whl in sys.argv[1:]:
+              assert f"-{os.environ['WHEEL_TAG']}-" in os.path.basename(whl), whl
               names = zipfile.ZipFile(whl).namelist()
               assert any(n.startswith("mgclient/_mgclient.") and n.endswith(".so") for n in names), whl
               assert any(n.startswith("pymgclient.libs/libssl") for n in names), whl

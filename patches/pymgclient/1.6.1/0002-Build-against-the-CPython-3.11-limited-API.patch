@@ -1,0 +1,50 @@
+From 1ccae9b601b05091822d1202c22d3b654f673769 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH 2/3] Build against the CPython 3.11 limited API
+
+Upstream-Status: Inappropriate [RISE distributes CPython 3.11 and newer only, so the stable ABI wheel is built against the 3.11 limited API and tagged cp311-abi3]
+
+Upstream pins its stable-ABI floor to 3.10 in setup.py, with
+Py_LIMITED_API and the bdist_wheel py_limited_api tag, and in
+requires-python in pyproject.toml. Raise all three to 3.11 so the
+riscv64 wheel is compiled against the 3.11 limited API and tagged
+cp311-abi3. The 3.11 limited API is a superset of the 3.10 one, so
+the extension sources need no change. Free-threaded builds are left
+alone: setup.py builds them without the limited API either way.
+---
+ pyproject.toml | 2 +-
+ setup.py       | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 61216e8..bf83723 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -7,7 +7,7 @@ name = "pymgclient"
+ dynamic = ["version"]
+ 
+ description = "Memgraph database adapter for Python language"
+-requires-python = ">=3.10"
++requires-python = ">=3.11"
+ license = "Apache-2.0"
+ license-files = ["LICENSE", "LICENSE.openssl"]
+ readme = { file = "README_PYPI.md", content-type = "text/markdown" }
+diff --git a/setup.py b/setup.py
+index 7c8d875..8d9b8cb 100644
+--- a/setup.py
++++ b/setup.py
+@@ -319,8 +319,8 @@ else:
+ 
+ # The extension only uses the stable ABI (limited API) of the minimum
+ # supported Python version, so a single abi3 wheel works on all later versions.
+-PY_LIMITED_API_VERSION = "0x030A0000"
+-PY_LIMITED_API_TAG = "cp310"
++PY_LIMITED_API_VERSION = "0x030B0000"
++PY_LIMITED_API_TAG = "cp311"
+ 
+ # Free-threaded Python (3.13t and later) does not support the limited API:
+ # setuptools refuses to build an abi3 wheel for it, and from 3.15t PyObject is
+-- 
+2.56.1
+

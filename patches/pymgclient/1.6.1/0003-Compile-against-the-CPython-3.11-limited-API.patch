@@ -1,0 +1,88 @@
+From 8c7b4c33d48f43f18a6a098e1c61bd78bee04376 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH 3/3] Compile against the CPython 3.11 limited API
+
+Upstream-Status: To upstream [only needed once the limited API floor is 3.11 or later; this pipeline cannot open upstream pull requests]
+
+From the 3.11 limited API on, CPython no longer wraps Py_TYPE() and
+Py_INCREF() in macros that cast their argument to PyObject *, and
+Python.h no longer includes <stdlib.h> and <string.h>. GCC 14 makes
+both an error:
+
+  src/cursor.c:38: error: passing argument 1 of 'Py_TYPE' from
+  incompatible pointer type [-Wincompatible-pointer-types]
+  src/glue.c:612: error: implicit declaration of function 'abort'
+  src/mgclientmodule.c:121: error: implicit declaration of function
+  'strrchr'
+
+Cast the three ConnectionObject/PathObject arguments to PyObject *,
+and include the C headers that glue.c and mgclientmodule.c use. The
+behaviour is unchanged, and so is the build of every other ABI.
+---
+ src/cursor.c         | 4 ++--
+ src/glue.c           | 1 +
+ src/mgclientmodule.c | 1 +
+ src/types.c          | 2 +-
+ 4 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/cursor.c b/src/cursor.c
+index e65c184..5674478 100644
+--- a/src/cursor.c
++++ b/src/cursor.c
+@@ -35,13 +35,13 @@ int cursor_init(CursorObject *cursor, PyObject *args, PyObject *kwargs) {
+     return -1;
+   }
+ 
+-  if (Py_TYPE(conn) != ConnectionType) {
++  if (Py_TYPE((PyObject *)conn) != ConnectionType) {
+     PyErr_Format(PyExc_TypeError, "__init__ argument 1 must be of type '%s'",
+                  ConnectionType_spec.name);
+     return -1;
+   }
+ 
+-  Py_INCREF(conn);
++  Py_INCREF((PyObject *)conn);
+   cursor->conn = conn;
+ 
+   cursor->status = CURSOR_STATUS_READY;
+diff --git a/src/glue.c b/src/glue.c
+index e8a5ea0..e3922a5 100644
+--- a/src/glue.c
++++ b/src/glue.c
+@@ -19,6 +19,7 @@
+ #include <Python.h>
+ #include <stdbool.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ /**
+diff --git a/src/mgclientmodule.c b/src/mgclientmodule.c
+index f09d4b9..39f3534 100644
+--- a/src/mgclientmodule.c
++++ b/src/mgclientmodule.c
+@@ -14,6 +14,7 @@
+ 
+ #define PY_SSIZE_T_CLEAN
+ #include <Python.h>
++#include <string.h>
+ 
+ #define APILEVEL "2.0"
+ #define THREADSAFETY 1
+diff --git a/src/types.c b/src/types.c
+index f1dacc8..afcf9f5 100644
+--- a/src/types.c
++++ b/src/types.c
+@@ -454,7 +454,7 @@ static PyObject *path_richcompare(PathObject *lhs, PathObject *rhs, int op) {
+   PyObject *tlhs = NULL;
+   PyObject *trhs = NULL;
+   PyObject *ret = NULL;
+-  if (Py_TYPE(rhs) == PathType) {
++  if (Py_TYPE((PyObject *)rhs) == PathType) {
+     if (!(tlhs = path_astuple(lhs))) {
+       goto exit;
+     }
+-- 
+2.56.1
+
