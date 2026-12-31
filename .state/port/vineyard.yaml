@@ -1,6 +1,6 @@
 status: porting
 version: 0.24.2
-run: null
+run: 52917488676
 notes: |
   2026-12-31: repair of PR #6695 after build run 52900436783 (head b8a5f65):
   setup, deps and both wheel builds green; both test jobs red after ~12 min.
