@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1714 of 2198 packages ported
-- 1502 of 12293 declared versions published
-- 10773 versions of 1637 packages pending, which would queue 46611 riscv64 jobs
+- 1502 of 12294 declared versions published
+- 10774 versions of 1638 packages pending, which would queue 46615 riscv64 jobs
 
 State files:
 
@@ -49,7 +49,7 @@ State files:
 | [drizzle:3.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/drizzle/3.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [dust-riven:0.1.11](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/dust-riven/0.1.11.yaml) | backfilling |  |  |  |  | build waits for room |
 | [earshot:1.2.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/earshot/1.2.2.yaml) | backfilling |  |  |  |  | build waits for room |
-| [eigenpy:3.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.12.0.yaml) | backfilling |  |  | [backfill](https://github.com/riseproject-dev/python-wheels/actions/runs/53015704357) |  |  |
+| [eigenpy:3.12.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eigenpy/3.12.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [elixcee:1.5.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/elixcee/1.5.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eth-brownie:1.22.2](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eth-brownie/1.22.2.yaml) | backfilling |  |  |  |  | build waits for room |
 | [eventio:2.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/eventio/2.2.0.yaml) | backfilling |  |  |  |  | build waits for room |
@@ -132,7 +132,7 @@ State files:
 | [scikit-surprise:1.1.5](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/scikit-surprise/1.1.5.yaml) | backfilling |  |  |  |  | build waits for room |
 | [shiboken6-generator:6.12.1](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/shiboken6-generator/6.12.1.yaml) | backfilling |  |  |  |  | build waits for room |
 | [smoldot-light:0.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/smoldot-light/0.1.0.yaml) | backfilling |  |  |  |  | build waits for room |
-| [spacy-alignments:0.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/spacy-alignments/0.9.3.yaml) | backfilling | 9 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53021736479) |  |  |  |
+| [spacy-alignments:0.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/spacy-alignments/0.9.3.yaml) | backfilling | 8 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53021736479) |  |  |  |
 | [stretchable:1.1.8](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/stretchable/1.1.8.yaml) | backfilling |  |  |  |  | build waits for room |
 | [surrealdb:2.0.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/surrealdb/2.0.0.yaml) | backfilling |  |  |  |  | build waits for room |
 | [symbolic:13.9.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/symbolic/13.9.0.yaml) | backfilling | 1 | [queued](https://github.com/riseproject-dev/python-wheels/actions/runs/53024592669) |  |  |  |
