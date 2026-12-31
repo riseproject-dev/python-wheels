@@ -1,3 +1,16 @@
 status: backfilling
 run: 52910805604
-worker: 52937575247
+rerun: true
+notes: |
+  Run 52910805604 (attempt 1) failed only in job 163807714827,
+  "Build tower 0.3.75 cp313-musllinux_riscv64" on runner
+  riscv-runner-ci-llb3bm72b. The "Build wheels" step started at 06:12:18Z
+  and never completed. The job ended at 08:15:21Z, well before its 1440-minute
+  timeout. GitHub has no log for it (BlobNotFound). The only annotation is
+  "Fatal glibc error: pthread_mutex_lock.c:130 (___pthread_mutex_lock):
+  assertion failed: mutex->__data.__owner == 0". That is the runner process
+  crashing, not a build error. The other five jobs (cp312/cp313/cp314
+  manylinux, cp312/cp314 musllinux) all succeeded with the same workflow, so
+  this was judged a runner flake and the failed job should be rerun. If the
+  cp313-musllinux job fails the same way on a rerun, treat it as
+  deterministic and reproduce it locally.
