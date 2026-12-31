@@ -1,0 +1,149 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 08:00:00 +0000
+Subject: [PATCH] epics-base: add the linux-riscv64 host architecture
+
+Upstream-Status: To upstream [applies to EPICS base 7.0.8.1, which tools/pip downloads; master has no linux-riscv64 target yet]
+
+EpicsHostArch.pl dies with "Architecture 'riscv64-linux-thread-multi'
+not recognized" and configure/os has no linux-riscv64 files, so EPICS
+base, which tools/pip/epics-base-pip builds for pvaPy, cannot build on
+riscv64. Add the mapping and the five native-build files, copied from
+the linux-aarch64 ones as epics-base did for linux-loong64 (no
+architecture-specific compiler flags: the GCC defaults are rv64gc,
+lp64d). libCom's atomics already take the GCC __atomic builtins path
+on any target that defines __GCC_HAVE_SYNC_COMPARE_AND_SWAP_*, which
+riscv64 GCC does.
+
+This patch applies to the base-7.0.8.1 tree, not to pvaPy.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ configure/os/CONFIG.Common.linux-riscv64           | 11 ++++++
+ configure/os/CONFIG.linux-riscv64.Common           |  8 +++++
+ configure/os/CONFIG.linux-riscv64.linux-riscv64    |  8 +++++
+ configure/os/CONFIG_SITE.Common.linux-riscv64      | 39 ++++++++++++++++++++++
+ .../os/CONFIG_SITE.linux-riscv64.linux-riscv64     | 12 +++++++
+ src/tools/EpicsHostArch.pl                         |  1 +
+ 6 files changed, 79 insertions(+)
+
+diff --git a/configure/os/CONFIG.Common.linux-riscv64 b/configure/os/CONFIG.Common.linux-riscv64
+new file mode 100644
+index 0000000..a99dfcd
+--- /dev/null
++++ b/configure/os/CONFIG.Common.linux-riscv64
+@@ -0,0 +1,11 @@
++# CONFIG.Common.linux-riscv64
++#
++# Definitions for linux-riscv64 target builds
++# Override these settings in CONFIG_SITE.Common.linux-riscv64
++#-------------------------------------------------------
++
++# Include definitions common to all Linux targets
++include $(CONFIG)/os/CONFIG.Common.linuxCommon
++
++ARCH_CLASS = riscv64
++
+diff --git a/configure/os/CONFIG.linux-riscv64.Common b/configure/os/CONFIG.linux-riscv64.Common
+new file mode 100644
+index 0000000..2fb003d
+--- /dev/null
++++ b/configure/os/CONFIG.linux-riscv64.Common
+@@ -0,0 +1,8 @@
++# CONFIG.linux-riscv64.Common
++#
++# Definitions for linux-riscv64 host builds
++# Sites may override these definitions in CONFIG_SITE.linux-riscv64.Common
++#-------------------------------------------------------
++
++#Include definitions common to unix hosts
++include $(CONFIG)/os/CONFIG.UnixCommon.Common
+diff --git a/configure/os/CONFIG.linux-riscv64.linux-riscv64 b/configure/os/CONFIG.linux-riscv64.linux-riscv64
+new file mode 100644
+index 0000000..163f443
+--- /dev/null
++++ b/configure/os/CONFIG.linux-riscv64.linux-riscv64
+@@ -0,0 +1,8 @@
++# CONFIG.linux-riscv64.linux-riscv64
++#
++# Definitions for native linux-riscv64 builds
++# Override these definitions in CONFIG_SITE.linux-riscv64.linux-riscv64
++#-------------------------------------------------------
++
++# Include common gnu compiler definitions
++include $(CONFIG)/CONFIG.gnuCommon
+diff --git a/configure/os/CONFIG_SITE.Common.linux-riscv64 b/configure/os/CONFIG_SITE.Common.linux-riscv64
+new file mode 100644
+index 0000000..01d8f34
+--- /dev/null
++++ b/configure/os/CONFIG_SITE.Common.linux-riscv64
+@@ -0,0 +1,39 @@
++# CONFIG_SITE.Common.linux-riscv64
++#
++# Site Specific definitions for all linux-riscv64 targets
++#-------------------------------------------------------
++
++# NOTE for SHARED_LIBRARIES: In most cases if this is set to YES the
++# shared libraries will be found automatically.  However if the .so
++# files are installed at a different path to their compile-time path
++# then in order to be found at runtime do one of these:
++# a) LD_LIBRARY_PATH must include the full absolute pathname to
++#    $(INSTALL_LOCATION)/lib/$(EPICS_HOST_ARCH) when invoking base
++#    executables.
++# b) Add the runtime path to SHRLIB_DEPLIB_DIRS and PROD_DEPLIB_DIRS, which 
++#    will add the named directory to the list contained in the executables.
++# c) Add the runtime path to /etc/ld.so.conf and run ldconfig
++#    to inform the system of the shared library location.
++
++# Depending on your version of Linux you'll want one of the following
++# lines to enable command-line editing and history in iocsh.  If you're
++# not sure which, start with the top one and work downwards until the
++# build doesn't fail to link the readline library.  If none of them work,
++# comment them all out to build without readline support.
++
++# No other libraries needed (recent Fedora, Ubuntu etc.):
++#COMMANDLINE_LIBRARY = READLINE
++
++# Needs -lncurses (RHEL 5 etc.):
++#COMMANDLINE_LIBRARY = READLINE_NCURSES
++
++# Needs -lcurses (older versions)
++#COMMANDLINE_LIBRARY = READLINE_CURSES
++
++
++# WARNING: Variables that are set in $(CONFIG)/CONFIG.gnuCommon cannot be
++# overridden in this file for native builds, e.g. variables such as
++#    OPT_CFLAGS_YES, WARN_CFLAGS, SHRLIB_LDFLAGS
++# They must be set in CONFIG_SITE.linux-riscv64.linux-riscv64 or for
++# cross-builds in CONFIG_SITE.<host-arch>.linux-riscv64 instead.
++
+diff --git a/configure/os/CONFIG_SITE.linux-riscv64.linux-riscv64 b/configure/os/CONFIG_SITE.linux-riscv64.linux-riscv64
+new file mode 100644
+index 0000000..7fc5d80
+--- /dev/null
++++ b/configure/os/CONFIG_SITE.linux-riscv64.linux-riscv64
+@@ -0,0 +1,12 @@
++# CONFIG_SITE.linux-riscv64.linux-riscv64
++#
++# Site specific definitions for native linux-riscv64 builds
++#-------------------------------------------------------
++
++# It makes sense to include debugging symbols even in optimized builds
++# in case you want to attach gdb to the process or examine a core-dump.
++# This does cost disk space, but not memory as debug symbols are not
++# loaded into RAM when the binary is loaded.
++OPT_CFLAGS_YES += -g
++OPT_CXXFLAGS_YES += -g
++
+diff --git a/src/tools/EpicsHostArch.pl b/src/tools/EpicsHostArch.pl
+index abff490..1aacd8f 100644
+--- a/src/tools/EpicsHostArch.pl
++++ b/src/tools/EpicsHostArch.pl
+@@ -37,6 +37,7 @@ sub HostArch {
+         return 'linux-arm'      if m/^arm-linux/;
+         return 'linux-aarch64'  if m/^aarch64-linux/;
+         return 'linux-ppc64'    if m/^powerpc64-linux/;
++        return 'linux-riscv64'  if m/^riscv64-linux/;
+         return 'windows-x64'    if m/^MSWin32-x64/;
+         return 'win32-x86'      if m/^MSWin32-x86/;
+         return "cygwin-x86_64"  if m/^x86_64-cygwin/;

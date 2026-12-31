@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 08:00:00 +0000
+Subject: [PATCH] pip: build for linux-riscv64
+
+Upstream-Status: To upstream [not yet submitted; python-wheels does not open issues/PRs on third-party repos]
+
+Two architecture lists stop the pip build on riscv64. The CONFIG_SITE
+loop of tools/pip/epics-base-pip/build.linux.sh, which sets
+COMMANDLINE_LIBRARY=EPICS and -std=c++11 for every Linux host arch,
+does not list linux-riscv64, so EPICS base would build with readline
+and without the C++ standard the other architectures get. And
+ax_boost_base.m4 only searches lib/<os>-<arch> for the Boost libraries
+on the 64-bit CPUs it names, so configure finds none of the Boost
+libraries that pvapy-boost-pip installs into lib/linux-riscv64. The
+current autoconf-archive version of the macro lists riscv64 too.
+
+The EPICS base side (the linux-riscv64 configure/os files and the
+EpicsHostArch.pl mapping) is 0002.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+ tools/autoconf/m4/ax_boost_base.m4      | 2 +-
+ tools/pip/epics-base-pip/build.linux.sh | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tools/autoconf/m4/ax_boost_base.m4 b/tools/autoconf/m4/ax_boost_base.m4
+index cc95357..8c8c8f9 100644
+--- a/tools/autoconf/m4/ax_boost_base.m4
++++ b/tools/autoconf/m4/ax_boost_base.m4
+@@ -116,7 +116,7 @@ if test "x$want_boost" = "xyes"; then
+     ax_arch=`uname -m`
+     ax_host_arch=`uname | tr [A-Z] [a-z]`-$ax_arch
+     case $ax_arch in
+-      x86_64|ppc64|s390x|sparc64|aarch64|arm64)
++      x86_64|ppc64|s390x|sparc64|aarch64|arm64|riscv64)
+         libsubdirs="lib/$ax_host_arch lib/$ax_arch lib64 lib"
+         ;;
+     esac
+diff --git a/tools/pip/epics-base-pip/build.linux.sh b/tools/pip/epics-base-pip/build.linux.sh
+index 28b6014..56d902d 100755
+--- a/tools/pip/epics-base-pip/build.linux.sh
++++ b/tools/pip/epics-base-pip/build.linux.sh
+@@ -39,7 +39,7 @@ PVAPY_USE_CPP11=${PVAPY_USE_CPP11:-0}
+ CONFIG_FILE=configure/CONFIG_SITE
+ eval "cat $CONFIG_FILE | sed 's?#INSTALL_LOCATION=.*?INSTALL_LOCATION=$EPICS_BASE_DIR?' > $CONFIG_FILE.2 && mv $CONFIG_FILE.2 $CONFIG_FILE"
+ 
+-for arch in 'linux-x86' 'linux-x86_64' 'linux-aarch64'; do
++for arch in 'linux-x86' 'linux-x86_64' 'linux-aarch64' 'linux-riscv64'; do
+     CONFIG_FILE=configure/os/CONFIG_SITE.Common.$arch
+     eval "cat $CONFIG_FILE | grep -v GNU_DIR | sed 's?COMMANDLINE_LIBRARY.*?COMMANDLINE_LIBRARY=EPICS?' > $CONFIG_FILE.2 && mv $CONFIG_FILE.2 $CONFIG_FILE"
+     if [ $PVAPY_USE_CPP11 -gt 0 ]; then

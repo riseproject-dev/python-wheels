@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 14:00:00 +0000
+Subject: [PATCH] boost-python: use Py_REFCNT for free-threaded CPython
+
+Upstream-Status: Backport [https://github.com/boostorg/python/commit/cbdf1ce2a1f68abbc64729e9026e312fb858e3c6]
+
+Free-threaded CPython has no PyObject::ob_refcnt, so Boost.Python
+1.87.0, which configure/BUILD.conf pins and tools/pip/pvapy-boost-pip
+builds, fails on cp314t with "'PyObject' has no member named
+'ob_refcnt'" in src/converter/from_python.cpp. Use Py_REFCNT there and
+in indexing_suite_detail.hpp, as Boost.Python 1.89.0 does.
+
+Backports boostorg/python cbdf1ce2a1f68abbc64729e9026e312fb858e3c6,
+3e7be69e1e405e1d5ddd232c69c024ee441592c5 and
+a40bb656ee0f26f470444a47ea26701a4baca2e5, all in Boost 1.89.0.
+
+This patch applies to the boost_1_87_0 release tree, not to pvaPy.
+
+Signed-off-by: riseproject-dev[bot] <330740410+riseproject-dev[bot]@users.noreply.github.com>
+---
+diff --git a/boost/python/suite/indexing/detail/indexing_suite_detail.hpp b/boost/python/suite/indexing/detail/indexing_suite_detail.hpp
+--- a/boost/python/suite/indexing/detail/indexing_suite_detail.hpp
++++ b/boost/python/suite/indexing/detail/indexing_suite_detail.hpp
+@@ -216,7 +216,13 @@ namespace boost { namespace python { namespace detail {
+         {
+             for (const_iterator i = proxies.begin(); i != proxies.end(); ++i)
+             {
+-                if ((*i)->ob_refcnt <= 0)
++                if (
++#if PY_VERSION_HEX < 0x03090000
++                (*i)->ob_refcnt
++#else
++                Py_REFCNT(*i)
++#endif
++                <= 0)
+                 {
+                     PyErr_SetString(PyExc_RuntimeError, 
+                         "Invariant: Proxy vector in an inconsistent state");
+diff --git a/libs/python/src/converter/from_python.cpp b/libs/python/src/converter/from_python.cpp
+--- a/libs/python/src/converter/from_python.cpp
++++ b/libs/python/src/converter/from_python.cpp
+@@ -222,7 +222,13 @@ namespace
+       , char const* ref_type)
+   {
+       handle<> holder(source);
+-      if (source->ob_refcnt <= 1)
++      if (
++#if PY_VERSION_HEX < 0x03090000
++                source->ob_refcnt
++#else
++                Py_REFCNT(source)
++#endif
++                <= 1)
+       {
+           handle<> msg(
+ #if PY_VERSION_HEX >= 0x3000000

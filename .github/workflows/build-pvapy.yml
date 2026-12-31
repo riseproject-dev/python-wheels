@@ -1,0 +1,196 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on upstream's own pip build recipe:
+#   https://github.com/epics-base/pvaPy/tree/master/tools/pip
+name: Build pvapy wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/pvapy.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-pvapy.yml'
+      - 'docs/packages/pvapy.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: pvapy
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build pvapy ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    env:
+      PVAPY_VERSION: ${{ matrix.version }}
+
+    steps:
+      - name: Checkout epics-base/pvaPy ${{ matrix.version }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: epics-base/pvaPy
+          ref: ${{ env.PVAPY_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Apply patches
+        run: git apply -v python-wheels/patches/pvapy/${{ env.PVAPY_VERSION }}/0001-*.patch
+
+      # The pip build scripts download EPICS base, Boost and the pvaPy tag themselves and
+      # reuse a tree or tarball already in place; stage them so they carry the patches.
+      - name: Stage patched EPICS base and pvaPy sources
+        run: |
+          set -euo pipefail
+          . configure/BUILD.conf
+          test "${PVAPY_VERSION}" = "${{ env.PVAPY_VERSION }}"
+          stage="${RUNNER_TEMP}/stage"
+          mkdir -p "${stage}"
+          curl -fsSL -o "${stage}/base.tar.gz" \
+            "https://epics.anl.gov/download/base/base-${EPICS_BASE_VERSION}.tar.gz"
+          tar -C "${stage}" -xzf "${stage}/base.tar.gz"
+          patch -d "${stage}/base-${EPICS_BASE_VERSION}" -p1 \
+            < python-wheels/patches/pvapy/${{ env.PVAPY_VERSION }}/0002-*.patch
+          cp "${stage}/base-${EPICS_BASE_VERSION}/LICENSE" tools/pip/pvapy-pip/LICENSE-epics-base
+          cp LICENSE tools/pip/pvapy-pip/LICENSE
+          mkdir -p tools/pip/epics-base-pip/build/epics
+          tar -C "${stage}" -czf "tools/pip/epics-base-pip/build/epics/base-${EPICS_BASE_VERSION}.tar.gz" \
+            "base-${EPICS_BASE_VERSION}"
+          tar --exclude=./.git --exclude=./python-wheels --exclude=./tools/pip \
+            --transform "s,^\.,pvaPy-${PVAPY_VERSION}," \
+            -czf "${stage}/pvaPy-${PVAPY_VERSION}.tar.gz" .
+          mkdir -p tools/pip/pvapy-pip/build
+          mv "${stage}/pvaPy-${PVAPY_VERSION}.tar.gz" tools/pip/pvapy-pip/build/
+          boost="boost_${BOOST_VERSION//./_}"
+          mkdir -p tools/pip/pvapy-boost-pip/build
+          curl -fsSL -o "tools/pip/pvapy-boost-pip/build/${boost}.tar.gz" \
+            "https://sourceforge.net/projects/boost/files/boost/${BOOST_VERSION}/${boost}.tar.gz"
+          tar -C tools/pip/pvapy-boost-pip/build -xzf "tools/pip/pvapy-boost-pip/build/${boost}.tar.gz"
+          patch -d "tools/pip/pvapy-boost-pip/build/${boost}" -p1 \
+            < python-wheels/patches/pvapy/${{ env.PVAPY_VERSION }}/0003-*.patch
+
+      - name: Build and test wheel
+        env:
+          PYTHON_TAG: ${{ matrix.python }}
+          WHEEL_TAG: ${{ matrix.wheel-tag }}
+          PIP_EXTRA_INDEX_URL: https://pypi.riseproject.dev/simple/
+          PIP_PREFER_BINARY: 'true'
+        run: |
+          set -o pipefail
+          docker run --rm -i \
+            -v "${GITHUB_WORKSPACE}:/work" \
+            -w /work \
+            -e PYTHON_TAG -e WHEEL_TAG -e PVAPY_VERSION \
+            -e PIP_EXTRA_INDEX_URL -e PIP_PREFER_BINARY \
+            "${MANYLINUX_RISCV64_IMAGE}" \
+            bash <<'SCRIPT' 2>&1 | tee build.log
+          set -euxo pipefail
+
+          dnf install -y --setopt=install_weak_deps=False perl rsync
+
+          case "${PYTHON_TAG}" in
+            *t) PYTHON_DIR="/opt/python/${PYTHON_TAG%t}-${PYTHON_TAG}" ;;
+            *) PYTHON_DIR="/opt/python/${PYTHON_TAG}-${PYTHON_TAG}" ;;
+          esac
+          export PATH="${PYTHON_DIR}/bin:${PATH}"
+          test "$(command -v python)" = "${PYTHON_DIR}/bin/python"
+
+          # requirements.build.txt pins numpy==2.0/==2.1, which predate CPython 3.14.
+          python -m pip install setuptools wheel packaging sphinx sphinx_rtd_theme \
+            'numpy>=2.0,<2.1; python_version < "3.13"' \
+            'numpy>=2.1,<2.2; python_version == "3.13"' \
+            'numpy>=2.3.3; python_version >= "3.14"'
+
+          export BUILD_FLAGS="-j$(nproc)"
+          make -C tools/pip/epics-base-pip build
+          make -C tools/pip/pvapy-boost-pip build
+          cp tools/pip/pvapy-boost-pip/build/boost_*/LICENSE_1_0.txt tools/pip/pvapy-pip/LICENSE-boost
+          # manylinux interpreters have no libpython, which configure's test programs link
+          # against; pvaccess.so is linked without it and EPICS make overrides CFLAGS/CXXFLAGS.
+          PYTHON_LDFLAGS="-L${PYTHON_DIR}/lib" \
+            CFLAGS="-Wl,--unresolved-symbols=ignore-all" CXXFLAGS="-Wl,--unresolved-symbols=ignore-all" \
+            make -C tools/pip/pvapy-pip package
+
+          auditwheel repair --plat manylinux_2_39_riscv64 -w /work/wheelhouse \
+            tools/pip/pvapy-pip/dist/pvapy-*.whl
+          wheel="$(ls /work/wheelhouse/pvapy-${PVAPY_VERSION}-*-${WHEEL_TAG}-manylinux_2_39_riscv64.whl)"
+          python -m zipfile -l "${wheel}" > /tmp/contents
+          for f in pvaccess/pvaccess.so pvaccess/lib/linux-riscv64/libpvAccess.so \
+            pvaccess/lib/linux-riscv64/libboost_python pvaccess/lib/linux-riscv64/libboost_numpy \
+            LICENSE-epics-base LICENSE-boost; do
+            grep -F "${f}" /tmp/contents
+          done
+
+          python -m venv /tmp/venv
+          /tmp/venv/bin/python -m pip install "${wheel}" pytest
+          export PATH="/tmp/venv/bin:${PATH}"
+          cd test
+          python -c "import pvaccess; print(pvaccess.__file__); assert pvaccess.__file__.startswith('/tmp/venv/')"
+          ./run_tests.sh
+          SCRIPT
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pvapy-${{ env.PVAPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}-build-log
+          path: build.log
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: pvapy-${{ env.PVAPY_VERSION }}-${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish pvapy ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: pvapy
+      version: ${{ matrix.version }}
