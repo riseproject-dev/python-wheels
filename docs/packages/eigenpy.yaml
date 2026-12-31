@@ -23,11 +23,24 @@ versions:
     requires-python: '>= 3.8'
 - version: 3.12.0
   patched: true
+  tag: eigenpy-v3.12.0-20261231230526
   files:
   - python: 3.11:manylinux
+    filename: eigenpy-3.12.0-0-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: eff19c7240efcadea0491844d1ae5858348797d061059a5b6543f02087cc3561
+    requires-python: '>= 3.9'
   - python: 3.12:manylinux
+    filename: eigenpy-3.12.0-0-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 8a5b6cf72731ff49879d838aab44e95492896d45cb4a6d62889a8d10e3026aa4
+    requires-python: '>= 3.9'
   - python: 3.13:manylinux
+    filename: eigenpy-3.12.0-0-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: fc862fcb33a1dc353228c585d897209bd6ee4f55ea3b860df3a31ae189f35104
+    requires-python: '>= 3.9'
   - python: 3.14:manylinux
+    filename: eigenpy-3.12.0-0-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 011946e235e372b7007e4acbe1969177b241af7b19d594cb1590cca01d96b25d
+    requires-python: '>= 3.9'
 - version: 3.13.0
   patched: true
   tag: eigenpy-v3.13.0-20261117175939
