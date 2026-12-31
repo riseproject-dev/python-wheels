@@ -1,3 +1,21 @@
 status: backfilling
-run: 52880521102
-worker: 52904973045
+run: null
+notes: |
+  Run 52880521102 (attempt 1): build job 163707945545 built and tested every
+  wheel, and GPL sources succeeded. Publish job 163787730071 failed at
+  "Validate complete wheel set": the cp310 wheel was below the 3.11 floor.
+  Cause: the workflow's interpreter loop was hard-coded and began at cp310.
+  Fix (first attempt, local commit "panda3d: fix build"): a new step reads the
+  interpreters of the version from the setup matrix with jq and passes them
+  to the container as PYTHON_DIRS (cp311 cp312 cp313 cp314 cp314t).
+  Checked locally: pipeline publish --validate-only on the run's artifact
+  without cp310 passes. In quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+  under QEMU, with the workflow's dnf packages, all five wheels install and
+  import panda3d.core (15 min). Porting image digest
+  sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571 (not used).
+  In CI the first interpreter takes about 1.5 h and each later one about 20 min,
+  within timeout-minutes 600.
+  Not addressed: the wheel links system libvorbisfile, freetype, X11 and GL
+  without bundling them, so the import fails on a bare image.
+  Next: the orchestrator dispatches the build on main. If publish fails again,
+  read that run's publish log.
