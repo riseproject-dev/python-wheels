@@ -1,45 +1,48 @@
 status: porting
 version: 0.42.0
-worker: 52920645136
+run: null
 notes: |
-  Gap: dagnet 0.42.0 (latest on PyPI) ships cp312-abi3 wheels for
-  manylinux_2_28 x86_64/aarch64, macOS arm64 and win_amd64, plus an sdist.
-  It has no riscv64 wheel, and nothing on pypi.riseproject.dev. The wheel
-  contains a compiled Rust extension (dagnet._native), so there is a real
-  gap. Target: 3.12-abi3:manylinux (requires-python >=3.12, abi3-py312).
-  Upstream ships no musllinux.
+  Port of 0.42.0 (still the latest on PyPI, cp312-abi3 wheels for x86_64,
+  aarch64, macOS and Windows only; nothing on pypi.riseproject.dev). Setup
+  matrix: one row, cp312 / cp312-abi3 / manylinux.
 
-  Runtime deps (0.42.0 has the same pins as 0.40.1):
-  - obstore>=0.12.1,<0.13: RISE published 0.12.1 (cp311-abi3 manylinux and
-    musllinux, cp314t) under the release obstore-v0.12.1-20261231065955. The
-    simple index had not listed it yet when this triage ran. If the build
-    cannot resolve it, wait for the index to update. Do not source-build it.
-  - psutil 7.2.2 (cp311-abi3) and zstandard 0.25.0 (cp312+) are on RISE.
-  - pydantic-settings pulls pydantic 2.14.4 -> pydantic-core==2.50.5, which
-    has riscv64 manylinux wheels on PyPI.
-  - filelock, pathspec and uuid6 are py3-none-any.
+  Branch package/dagnet, one commit:
+  - .github/workflows/build-dagnet.yml, after upstream's
+    build-distributions.yml (tag v0.42.0). A `ui` job on ubuntu-24.04 runs
+    `npm ci && npm run build` in ui/ (Node 24) and uploads ui/app/build as
+    dagnet-<v>-ui. The riscv64 job downloads it to ui/app/build and runs
+    PyO3/maturin-action (maturin 1.16.0, manylinux 2_39,
+    `--release --compression-level 9 --locked --features ui`,
+    DAGNET_UI_REQUIRED=1). It checks the wheel tag, dagnet/_native.abi3.so
+    and the three licence files, installs the wheel with uv
+    (--only-binary, RISE extra index), then runs upstream's smoke test
+    tests/integration/src/dagnet/__root__/test_wheel.py and the
+    _UI_ASSET_COUNT > 0 check.
+  - patches/dagnet/0.42.0/0001: license-files gains LICENSE.dbus and
+    LICENSE.zstd, which before-script-linux copies from the cargo registry
+    (keyring's `vendored` feature compiles libdbus in, zstd-sys compiles
+    zstd). docs/packages/dagnet.yaml gets `patched: true` on 0.42.0.
 
-  Handoff for the port:
-  - Source: https://github.com/sqlstack-io/dagnet, tag v0.42.0
-    (cd3df1742da28cda333b56d623bf78178d54b0e2). License: Apache-2.0 (the
-    LICENSE file at the tag, and license = "Apache-2.0" in pyproject.toml
-    and Cargo.toml).
-  - Build: maturin>=1.16,<2, pinned to MATURIN_VERSION 1.16.0 in upstream
-    CI. PyPI ships maturin 1.16.0 as a py3-none riscv64 wheel. The workspace
-    is edition 2024 with rust-version 1.95, and its manifest-path is
-    crates/dagnet-extension/Cargo.toml.
-  - Upstream recipe: .github/workflows/build-distributions.yml. It runs
-    `npm ci && npm run build` in ui/ (Node 24), then runs PyO3/maturin-action
-    with `--release --compression-level 9 --locked --features ui`,
-    manylinux 2_28 and DAGNET_UI_REQUIRED=1. The smoke test runs
-    `python -I tests/integration/src/dagnet/__root__/test_wheel.py` and
-    asserts `_native._UI_ASSET_COUNT > 0`. The sdist job runs the same test.
-  - Risk: the ui/ toolchain uses vite, rolldown, @tailwindcss/oxide and
-    lightningcss. Their native npm bindings have no linux-riscv64 package in
-    ui/package-lock.json. The UI output does not depend on the architecture,
-    so build it on an x86_64 job and pass ui/app/build to the riscv64 build
-    (build.rs also reads DAGNET_UI_DIST).
-  - Crates: ring 0.17.14 (supports riscv64), libsqlite3-sys 0.35.0 (bundled),
-    zstd-sys 2.2.0 and openssl-sys 0.9.118. keyring 3.6.3 pulls in dbus
-    0.9.12 and libdbus-sys 0.2.7, so the build may need openssl-devel and
-    dbus-devel in the manylinux image.
+  Local validation (budget of 120 minutes, spent):
+  - UI build on x86_64: OK in about a minute, 268 files.
+  - Wheel build in quay.io/pypa/manylinux_2_39_riscv64@sha256:01111b3d0ee61e933397e5e18a2b33d906f44f0accf0ff34dad6094b472848c8
+    under QEMU, with the same maturin command and rustc 1.101.0: 393 crates
+    compiled with no error or warning, every third-party crate included
+    (ring, libsqlite3-sys, zstd-sys, libdbus-sys vendored, pyo3). Stopped
+    at 120 minutes while dagnet-commands and dagnet-extension were
+    compiling. No wheel, so the smoke test was not run locally. The porting
+    image ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+    was pulled for the test step, which did not run.
+  - The patch applies to v0.42.0. The licence paths exist in the crates
+    of Cargo.lock (libdbus-sys 0.2.7 vendor/dbus/COPYING, zstd-sys
+    2.2.0+zstd.1.6.0 zstd/LICENSE). openssl-sys is not in the riscv64 graph.
+  - Runtime deps: obstore 0.12.1 is published by RISE
+    (obstore-v0.12.1-20261231065955), but the simple index did not list it
+    yet at 07:10 UTC. pydantic-core 2.50.5 is on PyPI for riscv64; psutil
+    7.2.2 and zstandard 0.25.0 are on RISE; the rest are py3-none-any.
+
+  Next: CI builds and tests the wheel. If the install step cannot find
+  obstore 0.12.1, check that the RISE index lists it now; do not
+  source-build it. If the build fails on the licence copy, check the
+  before-script-linux paths. If rustc aborts with SIGABRT, try
+  CARGO_BUILD_JOBS=2 and swap space.
