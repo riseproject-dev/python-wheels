@@ -1,3 +1,15 @@
 status: backfilling
-run: 53120825114
-worker: 53136313494
+run: null
+notes: |
+  Run 53120825114 (attempt 1): 11 of 12 build jobs green. Job 164495527639
+  (cp314-musllinux_riscv64) was cancelled at the 60-minute default
+  timeout-minutes of _build-cibuildwheel.yml, in "Build wheels", after
+  "Compiling dust-riven v0.1.11" (11:14:59) printed nothing for 52 minutes.
+  In the same run cp313-musllinux compiled that crate in 12 s and its whole
+  job took 10 minutes, so this looks like a stall rather than a slow build;
+  a timeout is still handled as a timeout.
+  Fix commit "dust-riven: fix build" sets timeout-minutes: 120 (60 -> 120)
+  in build-dust-riven.yml. Only the workflow YAML was validated; no local
+  build for a timeout raise.
+  Next: if cp314-musllinux stalls again at the same step, investigate a
+  hang (rustc under musl for cp314) instead of raising the limit again.
