@@ -1,2 +1,17 @@
-status: queued
-worker: 53127518000
+status: no-gap
+notes: |
+  No gap (gotcha 50: no Linux wheel on any architecture). PyPI's latest
+  release, kociemba 1.2.1 from 2019-06-26, ships only kociemba-1.2.1.tar.gz and
+  one cp37 macOS x86_64 wheel. No release has ever shipped a manylinux or
+  musllinux wheel: 1.0.2 had a py2.7 linux-x86_64 egg, 1.1 was sdist only, and
+  1.2 had macOS and win32 wheels. So every Linux user on every architecture
+  builds it from the sdist, and riscv64 users are in the same position as
+  x86_64 users.
+  The sdist is a portable cffi C extension (kociemba/build_ckociemba.py, a
+  solver in plain C). A grep found no x86, SSE or inline-asm code.
+  Its runtime deps, cffi and future, install on riscv64.
+  Upstream is https://github.com/muodov/kociemba (GPLv2). It has been
+  unmaintained since 2019. No RISE index entry, no package/kociemba PR, and no
+  issue exists.
+  What would change this: upstream starts publishing Linux wheels for other
+  architectures.
