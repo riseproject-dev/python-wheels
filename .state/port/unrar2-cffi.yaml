@@ -1,2 +1,68 @@
-status: queued
-worker: 53104311766
+status: triaged
+version: 0.5.0
+notes: |
+  Gap: unrar2-cffi 0.5.0 (latest on PyPI, requires-python >=3.10,<3.15) ships
+  Linux wheels for x86_64 only (manylinux_2_24/2_28 and musllinux_1_2, cp310-cp314
+  plus cp314t), plus macOS, Windows and an sdist. It has no aarch64 or riscv64
+  wheel, and pypi.riseproject.dev has nothing for it (404). It compiles a real
+  extension: cffi API mode (buildconf.py set_source("unrar.cffi._unrarlib",
+  <unrarlib_ext.c>, extra_objects=["unrarsrc/libunrar.a"], libraries=["stdc++"])),
+  statically linking the UnRAR C++ library. No PR on package/unrar2-cffi.
+  Actively maintained fork (noaione/unrar2-cffi, default branch develop,
+  last push 2026-06). It is a different distribution from unrar-cffi
+  (davide-romanini), which main already builds (build-unrar-cffi.yml); it is
+  a useful reference, but the build recipe differs (see below).
+
+  Build system: setuptools + cffi (pyproject build-system: setuptools>=60, wheel,
+  cffi). setup.cfg/pyproject cmdclass "build" = buildconf.BuildOverride, which
+  runs `make -C unrarsrc lib` (needs make and a C++ compiler) and preprocesses
+  unrar/cffi/unrarlib_py.h with `cc -E` before cffi compiles the module.
+  The version comes from unrar.cffi.__version__ (no setuptools_scm). Git tag v0.5.0.
+
+  Upstream recipe: .github/workflows/build.yml at v0.5.0. The git tree has no
+  unrarsrc/. Both the sdist and the wheel jobs first
+  `git clone https://github.com/pmachapman/unrar.git unrarsrc` and check out
+  UNRAR_REV 7168ddbf03529a508aa495e0d4ae55af05ea3f53 (UNRAR_VERSION 7.2.6), and
+  the sdist job removes .git. build_sdist runs `python -m build --sdist`, and
+  build_wheels runs cibuildwheel with CIBW_BUILD "*-manylinux_x86_64" and
+  "*-musllinux_x86_64", CIBW_SKIP pp*, CIBW_TEST_REQUIRES pytest and
+  CIBW_TEST_COMMAND "pytest {project}/tests -vvv". Upstream sets
+  CIBW_BUILD_VERBOSITY: drop it. Mirror this: clone the same UNRAR_REV,
+  build the sdist, then run cibuildwheel on riscv64.
+
+  Portability: the UnRAR makefile has no -march flag (a 2024 comment says it
+  was removed for riscv64). SSE and ARM-crypto paths are behind
+  __x86_64__/__aarch64__ ifdefs, with a generic fallback. A local
+  `pip wheel --no-build-isolation` of the 0.5.0 sdist on x86_64 built cleanly,
+  and `pytest tests` passed 19/19 against the installed wheel.
+
+  Dependencies: runtime needs cffi only (pycparser is py3-none-any). cffi 2.1.1
+  has no riscv64 wheel on PyPI, but pypi.riseproject.dev has cffi 2.1.1 riscv64
+  wheels for every target: cp311-cp314 and cp314t, manylinux_2_39 and
+  musllinux_1_2. Set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
+  and PIP_PREFER_BINARY=true for the build and test environments. The build
+  also needs setuptools and wheel, and the tests need pytest (pinned 8.3.3 in
+  requirements.txt), all pure Python.
+
+  Targets: 3.11-3.14 and 3.14t, each for manylinux and musllinux (10 rows),
+  from check_versions.py --python-targets. Upstream publishes cp314t wheels
+  without setting CIBW_FREE_THREADED_SUPPORT (it is commented out): cibuildwheel 3
+  builds them by default. Match that.
+
+  License: the wrapper is Apache-2.0 (LICENSE, pyproject license = "Apache-2.0").
+  The wheel statically contains UnRAR, whose freeware license is in
+  unrarsrc/license.txt: redistribution is allowed, but the license may not be
+  used to re-create the RAR compression algorithm, and its paragraph must be
+  shipped. Hence "Apache-2.0 AND LicenseRef-UnRAR". The sdist includes
+  unrarsrc/license.txt, but the wheel does not ship it. In the local
+  wheel, dist-info/licenses/ holds only LICENSE (Apache-2.0). Add
+  unrarsrc/license.txt to the wheel under the licensing rules, as the
+  unrar-cffi port did (patches/unrar-cffi/0.2.2/0001-setup.cfg-ship-the-bundled-UnRAR-license-text.patch;
+  here the license-files would go in pyproject.toml [project]). unrar-cffi on main
+  already ships UnRAR under the same terms. The license is not GPL, so the
+  port needs no gpl_sources job.
+
+  Risks: requires-python <3.15 caps the targets at 3.14. unrar-cffi
+  (already built here) installs the same `unrar.cffi` import package, so the
+  two conflict when installed together, as they do upstream. The Windows-only
+  patch in patches/ is not applied on Linux.
