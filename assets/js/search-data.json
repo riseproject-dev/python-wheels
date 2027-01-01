@@ -22240,7 +22240,7 @@
   },"3177": {
     "doc": "safe-pysha3",
     "title": "safe-pysha3",
-    "content": "Source code: https://github.com/5afe/pysha3 . Select version: 1.0.7 (latest) 1.0.5 pip install safe-pysha3 --index-url https://pypi.riseproject.dev/simple/ . License: PSFL (Keccak: CC0 1.0 Universal) . Download files: safe-pysha3-v1.0.7-20261017041128 . pip install safe-pysha3==1.0.5 --index-url https://pypi.riseproject.dev/simple/ . License: PSFL (Keccak: CC0 1.0 Universal) . Download files: safe-pysha3-v1.0.5-20270101131630 . ",
+    "content": "Source code: https://github.com/5afe/pysha3 . Select version: 1.0.7 (latest) 1.0.5 pip install safe-pysha3 --index-url https://pypi.riseproject.dev/simple/ . License: PSFL (Keccak: CC0 1.0 Universal) . Download files: safe-pysha3-v1.0.7-20270101140040 . pip install safe-pysha3==1.0.5 --index-url https://pypi.riseproject.dev/simple/ . License: PSFL (Keccak: CC0 1.0 Universal) . Download files: safe-pysha3-v1.0.5-20270101131630 . ",
     "url": "/project/safe-pysha3/#safe-pysha3",
     
     "relUrl": "/project/safe-pysha3/#safe-pysha3"
