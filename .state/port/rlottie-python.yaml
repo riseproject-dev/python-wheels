@@ -1,2 +1,53 @@
-status: queued
-worker: 53108066781
+status: triaged
+version: 1.3.8
+notes: |
+  Gap: PyPI 1.3.8 (latest, 2025-08-23) ships cp37-abi3 wheels for manylinux and
+  musllinux on x86_64, i686, aarch64, ppc64le and s390x, and none for riscv64.
+  The package is a ctypes wrapper (src/rlottie_python/*.py). The wheel bundles
+  librlottie.so, built from the vendored rlottie submodule
+  (https://github.com/laggykiller/rlottie.git @ 47b71a7e, a fork of Samsung
+  rlottie). There is no CPython extension: the abi3 tag comes from
+  py-build-cmake `[tool.py-build-cmake.wheel] python_abi = 'abi3'`,
+  `abi3_minimum_cpython_version = 37`. Nothing for riscv64 on pypi.riseproject.dev.
+  There is no package/rlottie-python pull request and no build workflow on main.
+
+  Build: PEP 517 backend py-build-cmake (py3-none-any), CMake plus C++. The
+  pyproject sets the CMake options LOTTIE_MODULE=OFF and
+  CMAKE_POLICY_VERSION_MINIMUM=3.5, because rlottie's CMakeLists asks for
+  3.3. The top-level CMakeLists asks for 3.17. Upstream recipe:
+  .github/workflows/build.yml at tag v1.3.8 (sha ac225342). It runs
+  cibuildwheel v2.17.0 with CIBW_BUILD_FRONTEND=build and CIBW_BUILD="cp37*" on
+  Linux (one abi3 wheel per arch), and checks out submodules recursively.
+  Before the tests it runs `pip install --only-binary ":all:" Pillow; true`,
+  sets CIBW_TEST_REQUIRES=pytest and runs `pytest {package}/tests`, then
+  `abi3audit` on the wheels. The sdist has no tests/ directory, so take the
+  tests from the git tag v1.3.8 with submodules. Only tests/test_all.py
+  exists there.
+
+  Targets: 3.11-abi3:manylinux and 3.11-abi3:musllinux (check_versions.py). To
+  meet the CPython floor the wheel has to be tagged cp311-abi3. Set
+  abi3_minimum_cpython_version to 311 at build time, for example with a
+  py-build-cmake config override or a patch, and check the emitted tag. Never
+  rename the cp37 wheel. abi3audit is trivial here because there is no
+  extension module.
+
+  Arch code: generic C++. The only arch-specific source is the optional pixman
+  NEON asm, which is used only when ARCH == "arm". No x86 or ARM intrinsics
+  are required.
+
+  Dependencies: no runtime dependencies (Pillow is the optional extra `full`).
+  Build: py-build-cmake 0.5.1 (py3-none-any), plus the cmake and ninja riscv64
+  wheels on PyPI if the image's cmake is not used. Test: pytest (pure Python)
+  and Pillow. PyPI has no riscv64 Pillow wheel, but RISE has 13.0.0 for
+  cp311-cp314 on both manylinux and musllinux. Use PIP_EXTRA_INDEX_URL plus
+  PIP_PREFER_BINARY for the test step.
+
+  License: the wrapper is LGPL-2.1-only (the LICENSE file is the bare LGPL 2.1
+  text with no "or later" statement). The bundled rlottie is MIT
+  (rlottie/COPYING), with freetype-derived code under FTL, pixman and stb
+  under MIT, rapidjson under MIT and vector code under Skia BSD-3-Clause.
+  rlottie/licenses also has COPYING.MPL, which its COPYING table maps to no
+  folder. The port worker should check whether any MPL-2.0 source is
+  compiled, and add it to `license` if so.
+
+  Risks: low. Upstream is active (pushed 2025-08-24, not archived).
