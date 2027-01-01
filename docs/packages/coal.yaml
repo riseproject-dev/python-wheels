@@ -3,11 +3,24 @@ source-code: https://github.com/cmake-wheel/coal.git
 license: BSD-3-Clause
 versions:
 - version: 3.0.2
+  tag: coal-v3.0.2-20270101023614
   files:
   - python: 3.11:manylinux
+    filename: coal-3.0.2-1-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 0a85fced0b8c1406a6d7e4e6144120b6afda3195390b945f01b0800c698b5d9f
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
+    filename: coal-3.0.2-1-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: dde01fecd44d04dcbbeec88c0b78d3a85728958d638413fb67d0d94383a16622
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
+    filename: coal-3.0.2-1-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 20e9b0ad7c52645c59bc39bd425d6d26c79d5de7b14d56a60f3f5fb1680997df
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
+    filename: coal-3.0.2-1-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 7b9e52adbbc32fcb6576c5fb5c76db426c94c45d6102f2624b82917ee9eba762
+    requires-python: '>=3.10'
 - version: 3.0.3
   tag: coal-v3.0.3-20261230124629
   files:
