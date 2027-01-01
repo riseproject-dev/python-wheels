@@ -1,2 +1,23 @@
-status: queued
-worker: 53135643627
+status: no-gap
+notes: |
+  No riscv64 gap: upstream publishes no Linux wheel on any architecture
+  (gotchas 50/126).
+  - PyPI latest is 0.6.14 (MIT, requires-python >=3.9). Its files are the
+    sdist and one cp314 macosx_26_0_arm64 wheel. Every release from 0.1.0 to
+    0.6.14 has only the sdist plus one macOS arm64 wheel: no manylinux or
+    musllinux wheel for x86_64, aarch64 or any other arch. So
+    `check_versions.py --python-targets` has no Linux target to derive.
+  - Source: https://github.com/benoitc/gunicorn_h1c (not archived, last push
+    2026-11-09). Its only workflow, ci.yml, tests on ubuntu/macOS with
+    `pip install -e .` and builds no wheels. The Linux install path for every
+    architecture is a source build from the sdist.
+  - The sdist builds on riscv64 like on x86_64: setuptools, three small C
+    extensions over the vendored picohttpparser. The SSE4.2 code is behind
+    `#ifdef __SSE4_2__`, with a portable fallback, and setup.py adds
+    `-msse4.2` only on x86. There are no runtime dependencies and no native
+    library dependencies.
+  - pypi.riseproject.dev has no gunicorn-h1c (404). No build workflow,
+    package file or PR exists in this repository.
+  - What would change this: upstream starts publishing Linux wheels for
+    x86_64 or aarch64 but none for riscv64. Then the package should be
+    triaged again.
