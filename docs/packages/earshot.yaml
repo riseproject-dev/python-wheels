@@ -4,6 +4,16 @@ license: MIT OR Apache-2.0
 versions:
 - version: 1.2.2
   patched: true
+  tag: earshot-v1.2.2-20270101181114
   files:
   - python: 3.11-abi3:manylinux
+    filename: earshot-1.2.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6f7817e0d048827802d0372752693ad9d43cc9cd3d410953bc3f4c4adf9f9080
+    requires-python: '>=3.8'
   - python: 3.11-abi3:musllinux
+    filename: earshot-1.2.2-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 04e7354ffbff87841873a1d58519a0196629bcd50c66eb2858f6c7d9e891d23d
+    requires-python: '>=3.8'
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc
