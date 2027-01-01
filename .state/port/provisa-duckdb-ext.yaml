@@ -1,2 +1,46 @@
-status: queued
-worker: 53138317687
+status: blocked
+notes: |
+  Checked 2027-01-01 against 0.5.0.4, the latest release on PyPI. Nothing is
+  ported: main has no package file or workflow for it, there is no
+  package/provisa-duckdb-ext pull request, and pypi.riseproject.dev has no
+  index for it (404).
+
+  What the package is: a carrier for vendored binaries. It compiles nothing.
+  Every release from 0.2.0 on has py3-none-{manylinux_2_28_x86_64,
+  manylinux_2_28_aarch64,macosx_11_0_arm64,win_amd64} wheels and no sdist
+  (0.1.x were py3-none-any). The x86_64 wheel is a 1 kB __init__.py plus
+  linux_amd64/*.duckdb_extension files and their .info, pinned to DuckDB
+  v2.0.1, and it requires duckdb==2.0.1. WHEEL says Generator setuptools,
+  Root-Is-Purelib true, and the platform tag is set by hand. It is built in
+  simpleishard-llc/provisa (packaging/duckdb-ext/collect.py,
+  .github/workflows/build-duckdb-extensions.yml,
+  scripts/ci/mirror_duckdb_extensions.py). That code mirrors DuckDB's signed
+  core extensions from extensions.duckdb.org, the Query.Farm crypto extension
+  and community extensions, and adds a few extensions that Provisa builds
+  itself (such as postgres_scanner). PLATFORMS in collect.py lists only
+  linux_amd64, linux_arm64, osx_arm64 and windows_amd64. The README says "do
+  not install this package": Provisa's stage command pip-downloads the parts
+  and stages the blobs for offline use.
+
+  Why it is blocked: the payload must be DuckDB extension binaries for
+  linux_riscv64, and no vendor publishes them.
+  https://extensions.duckdb.org/v2.0.1/linux_riscv64/vss.duckdb_extension.gz
+  returns 404, while linux_arm64 returns 200. DuckDB 2.0 trusts an extension
+  by the signature of the repository its .info names. RISE could compile
+  httpfs, iceberg, azure, delta, vss, inet, avro, sqlite_scanner, crypto,
+  airport and the community extensions from their own sources, but those
+  builds would be unsigned. They would not load the way Provisa loads them
+  (LOAD x FROM <repo>), so such a wheel would not be this package.
+  duckdb==2.0.1 itself is not the problem: RISE already publishes riscv64
+  wheels for it (cp311 and cp312-abi3).
+
+  Licensing: the repository's LICENSE is Business Source License 1.1
+  (SimpleIsHard LLC), which limits production use. It is not an open-source
+  license, and RISE should not redistribute a rebuilt copy without the
+  licensor's consent.
+
+  What would change this: DuckDB (and Query.Farm, for crypto) publish signed
+  linux_riscv64 extensions for the pinned DuckDB version, upstream adds
+  linux_riscv64 to PLATFORMS in collect.py, and the license question is
+  resolved. At that point upstream would most likely ship the riscv64 wheel
+  itself, which would leave no gap.
