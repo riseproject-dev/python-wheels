@@ -1,2 +1,52 @@
-status: queued
-worker: 53130555346
+status: triaged
+version: 1.29.0.1
+notes: |
+  Genuine gap: libsumo 1.29.0.1 ships only cp39-cp315 plus cp314t/cp315t
+  manylinux_2_28 x86_64/aarch64 wheels (no sdist on PyPI). Each holds a
+  compiled libsumo/_libsumo.so (SWIG, ~27 MB). No riscv64 wheel on PyPI or
+  pypi.riseproject.dev; no package/libsumo pull request exists.
+
+  Source: eclipse-sumo/sumo, tag v1_29_0_1 (version dots become underscores,
+  same as build-eclipse-sumo.yml). License EPL-2.0 OR GPL-2.0-or-later
+  (LICENSE at the tag, and build_config/pyproject/libsumo.toml).
+
+  Build: scikit-build-core from the checkout, after
+  `python tools/build_config/version.py --pep440 build_config/pyproject/libsumo.toml pyproject.toml`
+  (step "Building wheel libsumo" of upstream .github/workflows/cibuildwheel.yml;
+  [tool.cibuildwheel] in libsumo.toml: before-all
+  build_config/install_dependencies.sh, build.targets=libsumo,
+  install.components=tools_libsumo, ENABLE_FFMPEG/OSG=OFF). One build per
+  interpreter, including free-threaded 3.14t/3.15t (upstream ships those).
+  Start from the sibling build-eclipse-sumo.yml (gotcha 150): same tree,
+  headless CMake flags (CHECK_OPTIONAL_LIBS/ENABLE_FOX/ENABLE_PROJ/
+  ENABLE_PARQUET=OFF, Java/C# bindings off), Xerces-C 3.3.0 built from its
+  release tarball in before-all, eigen3-devel from dnf, and its non-PIE
+  -Wl,-Ttext-segment=0x200000 workaround if executables get linked.
+
+  Main risk, shared libraries: upstream runs tools/build_config/relocate.py
+  after auditwheel, which strips libsumo.libs and points _libsumo.so's RPATH
+  at ../sumo_data/.libs (the x86_64 _libsumo.so NEEDs FOX, GDAL, PROJ,
+  GEOS, Arrow/Parquet, JuPedSim, xerces from there). The RISE sumo-data
+  1.29.0.1 riscv64 wheel is data only and has no .libs, and libsumo pins
+  sumo-data==1.29.0.1 exactly. So the riscv64 wheel must stay
+  self-contained: build headless like eclipse-sumo, keep auditwheel's
+  libsumo.libs (xerces vendored, ship its LICENSE like LICENSE.xercesc in
+  eclipse-sumo) and skip relocate.py. Verify with readelf that no NEEDED
+  resolves only through sumo_data/.libs.
+
+  Dependencies: traci>=1.29.0 (py2.py3-none-any) -> sumolib (pure
+  Python); sumo-data==1.29.0.1 (RISE has
+  sumo_data-1.29.0.1-py3-none-manylinux_2_39_riscv64.whl, serves every
+  interpreter). Nothing is blocking. Tests need PIP_EXTRA_INDEX_URL=
+  https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true for
+  sumo-data.
+
+  Tests: upstream .github/workflows/test-wheels.yml installs traci, the
+  libsumo wheel and the sumo-data wheel, then runs
+  `tests/runTests.sh -b ci -v ci -a complex.libsumo` (texttest, needs the
+  sumo binaries via eclipse-sumo). A lighter smoke test: `import libsumo`,
+  libsumo.start(["sumo", ...]) on a netgenerate grid, or at least
+  libsumo.simulation / version calls.
+
+  Cost: 7 matrix rows, each compiling SUMO's simulation core; set a
+  generous timeout (eclipse-sumo uses 240 min).
