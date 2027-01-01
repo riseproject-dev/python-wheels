@@ -1,2 +1,52 @@
-status: queued
-worker: 53132548846
+status: triaged
+version: 1.0.1
+notes: |
+  Gap: tdigest-rs 1.0.1 (latest on PyPI) ships cp310-abi3 wheels for
+  manylinux/musllinux x86_64 and aarch64, macOS and Windows, plus an sdist;
+  no riscv64 wheel on PyPI, none on pypi.riseproject.dev, no
+  build-tdigest-rs.yml on main and no package/tdigest-rs pull request.
+  The wheel is a compiled Rust extension (tdigest_rs._native), so the sdist
+  would need a Rust toolchain on every riscv64 install: a genuine gap.
+
+  Source: https://github.com/G-Research/tdigest-rs, tag v1.0.1. License
+  Apache-2.0 (LICENSE at the root and bindings/python/LICENSE, Cargo.toml and
+  pyproject license = "Apache-2.0").
+
+  Build system: maturin (>=1.15,<2) + pyo3 0.29.3, pyproject at
+  bindings/python/pyproject.toml with manifest-path = "../../Cargo.toml",
+  features = ["python"], module-name tdigest_rs._native. Rust toolchain pinned
+  by rust-toolchain.toml to 1.97.0 (rust-version 1.97). Upstream recipe:
+  .github/workflows/python.yml job "build": PyO3/maturin-action with
+  `command: build`, `args: --release --locked --out ../../target/wheels`,
+  `manylinux: auto`, `working-directory: bindings/python`, per Rust target
+  (aarch64/x86_64 gnu and musl). Mirror that narrowed to riscv64gc gnu/musl.
+
+  ABI3 floor: Cargo.toml enables pyo3 feature "abi3-py310", so the build
+  emits cp310-abi3. RISE declares 3.11-abi3 (manylinux, musllinux); the port
+  must genuinely build against the 3.11 limited API, e.g. a patch switching
+  the pyo3 feature to abi3-py311 (Cargo.lock is unaffected by features, so
+  --locked still works), and verify the wheel tag is cp311-abi3. Do not
+  rename a cp310 wheel.
+
+  Native dependencies (Cargo.lock): polars/polars-core/polars-arrow/
+  polars-plan 0.55.1, pyo3-polars 0.28, numpy crate 0.29, rayon, serde,
+  crc32fast, ordered-float. jemallocator/jemalloc-sys 0.5.4 (jemalloc
+  5.3.0) only on linux gnu, not musl; jemalloc supports riscv64 but it is the
+  most likely C-build risk on manylinux. Polars crates are known to build for
+  riscv64 here (polars-runtime is ported). No target_arch/SIMD/asm code
+  found in src/ or crates/.
+
+  Runtime deps: numpy >=1.26.4 (<3.13), >=2.3.4 (3.13-3.14), >=2.5.4 (3.15);
+  riscv64 manylinux and musllinux wheels exist for cp311 (RISE numpy 2.4.x),
+  cp312/cp313 (RISE 2.5.x) and cp314/cp315 (PyPI). Optional extra polars.
+
+  Tests upstream runs on its wheels: install the built wheel with --no-deps
+  into `uv sync --locked --no-install-project --project bindings/python
+  --group dev`, then `python scripts/test_python_interfaces.py` (python.yml
+  job "test"); also scripts/test_python_support.py. The dev group pins
+  polars==1.44.2 and needs scipy, mypy, ruff, pre-commit, maturin[patchelf,zig].
+  Risks for the test step: polars-runtime-32 1.44.2 on RISE is manylinux only
+  (no musllinux riscv64), so the musllinux test may need to skip the polars
+  interface or install a narrower set than the locked dev group; ruff/zig
+  extras may lack riscv64 wheels, so install only what the test needs
+  (numpy, scipy, pytest, polars where available).
