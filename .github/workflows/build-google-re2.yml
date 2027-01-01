@@ -89,8 +89,10 @@ jobs:
       cibw-build-frontend: "pip; args: --no-build-isolation"
       cibw-repair-wheel-command: "auditwheel repair --strip -w {dest_dir} {wheel}"
       cibw-test-requires: "absl-py"
+      # _build-cibuildwheel.yml prefixes test-sources with the checkout
+      # directory, so the test is staged as test_cwd/google-re2/python/.
       cibw-test-sources: "python/re2_test.py"
-      cibw-test-command: "python python/re2_test.py"
+      cibw-test-command: "python google-re2/python/re2_test.py"
 
   verify_wheels:
     name: Test google-re2 ${{ matrix.version }} ${{ matrix.python }}-${{ matrix.platform }}_riscv64
