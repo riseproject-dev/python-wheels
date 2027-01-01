@@ -1,3 +1,25 @@
 status: backfilling
-run: 53118406528
-worker: 53122135778
+run: null
+notes: |
+  Run 53118406528 (attempt 1): all four jobs (cp312/cp313, manylinux and
+  musllinux) built and repaired their wheel, then failed the test step with
+  "ERROR: file or directory not found: tests". _build-cibuildwheel.yml stages
+  test-sources under test_cwd/argus-redact/, while the command ran pytest on
+  "tests" from test_cwd. Same cause as the convertertools, pyavd-utils, picows
+  and hydride fixes.
+  Fix commit (argus-redact: fix build, the first for this problem): the test
+  command starts with "cd argus-redact &&"; the source-lint tests that 0.8.24
+  renamed to test_*_should_* are deselected next to the old ids (0.8.16 to
+  0.8.23 keep the old names); CHANGELOG.md is staged
+  (tests/docs/test_streaming_jwt_ceiling_docs.py); httpx>=0.27,<1.0 (upstream
+  dev extra) is added to the test requirements (test_llm_providers.py).
+  Local check in porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  under QEMU, with a cp312 wheel cross-built by maturin --zig and the staging
+  of cibuildwheel reproduced: the old command exits 4 as in CI; the new one
+  gives 4065 passed, 4 failed in 830 s. The 4 failures are wall-clock
+  ceilings under emulation (redact_long_text_under_50ms, restore_under_1ms,
+  process_100_medium_docs_under_2s, handle_500kb_under_30s), which passed on
+  the riscv64 runners in the 0.8.16 build (job 119801395837).
+  Next: the orchestrator rebuilds 0.8.24. If one of those four timing tests
+  fails on the riscv64 runners, deselect it with the other x86-tuned
+  ceilings.
