@@ -1,2 +1,37 @@
-status: queued
-worker: 53104257422
+status: triaged
+version: 10.0.0
+notes: |
+  Gap: PyPI 10.0.0 (uploaded 2027-01-01) ships cp310-cp315 wheels for
+  manylinux2014 x86_64, macOS universal2 and win_amd64, plus an sdist. It has no
+  riscv64 or aarch64 wheel and no pure wheel. pypi.riseproject.dev has nothing
+  (404). There is no build-omega-cognitive-kernel.yml on main and no
+  package/omega-cognitive-kernel branch or PR.
+  Build system: maturin (>=1.4,<2.0) with a pyo3 0.30.1 cdylib. The wheels are
+  per-interpreter, not abi3. manifest-path is bindings/python/Cargo.toml, a
+  standalone workspace with its own Cargo.lock. It depends on the root crate
+  with default-features = false, features std,toml,computer-use, so the ureq,
+  rustls and sqlite paths are not built. bindings/python/Cargo.lock has no ring,
+  aws-lc-sys, openssl-sys, cc or libsqlite3-sys: the build is pure Rust.
+  rust-version is 1.89. The only target_arch cfgs in the source are wasm32.
+  Upstream recipe (.github/workflows/release-pypi.yml at tag v10.0.0): one job
+  per Python 3.10-3.15 runs ghcr.io/pyo3/maturin:v1.9.4 with
+  PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1, -w bindings/python,
+  `build --release --locked --interpreter pythonX.Y --compatibility manylinux2014`,
+  then scripts/check-python-wheel-tags.py --python-version X.Y on the wheelhouse.
+  Tests (test-python-manylinux-wheels.yml): pip install pytest, install the
+  wheel, `python -m pytest` from the repo root (test_python_bindings.py and
+  bindings/python/tests). Git tags are v<version> (v10.0.0 ->
+  fcfb8dd181dcc003a5982027e3600670c981d7b5).
+  Dependencies: no runtime requires_dist. Build needs only maturin; tests need
+  only pytest. Both are available for riscv64.
+  License: MIT OR Apache-2.0. LICENSE-MIT and LICENSE-APACHE and the Cargo.toml
+  license fields at v10.0.0 agree. The GitHub API detects only Apache-2.0.
+  Risks: the project is two months old (repository created 2026-11-03) with
+  0 stars and a single author, and it has made 74 PyPI releases, several a day
+  and 5 majors in the last two days. Expect new versions to be declared
+  constantly. The port builds 10.0.0 only. The cp315 target needs a
+  manylinux riscv64 image with 3.15. PYO3_USE_ABI3_FORWARD_COMPATIBILITY is set
+  upstream because of it. pyproject sets compatibility = "manylinux2014" and
+  skip-audit = true. manylinux2014 has no riscv64 variant, so override the
+  compatibility for the riscv64 image and check the emitted platform tag,
+  because the wheel is not auditwheel-repaired.
