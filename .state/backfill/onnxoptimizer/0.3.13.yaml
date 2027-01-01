@@ -1,2 +1,20 @@
 status: backfilling
-worker: 53126916577
+run: null
+notes: |
+  Declared for paddle2onnx (blocked-on-dependency on onnxoptimizer==0.3.13,
+  pinned by paddle2onnx v2.1.0 for python_version < 3.12, the cp311 target).
+  Local commit "onnxoptimizer: add version 0.3.13":
+  - check_versions.py --declare --version 0.3.13 added the 3.11:manylinux
+    slot, the only upstream target at or above the floor. No patches.
+  - cibw-test-requires adds nbval for 0.3.x. 0.3.13's setup.cfg has pytest
+    addopts "--nbval --current-env", and upstream's test requirements list
+    nbval. Without it the test step exits 4. 0.4.2 is unchanged.
+  Local check: cibuildwheel 4.2.0 under QEMU in
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420,
+  cp311-manylinux_riscv64 with the workflow's settings. The wheel built, and
+  pytest {package}/onnxoptimizer/test/ gave 147 passed, 6 skipped, in
+  46 minutes. The test dependencies are wheels only (onnx 1.21.0 from the
+  registry).
+  Next: the orchestrator dispatches the build of 0.3.13 on main. If it
+  fails, repair that run. The 120-minute timeout was enough for 0.4.2 cp311,
+  which took 92 minutes on a runner.
