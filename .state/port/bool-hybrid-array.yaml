@@ -1,2 +1,73 @@
-status: queued
-worker: 53104166666
+status: triaged
+version: 9.13.12
+notes: |
+  Gap: PyPI 9.13.12 ships cpXY-cpXY wheels for Linux x86_64 only (manylinux
+  + musllinux_1_2, cp39-cp315, cp314t, cp315t), plus macOS arm64 and Windows.
+  There are no aarch64 and no riscv64 wheels. RISE has nothing. The wheel holds 7 real
+  Cython extensions (core, int_array/core, float_array/core,
+  struct_array/core, twg_sort, cjx, forest; PyInit_* present, DT_NEEDED
+  only libc). They are the package's own .py modules compiled with Cython,
+  and the pure .py copies ship next to them, so a riscv64 sdist install
+  either compiles them locally or silently falls back to pure Python.
+
+  Source: the GitHub repo in the metadata (github.com/BKsell/bool-hybrid-array)
+  now answers 404. The Gitee mirror https://gitee.com/BKsell/bool-hybrid-array
+  has tag v9.13.12 (commit a4f757b0). Its bool-hybrid-array/setup.py is
+  byte-identical to the PyPI sdist's. The Gitee API raw endpoint needs a
+  login, so use https://gitee.com/BKsell/bool-hybrid-array/raw/v9.13.12/<path>
+  or git clone. The Python project lives in the subdirectory
+  `bool-hybrid-array/` of the repo. The repo root also carries committed
+  junk (dist/, build/ with .pyd, .7z, .bha files), so build from that
+  subdir only.
+
+  Build system: setuptools + Cython (pyproject requires setuptools>=61,
+  cython>=3.0, numpy>=1.19). setup.py copies each .py to .pyx, rewrites
+  def->cpdef / class->cdef class, then cythonizes with -O3 and numpy
+  include dirs. If that fails, it retries with plain def. Its outer bare
+  `except:` sets ext_modules = [] and still builds a wheel: a broken build
+  yields a pure wheel (tag py3-none-any) and no error. Upstream guards this
+  only by dropping `wheelhouse/*py3-none*` from the upload. The port
+  must fail when the wheel has no .so (assert the cpXY tag and the 7
+  extension modules).
+
+  Upstream recipe: .github/workflows/publish.yml at the tag. It runs
+  cibuildwheel 4.3.0 `python -m cibuildwheel bool-hybrid-array`,
+  CIBW_BUILD "<pyver>-*" per interpreter (cp39..cp315, cp314t, cp315t),
+  CIBW_BEFORE_BUILD 'python -m pip install "numpy>=1.19.0"',
+  CIBW_ENVIRONMENT_LINUX "PIP_CONSTRAINT=/project/constraints.txt", where
+  constraints.txt is written by the workflow as `cython<3.3`. Its
+  "Pin tag version into setup.py" step rewrites version="..." in
+  setup.py (already 9.13.12 at the tag). The sdist comes from `python -m
+  build --sdist` in bool-hybrid-array/. It also sets
+  CIBW_BUILD_VERBOSITY, which must be dropped here. There is no
+  CIBW_TEST_COMMAND and no test suite in the repo, only an ad-hoc
+  test_pypy.py. For a smoke test, import the installed wheel and run
+  `python -m bool_hybrid_array` (the __main__.py demo), outside the
+  source tree, and check that bool_hybrid_array.core.__file__ ends in .so.
+
+  Dependencies: the runtime needs numpy>=1.19.0 only. numba, cupy and
+  cycy-runtime are optional extras, imported lazily inside functions.
+  cryptography appears only in a docstring. msvcrt is behind win32 guards.
+  PyPI numpy 2.6.0 has no riscv64 wheel. RISE has numpy 2.5.5 for
+  cp312-cp315t and 2.4.3 for cp311, manylinux and musllinux each, so set
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple +
+  PIP_PREFER_BINARY=true for build and test. Build deps: setuptools
+  (pure), cython<3.3 (PyPI has py3-none-any for all versions; RISE has
+  compiled 3.2.9 cp311-cp314 manylinux, cp311-abi3 musllinux), numpy (as
+  above). Nothing is blocked.
+
+  Targets (check_versions --python-targets): 3.11-3.15 and 3.14t/3.15t,
+  manylinux + musllinux, 14 matrix rows. No native libraries.
+
+  License: Apache-2.0 OR MulanPSL-2.0. Verified at the tag: setup.py
+  license= and license_files (LICENSE is Apache-2.0, LICENSE-MulanPSL2,
+  NOTICE). There is no vendored third-party code.
+
+  Risks: generated C is very large (the x86_64 .so files total ~38 MB,
+  struct_array/core alone 15 MB), so the -O3 compile of 7 modules per
+  interpreter will be slow on riscv64 runners. Budget the job timeout.
+  With a pure-Python cython<3.3 on an interpreter that has no compiled
+  Cython wheel, cythonize runs slowly too. The cp315/cp315t builds rely
+  on cython<3.3 supporting 3.15, as upstream does. The source is now only
+  a mirror (GitHub repo gone). The upstream is a single maintainer with
+  rapid releases.
