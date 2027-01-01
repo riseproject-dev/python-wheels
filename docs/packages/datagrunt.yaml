@@ -231,5 +231,9 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 5.8.2
+  tag: datagrunt-v5.8.2-20270101113001
   files:
   - python: 3.11-abi3:manylinux
+    filename: datagrunt-5.8.2-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 1141ad8f89d32fb2dcf0b198a11b54c8f4798af6350acb1825e6f00632f68ba9
+    requires-python: '>=3.11'
