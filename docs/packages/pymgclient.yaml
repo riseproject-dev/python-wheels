@@ -9,5 +9,9 @@ versions:
   - python: 3.13:manylinux
   - python: 3.14:manylinux
 - version: 1.6.1
+  tag: pymgclient-v1.6.1-20270101002932
   files:
   - python: 3.11-abi3:manylinux
+    filename: pymgclient-1.6.1-cp311-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 2ce57f5920e076c492e4d22823b2ff64bf219e849d7eea0e877ad9297bd55bd1
+    requires-python: '>=3.11'
