@@ -1,2 +1,49 @@
-status: queued
-worker: 53122563986
+status: needs-maintainer
+notes: |
+  Genuine gap. pykyber 3.5.5 (latest on PyPI) has no riscv64 wheel on PyPI
+  and nothing on pypi.riseproject.dev. Upstream ships cp311-abi3 plus
+  cp314t/cp315t wheels for manylinux and musllinux on x86_64, i686, aarch64,
+  armv7, ppc64le and s390x. No build workflow, package file or
+  package/pykyber pull request exists on main.
+
+  The package itself looks easy to port: pure Rust on pyo3 0.30.1
+  (abi3-py311), built with maturin. Source: https://github.com/Zikithezikit/pykyber,
+  tag v3.5.5 (bd7a67362cd0dd69a8512450c53122de8e8fd18c). License: MIT OR
+  Apache-2.0 (LICENSE-MIT, LICENSE-APACHE, pyproject license-files). It has
+  no runtime Python dependencies and no C code. The crates are RustCrypto and
+  dalek (curve25519-dalek, p256, p384, aes-gcm, chacha20poly1305, sha2,
+  getrandom 0.4, cpufeatures 0.3) with portable fallbacks. The recipe is
+  .github/workflows/CI.yml, jobs linux and musllinux: maturin-action with
+  WHEEL_RUST=1.100.1 and WHEEL_MATURIN=v1.17.1, `--release --locked --out
+  dist --find-interpreter`, and a second run with `--interpreter python3.14t
+  python3.15t`. check_versions.py --python-targets gives
+  3.11-abi3, 3.14t and 3.15t on manylinux and musllinux, which is six rows.
+
+  Question for the maintainer: how should the 3.15t rows get cryptography,
+  which the test suite needs? (1) Add the 3.15t targets to cryptography
+  51.0.1 (see below) and build them. Then set this file back to `queued`,
+  and the package is triaged again and becomes a port with all six rows
+  tested. (2) Accept that on the 3.15t rows the port builds cryptography from
+  its sdist, which needs Rust and OpenSSL headers in the test env and costs
+  runner time, or runs only upstream's smoke test from its macos job. Then
+  set `queued` with that decision in these notes. (3) Park the package.
+  A blocked_on entry does not fit here: main has no package file for
+  pykyber, so any riscv64 cryptography wheel counts as available, and the
+  block would clear on the next tick.
+
+  The test dependency: requirements-dev.txt has pytest, mypy, maturin
+  and cryptography>=51.0.1. Upstream tests the wheel with
+  `python -m pytest python/tests`, and test_hpke.py, test_ml_kem_nist_hybrids.py,
+  test_stack_copies.py, test_mlkem_rfc9935.py and others import cryptography
+  with no importorskip. docs/packages/cryptography.yaml on main has published
+  51.0.1 for 3.11-abi3 and 3.14t on both platforms, but not for 3.15t.
+  Upstream cryptography ships 3.15t as cp315-abi3.abi3t wheels. A maintainer
+  would add the 3.15t:manylinux and 3.15t:musllinux targets, or the abi3t
+  equivalent, to the 51.0.1 entry of cryptography's package file. pytest, mypy
+  and maturin are not blockers: they have py3-none-any wheels, or a riscv64
+  wheel in maturin's case.
+
+  Risks for the port: the stack-size test (test_stack_copies.py, release
+  build, Linux only) was measured on x86_64 and may need its thresholds
+  checked on riscv64. The s390x compiled-select check
+  (scripts/check_s390x.py) is arch-specific and does not apply.
