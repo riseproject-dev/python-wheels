@@ -1,2 +1,53 @@
-status: queued
-worker: 53104267824
+status: blocked-on-dependency
+blocked_on:
+- flowevent
+notes: |
+  Genuine riscv64 gap. webai-provider 3.3.4 (latest on PyPI, tag v3.3.4 of
+  https://github.com/TahsinCr/webai-provider, GPL-3.0-only per LICENSE and
+  COPYRIGHT in the sdist and pyproject `license`) ships cp310-cp314 wheels for
+  manylinux_2_28 and musllinux_1_2 on x86_64 and aarch64 only, plus an sdist.
+  The wheels hold a real C extension (webaiprovider/_core.*.so) statically
+  linked with a CMake-built C/C++ core (libwebaiprovider.a), which links
+  libcurl, lz4, yyjson (FetchContent, tag 0.10.0) and OpenSSL. Nothing on
+  main, no package/webai-provider pull request, nothing on pypi.riseproject.dev.
+  No x86/ARM-only code found in src/.
+
+  Blocker: the one runtime dependency, flowevent>=2.0.0,<3 (same author, MIT,
+  latest 2.1.0), is imported by `import webaiprovider` and has compiled
+  cp310-cp315 wheels (also cp314t/cp315t) for x86_64/aarch64 only. It has no
+  riscv64 wheel on PyPI or RISE, and main has no package file for it. Its
+  setup.py builds one optional C extension (flowevent/_core.c, with a pure
+  Python fallback via EVENTFLOW_PURE_PYTHON), so its port should be small.
+  The webai-provider port needs riscv64 flowevent wheels for
+  cp311-cp314 on both manylinux and musllinux. Requeue once they exist.
+
+  Handoff for the port worker, once unblocked:
+  - Targets from check_versions.py --python-targets: 3.11-3.14 on manylinux and
+    musllinux, with no free-threaded target.
+  - Upstream recipe: .github/workflows/wheels.yml at v3.3.4 runs cibuildwheel
+    4.3.5 with CIBW_BUILD "cp310-* ... cp314-*". CIBW_BEFORE_ALL_LINUX installs
+    cmake git libcurl-devel lz4-devel openssl-devel sqlite-devel (dnf/yum/apk),
+    then builds the static core: cmake -S . -B /tmp/wp_core
+    -DCMAKE_BUILD_TYPE=Release -DWP_BUILD_TESTS=OFF -DWP_BUILD_BENCHMARKS=OFF
+    -DWP_BUILD_SHARED=OFF -DWP_BUILD_ADDONS=ON
+    -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DWP_ALLOW_FETCH_DEPS=ON, then
+    cmake --build ... --target webaiprovider_static
+    webaiprovider_browser_auth_static. CIBW_ENVIRONMENT_LINUX:
+    WP_ALLOW_FETCH_DEPS=1 WP_REQUIRE_NATIVE=1 WP_CORE_LIB_DIR=/tmp/wp_core.
+    The build-system is setuptools>=77 (setup.py drives the extension).
+  - Upstream wheel test: python -I -c "from webaiprovider import _core; from
+    webaiprovider._native_bridge import has_native_core; assert
+    has_native_core(); srt = _core.SentinelRuntime(); assert
+    srt.build_requirement_token('free', 'chatgpt-send',
+    'Mozilla/5.0').startswith('gAAAAAC')". It imports flowevent.
+  - Sibling: the same workflow builds webaiprovider-browser-auth from
+    bindings/python/browser-auth (optional extra `browser-auth`, requires
+    webai-provider>=3.3.4, same targets). This is one build (gotcha 382), but
+    that distribution is not part of this port.
+  - Risks: auditwheel bundles the system libcurl and its dependency tree
+    (krb5, ldap, ssh, nghttp2, brotli, idn2, psl and others) into
+    webai_provider.libs. The `gpl_sources` job must cover GPL-3.0-only. The
+    yyjson FetchContent step needs network access during the build. The
+    package drives ChatGPT, Gemini, Claude and Grok web sessions and
+    generates ChatGPT sentinel tokens, which is a terms-of-service concern
+    for the maintainer and not a technical one.
