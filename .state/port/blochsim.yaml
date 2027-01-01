@@ -1,29 +1,35 @@
-status: porting
+status: needs-maintainer
 version: 0.0.37
 run: 53137570486
-worker: 53142218610
 notes: |
   Wanted by pulserver (blocked_on blochsim==0.0.37). PyPI latest is still
   0.0.37; pypi.riseproject.dev has no blochsim yet. Draft PR #6710 on
-  package/blochsim (head 1fbfb48ec) adds build-blochsim.yml on
-  _build-cibuildwheel.yml (setup rows cp311-abi3 manylinux and musllinux)
-  and patches/blochsim/0.0.37/0001-target-the-cpython-3.11-stable-abi.patch.
-  No review feedback; PR checks green.
+  package/blochsim (head 1fbfb48ec, one commit, base bce280da2) adds
+  build-blochsim.yml on _build-cibuildwheel.yml (cp311-abi3 manylinux and
+  musllinux) and patches/blochsim/0.0.37/0001. No review feedback, PR
+  checks green, description follows the template.
 
-  Build run 53137570486 (attempt 1): both wheel jobs green (manylinux and
-  musllinux built and tested). Only the shared "Collect GPL sources" job
-  failed, in actions/collect-gpl-sources: dnf in
-  quay.io/pypa/manylinux_2_39_riscv64 failed with "Cannot prepare internal
-  mirrorlist: No URLs in mirrorlist" for repo baseos, so no gcc .src.rpm
-  was downloaded. Reproduced locally under QEMU (image digest
-  sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420)
-  in about 2 minutes. Cause: mirrors.rockylinux.org/mirrorlist answered
-  "FAILED TO CONSTRUCT FALLBACK" for BaseOS-10 on riscv64 and on x86_64
-  alike, while dl.rockylinux.org served BaseOS riscv64 and source repomd.xml
-  (HTTP 200). This is a Rocky mirror-manager outage, not a defect of this
-  workflow. No commit, so rerun: true was requested for the failed jobs.
+  Build run 53137570486: both wheel jobs green on attempt 1 (built and
+  tested). The "Collect GPL sources" job failed on attempt 1 and again on
+  the rerun (attempt 2, 2027-01-01 12:56-13:00Z) the same way, inside the
+  shared actions/collect-gpl-sources: dnf in
+  quay.io/pypa/manylinux_2_39_riscv64 fails with "Failed to download
+  metadata for repo 'baseos': Cannot prepare internal mirrorlist: No URLs
+  in mirrorlist". Checked again at the end of this iteration:
+  mirrors.rockylinux.org/mirrorlist?repo=BaseOS-10 still answers "FAILED
+  TO CONSTRUCT FALLBACK" for riscv64 and x86_64, while
+  dl.rockylinux.org/pub/rocky/10/BaseOS/{riscv64/os,source/tree}/repodata
+  /repomd.xml answer HTTP 200. Rocky mirror-manager outage; it hits every
+  workflow that collects GPL sources from manylinux_2_39, not only this
+  one. This branch cannot fix it: the action is outside the files a port
+  may touch. No commit in this iteration.
 
-  Next: if the GPL job fails the same way after the rerun, check
-  mirrors.rockylinux.org again. If the outage persists, the shared
-  action (not this branch) needs a maintainer change, for example a
-  dl.rockylinux.org baseurl fallback for the source repos.
+  Question for the maintainer, options:
+  - Wait for mirrors.rockylinux.org to recover, then set porting with
+    rerun: true (run 53137570486 is at attempt 2, one more rerun allowed
+    by the 3-attempt limit) or set run: null for a fresh build. Nothing
+    else needs changing on the branch.
+  - Or change actions/collect-gpl-sources on main to fall back to a
+    dl.rockylinux.org baseurl (e.g. dnf --setopt=<repo>.mirrorlist=
+    --setopt=<repo>.baseurl=https://dl.rockylinux.org/pub/rocky/$releasever
+    /...) when the mirrorlist is empty; then set porting with run: null.
