@@ -1,4 +1,5 @@
 status: queued
+worker: 53139111843
 notes: |
   Queued by the orchestrator. A blocked package waits for it:
   - nglpy, for topopy
