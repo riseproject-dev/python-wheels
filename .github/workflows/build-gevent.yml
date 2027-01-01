@@ -70,7 +70,9 @@ jobs:
           export "$pw_key"
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
-      cibw-before-all-linux: "yum -y install libffi-devel"
+      # As in make-manylinux, by package manager. The image already has libffi-devel,
+      # so a Rocky mirrorlist outage must not fail the no-op install.
+      cibw-before-all-linux: "if [ -e /sbin/apk ]; then apk add --no-cache libffi-dev; else yum -y --setopt=skip_if_unavailable=True install libffi-devel; fi"
       # As in make-manylinux: NO_CYTHON_COMPILE keeps Cython, which has no riscv64
       # binary wheel, from compiling its own accelerators here; TRAVIS is how it tells
       # setup.py it is on CI, which makes the c-ares extension required, not optional.
@@ -82,7 +84,7 @@ jobs:
       cibw-test-sources: "setup.py src/greentest examples"
       # GEVENT_MANYLINUX is test-only: during the build it makes setup.py assume
       # c-ares was already configured by a separate step, which we don't have.
-      cibw-test-environment: "GEVENT_MANYLINUX=1 GEVENT_MANYLINUX_NAME=manylinux_2_39_riscv64 GEVENT_LOOP=libev-cext GEVENTTEST_USE_RESOURCES=-network PYTHONHASHSEED=8675309"
+      cibw-test-environment: "GEVENT_MANYLINUX=1 GEVENT_MANYLINUX_NAME=${{ matrix.platform == 'musllinux' && 'musllinux_1_2_riscv64' || 'manylinux_2_39_riscv64' }} GEVENT_LOOP=libev-cext GEVENTTEST_USE_RESOURCES=-network PYTHONHASHSEED=8675309"
       cibw-test-command: "python -c \"import gevent; print(gevent, gevent.__version__)\" && python -c \"import gevent.core; print('default loop', gevent.core.loop)\" && GEVENT_LOOP=libuv python -c \"import gevent.core; print('libuv loop', gevent.core.loop)\" && GEVENT_LOOP=libev-cffi python -c \"import gevent.core; print('libev-cffi loop', gevent.core.loop)\" && python -c \"import gevent.ares; print('ares', gevent.ares)\" && python -c \"import importlib.metadata as m; f=[str(p) for p in m.files('gevent')]; missing=[n for n in ('licenses/LICENSE','licenses/NOTICE','licenses/deps/c-ares/LICENSE.md','licenses/deps/libev/LICENSE','licenses/deps/libuv/LICENSE','licenses/deps/libuv/LICENSE-extra') if not any(s.endswith(n) for s in f)]; assert not missing, missing\" && python -m gevent.tests --second-chance"
 
   verify_wheels:
