@@ -1,2 +1,36 @@
-status: queued
-worker: 53104229056
+status: triaged
+version: 0.4.3
+notes: |
+  Gap: zyphra-textnorm 0.4.3 (latest on PyPI) ships cp39-abi3 wheels for
+  manylinux2014 x86_64/aarch64, macOS and Windows, plus an sdist. It has no
+  riscv64 wheel on PyPI or on pypi.riseproject.dev (404). Without one, pip
+  builds the sdist, which needs cargo. No earlier package/zyphra-textnorm PR.
+  Target: 3.11-abi3:manylinux (one matrix row). Upstream builds no musllinux.
+
+  Build: maturin (>=1.16,<2) with a pyo3 0.30 cdylib. The manifest is
+  python/Cargo.toml (workspace member "zyphra-textnorm-py"). The core is pure
+  Rust, edition 2024, MSRV 1.88, and Cargo.lock is committed. Its deps are regex
+  and fancy-regex, with no C or system libraries. The source is at the git tag
+  v0.4.3 (e1801f6). Upstream's recipe is .github/workflows/release.yml:
+  PyO3/maturin-action@v1 with target=<arch>, manylinux "2014" and
+  args "--release --locked --out dist". The sdist comes from `maturin sdist`.
+  For riscv64, use manylinux_2_28 or later, because manylinux2014 has no
+  riscv64 image.
+
+  ABI3 floor: python/Cargo.toml enables pyo3 feature "abi3-py39". To produce a
+  genuine cp311-abi3 wheel, patch it to "abi3-py311" (or override it the same
+  way) and assert that the emitted tag is cp311-abi3. Never rename a cp39 wheel.
+
+  Runtime deps: none (requires_dist is empty). Build deps: maturin only, plus a
+  Rust toolchain. Test: release.yml installs the wheel from dist and runs
+  python -c "import zyphra_textnorm as t; assert t.normalize('It costs \$5.', 'en') == 'It costs five dollars.'; assert t.Normalizer(['laugh']).normalize('a <laugh/> \$5', 'en') == 'a <laugh/> five dollars'; assert t.Normalizer(prepass=True).normalize('2 - 7 = -5', 'es') == 'dos menos siete es igual a menos cinco'"
+  (ci.yml runs the same after `pip install .`). The cargo tests
+  (`cargo test --release --features capi,prepass --locked`) are optional.
+
+  License: MIT AND Apache-2.0 AND Unicode-3.0, checked at v0.4.3 in
+  pyproject.toml and Cargo.toml. LICENSE is MIT; NOTICE and licenses/ cover
+  the NeMo (Apache-2.0), sacremoses (MIT) and Unicode-3.0 parts. The wheel
+  includes these through license-files.
+
+  Risks: a large grammar/table crate, so the Rust compile on riscv64 may be
+  slow. Otherwise there is nothing architecture-specific.
