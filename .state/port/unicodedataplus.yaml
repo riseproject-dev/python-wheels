@@ -1,2 +1,45 @@
-status: queued
-worker: 53104293268
+status: triaged
+version: 16.0.0.post1
+notes: |
+  Gap: PyPI latest is 16.0.0.post1 (2025-03-01). Its wheels are CPython
+  cp38-cp313 for manylinux x86_64/i686 and musllinux x86_64/i686, plus macOS
+  arm64, Windows and PyPy. There is no riscv64 or aarch64 Linux wheel and no
+  file on pypi.riseproject.dev. main has no build-unicodedataplus.yml and
+  there is no package/unicodedataplus pull request.
+
+  Source: https://github.com/iwsfutcmd/unicodedataplus. Release tag
+  v16.0.0-1 is 16.0.0.post1: setup.py at that tag has version="16.0.0-1",
+  which normalizes to 16.0.0.post1. Earlier tags use the same pattern, for
+  example v15.0.0-2 for 15.0.0.post2. License is Apache-2.0 (LICENSE at the
+  tag). unicodedata.c and unicodectype.c are modified from CPython's
+  unicodedata module. Master, after the tag, adds CPython and Unicode notice
+  files; the release tag ships only LICENSE.
+
+  Build: plain setuptools setup.py with one C Extension "unicodedataplus"
+  (unicodedata.c, unicodectype.c, with pypy_ctype.c only on PyPy). It has no
+  pyproject.toml, no runtime dependencies, no native libraries and no
+  submodules (.gitmodules is empty). The Unicode data tables are generated
+  headers that are committed (unicode*_db.h), so nothing is generated at
+  build time. The sdist holds the sources and tests.
+
+  Upstream CI at the tag (.github/workflows/test.yml) runs
+  pypa/cibuildwheel@v2.21.1 on ubuntu/macos/windows with CIBW_ARCHS=auto,
+  CIBW_SKIP="cp36-* cp37-* pp37-* pp38-*", CIBW_TEST_REQUIRES=pytest and
+  CIBW_TEST_COMMAND="pytest {project}/tests". The deploy job builds the
+  sdist with "python setup.py sdist" and uploads with twine. Mirror the
+  cibuildwheel build from a checkout of the tag.
+
+  Dependencies: none to build beyond setuptools and wheel. Tests need only
+  pytest, which is pure Python.
+
+  Local check on x86_64: the PyPI sdist built from source with CPython 3.12,
+  and tests/ passed (40 tests).
+
+  Targets: 3.11, 3.12 and 3.13, manylinux and musllinux, from upstream's
+  wheels. cp314 and free-threaded are not declared because upstream ships
+  no wheels for them.
+
+  Risks: master (2026-12-28 to 2026-12-31, "release-18-packaging") moves
+  metadata to pyproject.toml and adds Linux ARM64 wheels for an unreleased
+  Unicode 18 version. It has no riscv64 job. The next release will be
+  declared by a tick and needs its own recipe check.
