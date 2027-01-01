@@ -1,48 +1,36 @@
-status: queued
-worker: 53183105737
+status: triaged
+version: 0.33.4
 notes: |
-  There is a real riscv64 gap. fensu 0.33.4 (latest on PyPI, requires-python
-  >=3.12) ships cp312-abi3 wheels for manylinux x86_64/aarch64, macOS and
-  Windows only, with no musllinux wheel and no riscv64 wheel. The RISE index has
-  no fensu page. main has no build-fensu.yml and no docs/packages/fensu.yaml,
-  and there is no package/fensu pull request. The wheel is compiled: its
-  Generator is maturin 1.17.1, and fensu/_native.abi3.so is 9 MB of pyo3 0.29
-  code from crates/fensu-native (pure Rust: oxc 0.143, tree-sitter C grammars
-  through cc). No crate in either Cargo.lock looks riscv64-hostile: there is no
-  ring, aws-lc, v8 or vendored blob.
+  Genuine riscv64 gap. fensu 0.33.4 (latest on PyPI, requires-python >=3.12)
+  ships cp312-abi3 wheels for manylinux x86_64/aarch64, macOS and Windows
+  only: no riscv64 and no musllinux wheel. main has no build-fensu.yml, there
+  is no package/fensu pull request, and pypi.riseproject.dev has no fensu page.
+  The wheel is compiled: fensu/_native.abi3.so is pyo3 0.29 code from
+  crates/fensu-native (pure Rust: oxc 0.143, tree-sitter C grammars through
+  cc). No crate in the Cargo.lock looks riscv64-hostile (no ring, aws-lc, v8
+  or vendored blob).
 
-  Blocker: fensu has an unconditional runtime dependency on fensu-cli==0.33.4,
-  which is exact-pinned. fensu-cli ships only py3-none-<platform> wheels, which
-  are a 25 MB Rust executable installed as fensu_cli-*.data/scripts/fensu.
-  This is maturin bindings="bin", the gotcha 145 shape. It comes from the same
-  repository (packages/fensu-cli, manifest crates/fensu-cli/Cargo.toml). It has
-  no riscv64 wheel on PyPI, no page on pypi.riseproject.dev and no
-  docs/packages file on main. So fensu cannot be installed on riscv64 until
-  fensu-cli 0.33.4 is ported, and it needs at least a manylinux riscv64 wheel.
+  Dependency: the only runtime dependency is fensu-cli==0.33.4 (exact pin).
+  main builds it (build-fensu-cli.yml, PR #6720) and has published
+  fensu_cli-0.33.4-py3-none-manylinux_2_39_riscv64.whl in release
+  fensu-cli-v0.33.4-20270101184702, which covers the one manylinux target.
+  The simple index page for fensu-cli was not regenerated yet at triage time;
+  the release asset exists.
 
-  Facts for the later fensu port:
+  Facts for the port:
   - Source: https://github.com/sqlstack-io/fensu, tag v0.33.4.
-  - License: Apache-2.0, checked in LICENSE at the tag and in
-    pyproject.toml.
-  - Build: maturin (build-system maturin>=1.14,<2, plus patchelf on Linux).
-    [tool.maturin] uses manifest-path crates/fensu-native/Cargo.toml,
-    module-name fensu._native, python-source src and features
-    extension-module.
+  - License: Apache-2.0, checked in LICENSE and pyproject.toml at the tag.
+  - Build: maturin (build-system maturin>=1.14,<2, patchelf on Linux).
+    [tool.maturin] manifest-path crates/fensu-native/Cargo.toml, module-name
+    fensu._native, python-source src, features extension-module.
   - Upstream recipe: .github/workflows/publish.yml runs PyO3/maturin-action
     with `--release --out dist --features extension-module`, manylinux: auto.
-    The same job then builds fensu-cli from working-directory
-    packages/fensu-cli with --interpreter, retags that wheel to py3-none with
-    `wheel tags`, and asserts the tag with
-    .github/scripts/assert_cli_wheel_tags.sh.
-  - Shared build: upstream builds both distributions in one job. A maintainer
-    may prefer one workflow that covers both, as build-polars-runtime.yml
-    does. Otherwise fensu-cli is ported first, on its own.
+    The same job builds fensu-cli from packages/fensu-cli; build-fensu-cli.yml
+    on main is the closest template for the Rust toolchain setup.
   - Tests: verify.yml runs `uv sync --locked --all-groups` and then
     `make verify` / `make test-rust` on Python 3.12. The dev group is pytest,
-    pytest-xdist, ruff, ty, commitizen and pre-commit.
-  - Targets: upstream publishes manylinux only (cp312-abi3), so expect
-    3.12-abi3:manylinux.
-  Condition to clear: fensu-cli 0.33.4 has a riscv64 manylinux wheel on
-  PyPI or pypi.riseproject.dev.
-
-  Unblocked by the orchestrator: fensu-cli==0.33.4 now available.
+    pytest-xdist, ruff, ty, commitizen and pre-commit; a smoke test that
+    imports fensu._native and runs the fensu entry point is the light option.
+    Tests need fensu-cli 0.33.4 installed from pypi.riseproject.dev.
+  - Target: 3.12-abi3:manylinux (upstream's cp312-abi3, above the floor).
+  - Risks: tree-sitter grammars compiled with cc; Rust build time for oxc.
