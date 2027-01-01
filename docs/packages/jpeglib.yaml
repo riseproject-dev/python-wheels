@@ -1,0 +1,7 @@
+package-name: jpeglib
+source-code: https://github.com/martinbenes1996/jpeglib
+license: MPL-2.0
+versions:
+- version: 1.0.2
+  files:
+  - python: 3.11-abi3:manylinux
