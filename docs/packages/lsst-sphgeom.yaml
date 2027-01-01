@@ -51,11 +51,33 @@ versions:
   - python: 3.14:manylinux
 - version: 30.2026.5100
   patched: true
+  tag: lsst-sphgeom-v30.2026.5100-20270101002152
   files:
   - python: 3.11:manylinux
+    filename: lsst_sphgeom-30.2026.5100-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: 1e2938926e996e25ef626599206529a962ae428ae5b61e79a1dee63d3c0f59d4
+    requires-python: '>=3.11.0'
   - python: 3.12:manylinux
+    filename: lsst_sphgeom-30.2026.5100-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: c0ba1d4534fc5ba5d739ed12cab45101d2f29ec9917fb7e0cf84bfbf64ff9de3
+    requires-python: '>=3.11.0'
   - python: 3.13:manylinux
+    filename: lsst_sphgeom-30.2026.5100-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 398f0b60d8d1da5de5f5fe66fbf23fab72329ea578d617d4ce030741995c8555
+    requires-python: '>=3.11.0'
   - python: 3.14:manylinux
+    filename: lsst_sphgeom-30.2026.5100-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 74c3c443d760bab21cf28cd15fc5a8dcbabb2aea956f3a7aaafa9583a6b84fa8
+    requires-python: '>=3.11.0'
   - python: 3.14t:manylinux
+    filename: lsst_sphgeom-30.2026.5100-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 0d726690e4ce97fa2aa14df9660cc2a921ddea7678ca6884a0103339d565c829
+    requires-python: '>=3.11.0'
   - python: 3.15:manylinux
+    filename: lsst_sphgeom-30.2026.5100-cp315-cp315-manylinux_2_39_riscv64.whl
+    sha256: aa84aaaa0b86f24432b9efc07d7556692768d82b01761f2c6007888c64ebddcc
+    requires-python: '>=3.11.0'
   - python: 3.15t:manylinux
+    filename: lsst_sphgeom-30.2026.5100-cp315-cp315t-manylinux_2_39_riscv64.whl
+    sha256: 6232942a9f089798a1a402c49ed772f061c72dffc8527fe985e79f00e600de14
+    requires-python: '>=3.11.0'
