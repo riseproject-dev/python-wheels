@@ -1,38 +1,7 @@
-status: porting
-version: 2.0.5
-run: 53159846841
+status: queued
 notes: |
-  Wanted by ypricemagic, which is blocked on async-lru-threadsafe==2.0.5.
-  2.0.5 is still the latest PyPI release.
-
-  PR #6713 (package/async-lru-threadsafe). Build run 53150938150 on
-  bc9a3e0: cp311-cp313 manylinux and musllinux green. cp314 and cp314t,
-  both platforms, failed deterministically: 37 failed, 10 passed. The
-  failures are "DeprecationWarning: 'asyncio.iscoroutinefunction' is
-  deprecated". setup.cfg filterwarnings = error turns the warning into an
-  error. This is an upstream bug on 3.14, not a riscv64 one.
-
-  Repair: a new commit backports upstream commit 3bb031c (PR #116, after
-  v2.0.5) as patches/async-lru-threadsafe/2.0.5/0001-avoid-asyncio-iscoroutinefunction-deprecation.patch
-  (Upstream-Status: Backport). It patches only async_lru/__init__.py,
-  because mypycify regenerates build/__native.c when it builds. The
-  workflow passes patches: true, the pull_request paths include
-  patches/async-lru-threadsafe/**, and the 2.0.5 entry has patched: true.
-  The PR description now has a Patches line.
-
-  Upstream quirk (unchanged): the compiled async_lru .so sits next to the
-  async_lru/ package, which shadows it on import. The test command checks
-  that the .so is installed.
-
-  Local: porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  (qemu-riscv64 binfmt flags POCF) ran cibuildwheel 4.2.0 with the
-  workflow's settings in quay.io/pypa/manylinux_2_39_riscv64.
-  - cp314-manylinux, unpatched: 37 failed, 10 passed, the same as CI
-    (about 15 min).
-  - cp314-manylinux, patched: 47 passed (about 15 min). The wheel is
-    cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64, the .so is a
-    RISC-V ELF and LICENSE is in dist-info.
-  - cp314t-manylinux, patched: 47 passed (about 16 min).
-  The musllinux rows are left to CI.
-  Next: the orchestrator dispatches the build of 2.0.5 on the new head.
+  Queued by the orchestrator. A blocked package waits for it:
+  - async-lru-threadsafe==2.0.5, for dank-mids
+  - async-lru-threadsafe==2.0.5, for evmspec
+  - async-lru-threadsafe==2.0.5, for ez-a-sync
+  - async-lru-threadsafe==2.0.5, for ypricemagic

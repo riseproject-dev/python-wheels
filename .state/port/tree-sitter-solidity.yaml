@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.2.13
 notes: |
   Gap: PyPI 1.2.13 (latest, 2025-08-04) ships cp38-abi3 wheels for manylinux
