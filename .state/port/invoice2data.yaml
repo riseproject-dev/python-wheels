@@ -1,2 +1,46 @@
-status: queued
-worker: 53112129320
+status: triaged
+version: 1.4.0
+notes: |
+  Gap: invoice2data 1.4.0 (latest on PyPI, requires-python >=3.11) ships
+  mypyc-compiled cp311..cp315 manylinux wheels for x86_64/aarch64 (plus
+  macOS/Windows), no musllinux, no riscv64 and no py3-none-any wheel. The
+  wheel carries <hash>__mypyc.cpython-3XX-*.so plus five per-module .so
+  (extract/utils, extract/_regex, extract/parsers/regex, extract/parsers/lines,
+  extract/plugins/tables). riscv64 users get only the pure-Python sdist
+  build, so the compiled wheel is a real gap. Same shape as the mypyc ports
+  already on main (black, isort, mypy, charset-normalizer): gotchas 19/28.
+
+  Build system: setuptools (setup.py + pyproject.toml). setup.py runs
+  mypycify only when INVOICE2DATA_COMPILE_MYPYC=1, otherwise it builds pure
+  Python. Build requires: setuptools>=64, mypy>=1.13, click, PyYAML, regex.
+  Upstream recipe: .github/workflows/release.yml at tag v1.4.0, job
+  build_wheels: pypa/cibuildwheel v4.4.0 with env INVOICE2DATA_COMPILE_MYPYC=1.
+  [tool.cibuildwheel] in pyproject.toml: build "cp311-* .. cp315-*", skip
+  "pp* *-musllinux*", build-frontend "build", environment
+  INVOICE2DATA_COMPILE_MYPYC=1, and a test-command that imports the five
+  compiled modules and prints 'mypyc import OK'. Mirror that, make sure the
+  env var reaches the container, and check that the wheel holds the .so
+  files, because a missing env var silently builds a pure wheel. Tag is
+  v<version>. The sdist is built with `uv build --sdist`.
+
+  Targets (check_versions --python-targets): 3.11..3.15 manylinux, so 5
+  matrix rows. No musllinux, because upstream skips it.
+
+  Dependencies, all available for riscv64 manylinux cp311..cp315:
+  - runtime: click, python-dateutil (pure); regex (PyPI riscv64 cp311-cp315);
+    PyYAML (PyPI 6.0.5 has no riscv64; RISE has 6.0.4 cp311-cp315 manylinux,
+    so set PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple and
+    PIP_PREFER_BINARY=true in the build and test environments, because PyYAML
+    is also a build requirement).
+  - build: mypy 2.5.0 has a py3-none-any wheel on PyPI (RISE has compiled
+    2.4.x for cp312-cp314); its deps librt (PyPI riscv64 cp310-cp315),
+    ast-serialize (PyPI riscv64 cp39-abi3), mypy_extensions, pathspec and
+    typing_extensions (pure) are all available.
+  - Optional extras (ocr, paddleocr, doctr, camelot ...) are not needed to
+    build or smoke-test.
+  Tests: upstream's full suite (tests.yml) needs tesseract, poppler,
+  imagemagick and ghostscript. The wheel test upstream runs is the
+  cibuildwheel import smoke test above.
+
+  License: MIT (LICENSE.md at v1.4.0, "Copyright (c) 2015 Manuel Riel").
+  No earlier PR on package/invoice2data, and nothing on pypi.riseproject.dev.
