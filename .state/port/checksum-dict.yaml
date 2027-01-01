@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 2.1.16
 notes: |
   Genuine gap. checksum-dict 2.1.16 (latest on PyPI, requires-python
