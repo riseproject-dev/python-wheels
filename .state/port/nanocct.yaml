@@ -1,8 +1,30 @@
 status: porting
 version: 8.0.2.2
 run: 53135698350
-worker: 53136898087
+rerun: true
 notes: |
+  Repair iteration on PR #6709 (head 0871617, one commit). Build run
+  53135698350 (attempt 1) failed within minutes on an upstream
+  infrastructure outage, not on the port: the deps job (`make deps`, image
+  build step `dnf -y -q install mesa-libGL-devel ...`) and gpl_sources
+  (dnf download of graphite2 .src.rpm) both stopped at "Failed to download
+  metadata for repo 'baseos': Cannot prepare internal mirrorlist: No URLs in
+  mirrorlist". Reproduced locally in the same
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  under QEMU (`dnf makecache` fails the same way); the previous worker had
+  built this image with the same digest an hour earlier. Direct query of
+  https://mirrors.rockylinux.org/mirrorlist?arch=riscv64&repo=BaseOS-10
+  answers "# FAILED TO CONSTRUCT FALLBACK", and so does arch=x86_64, while
+  dl.rockylinux.org/pub/rocky/10/BaseOS/riscv64/os/repodata/repomd.xml is
+  200. The same error broke unrelated builds at the same time (envpool
+  53135701941, asyncpg 53131345642). No maintainer feedback on the PR.
+  Committed nothing; rerun: true for the failed jobs.
+
+  If the rerun fails the same way, check the mirrorlist URL above first: if
+  still down, it is still the outage (wait, or ask a maintainer); do not
+  switch the repos to baseurl in the port. Otherwise read the failing step:
+  deps and build_wheels are separate jobs.
+
   Port of 8.0.2.2 committed on package/nanocct: build-nanocct.yml, two
   patches under patches/nanocct/8.0.2.2/, and in docs/packages/nanocct.yaml
   `patched: true` on 8.0.2.2 and the riscv64 wheel's licence expression. PyPI
@@ -50,7 +72,3 @@ notes: |
   Older declared versions (8.0.1.2-8.0.2.1) have no patches yet: both patches
   fail `git apply --check` on those tags (OCCT V8_0_1 for 8.0.1.x; other
   licence files), so their backfill needs its own patches.
-
-  Next: if the build of the PR is red, read the failing step; the deps and
-  build jobs are separate, so a failure after deps can rerun build_wheels
-  alone.
