@@ -1,2 +1,46 @@
-status: queued
-worker: 53104321654
+status: triaged
+version: 1.27.5
+notes: |
+  Gap: go-bin 1.27.5 (PyPI latest, no sdist) ships py3-none wheels for linux
+  amd64/arm64/386/s390x/ppc64le, windows and macOS, and none for riscv64.
+  pypi.riseproject.dev has no go-bin; no package/go-bin PR exists. The
+  platform tag is real, not just a label (gotcha 35): each wheel repacks the
+  official Go toolchain tarball (go/bin, go/pkg, go/src, ...) behind a `go`
+  console script (src/go/__init__.py sets GOROOT and execs go/bin/go).
+
+  Payload exists: go.dev publishes go1.27.5.linux-riscv64.tar.gz
+  (sha256 ee1248d3a7674e01d2d28845a7a81c7e8b00d7ce5552043c2ed51363fdb27097,
+  listed in https://go.dev/dl/?mode=json&include=all). It is the same
+  official, statically linked toolchain as the other arches.
+
+  Recipe (github.com/jmelahman/go-bin, tag v1.27.5): hatchling build with a
+  custom hook, hatch_build.py. It reads GOOS/GOARCH, tags the wheel
+  py3-none-<manygo.get_platform_tag()>, takes the version from
+  GITHUB_REF_NAME (regex v(\d+\.\d+\.\d+)), downloads
+  https://go.dev/dl/go<ver>.<goos>-<goarch>.tar.gz, and force-includes go/.
+  .github/workflows/release.yml runs
+  `GOOS=linux GOARCH=<arch> uv build --wheel --build-constraints build-constraints.txt`.
+  For riscv64: GOOS=linux GOARCH=riscv64 GITHUB_REF_NAME=v1.27.5. manygo
+  0.3.0 already maps riscv64 to manylinux_2_27_riscv64. Check the resulting
+  tag and keep it if the binary really is static (`file go/bin/go`); otherwise
+  use the tag that matches what it links against. Upstream's matrix only
+  leaves out riscv64 (and loong64). No patch should be needed unless the
+  GITHUB_REF_NAME parsing fights the runner's own value: set it explicitly.
+
+  Dependencies: no runtime requires_dist. Build: hatchling==1.32.0 and
+  manygo==0.3.0, both py3-none-any. Python support: requires-python >=3.6
+  with one py3 wheel, so a single 3.11:manylinux target (from
+  check_versions.py --python-targets) covers every interpreter.
+
+  Tests: upstream's tests/test_version.py only tests version parsing. A useful
+  smoke test on riscv64: install the wheel, then run `go version` (expect
+  go1.27.5 linux/riscv64) and `go env GOROOT`, and build and run a hello-world
+  module.
+
+  License: wrapper MIT (LICENSE, Jamison Lahman). The wheel redistributes the
+  Go toolchain, BSD-3-Clause (go/LICENSE, listed in pyproject license-files).
+  Hence MIT AND BSD-3-Clause.
+
+  Risks: the wheel is large (~70 MB tarball, the same as the other arches).
+  The version is tied to GITHUB_REF_NAME, so a wrong value produces 0.0.0 or
+  the wrong tarball.
