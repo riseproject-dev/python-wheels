@@ -9947,10 +9947,10 @@
   {
    "downloads": 248356,
    "name": "fast-blurhash",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 247941,
@@ -18305,5 +18305,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 01 January 2027, 12:56:12 UTC"
+ "last_update": "Friday, 01 January 2027, 13:02:39 UTC"
 }
