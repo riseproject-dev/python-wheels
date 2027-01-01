@@ -1,39 +1,4 @@
-status: porting
-version: 2.1.16
-run: 53152352674
+status: queued
 notes: |
-  Port of checksum-dict 2.1.16, still the latest release on PyPI. This is a
-  genuine gap: PyPI has no riscv64 wheel, pypi.riseproject.dev answers 404,
-  and ypricemagic waits for checksum-dict==2.1.16. Source:
-  BobTheBuidler/checksum_dict, tag v2.1.16, MIT (LICENSE is in the wheel's
-  dist-info/licenses).
-
-  Commit on package/checksum-dict: .github/workflows/build-checksum-dict.yml
-  only. It is modelled on build-faster-hexbytes.yml and mirrors upstream's
-  release.yaml: cibuildwheel from the tag checkout, with
-  SETUPTOOLS_SCM_PRETEND_VERSION=<version>. The matrix comes from the setup
-  job: 10 rows, 3.11-3.14 and 3.14t, manylinux and musllinux. No patches and
-  no package file change. Every build dependency already has an upstream
-  riscv64 wheel for all 10 rows: cchecksum 0.6.0, and librt 0.17.0 for
-  mypy[mypyc]==1.19.1. mypy, eth-typing and mypy_extensions are
-  py3-none-any.
-
-  Tests: upstream's pytest suite needs brownie and a mainnet RPC node. Its
-  tests/test_default.py (DefaultChecksumDict(int)) segfaults on CPython
-  3.12, 3.13 and 3.14 with upstream's own x86_64 PyPI wheels and with an
-  x86_64 source build too, and passes on 3.11. That is an upstream mypyc bug,
-  not riscv64, and upstream master has no fix. So the workflow runs a
-  functional smoke test: checksum_dict.base is a .so, and ChecksumAddressDict
-  checksums keys given as a dict, as an iterable and on set/get.
-
-  Local run: porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  under QEMU (binfmt flags POCF). pip wheel of the tag with the pretend
-  version took about 7 minutes, auditwheel gave
-  cp312-cp312-manylinux_2_31_riscv64 with the compiled checksum_dict__mypyc
-  and _utils/base/default .so files, and the workflow's exact test command
-  passed on that wheel. Everything else, including musllinux and cp314t, is
-  left to CI.
-
-  Next: the orchestrator dispatches the build on the pull request branch. If
-  it fails, repair from that run.
+  Queued by the orchestrator. A blocked package waits for it:
+  - checksum-dict==2.1.16, for ypricemagic
