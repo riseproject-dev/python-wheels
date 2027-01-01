@@ -54,16 +54,32 @@ jobs:
       checkout-submodules: true
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # Upstream's before-all scripts only know debian/almalinux/centos/alpine and
-      # bail on the Rocky 10 riscv64 image; install the same packages directly.
+      # bail on the Rocky 10 riscv64 image; install the same packages directly,
+      # with apk on the musllinux (Alpine) image as upstream's alpine branch does.
+      # mirrors.rockylinux.org answers "No URLs in mirrorlist" for every arch, so
+      # read the Rocky repos from their origin, dl.rockylinux.org.
       cibw-before-all-linux: >-
-        dnf install -y --setopt=install_weak_deps=False
+        if command -v apk >/dev/null 2>&1; then
+        apk add shadow postgresql postgresql-dev postgresql-contrib krb5 krb5-server krb5-dev;
+        else
+        sed -i -e 's|^mirrorlist=|#mirrorlist=|'
+        -e 's|^#baseurl=http[s]*://dl.rockylinux.org/|baseurl=https://dl.rockylinux.org/|'
+        /etc/yum.repos.d/rocky*.repo
+        && dnf install -y --setopt=install_weak_deps=False
         postgresql-server postgresql-contrib libpq-devel
-        krb5-server krb5-workstation krb5-devel
+        krb5-server krb5-workstation krb5-devel;
+        fi
         && useradd -m -s /bin/bash apgtest
       # setuptools 82 dropped pkg_resources, which setup.py imports to cythonise;
       # pyproject only floors setuptools, so pin it and drop build isolation.
       cibw-before-build: pip install "setuptools<82" "Cython>=3.2.1,<4.0.0" wheel
       cibw-build-frontend: "build; args: --no-isolation"
+      # Upstream's test-command, passed here so that its {project} gets the
+      # asyncpg/ checkout directory; the pyproject copy points at /project/tests.
+      cibw-test-command: >-
+        PY=`which python`
+        && chmod -R go+rX "$(dirname $(dirname $(dirname $PY)))"
+        && su -l apgtest -c "$PY {project}/tests/__init__.py"
       # uvloop, in upstream's inherited `test` group, has no riscv64 wheel on PyPI.
       timeout-minutes: 180
 
