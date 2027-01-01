@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 8.0.2.2
 notes: |
   Gap: nanocct 8.0.2.2 (latest on PyPI, released from tag v8.0.2.2 of
