@@ -1,25 +1,23 @@
 status: backfilling
-run: 53182552534
-worker: 53194903008
+run: null
 notes: |
-  Run 53167168396 (attempt 1): all 14 build jobs green, publish job
-  164672502780 failed with "release is incomplete; no wheel was built for"
-  every musllinux target. build-hifitime.yml passed the gnu target and
-  manylinux 2_39 to maturin-action whatever matrix.platform was, so the
-  musllinux jobs uploaded manylinux_2_39 wheels (job 164640810733 log:
-  hifitime-4.3.3-cp311-cp311-manylinux_2_39_riscv64.whl). This is the
-  first fix for this problem. No version of the package was ever
-  published, and 4.3.1 and 4.3.2 declare musllinux targets too, so they
-  had the same defect.
-  Fix (local commit "hifitime: fix build"): target, compatibility and
-  container follow matrix.platform (musllinux_1_2 in
-  quay.io/pypa/musllinux_1_2_riscv64), a wheel tag check, and the
-  musllinux unit tests run in the musllinux image.
-  Local check under QEMU in
-  quay.io/pypa/musllinux_1_2_riscv64@sha256:14704cd444738966e99381b4c7a1d82199cc413cd274130c6e873f3447c94f90:
-  cp311 musllinux_1_2_riscv64 wheel built in 28 min, tag check passed,
-  pytest tests/python 17 passed. Porting image digest
-  sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26.
-  Next: the orchestrator dispatches the build of 4.3.3 on main. If a
-  musllinux job fails there, check for the musl-hosted rustc crashes
-  that gotcha 639 describes.
+  Run 53182552534 (attempt 1) tested the first "hifitime: fix build"
+  (5dd3e08ff: musllinux target, compatibility and container follow
+  matrix.platform). That fix works: 4 of 7 musllinux legs built
+  musllinux_1_2_riscv64 wheels and passed their tests (e.g. job
+  164689483891, cp313, 22 min), and all 7 manylinux legs were green
+  (16-22 min). Three musllinux legs were cancelled at timeout-minutes 60
+  in Build wheel: 164689483830 (cp314t) and 164689483897 (cp311) went
+  silent for about 40 min right after the warnings of the hifitime crate
+  compile, which takes about 1.5 min on the green musl legs;
+  164689483880 (cp315) went silent for 45 min after "Compiling ureq".
+  No error, no OOM. That is the intermittent musl-hosted rustc wedge of
+  gotchas 636 and 639, not a slow build.
+  Fix (local commit "hifitime: fix build"): timeout-minutes of
+  build_wheels raised from 60 to 120, the next rung. No local build.
+  The YAML parses and the action pins are unchanged.
+  Next: if musl legs wedge again at 120, do not keep climbing the
+  ladder. Gotcha 636 says to rerun a wedged leg once, and gotcha 639
+  says to drop musllinux only with a maintainer's decision after
+  repeated hangs or segfaults. Repeated wedges call for needs-maintainer
+  with the per-leg tallies.
