@@ -1,32 +1,28 @@
 status: backfilling
-run: 53084750605
-worker: 53128689952
+run: null
 notes: |
-  Run 53055237923 (attempt 1) failed in the cibuildwheel test step of both
-  jobs (164286962275 manylinux, 164286962324 musllinux) after ~17 min:
-  "ERROR: file or directory not found: tests". The wheels themselves built
-  (cp311-abi3). Cause: the reusable cibuildwheel workflow stages test
-  sources under test_cwd/pyavd-utils/, while the test command ran pytest on
-  ./tests. Behind that, from 0.0.12 tests/conftest.py imports
-  pyavd_utils_gen (python/pyavd-utils-gen of the same checkout, a Rust
-  extension with no riscv64 wheel), and test_regenerate_python_model_fixture
-  runs ruff (upstream's `pytest` dependency group pins it).
+  Run 53084750605 (attempt 1, on main after fix 3cc796ca3) was cancelled
+  when the musllinux job 164382499982 reached its 240-minute timeout.
+  The manylinux job 164382499961 succeeded: it built the wheel, built
+  pyavd-utils-gen from the checkout in 6.5 min and passed 196 tests, so
+  fix 3cc796ca3 (test sources, pyavd-utils-gen, ruff) works on manylinux.
+  On musllinux the cp311-abi3 wheel built in 13 min (07:00-07:13). The test
+  step's pip install of python/pyavd-utils-gen then printed nothing from
+  07:17 until the cancellation at 10:55. That matches gotcha 639: on riscv64
+  the musl-hosted rustc can hang on a large pyo3 crate, on some runs only.
+  The earlier local musllinux run of the same step, in porting image
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
+  passed (195 passed, 1 deselected).
 
-  Fix commit "pyavd-utils: fix build" (first attempt on this problem):
-  test command runs from pyavd-utils/, installs pyavd-utils-gen from the
-  checkout with --no-deps when python/pyavd-utils-gen exists, stages
-  pyproject.toml (ruff config), uses cibw-test-groups=pytest on manylinux
-  (ruff pin per version), and on musllinux deselects only
-  test_regenerate_python_model_fixture because ruff has no musllinux riscv64
-  wheel on PyPI or RISE (ruff port is no-gap: upstream ships manylinux only).
-  0.0.7-0.0.10 have no pyavd-utils-gen and no ruff test, so the guard skips.
+  Fix commit "pyavd-utils: fix build" (timeout raise, not counted as a
+  failed fix): timeout-minutes goes from 240 to 360, and pyavd-utils-gen is
+  installed with `pip install -v` so that the log shows cargo's output.
+  Only the YAML was checked (it parses). There was no local build, as for
+  any timeout raise.
 
-  Local check: cibuildwheel 4.2.0 in porting image
-  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5
-  (linux/riscv64, QEMU), v0.0.15, cp311 manylinux and musllinux, ~1.5 h
-  each under emulation: manylinux 196 passed; musllinux 195 passed,
-  1 deselected. The test step now also compiles pyavd-utils-gen, which
-  adds roughly the time of the main build (~10 min on CI); timeout is 240.
-
-  Next: orchestrator dispatches 0.0.15 on main. If the test step fails
-  again, read the pytest output of the failed job.
+  Next: the orchestrator dispatches 0.0.15 on main. If musllinux stalls
+  again in the same place, read the verbose cargo output to find the crate
+  it stops on. A repeated rustc hang on musl (gotcha 639) can't be fixed
+  with this package's files alone, and dropping musllinux needs a
+  maintainer decision. So set needs-maintainer then rather than raising
+  the timeout up the whole ladder.
