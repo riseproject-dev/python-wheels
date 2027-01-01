@@ -1,6 +1,6 @@
 status: porting
 version: 0.34.2
-run: null
+run: 53208858916
 notes: |
   Port of ez-a-sync 0.34.2, PR #6728. It is still the latest on PyPI. No
   riscv64 wheel upstream and none on RISE.
