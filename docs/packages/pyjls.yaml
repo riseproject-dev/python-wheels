@@ -71,8 +71,21 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 0.19.4
+  tag: pyjls-v0.19.4-20270101195715
   files:
   - python: 3.12:manylinux
+    filename: pyjls-0.19.4-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 6d9c1bbc7f943c7d9f24b560922ee2ae5ed17af369c4f4dd3a3e495b88d8f62b
+    requires-python: ~=3.12
   - python: 3.13:manylinux
+    filename: pyjls-0.19.4-cp313-cp313-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 8302bf947afcd7296815b844e0b159d409e01a2239fbaf1651872220418bd0b4
+    requires-python: ~=3.12
   - python: 3.14:manylinux
+    filename: pyjls-0.19.4-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: c845757d59f53580d437201ce35e0aaf16828328ea9fa395616f7e65707b75cf
+    requires-python: ~=3.12
   - python: 3.15:manylinux
+    filename: pyjls-0.19.4-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 04d4d2bc3501f94c6ca04e138f5864e926997e5dd0beff172cd714fc2521ec53
+    requires-python: ~=3.12
