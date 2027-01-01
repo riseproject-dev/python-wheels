@@ -22,6 +22,7 @@ on:
     paths:
       - '.github/workflows/build-nglpy.yml'
       - 'docs/packages/nglpy.yaml'
+      - 'patches/nglpy/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
@@ -51,8 +52,7 @@ jobs:
       version: ${{ matrix.version }}
       repository: maljovec/nglpy
       ref: v${{ matrix.version }}
-      checkout-fetch-depth: 0
-      checkout-fetch-tags: true
+      patches: true
       artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
       # Upstream's build[uv] frontend needs a host uv for the audit step, which the riscv64 runner lacks
@@ -60,6 +60,7 @@ jobs:
       cibw-environment-linux: >-
         PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
         PIP_PREFER_BINARY=true
+        SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NGLPY=${{ matrix.version }}
       cibw-test-sources: nglpy/tests
       cibw-test-command: pytest nglpy/nglpy/tests
       post-build: |-
