@@ -3,6 +3,13 @@ source-code: https://github.com/saghen/frizbee
 license: MIT
 versions:
 - version: 0.13.0
+  tag: frizbee-v0.13.0-20270101100252
   files:
   - python: 3.11-abi3:manylinux
+    filename: frizbee-0.13.0-cp311-abi3-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl
+    sha256: e966921e8b3b909f5a3008b37eac74e70cf49c6a6a354069ada69ac663b3349c
+    requires-python: '>=3.10'
   - python: 3.11-abi3:musllinux
+    filename: frizbee-0.13.0-cp311-abi3-musllinux_1_2_riscv64.whl
+    sha256: 06086341526a74bb6289c3eb9b76b75deed4ee89596632b2c965aa1c6fdf5025
+    requires-python: '>=3.10'
