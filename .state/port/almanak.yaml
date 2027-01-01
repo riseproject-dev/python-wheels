@@ -1,2 +1,32 @@
-status: queued
-worker: 53112956086
+status: blocked
+notes: |
+  almanak 3.4.2 (latest on PyPI, requires-python >=3.12, Apache-2.0, source
+  https://github.com/almanak-co/sdk) is pure Python built with hatchling. It
+  publishes py3-none platform wheels (manylinux_2_17 x86_64/aarch64, macOS,
+  win_amd64) plus an sdist. The only platform content of those wheels is
+  almanak/bin/almanak-code-<os>-<arch> (~118 MB), the "Almanak Code" agent:
+  an executable compiled with Bun (`bun build --compile`; the ELF holds Bun's
+  runtime strings). almanak/native.py execs it for CLI commands the SDK
+  parser does not define, and reports "almanak_code_unavailable" without it.
+
+  Nothing of that binary can be built here:
+  - scripts/update_binaries.sh and .github/workflows/template_build_dist.yml
+    download prebuilt release assets (almanakcode-linux-x64.tar.gz,
+    -linux-arm64, darwin, windows; pinned by .almanak-code-version, v1.0.107
+    at the time of triage) from almanak-co/almanak-code, a private
+    repository (GitHub API and web return 404; the workflow reads it with a
+    secret token). The source is not available.
+  - Bun has no linux riscv64 target, so even with the source no riscv64
+    executable could be produced.
+
+  Without the binary, a riscv64 user already gets the rest of the package:
+  pip builds the sdist into a pure-Python wheel (the sdist deliberately
+  excludes bin/). Its runtime dependencies (eth-abi, eth-account, eth-hash
+  with pycryptodome, eth-utils, httpx, msgpack, pydantic, python-dotenv,
+  pyyaml) are not the blocker. A RISE wheel without the binary would add
+  nothing over the sdist, and repackaging a binary we cannot build is not a
+  valid port.
+
+  Condition to revisit: upstream publishes an Almanak Code linux riscv64
+  release asset (or makes its source public and Bun, or its replacement
+  toolchain, supports riscv64). Then a maintainer can queue it again.
