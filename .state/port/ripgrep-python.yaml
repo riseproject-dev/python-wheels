@@ -1,2 +1,36 @@
-status: queued
-worker: 53104318565
+status: triaged
+version: 0.1.0
+notes: |
+  Gap: PyPI ripgrep-python 0.1.0 (only release, uploaded 2025-08-11) ships
+  cp38-abi3 manylinux wheels for x86_64, i686, aarch64, armv7l, ppc64le and
+  s390x, plus macOS/Windows and an sdist. No riscv64 and no musllinux wheel.
+  pypi.riseproject.dev has nothing for it. Distinct from the already ported
+  `ripgrep` package (BurntSushi's CLI repack): this is a PyO3 binding,
+  module `pyripgrep`. No pull request exists on package/ripgrep-python.
+
+  Build: maturin (>=1.0,<2.0), Rust crate cdylib `pyripgrep`, pyo3 0.20.3
+  (Cargo.lock) with features extension-module + abi3-py38. Crates are pure
+  Rust (ignore, regex, grep-searcher/matcher/regex, thiserror, log); no C,
+  no SIMD asm, nothing arch-specific seen. No Python runtime dependencies.
+  Upstream recipe: .github/workflows/publish.yml, PyO3/maturin-action with
+  `--release --out dist --find-interpreter`, manylinux: auto, per target.
+  Tests: .github/workflows/test.yml runs
+  `python -m pytest tests/test_grep_interface.py -v --tb=short` (after
+  `maturin develop`); tests/ also has test_basic.py etc.
+
+  Target: one row, 3.11-abi3:manylinux (upstream ABI3 floor cp38 clamped).
+  The port must make it genuinely compile for the 3.11 limited API, e.g.
+  a patch switching the pyo3 feature to abi3-py311 (or the matching
+  PYO3/maturin setting), and assert the emitted tag is cp311-abi3. pyo3
+  0.20 with abi3 builds on newer interpreters; build with 3.11.
+
+  Source: no git tag matches 0.1.0 (the only tag, v0.1.1, points at the
+  "Initial commit" with no Cargo.toml). Build from the PyPI sdist
+  ripgrep_python-0.1.0.tar.gz, which carries Cargo.lock, tests and the
+  upstream workflows.
+
+  License risk: the LICENSE file in the sdist and repo is the full
+  Apache-2.0 text (GitHub detects Apache-2.0), and pyproject uses
+  `license = {file = "LICENSE"}`; but Cargo.toml says `license = "MIT"`
+  and the classifier says MIT. No MIT text is shipped, so Apache-2.0 is
+  declared. Upstream is small and quiet (last push 2025-08-25).
