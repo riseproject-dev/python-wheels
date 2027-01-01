@@ -3424,7 +3424,7 @@
   },"489": {
     "doc": "google-re2",
     "title": "google-re2",
-    "content": "Source code: https://github.com/google/re2 . Select version: 1.1.20251105 (latest) pip install google-re2 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: google-re2-v1.1.20251105-20260902125649 . ",
+    "content": "Source code: https://github.com/google/re2 . Select version: 1.1.20261208 (latest) 1.1.20251105 pip install google-re2 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: google-re2-v1.1.20261208-20270101161406 . pip install google-re2==1.1.20251105 --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: google-re2-v1.1.20251105-20260902125649 . ",
     "url": "/project/google-re2/#google-re2",
     
     "relUrl": "/project/google-re2/#google-re2"
