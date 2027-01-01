@@ -1,36 +1,32 @@
 status: backfilling
-run: 53155252476
-worker: 53175506189
+run: null
 notes: |
-  Run 53110437984 (attempt 1) built every wheel and failed in the test step of
-  all 8 jobs. Two test-staging causes, both new in upstream 0.22.0:
-  - All jobs: 24 failures of tests/test_solver_config_contract.py
-    (test_the_solver_parameters_a_guide_shows_are_settings_of_its_use_case),
-    FileNotFoundError on docs/use-cases/<use case>/python.md: the test reads
-    the guides and cibw-test-sources staged only tests and pyproject.toml.
-  - musllinux jobs only: 453 failed + 56 errors in tests/modeling/
-    test_compiler.py, test_compiled.py and test_cost_library.py, all
-    "modeling/cost_runtime.hpp: No such file or directory". Upstream's setup.py
-    (PREBUILT_FOR_MUSL) ships no C++ headers in a cibuildwheel musl wheel on
-    purpose, so compiling your own models/cost libraries is not offered there;
-    upstream's CI only runs an import test against its wheels.
-  - cp312-manylinux (job 164463096610) also failed 1 timing-bound case,
-    tests/bed_allocation/test_disruption.py::test_a_heavy_disruption_cost_keeps_the_reference_beds_of_a_grown_plan[False]
-    (0.5 s solve). It passed on the other 7 jobs and 3/3 locally under QEMU,
-    so it was left unchanged. If it fails again on the next run, patch its
-    time limit the way 0001-raise-repair-time-limit-ceiling.patch does.
-  Fix (one "optimaru: fix build" commit, the first for this package):
-  cibw-test-sources gains docs/use-cases, and on musllinux only the test
-  command adds --ignore for those three tests/modeling files. 0.20.0 and
-  0.21.0 also have docs/use-cases and do not have the three files.
-  Local check under QEMU, upstream v0.22.0 + the 0.22.0 patch,
-  OPTIMARU_USE_CASES="modeling bed_allocation":
-  - quay.io/pypa/musllinux_1_2_riscv64@sha256:aaf12357d794dc375e797dce7fd71e92013bc46f269bc4cffe4da1f188080afb
-    (CI's image), CIBUILDWHEEL=1, cp311, pip wheel + auditwheel (~20 min):
-    wheel has 0 .hpp. Old staging reproduces both errors; new staging: guide
-    test passes, tests/modeling/ with the ignores 121 passed 3 skipped,
-    test_disruption.py 4 passed x3.
-  - ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
-    cp312 (~30 min): wheel carries 158 headers; guide test passes, tests/modeling/
-    without the compiler files 121 passed 3 skipped, test_disruption.py 4 passed x3.
-  Next: the orchestrator's new build of 0.22.0 tests the fix.
+  Run 53155252476 (attempt 1) tested the first fix (e48887b8f: docs/use-cases
+  staged, musllinux ignores the three C++ compiler test files). That fix held:
+  the guide and musllinux modeling failures are gone; cp311, cp312 and
+  cp314-musllinux and cp311-manylinux passed. Four jobs failed one time-limited solve
+  test each, a new problem:
+  - test_constraint_specs.py::test_reweighting_one_constraint_scales_only_that_term
+    (cp313-musllinux 164603413303, cp314-manylinux 164603413360,
+    cp313-manylinux 164603413421): base solve kept a derby (-1000soft) that the
+    heavier solve removed (0soft), 0.6 s per solve.
+  - test_disruption.py::test_a_heavy_disruption_cost_keeps_the_reference_beds_of_a_grown_plan[False]
+    (cp312-manylinux 164603413328, second run in a row): 71 stays moved.
+  Fix (second "optimaru: fix build" commit, the first for this problem): new
+  patches/optimaru/0.22.0/0002-raise-solve-quality-time-limits.patch
+  (Inappropriate): the solve() helper of test_constraint_specs.py 0.6 s -> 10 s
+  (its three callers all assert solve quality; test_level_can_be_flipped also
+  fails on a throttled host), the disruption test's reference solve 0.3 s ->
+  3 s and its second solve 0.5 s -> 3 s. The disruption cause is an unconverged
+  reference plan: raising only the second solve did not help.
+  Local check under QEMU,
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5,
+  cp312 wheel of v0.22.0 + both patches (OPTIMARU_USE_CASES="sports_league_scheduling
+  bed_allocation", ~50 min build): at a 0.5 CPU quota the old limits passed
+  6/10 and 7/10, the new 30/30 and 10/10; under 6 busy loops on 4 CPUs 25/25
+  and 20/20. Both patched files at the quota: 68 passed x3. Both use-case test
+  dirs unthrottled: 279 passed.
+  0.20.0 and 0.21.0 carry the same two tests with the same limits and no such
+  patch; they are not changed here.
+  Next: the orchestrator's new build of 0.22.0 tests the fix. If another
+  time-limited solve test fails there, raise its limit in 0002 the same way.
