@@ -1,2 +1,42 @@
-status: queued
-worker: 53128693136
+status: triaged
+version: 1.0.2
+notes: |
+  Gap: jpeglib 1.0.2 (latest on PyPI) ships cp38-abi3 wheels for manylinux
+  x86_64/i686, macOS and Windows only. It has no aarch64 or riscv64 wheel and no
+  entry on pypi.riseproject.dev. No PR on package/jpeglib. Upstream is active
+  (github.com/martinbenes1996/jpeglib, default branch master, tag 1.0.2; last
+  push 2025-09). License is MPL-2.0 (LICENSE at the tag). The bundled libjpeg
+  6b-9f, libjpeg-turbo and mozjpeg sources are under the IJG/BSD-style licenses:
+  include their LICENSE/README files in the wheel if they are not in it already.
+
+  Build: plain setuptools setup.py with no pyproject.toml. It builds 24 portable C
+  extensions with py_limited_api=True, one per bundled libjpeg/turbo/mozjpeg
+  version under src/jpeglib/cjpeglib/, with WITH_SIMD=0 and no arch-specific code.
+  The extensions are loaded through ctypes. The only build deps are setuptools
+  and wheel. Upstream release recipe: .github/workflows/on_release.yml plus
+  .github/common/build_wheels/action.yml, which runs cibuildwheel with
+  CIBW_BUILD=cp310*, CIBW_SKIP="pp* *-musllinux*" and the manylinux2014 image.
+  The sdist is 29 MB.
+
+  ABI3 floor: setup.py hard-codes a bdist_wheel get_tag() returning cp38-abi3
+  and defines Py_LIMITED_API=0x03080000. The matrix has one row,
+  3.11-abi3:manylinux. Patch both to cp311 / 0x030B0000 so that the build
+  really targets the 3.11 limited API, and assert the wheel tag
+  cp311-abi3-manylinux_*_riscv64. Do not rename the wheel. Versions come from
+  VERSION_NEW, which defaults to 1.0.2 in setup.py.
+
+  Runtime deps: numpy, plus wheel and setuptools from requirements.txt.
+  RISE has numpy riscv64 for cp311 manylinux.
+
+  Tests: upstream runs `python tests/test.py` (unittest) from a checkout, after
+  .github/common/install_test_dependencies. tests/requirements.txt has cython,
+  Pillow, pandas, scipy, parameterized and numpy<2. RISE has cp311 manylinux
+  riscv64 wheels of numpy 1.26.4, pandas 2.3.3, scipy 1.15.2, pillow and
+  cython. parameterized is pure Python. Use PIP_EXTRA_INDEX_URL with
+  PIP_PREFER_BINARY. The action also installs optional comparators with
+  `|| true`: torchjpeg, jpegio, dct-coefficient-decoder, python-jpeg-toolbox
+  and locally built libjpeg 9e and mozjpeg 4.0.3. Only test_dct, test_spatial
+  and test_version reference them, so confirm those tests skip when the
+  comparators are absent. tests/test.py adds "." to sys.path and the tests
+  read sample images from the checkout, so check that the installed wheel is
+  imported, not src/. test_performance may be slow on riscv64.
