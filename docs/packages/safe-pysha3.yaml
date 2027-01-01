@@ -4,18 +4,26 @@ license: PSF-2.0 AND CC0-1.0
 versions:
 - version: 1.0.5
   license: 'PSFL (Keccak: CC0 1.0 Universal)'
-  tag: safe-pysha3-v1.0.5-20260928113556
+  tag: safe-pysha3-v1.0.5-20270101131630
   files:
   - python: 3.11:manylinux
+    filename: safe_pysha3-1.0.5-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 5a83339ed1ef14dd88fbe2453efa360bfc44d4639fdf84467eedd0771735c2cc
   - python: 3.11:musllinux
+    filename: safe_pysha3-1.0.5-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: 73d9ea5da92e541641292fe2ac8041d8258f217bf793dcaf7bafb3c08a63eece
   - python: 3.12:manylinux
     filename: safe_pysha3-1.0.5-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 02f9d7c67057a5ef32e8857644c46ecf0f9b049f17475ac190da5efe6a055097
+    sha256: 20796a4c09c6daa61bb57f79e9ea9837406c1dc312cd00d5ad8249a4555ca550
   - python: 3.12:musllinux
+    filename: safe_pysha3-1.0.5-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 2e7c30f5247967db8830d8368e391e3ef33bfd7f3c1d8dcc8509bf1b6b2e6948
   - python: 3.13:manylinux
     filename: safe_pysha3-1.0.5-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: a35aa3cb33d41a1d525118aee2846249d64fec6cca442f33dc81513f69385f83
+    sha256: 955c82ee4fa74a661f4f2a125fc8149b73a0e717c3893b495de8e6ac6353b5e9
   - python: 3.13:musllinux
+    filename: safe_pysha3-1.0.5-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 3455ef800c5469dac29eda82d33830759c06eb73e316963c9d943e74d534642f
 - version: 1.0.7
   license: 'PSFL (Keccak: CC0 1.0 Universal)'
   tag: safe-pysha3-v1.0.7-20261017041128
