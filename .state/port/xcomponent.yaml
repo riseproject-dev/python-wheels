@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.17.1
 notes: |
   Genuine riscv64 gap: PyPI 0.17.1 ships compiled wheels (cp311-abi3,

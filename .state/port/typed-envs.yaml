@@ -1,30 +1,7 @@
-status: porting
-version: 0.2.4
-run: 53164218163
+status: queued
 notes: |
-  Port committed on package/typed-envs: .github/workflows/build-typed-envs.yml
-  (_build-cibuildwheel.yml from the v0.2.4 tag, setup matrix of 10 rows
-  cp311-cp314 and cp314t, manylinux and musllinux) and
-  patches/typed-envs/0.2.4/0001-add-the-MIT-licence-text-that-setup.py-declares.patch
-  (Upstream-Status: To upstream; the repository has no LICENSE file although
-  setup.py declares MIT). No pull request was open before this run; the last
-  step opens the draft one. 0.2.4 is still the latest PyPI release.
-
-  Mirrors upstream release.yaml (plain cibuildwheel, mypyc by default on
-  CPython, no [tool.cibuildwheel] table). Tests mirror pytest.yaml: pytest on
-  the staged tests/ (test-requires pytest), after asserting that
-  typed_envs.__file__ ends with .so. test_mypy_plugin importorskips mypy.api
-  and is skipped, as upstream.
-
-  Local run in ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  under QEMU: isolated build of the patched tag with python3.12 (mypy 1.19.1,
-  librt riscv64 wheel) took about 7 minutes, auditwheel gave
-  cp312-cp312-manylinux_2_31_riscv64; installed wheel holds
-  typed_envs__mypyc and five compiled modules plus dist-info/licenses/LICENSE;
-  import assert and pytest passed (9 passed, 1 skipped) in about 1 minute.
-  Left to CI: the manylinux/musllinux images, the other interpreters and
-  cp314t. librt 0.17.0 has riscv64 manylinux and musllinux wheels for
-  cp311-cp314 and cp314t; every other build and test dependency is pure.
-
-  Next: the orchestrator dispatches the build on the pull request branch; a
-  worker repairs it if a job is red.
+  Queued by the orchestrator. A blocked package waits for it:
+  - typed-envs, for evmspec
+  - typed-envs, for ez-a-sync
+  - typed-envs==0.2.4, for dank-mids
+  - typed-envs==0.2.4, for ypricemagic
