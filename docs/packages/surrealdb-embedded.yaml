@@ -1,0 +1,8 @@
+package-name: surrealdb-embedded
+source-code: https://github.com/surrealdb/surrealdb.py
+license: Apache-2.0
+versions:
+- version: 3.0.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
