@@ -1,2 +1,50 @@
-status: queued
-worker: 53109724411
+status: triaged
+version: 0.10.2
+notes: |
+  Genuine gap. ptts 0.10.2 (PyPI latest, 2026-12-25) ships one cp39-abi3 wheel per
+  platform: manylinux2014 and musllinux_1_2 for x86_64/aarch64, macOS, Windows, plus
+  an sdist. No riscv64 wheel on PyPI; pypi.riseproject.dev has no ptts; no
+  package/ptts branch or pull request; main has no build-ptts.yml.
+
+  Build system: maturin (>=1.9.2,<2.0), pyo3 0.28 cdylib `ptts._ptts`,
+  manifest-path ptts-pyo3/Cargo.toml, python-source python/. Pure Rust on top of the
+  `xn` ML crate (0.2.16) and its `xn-gemm*` 0.20.2 fork of gemm with pulp 0.22.2
+  (no `nightly` feature in the graph, unlike the polars-ols pulp issue). xn's SIMD
+  kernels are gated on x86_64/aarch64/wasm32 target features with scalar fallbacks;
+  CUDA/Metal/Vulkan/WebGPU/Accelerate/KleidiAI are opt-in features, off by default
+  on Linux. `cargo tree --target riscv64gc-unknown-linux-gnu --locked` resolves;
+  native-ish build deps are ring 0.17.14, aws-lc-sys 0.45.0 (via hf-hub/reqwest
+  rustls) and esaxx-rs (tokenizers), all known to build on riscv64. Not compiled
+  for riscv64 during triage.
+
+  Upstream recipe: .github/workflows/maturin-pub.yml at tag v0.10.2
+  (tag = "v" + version). Jobs `linux` (manylinux: auto) and `musllinux`
+  (musllinux_1_2) run PyO3/maturin-action with
+  `--release --strip --out dist --manifest-path ptts-pyo3/Cargo.toml`, first doing
+  `rm -f .cargo/config.toml` (it pins target-cpu=native) and setting RUSTFLAGS per
+  arch (empty for aarch64; use empty for riscv64). Build on Python 3.13.
+  Test (.github/actions/test-wheel): `pip install --find-links dist --no-index
+  --no-deps ptts; pip install pytest numpy; pip check;
+  cd ptts-pyo3 && python -m pytest -m "not checkpoint" -q`. Upstream does not
+  test musllinux wheels (glibc runner); tests live in ptts-pyo3/tests. The
+  repository root workspace has more members (ptts-wasm, ptts-ws-server, ...)
+  than the sdist's trimmed workspace; build from the tag checkout like upstream.
+
+  CPython floor: pyo3 feature `abi3-py39` in ptts-pyo3/Cargo.toml must become
+  `abi3-py311` with a patch (feature change only; Cargo.lock unaffected), and the
+  job must assert the wheel tag is cp311-abi3. Targets: 3.11-abi3:manylinux and
+  3.11-abi3:musllinux (check_versions.py --python-targets).
+
+  Dependencies: runtime numpy only (riscv64 wheels for cp311-cp315 manylinux and
+  musllinux on pypi.riseproject.dev; use PIP_EXTRA_INDEX_URL +
+  PIP_PREFER_BINARY for the test step). Build: maturin has riscv64 wheels on PyPI.
+  Test: pytest (pure Python).
+
+  License: MIT OR Apache-2.0 (Cargo workspace license, pyproject `license`,
+  LICENSE-MIT and LICENSE-APACHE at v0.10.2; GitHub's API reports only Apache-2.0).
+  Bundled crates are statically linked; the wheel metadata carries the two
+  license files.
+
+  Risks: large crate (upstream says minutes to compile; expect a long riscv64
+  build); first riscv64 compile of xn/xn-gemm untested; aws-lc-sys needs cmake or
+  its cc builder inside the manylinux/musllinux container.
