@@ -72,6 +72,8 @@ jobs:
             bash <<'SCRIPT'
           set -eux
 
+          # Rocky's mirror manager answers no mirrors for whole hours; its origin does.
+          sed -i -E -e 's|^mirrorlist=|#mirrorlist=|' -e 's|^#baseurl=https?://dl.rockylinux.org/|baseurl=https://dl.rockylinux.org/|' /etc/yum.repos.d/rocky*.repo
           dnf install -y --setopt=install_weak_deps=False java-21-openjdk-devel zip unzip
           JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
           export JAVA_HOME
@@ -132,6 +134,7 @@ jobs:
             bash <<'SCRIPT'
           set -eux
 
+          sed -i -E -e 's|^mirrorlist=|#mirrorlist=|' -e 's|^#baseurl=https?://dl.rockylinux.org/|baseurl=https://dl.rockylinux.org/|' /etc/yum.repos.d/rocky*.repo
           dnf install -y --setopt=install_weak_deps=False perl
           /opt/python/cp312-cp312/bin/python3 -m pip install -q cmake ninja
           export PATH="/opt/python/cp312-cp312/bin:${PATH}"
@@ -214,6 +217,8 @@ jobs:
             "${MANYLINUX_RISCV64_IMAGE}" \
             bash <<'SCRIPT' 2>&1 | tee build.log
           set -euxo pipefail
+
+          sed -i -E -e 's|^mirrorlist=|#mirrorlist=|' -e 's|^#baseurl=https?://dl.rockylinux.org/|baseurl=https://dl.rockylinux.org/|' /etc/yum.repos.d/rocky*.repo
 
           # Rocky 10 ships Mesa 26.1, past the llvmpipe lifetime fix (23.1.6) that makes
           # upstream build Mesa from source on AlmaLinux 8.
