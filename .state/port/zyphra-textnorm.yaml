@@ -1,5 +1,6 @@
 status: porting
 version: 0.4.3
+worker: 53142810762
 notes: |
   Gap: zyphra-textnorm 0.4.3 (latest on PyPI) ships cp39-abi3 wheels for
   manylinux2014 x86_64/aarch64, macOS and Windows, plus an sdist. It has no
