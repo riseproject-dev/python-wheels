@@ -48,5 +48,6 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 0.14.0
+  patched: true
   files:
   - python: 3.11:manylinux

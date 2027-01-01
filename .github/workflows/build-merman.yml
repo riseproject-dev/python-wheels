@@ -1,0 +1,223 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the build-linux job of upstream's own
+# `.github/workflows/build-python.yml` (scripts/build-python-uniffi-wheel.py in a
+# manylinux container, auditwheel repair, installed-wheel smoke):
+#   https://github.com/Latias94/merman/blob/v0.14.0/.github/workflows/build-python.yml
+name: Build merman wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/merman.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-merman.yml'
+      - 'docs/packages/merman.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+env:
+  MANYLINUX_RISCV64_IMAGE: quay.io/pypa/manylinux_2_39_riscv64
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: merman
+      version: ${{ inputs.version }}
+
+  # The wheel embeds a target-exact cargo-about report that upstream checks in for its
+  # five targets only; cargo-about ships no riscv64 binary, so generate it here.
+  license_report:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Rust license report merman ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MERMAN_VERSION: ${{ matrix.version }}
+    steps:
+      - name: Checkout merman v${{ env.MERMAN_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Latias94/merman
+          ref: v${{ env.MERMAN_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch merman source
+        run: git apply python-wheels/patches/merman/${{ env.MERMAN_VERSION }}/*.patch
+
+      - name: Install cargo-about
+        uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39  # v2.91.6
+        with:
+          tool: cargo-about@0.9.3
+
+      - name: Generate the riscv64 Python wheel report
+        run: |
+          set -euo pipefail
+          export RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install --profile minimal "$RUSTUP_TOOLCHAIN"
+          cargo fetch --locked
+          python3 - <<'EOF'
+          import importlib.util
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          from python_wheel_licenses import load_target_report
+
+          spec = importlib.util.spec_from_file_location("report", "scripts/generate-rust-license-report.py")
+          report = sys.modules["report"] = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(report)
+          report.verify_cargo_about_version(report.ROOT)
+          recipes = report.load_native_profile_recipes(report.ROOT)
+          (target,) = (s for s in report.python_target_report_specs(recipes) if s.bundle_id == "python-wheel-riscv64gc-unknown-linux-gnu")
+          for path, data in report.generate_native_outputs(report.ROOT, (target,), recipes).items():
+              path.write_bytes(data)
+          load_target_report(Path("."), "riscv64gc-unknown-linux-gnu")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: merman-${{ env.MERMAN_VERSION }}-license-report
+          path: platforms/python/legal/rust-cargo-dependencies/riscv64gc-unknown-linux-gnu.json
+          if-no-files-found: error
+
+  build_wheel:
+    needs: [setup, license_report]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    name: Build merman ${{ matrix.version }} py3-none-manylinux_riscv64
+    runs-on: ubuntu-24.04-riscv
+    timeout-minutes: 360
+    env:
+      MERMAN_VERSION: ${{ matrix.version }}
+      MATRIX: ${{ needs.setup.outputs.matrix }}
+
+    steps:
+      - name: Checkout merman v${{ env.MERMAN_VERSION }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: Latias94/merman
+          ref: v${{ env.MERMAN_VERSION }}
+          persist-credentials: false
+
+      - name: Checkout python-wheels
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: python-wheels
+          persist-credentials: false
+
+      - name: Patch merman source
+        run: git apply python-wheels/patches/merman/${{ env.MERMAN_VERSION }}/*.patch
+
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c  # v8.0.1
+        with:
+          name: merman-${{ env.MERMAN_VERSION }}-license-report
+          path: platforms/python/legal/rust-cargo-dependencies
+
+      - name: Build, repair and smoke-test the wheel
+        run: |
+          set -eux
+          PYTHONS="$(python3 -c 'import json, os; print(" ".join(sorted({r["python"] for r in json.loads(os.environ["MATRIX"]) if r["version"] == os.environ["MERMAN_VERSION"]})))')"
+          docker run --rm \
+            -v "$(pwd)":/io \
+            --workdir /io \
+            -e VERSION="$MERMAN_VERSION" \
+            -e PYTHONS="$PYTHONS" \
+            "${{ env.MANYLINUX_RISCV64_IMAGE }}" \
+            bash -euxc '
+              git config --global --add safe.directory /io
+              export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+              export PATH="/opt/python/cp315-cp315/bin:$PATH:$HOME/.cargo/bin"
+              python scripts/release-version.py check --version "$VERSION"
+              curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+              export RUSTUP_TOOLCHAIN="$(sed -n "s/^channel = \"\(.*\)\"/\1/p" rust-toolchain.toml)"
+              rustup toolchain install --profile minimal "$RUSTUP_TOOLCHAIN"
+              python scripts/build-python-uniffi-wheel.py --expected-target riscv64gc-unknown-linux-gnu
+              python -m pip install auditwheel==6.8.2
+              python -m auditwheel show target/python-wheels/merman-*.whl
+              python -m auditwheel repair --plat manylinux_2_39_riscv64 --only-plat \
+                target/python-wheels/merman-*.whl --wheel-dir dist
+              python -m auditwheel show dist/merman-*.whl
+              python scripts/python_wheel_licenses.py dist/merman-*.whl
+              for py in cp315 $PYTHONS; do
+                venv="/tmp/smoke-$py"
+                /opt/python/*-"$py"/bin/python -m venv "$venv"
+                "$venv/bin/python" -m pip install --no-index --no-deps dist/merman-*.whl
+                cp platforms/python/merman/examples/wheel_smoke.py "$venv/wheel_smoke.py"
+                (cd "$venv" && "$venv/bin/python" -I wheel_smoke.py)
+                (cd "$venv" && "$venv/bin/python" -I -B -m unittest discover -s /io/platforms/python/merman/tests)
+              done
+            '
+          ls -la dist/
+
+      - name: Check the wheel tag, bundled library and licenses
+        run: |
+          python3 - dist/*.whl <<'EOF'
+          import sys, zipfile
+          (whl,) = sys.argv[1:]
+          assert whl.endswith("-py3-none-manylinux_2_39_riscv64.whl"), whl
+          names = zipfile.ZipFile(whl).namelist()
+          lib = "merman/libmerman_uniffi.so"
+          assert lib in names, names
+          elf = zipfile.ZipFile(whl).read(lib)
+          assert elf[:4] == b"\x7fELF" and int.from_bytes(elf[18:20], "little") == 0xF3, lib
+          for suffix in ("licenses/LICENSE", "licenses/THIRD_PARTY_NOTICES.md", "licenses/THIRD_PARTY_LICENSES/rust-cargo-dependencies.json"):
+              assert any(".dist-info/" in n and n.endswith(suffix) for n in names), suffix
+          print(whl, "ok")
+          EOF
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a  # v7.0.1
+        with:
+          name: merman-${{ env.MERMAN_VERSION }}-py3-none-manylinux_riscv64
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish merman ${{ matrix.version }}
+    needs: [setup, build_wheel]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: merman
+      version: ${{ matrix.version }}
