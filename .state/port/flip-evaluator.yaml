@@ -1,2 +1,37 @@
-status: queued
-worker: 53105144603
+status: triaged
+version: '1.7'
+notes: |
+  Gap: PyPI 1.7 (latest, 2025-11) ships Linux wheels only for x86_64 and i686
+  (manylinux2014 + musllinux_1_2, cp38-cp313), plus macOS arm64 and Windows.
+  No riscv64 or aarch64 wheel; not on pypi.riseproject.dev. It is a real
+  compiled extension (nbflip), so a riscv64 gap exists.
+
+  Source: https://github.com/NVlabs/flip, BSD-3-Clause (LICENSE and SPDX
+  headers). Upstream has NO git tags and NO GitHub releases. 1.7 matches commit
+  b475eb4bf394ab877c42166c9eb0a84a02cc5b14 ("Update to FLIP v1.7 (#44)",
+  2025-11-07), the last commit touching pyproject.toml before 7546761a
+  (2026-10-13, raises requires-python to >=3.10 and makes cp312 abi3, not
+  released). Map version 1.7 to that commit, not to main.
+
+  Build: scikit-build-core + nanobind (pure Python build deps), CMake with a
+  single nanobind_add_module(nbflip STABLE_ABI src/nanobindFLIP.cpp).
+  Header-only C++ (FLIP.h, stb_image, tinyexr) with -fopenmp on Linux, so
+  libgomp is bundled by auditwheel. CUDA is behind #ifdef FLIP_ENABLE_CUDA, not
+  used by the Python build. stb/tinyexr SIMD paths are guarded and fall back to
+  scalar. No runtime deps are declared; the released 1.7 wheels are per-interpreter
+  (wheel.py-api = "cp312" sits under a hatch table in the 1.7 pyproject and
+  has no effect), so targets are cp311/cp312/cp313 on manylinux and musllinux.
+  A local x86_64 `pip wheel` of the PyPI sdist built
+  flip_evaluator-1.7-cp312-cp312-linux_x86_64.whl with no extra toolchain,
+  and `flip -h` ran.
+
+  Upstream recipe: .github/workflows/flip-deploy.yml (cibuildwheel 2.20.0,
+  CIBW_BUILD per python, sdist via `pipx run build --sdist`). Wheel test in
+  pyproject [tool.cibuildwheel]: test-command = "flip -h". src/tests/test.py
+  (numpy, matplotlib, images/ from the repo) compares against reference PNGs;
+  it is excluded from the sdist. numpy and matplotlib have RISE riscv64 wheels
+  for cp311-cp313 manylinux and musllinux, and cmake/ninja have riscv64 wheels on PyPI.
+
+  Risks: no upstream tag (check out by commit SHA); the wheel tests must use the
+  installed wheel, not the checkout (src/flip_evaluator shadowing); -fopenmp
+  under musl needs libgomp in the image.
