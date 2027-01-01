@@ -16,5 +16,10 @@ versions:
   files:
   - python: 3.11:manylinux
 - version: 0.8.0
+  tag: pyvista-zstd-v0.8.0-20270101035522
   files:
   - python: 3.11:manylinux
+    filename: pyvista_zstd-0.8.0-py3-none-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl
+    sha256: da6a8137800f2ed9e1adce6c5d7cf90d89e34dd96bde13adc0eea3faa37fa5f6
+    platform: manylinux
+    requires-python: '>=3.11'
