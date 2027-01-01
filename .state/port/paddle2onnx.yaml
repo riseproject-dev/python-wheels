@@ -1,2 +1,49 @@
-status: queued
-worker: 53113522327
+status: blocked-on-dependency
+blocked_on:
+- onnx==1.17.0
+- onnxoptimizer==0.3.13
+- paddlepaddle==3.3.1
+notes: |
+  Genuine gap: paddle2onnx 2.1.0 (latest on PyPI, 2026-01) ships cp38-cp312
+  manylinux_2_28 x86_64/aarch64, macOS and Windows wheels, no sdist, no
+  riscv64. The wheel holds a real C++ extension (paddle2onnx_cpp2py_export).
+  Source: https://github.com/PaddlePaddle/Paddle2ONNX, tag v2.1.0
+  (c8b5048c), LICENSE is Apache-2.0. Vendored submodules: onnx, onnx/optimizer,
+  pybind11, glog; protobuf v21.12 is built statically by the build script.
+  Targets from upstream wheels: 3.11:manylinux, 3.12:manylinux.
+
+  Blocked on runtime dependencies pinned by pyproject.toml at v2.1.0:
+  - onnx>=1.16.1,<=1.17.0: no riscv64 wheel on PyPI or RISE for 1.16.x or
+    1.17.0 (RISE starts at 1.19.1). main builds onnx but does not declare
+    1.17.0; it has an sdist.
+  - onnxoptimizer==0.3.13 for python_version < 3.12 (the cp311 target): no
+    riscv64 wheel anywhere; main builds onnxoptimizer (only 0.4.2 declared);
+    0.3.13 has an sdist.
+  - paddlepaddle: the build links directly against the installed
+    site-packages/paddle/base/libpaddle.so and its headers (CMakeLists.txt,
+    gotcha 343 shape); auditwheel runs with --exclude libpaddle.so, so the
+    wheel needs the same paddle at runtime, and paddle2onnx/__init__.py
+    imports paddle. RISE has paddlepaddle 3.3.1 cp312/cp313 only; its
+    3.11:manylinux slot is still pending, which the cp311 target needs.
+  - polygraphy is py3-none-any: no port needed.
+
+  Condition to re-triage: onnx 1.17.0 (cp311, cp312), onnxoptimizer 0.3.13
+  (cp311) and paddlepaddle 3.3.1 cp311 are published on RISE.
+
+  Handoff and risks for the port:
+  - Upstream recipe: .github/workflows/release_linux_{x86_64,aarch64}.yml run
+    .github/workflows/scripts/entrypoint.sh <py> in quay.io/pypa/manylinux_2_28:
+    builds protobuf v21.12 from source (static, PIC), then
+    python -m build --wheel with PIP_EXTRA_INDEX_URL set to Paddle's nightly
+    CPU index, then auditwheel repair --exclude libpaddle.so. Checkout needs
+    submodules. download_protobuf.sh is x86_64/aarch64-only but the Linux
+    release path does not use it.
+  - pyproject.toml build-system pins paddlepaddle==3.0.0.dev20250426 (a Paddle
+    nightly not on PyPI or RISE). The port must build against RISE's
+    paddlepaddle 3.3.1 instead (a patch to the build requirement, or
+    --no-build-isolation); the extension compiles against Paddle PIR headers,
+    so API drift between 3.0.0.dev and 3.3.1 may need source patches. The
+    resulting wheel is tied to that paddle build; note it in the package file.
+  - Tests: upstream installs the wheel and runs `bash run.sh python` in tests/
+    (pytest over ~270 op tests), installing onnx, onnxruntime, tqdm, filelock,
+    six, hypothesis and paddlepaddle. onnxruntime is on RISE.
