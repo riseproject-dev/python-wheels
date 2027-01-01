@@ -1,2 +1,23 @@
-status: queued
-worker: 53104308484
+status: blocked
+notes: |
+  Triaged 2027-01-01 against live PyPI 0.12.0.58 (license "NVIDIA Proprietary
+  Software", homepage https://developer.nvidia.com/nvjpeg, no source repository).
+  PyPI ships only py3-none-manylinux2014_x86_64, py3-none-manylinux2014_aarch64
+  and py3-none-win_amd64 wheels, no sdist and no riscv64 wheel. The x86_64 wheel
+  contains only nvjpeg2k.h, nvjpeg2k_version.h and the prebuilt closed-source
+  CUDA library libnvjpeg2k.so.0: it repackages NVIDIA's nvJPEG2000 binary.
+  The `-cu12` suffix selects the CUDA 12 toolkit (gotcha 387).
+  NVIDIA's redistrib_0.12.0.json (developer.download.nvidia.com/compute/nvjpeg2000/redist/)
+  lists libnvjpeg_2k only for linux-x86_64, linux-sbsa, linux-aarch64 and
+  windows-x86_64. No riscv64 payload exists, and NVIDIA ships no CUDA toolkit or
+  driver for riscv64.
+  The riscv64 wheel gap is genuine, but no valid port is possible: the source is
+  closed, the license is proprietary and the library needs CUDA. This matches
+  nvidia-npp-cu12, nvidia-libnvcomp-cu12 and nvidia-nvimgcodec-cu12, which are
+  blocked for the same reason. nvidia-nvimgcodec-cu12 lists this package as an
+  optional extra.
+  main has no build-nvidia-nvjpeg2k-cu12.yml, there is no package/nvidia-nvjpeg2k-cu12
+  branch or pull request, and pypi.riseproject.dev/simple/nvidia-nvjpeg2k-cu12/
+  returns 404. No package file was written.
+  Revisit only if NVIDIA publishes a linux-riscv64 nvJPEG2000 redistributable
+  and a CUDA toolkit for riscv64.
