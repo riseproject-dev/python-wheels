@@ -1,3 +1,18 @@
 status: backfilling
-run: 53179975498
-worker: 53182331981
+run: null
+notes: |
+  Run 53179975498 (attempt 1): all four build jobs (cp312-cp315 manylinux)
+  failed setting up the build env: "No matching distribution found for
+  numpy<3,>=2.1.0". Cause: cibw-environment-linux (CIBW_ENVIRONMENT_LINUX)
+  replaces the CIBW_ENVIRONMENT of _build-cibuildwheel.yml, so the RISE
+  PIP_EXTRA_INDEX_URL was lost since the move to the reusable builder
+  (d4225b571); PyPI has no riscv64 numpy and PIP_ONLY_BINARY=numpy forbids
+  the sdist. First fix for this problem: the local "pyjls: fix build" commit
+  adds PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple to
+  cibw-environment-linux.
+  Local check: cibuildwheel 4.2.0 under QEMU, image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:dcbe4592cb61a9669257034549ef6bdd3d56353325e0dd7ef0a8d3d60f232b4a,
+  cp312: error reproduced before the fix; after it, wheel built, repaired,
+  66 passed / 2 skipped (~11 min). RISE has numpy 2.5.5 for cp312-cp315.
+  Next: the orchestrator dispatches 0.19.4 again; 0.19.3 is pending too and
+  needs the same fix, which this commit gives it.
