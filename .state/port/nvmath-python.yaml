@@ -1,2 +1,27 @@
-status: queued
-worker: 53104199484
+status: blocked
+notes: |
+  The package requires CUDA. Triaged against PyPI nvmath-python 1.1.0
+  (live 2027-01-01; Requires-Python >=3.11,<3.16, License-Expression
+  Apache-2.0, source github.com/NVIDIA/nvmath-python).
+  - Gap is real: cp311-cp315 (+cp314t/cp315t) wheels for manylinux_2_28
+    x86_64/aarch64 and Windows only, no sdist, no riscv64 wheel; nothing on
+    pypi.riseproject.dev (404). No PR on package/nvmath-python, and main has
+    no package file or workflow.
+  - Its unconditional Requires-Dist are cuda-bindings, cuda-core and
+    cuda-pathfinder. cuda-bindings and cuda-core have no riscv64 wheel and
+    no sdist, and both are `blocked` in .state/port/ because NVIDIA ships no
+    CUDA driver or toolkit for riscv64. A riscv64 nvmath-python wheel would
+    not even install.
+  - The wheel (cp312 aarch64, inspected) is Cython bindings to cuBLAS,
+    cuFFT, cuSOLVER, cuSPARSE, cuTENSOR, cuDSS, NVSHMEM and mathdx.
+    nvmath.memory and nvmath.internal.utils import cuda.core and
+    cuda.bindings.runtime at module load, and nvmath.fft imports
+    nvmath.bindings.cufft and nvmath.memory at load. So even the CPU FFT
+    execution path, which can dlopen an FFTW3-compatible library
+    (NVMATH_FFT_CPU_LIBRARY; NVPL on aarch64, MKL on x86_64 by default), is
+    not reachable without the CUDA Python stack (gotchas 411/459 do not
+    apply).
+  Condition that would change this: NVIDIA publishing a CUDA driver and
+  toolkit for riscv64, or cuda-bindings and cuda-core becoming installable on
+  riscv64 and nvmath-python making its CUDA imports optional for CPU
+  execution. Then re-triage. No package file is written.
