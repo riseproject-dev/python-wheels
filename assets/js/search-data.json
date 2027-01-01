@@ -3018,7 +3018,7 @@
   },"431": {
     "doc": "dipy",
     "title": "dipy",
-    "content": "Source code: https://github.com/dipy/dipy . Select version: 1.12.1 (latest) pip install dipy --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: dipy-v1.12.1-20261111141142 . ",
+    "content": "Source code: https://github.com/dipy/dipy . Select version: 1.12.1 (latest) pip install dipy --index-url https://pypi.riseproject.dev/simple/ . License: BSD-3-Clause . Download files: dipy-v1.12.1-20270101001642 . ",
     "url": "/project/dipy/#dipy",
     
     "relUrl": "/project/dipy/#dipy"
