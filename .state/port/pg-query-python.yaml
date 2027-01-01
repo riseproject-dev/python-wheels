@@ -1,2 +1,35 @@
-status: queued
-worker: 53104203185
+status: triaged
+version: 0.1.3
+notes: |
+  Gap: PyPI 0.1.3 (only release, 2026-03-25) ships cp311/cp312/cp313
+  manylinux_2_17 x86_64 and aarch64 wheels plus macOS arm64; no riscv64 and
+  no musllinux (cibuildwheel config skips *-musllinux*). Nothing on
+  pypi.riseproject.dev. No PR on package/pg-query-python.
+
+  Source: https://github.com/trail-ml/pg-query-python (the project URL) answers
+  404, and the trail-ml org lists no such public repo. The sdist
+  pg_query_python-0.1.3.tar.gz is complete (setup.py, pyproject.toml,
+  src/pg_query, tests/test_pg_query.py, LICENSE) and is the build source, as
+  for msdrg and jsonata-rs. LICENSE in the sdist is BSD-3-Clause (2026, trail).
+  The wheel also bundles libpg_query (BSD-3-Clause) which embeds PostgreSQL
+  parser sources (PostgreSQL license): ship libpg_query's LICENSE and
+  src/postgres/COPYRIGHT in the wheel, as build-pgparse.yml does.
+
+  Build: setuptools with a custom build_ext (setup.py). It runs
+  `git clone --depth 1 --branch $LIBPG_QUERY_TAG` of
+  pganalyze/libpg_query (default "16-latest", a moving branch) and
+  `make build_shared`, then copies libpg_query.so into pg_query/. A dummy
+  Extension with no sources only forces a cpXY-cpXY platform tag; the Python
+  code loads the library with ctypes, so nothing links against libpython.
+  Upstream builds with cibuildwheel ([tool.cibuildwheel] in pyproject.toml:
+  build cp39..cp313, skip musllinux, before-all installs git, test-command
+  `python -c "from pg_query import parse; print(parse('SELECT 1'))"`).
+  Network access to GitHub is needed at build time; pin LIBPG_QUERY_TAG to a
+  fixed 16-* release tag for reproducibility and say so in the PR. libpg_query
+  already builds on riscv64 here (build-pgparse.yml, build-pglast.yml).
+  auditwheel repair should be harmless (libpg_query.so has only libc deps).
+
+  Dependencies: runtime protobuf>=4.0, which has a py3-none-any wheel
+  (7.37.1); no port needed. Build: setuptools>=68, wheel, git, make, a C
+  compiler. Test: pytest on tests/test_pg_query.py (228 lines, needs
+  protobuf only) plus upstream's cibuildwheel test-command.
