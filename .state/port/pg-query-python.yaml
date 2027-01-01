@@ -1,30 +1,33 @@
 status: porting
 version: 0.1.3
-run: 53118010460
-worker: 53119480427
+run: null
 notes: |
-  Port committed on package/pg-query-python: build-pg-query-python.yml
-  builds 0.1.3 (cp311/cp312/cp313 manylinux, from the setup matrix) from
-  the PyPI sdist (upstream repo trail-ml/pg-query-python is 404) through
-  _build-cibuildwheel.yml with source: pypi-sdist. Upstream's
-  [tool.cibuildwheel] table applies (before-all installs git); the
-  workflow sets CIBW_BUILD, LIBPG_QUERY_TAG=16-5.2.0 (16-latest is
-  16-5.2.0 plus two CI-only commits, so same parser source; PG 16.1) and
-  runs upstream's parse('SELECT 1') smoke test plus pytest on the sdist's
-  tests/ (staged as pg-query-python/tests). verify_wheels checks the wheel
-  tag, that pg_query/libpg_query.so is a riscv64 ELF, and the licences
-  LICENSE, LICENSE.libpg_query, LICENSE.postgres (postgres REL_16_1
-  COPYRIGHT, sha256-pinned; libpg_query 16 has no COPYRIGHT file),
-  LICENSE.protobuf-c and LICENSE.xxhash (header comments of the vendored
-  sources). No patches.
+  Repair of build run 53118010460 (head 9d52717d, attempt 1): all three
+  jobs (cp311/cp312/cp313 manylinux) failed about 3 min in, in cibuildwheel's
+  before_all, with exit 127. Upstream's [tool.cibuildwheel.linux] before-all
+  "yum install -y git || apt-get update && apt-get install -y git" parses as
+  (yum || apt-get update) && apt-get install: yum installs git, then
+  apt-get is not found in manylinux_2_39. Deterministic, not a flake.
 
-  Local (porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-  QEMU, binfmt flags POCF): python -m build --wheel of the sdist on cp312
-  with the same pre-build steps took ~20 min; auditwheel repair gave
-  cp312-cp312-manylinux_2_34_riscv64 with all five licences; smoke test
-  OK, pytest 49 passed (protobuf 7.37.1 py3-none-any). cibuildwheel
-  itself, the manylinux_2_39 image and cp311/cp313 are left to CI.
+  Fix committed on package/pg-query-python (on top of 9d52717d, not
+  rebased; main only gained unrelated workflows): cibw-before-all-linux:
+  yum install -y git. The verify step's wheel-name regex now also accepts
+  the compressed tag set manylinux_2_34_riscv64.manylinux_2_39_riscv64
+  that auditwheel gives this wheel (it would have failed next).
 
-  Next: the orchestrator dispatches the build of 0.1.3 on the branch; a
+  Local, QEMU (binfmt flags POCF), host cibuildwheel 4.2.0 (the pin of
+  _build-cibuildwheel.yml) with --archs riscv64 on
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420
+  and the workflow's pre-build and CIBW_* values: reproduced the exit 127
+  without the override; with it cp312 built in 10 min to
+  pg_query_python-0.1.3-cp312-cp312-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl,
+  smoke test OK, pytest 49 passed, and the verify script passes on it.
+  cp311/cp313 are left to CI.
+
+  Earlier port: builds 0.1.3 from the PyPI sdist (upstream repo
+  trail-ml/pg-query-python is 404), LIBPG_QUERY_TAG=16-5.2.0, licences
+  LICENSE, LICENSE.libpg_query, LICENSE.postgres (REL_16_1 COPYRIGHT,
+  sha256-pinned), LICENSE.protobuf-c, LICENSE.xxhash. No patches.
+
+  Next: the orchestrator dispatches the build of 0.1.3 on the new head; a
   red run gets a repair worker.
