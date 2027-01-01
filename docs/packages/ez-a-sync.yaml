@@ -1,0 +1,12 @@
+package-name: ez-a-sync
+source-code: https://github.com/BobTheBuidler/ez-a-sync
+license: MIT
+versions:
+- version: 0.34.2
+  files:
+  - python: 3.11:manylinux
+  - python: 3.11:musllinux
+  - python: 3.12:manylinux
+  - python: 3.12:musllinux
+  - python: 3.13:manylinux
+  - python: 3.13:musllinux
