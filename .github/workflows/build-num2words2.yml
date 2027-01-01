@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/gladiaio/num2words2/blob/v1.0.20/.github/workflows/release.yml
+# The upstream repository is archived and has no tag after v1.0.20, so the
+# wheels are built from the released PyPI sdist, which ships the Rust
+# workspace, Cargo.lock and the test suite.
+name: Build num2words2 wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/num2words2.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-num2words2.yml'
+      - 'docs/packages/num2words2.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: num2words2
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build num2words2 ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: num2words2
+      version: ${{ matrix.version }}
+      source: pypi-sdist
+      artifact-tag: "${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64"
+      # patches/ moves pyo3's abi3-py38 to abi3-py311 (the RISE CPython
+      # floor) so the abi3 wheel is genuinely cp311-abi3.
+      patches: true
+      patches-required: true
+      timeout-minutes: 240
+      cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+        sh -s -- -y --profile minimal
+      # Upstream publishes the slim variant (no lingua models) to PyPI.
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+        MATURIN_PEP517_ARGS="--locked --no-default-features"
+      cibw-test-requires: "pytest"
+      cibw-test-sources: "tests migration README.rst README_num2words2.md REFERENCE.md"
+      cibw-test-environment: "WHEEL_TAG=${{ matrix.wheel-tag }}-${{ matrix.platform }}"
+      cibw-test-command: >
+        python -c "import os, importlib.metadata as md, num2words2._rust as m;
+        assert m.__file__.endswith('.abi3.so'), m.__file__;
+        tags = md.distribution('num2words2').read_text('WHEEL');
+        assert 'Tag: ' + os.environ['WHEEL_TAG'] in tags, tags;
+        assert any(f.name == 'COPYING' for f in md.files('num2words2')), 'COPYING'" &&
+        cd num2words2 &&
+        python -m pytest tests
+
+  publish:
+    name: Publish num2words2 ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: num2words2
+      version: ${{ matrix.version }}
