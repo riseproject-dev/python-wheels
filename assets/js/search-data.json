@@ -10270,7 +10270,7 @@
   },"1467": {
     "doc": "passagemath-libbraiding",
     "title": "passagemath-libbraiding",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-libbraiding . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-libbraiding --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.17-20261229183325 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . pip install passagemath-libbraiding==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.13-20261116150153 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-libbraiding . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-libbraiding --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.17-20261229183325 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . pip install passagemath-libbraiding==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-libbraiding-v10.8.13-20270101083308 . Sources of bundled GPL libraries (passagemath-libbraiding and libbraiding (both compiled from source)) . ",
     "url": "/project/passagemath-libbraiding/#passagemath-libbraiding",
     
     "relUrl": "/project/passagemath-libbraiding/#passagemath-libbraiding"
@@ -18124,7 +18124,7 @@
   },"2589": {
     "doc": "passagemath-cddlib",
     "title": "passagemath-cddlib",
-    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-cddlib . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-cddlib --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-cddlib-v10.8.17-20261230023700 . pip install passagemath-cddlib==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-cddlib-v10.8.13-20261225045139 . ",
+    "content": "Source code: https://github.com/passagemath/passagemath/tree/main/pkgs/sagemath-cddlib . Select version: 10.8.17 (latest) 10.8.13 pip install passagemath-cddlib --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-cddlib-v10.8.17-20261230023700 . pip install passagemath-cddlib==10.8.13 --index-url https://pypi.riseproject.dev/simple/ . License: GPL-2.0-or-later . Download files: passagemath-cddlib-v10.8.13-20270101083238 . ",
     "url": "/project/passagemath-cddlib/#passagemath-cddlib",
     
     "relUrl": "/project/passagemath-cddlib/#passagemath-cddlib"
