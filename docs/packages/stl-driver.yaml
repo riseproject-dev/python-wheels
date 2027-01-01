@@ -1494,8 +1494,12 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 37.26.1
+  tag: stl-driver-v37.26.1-20270101155448
   files:
   - python: 3.11-abi3:manylinux
+    filename: stl_driver-37.26.1-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: 120e9bc027e34904e4fe480d866488aadc6abdc7a6adcc6e99097fe96e64bf26
+    requires-python: '>=3.10, <3.15'
 - version: 37.26.2
   files:
   - python: 3.11-abi3:manylinux
