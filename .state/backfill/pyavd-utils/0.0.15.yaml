@@ -1,3 +1,31 @@
 status: backfilling
-run: 53055237923
-worker: 53058109519
+run: null
+notes: |
+  Run 53055237923 (attempt 1) failed in the cibuildwheel test step of both
+  jobs (164286962275 manylinux, 164286962324 musllinux) after ~17 min:
+  "ERROR: file or directory not found: tests". The wheels themselves built
+  (cp311-abi3). Cause: the reusable cibuildwheel workflow stages test
+  sources under test_cwd/pyavd-utils/, while the test command ran pytest on
+  ./tests. Behind that, from 0.0.12 tests/conftest.py imports
+  pyavd_utils_gen (python/pyavd-utils-gen of the same checkout, a Rust
+  extension with no riscv64 wheel), and test_regenerate_python_model_fixture
+  runs ruff (upstream's `pytest` dependency group pins it).
+
+  Fix commit "pyavd-utils: fix build" (first attempt on this problem):
+  test command runs from pyavd-utils/, installs pyavd-utils-gen from the
+  checkout with --no-deps when python/pyavd-utils-gen exists, stages
+  pyproject.toml (ruff config), uses cibw-test-groups=pytest on manylinux
+  (ruff pin per version), and on musllinux deselects only
+  test_regenerate_python_model_fixture because ruff has no musllinux riscv64
+  wheel on PyPI or RISE (ruff port is no-gap: upstream ships manylinux only).
+  0.0.7-0.0.10 have no pyavd-utils-gen and no ruff test, so the guard skips.
+
+  Local check: cibuildwheel 4.2.0 in porting image
+  sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5
+  (linux/riscv64, QEMU), v0.0.15, cp311 manylinux and musllinux, ~1.5 h
+  each under emulation: manylinux 196 passed; musllinux 195 passed,
+  1 deselected. The test step now also compiles pyavd-utils-gen, which
+  adds roughly the time of the main build (~10 min on CI); timeout is 240.
+
+  Next: orchestrator dispatches 0.0.15 on main. If the test step fails
+  again, read the pytest output of the failed job.
