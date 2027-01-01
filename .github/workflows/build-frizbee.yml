@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2027 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on the `py-wheels` job of
+# https://github.com/saghen/frizbee/blob/v0.13.0/.github/workflows/release.yaml
+name: Build frizbee wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/frizbee.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-frizbee.yml'
+      - 'docs/packages/frizbee.yaml'
+      - 'patches/frizbee/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: frizbee
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build frizbee ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: frizbee
+      version: ${{ matrix.version }}
+      repository: saghen/frizbee
+      ref: v${{ matrix.version }}
+      patches: true
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      timeout-minutes: 180
+      pre-build: |-
+        grep -qx 'version = "${{ matrix.version }}"' Cargo.toml
+      cibw-package-dir: bindings/frizbee-py
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      cibw-before-all-linux: >
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      cibw-environment-linux: >-
+        PATH="$PATH:$HOME/.cargo/bin"
+      post-build: |-
+        python3 - $GITHUB_WORKSPACE/wheelhouse/*.whl <<'EOF2'
+        import os, sys, zipfile
+        wheels = sys.argv[1:]
+        assert len(wheels) == 1, wheels
+        assert "-${{ matrix.wheel-tag }}-" in os.path.basename(wheels[0]), wheels[0]
+        names = zipfile.ZipFile(wheels[0]).namelist()
+        assert any(n.endswith(".abi3.so") for n in names), names
+        assert any(n.endswith("/licenses/LICENSE") for n in names), names
+        EOF2
+      cibw-test-sources: bindings/frizbee-py/tests
+      cibw-test-command: >
+        cd frizbee/bindings/frizbee-py &&
+        python -c "import frizbee, importlib.util as u, os; p = u.find_spec('frizbee').origin;
+        d = os.path.dirname(p); assert any(f.endswith('.so') for f in os.listdir(d)), os.listdir(d)" &&
+        python -m unittest discover tests -v
+
+  publish:
+    name: Publish frizbee ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: frizbee
+      version: ${{ matrix.version }}
