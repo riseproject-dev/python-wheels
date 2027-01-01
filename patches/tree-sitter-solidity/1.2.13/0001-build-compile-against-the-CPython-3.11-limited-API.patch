@@ -1,0 +1,55 @@
+From 9de9f0864e8c84d1d3ff881550e385f60d8bb579 Mon Sep 17 00:00:00 2001
+From: Ludovic Henry <git@ludovic.dev>
+Date: Fri, 1 Jan 2027 16:27:35 +0000
+Subject: [PATCH] build: compile against the CPython 3.11 limited API
+
+setup.py defines Py_LIMITED_API as 0x03090000 and forces the wheel tag
+to cp38-abi3. Raise both to CPython 3.11 so the extension is built
+against the 3.11 limited API and the wheel is tagged cp311-abi3, and
+require Python 3.11 in the project metadata to match the tag.
+
+Upstream-Status: To upstream [not yet submitted to JoranHonig/tree-sitter-solidity]
+Signed-off-by: Ludovic Henry <git@ludovic.dev>
+---
+ pyproject.toml | 2 +-
+ setup.py       | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/pyproject.toml b/pyproject.toml
+index 9a33720..4d1dbe3 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -14,7 +14,7 @@ classifiers = [
+   "Topic :: Text Processing :: Linguistic",
+   "Typing :: Typed"
+ ]
+-requires-python = ">=3.9"
++requires-python = ">=3.11"
+ license.text = "MIT"
+ readme = "README.md"
+ authors = [
+diff --git a/setup.py b/setup.py
+index cecb543..e0e708c 100644
+--- a/setup.py
++++ b/setup.py
+@@ -18,7 +18,7 @@ class BdistWheel(bdist_wheel):
+     def get_tag(self):
+         python, abi, platform = super().get_tag()
+         if python.startswith("cp"):
+-            python, abi = "cp38", "abi3"
++            python, abi = "cp311", "abi3"
+         return python, abi, platform
+ 
+ 
+@@ -46,7 +46,7 @@ setup(
+                 "/utf-8",
+             ],
+             define_macros=[
+-                ("Py_LIMITED_API", "0x03090000"),
++                ("Py_LIMITED_API", "0x030B0000"),
+                 ("PY_SSIZE_T_CLEAN", None),
+                 ("TREE_SITTER_HIDE_SYMBOLS", None),
+             ],
+-- 
+2.56.1
+
