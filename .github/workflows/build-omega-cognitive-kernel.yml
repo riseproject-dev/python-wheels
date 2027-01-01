@@ -80,14 +80,15 @@ jobs:
       - name: Stage license files
         run: cp LICENSE-MIT LICENSE-APACHE NOTICE bindings/python/
 
-      # manylinux2014 from bindings/python/pyproject.toml has no riscv64 variant.
+      # manylinux2014 from bindings/python/pyproject.toml has no riscv64 variant,
+      # and upstream's maturin v1.9.4 ships no riscv64 binary (static from v1.13).
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         env:
           PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
         with:
           target: riscv64gc-unknown-linux-gnu
-          maturin-version: v1.9.4
+          maturin-version: v1.13.3
           working-directory: bindings/python
           args: --release --locked --interpreter python${{ matrix.python-version }} --out wheelhouse
           sccache: false
