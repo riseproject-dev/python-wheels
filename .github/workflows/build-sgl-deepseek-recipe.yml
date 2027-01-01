@@ -64,9 +64,14 @@ jobs:
       # The opencv 0.93 bindings do not compile when libclang 22, the image's
       # only one, generates them: the riscv64 libclang 18 wheel does, as
       # upstream's pinned clang-18 does. The generator still needs a clang
-      # driver for the system include paths.
+      # driver for the system include paths. Rocky's mirror manager can answer
+      # with no mirror at all, so dnf reads dl.rockylinux.org, the baseurl that
+      # rocky.repo leaves commented out; the extras repo is unused.
       cibw-before-all-linux: >
-        dnf install -y clang &&
+        sed -i -e 's/^mirrorlist=/#mirrorlist=/'
+        -e 's|^#baseurl=http://dl.rockylinux.org/|baseurl=https://dl.rockylinux.org/|'
+        /etc/yum.repos.d/rocky.repo &&
+        dnf install -y --disablerepo=extras clang &&
         /opt/python/cp312-cp312/bin/pip install --only-binary=:all:
         --index-url https://pypi.riseproject.dev/simple --target /opt/libclang libclang==18.1.1 &&
         curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
