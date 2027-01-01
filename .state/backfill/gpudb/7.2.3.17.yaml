@@ -1,3 +1,17 @@
 status: backfilling
-run: 53165480647
-worker: 53167405843
+run: null
+notes: |
+  Run 53165480647 (attempt 1): all five jobs (cp311-cp315 manylinux) built
+  and repaired the wheel, then failed the test step with "can't open file
+  .../test_cwd/smoke_test.py". The reusable _build-cibuildwheel.yml stages
+  CIBW_TEST_SOURCES under gpudb/ (gotchas 36, 104), so the command must be
+  "python gpudb/smoke_test.py". No gpudb version has been published yet, and
+  this likely affects every declared version the same way.
+  Fix: "gpudb: fix build" (first fix for this problem) changes only the test
+  command in build-gpudb.yml.
+  Local check: cibuildwheel 4.2.0 under QEMU, image
+  quay.io/pypa/manylinux_2_39_riscv64@sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420.
+  The old command reproduced the error on cp311. The new one passed the
+  round-trip smoke test on cp311 and cp315 (5.5 min).
+  Next: the orchestrator dispatches the build. If it fails again, read the
+  test step log first.
