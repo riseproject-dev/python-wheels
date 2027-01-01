@@ -1,2 +1,34 @@
-status: queued
-worker: 53126037232
+status: triaged
+version: 0.2.0
+notes: |
+  Genuine riscv64 gap: fast-ebook 0.2.0 (latest on PyPI) ships cp39-cp314
+  manylinux_2_17 x86_64/aarch64, macOS and Windows wheels plus an sdist, no
+  riscv64 wheel and no musllinux wheel. Nothing on pypi.riseproject.dev. No
+  prior pull request on package/fast-ebook.
+
+  Build system: maturin (>=1.12,<2) PyO3 0.28 extension, module
+  fast_ebook._fast_ebook, python-source "python", features
+  ["python", "pyo3/extension-module"]. The Cargo workspace also has a `cli`
+  member, which is not part of the wheel. Tag v0.2.0 maps directly to
+  version 0.2.0. Cargo.lock is pure Rust (zip with deflate through
+  flate2/miniz_oxide/zlib-rs, roxmltree, rayon, pyo3). It has no C sources,
+  no vendored binaries, no -sys crates apart from libc, and nothing
+  arch-gated is expected.
+  Upstream release recipe (.github/workflows/release.yml at v0.2.0):
+  PyO3/maturin-action@v1 with `--release --out dist --features python
+  --interpreter 3.9 ... 3.14`, manylinux auto, one job per target.
+  Upstream tests (.github/workflows/ci.yml, python-tests job):
+  `python tests/fixtures/create_fixtures.py`,
+  `python tests/fixtures/create_edge_cases.py`, install the wheel, then
+  `pytest tests/ -v --ignore=tests/test_epubcheck.py
+  --ignore=tests/test_epubcheck_w3c.py --ignore=tests/test_w3c_conformance.py`.
+  The ignored tests need Java EPUBCheck or a network fetch of the W3C corpus.
+
+  Dependencies: no runtime requires_dist. The only build dependency is
+  maturin, and the only test dependency is pytest (pure Python).
+  requires-python >=3.9. Targets are 3.11-3.14 manylinux, as derived from
+  upstream by check_versions.py. No abi3 and no free-threaded build.
+
+  License: MIT (LICENSE at tag v0.2.0, pyproject `license = "MIT"`).
+  Risks: low. Check how long the LTO build (lto=true, codegen-units=1) takes
+  on riscv64.
