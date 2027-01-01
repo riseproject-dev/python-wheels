@@ -1,5 +1,46 @@
-status: queued
-worker: 53112674705
+status: triaged
+version: 0.0.37
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - blochsim==0.0.37, for pulserver
+  Wanted by pulserver (blocked_on blochsim==0.0.37).
+
+  Gap: PyPI 0.0.37 ships cp310-abi3 wheels for manylinux_2_28 and
+  musllinux_1_2 on x86_64/aarch64, plus win_amd64 and an sdist. There is no
+  riscv64 wheel, and pypi.riseproject.dev has no blochsim (404). main has no
+  build-blochsim.yml and no earlier package/blochsim pull request.
+
+  Source: https://github.com/pulserver/blochsim, tag v0.0.37
+  (66049a9fee1c4df3cd4b27a1ffabfd54860bda57). License: MIT (LICENSE file,
+  license = "MIT" in pyproject.toml).
+
+  Build: scikit-build-core >= 0.10 with setuptools-scm >= 8, CMake >= 3.26.
+  Four host C++ kernels (_epg_cpu, _perk_cpu, _spinor_cpu, _trains_cpu) are
+  built with python_add_library(... USE_SABI ${BLOCHSIM_ABI3_VERSION}), and
+  need only Threads. CMakeLists.txt has no -march, SIMD or
+  architecture-specific code paths. The CUDA module is off in the wheel
+  build (BLOCHSIM_CUDA=OFF, BLOCHSIM_HOST_KERNELS=OFF). The blochsim-cudaNN
+  extras are gated to linux x86_64 and are not part of this port.
+
+  Recipe: .github/workflows/wheels.yml runs pypa/cibuildwheel@v4.4.0. All
+  settings live in [tool.cibuildwheel] in pyproject.toml: build = "cp310-*",
+  build-frontend = "build", and config-settings for cmake.define
+  BLOCHSIM_HOST_KERNELS=OFF and BLOCHSIM_CUDA=OFF. The test-command is
+  `python {project}/scripts/check_wheel.py`, which loads the kernels by path
+  and needs no dependency. test-skip = "*musllinux*", because torch has no
+  musllinux wheel. Upstream then tests the musl wheels in python:3.12-alpine
+  with `pip install --no-deps wheelhouse/*musllinux*.whl && python
+  scripts/check_wheel.py`. Mirror that musl check on riscv64.
+
+  ABI3 floor risk: upstream targets cp310-abi3. The floor is 3.11, so the
+  targets are 3.11-abi3 manylinux and musllinux. Two upstream settings pin
+  3.10: `set(BLOCHSIM_ABI3_VERSION 3.10)` in CMakeLists.txt, which is a plain
+  variable that a -D cache define does not override, so it needs a patch to
+  3.11, and `wheel.py-api = "cp310"` in pyproject.toml, which needs
+  wheel.py-api=cp311 through config-settings or the same patch. Build
+  cp311-* and assert that the wheel tag is cp311-abi3.
+
+  Runtime dependencies: numpy>=2.0, scipy>=1.10 and torch>=2.1 all have RISE
+  riscv64 wheels. torch is manylinux only (2.15.0+cpu, cp311-cp315), the same
+  as upstream on x86_64, so a musllinux install cannot resolve torch there
+  either. pypulseq==1.5.0.post2 is py3-none-any. It needs matplotlib, which
+  has manylinux and musllinux wheels on RISE. The wheel tests need none of
+  these, and the build needs only cmake and ninja from the build isolation.
