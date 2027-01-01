@@ -2,6 +2,18 @@ package-name: within-py
 source-code: https://github.com/py-econometrics/within
 license: MIT
 versions:
+- version: 0.4.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
+- version: 0.5.0
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
 - version: 0.5.1
   files:
   - python: 3.11-abi3:manylinux
