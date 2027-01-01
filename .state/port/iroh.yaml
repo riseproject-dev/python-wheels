@@ -1,2 +1,70 @@
-status: queued
-worker: 53122815869
+status: triaged
+version: 2.0.0
+notes: |
+  Gap: iroh 2.0.0 (PyPI latest, uploaded 2026-12-21) ships
+  py3-none-{manylinux_2_28,musllinux_1_2}_{x86_64,aarch64}, macOS arm64 and
+  win_amd64 wheels, with no sdist, no py3-none-any wheel and no riscv64 wheel.
+  pypi.riseproject.dev/simple/iroh/ answers 404. There is no package/iroh PR.
+  The wheels are real per-platform content (about 7 MB each): iroh/libiroh_ffi.so
+  (18.6 MB, a Rust cdylib) plus uniffi-generated iroh/iroh_ffi.py, which loads it
+  through ctypes. WHEEL: Generator maturin 1.16.0, Root-Is-Purelib false.
+  py3-none is correct here (gotchas 81/145): one wheel per platform serves every
+  interpreter. The package file has 3.11:manylinux and 3.11:musllinux, which gives two
+  matrix rows. Build each platform once and test it on the interpreters.
+
+  Source: https://github.com/n0-computer/iroh-ffi at tag v2.0.0 (commit ea9c213).
+  It is maintained (pushed 2026-12-21). Cargo.toml has license = "MIT OR
+  Apache-2.0", and LICENSE-MIT and LICENSE-APACHE are at the root; both ship in the
+  wheel's dist-info/licenses, along with a CycloneDX SBOM (sboms/iroh-ffi.cyclonedx.json).
+  pyproject.toml: build-backend maturin (>=1.2,<2), requires uniffi-bindgen too,
+  [tool.maturin] module-name = "iroh", requires-python >=3.7, and no Requires-Dist.
+  The .gitmodules submodule "iroh" is not needed for the build: the crates come
+  from crates.io through the checked-in Cargo.lock. Use --locked.
+
+  Upstream recipe: .github/workflows/wheels.yml. The manylinux job runs in
+  quay.io/pypa/manylinux_2_28_<arch>: it installs rustup (minimal profile) and
+  cargo-make, runs pip install -U maturin uniffi-bindgen with cp311, then
+  `cargo make python-wheel-manylinux` = `maturin build --release --manylinux 2_28`.
+  The musllinux job runs build_wheel.sh musllinux in quay.io/pypa/musllinux_1_2_<arch>
+  = `maturin build --release --compatibility musllinux_1_2` with cp311.
+  Both write to target/wheels. There is a workflow-level env IROH_FORCE_STAGING_RELAYS=1.
+  [profile.release] lto = true, and rust-version is 1.91 (edition 2024), so the
+  rustup stable toolchain is needed. For the riscv64 version, swap in
+  --manylinux 2_39 / musllinux_1_2 on the riscv64 images.
+  The precedent uniffi/maturin py3-none ports are build-nostr-sdk.yml and
+  build-breez-sdk-spark.yml.
+
+  Tests: ci_python.yml runs `cargo make test-python` = `maturin develop`, then
+  `python -m pytest -q` in python/ (pytest.ini at the root: asyncio_mode = auto;
+  the tests need pytest and pytest-asyncio). The test files are endpoint_test.py,
+  key_test.py, relay_test.py and services_test.py, plus conftest.py, which sets
+  the uniffi event loop. The endpoint tests bind local sockets with
+  RelayMode.disabled(), and test_endpoint_network_change calls
+  ep.network_change(). The upstream wheel smoke test (Makefile.toml
+  verify-python-wheel and verify-musl-wheel in wheels.yml) imports iroh and runs
+  SecretKey.generate().public().to_bytes() == 32 bytes. Run the pytest suite
+  against the installed wheel, not the checkout, which has no iroh/ package at the
+  root (maturin builds the module from uniffi output).
+
+  Rust dependency audit (Cargo.lock at v2.0.0): the only crate that compiles C is
+  ring 0.17.14, which supports riscv64gc (gotcha 273: 0.16 does not). There is no
+  aws-lc, openssl-sys or boring. netwatch and portmapper are 0.20.3,
+  linux-raw-sys, netlink-sys, tokio 1.54, uniffi 0.33.0, blake3 1.8.7 and
+  curve25519-dalek 5.0.0 are all pure Rust or have portable fallbacks.
+  `cargo check --locked --release --lib --target riscv64gc-unknown-linux-gnu`
+  ran on an x86_64 host. It stopped only at ring's build.rs because the host has
+  no riscv64 cross gcc or sysroot headers, which is a host toolchain gap and not
+  an arch wall. No other crate failed before it. There are no Python runtime
+  dependencies. maturin has a riscv64 wheel on PyPI
+  (1.17.3 py3-none-manylinux_2_31_riscv64.musllinux_1_1_riscv64). uniffi-bindgen
+  0.31.0, which is in build-system.requires, has no riscv64 wheel (only a sdist that
+  compiles Rust) and none on RISE. It is not needed: upstream's musllinux release
+  build (build_wheel.sh) installs only maturin and runs the `maturin build` CLI,
+  which never installs build-system.requires and generates the bindings itself. So
+  drive maturin directly and do not pip wheel or build the project. pytest and
+  pytest-asyncio are pure Python.
+
+  Risks: LTO on a large async/QUIC crate graph makes the native riscv64 build
+  long. The relay, staging or network tests may need the network or hit slow-runner
+  timeouts, so IROH_FORCE_STAGING_RELAYS=1 mirrors upstream. test_endpoint_network_change
+  depends on netlink in the container.
