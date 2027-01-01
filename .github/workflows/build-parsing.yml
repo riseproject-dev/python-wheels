@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 The RISE Project
+# SPDX-License-Identifier: MIT
+---
+# This workflow is based on:
+# https://github.com/MagicStack/parsing/blob/v2.0.4/.github/workflows/release.yml
+name: Build parsing wheels (riscv64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version glob to (re)build; empty builds every version of docs/packages/parsing.yaml not released yet'
+        required: false
+        default: ''
+      cancel-in-progress:
+        description: Cancel an in-progress run in the same concurrency group.
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-parsing.yml'
+      - 'docs/packages/parsing.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ case(github.event_name == 'pull_request', true, github.event_name == 'workflow_dispatch', inputs['cancel-in-progress'], false) }}
+
+permissions:
+  contents: read  # to fetch code (actions/checkout)
+
+jobs:
+  setup:
+    uses: $/.github/workflows/_setup.yml
+    with:
+      package: parsing
+      version: ${{ inputs.version }}
+
+  build_wheels:
+    needs: [setup]
+    if: needs.setup.outputs.versions != '[]'
+    name: Build parsing ${{ matrix.version }} ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+    strategy:
+      fail-fast: ${{ github.event_name == 'pull_request' }}
+      matrix:
+        include: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    uses: $/.github/workflows/_build-cibuildwheel.yml
+    with:
+      package: parsing
+      version: ${{ matrix.version }}
+      repository: MagicStack/parsing
+      ref: v${{ matrix.version }}
+      artifact-tag: ${{ matrix.wheel-tag }}-${{ matrix.platform }}_riscv64
+      cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # setup.py imports pkg_resources (gone in setuptools 81), and mypy 2 rejects its python_version = "3.7"; mypy 1.7.0 was current at the release.
+      cibw-before-all-linux: printf 'setuptools<81\nmypy==1.7.0\n' > /build-constraints.txt
+      cibw-environment-linux: >
+        PARSING_USE_MYPYC=1
+        PIP_CONSTRAINT=/build-constraints.txt
+        PIP_BUILD_CONSTRAINT=/build-constraints.txt
+      # Upstream's test.yml runs parsing.tests.suite; its test_codestyle lints the source tree, which an installed wheel does not carry.
+      cibw-test-command: >
+        python -c "import parsing.automaton as a, parsing.grammar as g;
+        assert a.__file__.endswith('.so') and g.__file__.endswith('.so'), (a.__file__, g.__file__)"
+        && python -m unittest -v parsing.tests.test_basic
+
+  publish:
+    name: Publish parsing ${{ matrix.version }}
+    needs: [setup, build_wheels]
+    if: needs.setup.outputs.versions != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.setup.outputs.versions) }}
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: $/.github/workflows/_publish-wheel.yml
+    secrets:
+      app-private-key: ${{ secrets.RISEPROJECT_APP_PRIVATE_KEY }}
+    with:
+      matrix: ${{ needs.setup.outputs.matrix }}
+      package: parsing
+      version: ${{ matrix.version }}
