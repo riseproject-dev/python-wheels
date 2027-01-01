@@ -31,8 +31,6 @@ permissions:
   contents: read  # to fetch code (actions/checkout)
 
 env:
-  # abseil-cpp version that re2's MODULE.bazel pins at this tag.
-  ABSEIL_VERSION: '20250512.1'
   # Upstream's Bazel build uses pybind11 2.13.6, which predates CPython 3.14 support.
   PYBIND11_VERSION: '3.1.0'
 
@@ -72,7 +70,12 @@ jobs:
 
         git fetch -q --no-tags origin "${RE2_TAG}"
         git checkout -q --detach FETCH_HEAD
-      cibw-environment-linux: "LIBRARY_PATH=/usr/local/lib LD_LIBRARY_PATH=/usr/local/lib ABSEIL_VERSION=20250512.1 PYBIND11_VERSION=3.1.0"
+
+        abseil="$(sed -nE 's/^bazel_dep\(name = "abseil-cpp", version = "([^"]+)"\).*/\1/p' MODULE.bazel)"
+        [[ -n "${abseil}" ]]
+        echo "ABSEIL_VERSION=${abseil}" >> "$GITHUB_ENV"
+      cibw-environment-linux: "LIBRARY_PATH=/usr/local/lib LD_LIBRARY_PATH=/usr/local/lib PYBIND11_VERSION=3.1.0"
+      cibw-environment-pass-linux: "ABSEIL_VERSION"
       cibw-package-dir: "python"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
       # Upstream builds the extension with Bazel, which publishes no riscv64
