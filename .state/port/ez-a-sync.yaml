@@ -1,37 +1,6 @@
-status: porting
-version: 0.34.2
-run: 53208858916
+status: queued
 notes: |
-  Port of ez-a-sync 0.34.2, PR #6728. It is still the latest on PyPI. No
-  riscv64 wheel upstream and none on RISE.
-
-  Build 53190090087 (attempt 1, head 200ba6a7) failed all six targets the
-  same way, after 30-40 min per job. Every wheel built. pytest gave 49-60
-  failures, all of them:
-  - wall-clock ceilings: test_cached_property_async (2.3-2.6 s vs 2.1),
-    test_singleton_meta_async (3.0-3.99 s vs 3), test_semaphore_cached_property
-    (up to 2.58 s vs 1.4) and, in one job, test_semaphore (5.88 s vs > 6).
-    The ~700 cooperative tests of the suite share one event loop, and that
-    load pushes them over on riscv64;
-  - test_create_task_skip_gc_until_done, which also fails on upstream's
-    ubuntu-latest pytest runs (49952214311, 40850146725: assert 1 == 0).
-    Upstream's pytest.yaml has never had a green run.
-  Deterministic on native runners, so no rerun.
-
-  Repair (commit "ez-a-sync: run the wall-clock tests apart"): the suite
-  runs with those tests deselected, then each timing test runs in its own
-  pytest invocation with upstream's ceilings; the gc test is deselected.
-  patches/ez-a-sync/0.34.2/0001 raises the 2.1 s ceiling of
-  test_cached_property_async to 3 s (a second run of its 2 s getter takes at
-  least 4 s), because it still reached 2.13 s alone under QEMU.
-
-  Local run in porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26
-  under QEMU, system cp312 and pip wheel (not cibuildwheel): build 49 min,
-  then the new test command with the patched tests: 601 passed, 1 skipped,
-  110 deselected (22 min), then 40, 20 and 49 passed in the isolated runs.
-  Exit 0. The manylinux/musllinux containers and cp311/cp313 are left to CI.
-
-  Next: if a timing test still overshoots in isolation on the native
-  runners, the ceiling is the problem, not concurrency; any other failure is
-  a real defect to repair.
+  Queued by the orchestrator. A blocked package waits for it:
+  - ez-a-sync==0.33.10, for evmspec
+  - ez-a-sync==0.34.2, for dank-mids
+  - ez-a-sync==0.34.2, for ypricemagic

@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 1.7.0
 notes: |
   Genuine gap: relate-db 1.7.0 (PyPI latest) ships cp39-abi3 wheels for
