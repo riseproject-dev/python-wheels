@@ -1,2 +1,27 @@
-status: queued
-worker: 53108650636
+status: blocked-on-dependency
+blocked_on:
+- dora-rs
+notes: |
+  Genuine gap. PyPI latest is 1.2.0 (requires-python >=3.11). Upstream ships cp311-abi3 wheels for
+  manylinux_2_28 and musllinux_1_2 on x86_64/i686/aarch64/armv7l, plus macOS/Windows, and a
+  self-contained sdist. There is no riscv64 wheel on PyPI or on pypi.riseproject.dev (simple page 404).
+  main has no docs/packages/dora-rs-cli.yaml, no build workflow and no package/dora-rs-cli pull request.
+  Blocker: the runtime dependency dora-rs (requires_dist 'dora-rs >= 0.3.9', 'uv') has no riscv64 wheel on
+  PyPI or RISE. Its port is itself status blocked (.state/port/dora-rs.yaml, draft PR 6581). Its musllinux leg
+  crashes with a riscv64 musl rustc SIGSEGV while compiling the cdylib (gotcha 639), and the maintainer
+  decided on 2026-12-27 to keep the musllinux row until a fixed rustc lands. The rest of the runtime tree is
+  available: uv 0.14.0 ships py3-none manylinux_2_31_riscv64 and musllinux_1_1_riscv64 wheels. dora-rs
+  also needs pyarrow, numpy and pyyaml, and RISE has cp311-cp315 wheels of each for manylinux and musllinux.
+  Condition that changes this: dora-rs publishes a riscv64 wheel. Then triage again.
+  Handoff for a later port:
+  - Build: maturin (pyproject requires maturin>=0.13.2), manifest-path apis/python/cli/Cargo.toml,
+    features pyo3/extension-module, a cp311-abi3 pyo3 extension with a console script dora = dora_cli:py_main.
+    It is built from the same Rust workspace (github.com/dora-rs/dora, tag v1.2.0) as dora-rs.
+  - Upstream recipe: .github/workflows/pip-release.yml at v1.2.0. It uses PyO3/maturin-action for the
+    repository matrix entry path apis/python/cli (name dora-rs-cli), with a manylinux job, a musllinux job
+    (manylinux: musllinux_1_2) and an armv7 musleabi job on messense/rust-musl-cross.
+  - Expected targets: 3.11-abi3:manylinux and 3.11-abi3:musllinux. The musllinux leg will very likely
+    hit the same rustc SIGSEGV as dora-rs (gotcha 639), since the cdylib is comparable.
+  - License discrepancy to settle when porting: the repository LICENSE and workspace Cargo.toml
+    (license = "Apache-2.0", which the CLI crates inherit) say Apache-2.0. apis/python/cli/pyproject.toml
+    and the PyPI metadata say MIT. docs/packages/dora-rs.yaml uses Apache-2.0.
