@@ -60,10 +60,13 @@ jobs:
       cibw-test-requires: "pytest numpy"
       # The newest pydantic-core has no musllinux riscv64 wheel: let pip fall back to an older pydantic instead of compiling it.
       cibw-test-environment: "PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true PIP_ONLY_BINARY=pydantic-core"
-      cibw-test-sources: "tests pyproject.toml"
+      # test_solver_config_contract.py reads the guides under docs/use-cases/.
+      cibw-test-sources: "tests docs/use-cases pyproject.toml"
+      # Upstream's prebuilt musllinux wheel ships no C++ headers (setup.py, PREBUILT_FOR_MUSL), so compiling a model
+      # or a cost library of your own is not offered there: its tests only run against the manylinux wheels.
       cibw-test-command: >-
         python -c "import optimaru; optimaru._import_all(); print(len(optimaru.__all__), 'use cases OK')" &&
-        python -m pytest -q -p no:cacheprovider optimaru/tests/*/ optimaru/tests/test_solve_contract.py optimaru/tests/test_solver_config_contract.py optimaru/tests/test_constraints_contract.py optimaru/tests/test_api.py
+        python -m pytest -q -p no:cacheprovider optimaru/tests/*/ optimaru/tests/test_solve_contract.py optimaru/tests/test_solver_config_contract.py optimaru/tests/test_constraints_contract.py optimaru/tests/test_api.py${{ matrix.platform == 'musllinux' && ' --ignore=optimaru/tests/modeling/test_compiler.py --ignore=optimaru/tests/modeling/test_compiled.py --ignore=optimaru/tests/modeling/test_cost_library.py' || '' }}
 
   publish:
     name: Publish optimaru ${{ matrix.version }}
