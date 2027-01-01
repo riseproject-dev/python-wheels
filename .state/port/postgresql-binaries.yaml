@@ -1,2 +1,40 @@
-status: queued
-worker: 53104304950
+status: blocked
+notes: |
+  Vendored prebuilt binary with no riscv64 release asset (gotchas 35, 157, 524).
+  No package file written.
+
+  PyPI: latest 18.6.0 (requires-python >=3.12). It has no sdist and five
+  wheels, all py3-none-<platform>: manylinux_2_17_{x86_64,aarch64},
+  macosx_10_9_x86_64, macosx_11_0_arm64 and win_amd64. There is no riscv64
+  wheel on PyPI, and pypi.riseproject.dev/simple/postgresql-binaries/ returns
+  404. main has no build workflow and no package file for it, and no
+  package/postgresql-binaries pull request exists.
+
+  Payload: the x86_64 wheel holds postgresql_binaries/__init__.py (about 600
+  bytes of pure Python that unpacks the archive on the first bin() call),
+  py.typed and postgresql-18.6.0-x86_64-unknown-linux-gnu.tar.gz (12 MB).
+  Nothing is compiled. Upstream (github.com/leontrolski/postgresql-binaries,
+  .github/workflows/publish.yml) curls
+  github.com/theseus-rs/postgresql-binaries/releases/download/<ver>/postgresql-<ver>-<llvm-triple>.tar.gz
+  into src/postgresql_binaries/, sets the version in pyproject.toml, builds
+  with uv_build, and retags the wheel with "wheel tags --platform-tag". Its
+  hand-written arch table has five rows and no riscv64 row. The distribution
+  version is the PostgreSQL/theseus release version (pinned, not a rolling URL).
+  The license in its LICENSE file is PostgreSQL-style (Copyright (c) 2024,
+  leontrolski).
+
+  Blocker: theseus-rs/postgresql-binaries releases 18.6.0 and 17.11.0
+  (2026-08-15) publish Linux assets for aarch64, arm/armv5te/armv7, i586/i686,
+  mips64, powerpc64le, s390x and x86_64, with both gnu and musl variants for
+  most of them, and none for riscv64. Its targets.json at HEAD lists only
+  {x86_64,aarch64}-unknown-linux-{gnu,musl}, the two Apple targets and the two
+  Windows targets. A GitHub issue search for "riscv" in that repo finds
+  nothing. This repo would have to compile PostgreSQL itself and ship a
+  payload that differs from every other wheel of the distribution. Gotcha 524
+  says that is not ours to do.
+
+  Condition to requeue: theseus-rs/postgresql-binaries publishes a
+  postgresql-<ver>-riscv64gc-unknown-linux-gnu.tar.gz release asset, ideally
+  with a -musl one too. After that the port is a download-and-retag: mirror
+  upstream publish.yml with a riscv64 platform tag, and smoke-test with
+  initdb, pg_ctl start and a SELECT.
