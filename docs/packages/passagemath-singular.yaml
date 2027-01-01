@@ -63,14 +63,49 @@ versions:
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
 - version: 10.8.17
+  tag: passagemath-singular-v10.8.17-20270101071215
   files:
   - python: 3.11:manylinux
+    filename: passagemath_singular-10.8.17-cp311-cp311-manylinux_2_39_riscv64.whl
+    sha256: f122c9cd5718d2d12b970f27ad6eeb724d7df0968498a0939e06bc9c73db1021
+    requires-python: <3.15,>=3.11
   - python: 3.11:musllinux
+    filename: passagemath_singular-10.8.17-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: a19e1f03c1a3617e98b7cf809e9cbf6d0a120e0ca93528739ec27724ceefd447
+    requires-python: <3.15,>=3.11
   - python: 3.12:manylinux
+    filename: passagemath_singular-10.8.17-cp312-cp312-manylinux_2_39_riscv64.whl
+    sha256: 64e769caeb97be9a985a22c5dfe6dd48d05101c195327db09b7d44005c250adf
+    requires-python: <3.15,>=3.11
   - python: 3.12:musllinux
+    filename: passagemath_singular-10.8.17-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: 9cf41b13b8c43e1e4da4fad33e88730aedfcdb4631d6ad12074ee892d2bfec04
+    requires-python: <3.15,>=3.11
   - python: 3.13:manylinux
+    filename: passagemath_singular-10.8.17-cp313-cp313-manylinux_2_39_riscv64.whl
+    sha256: 0211426def9b2464d88148a6c2f61bb694349be68229384f445efb46202161c2
+    requires-python: <3.15,>=3.11
   - python: 3.13:musllinux
+    filename: passagemath_singular-10.8.17-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: a05c7a5a7f16ec911a60b7199095db3a9ca83136946445f96197e47004ab1df1
+    requires-python: <3.15,>=3.11
   - python: 3.14:manylinux
+    filename: passagemath_singular-10.8.17-cp314-cp314-manylinux_2_39_riscv64.whl
+    sha256: 3b16eaed8e5f9a8f1868bf7660d369a7b45a3a9a9a47a0d444b46f58401cbc8c
+    requires-python: <3.15,>=3.11
   - python: 3.14:musllinux
+    filename: passagemath_singular-10.8.17-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 12d448fc0b3171f1194ae1556dcdeb62937561a97fb2404dec24aaa5d80545fa
+    requires-python: <3.15,>=3.11
   - python: 3.14t:manylinux
+    filename: passagemath_singular-10.8.17-cp314-cp314t-manylinux_2_39_riscv64.whl
+    sha256: 9d16953a1cd36040331b41ffa9288221a91dc3bd878272708fb0ac7acc900efc
+    requires-python: <3.15,>=3.11
   - python: 3.14t:musllinux
+    filename: passagemath_singular-10.8.17-cp314-cp314t-musllinux_1_2_riscv64.whl
+    sha256: 428e5f3977fe56197d909baf98ec609aa9b2ce960aa2c93a96f8a894a3dfa322
+    requires-python: <3.15,>=3.11
+  gpl-sources:
+    filename: gpl-sources.tar
+    description: gcc, gmp, mpfr, readline, ncurses, Singular, cddlib, FLINT, NTL and
+      gf2x
