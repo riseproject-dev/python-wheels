@@ -3,9 +3,20 @@ source-code: https://github.com/mbachry/php2json
 license: MIT
 versions:
 - version: '0.2'
+  tag: php2json-v0.2-20270101204436
   files:
   - python: 3.11:manylinux
+    filename: php2json-0.2-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a6175b9d41ded5536614fd88824d24e2395f76feee1d8c96205de655eaf32f2a
   - python: 3.12:manylinux
+    filename: php2json-0.2-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 17fd0ae243c10c8137264bb5c6481dd4c014c2b26a51fe84240e1e9869080888
   - python: 3.13:manylinux
+    filename: php2json-0.2-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 295711cc8f7e04f83f0d0ee11bf6907756461d50b6aba347b27d7dea8e435818
   - python: 3.14:manylinux
+    filename: php2json-0.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: dae8376b0e6cce88eceedbf66438e3eea23587424dbc8e18cdb786ebfa0a91a6
   - python: 3.15:manylinux
+    filename: php2json-0.2-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: a7dbfb5325dc36f8c2897032aa449444b26e48535cf892560f5da0aee0e458fe
