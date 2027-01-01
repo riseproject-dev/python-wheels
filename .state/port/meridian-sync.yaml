@@ -1,2 +1,45 @@
-status: queued
-worker: 53104260983
+status: triaged
+version: 0.46.9
+notes: |
+  Gap: 0.46.9 (latest on PyPI, uploaded 2026-12-31) ships py3-none wheels for
+  manylinux x86_64/aarch64 and macOS x86_64/arm64 plus an sdist. It has no riscv64
+  and no musllinux wheel. The wheel is a maturin `bindings = "bin"` package with two
+  stripped Rust executables, `meridian-sync` and `meridian-mcp`. It has no Python
+  extension, so the riscv64 wheel tag is py3-none-manylinux_*_riscv64. The
+  requires-python is >=3.12, and check_versions gives one target: 3.12:manylinux.
+  meridian-cli pins meridian-sync exactly, at the same version.
+
+  Source: https://github.com/haowjy/meridian-cli, tag v0.46.9, in the
+  crates/meridian-sync/ subdirectory. It is a standalone Cargo project with its own
+  Cargo.lock, outside the root workspace. The PyPI sdist is that directory.
+
+  Upstream recipe: .github/workflows/release.yml, job `sync-wheels`. It runs
+  PyO3/maturin-action `build --release --out dist` with `manylinux: auto` and
+  `working-directory: crates/meridian-sync`, with CARGO_HTTP_MULTIPLEXING=false and
+  CARGO_NET_RETRY=10. The smoke test on the built wheel is
+  `uv run --isolated --no-project --with dist/*.whl meridian-sync version` and the
+  same for `meridian-mcp version`. The crate tests are in rust.yml, job `engine`:
+  `cargo test --locked --workspace`. The tests of crates/meridian-sync are
+  tests/pass.rs and tests/daemon_exit.rs, which drive git, so git must be on the
+  runner. In the sdist, run them with `cargo test --locked`.
+
+  Dependency audit: there are no Python runtime dependencies (requires_dist is empty).
+  The build needs only maturin>=1.0,<2.0, and PyPI has
+  maturin 1.17.3 py3-none-manylinux_2_31_riscv64. The Cargo.lock crates are
+  ignore, notify 8 (inotify on Linux), libc, rustix/linux-raw-sys, serde,
+  serde_json, walkdir, crossbeam, regex and tempfile. They are all pure Rust or
+  libc, with no vendored C, no prebuilt binaries, and no CUDA or SIMD-only code
+  paths. The macOS, Windows and wasi crates are target-gated. No blocker was found.
+
+  License: Apache-2.0. The only license text in the repository at v0.46.9 is the
+  root LICENSE, Apache License 2.0. It was relicensed from MIT in commit 7d0f99cc68
+  on 2026-04-08, and the README's License section says Apache 2.0. The
+  meridian-sync crate was created on 2026-11-19 (#999), after the relicense.
+  Its Cargo.toml, pyproject.toml and the PyPI metadata still say MIT, which is
+  stale. The sdist ships no license file. Risk for the port: make sure the
+  LICENSE from the tag ends up in the wheel, or in the published artifacts
+  alongside it.
+
+  Risks: the source is in a subdirectory of the tag, so build from the sdist or
+  from crates/meridian-sync. The project is Alpha and releases often, several
+  times a day in late December 2026.
