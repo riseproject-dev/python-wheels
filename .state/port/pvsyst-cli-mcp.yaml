@@ -1,2 +1,20 @@
-status: queued
-worker: 53114174768
+status: no-gap
+notes: |
+  Triaged 2027-01-01 against PyPI 0.240.0 (latest). The release ships an sdist and
+  one wheel, pvsyst_cli_mcp-0.240.0-cp310-abi3-win_amd64.whl, and no Linux wheel on
+  any architecture (gotcha 50). Upstream dropped Linux on purpose. Releases up to
+  0.100.0 also had a manylinux2014_x86_64 wheel, and some had a macOS arm64 wheel.
+  Every release from 0.101.1 on is win_amd64 only.
+  Release 0.240.0 is Windows-only by design. The pyproject.toml in the sdist has the
+  only OS classifier "Operating System :: Microsoft :: Windows". Its only native engine
+  entry point is "windows = pvsyst_auto.native.engine:WindowsEngine". The README says:
+  "Use a tested Windows wheel and a licensed PVsyst 8 installation for native
+  simulation". PVsyst is a proprietary Windows x64 desktop application.
+  The package is built with maturin and pyo3. It has a Rust extension,
+  pvsyst_auto._core_rs, and it builds from source with MIT license
+  (github.com/Anonymousnake/pvsyst-cli-mcp). riscv64 Linux users are in the same
+  position as x86_64 and aarch64 Linux users: no wheel, only the sdist, and no PVsyst
+  to drive. pypi.riseproject.dev/simple/pvsyst-cli-mcp/ returns 404. main has no
+  build workflow, no package file and no package/pvsyst-cli-mcp pull request.
+  Revisit only if upstream publishes manylinux or musllinux wheels for another
+  architecture again.
