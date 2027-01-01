@@ -71,6 +71,9 @@ jobs:
           export "$pw_key"
         done < "$GITHUB_ENV"
       cibw-build: "${{ matrix.python }}-${{ matrix.platform }}_riscv64"
+      # Upstream's pyproject test-command aims at {project}/test, but the source is
+      # checked out in ncompress/, so {project} misses it (gotcha 5).
+      cibw-test-command: "pytest {package}/test --color=yes -v"
       cibw-musllinux-riscv64-image: "quay.io/pypa/musllinux_1_2_riscv64"
 
   verify_wheels:
