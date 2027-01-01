@@ -1,4 +1,4 @@
-status: triaged
+status: porting
 version: 0.4.0
 notes: |
   Genuine riscv64 gap. PyPI 0.4.0 (latest, 2025) ships cp310-abi3 wheels for
