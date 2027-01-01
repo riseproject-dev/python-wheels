@@ -1,60 +1,37 @@
 status: porting
 version: 3.9.3
-run: 53184321905
-worker: 53210396064
+run: null
 notes: |
-  Port committed on the local package/pyvalhalla (one commit): the workflow,
-  patches/pyvalhalla/{3.9.0,3.9.1,3.9.3}/0001-pyproject-ship-vendored-library-licences.patch
-  (license-files COPYING -> COPYING*, Upstream-Status: Inappropriate) and
-  patched: true on the three pending versions. The next step is the build that
-  the orchestrator dispatches on the pull request with version 3.9.3.
+  PR #6724 (draft). Build run 53184321905 on 19ed1fa6 (attempt 1): sdist,
+  image, GPL sources and the cp312-abi3-manylinux_riscv64 wheel build (2h20m)
+  green; the test job failed after 2.5 min: `python -m valhalla
+  valhalla_service -h` in test_pyvalhalla_package.sh died with SIGSEGV. The
+  import test of GraphId passed.
 
-  Gap (checked 2027-01-01): PyPI 3.9.3 ships cp312-abi3 manylinux_2_28
-  x86_64/aarch64, macOS and Windows wheels only. Nothing on pypi.riseproject.dev.
+  Diagnosis (gotcha 595), from the wheel artifact: every valhalla/bin/*
+  executable is ET_EXEC with its first LOAD at 0xc000-0xe000 and RPATH
+  $ORIGIN/../../pyvalhalla.libs. riscv64 ld links non-PIE at 0x10000
+  (= vm.mmap_min_addr) and auditwheel's patchelf prepends a segment below it,
+  so the kernel kills the process at exec. Deterministic, not a flake.
 
-  Workflow shape: build_sdist (ubuntu-latest, python -m build --sdist from the
-  tag with submodules, like upstream), build_image (riscv64, one job, GHA cache
-  scope manylinux_2_39_riscv64_valhalla), build_wheels (patched sdist,
-  cibuildwheel v4.2.0 in that image, upstream's before-build with {package}
-  paths plus copying /opt/licenses/COPYING.*), test_wheels
-  (python:3.12-slim-trixie container: upstream's test-command,
-  test_pyvalhalla_package.sh, then the Utrecht tiles built with the wheel's
-  tools and upstream's test/bindings/python unittest suite; numpy for the
-  typing extra comes from the RISE index with prefer-binary), gpl_sources
-  (source rpms of the copyleft libraries plus the zeromq, czmq, freexl,
-  librttopo and libspatialite tarballs), publish.
+  Fix (commit "pyvalhalla: raise the text base of the bundled executables"):
+  CIBW_ENVIRONMENT keeps upstream's LD_LIBRARY_PATH and adds
+  LDFLAGS=-Wl,-Ttext-segment=0x200000; the wheel check now asserts that every
+  bundled executable is ET_DYN or has its lowest LOAD >= 0x10000.
 
-  Image: quay.io/pypa/manylinux_2_39_riscv64 plus Rocky 10 rpms (sqlite, geos
-  3.13.1, proj 9.6.0, protobuf 3.19.6, boost 1.83, curl, tiff, lz4, libxml2)
-  and from source: PUC Lua 5.1.5 with Lua BitOp 1.0.3 behind a luajit.pc (LuaJIT
-  has no riscv64 backend; graph.lua uses bit.bor, which plain Lua 5.1 lacks),
-  zeromq 4.3.5, czmq 4.2.1, prime_server 0.7.2, libgeotiff 1.7.4, readosm
-  1.1.0a, minizip (zlib 1.3.1 contrib), freexl 2.0.0, librttopo 1.1.0,
-  libspatialite 5.1.0, spatialite-tools 5.1.0. The last layer unpacks
-  /opt/_internal/static-libs-for-embedding-only.tar.xz, as upstream's
-  valhalla/manylinux fork keeps libpython*.a: without it
-  find_package(Python ... Development) fails, and nanobind silently builds the
-  non-stable-ABI extension (the wheel check asserts _valhalla.abi3.so).
+  Local validation (22:35-23:00 UTC, about 25 min):
+  - the failing artifact wheel under QEMU in python:3.12-slim-trixie runs
+    valhalla_service -h fine: qemu-user does not enforce mmap_min_addr, so the
+    exec failure cannot be reproduced there.
+  - the new wheel check rejects that artifact
+    (valhalla_add_landmarks, ET_EXEC, 0xe000).
+  - in quay.io/pypa/manylinux_2_39_riscv64@sha256:c5517da0eb76ad4e0e4dfc17b242be829ee1724081ad0e5f3b86861ed6e9ef21
+    under QEMU, a CMake C++ executable after patchelf --set-rpath has its
+    first LOAD at 0xf000 without the flag and 0x1ff000 with LDFLAGS exported.
+  - the full wheel rebuild (2h20m native, 4 cores here) was not rerun
+    locally; the rebuild, the wheel check and the tests are left to CI.
+  - workflow YAML parses; check_port_pr_scope and check_no_ai_attribution pass.
 
-  Local validation (budget 16:44-18:44 UTC):
-  - riscv64 image built under QEMU in about 46 minutes with the same
-    Dockerfile (base digest
-    sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420).
-    Its licence sweep collected 46 COPYING.* files.
-  - x86_64 rehearsal of the same Dockerfile on rockylinux:10: the patched
-    sdist built a wheel in 11 minutes; upstream's test script and all 80
-    upstream binding tests passed in python:3.12-slim-trixie, with no Lua
-    exception. The tiles match those built by upstream's LuaJIT wheel: same
-    node, edge, sign, restriction and turn-lane counts in every tile.
-  - riscv64 cibuildwheel in the image under QEMU: configure found every
-    dependency and Python with SABIModule, and the build compiled 144/291
-    targets with no error, nanobind-static-abi3 included, in about 20 minutes before
-    the budget ran out. Linking, auditwheel, the wheel check and the tests are
-    left to CI.
-  - The workflow parses and passes actionlint (only the repo-wide $/ and
-    runner-label notices). check_port_pr_scope, check_no_ai_attribution and
-    check_patch pass. The source rpm names of gpl_sources all resolve.
-
-  Risks for CI: the runtime of the wheel build on the riscv64 runner (about
-  291 C++ targets; timeout 600 minutes), and the test_wheels container job.
-  PyPI's latest release is 3.9.3, the version of this port.
+  Next: the orchestrator builds 3.9.3 on the new head. If test_wheels fails
+  again, read the log of test_pyvalhalla_package.sh and of the unittest suite
+  on the Utrecht tiles.
