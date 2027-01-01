@@ -1,6 +1,4 @@
-status: blocked-on-dependency
-blocked_on:
-- adbc-driver-manager==1.13.0
+status: queued
 notes: |
   Genuine riscv64 gap. Latest PyPI release is 2.0.19 (requires-python >=3.10).
   It ships only py3-none-<platform> wheels (manylinux x86_64/aarch64, macOS,
@@ -46,3 +44,5 @@ notes: |
   - Tests upstream runs on the wheel (ci.yml wheel-python-versions): pip
     install dist/*.whl pytest "gizmosql>=1.42.2,<2" cryptography, then
     python -m pytest tests. On riscv64, select the unit tests only.
+
+  Unblocked by the orchestrator: adbc-driver-manager==1.13.0 now available.
