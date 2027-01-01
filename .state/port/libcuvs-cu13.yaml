@@ -1,2 +1,22 @@
-status: queued
-worker: 53116414640
+status: blocked
+notes: |
+  Blocked: the package requires CUDA, and NVIDIA ships no riscv64 CUDA toolkit,
+  driver or runtime libraries. Checked 2027-01-01.
+
+  - Latest PyPI release 26.12.0 (NVIDIA/cuvs, Apache-2.0) ships only two
+    ~216 MB native payload wheels, py3-none-manylinux_2_27/2_28 x86_64 and
+    aarch64, and no sdist. Nothing on pypi.riseproject.dev (404), no
+    build-libcuvs-cu13.yml on main, no package/libcuvs-cu13 pull request.
+  - Requires-Dist, all unconditional: cuda-toolkit[cublas,curand,cusolver,
+    cusparse,nvrtc]==13.*, nvidia-nccl-cu13>=2.19, nvidia-nvjitlink>=13.4,<14,
+    libraft-cu13==26.12.*, librmm-cu13==26.12.*, libkvikio-cu13==26.12.*,
+    cuda-pathfinder. The NVIDIA runtime wheels (nvidia-nccl-cu13 2.32.7,
+    nvidia-nvjitlink 13.5.79, nvidia-cublas 13.11.0.59) have only x86_64,
+    aarch64 and Windows wheels: they are NVIDIA binary redistributables, not
+    buildable from source.
+  - cuVS is RAPIDS' GPU vector-search library: libcuvs.so is its CUDA kernels,
+    with no CPU backend. Same verdict as libcuvs-cu12 and cuvs-cu12 (blocked).
+  - Not blocked-on-dependency: the missing piece is a riscv64 CUDA toolkit and
+    driver from NVIDIA, not a PyPI distribution this project can port.
+  Revisit only if NVIDIA ships riscv64 CUDA 13 (toolkit, driver and the
+  nvidia-* runtime wheels).
