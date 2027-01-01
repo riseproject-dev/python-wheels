@@ -96,10 +96,17 @@ jobs:
           echo "value=python${v:0:1}.${v:1}" >> "$GITHUB_OUTPUT"
           echo "prefix=/opt/python/cp${v%t}-${{ matrix.python }}" >> "$GITHUB_OUTPUT"
 
+      # rustup's musl-hosted riscv64 rustc hangs (gotchas 636 and 639): 2.1.0
+      # runs 53055242258 and 53084753918 had 2 of 4, then 3 of 5, musllinux
+      # legs silent inside rustc until the 60 min limit, at a different crate
+      # each time, while every manylinux leg built in about 8 min. So
+      # musllinux builds with Alpine's rustc, as build-openrsxl.yml does. Its
+      # host triple is not the rustup target name, so it gets no --target.
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1.51.0
         with:
-          target: riscv64gc-unknown-linux-${{ matrix.platform == 'manylinux' && 'gnu' || 'musl' }}
+          target: ${{ matrix.platform == 'manylinux' && 'riscv64gc-unknown-linux-gnu' || '' }}
+          before-script-linux: ${{ matrix.platform == 'musllinux' && 'apk add --no-cache cargo && rustup toolchain link alpine /usr && export RUSTUP_TOOLCHAIN=alpine' || '' }}
           args: --release --out dist -i ${{ steps.interp.outputs.value }}
           manylinux: ${{ matrix.platform == 'manylinux' && '2_39' || 'musllinux_1_2' }}
           # The action maps no musllinux image for a riscv64 host.
