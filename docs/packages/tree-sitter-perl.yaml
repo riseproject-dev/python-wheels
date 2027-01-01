@@ -1,0 +1,8 @@
+package-name: tree-sitter-perl
+source-code: https://github.com/tree-sitter-perl/tree-sitter-perl
+license: MIT
+versions:
+- version: 2.1.4
+  files:
+  - python: 3.11-abi3:manylinux
+  - python: 3.11-abi3:musllinux
