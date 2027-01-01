@@ -17779,8 +17779,8 @@
   {
    "downloads": 78742,
    "name": "rdp-kit-client",
-   "css_class": "pure-py",
-   "icon": "\ud83d\udc0d",
+   "css_class": "warning",
+   "icon": "\u2717",
    "riscv64_wheel": false,
    "rise_registry": false
   },
@@ -18305,5 +18305,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 01 January 2027, 16:03:47 UTC"
+ "last_update": "Friday, 01 January 2027, 16:12:13 UTC"
 }
