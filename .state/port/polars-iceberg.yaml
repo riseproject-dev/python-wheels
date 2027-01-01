@@ -1,2 +1,51 @@
-status: queued
-worker: 53133827385
+status: triaged
+version: 0.1.1
+notes: |
+  Gap: polars-iceberg 0.1.1 (latest on PyPI, released 0.1.0 and 0.1.1 only)
+  ships cp310-abi3 wheels for manylinux/musllinux x86_64+aarch64, macOS and
+  Windows, plus an sdist; no riscv64 wheel on PyPI, nothing on
+  pypi.riseproject.dev (404), no build workflow on main, no package/polars-iceberg
+  pull request. It is the native Iceberg scan-planning plugin that
+  `polars[iceberg]` / `polars.scan_iceberg` loads (a PyCapsule plugin);
+  requires_dist is empty, requires-python >=3.10.
+
+  Source: https://github.com/pola-rs/polars, tag polars-iceberg-0.1.1
+  (d472de9d3312b4c16b1e5944f7d8e804e48d6f10). License MIT (LICENSE at the
+  tag and in the sdist: Ritchie Vink, portions NVIDIA).
+
+  Build: maturin (>=1.15,<2; upstream pins maturin 1.15.0) with
+  `--manifest-path py-polars/polars-iceberg/Cargo.toml`, root pyproject.toml,
+  module polars_iceberg (cdylib `_lib`). pyo3 0.30.1 with `abi3-py310` in both
+  py-polars/polars-iceberg/Cargo.toml and crates/polars-iceberg/Cargo.toml:
+  the 3.11-abi3 targets need that feature raised to `abi3-py311` (patch or
+  sed) so the wheel is genuinely cp311-abi3, then check the emitted tag.
+  Upstream recipe: .github/workflows/release-polars-iceberg.yml at the tag
+  (PyO3/maturin-action, manylinux: auto, `--profile dist-release`, one wheel
+  per target; musl targets built but not tested upstream). It sets
+  POLARS_ICEBERG_BUILD_COMMIT to the released commit and forwards it into the
+  container (`docker-options: -e POLARS_ICEBERG_BUILD_COMMIT`); it is baked in
+  via option_env! as `polars_iceberg.__build_commit__`, which Polars compares
+  with its own sources. Set it to d472de9d3312b4c16b1e5944f7d8e804e48d6f10.
+  Reference in this repo: build-polars-runtime.yml (same workspace, same
+  dist-release profile, already builds on riscv64) and build-polars-cloud.yml.
+
+  Native dependency audit (crates/polars-iceberg): polars-arrow/-error/-utils/
+  -io-ext-ffi (workspace crates, already built for riscv64 by
+  build-polars-runtime), flate2 with zlib-rs, zstd (zstd-sys, C), snap,
+  tokio, serde_json, chrono. No arch-specific code or prebuilt blobs in the
+  sdist. Cargo.lock is the whole workspace lock (ring, aws-lc-sys, mimalloc,
+  jemalloc appear there), but this crate's graph should not pull them; verify
+  with `cargo tree`. Build deps: maturin has a riscv64 py3-none wheel on PyPI;
+  Rust via rustup.
+
+  Tests upstream runs on its wheels: `python -c 'import polars_iceberg'` and
+  a check that `polars_iceberg.__build_commit__` equals the build commit.
+  test-polars-iceberg.yml (main) also runs
+  .github/scripts/smoke_test_polars_iceberg.py with polars (>=2.1.0),
+  pyiceberg[sql-sqlite]==0.12.* and pyarrow. On RISE: polars-runtime-32/64
+  2.1.0, pyiceberg 0.12.0 (cp312/cp313 only), pyarrow and sqlalchemy have
+  riscv64 wheels, so the smoke test is possible on cp312/cp313 but optional;
+  the import plus __build_commit__ check is the baseline.
+
+  Risks: Rust compile time of the polars-arrow subset (long, not the full
+  polars build); the musllinux job must build inside a musllinux image.
