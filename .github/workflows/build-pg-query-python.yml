@@ -62,6 +62,11 @@ jobs:
         curl -fsSL --retry 5 -o LICENSE.postgres https://raw.githubusercontent.com/postgres/postgres/REL_16_1/COPYRIGHT
         echo "1a7d13c3ab31961b91ba256f77d6e82e0b54bf992253060fe93bdb5466df416a  LICENSE.postgres" | sha256sum -c -
       cibw-build: ${{ matrix.python }}-${{ matrix.platform }}_riscv64
+      # Upstream's before-all is "yum install -y git || apt-get update &&
+      # apt-get install -y git", which sh reads as (yum || apt-get update) &&
+      # apt-get install: after yum succeeds it still runs apt-get, which the
+      # manylinux image lacks (exit 127). Only its yum branch applies here.
+      cibw-before-all-linux: yum install -y git
       cibw-environment-linux: LIBPG_QUERY_TAG=16-5.2.0 PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple
       cibw-test-requires: pytest
       cibw-test-sources: tests
@@ -94,7 +99,8 @@ jobs:
           import os, re, sys, zipfile
           (whl,) = sys.argv[1:]
           tag = os.environ["WHEEL_TAG"]
-          pattern = rf"pg_query_python-[^-]+-{tag}-{tag}-{os.environ['PLATFORM']}_\d+_\d+_riscv64\.whl"
+          platform = rf"{os.environ['PLATFORM']}_\d+_\d+_riscv64"
+          pattern = rf"pg_query_python-[^-]+-{tag}-{tag}-{platform}(\.{platform})*\.whl"
           assert re.fullmatch(pattern, os.path.basename(whl)), whl
           with zipfile.ZipFile(whl) as zf:
               header = zf.read("pg_query/libpg_query.so")[:20]
