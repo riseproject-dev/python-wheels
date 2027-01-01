@@ -26,24 +26,45 @@ versions:
     sha256: 3455ef800c5469dac29eda82d33830759c06eb73e316963c9d943e74d534642f
 - version: 1.0.7
   license: 'PSFL (Keccak: CC0 1.0 Universal)'
-  tag: safe-pysha3-v1.0.7-20261017041128
+  tag: safe-pysha3-v1.0.7-20270101140040
   files:
   - python: 3.11:manylinux
+    filename: safe_pysha3-1.0.7-cp311-cp311-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 353f4d2d26b18ab12b1635073914ff07edbf1a16c53a55618bb524dda33eefd2
+    requires-python: '>=3.10'
   - python: 3.11:musllinux
+    filename: safe_pysha3-1.0.7-cp311-cp311-musllinux_1_2_riscv64.whl
+    sha256: dee966cdca8f25c7c1ebb1addc354ca506cd4543870609c884d1925319fde5f4
+    requires-python: '>=3.10'
   - python: 3.12:manylinux
     filename: safe_pysha3-1.0.7-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: fa5b7bd7bd87fd7ba8c62cb013c690de2d7c6d1b81c179631836e04b56da45aa
+    sha256: b66da0065ded9592fe75caf32016a7006c64b940f94cbcaa18869927b8af7203
     requires-python: '>=3.10'
   - python: 3.12:musllinux
+    filename: safe_pysha3-1.0.7-cp312-cp312-musllinux_1_2_riscv64.whl
+    sha256: ecffc154bc1c689b8c5f3b43f5b5846161460ba99ab1f175a972a724f6af79cc
+    requires-python: '>=3.10'
   - python: 3.13:manylinux
     filename: safe_pysha3-1.0.7-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 389525e1d206ac5f72efacebe9a922e5460ec6f4499c4776e82a5d05039a8ac6
+    sha256: 02d12580fcc60fe1bcf341add502e0b73eb1db233f0e0b2dbcbad80ac9fdd22e
     requires-python: '>=3.10'
   - python: 3.13:musllinux
+    filename: safe_pysha3-1.0.7-cp313-cp313-musllinux_1_2_riscv64.whl
+    sha256: 8634c1c4fe90aaa40f957bcd78296dddcf9b781966621cb0b5e703db8377211c
+    requires-python: '>=3.10'
   - python: 3.14:manylinux
     filename: safe_pysha3-1.0.7-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
-    sha256: 150431f5b3a509b96375304ff141db9292b8712575b3d774698d14638dceff59
+    sha256: ca7f31dd47b94d2251b63c0ad1ce66711bff7021dd3408b6f328e8dbd4cb6428
     requires-python: '>=3.10'
   - python: 3.14:musllinux
+    filename: safe_pysha3-1.0.7-cp314-cp314-musllinux_1_2_riscv64.whl
+    sha256: 182670bd30b541582cc22fc876539b9a57c2b02ea6e89b012dbd6a8e6e970a67
+    requires-python: '>=3.10'
   - python: 3.15:manylinux
+    filename: safe_pysha3-1.0.7-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 21da14264e71347477e8ebb2fedf5e797a1a20c035595621c6222402b2b3964f
+    requires-python: '>=3.10'
   - python: 3.15:musllinux
+    filename: safe_pysha3-1.0.7-cp315-cp315-musllinux_1_2_riscv64.whl
+    sha256: ffb21917fb5da32d5e87b570a9a90bc11da9fcade5f6fe39cfbe7bcea33f1ad1
+    requires-python: '>=3.10'
