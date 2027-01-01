@@ -1,35 +1,29 @@
 status: porting
 version: 0.0.37
 run: 53137570486
-worker: 53140226743
+rerun: true
 notes: |
   Wanted by pulserver (blocked_on blochsim==0.0.37). PyPI latest is still
-  0.0.37; pypi.riseproject.dev has no blochsim (404). No earlier
-  package/blochsim branch or pull request existed.
+  0.0.37; pypi.riseproject.dev has no blochsim yet. Draft PR #6710 on
+  package/blochsim (head 1fbfb48ec) adds build-blochsim.yml on
+  _build-cibuildwheel.yml (setup rows cp311-abi3 manylinux and musllinux)
+  and patches/blochsim/0.0.37/0001-target-the-cpython-3.11-stable-abi.patch.
+  No review feedback; PR checks green.
 
-  Port: package/blochsim adds .github/workflows/build-blochsim.yml on
-  _build-cibuildwheel.yml (upstream tag v0.0.37, setup matrix rows
-  cp311-abi3 manylinux and musllinux) and
-  patches/blochsim/0.0.37/0001-target-the-cpython-3.11-stable-abi.patch
-  (BLOCHSIM_ABI3_VERSION 3.10 -> 3.11 in CMakeLists.txt, wheel.py-api
-  cp310 -> cp311). SETUPTOOLS_SCM_PRETEND_VERSION_FOR_BLOCHSIM pins the
-  version of the patched, dirty tree. Tests: upstream's
-  scripts/check_wheel.py through cibuildwheel on manylinux (installs torch,
-  scipy, numpy, matplotlib from RISE wheels, no sdist built), and, as
-  upstream, on the musllinux wheel in python:3.12-alpine with --no-deps.
-  The musllinux wheel vendors libstdc++ and libgcc_s, so the workflow has a
-  gpl_sources job (packages: gcc) passed to publish.
+  Build run 53137570486 (attempt 1): both wheel jobs green (manylinux and
+  musllinux built and tested). Only the shared "Collect GPL sources" job
+  failed, in actions/collect-gpl-sources: dnf in
+  quay.io/pypa/manylinux_2_39_riscv64 failed with "Cannot prepare internal
+  mirrorlist: No URLs in mirrorlist" for repo baseos, so no gcc .src.rpm
+  was downloaded. Reproduced locally under QEMU (image digest
+  sha256:007f04000dfbb84174d3622758ae6899495853f1b5d2eb150bbc5297b8e28420)
+  in about 2 minutes. Cause: mirrors.rockylinux.org/mirrorlist answered
+  "FAILED TO CONSTRUCT FALLBACK" for BaseOS-10 on riscv64 and on x86_64
+  alike, while dl.rockylinux.org served BaseOS riscv64 and source repomd.xml
+  (HTTP 200). This is a Rocky mirror-manager outage, not a defect of this
+  workflow. No commit, so rerun: true was requested for the failed jobs.
 
-  Local run (porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:a97d431e99eafec653baab82c1e62e7a681c89f83b62894a54e4c5c59ad02f26,
-  cibuildwheel 4.2.0 as in the reusable workflow, under QEMU): manylinux
-  cp311 built and tested in 25 min ->
-  blochsim-0.0.37-cp311-abi3-manylinux_2_35_riscv64.manylinux_2_39_riscv64.whl,
-  4/4 kernels loaded; musllinux built in 20 min ->
-  blochsim-0.0.37-cp311-abi3-musllinux_1_2_riscv64.whl, 4/4 kernels
-  loaded in python:3.12-alpine riscv64. The workflow's post-build wheel
-  check passed on both. Left to CI: the gpl_sources job and the publish
-  dry run.
-
-  Next: the orchestrator dispatches the build of 0.0.37 on the pull
-  request branch; repair from its log if it is red.
+  Next: if the GPL job fails the same way after the rerun, check
+  mirrors.rockylinux.org again. If the outage persists, the shared
+  action (not this branch) needs a maintainer change, for example a
+  dl.rockylinux.org baseurl fallback for the source repos.
