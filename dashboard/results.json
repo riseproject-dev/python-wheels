@@ -8211,10 +8211,10 @@
   {
    "downloads": 419574,
    "name": "model2vec-rs",
-   "css_class": "warning",
-   "icon": "\u2717",
+   "css_class": "rise",
+   "icon": "\ud83d\udce6",
    "riscv64_wheel": false,
-   "rise_registry": false
+   "rise_registry": true
   },
   {
    "downloads": 417640,
@@ -18305,5 +18305,5 @@
    "rise_registry": true
   }
  ],
- "last_update": "Friday, 01 January 2027, 19:16:38 UTC"
+ "last_update": "Friday, 01 January 2027, 19:26:32 UTC"
 }
