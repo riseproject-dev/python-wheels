@@ -1,2 +1,31 @@
-status: queued
-worker: 53104334965
+status: blocked
+notes: |
+  Blocked (triaged 2027-01-01): closed-source proprietary Rust extension with
+  no public source at any version, so nothing can be built or redistributed.
+  Same shape as gotcha 600 (daily-python) and the dagz entry.
+
+  - PyPI: latest 0.28.1 (pre-releases up to 0.29.0.dev1). Requires-Python
+    >=3.11, Requires-Dist pydantic==2.*. 0.28.1 ships cp311..cp315 wheels for
+    manylinux2014 x86_64/aarch64, manylinux1 i686, macOS and Windows. It has
+    no riscv64 wheel and no musllinux wheel. No release has ever had an
+    sdist. The metadata has no license, no license file, no home page and no
+    project URLs.
+  - Wheel (cp312 manylinux x86_64): a 9 MB pyo3/maturin extension
+    decentriq_dcr_compiler/_ddc_py.*.so and generated pydantic
+    _schemas/_types modules. The bundled CycloneDX SBOM
+    (dist-info/sboms/decentriq_dcr_compiler.cyclonedx.json) shows that it
+    is built from path+file:///home/runner/work/delta/delta/trusted/dcr-compiler,
+    which is Decentriq's private "delta" monorepo. The package and its path
+    crates (ddc and about 15 delta-*-api crates) are all licensed
+    LicenseRef-DECENTRIQ-Proprietary.
+  - GitHub: github.com/decentriq has only public forks and demos. It has no
+    dcr-compiler, ddc or delta repository, and a repository search for
+    dcr-compiler finds nothing.
+  - Consumer: decentriq-platform 0.44.0 (the Decentriq SDK) pins
+    decentriq-dcr-compiler==0.28.1.
+  - RISE: /simple/decentriq-dcr-compiler/ returns 404. main has no
+    build-decentriq-dcr-compiler.yml and no docs/packages file.
+
+  Reconsider only if Decentriq publishes the compiler source (an sdist or a
+  public repository) under a licence that allows redistribution, or ships
+  riscv64 wheels itself.
