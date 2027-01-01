@@ -159,9 +159,18 @@ versions:
   - python: 3.11:manylinux
   - python: 3.11:musllinux
 - version: 1.0.10
+  tag: zerv-version-v1.0.10-20270101210207
   files:
   - python: 3.11:manylinux
+    filename: zerv_version-1.0.10-py3-none-manylinux_2_39_riscv64.whl
+    sha256: e376b347a5d2da513e2f1ee12cbd9f977720e5f6c070e8d8f2cb340008bfdc6b
+    platform: manylinux
+    requires-python: '>=3.11'
   - python: 3.11:musllinux
+    filename: zerv_version-1.0.10-py3-none-musllinux_1_2_riscv64.whl
+    sha256: a1c663f389422f986ace45f68a3e06617ca3a281d09ea5917b7e69cbb79723d5
+    platform: musllinux
+    requires-python: '>=3.11'
 - version: 1.0.11
   files:
   - python: 3.11:manylinux
