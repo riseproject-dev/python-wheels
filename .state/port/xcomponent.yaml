@@ -1,2 +1,32 @@
-status: queued
-worker: 53104242930
+status: triaged
+version: 0.17.1
+notes: |
+  Genuine riscv64 gap: PyPI 0.17.1 ships compiled wheels (cp311-abi3,
+  cp314t, cp315t, pp311) for manylinux and musllinux on x86_64, aarch64,
+  armv7l, ppc64le and s390x, none for riscv64. Nothing on pypi.riseproject.dev,
+  no workflow on main, no package/xcomponent pull request.
+
+  Build: Rust/PyO3 extension (crate xcore, module xcomponent.xcore) built with
+  maturin (build-system maturin>=1.16,<2.0). Cargo.toml enables pyo3 0.29 with
+  abi3-py311, so the cp311-abi3 wheel is a real limited-API build; the
+  free-threaded cp314t/cp315t wheels are built per interpreter. Upstream
+  recipe: .github/workflows/build-wheels.yml at tag v0.17.1 (tags are
+  v-prefixed), PyO3/maturin-action with `--release --out dist --interpreter
+  'pypy3.11 3.11 3.12 3.13 3.14 3.14t 3.15 3.15t'`, manylinux auto and
+  musllinux_1_1, rust-toolchain stable, then `twine check --strict dist/*`.
+  PyPy targets are not declared (not in the RISE matrix). Cargo.lock crates are
+  pure Rust (pest, regex, env_logger, html-escape, pyo3); psm/stacker (via
+  pest_stack_guard) have riscv64 support. No vendored binaries, no C deps.
+
+  Runtime deps: none. Tests: upstream runs `uv sync --group dev` then
+  `uv run pytest -sxv tests/unittests` (tests.yml); the unit tests import only
+  pytest, bs4 (beautifulsoup4), pydantic and xcomponent. pydantic-core 2.50.5
+  has riscv64 manylinux wheels on PyPI incl. cp314t/cp315t, and musllinux
+  riscv64 wheels on pypi.riseproject.dev, so use the RISE extra index with
+  prefer-binary for test installs. The dev group also pulls fastlifeweb (pure,
+  but heavy: fastapi[standard] etc.) and ty (type checker); neither is needed
+  for tests/unittests, so install only the test imports rather than the whole
+  dev group. tests-artifacts.yml only smoke-tests `import xcomponent`.
+
+  License: MIT (LICENSE at v0.17.1, Copyright 2025 Guillaume Gauvrit).
+  Source: https://github.com/mardiros/xcomponent. requires-python >=3.11.
