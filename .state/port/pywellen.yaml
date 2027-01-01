@@ -1,2 +1,37 @@
-status: queued
-worker: 53129797615
+status: triaged
+version: 0.25.7
+notes: |
+  Gap: PyPI 0.25.7 (latest) ships manylinux_2_17 wheels for x86_64 and
+  aarch64 only (cp39-cp315, cp314t/cp315t, pp311), plus macOS and an sdist.
+  No musllinux wheels upstream, so none are declared. Not on
+  pypi.riseproject.dev (404), no package/pywellen branch or pull request.
+
+  Source: https://github.com/ekiwi/wellen, tag v0.25.7 (commit 82db2a5b).
+  License: BSD-3-Clause (LICENSE at the repo root, Cargo.toml and
+  pyproject.toml agree).
+
+  Build system: maturin (>=1.5,<2.0), pyo3 0.28.3 with the extension-module
+  feature, manifest pywellen/Cargo.toml in a Cargo workspace with the wellen
+  crate. Edition 2024, rust-version 1.90.0. Pure Rust: no build.rs, no C
+  sources and no crates that fail on riscv64 in Cargo.lock (no ring, no cc
+  SIMD, no bindgen). Rust deps are rayon, memmap2, lz4_flex, miniz_oxide,
+  fst-reader, num-bigint and similar.
+  Upstream release recipe (.github/workflows/release.yml): PyO3/maturin-action
+  with target x86_64/aarch64, manylinux: auto,
+  args: --release --manifest-path pywellen/Cargo.toml --out dist
+  --find-interpreter. Mirror it with target riscv64gc-unknown-linux-gnu per
+  matrix interpreter.
+
+  Runtime dependencies: none (requires_dist is empty). requires-python >=3.9.
+  Build dependency: maturin only (riscv64 wheels exist on PyPI).
+  Tests (.github/workflows/test.yml, job pytests): in pywellen/,
+  `uv sync --locked --all-extras --dev` then `uv run pytest`. The only test
+  dependency is pytest (pure Python). The tests locate their inputs under
+  wellen/inputs/ through `git rev-parse --show-toplevel`, so they need the
+  git checkout of the tag, not the sdist. Install the built wheel and run
+  pytest from pywellen/tests in the checkout.
+
+  Risks: cp315/cp315t need a pyo3 that accepts 3.15. Upstream already ships
+  cp315 and cp315t x86_64 wheels built from this lockfile, so it works, but
+  check whether maturin needs PYO3_USE_ABI3_FORWARD_COMPATIBILITY or similar.
+  The free-threaded rows (cp314t, cp315t) are built by upstream too.
