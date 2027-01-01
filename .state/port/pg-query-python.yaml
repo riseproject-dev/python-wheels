@@ -1,6 +1,7 @@
 status: porting
 version: 0.1.3
 run: 53126092558
+worker: 53131696206
 notes: |
   Build run 53126092558 (head fb83c025, attempt 1) on PR #6702: the three
   jobs (cp311/cp312/cp313 manylinux) failed about 3 min into cibuildwheel's
