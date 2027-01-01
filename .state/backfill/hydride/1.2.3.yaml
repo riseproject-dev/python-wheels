@@ -1,20 +1,31 @@
 status: backfilling
-run: 53056509049
-worker: 53118313378
+run: null
 notes: |
-  Run 52973757488 (attempt 1): jobs 164015926109 (cp311) and 164015926060
-  (cp312), manylinux, built and repaired the wheel (build step about 8h15m
-  and 9h15m, under the 720-minute limit), then failed the test step with
-  "ERROR: file or directory not found: tests" (pytest exit code 4).
-  Cause: _build-cibuildwheel.yml prefixes test-sources with hydride/, so
-  the suite is staged at test_cwd/hydride/tests. Same cause and fix as
-  igwn-segments (1945688e4) and cyseq (bfb13e1a7).
-  Fix (first hydride fix build): cibw-test-command is now
-  "pytest hydride/tests --durations=50".
-  Check: native x86_64 only, since the build does not fit a QEMU run.
-  Upstream v1.2.3 with both patches applying, tests staged as cibuildwheel
-  does, PyPI hydride 1.2.3 with biotite 1.6.0: old command exits 4, new
-  command 1327 passed. Porting image
-  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571.
-  Next: the new build on main tests it. If the riscv64 tests fail, read
-  that test log. Each build job takes about 8 to 9 hours.
+  Run 53056509049 (attempt 1): cp311 job 164291044843 passed. cp312 job
+  164291044784 built the wheel in about 9h30m, then failed 83 of 1327
+  tests (TypeError: set_structure() got an unexpected keyword argument
+  'include_bonds'; ZeroDivisionError in test_relax). Cause: biotite
+  2.0.0, published on pypi.riseproject.dev for cp312 on 2026-12-29, was
+  resolved into the build and test environments. hydride 1.2.3 is
+  incompatible with biotite 2.0 on any architecture, and upstream has no
+  fix. biotite 2.0 requires Python 3.12, so cp311 still got 1.6.0.
+  The earlier test-path fix (ebcf9fcc5) worked: tests now run.
+  Fix (second hydride fix build, a new problem): a before-all writes
+  'biotite<2' to /biotite-constraint.txt, which PIP_CONSTRAINT and
+  PIP_BUILD_CONSTRAINT name. cibw-environment-linux restates
+  PIP_EXTRA_INDEX_URL and adds PIP_PREFER_BINARY=true, so cp312 uses the
+  RISE biotite 1.7.1 wheel and does not build the 1.8.0 sdist.
+  Check: native x86_64 only, because the build does not fit a QEMU run.
+  python@sha256:6a5147c10864953ec4f0bfb231392018cf6eef451f6226a1355f8009864d4a31,
+  v1.2.3 with both patches, pip 26 with python -m build (about 23 min):
+  no constraint gave build env biotite 2.0.0, 87 failed. biotite<2 gave
+  build env biotite 1.8.0, 1327 passed with biotite 1.8.0 and 1327 passed
+  with 1.7.1. Porting image
+  ghcr.io/riseproject-dev/porting-agent/ubuntu-24.04-riscv@sha256:b59031a1303d3346ad85926b6a4cfa917d0c36e2c7cf39f9b48e01e45cb0a8e5
+  (not run).
+  Open question, not blocking: the published wheel keeps upstream's
+  metadata (biotite>=0.40), so it breaks with biotite 2.0 the same way
+  upstream's wheels do.
+  Next: the new build on main tests this. Check that the cp312 log shows
+  biotite 1.7.1 (or 1.8.0) in the build and test environments. Each build
+  job takes about 8 to 9.5 hours.
