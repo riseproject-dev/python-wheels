@@ -1,7 +1,6 @@
 status: porting
 version: 1.1.0
 run: 53164214244
-rerun: true
 notes: |
   PR #6717 (draft, head 146b78320) adds build-num2words2.yml: the
   cp311-abi3 manylinux riscv64 wheel of 1.1.0 from the PyPI sdist
