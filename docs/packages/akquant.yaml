@@ -124,8 +124,12 @@ versions:
   files:
   - python: 3.11-abi3:manylinux
 - version: 0.4.39
+  tag: akquant-v0.4.39-20270101172109
   files:
   - python: 3.11-abi3:manylinux
+    filename: akquant-0.4.39-cp311-abi3-manylinux_2_39_riscv64.whl
+    sha256: e308d4a648af97b1efc372f5b8b4176d5dfb6f5711be96229f24853521bb2e5a
+    requires-python: '>=3.10'
 - version: 0.4.40
   files:
   - python: 3.11-abi3:manylinux
