@@ -1,2 +1,59 @@
-status: queued
-worker: 53104250046
+status: triaged
+version: 1.0.10
+notes: |
+  Gap: zerv-version 1.0.10 (PyPI latest, requires-python >=3.11) ships
+  py3-none wheels for manylinux2014 x86_64/aarch64, musllinux_1_2
+  x86_64/aarch64, macOS and Windows, plus an sdist. It has no riscv64 wheel,
+  and pypi.riseproject.dev has nothing for it (404). The wheels are the
+  gotcha 145 shape: maturin `bindings = "bin"` compiles the `zerv` Rust CLI
+  into `<dist>.data/scripts/zerv` next to a small Python wrapper package
+  (`zerv`, src/zerv/*.py). Because the artifact is a script and not an
+  extension module, there is one wheel per platform and not one per
+  interpreter. That matches the two matrix rows, 3.11:manylinux and
+  3.11:musllinux. Without a wheel, pip on riscv64 falls back to the sdist
+  and needs a Rust >= 1.92 toolchain.
+
+  Source and license: https://github.com/wislertt/zerv, tag v1.0.10
+  (tag = "v" + version). Apache-2.0: LICENSE at the root, rust/LICENSE and
+  python/LICENSE. The repository is active and not archived.
+
+  Build system: maturin (build-system requires maturin>=1.0,<2.0). The
+  Python project is python/pyproject.toml, with manifest-path
+  ../rust/Cargo.toml and python-source src. The PyPI sdist flattens it into
+  a root pyproject.toml plus a Cargo workspace (root Cargo.toml with
+  members = ["rust"], and Cargo.lock). The crate uses edition 2024 and
+  rust-version 1.92.
+  Upstream recipe: .github/workflows/build.yml runs `bake build --version V
+  --target T` (bakefile; scripts/bakefile/mixins/wheel.py). For Linux
+  targets that is `uv run --no-sync maturin build --release --strip --out
+  dist --target <triple> --zig --compatibility manylinux_2_17|musllinux_1_2`,
+  run from python/, with zig coming from maturin[zig]. After the build,
+  `_check_wheel_glibc` checks that a musl binary references no glibc and
+  that a manylinux binary needs no glibc newer than 2.17. For riscv64, build
+  natively for riscv64gc-unknown-linux-gnu and riscv64gc-unknown-linux-musl,
+  either in the manylinux/musllinux riscv64 containers or with maturin
+  --zig. Compare build-magika.yml, which has the same bin-bindings shape.
+  Note that manylinux_2_17 is not a valid riscv64 floor: the riscv64
+  manylinux images use a newer glibc baseline, so use the compatibility
+  that the container/auditwheel gives.
+
+  Dependency audit: there is no Requires-Dist, so nothing is needed at
+  runtime. The Rust crates are pure Rust (chrono, clap, indexmap,
+  once_cell, regex, ron, serde, serde_json, strum, tera with no default
+  features, toml, tracing, tracing-subscriber). There is no
+  openssl/libgit2/ring/-sys crate in Cargo.lock: git is run as a
+  subprocess. Build needs maturin and a Rust toolchain. Tests need pytest
+  and pytest-xdist, which are pure Python. Nothing blocks the port.
+
+  Tests: python/tests (pytest; conftest plus tests/utils; upstream runs
+  them with -n via pytest-xdist). They import `zerv` and drive the
+  installed `zerv` binary against temporary git repositories, so `git`
+  must be in the test environment. Run them against the installed wheel,
+  not the checkout: stage python/tests outside python/src to avoid
+  shadowing. As a smoke test, run `zerv --version` from the installed
+  wheel.
+
+  Risks: tests/utils symlinks the zerv binary into the venv bin directory
+  (symlink_zerv_to_venv_bin), so check how it finds the binary in a
+  cibuildwheel/test venv. The Rust toolchain must be >= 1.92 on the riscv64
+  image.
