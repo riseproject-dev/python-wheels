@@ -1,5 +1,40 @@
-status: queued
-worker: 53146181029
+status: needs-maintainer
 notes: |
-  Queued by the orchestrator. A blocked package waits for it:
-  - cchecksum==0.3.9, for evmspec
+  No gap for the latest release, but a blocked package waits for an old one.
+
+  Current state: cchecksum 0.6.0 (latest on PyPI, 2026-12-21) ships
+  manylinux_2_31_riscv64 and musllinux_1_2_riscv64 wheels for cp39-cp315,
+  cp314t and cp315t. Every release from 0.4.3 (2026-03-06) on has riscv64
+  wheels on PyPI. check_versions.py --python-targets would give 0.6.0 no
+  target, so no package file can be written for it. Nothing on main (no
+  package file, no workflow), no package/cchecksum PR, and
+  pypi.riseproject.dev/simple/cchecksum/ is 404.
+
+  Why a maintainer is needed: evmspec (blocked-on-dependency) lists
+  cchecksum==0.3.9, an exact build-system pin in evmspec 0.5.2's pyproject
+  (used for mypyc type checking). cchecksum 0.3.9 (2026-01-13) ships only
+  manylinux x86_64/i686 wheels, no riscv64 and no musllinux, plus an sdist.
+  Since main does not build cchecksum, the orchestrator cannot declare 0.3.9
+  ("Versions to declare" needs a package on main), so with no-gap the
+  evmspec entry would never become available.
+
+  Question: how should cchecksum==0.3.9 be provided?
+  - Port cchecksum here at 0.3.9: a maintainer writes
+    docs/packages/cchecksum.yaml declaring 0.3.9 (targets 3.11-3.14 and
+    3.14t per upstream's wheels, manylinux; decide whether to add musllinux,
+    which upstream never shipped for 0.3.9) and sets status triaged. Cost is
+    small (see below); it serves only evmspec's build pin.
+  - Let the evmspec port relax the pin to a cchecksum release with riscv64
+    wheels (>=0.4.3), or let pip build 0.3.9 from its sdist in evmspec's
+    isolated build env (pure Cython, builds anywhere). Then remove
+    cchecksum==0.3.9 from evmspec's blocked_on and set this file to no-gap.
+    Diverges from upstream's pin / relies on a source build.
+
+  Facts for a 0.3.9 port: source https://github.com/BobTheBuidler/cchecksum,
+  tag v0.3.9 (26f3efc0). License MIT (LICENSE in the sdist, setup.py
+  license="MIT"). Build: setuptools + Cython==3.2.4, one Cython extension
+  cchecksum/_checksum.pyx, no vendored native code, no arch-specific paths.
+  requires-python >=3.8,<4. Runtime deps: eth-hash, eth-typing (pure),
+  safe-pysha3>=1.0.0 (RISE has 1.0.5 riscv64 for 3.11-3.13 manylinux and
+  musllinux; 1.0.7 partial). Tests: tests/test_checksum.py,
+  tests/test_monkey_patch.py (pytest).
