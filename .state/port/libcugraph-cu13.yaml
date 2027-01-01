@@ -1,2 +1,8 @@
-status: queued
-worker: 53139765672
+status: blocked
+notes: |
+  The package requires CUDA, and NVIDIA ships no CUDA toolkit or driver for riscv64. It is the same wall as libraft-cu13, librmm-cu13 and cugraph-cu12, checked on this package's own 26.12.0 release and the upstream v26.12.00 tag.
+  PyPI latest is 26.12.0 (requires_python >=3.12). It ships two wheels only, py3-none-manylinux_2_27/2_28 x86_64 and manylinux_2_26/2_28 aarch64, each about 500 MB of compiled GPU payload, and no sdist. pypi.riseproject.dev has no libcugraph-cu13 (404). main has no build-libcugraph-cu13.yml, and no package/libcugraph-cu13 branch exists.
+  Upstream rapidsai/cugraph (Apache-2.0) at v26.12.00: cpp/CMakeLists.txt line 20 declares project(CUGRAPH ... LANGUAGES C CXX CUDA) unconditionally, and line 69 calls rapids_find_package(CUDAToolkit REQUIRED). No option() selects a CPU backend, so gotchas 411/459 do not apply. The -cu13 suffix is a toolkit selector (gotcha 387).
+  Every runtime requirement is unconditional and blocked on CUDA. cuda-toolkit[cublas,curand,cusolver,cusparse]==13.* pulls NVIDIA's proprietary nvidia-* wheels, which exist for x86_64, aarch64 and Windows only. libraft-cu13, librmm-cu13 and libcuvs-cu13 ==26.12.* are all recorded as blocked on CUDA in .state/port/.
+  NVIDIA's newest CUDA redist manifest, redistrib_13.5.1.json (release_date 2026-12-07), lists cuda_cudart for linux-x86_64, linux-sbsa, windows-x86_64 and windows-arm64 only. The file does not contain "riscv" anywhere.
+  Revisit only if NVIDIA ships a riscv64 CUDA toolkit and driver.
