@@ -1,2 +1,47 @@
-status: queued
-worker: 53135329382
+status: triaged
+version: 2.2.113
+notes: |
+  Genuine gap: nlpplus 2.2.113 on PyPI ships cp310-cp313 wheels for
+  manylinux_2_28_x86_64, macOS arm64 and win_amd64, plus an sdist. It has no
+  riscv64 or aarch64 wheel, and pypi.riseproject.dev has no nlpplus (404).
+  No build-nlpplus.yml on main and no package/nlpplus pull request.
+
+  Source: https://github.com/VisualText/py-package-nlpengine, tag v2.2.113,
+  checked out with submodules recursive (nlp-engine, NLPPlus/analyzers,
+  nlp-engine/vcpkg). The version comes from setuptools_scm and the tag. The
+  PyPI sdist holds the submodules and is about 265 MB unpacked. License: MIT
+  in LICENSE at the tag, and MIT in nlp-engine/LICENSE too.
+
+  Build: scikit-build-core + nanobind (NB_STATIC). CMake builds the bundled
+  nlp-engine C++ libraries (prim, kbm, consh, words, lite) and links the
+  `bindings` module against them plus dl and pthread. The only native
+  dependency is ICU (find_package(ICU ... i18n uc data io)). I found no x86
+  or ARM intrinsics or inline asm in nlp-engine or bindings.cpp.
+
+  Upstream recipe: .github/workflows/publish.yml, job build_wheels_linux,
+  uses cibuildwheel v2.23.4 with CIBW_MANYLINUX_*_IMAGE=manylinux_2_28,
+  CIBW_BEFORE_ALL="yum install -y libicu-devel" and
+  CIBW_CONFIG_SETTINGS="cmake.args=-DCMAKE_BUILD_TYPE=Release". On Linux,
+  vcpkg is not used: only macOS and Windows use it. auditwheel vendors ICU.
+  [tool.cibuildwheel] in pyproject builds cp310-cp313 and skips *musl*, so
+  the targets are 3.11, 3.12 and 3.13 manylinux only. Drop
+  CIBW_BUILD_VERBOSITY.
+
+  Build dependencies: nanobind, scikit-build-core and setuptools_scm are
+  py3-none-any. cmake has manylinux and musllinux riscv64 wheels on PyPI.
+  The package has no runtime Requires-Dist.
+
+  Tests: upstream test.yml runs `python -m unittest discover -s tests` and
+  `nlpplus convert --help` after `pip install -ve .`. The Windows
+  cibuildwheel job runs test_locale.py. Mirror it with CIBW_TEST_COMMAND
+  `python -m unittest discover -s {project}/tests` (it needs the tests/
+  directory, including tests/analyzers and tests/data).
+
+  Risks:
+  - NLPPlus/cloud.py is an optional cloud-compile feature. It sends analyzers
+    to a remote GitHub runner (linux-22.04 etc., x86_64) and downloads a
+    compiled .so. That .so will not load on riscv64, but the feature is
+    optional, and interpreted analyzers run in the core engine.
+    tests/test_cloud_platform.py only mocks platform detection.
+  - The checkout is large (analyzers and data submodules). The engine build is
+    moderate C++, so plan for a long compile under riscv64.
