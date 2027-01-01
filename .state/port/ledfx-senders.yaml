@@ -1,2 +1,42 @@
-status: queued
-worker: 53133311258
+status: triaged
+version: 0.11.0
+notes: |
+  Genuine gap: 0.11.0 (latest on PyPI, tag v0.11.0 = 53cc25ea48f1) ships
+  cp311-cp315 and cp314t/cp315t manylinux_2_28 wheels for x86_64/aarch64 (and
+  2_31 armv7l), none for riscv64; not on pypi.riseproject.dev. No musllinux
+  upstream (cibuildwheel skip "*-musllinux_*"), so targets are manylinux only.
+  No open or closed PR on package/ledfx-senders.
+
+  Build system: pdm-backend with run-setuptools + setuptools-rust (pdm_build.py
+  adds RustExtension "ledfx_senders._native", native/Cargo.toml, PyO3,
+  cargo --locked). Crate: pyo3 =0.29.2, rtc-dtls/rtc-crypto =0.21.4 with
+  crypto-ring, ring =0.17.14 (riscv64 supported since 0.17), socket2, libc,
+  bytes. rust-toolchain.toml pins channel 1.100.1.
+  Upstream recipe: [tool.cibuildwheel] in pyproject.toml (cibuildwheel==4.4.0
+  in the wheel-build dependency group), build "cp3{11,12,13,14,15}-*
+  cp3{14,15}t-*", enable cpython-prerelease, before-all
+  "bash {project}/ci/install-native-rust.sh", env CARGO_TARGET_DIR,
+  CARGO_HOME=/opt/ledfx-cargo, RUSTUP_HOME=/opt/ledfx-rustup, PATH. Pinned
+  manylinux_2_28 images per arch (none for riscv64).
+  RISK: ci/install-native-rust.sh maps uname -m to a rustup-init host+sha256
+  for x86_64/aarch64/armv7l only and "exit 1"s otherwise. It needs a riscv64
+  case (riscv64gc-unknown-linux-gnu rustup-init 1.28.2 with its sha256) via a
+  patch, or an override of before-all for riscv64.
+  Pre-flight: cargo check --locked --target riscv64gc-unknown-linux-gnu (Rust
+  1.100.1) got as far as ring's build.rs, which failed only because this
+  runner has no riscv64-linux-gnu-gcc. That is a missing tool, not a wall.
+
+  Tests: test-command "python -I {project}/ci/native_wheel_smoke.py && python
+  -I {project}/ci/hue_wheel_smoke.py" (stdlib + ledfx_senders only). The
+  pytest suite is in tests/ (pytest, hypothesis; some tests use network
+  namespaces and an OpenSSL Hue oracle, marker hue_oracle).
+
+  Dependencies: runtime numpy>=2,<3 has no riscv64 wheel on PyPI. RISE has
+  numpy for every target: cp311 manylinux up to 2.4.3, and cp312-cp315 plus
+  cp314t/cp315t from 2.5.2 to 2.5.5. Use PIP_EXTRA_INDEX_URL=
+  https://pypi.riseproject.dev/simple with PIP_PREFER_BINARY=true for the test
+  environment. Build deps pdm-backend, setuptools, setuptools-rust are pure
+  Python.
+
+  License: GPL-3.0-only. LICENSE.txt is the GPLv3 text, and the source has no
+  "or later" grant. The gpl_sources job applies.
