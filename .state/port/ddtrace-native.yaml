@@ -1,7 +1,6 @@
 status: porting
 version: 0.5.0
 run: 53196404508
-rerun: true
 notes: |
   PR #6729 (draft, head 0bd403cab, one commit: build-ddtrace-native.yml and
   patches/ddtrace-native/0.5.0/0001-0003). No maintainer feedback. The PR
