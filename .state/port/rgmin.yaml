@@ -1,2 +1,57 @@
-status: queued
-worker: 53128301209
+status: triaged
+version: 2.5.0
+notes: |
+  Genuine gap: rgmin 2.5.0 (latest on PyPI) ships compiled wheels for
+  manylinux_2_28 x86_64/aarch64, macOS and Windows only (cp310, cp311,
+  cp312-abi3, cp314t, cp315t); no musllinux anywhere. Nothing for riscv64
+  on PyPI or pypi.riseproject.dev. No build-rgmin.yml on main and no
+  package/rgmin branch or PR.
+
+  Source and license: https://github.com/OmniPotentRPC/rgmin, tag v2.5.0
+  (f8472350). LICENSE is MIT; pyproject `license = "MIT"`; Cargo.toml MIT.
+
+  Build system: scikit-build-core + nanobind (pyproject build-system:
+  scikit-build-core>=1.1, nanobind>=3.1). CMakeLists.txt fetches Corrosion
+  v0.6.1 via FetchContent (git, at configure time, needs network) and
+  builds the Rust crate as a staticlib with `--features capi --locked`,
+  then links the nanobind module `_core` (FREE_THREADED STABLE_ABI
+  NB_STATIC). wheel.py-api = "cp312": GIL builds >= 3.12 collapse to
+  cp312-abi3, 3.11 is a version-specific cp311 wheel, free-threaded
+  builds emit cp314t/cp315t. Version comes from Cargo.toml via regex.
+  Cargo.toml has rust-version 1.91.1 (edition 2024), so the image needs
+  a current rustup stable toolchain.
+
+  Upstream recipe: .github/workflows/pypi.yml (sdist job with
+  `python -m build --sdist`, then cibuildwheel per OS) driven by
+  [tool.cibuildwheel] in pyproject.toml: build = "cp310-* cp311-* cp312-*
+  cp314t-* cp315t-*", skip musllinux, manylinux_2_28 images,
+  linux before-all installs git and rustup stable (--profile minimal)
+  and symlinks cargo/rustc into /usr/local/bin, environment
+  PATH=/root/.cargo/bin:$PATH. The aarch64 OPENBLAS_CORETYPE override is
+  aarch64-only and not needed.
+
+  Tests upstream runs on the wheels (cibuildwheel test-command,
+  test-sources = tests/python, test-requires pytest pytest-timeout numpy
+  "ase>=3.23" "hypothesis>=6"):
+    python -W error::RuntimeWarning -c "import sys, sysconfig, rgmin._core; assert not sysconfig.get_config_var('Py_GIL_DISABLED') or not sys._is_gil_enabled()"
+    python -m pytest -q tests/python --timeout=180 -o faulthandler_timeout=120
+  On a slow riscv64 runner the 180 s per-test timeout may need watching.
+
+  riscv64 feasibility: `cargo check --locked --release --lib --features
+  capi --target riscv64gc-unknown-linux-gnu` at v2.5.0 succeeds with rustc
+  1.100.1. SIMD is via the portable `multiversion` crate (x86/aarch64
+  clones runtime-dispatched, portable fallback elsewhere); no
+  compile_error or arch gate hit. Optional features (highs, rug/GMP,
+  slepc, etc.) are not used by the wheel. The RGMIN_TSAN CMake option
+  fails on unknown arches but is OFF by default. No prebuilt binaries in
+  the repo.
+
+  Dependency audit (riscv64 manylinux, rows cp311, cp312-abi3, cp314t,
+  cp315t): runtime numpy>=1.24 has RISE wheels for cp311 (2.4.3), cp312,
+  cp314t, cp315t (2.5.5). Test deps: ase (pure) pulls scipy, matplotlib,
+  contourpy, pillow, kiwisolver; all have riscv64 wheels for every row on
+  RISE (kiwisolver cp315t from PyPI 1.5.1). pytest, pytest-timeout,
+  hypothesis are pure. Build deps scikit-build-core, nanobind are pure;
+  cmake/ninja come from the image or wheels. Use
+  PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple with
+  PIP_PREFER_BINARY=true in the test environment.
