@@ -2,6 +2,21 @@ package-name: adbc-driver-gizmosql
 source-code: https://github.com/gizmodata/gizmosql-adbc
 license: Apache-2.0
 versions:
+- version: 2.0.14
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.15
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.16
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.17
+  files:
+  - python: 3.11:manylinux
+- version: 2.0.18
+  files:
+  - python: 3.11:manylinux
 - version: 2.0.19
   files:
   - python: 3.11:manylinux
