@@ -1,11 +1,19 @@
 status: backfilling
-run: 53176587737
-worker: 53179583665
+run: null
 notes: |
-  python-exclude was removed from build-navconfig.yml on 2026-12-28: it excluded cp311 because
-  pytomlpp, a hard runtime dependency (pytomlpp>=1.0.13), has no cp311 riscv64
-  wheel.
-  Pending: 3.11:manylinux. pytomlpp 1.1.0 is being backfilled, with its 3.11
-  slots. Build once it is published.
-
-  Unblocked by the orchestrator: pytomlpp==1.1.0 now available.
+  Run 53176587737 (attempt 1): all four build jobs (cp311..cp314 manylinux)
+  failed in cibuildwheel's test step at "pip install <wheel>": no riscv64
+  wheel for orjson>=3.11.6 (from versions: none). Cause: the migration to
+  _build-cibuildwheel.yml (d4225b571, 2026-11-20) moved the pip settings to
+  cibw-environment-linux, and CIBW_ENVIRONMENT_LINUX replaces the reusable
+  workflow's CIBW_ENVIRONMENT, so PIP_EXTRA_INDEX_URL (RISE index) was lost.
+  With PIP_ONLY_BINARY=orjson, PyPI alone has no riscv64 orjson.
+  Fix (the "navconfig: fix build" commit of this run): PIP_EXTRA_INDEX_URL is
+  back in cibw-environment-linux. This is the first fix for this problem.
+  Local check in porting-agent ubuntu-24.04-riscv@sha256:338b6782c409cdbdb40041e5198c1829c3b68b42d6e007b716a51ab7d1b9b571
+  (QEMU): the old env reproduces the pip error; the new env resolves
+  orjson-3.13.0-cp311 from the RISE index; cibuildwheel 4.2.0 cp311 with the
+  workflow's env and test command built, installed and ran pytest: 122
+  passed, 6 deselected (7 min).
+  Next: the orchestrator dispatches the build of 3.0.0 on main. The pytomlpp
+  1.1.0 cp311 wheel it needs is on the RISE index (it installed locally).
