@@ -1,2 +1,35 @@
-status: queued
-worker: 53135897590
+status: triaged
+version: 1.3.1
+notes: |
+  Gap: PyPI 1.3.1 ships Linux wheels for x86_64 only (cp310-cp314
+  manylinux_2_28 + musllinux_1_2), no aarch64, no riscv64, and no sdist.
+  pypi.riseproject.dev has no pyradiance. No PR on package/pyradiance.
+  Source: https://github.com/LBNL-ETA/pyradiance, tag v1.3.1 (active, not
+  archived). Build from the git tag (no sdist on PyPI).
+  Build system: scikit-build-core + nanobind (CMakeLists.txt). Compiles the
+  vendored Radiance C sources (src/radiance/*) into three nanobind modules
+  (radiance_ext, bsdf, rad_params) plus ~100 Radiance CLI executables
+  installed under pyradiance/bin (the Python API shells out to them).
+  Linux flags: -O3 -ffast-math -funroll-loops, -Dlinux. No x86/ARM
+  intrinsics found in src/radiance. CMake FetchContent clones libtiff v4.7.0
+  from gitlab.com at build time (static, all codecs off) - the build needs
+  network, and libtiff's license text should ship with the wheel.
+  STABLE_ABI is passed to nanobind but no wheel.py-api is set, so wheels are
+  per-interpreter cpXY-cpXY; keep that.
+  Upstream release recipe: .github/workflows/pypi_upload.yml, cibuildwheel
+  v3.4.1, CIBW_BUILD "cp310-* .. cp314-*", CIBW_ARCHS_LINUX x86_64,
+  CIBW_MANYLINUX_X86_64_IMAGE manylinux_2_28, checkout with submodules
+  (.gitmodules absent at v1.3.1), CIBW_TEST_COMMAND
+  "python {project}/ci_test.py" (unittest discover over tests/, then
+  nanobind.shutdown()). pyproject also sets test-requires pytest.
+  Runtime deps: numpy>=1.2.6 only. RISE has numpy riscv64 manylinux and
+  musllinux for cp311 (2.4.x) and cp312-cp314 (2.5.5); PyPI numpy has none.
+  Build deps: scikit-build-core, nanobind (pure Python), cmake.
+  Tests need pytest/numpy only (use PIP_EXTRA_INDEX_URL RISE +
+  PIP_PREFER_BINARY for numpy).
+  License: license.txt is "The Radiance Software License, Version 2.0",
+  which is the LBNL BSD-3 variant with the Enhancements clause:
+  SPDX BSD-3-Clause-LBNL (PyPI metadata only says "BSD License" classifier).
+  Risks: -ffast-math numerics in tests on riscv64; long compile of many
+  executables under cibuildwheel per interpreter; musllinux build of the
+  Radiance tools (upstream ships musllinux x86_64, so it is known to build).
