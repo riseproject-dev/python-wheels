@@ -56,8 +56,21 @@ versions:
   - python: 3.14:manylinux
   - python: 3.15:manylinux
 - version: 4.0.3.7
+  tag: pymonocypher-v4.0.3.7-20270101184632
   files:
   - python: 3.12:manylinux
+    filename: pymonocypher-4.0.3.7-cp312-cp312-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: bf7bfbc0c7ba87340d2e4c067939457c16535d8d41150003ba9cc534c8401ebb
+    requires-python: ~=3.12
   - python: 3.13:manylinux
+    filename: pymonocypher-4.0.3.7-cp313-cp313-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 84aa185f3e6fec4d53a02ac71eda066e2be1c37bea42760e3a0263cc62f619b4
+    requires-python: ~=3.12
   - python: 3.14:manylinux
+    filename: pymonocypher-4.0.3.7-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: 9783ad763df431cdafc24748ab88f1fd9abb863528b1306110e835b35af629dc
+    requires-python: ~=3.12
   - python: 3.15:manylinux
+    filename: pymonocypher-4.0.3.7-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl
+    sha256: aaf5b9df5884902e93017d7e2737de25b95d33507edc7aaf09911f62a41e5dee
+    requires-python: ~=3.12
