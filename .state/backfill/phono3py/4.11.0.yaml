@@ -1,7 +1,4 @@
-status: blocked-on-dependency
-run: 53194484897
-blocked_on:
-- phonopy==4.11.0
+status: backfilling
 notes: |
   Run 53194484897 (attempt 1): all five build jobs (cp311, cp312, cp313,
   cp314, cp314t manylinux) built the phono3py 4.11.0 wheel, then failed in
@@ -13,3 +10,5 @@ notes: |
   and it is still pending (no tag). Once phonopy 4.11.0 is published for
   cp311-cp314t manylinux, return this version to backfilling with run: null
   for a new build; no change to the phono3py workflow is expected.
+
+  Unblocked by the orchestrator: phonopy==4.11.0 now available.
