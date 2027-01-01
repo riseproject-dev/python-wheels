@@ -282,3 +282,8 @@ versions:
   - python: 3.12:manylinux
   - python: 3.13:manylinux
   - python: 3.14:manylinux
+- version: 0.106.0
+  files:
+  - python: 3.12:manylinux
+  - python: 3.13:manylinux
+  - python: 3.14:manylinux
