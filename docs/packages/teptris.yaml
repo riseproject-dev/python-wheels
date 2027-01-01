@@ -782,3 +782,11 @@ versions:
   - python: 3.14:musllinux
   - python: 3.14t:manylinux
   - python: 3.14t:musllinux
+- version: 0.3.43.0
+  files:
+  - python: 3.11:musllinux
+  - python: 3.12:musllinux
+  - python: 3.13:musllinux
+  - python: 3.14:musllinux
+  - python: 3.14t:manylinux
+  - python: 3.14t:musllinux
