@@ -1,25 +1,5 @@
-status: porting
-version: 10.8.17
-run: 53034869698
+status: queued
 notes: |
-  Port of 10.8.17 (PyPI latest is still 10.8.17). PR #6698, draft, no
-  review feedback. Every RISE dependency wheel is available for the 10
-  targets.
-
-  Build 53034869698 (attempt 1) on head fb0d1be11: 9 of 10 jobs green,
-  all 5 manylinux included, so the libncurses mapping fixed the
-  post-build library check. Only cp314t-musllinux failed, and not in the
-  build: about 2 h into "Build wheels" the runner died
-  (riscv-runner-ci-9t6isb52g). That step and every later one has no
-  conclusion, the job log answers 404 BlobNotFound, and the check-run
-  annotation is the job-level "Fatal glibc error: pthread_mutex_lock.c:130
-  (___pthread_mutex_lock): assertion failed: mutex->__data.__owner == 0".
-  This is the dead-runner shape of gotcha 458, seen on tower and bpy
-  too. The same target was green in build 53009711164, and fb0d1be11
-  only changed the manylinux library check. So rerun: true, no commit;
-  nothing to reproduce locally since no build step failed.
-
-  Description trimmed under 200 words (License line).
-
-  If cp314t-musllinux fails again in the rerun with a real log, debug
-  that log: the musl builds take about 2 h 30 min per job.
+  Queued by the orchestrator. A blocked package waits for it:
+  - passagemath-singular, for passagemath-schemes
+  - passagemath-singular==10.8.17, for passagemath-standard-no-symbolics
