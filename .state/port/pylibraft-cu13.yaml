@@ -1,2 +1,9 @@
-status: queued
-worker: 53123129620
+status: blocked
+notes: |
+  Blocked: the package requires CUDA, and NVIDIA ships no CUDA toolkit for riscv64. Same wall as pylibraft-cu12 (blocked), checked again on this package's own 26.12.0 artifacts and the v26.12.00 source (2027-01-01).
+  - PyPI 26.12.0 (latest, Apache-2.0, requires-python >=3.12) ships no sdist, only two cp312-abi3 wheels: manylinux_2_24/2_28 x86_64 and aarch64. Nothing on pypi.riseproject.dev, no package/pylibraft-cu13 branch or pull request, no build-pylibraft-cu13.yml on main.
+  - Source github.com/NVIDIA/raft v26.12.00 python/pylibraft/CMakeLists.txt: project(... LANGUAGES CXX CUDA), with the comment "We always need CUDA for pylibraft because the raft dependency enables CUDA unconditionally", and find_package(raft REQUIRED COMPONENTS raft compiled). common/handle.pyx does cdef extern from "cuda_runtime_api.h". No option gives a CPU-only build (no gotcha 411/459 selector).
+  - The x86_64 wheel's handle.abi3.so and interruptible.abi3.so carry "CUDA driver" strings from a statically linked cudart (gotcha 585); the other modules wrap libraft/cuBLAS/cuSOLVER/cuSPARSE/cuRAND.
+  - Requires-Dist: cuda-bindings<14,>=13.0.2 (13.5.1: x86_64/aarch64/win wheels only), libraft-cu13==26.12.* and rmm-cu13==26.12.* (x86_64/aarch64 only; rmm-cu13 is blocked here for the same CUDA reason, libraft-cu13 is being triaged), numpy.
+  - NVIDIA's latest CUDA redist manifest, redistrib_13.5.1.json (2026-12-07), lists cuda_cudart for linux-x86_64, linux-sbsa, windows-x86_64 and windows-arm64 only (gotcha 387). The library also needs a libcuda.so.1 driver at runtime, which does not exist for riscv64.
+  Revisit only if NVIDIA ships a riscv64 CUDA toolkit and driver, together with librmm-cu13, rmm-cu13 and libraft-cu13.
