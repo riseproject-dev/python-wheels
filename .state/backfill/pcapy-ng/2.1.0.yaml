@@ -1,6 +1,5 @@
 status: backfilling
 run: 53191590131
-rerun: true
 notes: |
   Run 53191590131 (attempt 1), on main d2579b5f7, tested the fix of
   39e3b99b6 "pcapy-ng: fix build" (cibw-test-command with {project}
