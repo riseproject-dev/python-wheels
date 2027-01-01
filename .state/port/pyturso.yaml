@@ -1,2 +1,36 @@
-status: queued
-worker: 53110760531
+status: triaged
+version: 0.8.4
+notes: |
+  Gap: PyPI 0.8.4 ships only cp310-abi3 manylinux x86_64/aarch64 and macOS
+  wheels plus an sdist; no riscv64 wheel on PyPI or pypi.riseproject.dev,
+  no musllinux upstream. No package/pyturso PR exists. Target:
+  3.11-abi3:manylinux (upstream abi3-py310 floor clamped to cp311-abi3;
+  the port must compile against the 3.11 limited API, e.g. PyO3
+  abi3-py311 / PYO3_ABI3 setting, and assert the cp311-abi3 tag, never rename).
+
+  Source: https://github.com/tursodatabase/turso, tag v0.8.4
+  (a851dc5b52e4da9ae5c784fa0f7ac17f6d8e7a6f). License MIT (LICENSE.md,
+  workspace Cargo.toml license = "MIT").
+
+  Build: maturin (>=1.12.6,<2), pyo3 0.29, root pyproject.toml with
+  manifest-path bindings/python/Cargo.toml, module turso._turso.
+  Upstream recipe: .github/workflows/python.yml, job building linux wheels
+  with PyO3/maturin-action, working-directory bindings/python,
+  args `--profile release-official --out dist`, manylinux: auto
+  (release-official = release + lto=true, codegen-units=1: slow on riscv64).
+
+  Dependency audit (cargo tree for riscv64gc-unknown-linux-gnu): no ring,
+  aws-lc, openssl or mimalloc in the graph. Native/C crates: aegis 0.9.8
+  (C libaegis via cc, has generic fallback), simsimd 6.5.3 (C via cc,
+  serial fallback on non-x86/arm), zstd-sys, io-uring 0.7.6 (Linux syscall
+  bindings). bindgen 0.69 is a build-dependency of sdk-kit but its build.rs
+  only does work on Windows, so libclang is not needed. Target_arch gates in
+  core/vector are Windows-aarch64 only. Runtime dep: typing-extensions
+  (pure Python). Risks: C SIMD crates (aegis, simsimd) compiling for
+  riscv64; long LTO link.
+
+  Tests upstream: in bindings/python, `uv sync --all-extras --dev` then
+  `pytest tests/test_database.py` and `pytest tests/test_database_aio.py`
+  (pytest, pytest-asyncio). Sync tests need a locally built tursodb server
+  (LOCAL_SYNC_SERVER); skip them or build turso_cli. Tests are not in the
+  sdist; take them from the git tag.
