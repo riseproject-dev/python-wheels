@@ -1,2 +1,43 @@
-status: queued
-worker: 53124600988
+status: triaged
+version: 0.7.6
+notes: |
+  Gap: bsonic 0.7.6 (latest on PyPI, tag v0.7.6) ships cp312-cp315 and
+  cp314t/cp315t wheels for manylinux_2_17 and musllinux_1_2 on x86_64 and
+  aarch64 only, plus an sdist. No riscv64 wheel on PyPI, none on
+  pypi.riseproject.dev, no build workflow or PR on main. Native Rust
+  extension (bsonic._core), so the sdist build is not a universal fallback.
+  requires-python >=3.12; package file has 12 targets (3.12-3.15, 3.14t,
+  3.15t, manylinux and musllinux).
+
+  Build: maturin (>=1.15,<2; upstream pins 1.15.0), pyo3 0.30.1, Cargo
+  workspace, manifest-path crates/bsonic-py/Cargo.toml, python-source
+  python/, module bsonic._core. rust-version = 1.99 (edition 2024): needs a
+  recent stable toolchain. Upstream recipe: .github/workflows/release.yml at
+  v0.7.6, job `linux`: `uv run --no-project python scripts/stage_docs.py`
+  first (copies docs pages into python/bsonic/_docs/, included in the
+  wheel), then `maturin build --locked --profile dist --zig --target
+  <triple> --compatibility manylinux2014|musllinux_1_2 -i python3.X ...`
+  (one wheel per interpreter, free-threaded included). For riscv64 use a
+  native/manylinux container build instead of zig cross (manylinux2014 has
+  no riscv64; use manylinux_2_39 or whatever the repo's riscv64 image is).
+  Version: Cargo.toml [workspace.package] version == tag without `v`.
+
+  Crate audit (Cargo.lock, 284 crates): mongodb 3.11 with rustls-tls ->
+  rustls 0.23.48 with aws-lc-rs 1.20.0 / aws-lc-sys 0.48.0 (builds AWS-LC C
+  with cc; riscv64 supported as generic C, no nasm needed off x86), ring
+  0.17.14 (riscv64 supported), hickory-resolver 0.26.4, tokio 1.54, snap.
+  No known riscv64-unsupported crate. aws-lc-sys may need cmake/clang in
+  the build image if its cc builder falls back; check the build log.
+
+  Runtime dependencies: none required (extras pydantic, opentelemetry-api,
+  strawberry-graphql are lazy and optional).
+  Tests: upstream smoke-tests each wheel with `python -I
+  scripts/smoke_test.py <python>` (stdlib only, release.yml jobs
+  smoke-test and smoke-test-musl; checks interpreter matches wheel). Full
+  pytest suite (dependency group `test`: pytest, pytest-asyncio, hypothesis,
+  uvloop, pymongo, pydantic, strawberry-graphql, opentelemetry-sdk) needs a
+  MongoDB server or BSONIC_TEST_BACKEND=memory; the smoke test is the wheel
+  test upstream runs. scripts/check_dist.py checks wheel contents.
+
+  License: MIT (LICENSE at v0.7.6, Copyright (c) 2026 Carl Oscar Aaro;
+  pyproject license = "MIT"). Upstream active (last push 2026-12-31).
