@@ -6,8 +6,8 @@
 <details><summary>Details</summary>
 
 - 1716 of 2288 packages ported
-- 1595 of 12979 declared versions published
-- 11366 versions of 1617 packages pending, which would queue 47178 riscv64 jobs
+- 1595 of 12981 declared versions published
+- 11368 versions of 1617 packages pending, which would queue 47186 riscv64 jobs
 
 State files:
 
@@ -90,7 +90,7 @@ State files:
 | [zyphra-textnorm:0.4.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/backfill/zyphra-textnorm/0.4.3.yaml) | backfilling | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53167147076) |  |  |  |
 | [envpool:1.3.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/envpool.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53140057706) |  | [#6582](https://github.com/riseproject-dev/python-wheels/pull/6582) |  |
 | [fensu-cli:0.33.4](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/fensu-cli.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53167675348) |  | [#6720](https://github.com/riseproject-dev/python-wheels/pull/6720) |  |
-| [nglpy:2.0.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nglpy.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53167076219) | [#6718](https://github.com/riseproject-dev/python-wheels/pull/6718) |  |
+| [nglpy:2.0.9](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/nglpy.yaml) | porting |  |  |  | [#6718](https://github.com/riseproject-dev/python-wheels/pull/6718) | build waits for room |
 | [num2words2:1.1.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/num2words2.yaml) | porting |  | [failure](https://github.com/riseproject-dev/python-wheels/actions/runs/53164214244) | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53165916865) | [#6717](https://github.com/riseproject-dev/python-wheels/pull/6717) |  |
 | [pyvalhalla:3.9.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/pyvalhalla.yaml) | porting |  |  | [port](https://github.com/riseproject-dev/python-wheels/actions/runs/53167080249) |  |  |
 | [sqlbabel-cli:0.177.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/sqlbabel-cli.yaml) | porting | 1 | [in_progress](https://github.com/riseproject-dev/python-wheels/actions/runs/53152810725) |  | [#6715](https://github.com/riseproject-dev/python-wheels/pull/6715) |  |
@@ -207,5 +207,3 @@ State files:
 | [blacksheep:2.7.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/blacksheep.yaml) | blocked |  |  |  | [#6596](https://github.com/riseproject-dev/python-wheels/pull/6596) |  |
 | [crackle-codec:0.55.3](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/crackle-codec.yaml) | blocked |  |  |  | [#6584](https://github.com/riseproject-dev/python-wheels/pull/6584) |  |
 | [dora-rs:1.2.0](https://github.com/riseproject-dev/python-wheels/blob/main/.state/port/dora-rs.yaml) | blocked |  |  |  | [#6581](https://github.com/riseproject-dev/python-wheels/pull/6581) |  |
-| [caio](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/caio.yaml) |  |  |  |  |  | pushed: caio: declare v1.0.2 |
-| [stl-driver](https://github.com/riseproject-dev/python-wheels/blob/main/docs/packages/stl-driver.yaml) |  |  |  |  |  | pushed: stl-driver: declare v37.52.0 |
